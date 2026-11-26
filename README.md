@@ -18,11 +18,13 @@ The theorem gives $C(70,21,2)=C(33,10,2)=C(43,13,2)=15$. For every positive inte
 
 ### Problem 002 · The forty-point pair covering
 
-Can fifteen twelve-element blocks cover all 780 pairs on forty points? The value remains 15 or 16. A fifteen-block cover would have at most six doubled four-block patterns and at most twenty-seven rank-four points. The other scales in the ratio family are accounted for. [Investigation and replay](problems/002-cover-40-12-2/README.md)
+Can fifteen twelve-element blocks cover all 780 pairs on forty points? The value remains 15 or 16. A fifteen-block cover would have at most four doubled four-block patterns and at most twenty-six rank-four points. The other scales in the ratio family are accounted for. [Investigation and replay](problems/002-cover-40-12-2/README.md)
 
 ## Research practice
 
 We look for questions whose status can be checked against primary sources. A proof establishes a mathematical statement. A literature search addresses priority. Formal verification and explicit construction certificates give readers ways to check the reasoning independently. Each problem reports which checks ran and whether the work has received peer review.
+
+We revisit prior work when a significant new claim emerges and at each research checkpoint. We cite applicable earlier theorems and direct further work toward the remaining mathematical question. [Research methodology](CONTRIBUTING.md#novelty-during-research)
 
 Independent scrutiny, corrections and references to earlier work are welcome through [GitHub Issues](https://github.com/troytsv/project-lemma/issues). Identify the problem number and the statement or source involved. [Research directory](problems/README.md) · [AI contributions](AI_DISCLOSURE.md) · [Licensing](LICENSING.md) · [How to contribute](CONTRIBUTING.md)
 

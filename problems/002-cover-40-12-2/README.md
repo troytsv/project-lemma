@@ -1,5 +1,7 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
+**Latest checkpoint, 25 November 2026.** At most four membership patterns can be doubled and at most twenty-six points can have rank four. Two independent finite searches exclude the five- and six-pattern cases. The main question remains open. [Proof and replay](checkpoint3/README.md) · [Claim-level literature and priority review](checkpoint3/NOVELTY.md)
+
 **Second research checkpoint, 25 November 2026.** Any fifteen-block cover has at most six doubled four-block patterns and between twenty and twenty-seven rank-four points. Both ten-pattern classes and every nine-, eight- and seven-pattern class have been excluded. At twenty-seven rank-four points only five or six doubled patterns remain possible. The interval remains 15–16. [Proofs, tables and independent replay](checkpoint2/README.md)
 
 **First research checkpoint, 25 November 2026.** Let C(v,k,2) be the smallest number of k-element subsets of a v-element set covering every unordered pair. The verified interval is **15 ≤ C(40,12,2) ≤ 16**. The lower bound follows from Project 001. An independent check of the known sixteen-block construction covers all 780 pairs. The search produced no fifteen-block witness or unrestricted impossibility proof.

@@ -28,6 +28,8 @@ For the lower bound, set d_i=b_i−P/2. Pair counting gives Σd_i²≤D=mP²/4�
 
 ## Literature checked
 
+The [follow-up review](../../checkpoint3/NOVELTY.md) adds a prior formalized two-rectangle theorem for arbitrary sets under the same additive capacity rule. It also records which parts of the scaled claim remain candidates for originality.
+
 Searches covered bounded biclique edge covers, small-perimeter discrete and geometric rectangle covers, MapReduce X2Y mapping schemas, and capacity-constrained Cartesian products and theta-joins. The direct match is the unit-input case of Afrati, Dolev, Korach, Sharma and Ullman's X2Y mapping schema problem. Their §2.2 defines the same coverage and additive capacity, §3.2 gives weighted problem hardness, and §10 gives general bounds. The reducer-count bound in Theorem 10.1 specializes to 2AB/q². The combinatorial capacity model predates this project. [Assignment Problems of Different-Sized Inputs in MapReduce](https://arxiv.org/pdf/1507.04461)
 
 Koumarelas, Naskos and Gounaris give the standard q²/4 per-reducer cross-product bound in §3.1. When q=12n, this bound alone implies nine blocks and leaves the divisibility question open. Beame, Koutris and Suciu discuss the Cartesian-product grid for equal-sized inputs. [Binary Theta-Joins using MapReduce](https://ceur-ws.org/Vol-1133/paper-02.pdf) · [Communication Steps for Parallel Query Processing](https://homes.cs.washington.edu/~suciu/paper_cr.pdf)
