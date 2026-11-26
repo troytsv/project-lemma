@@ -1,6 +1,8 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Latest checkpoint, 25 November 2026.** At most four membership patterns can be doubled and at most twenty-six points can have rank four. Two independent finite searches exclude the five- and six-pattern cases. The main question remains open. [Proof and replay](checkpoint3/README.md) · [Claim-level literature and priority review](checkpoint3/NOVELTY.md)
+**Fourth checkpoint, 25 November 2026.** A fifteen-block cover has at most one doubled rank-four pattern and between twenty and twenty-three rank-four points. With twenty-three, exactly one pattern is doubled. Two exhaustive searches excluded the two-, three- and four-doubled-pattern cases. All remaining cases obey the sixteen-type pivot restriction. The value remains 15 or 16. [Proofs, replay and historical review](checkpoint4/README.md)
+
+**Third checkpoint, 25 November 2026.** At most four membership patterns can be doubled and at most twenty-six points can have rank four. Two independent finite searches exclude the five- and six-pattern cases. [Proof and replay](checkpoint3/README.md) · [Claim-level literature and priority review](checkpoint3/NOVELTY.md)
 
 **Second research checkpoint, 25 November 2026.** Any fifteen-block cover has at most six doubled four-block patterns and between twenty and twenty-seven rank-four points. Both ten-pattern classes and every nine-, eight- and seven-pattern class have been excluded. At twenty-seven rank-four points only five or six doubled patterns remain possible. The interval remains 15–16. [Proofs, tables and independent replay](checkpoint2/README.md)
 
