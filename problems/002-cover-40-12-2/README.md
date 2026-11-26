@@ -1,6 +1,8 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md) · [Manuscript](paper/paper.pdf)
+**Local review v1.6.0.** A full hypothetical fifteen-block cover has two through six doubled rank-four types. At exactly five, Lean reduces all coverings to two explicit geometries. The conventional exclusion at scale four still awaits complete Lean verification. [Exact-five proof and reproduction](formal/FIVE-PACKING.md) · [Seven-type exclusion](formal/SEVEN-BOUND.md) · [Review manuscript](paper/paper.pdf)
+
+**Historical local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md)
 
 Lean also verifies all other positive family scales, the exact scaled bipartite theorem and the equivalence between fifteen-block feasibility and four residual graphs on 38 points. [Four-graph proof and replay](formal/FOUR-GRAPHS.md) · [Proof dependencies](formal/DEPENDENCIES.md)
 
@@ -49,7 +51,7 @@ The main four construction searches consumed **393.70 process CPU seconds** toge
 
 ## Decision and next checkpoint
 
-The remaining formal obligation is to exclude covers with two through nine doubled rank-four types. The conventional proof uses core catalogues and marked searches for those cases. Closing that route requires checked catalogue and search completeness and a proof that the resulting obstructions apply to every candidate cover.
+The remaining formal obligation is to exclude covers with two through six doubled rank-four types, including the two surviving five-type geometries. The conventional proof uses core catalogues and marked searches for those cases. Closing that route requires checked catalogue and search completeness and a proof that the resulting obstructions apply to every candidate cover.
 
 ## Replay and provenance
 

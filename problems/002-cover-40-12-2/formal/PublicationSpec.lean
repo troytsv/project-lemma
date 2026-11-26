@@ -187,4 +187,13 @@ def eightResidualDesigns : Prop :=
     (∀ x y, x ≠ y → ∃ i, x ∈ D i ∧ y ∈ D i) ∧
     ∀ (w : Fin 33) (j : Fin 5), ∃ i : Fin 15, (R j).testBit i.val ∧ w ∈ D i
 
+/-- Both copies of all five repeated types occur in one of these two layouts
+after a single permutation of the original fifteen blocks. -/
+noncomputable def exactFiveSurvivors : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) → (repeatedLowTypes B).card = 5 →
+    ∃ R ∈ ([![170,212,263,537,1121], ![195,269,534,1066,2097]] : List (Fin 5 → ℕ)),
+      ∃ τ : Equiv.Perm (Fin 15), ∃ slots : Fin 5 × Bool ↪ Fin 40, ∀ j c,
+        pointType (fun i => B (τ.symm i)) (slots (j,c)) = univ.filter (fun i : Fin 15 => (R j).testBit i.val)
+
 end PublicationSpec

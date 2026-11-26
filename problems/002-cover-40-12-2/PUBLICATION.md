@@ -1,8 +1,10 @@
 # Problem 002 publication record
 
+**Local review v1.6.0.** Lean restricts the five doubled types in an arbitrary full covering to two explicit configurations. One excluded geometry uses a 1,495-node kernel-checked packing proof. [Reduction and certificate audit](formal/FIVE-PACKING.md) · [Review manuscript](paper/paper.pdf)
+
 **Subsequent local proof.** Lean excludes all five configurations with exactly seven doubled types. Full hypothetical covers now have two through six doubled types. The frozen v1.5.0 review below retains its original seven-type upper bound. [Theorem, proof coverage and timings](formal/SEVEN-BOUND.md)
 
-**Local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md) · [Manuscript](paper/paper.pdf)
+**Historical local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md)
 
 ## Historical local review v1.4.0
 

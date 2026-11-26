@@ -39,5 +39,13 @@ theorem exact_count_normalizes {n : ℕ} {catalogue : List (Masks n)} (checked :
   exact ⟨R,mem,relabel B τ,(fun i => cap (τ.symm i)),relabel_cov cov τ,
     (relabel_doubled_card B τ).trans count,slots,fun j c => (relabel_row B τ _).trans (align j c)⟩
 
+theorem full_exact_count_normalizes {n : ℕ} {catalogue : List (Masks n)} (checked : complete catalogue)
+    {B : Blocks} (full : ∀ i, (B i).card = 12) (cov : L14.CoversPairs B)
+    (count : (ElevenCore.doubledTypes B).card = n) :
+    ∃ R ∈ catalogue, ∃ τ : Equiv.Perm Block,
+      ∃ slots : Fin n × Bool ↪ Point, ∀ j c, row (relabel B τ) (slots (j,c)) = decode R j := by
+  obtain ⟨R,mem,τ,slots,align,_⟩ := doubled_set_normalizes checked (fun i => (full i).le) cov Subset.rfl count
+  exact ⟨R,mem,τ,slots,fun j c => (relabel_row B τ _).trans (align j c)⟩
+
 #print axioms exact_count_normalizes
 end CoverForty.CoreExtend

@@ -1,4 +1,5 @@
-"""Replay the checkpoint's two proof exports using the independent Lean4Lean checker."""
+"""Replay the historical marked exports or an explicitly selected kernel theorem."""
+from argparse import ArgumentParser
 from hashlib import file_digest
 from pathlib import Path
 from subprocess import run, DEVNULL
@@ -27,4 +28,10 @@ def main():
             print(f"PASS {theorem} in {monotonic()-started:.1f} seconds", flush=True)
 
 if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--theorem", nargs=2, action="append", metavar=("MODULE", "NAME"),
+                        help="Check this export instead of the historical defaults; repeatable")
+    selected = parser.parse_args().theorem
+    if selected:
+        MODULES = selected
     main()
