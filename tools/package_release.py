@@ -39,12 +39,13 @@ def main():
     epoch = int(git("show", "-s", "--format=%ct", commit))
     timestamp = datetime.fromtimestamp(epoch, timezone.utc).timetuple()[:6]
     args.output.mkdir(parents=True, exist_ok=True)
-    # The forty-point proofs use the pinned Mills-number Lake project.
-    upstream = (PROBLEM + "/formal/") if args.problem == "002-cover-40-12-2" else None
     with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", commit))) as tree:
+        # Historical 002 archives predate the dependency on the Mills-number Lake project.
+        include_upstream = (args.problem == "002-cover-40-12-2" and
+                            problem + "/formal/theorem-contracts.json" in tree.getnames())
         files = {m.name: tree.extractfile(m).read() for m in tree if m.isfile() and
                  (not m.name.startswith("problems/") or m.name.startswith(problem + "/")
-                  or (upstream is not None and m.name.startswith(upstream))
+                  or (include_upstream and m.name.startswith(PROBLEM + "/formal/"))
                   or m.name == "problems/README.md")}
     archive = args.output / (stem + "-sources.zip")
     paper = args.output / (stem + ".pdf")

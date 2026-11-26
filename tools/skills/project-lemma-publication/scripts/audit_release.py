@@ -13,6 +13,8 @@ from urllib.request import Request, urlopen
 
 PROJECT = "troytsv/project-lemma"
 API = "https://api.github.com/repos/" + PROJECT
+PROBLEM_002 = "problems/002-cover-40-12-2"
+PROBLEM_001_FORMAL = "problems/001-mills-number-14/formal/"
 
 
 def fetch(url):
@@ -30,9 +32,14 @@ def verify_archive(archive, git_tree, commit, problem, tag, paper):
     prefix = tag + "/"
     with zipfile.ZipFile(archive) as bundle, tarfile.open(git_tree) as tree:
         check(bundle.comment == commit.encode(), "source ZIP commit mismatch")
-        files = {m.name: m for m in tree if m.isfile() and
-                 (not m.name.startswith("problems/") or m.name.startswith(problem + "/")
-                  or m.name == "problems/README.md")}
+        entries = {m.name: m for m in tree if m.isfile()}
+        include_upstream = problem == PROBLEM_002 and (
+            PROBLEM_002 + "/formal/theorem-contracts.json" in entries
+        )
+        files = {name: entry for name, entry in entries.items()
+                 if (not name.startswith("problems/") or name.startswith(problem + "/")
+                     or name == "problems/README.md"
+                     or (include_upstream and name.startswith(PROBLEM_001_FORMAL)))}
         names = bundle.namelist()
         check(len(names) == len(files) and set(names) == {prefix + n for n in files},
               "source ZIP file list differs from the tagged tree")

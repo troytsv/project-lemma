@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 import zipfile
@@ -177,6 +178,42 @@ class PublicationTest(unittest.TestCase):
             zipped.writestr("unexpected-file", "oops")
         with self.assertRaisesRegex(ValueError, "file list"):
             verify_archive(altered, *args, paper)
+
+    def test_problem_002_archive_requires_only_the_imported_formal_subtree(self):
+        problem = "problems/002-cover-40-12-2"
+        prefix = "problems/001-mills-number-14"
+        contracts = problem + "/formal/theorem-contracts.json"
+        upstream = prefix + "/formal/lean-toolchain"
+        commit = "f" * 40
+        tag = "cover-v1.2.3"
+        paper = b"%PDF-test-fixture"
+        paper_path = problem + "/paper/paper.pdf"
+        for has_contracts in (False, True):
+            with self.subTest(has_contracts=has_contracts):
+                files = {paper_path: paper, upstream: b"pinned toolchain",
+                         prefix + "/paper/paper.pdf": b"unrelated Problem 001 manuscript"}
+                if has_contracts:
+                    files[contracts] = b"test marker"
+                tree_path = self.repo / "git.tar"
+                with tarfile.open(tree_path, "w") as tree:
+                    for path, content in files.items():
+                        entry = tarfile.TarInfo(path)
+                        entry.size = len(content)
+                        tree.addfile(entry, io.BytesIO(content))
+
+                def fixture(include_formal):
+                    bundle = io.BytesIO()
+                    with zipfile.ZipFile(bundle, "w") as zipped:
+                        zipped.comment = commit.encode()
+                        for path, content in files.items():
+                            if path.startswith(problem + "/") or (include_formal and path == upstream):
+                                zipped.writestr(tag + "/" + path, content)
+                    return bundle
+
+                args = [tree_path, commit, problem, tag, paper]
+                verify_archive(fixture(has_contracts), *args)
+                with self.assertRaisesRegex(ValueError, "file list"):
+                    verify_archive(fixture(not has_contracts), *args)
 
 
 if __name__ == "__main__":

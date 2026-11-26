@@ -43,3 +43,5 @@ lean4lean --import scaled-bipartite.ndjson
 ```
 
 The local Windows recheck exported 53,648,440 bytes in 4.4 seconds. The standard and paranoid Lean kernels accepted the export in 4.2 and 5.3 seconds, respectively. The bundled independent Lean4Lean kernel checked 12,487 declarations in 4.8 seconds. All three read the same proof export and depend on its correspondence to the named source declaration. The separate publication contract checks the statement against `PublicationSpec.scaledBipartite` and enforces the transitive axiom allowlist. The recheck covers the scaled bipartite theorem and its dependencies.
+
+A second export combined `CoverForty.TenCatalogue.doubled_types_le_nine` and `CoverForty.all_scales_except_four`. It produced 106,993,987 bytes in 7.0 seconds (SHA-256 `08c84cf9aa7296d4e2c9d054a99a1561e890eb90ded2661a23d845fb8da71b25`). Lean4Lean reached the 90-second cutoff without a verdict. Both declarations passed the pinned primary Lean kernel and independent statement/axiom checks. The separate alternate-kernel acceptance above applies to the scaled bipartite result.

@@ -1,6 +1,6 @@
 # Independent audit of the Problem 002 structural replay
 
-The audit found two replay weaknesses. The original projective certificate uses an integer split, and the original marked commands visit their intended cases. The fixes preserve the original certificates and search predicates. The structural exclusions remain ordinary proofs backed by executable checks.
+The audit found two replay weaknesses. The original projective certificate uses an integer split, and the original marked commands visit their intended cases. The fixes preserve the original certificates and search predicates. At the end of the formalization checkpoint Lean also certifies the complete ten-type exclusion. The compound reductions at counts two through nine remain ordinary proofs backed by executable checks.
 
 ## Findings and corrections
 
@@ -51,4 +51,4 @@ Python 3.14 and Node 24.22.3 were used. The checks below were run individually i
 | Additional in-memory mutations | Zero and negative ten-core prices, a deleted split child, a repeated optional-cut member and removal of the eight-core affine catalogue entry were rejected. |
 | Final solution/check_replay_guards.py | Exit 0. An integer split passed. Fractional, Boolean and empty-selection mutations were rejected. |
 
-The remaining verification gap is a Lean bridge from all the finite enumerations and checked price certificates to their corresponding exclusions. The controls above test specific failures and do not certify this bridge.
+The remaining verification gap includes the two- through nine-type enumerations, the full pivot matching and the exchange/forest bounds. The ten-type catalogue, its relabelings and its prices now connect to an arbitrary physical covering in Lean. The controls above test specific failures and do not certify this bridge.

@@ -2,6 +2,12 @@
 
 **Current decision — provisional local review draft v1.1.0.** The conventional proof and previous review archive are retained. The sixteen-block construction, the exact scaled bipartite theorem and every positive family scale other than four have end-to-end proofs. Three required declarations depend on the missing unrestricted fifteen-block exclusion. GitHub publication and Palomar registration are premature. The updated draft identifies the formalized results and the [dependency map](formal/DEPENDENCIES.md) identifies the uncertified implications. The full local structural replay and the failed formal publication gate are separate evidence.
 
+### Verification checkpoint
+
+All 29 Problem 002 Lean modules compiled in a fresh output directory in the pinned Lean 4.36 environment. The full build and gate invocation took 367.36 seconds. Nine of twelve independent theorem contracts passed. The missing declarations are the unconditional fifteen-block exclusion, the resulting forty-point equality and the family statement including scale four. Their absence correctly produced exit status 1. A conditional family theorem substituted as a control also failed type comparison. Eleven skill regressions passed. The [formal replay instructions](formal/VERIFICATION.md) and [structural audit](formal/STRUCTURAL-AUDIT.md) distinguish these outcomes from the conventional proof replay.
+
+The exact scaled bipartite proof also passed an exported standalone Lean kernel check, paranoid checking, and the separate Lean4Lean implementation. The combined ten-core and all-scales-except-four export reached the 90-second alternate-kernel cutoff; the primary Lean check passed. The six-page PDF rebuilt byte for byte with the local TeX bundle and fixed source epoch. The former review PDF and source archive still reproduce their recorded hashes. No public CI run or external review is claimed for this draft.
+
 ## Historical candidate v1.0.0
 
 **25 November 2026 (Central), local candidate v1.0.0.** Troy Valiyaparampil authorized research and local preparation. The candidate establishes C(40,12,2)=16 and the stated classification at all positive scales. No independent human referee has reviewed it. The research archive contains a mix of ordinary mathematical arguments, exact enumeration and Lean proofs of the specified components.
