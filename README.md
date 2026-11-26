@@ -18,7 +18,7 @@ The theorem gives $C(70,21,2)=C(33,10,2)=C(43,13,2)=15$. For every positive inte
 
 ### Problem 002 · The forty-point pair covering
 
-Can fifteen twelve-element blocks cover all 780 pairs on forty points? The first local checkpoint leaves the value at 15 or 16. It proves restrictions on repeated membership types and block symmetries, and verifies the other scales in the family. [Investigation and replay](problems/002-cover-40-12-2/README.md)
+Can fifteen twelve-element blocks cover all 780 pairs on forty points? The value remains 15 or 16. A fifteen-block cover would have at most six doubled four-block patterns and at most twenty-seven rank-four points. The other scales in the ratio family are accounted for. [Investigation and replay](problems/002-cover-40-12-2/README.md)
 
 ## Research practice
 
