@@ -4,6 +4,15 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 
 ## Research index
 
+<!-- project-lemma problem index -->
+
+| Problem | Result | Status |
+| --- | --- | --- |
+| [001 · The First Mills Number on Fourteen Vertices](problems/001-mills-number-14/README.md) | $M_1(14)=7/23$ | Public preprint, Lean verified, independent peer review pending |
+| [002 · The forty-point pair covering](problems/002-cover-40-12-2/README.md) | C(40,12,2)=16 and the full 3/10 ratio family | Local preprint, exact computational proof, partial Lean verification |
+
+<!-- end project-lemma problem index -->
+
 ### Problem 001: The First Mills Number on Fourteen Vertices
 
 How little data can the busiest of fourteen machines store if each pair of data items must share a machine? The optimal fraction is **7/23**. In extremal combinatorics this gives $L(14)=M_1(14)=7/23$. Equivalently, the maximum fractional matching number of an intersecting hypergraph on fourteen vertices is **23/7**.
@@ -18,7 +27,7 @@ The theorem gives $C(70,21,2)=C(33,10,2)=C(43,13,2)=15$. For every positive inte
 
 ### Problem 002 · The forty-point pair covering
 
-Can fifteen twelve-element blocks cover all 780 pairs on forty points? The value remains 15 or 16. A fifteen-block cover would have at most one doubled rank-four pattern and twenty through twenty-three rank-four points. The other scales in the ratio family are accounted for. [Investigation and replay](problems/002-cover-40-12-2/README.md)
+Exactly sixteen twelve-element blocks are required to cover every pair on forty points. A weighted incidence inequality excludes all configurations remaining after the finite structural reduction. This completes the classification of $C(10n,3n,2)$ for positive integers. [Local manuscript](problems/002-cover-40-12-2/paper/paper.pdf) · [Investigation and replay](problems/002-cover-40-12-2/README.md)
 
 ## Research practice
 

@@ -1,5 +1,9 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
+**Final result, 25 November 2026. The answer is sixteen.** Both the fifteen-block impossibility proof and the known sixteen-block construction have been checked locally. A weighted inequality combining rank-four and rank-five incidence vectors excludes every remaining case from the fourth checkpoint. This completes the positive-integer family: 17 at scale 1, 16 at scales 2 and 4, and 15 at all other scales. [Manuscript](paper/paper.pdf) · [Proof map and replay](solution/README.md) · [Historical priority](solution/PRIORITY.md) · [Local publication record](PUBLICATION.md)
+
+The dated checkpoints below preserve what had been established at the time of each investigation.
+
 **Fourth checkpoint, 25 November 2026.** A fifteen-block cover has at most one doubled rank-four pattern and between twenty and twenty-three rank-four points. With twenty-three, exactly one pattern is doubled. Two exhaustive searches excluded the two-, three- and four-doubled-pattern cases. All remaining cases obey the sixteen-type pivot restriction. The value remains 15 or 16. [Proofs, replay and historical review](checkpoint4/README.md)
 
 **Third checkpoint, 25 November 2026.** At most four membership patterns can be doubled and at most twenty-six points can have rank four. Two independent finite searches exclude the five- and six-pattern cases. [Proof and replay](checkpoint3/README.md) · [Claim-level literature and priority review](checkpoint3/NOVELTY.md)
@@ -23,7 +27,7 @@ The geometric exterior theorem allows arbitrary memberships for all points in ei
 | 1 | 17 |
 | 2 | 16 |
 | 3 | 15 |
-| 4 | 15 or 16 |
+| 4 | 16 (final proof) |
 | Every n ≥ 5 | 15 |
 
 The standalone verifier checks seven finite constructions, then the common-support addition argument covers every larger scale. The exact values for n=2 and n=3 already appear in primary literature. The n=2 lower bound relies on that published result. The project has not established priority for the family or the auxiliary structural results. The older Todorov proceedings and complete Mills paper remain source gaps. [Independent audit](family/README.md) · [Gordon, Kuperberg and Patashnik, Table 2](https://arxiv.org/html/math/9502238)

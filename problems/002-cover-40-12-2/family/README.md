@@ -5,12 +5,14 @@ For positive integers $n$, the verified conclusions are
 | $n$ | $C(10n,3n,2)$ | Basis |
 |---|---:|---|
 | 1 | 17 | Point incidence count and affine-plane construction |
-| 2 | 16 | Published exact value and independently checked 16-block construction |
+| 2 | 16 | Published exact value; independently follows by doubling any smaller cover to the excluded forty-point case |
 | 3 | 15 | Published exact value, also derived and checked below |
-| 4 | 15 or 16 | Problem 001 lower bound and doubled 20-point construction |
+| 4 | 16 | [Fifteen-block impossibility](../paper/paper.pdf) and doubled 20-point construction |
 | $n\ge5$ | 15 | Problem 001 lower bound and common-support addition |
 
 ## Proof and certificates
+
+The forty-point lower bound closes the previously undecided scale and independently reproves the scale-two lower bound. The methods and source comparison below identify which ingredients predate the investigation. [Final proof map](../solution/README.md) · [Closing historical review](../solution/PRIORITY.md)
 
 Problem 001 proves that a covering with at most fourteen blocks satisfies $7v\le23k$. At $(v,k)=(10n,3n)$ the inequality would require $70n\le69n$, so the family has lower bound 15. The released manuscript gives the fractional load proof. [Project Lemma 001](https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0)
 
