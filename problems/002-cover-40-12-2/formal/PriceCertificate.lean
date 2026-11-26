@@ -127,7 +127,7 @@ private def maskUse (m : ℕ) (i : Block) : ℕ := if m.testBit i.val then 1 els
 
 private def maskHit (m : ℕ) (T : List Block) : ℕ := (T.map (maskUse m)).sum
 
-private def maskPass {d : ℕ} (core : Fin d → List Block)
+def maskPass {d : ℕ} (core : Fin d → List Block)
     (coordPrice : Block → ℕ) (extraPrice : Fin d → ℕ) (unit m : ℕ) : Prop :=
   (∀ j, 1 ≤ maskHit m (core j) ∧ maskHit m (core j) ≤ 3) →
     unit ≤ (List.ofFn fun i : Block => coordPrice i * maskUse m i).sum +
@@ -159,7 +159,7 @@ private theorem bits_to_nat (n : ℕ) (f : Fin n → Bool) :
 
 /-- The mask calculation checks all subsets of the first thirteen coordinates.
 The last two coordinates affect neither core hits nor the coordinate price. -/
-private theorem pointwise_of_mask_check {d : ℕ} (core : Fin d → List Block)
+theorem pointwise_of_mask_check {d : ℕ} (core : Fin d → List Block)
     (nodup : ∀ j, (core j).Nodup) (coordPrice : Block → ℕ) (extraPrice : Fin d → ℕ)
     (coreBound : ∀ j i, i ∈ core j → i.val < 13)
     (priceBound : ∀ i : Block, 13 ≤ i.val → coordPrice i = 0)

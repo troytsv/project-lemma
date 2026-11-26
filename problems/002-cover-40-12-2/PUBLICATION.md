@@ -1,6 +1,10 @@
 # Problem 002 publication record
 
-**Current decision, provisional local review v1.4.0.** Lean proves that a full fifteen-block cover with twenty rank-four points has ordered low-overlap bonus greater than 52, and that a full fifteen-block cover has at least two doubled rank-four types. The upper bound of nine doubled types was checked earlier. The remaining formal gap is the exclusion of two through nine doubled types. The conventional proof gives sixteen, while the principal equality and full ratio-family classification remain provisional under the end-to-end Lean requirement. This package is for local review. [New Lean theorems](formal/ProfileExclusion.lean) · [Manuscript](paper/paper.pdf)
+**Local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md) · [Manuscript](paper/paper.pdf)
+
+## Historical local review v1.4.0
+
+**Provisional local review v1.4.0.** Lean proves that a full fifteen-block cover with twenty rank-four points has ordered low-overlap bonus greater than 52, and that a full fifteen-block cover has at least two doubled rank-four types. The upper bound of nine doubled types was checked earlier. The remaining formal gap is the exclusion of two through nine doubled types. The conventional proof gives sixteen, while the principal equality and full ratio-family classification remain provisional under the end-to-end Lean requirement. This package is for local review. [New Lean theorems](formal/ProfileExclusion.lean) · [Manuscript](paper/paper.pdf)
 
 The checked proof connects the projected frame inequality to the physical incidence budgets and an exhaustive list of 192 rank-five multiplicity partitions. The separate rational verifier reproduced all 192, with minimum margin 1707/812500. Lean4Lean accepted the two new theorem exports and their dependency closure, checking 11,545 declarations. The independent mathematical review and external publication steps remain outstanding. [Proof chain and replay instructions](formal/RANK-FIVE.md)
 

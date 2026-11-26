@@ -1,4 +1,5 @@
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Order.Lattice.Nat
 
@@ -157,5 +158,28 @@ def twentyBonusGt52 : Prop :=
 noncomputable def twoDoubledTypes : Prop :=
   ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) → 2 ≤ (repeatedLowTypes B).card
+
+noncomputable def atMostSevenDoubles : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card ≤ 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (repeatedLowTypes B).card ≤ 7
+
+noncomputable def atMostEightDoubles : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card ≤ 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (repeatedLowTypes B).card ≤ 8
+
+def fiveRowLayouts : List (Fin 5 → Nat) :=
+  [![15,113,897,1170,7169], ![15,1170,113,897,7169],
+   ![170,212,263,537,1121], ![170,263,212,537,1121], ![263,537,170,212,1121],
+   ![195,269,534,1066,2097], ![269,534,195,1066,2097], ![269,2097,195,534,1066]]
+
+def fixedRow : Fin 7 → Fin 5 := ![0,1,2,3,4,0,1]
+
+def eightResidualDesigns : Prop :=
+  pairCover 40 12 15 ↔ ∃ R ∈ fiveRowLayouts, ∃ D : Fin 15 → Finset (Fin 33),
+    (∀ i, (D i).card + (univ.filter fun a : Fin 7 => (R (fixedRow a)).testBit i.val).card ≤ 12) ∧
+    (∀ x y, x ≠ y → ∃ i, x ∈ D i ∧ y ∈ D i) ∧
+    ∀ (w : Fin 33) (j : Fin 5), ∃ i : Fin 15, (R j).testBit i.val ∧ w ∈ D i
 
 end PublicationSpec

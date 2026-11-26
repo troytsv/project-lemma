@@ -1,6 +1,6 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Provisional local review draft v1.4.0.** The conventional proof gives sixteen. Lean now proves that a full fifteen-block cover with twenty rank-four points has ordered low-overlap bonus greater than 52, and that any full fifteen-block cover has at least two doubled rank-four types. Together with the checked upper bound of nine doubled types, this leaves exactly the range of two through nine to exclude in Lean. The forty-point equality and full ratio-family classification remain provisional. [Manuscript](paper/paper.pdf) · [New Lean theorems](formal/ProfileExclusion.lean) · [Publication record](PUBLICATION.md)
+**Local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md) · [Manuscript](paper/paper.pdf)
 
 Lean also verifies all other positive family scales, the exact scaled bipartite theorem and the equivalence between fifteen-block feasibility and four residual graphs on 38 points. [Four-graph proof and replay](formal/FOUR-GRAPHS.md) · [Proof dependencies](formal/DEPENDENCIES.md)
 
