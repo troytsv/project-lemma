@@ -1,7 +1,7 @@
 # Reproduce the Lean verification
 
-The v1.11.0 [sample proof and replay measurements](TWENTY-SAMPLE.md) cover
-34 passing statement contracts. The full inventory of 37 still reports three
+The v1.12.0 [sample proof and replay measurements](TWENTY-SAMPLE.md) cover
+36 passing statement contracts. The full inventory of 39 still reports three
 missing declarations for the unrestricted lower bound and its two dependent equalities.
 
 Use Lean 4.36.0 and the Mathlib revision pinned in the Problem 001 `formal/lake-manifest.json`. From `problems/001-mills-number-14/formal` in a clean checkout, run the following with Python 3.10 or newer. The first command installs the pinned upstream build artifacts. Lake verifies the project source build separately.

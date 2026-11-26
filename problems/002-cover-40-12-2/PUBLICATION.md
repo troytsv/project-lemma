@@ -1,6 +1,8 @@
 # Problem 002 publication record
 
-**Local review v1.11.0.** Every hypothetical fifteen-block cover yields a sample of twenty rank-four points with one of sixteen markings in two geometries. Lean checks that 21 of the 217 candidate singleton rows in the first four-double marking cannot occur. The remaining whole-marking exclusions continue to block the exact covering-number claim. [Sample theorem and verification](formal/TWENTY-SAMPLE.md) · [Review manuscript](paper/paper.pdf)
+**Local review v1.12.0.** Lean excludes one entire four-double marking. Three color-tree certificates and a counting argument leave fifteen possible marked layouts. The ordinary exhaustive search rejected all fifteen as well. The three principal publication contracts still require kernel-checked exclusions sufficient to cover every remaining case. [Proof and remaining cases](formal/TWENTY-SAMPLE.md) · [Manuscript](paper/paper.pdf)
+
+**Historical local review v1.11.0.** Every hypothetical fifteen-block cover yields a sample of twenty rank-four points with one of sixteen markings in two geometries. Lean checks that 21 of the 217 candidate singleton rows in the first four-double marking cannot occur. The remaining whole-marking exclusions continue to block the exact covering-number claim. [Sample theorem and verification](formal/TWENTY-SAMPLE.md) · [Review manuscript](paper/paper.pdf)
 
 **Historical review v1.7.0.** The complete five-type exclusion and marked normalization reduced the problem to 22 layouts. [Earlier proof, certificate timings and cases](formal/FOUR-BOUND.md)
 
