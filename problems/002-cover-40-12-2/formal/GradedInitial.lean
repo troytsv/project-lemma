@@ -47,6 +47,11 @@ private theorem chooseMasks_complete (L : List Block) {n : ℕ} {R : Finset Bloc
         obtain ⟨m,hm,eq⟩ := ih narrower size
         exact ⟨m,List.mem_append.mpr (Or.inr hm),eq⟩
 
+/-- Every physical row of the prescribed rank has a numeric representative. -/
+theorem rankMask_complete {n : ℕ} {R : Finset Block} (size : R.card = n) :
+    ∃ m ∈ chooseMasks (List.finRange 15) n, maskRow m = R :=
+  chooseMasks_complete _ (fun i _ => List.mem_toFinset.mpr (List.mem_finRange i)) size
+
 def State.initial {d : ℕ} (core : Fin d → ℕ) : State where
   fixed := (List.ofFn core) ++ (List.ofFn core)
   axes := List.ofFn core

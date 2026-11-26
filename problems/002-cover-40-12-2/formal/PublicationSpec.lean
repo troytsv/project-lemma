@@ -279,4 +279,39 @@ noncomputable def excludesSingleTransverse : Prop :=
     (∀ T ∈ repeatedLowTypes B, T = mask 1170 ∨
       ∃ j : Fin 4, T = mask (![15,113,897,7169] j)) → False
 
+abbrev LowRow := Finset (Fin 15)
+
+def sampleLoad (M : Multiset LowRow) (i : Fin 15) :=
+  (M.filter (fun T => i ∈ T)).card
+
+/-- A finite necessary condition. The multiset counts actual points with their multiplicities. -/
+def sampleConditions (d : ℕ) (R : Fin 5 → ℕ) (M : Multiset LowRow) : Prop :=
+  let decode := fun (m : ℕ) => univ.filter (fun i : Fin 15 => m.testBit i.val)
+  M.card = 20 ∧
+    ((∀ T ∈ M.toFinset, (M.map (fun U => (T ∩ U).card - 1)).sum ≤ 8) ∧
+     (∀ T ∈ M.toFinset, ∀ U ∈ M.toFinset, (T ∩ U).Nonempty) ∧
+     (∀ R ∈ M.toFinset, ∀ S ∈ M.toFinset, ∀ T ∈ M.toFinset,
+       (R ∩ S).card = 3 → (R ∩ T).card = 3 → S = T) ∧
+     (∀ i, sampleLoad M i ≤ 12)) ∧
+    (∀ X ∈ M.toFinset, ∀ Y ∈ M.toFinset, ∀ a ∈ X, ∀ b ∈ Y, a ≠ b →
+      X.erase a = Y.erase b → (X.erase a).card = 3 →
+      (∀ T ∈ M.toFinset, a ∈ T → b ∉ T) ∧
+      sampleLoad M a + 2 * (M.filter (fun T => X.erase a ⊆ T)).card ≤ 8 ∧
+      sampleLoad M b + 2 * (M.filter (fun T => X.erase a ⊆ T)).card ≤ 8) ∧
+    (∀ T ∈ M.toFinset, T.card = 4) ∧
+    (∀ j : Fin 5, M.count (decode (R j)) =
+      if (if d = 2 then j.val < 2 else if d = 3 then 2 ≤ j.val else j ≠ 4) then 2 else 1) ∧
+    ∀ T ∈ M.toFinset, (∀ j, T ≠ decode (R j)) → M.count T = 1
+
+def twentyLowSelection : Prop :=
+  pairCover 40 12 15 → ∃ d ∈ ([2,3,4] : List ℕ),
+    ∃ R ∈ (if d = 4 then fourMarkedLayouts.drop 2 else fiveRowLayouts.drop 2),
+    ∃ M, sampleConditions d R M
+
+def firstFourForbidden : Prop :=
+  ∀ M, sampleConditions 4 ![212,263,537,1121,170] M →
+    ∀ m ∈ ([46,58,106,172,178,180,202,204,210,387,424,464,649,674,708,1162,
+      1172,1185,338,588,1076] : List ℕ),
+       univ.filter (fun i : Fin 15 => m.testBit i.val) ∉ M.toFinset
+
 end PublicationSpec

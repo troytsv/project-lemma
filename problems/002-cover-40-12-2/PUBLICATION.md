@@ -1,6 +1,6 @@
 # Problem 002 publication record
 
-**Local review v1.10.0.** Lean reduces unrestricted fifteen-block feasibility to two explicit five-row extension problems. Sixteen markings survive across the two geometries. The sixteen-block witness is verified, and the lower bound at scale four remains provisional. [Proof and reproducibility](formal/PENCIL-TRANSVERSE.md) · [Review manuscript](paper/paper.pdf)
+**Local review v1.11.0.** Every hypothetical fifteen-block cover yields a sample of twenty rank-four points with one of sixteen markings in two geometries. Lean checks that 21 of the 217 candidate singleton rows in the first four-double marking cannot occur. The remaining whole-marking exclusions continue to block the exact covering-number claim. [Sample theorem and verification](formal/TWENTY-SAMPLE.md) · [Review manuscript](paper/paper.pdf)
 
 **Historical review v1.7.0.** The complete five-type exclusion and marked normalization reduced the problem to 22 layouts. [Earlier proof, certificate timings and cases](formal/FOUR-BOUND.md)
 

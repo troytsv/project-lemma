@@ -4,6 +4,8 @@ The conventional argument gives sixteen. The Lean theorem for an arbitrary forty
 
 The [transverse pencil exclusion](PENCIL-TRANSVERSE.md) leaves six two-type, six three-type and four four-type layouts. Equivalently, the unrestricted feasibility question reduces to extensions of two explicit unmarked five-row systems. At most three doubled types meet any one block. The [five-type exclusion](FOUR-BOUND.md) bounds the total at four.
 
+The [twenty-point sample reduction](TWENTY-SAMPLE.md) connects every surviving marking to a finite search on 11, 12 or 13 additional singleton masks. Lean checks 21 rejected candidates in the first four-double marking. A complete family of sixteen collective exclusions would discharge the unrestricted lower bound.
+
 The [marked-five dependency map](MARKED-FIVE.md) covers the universal reduction to eight residual designs and the unconditional bound of seven doubled patterns. Older ranges below describe intermediate milestones.
 
 ## From arbitrary blocks to the structural reduction

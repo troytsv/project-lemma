@@ -20,6 +20,11 @@ def fixedPrefix (d : ℕ) (R : Fin 5 → ℕ) : Prefix :=
 
 def extra (R : Fin 5 → ℕ) (T : Mask) : Prop := ∀ j, T ≠ maskRow (R j)
 
+theorem mem_fixedPrefix {d : ℕ} {R : Fin 5 → ℕ} {T : Mask}
+    (h : T ∈ (fixedPrefix d R).toFinset) : ∃ j, T = maskRow (R j) := by
+  simp only [fixedPrefix,Multiset.mem_toFinset,Multiset.mem_add,Multiset.mem_map] at h
+  rcases h with ⟨j,_,eq⟩ | ⟨j,_,eq⟩ <;> exact ⟨j,eq.symm⟩
+
 instance (R) (T) : Decidable (extra R T) := by unfold extra; infer_instance
 
 theorem singleton_sample {d : ℕ} (ds : d ∈ ([2,3,4] : List ℕ)) {R : Fin 5 → ℕ}
