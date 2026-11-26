@@ -2,6 +2,8 @@
 
 Use Python 3 and the installed skill directory when locating scripts. From the repository root run `python <skill>/scripts/discover.py --db discovery/private/opportunities.sqlite COMMAND ...`. Omit --db for that default. The database uses SQLite transactions and requires no service or packages. The candidate format is [candidate.schema.json](../assets/candidate.schema.json). The importer accepts a JSON array and validates required fields. A candidate's key is its stable ID. Dates use YYYY-MM-DD. Unavailable information gets an explicit reason. Use an empty score object for leads that have not been assessed in depth.
 
+Use the existing `formal` field for the exact Lean target, available formal results, missing dependencies and proposed method. Use `verification` for the independent check and `budget` and `stop` for verification costs and limits. Reassess older shortlist records against the current rubric before recommending them. Existing ledger records and score weights can be reused.
+
 | Command | Operation |
 |---|---|
 | ingest FILE | Import the entire batch atomically. Same key and contents replay cleanly. Statement, title and curated aliases detect duplicates across keys. Inspect reported collisions. Aliases identify the same objective including its parameters. Keep general search terms and methods outside aliases. A shared label with different statements stops the batch. After mathematical reconciliation, qualify the labels or provide equivalent_to with the canonical key. |

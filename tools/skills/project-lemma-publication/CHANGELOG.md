@@ -1,5 +1,9 @@
 # Skill changelog
 
+## 1.3.0 · 26 November 2026
+
+Made end-to-end Lean verification a publication gate for every established original theorem. Added the Lean declaration and axiom checks, an inventory template, explicit provisional-status guidance and regression controls that reject weakened statements and unapproved axiom dependencies.
+
 ## 1.2.0 · 25 November 2026
 
 Publication preparation now carries forward continuous claim-level novelty checks, including earlier results that resolve part of an investigation and priority questions that remain open.

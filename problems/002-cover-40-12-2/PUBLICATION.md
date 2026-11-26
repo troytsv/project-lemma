@@ -1,5 +1,9 @@
 # Problem 002 publication record
 
+**Current decision — provisional local review draft v1.1.0.** The conventional proof and previous review archive are retained. The sixteen-block construction, the exact scaled bipartite theorem and every positive family scale other than four have end-to-end proofs. Three required declarations depend on the missing unrestricted fifteen-block exclusion. GitHub publication and Palomar registration are premature. The updated draft identifies the formalized results and the [dependency map](formal/DEPENDENCIES.md) identifies the uncertified implications. The full local structural replay and the failed formal publication gate are separate evidence.
+
+## Historical candidate v1.0.0
+
 **25 November 2026 (Central), local candidate v1.0.0.** Troy Valiyaparampil authorized research and local preparation. The candidate establishes C(40,12,2)=16 and the stated classification at all positive scales. No independent human referee has reviewed it. The research archive contains a mix of ordinary mathematical arguments, exact enumeration and Lean proofs of the specified components.
 
 * [Manuscript](paper/paper.pdf) and [LaTeX source](paper/paper.tex).

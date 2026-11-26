@@ -9,7 +9,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | Problem | Result | Status |
 | --- | --- | --- |
 | [001 · The First Mills Number on Fourteen Vertices](problems/001-mills-number-14/README.md) | $M_1(14)=7/23$ | Public preprint, Lean verified, independent peer review pending |
-| [002 · The forty-point pair covering](problems/002-cover-40-12-2/README.md) | C(40,12,2)=16 and the full 3/10 ratio family | Local preprint, exact computational proof, partial Lean verification |
+| [002 · The forty-point pair covering](problems/002-cover-40-12-2/README.md) | C(40,12,2)=16 and the full 3/10 ratio family | Provisional computer-assisted result; mandatory Lean publication gate open |
 
 <!-- end project-lemma problem index -->
 
@@ -27,7 +27,7 @@ The theorem gives $C(70,21,2)=C(33,10,2)=C(43,13,2)=15$. For every positive inte
 
 ### Problem 002 · The forty-point pair covering
 
-Exactly sixteen twelve-element blocks are required to cover every pair on forty points. A weighted incidence inequality excludes all configurations remaining after the finite structural reduction. This completes the classification of $C(10n,3n,2)$ for positive integers. [Local manuscript](problems/002-cover-40-12-2/paper/paper.pdf) · [Investigation and replay](problems/002-cover-40-12-2/README.md)
+The local manuscript gives a computer-assisted argument for sixteen blocks and a classification at every positive scale. The unrestricted impossibility proof still needs certified structural reductions. [Local manuscript](problems/002-cover-40-12-2/paper/paper.pdf) · [Investigation and replay](problems/002-cover-40-12-2/README.md)
 
 ## Research practice
 

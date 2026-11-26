@@ -2,6 +2,8 @@
 
 Every candidate needs a defined domain, quantifiers and target. A gate passes only with evidence for (1) precision, (2) a credible still-unresolved objective, (3) observable success, (4) an independent verifier, and (5) a plausible route on this computer within a stated budget. A candidate can have valuable partial outcomes while a full result remains difficult. State whether the gate is for the exact problem or for a separately defined milestone. Distinguish dates of original posing from dates of a database observation.
 
+For a theorem intended for publication, the verification gate requires a credible plan for end-to-end Lean verification alongside an independent check. The resources gate includes the cost of formalizing the largest reduction, checking certificates, and proving enumeration completeness, pruning and symmetry where applicable. Consider a bounded kernel-checkable probe when feasibility hinges on a computational reduction or a missing library result. Record the fallback and defer the full target if there is no plausible route. Scope a useful partial milestone separately when its claim can be verified in budget.
+
 Give each criterion an integer 0–10 and an individual evidence-based reason. Zero means adverse evidence, five means mixed or limited evidence, ten means unusually strong evidence. Unknown competition is uncertain, never a ten. The base score is the sum of score × weight / 10, out of 100.
 
 | Criterion | Weight | Evidence to cite |
@@ -10,7 +12,7 @@ Give each criterion an integer 0–10 and an individual evidence-based reason. Z
 | Confidence still open | 20 | Original source, later work, synonyms, uncertainty |
 | Computational leverage | 15 | A bounded measured experiment that changes the next decision |
 | Significance | 15 | Who could use the proof, obstruction, classification or method |
-| Independent verification | 10 | Independent arithmetic, proof replay or certifying algorithm |
+| Independent verification | 10 | Exact theorem contract, credible Lean proof and certificate route, independent arithmetic or replay |
 | Existing research leverage | 10 | Name the reusable lemma, code or construction |
 | Broader implications | 5 | A distinct consequence, family or transfer with a mechanism |
 

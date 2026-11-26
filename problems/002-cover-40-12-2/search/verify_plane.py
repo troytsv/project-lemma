@@ -45,7 +45,8 @@ def verify(path):
             require(min(room)<0);return
         if kind=="integer":
             j,k,left,right=args
-            require(0<=j<len(patterns) and lower[j]<=k<upper[j])
+            require(type(j) is int and type(k) is int and
+                    0<=j<len(patterns) and lower[j]<=k<upper[j])
             packing(left,patterns,lower,upper[:j]+[k]+upper[j+1:])
             packing(right,patterns,lower[:j]+[k+1]+lower[j+1:],upper);return
         require(kind=="dual")

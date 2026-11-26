@@ -32,9 +32,11 @@ Carry this dated source review into the investigation. Before substantial work o
 **Continue or stop.** {{stop}}
 
 ## Verification
-{{formal}}
+**Lean proof route.** {{formal}}
 
-{{verification}}
+**Independent check.** {{verification}}
+
+For a theorem intended for publication, carry forward the exact Lean contract, trusted dependencies, hardest unsupported step, proof and build budget, and fallback. Plan a verified soundness bridge for external certificates and a completeness proof for any necessary search. Keep claims awaiting verification provisional.
 
 ## Value and alternatives
 {{significance}} {{leverage}}

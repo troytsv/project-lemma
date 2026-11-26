@@ -1,6 +1,8 @@
 """Offline regression tests for the publication workflow. All writes are temporary."""
 import hashlib
 import io
+import json
+import os
 import shutil
 import subprocess
 import sys
@@ -14,6 +16,73 @@ TOOLS = Path(__file__).resolve().parents[1]
 SKILL = TOOLS / "skills/project-lemma-publication"
 sys.path.insert(0, str(SKILL / "scripts"))
 from audit_release import verify_archive
+from formal_gate import REQUIRED
+
+
+class FormalGateTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+        self.inventory = self.repo / "contracts.json"
+        self.lean = os.environ.get("PROJECT_LEMMA_TEST_LEAN") or shutil.which("lean")
+
+    def run_gate(self, *args):
+        return subprocess.run([sys.executable, "-B", str(SKILL / "scripts/formal_gate.py"),
+                               str(self.inventory), "--", *args], cwd=self.repo,
+                              capture_output=True, encoding="utf-8",
+                              env={**os.environ, "LEAN_PATH": str(self.repo)})
+
+    def write_inventory(self, imports, claims):
+        self.inventory.write_text(json.dumps({"imports": imports, "claims": claims}), encoding="utf-8")
+
+    def test_problem_002_rejects_component_only_inventory_and_forged_contract(self):
+        problem = "002-cover-40-12-2"
+        self.inventory = self.repo / problem / "theorem-contracts.json"
+        self.inventory.parent.mkdir()
+        required = [{"id": ident, "theorem": f"Proof.result{index}", "type": prop}
+                    for index, (ident, prop) in enumerate(REQUIRED[problem].items())]
+        self.write_inventory(["PublicationSpec"], required[1:])
+        result = self.run_gate("missing-executable")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("required theorem contracts missing", result.stderr)
+        self.assertIn("no-fifteen", result.stderr)
+        self.write_inventory(["PublicationSpec"], [dict(required[0], type="True"), *required[1:]])
+        result = self.run_gate("missing-executable")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must use the independent proposition PublicationSpec.noFifteen", result.stderr)
+        self.write_inventory(["PublicationSpec"], [claim for claim in required
+                                                 if claim["id"] != "singleton-low-type"])
+        result = self.run_gate("missing-executable")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("singleton-low-type", result.stderr)
+
+    def test_lean_checks_actual_theorem_type_and_transitive_axioms(self):
+        if self.lean is None:
+            self.skipTest("provide PROJECT_LEMMA_TEST_LEAN or put the pinned Lean executable on PATH")
+        source = self.repo / "Proof.lean"
+        source.write_text("""namespace Proof
+theorem positive : 2 + 2 = 4 := rfl
+theorem wrong : True := trivial
+axiom hiddenClaim : 2 + 2 = 4
+theorem reliesOnAxiom : 2 + 2 = 4 := hiddenClaim
+theorem admitsResult : 2 + 2 = 4 := by sorry
+theorem assumesResult (h : 2 + 2 = 4) : 2 + 2 = 4 := h
+end Proof
+""", encoding="utf-8")
+        built = subprocess.run([self.lean, "-o", "Proof.olean", "Proof.lean"], cwd=self.repo,
+                               capture_output=True, encoding="utf-8")
+        self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+        for name, failure in (("positive", ""), ("wrong", "independently specified proposition"),
+                              ("reliesOnAxiom", "disallowed axioms: Proof.hiddenClaim"),
+                              ("admitsResult", "disallowed axioms: sorryAx"),
+                              ("assumesResult", "independently specified proposition")):
+            with self.subTest(theorem=name):
+                self.write_inventory(["Proof"], [{"id": "arithmetic", "theorem": f"Proof.{name}",
+                                                 "type": "2 + 2 = 4"}])
+                result = self.run_gate(self.lean)
+                self.assertEqual(result.returncode == 0, not failure, result.stdout + result.stderr)
+                self.assertIn(failure or "axiom checks passed", result.stderr if failure else result.stdout)
 
 
 class PublicationTest(unittest.TestCase):
@@ -44,6 +113,8 @@ class PublicationTest(unittest.TestCase):
     def test_scaffold_and_index_replay(self):
         self.assertIn(self.name, self.allocate())
         self.assertTrue((self.problem / "paper/paper.tex").is_file())
+        self.assertIn("Blocked pending end-to-end verification",
+                      (self.problem / "PUBLICATION.md").read_text(encoding="utf-8"))
         self.assertIn(r'Second \"question\"', (self.problem / "CITATION.cff").read_text())
         args = [SKILL / "scripts/problem.py", "--repo", self.repo, "index", self.name,
                 "--title", "Second", "--summary", "A result", "--status", "Draft"]

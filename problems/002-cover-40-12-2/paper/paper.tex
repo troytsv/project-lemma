@@ -7,29 +7,29 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \title{The covering number \(C(40,12,2)\) is sixteen}
 \author{Troy Valiyaparampil\\{\small Project Lemma, with mathematical and computational work by OpenAI Codex}}
-\date{Local research preprint, version 1.0.0\\25 November 2026}
+\date{Provisional local review draft, version 1.1.0\\25 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Sixteen twelve-element subsets are necessary and sufficient to cover all pairs on forty points.
-The upper bound comes from doubling a known twenty-point covering. For the lower bound, we classify repeated incidence patterns of points belonging to four blocks. The remaining candidates are excluded by applying the weighted frame inequality jointly to points of replication four and five. The coefficient \(13/70\) cancels the unknown excess between the two populations. This determines \(C(10s,3s,2)\) for every positive integer \(s\). The lower bound combines ordinary proofs, finite computations with exact independent replays, and Lean-checked components.
+We give a computer-assisted argument that sixteen twelve-element subsets are necessary and sufficient to cover all pairs on forty points.
+The upper bound comes from doubling a known twenty-point covering. For the lower bound, we classify repeated incidence patterns of points belonging to four blocks. The remaining candidates are excluded by applying the weighted frame inequality jointly to points of replication four and five. The coefficient \(13/70\) cancels the unknown excess between the two populations. This determines \(C(10s,3s,2)\) for every positive integer \(s\). The fifteen-block exclusion and the resulting full classification remain provisional under the project's Lean verification requirement. Lean verifies the upper construction, the scaled cross-pair theorem, and a necessary overlap bound for every hypothetical fifteen-block cover.
 \end{abstract}
 
 \section{Statement and setting}
 A pair covering consists of \(k\)-element subsets of a \(v\)-element point set such that every pair of distinct points lies in a common subset. Let \(C(v,k,2)\) denote the minimum number of blocks. For fifteen hypothetical blocks label their coordinates \(1,\ldots,15\). The \emph{type} of a point is the set of coordinates containing it, and its \emph{rank} is its replication number.
-\begin{theorem}\label{main}
+\begin{theorem}[Provisional under the end-to-end verification requirement]\label{main}
 \(C(40,12,2)=16\). For \(s\ge1\),
 \[
  C(10s,3s,2)=
  \begin{cases}17&s=1,\\16&s=2,4,\\15&s=3\text{ or }s\ge5.\end{cases}
 \]
 \end{theorem}
-The values at \(s=2,3\) already occur in Gordon, Kuperberg and Patashnik \cite{gkp}. The sixteen-block construction for \(s=4\) is also prior. Our subject is its optimality. We first state the structural reduction, including the role of the finite certificates, then give the argument excluding every remaining case. The supplement contains the full structural proofs, input catalogues, enumeration programs and all case checks.
+The values at \(s=2,3\) already occur in Gordon, Kuperberg and Patashnik \cite{gkp}. The sixteen-block construction for \(s=4\) is also prior. Lean verifies the stated values at every positive scale except four. Our subject is its optimality. We first state the structural reduction, including the role of the finite certificates, then give the argument excluding every remaining case. The supplement contains the full structural proofs, input catalogues, enumeration programs and all case checks.
 
 \section{Reduction to small multiplicity}
 Any covering with at most fifteen blocks can be padded to a list of fifteen full blocks, allowing repetitions. The type of every point meets every other type. A point of rank \(r\) has excess \(11r-39\), counting its other 39 partners with weight one less than the size of the common type intersection. Thus \(r\ge4\). Write \(n\) for the number of rank-four points. The 180 incidences give \(n\ge20\), and a rank-four point has five excess units. Let \(d\) be the number of repeated rank-four types and \(m\) the number of unordered pairs of physical rank-four points whose types meet in exactly three coordinates.
 
-\begin{lemma}[Structural reduction]\label{struct}
+\begin{lemma}[Structural reduction, provisional]\label{struct}
 Any fifteen-block cover satisfies \(20\le n\le23,\ d\le1,\ m\le6\). A rank-four type has multiplicity at most two.
 \end{lemma}
 
@@ -56,7 +56,7 @@ Eleven pairwise linearly intersecting four-types would occupy thirteen coordinat
 \bottomrule\end{tabular}
 \end{center}
 
-For the five- through ten-line catalogues, four lines through one coordinate leave four disjoint triples. Each other line is a word in four ternary symbols, and two words must agree in one position. Enumerating cliques and identifying relabelings gives the pencil classes. Without a pencil, coordinates of degree three are edge-disjoint triangles on the line indices. Remaining pairs are degree-two coordinates, and private coordinates complete the lines to size four. These enumerations and their independent isomorphism checks are in \texttt{checkpoint2/enumeration}.
+For the five- through ten-line catalogues, four lines through one coordinate leave four disjoint triples. Each other line is a word in four ternary symbols, and two words must agree in one position. Enumerating cliques and identifying relabelings gives the pencil classes. Without a pencil, coordinates of degree three are edge-disjoint triangles on the line indices. Remaining pairs are degree-two coordinates, and private coordinates complete the lines to size four. These enumerations and their independent isomorphism checks are in \texttt{checkpoint2/enumeration}. For ten doubled types, Lean checks more: after two transversal words are normalized, thirteen words can extend them, and exactly seventy four-word completions form a clique. For each completion the kernel checks a relabeling to one of the two representatives and applies its integer prices. Thus every putative cover has at most nine doubled types. At least one low point has a type occurring only once, since nine doubled types account for at most eighteen of the twenty required low points.
 
 For small cores the search enumerates four-subsets meeting every fixed type and remaining inside every point's excess budget. A triple intersection of distinct rank-four types forms a matching on types, by the four-pivot-block partition and capacity calculation in the supplement's \texttt{anchor/} directory. Each matched pair has types \(S+a,S+b\), where \(|S|=3\). Blocks \(a,b\) share at least eight higher-rank points, or ten if one type is doubled. For example, the other type uses two of the pivot's five excess units and misses \(a\), so at least eight partners in \(a\) meet the pivot only there. They must belong to \(b\). A rank-four point cannot belong to two blocks with at least seven common points, since its other six partners in their intersection would already consume six excess units. For a doubled partner the corresponding count gives ten. These tests constrain the selected low points even if further low points are omitted.
 
@@ -101,8 +101,21 @@ The term in \(C\) cancels because \(2w(7/3)=13/15\). Substitute \(m=6,d=1\) as u
 \]
 Each is positive. This excludes fifteen blocks in every case. Sixteen suffice by replacing every point of a sixteen-block \((20,6,2)\) cover with two copies. The supplement verifies all 780 unordered pairs, and its Lean module constructs sixteen twelve-subsets with the required property.
 
+\paragraph{A stronger bound directly from the covering.}
+Let \(Q\) sum the terms \(2[e=2]+6[e=3]\) over ordered pairs of distinct low points. Then \(Q=4m+12d\). Put \(C'\) for the excess between the low points and the selected rank-five population, counted once per pair. Each selected rank-five point spends at most sixteen excess units. Subtracting what it spends on low points sharpens the high--high bound to
+\[
+ H\le 4t^2/9+160t/3-(8/3)C'.
+\]
+Using \(C'\) in place of \(C\) makes (1) an upper bound. At weight \(1/5\) the remaining coefficient of \(C'\) in the upper bound on the potential is \(-1/25\). With \(20\le n\le24\) choose \(t=60-2n\); at \(n\ge25\) use only the low rows. In both ranges the trace inequality gives \(Q>2n\). Lean derives this strict inequality from arbitrary indexed blocks of capacity at most twelve. In particular, a cover would require a repeated low type or a low point with two other low partners each meeting it in three blocks. The weight \(13/70\) uniquely cancels the mixed term in the original estimates. The alternative weight demonstrates that this cancellation has no claim to global optimality.
+
+\section{An exact bipartite covering theorem}
+\begin{theorem}
+Let two disjoint sets have sizes \(16s\) and \(20s\), with \(s>0\). Cover every cross pair by blocks of total size at most \(12s\). The minimum number of blocks is nine if \(3\mid s\), and ten otherwise.
+\end{theorem}
+A block meeting the two sides in \(a,b\) points covers \(ab\le36s^2\) cross pairs, so at least nine are needed. In the nine-block case, write \(b_i\) for the second-side occupancies. The area bound gives \(\sum_i(b_i-6s)^2\le4s^2\). Two blocks together cannot cover the first side: their first-side sizes sum to at most \((12+\sqrt 8)s<16s\). Every second-side point therefore lies in at least three blocks, so \(\sum_i(b_i-6s)\ge6s\). Equality is forced by Cauchy--Schwarz. Each second-side occupancy equals \(20s/3\); the area bound forces each first-side occupancy to be \(16s/3\) and every cross pair to occur once. This requires \(3\mid s\). The equal \(3\)-by-\(3\) grid attains nine when divisible. A \(2\)-by-\(5\) grid with part sizes \(8s\) and \(4s\) attains ten in the remaining cases. The block model, bounds, equality conditions and constructions are verified in \texttt{BipartiteExact.lean}. Additive input capacities and grid constructions also occur in the mapping-schema literature \cite{afrati,koumarelas}.
+
 \section{The entire ratio family}
-The fourteen-block bound \(7v\le23k\) \cite{mills14} gives \(C(10s,3s,2)\ge15\) for all positive \(s\). At \(s=1\) each point must lie in at least five triples. The twelve affine lines on nine points, together with five triples through a tenth point pairing it with all nine old points, meet the resulting lower bound of seventeen. At \(s=2\) a fifteen-block covering would double to a forbidden covering at \(s=4\). This independently supplies the lower bound for the known value sixteen.
+The fourteen-block bound \(7v\le23k\) \cite{mills14} gives \(C(10s,3s,2)\ge15\) for all positive \(s\). At \(s=1\) each point must lie in at least five triples. The twelve affine lines on nine points, together with five triples through a tenth point pairing it with all nine old points, meet the resulting lower bound of seventeen. At \(s=2\) a fifteen-block covering would double to a forty-point covering in which every point has a distinct twin with the same type. This contradicts the formally proved existence of a low point whose type occurs only once. Together with the known construction, this proves the historical twenty-point value in Lean without assuming the forty-point optimum.
 
 The following twenty pairwise-intersecting types on fifteen coordinates support multiplicity vectors at \(s=3,5,7\). The hexadecimal masks have coordinate 1 in their least significant bit. The underlying seventy-point construction is due to Arhan Canli \cite{canli}.
 \begin{center}\small
@@ -123,11 +136,14 @@ mask & 3 & 5 & 7 & mask & 3 & 5 & 7\\\midrule
 Each column has \(10s\) points and at most \(3s\) memberships per block. Fill slack to obtain full blocks. Adding multiplicity columns adds both total point counts and block loads; common support guarantees cross coverage. Twice the first column gives \(s=6\). Starting at \(5,6,7\) and adding the first column proves the upper bound at every \(s\ge5\), establishing Theorem~\ref{main}.
 
 \section{Verification, provenance and priority}
-The supplementary archive contains exact integer certificates, independent catalogue and extension checkers, the two implementations of the small-core search, and the receipt for the successful lower-bound replay. Lean 4.36.0 checks the generic weighted frame inequality, pair polynomials, closing numerical contradiction, sixteen-block witness, and fifteen-block family constructions at scale three and every scale at least five, as well as several earlier reductions. The full impossibility theorem relies also on the mathematical reduction and finite searches. It has no end-to-end Lean proof or independent human peer review at this version.
+The supplementary archive contains exact integer certificates, independent catalogue and extension checkers, the two implementations of the small-core search, and the receipt for the successful lower-bound replay. Lean 4.36.0 checks the exact scaled bipartite theorem, the concrete sixteen-block construction, the indexed-cover interpretation of the conventional covering number, all positive scales except four, and the reduction of the entire classification to exclusion at scale four. It also checks the centered-vector calculation from actual point memberships, both overlap bounds, double-type linearity and the exhaustive ten-pattern classification including the price obstructions. For two through nine doubled types the remaining structural classification, completeness of the marked searches and their connection to the final contradiction are documented in the dependency map. The principal equality and full classification have provisional status. No independent human referee has examined this draft.
 
-Replication and excess-matrix methods have established precedents \cite{horsley,greig}; Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. We found no earlier exact result at \((40,12,2)\) or classification in this form. The full texts of Todorov's 1986 proceedings paper and 1989 article, and Mills's 1979 paper, were unavailable for this review. Historical priority remains open. The companion scaled bipartite theorem and its separate attribution review are in the supplement.
+Replication and excess-matrix methods have established precedents \cite{horsley,greig}; Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. We found no earlier exact result at \((40,12,2)\) or classification in this form. The full texts of Todorov's 1986 proceedings paper and 1989 article, and Mills's 1979 paper, were unavailable for this review. Historical priority remains open. The area argument and grid model have precedents. We located no earlier exact divisibility classification for arbitrary subsets with these parameters.
 
 Troy Valiyaparampil selected and directed the investigation and requested independent verification. OpenAI Codex developed the mathematical arguments, enumerations, formalizations and manuscript. GPT-6.2 Sol assisted the family and anchor audits and independently reviewed the closing argument and selected search reductions. Computational independence here means different algorithms, and formal verification means Lean's kernel checked the stated contracts.
+
+\paragraph{Declarations and availability.}
+The author has supplied no funding or competing-interest declaration for this local review draft. The review source archive contains the formal specification, pinned dependency manifest, proof modules, conventional certificates, independent replay programs, source audit and build instructions. Three required end-to-end claims remain open.
 
 \begin{thebibliography}{9}
 \bibitem{gkp} D. M. Gordon, G. Kuperberg and O. Patashnik, \emph{New constructions for covering designs}, J. Combin. Des. 3 (1995), 269--284. \href{https://arxiv.org/abs/math/9502238}{arXiv:math/9502238}.
@@ -136,5 +152,7 @@ Troy Valiyaparampil selected and directed the investigation and requested indepe
 \bibitem{frame} D. G. Mixon, T. Needham, C. Shonkwiler and S. Villar, \emph{Three proofs of the Benedetto--Fickus theorem}, Proposition 1. \href{https://www.math.colostate.edu/~clayton/research/papers/BenedettoFickus.pdf}{Author manuscript}.
 \bibitem{mills14} T. Valiyaparampil, \emph{The first Mills number on fourteen vertices}, Project Lemma 001, v1.0.0 (2026). \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0}{Release and Lean proof}.
 \bibitem{canli} A. Canli, \emph{A fifteen-block covering on seventy points}, \href{https://quantavane.com/results/coverings/c-70-21-2/}{Quantavane construction}.
+\bibitem{afrati} F. N. Afrati et al., \emph{Assignment problems of different-sized inputs in MapReduce}, Secs.~2.2 and 10. \href{https://arxiv.org/abs/1507.04461}{arXiv:1507.04461}.
+\bibitem{koumarelas} I. K. Koumarelas, A. Naskos and A. Gounaris, \emph{Binary Theta-Joins using MapReduce: Efficiency Analysis and Improvements}, Sec.~3, \href{https://ceur-ws.org/Vol-1133/paper-02.pdf}{CEUR Workshop Proceedings, vol.~1133}.
 \end{thebibliography}
 \end{document}

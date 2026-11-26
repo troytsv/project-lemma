@@ -1,4 +1,14 @@
-# Priority review at the solution, 25 November 2026
+# Source and priority review
+
+## Formalization audit, local v1.1.0
+
+The new proof of the twenty-point value verifies a previously tabulated result. Its role is to isolate scale four as the only missing formal case. Exact-parameter, bounded clique-cover and recent computational-results searches yielded no earlier proof for the forty-point optimum. Recent public portfolios include covering results at other parameters. A table or index does not exclude unpublished work. [Gordon, Kuperberg and Patashnik](https://arxiv.org/abs/math/9502238) · [Quantavane results](https://quantavane.com/results/)
+
+The scaled problem is an additive-capacity assignment of the complete bipartite edge set. Searches included X2Y mapping schemas, unit inputs, reducer counts, Cartesian joins, biclique covers with vertex budgets, discrete grids, and perimeter-constrained rectangular partitions. Afrati et al. use the same model in §2.2 and a reducer-count bound in Theorem 10.1. Koumarelas et al. §3 give the area bound. Equal-part product grids are also used in parallel query evaluation. Alon and Kleitman treat continuous geometric rectangle partitions with restrictions that differ from arbitrary discrete subsets. We found no prior exact divisibility theorem for these sizes. This is a potentially original specialization with uncertain priority. [Afrati et al.](https://arxiv.org/abs/1507.04461) · [Koumarelas et al.](https://ceur-ws.org/Vol-1133/paper-02.pdf) · [Beame, Koutris and Suciu](https://homes.cs.washington.edu/~suciu/paper_cr.pdf) · [Alon and Kleitman](https://web.math.princeton.edu/~nalon/PDFS/Publications2/Partitioning%20a%20rectangle%20into%20small%20perimeter%20rectangles.pdf)
+
+The dimension bound and frame potential are established linear algebra. Discounting cross excess on both populations yields the parameter-specific strict mean inequality, of possible independent interest. In other parameters the same centered-product identity and weighting apply, but the intersection range, dimension, per-row excess and the sign of the final bound must be recomputed. No general impossibility or universal optimality of either weight is asserted. [Mixon et al., Proposition 1](https://www.math.colostate.edu/~clayton/research/papers/BenedettoFickus.pdf) · [Horsley](https://arxiv.org/abs/1409.0485)
+
+## Historical solution-stage record, 25 November 2026
 
 **Decision.** Prepare the exact forty-point result and full ratio classification for review. Their validity follows from the proof and certificates. Historical priority remains unsettled.
 

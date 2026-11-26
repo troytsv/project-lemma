@@ -2,9 +2,9 @@ name: Problem 002 verification
 on:
   push:
     branches: [main]
-    paths: ['problems/002-cover-40-12-2/**', '.github/workflows/cover-40-12-2.yml']
+    paths: ['problems/002-cover-40-12-2/**', 'problems/001-mills-number-14/formal/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/cover-40-12-2.yml']
   pull_request:
-    paths: ['problems/002-cover-40-12-2/**', '.github/workflows/cover-40-12-2.yml']
+    paths: ['problems/002-cover-40-12-2/**', 'problems/001-mills-number-14/formal/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/cover-40-12-2.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
           pdflatex -halt-on-error -interaction=batchmode paper
           if grep -Ei 'undefined references|Citation .* undefined|undefined citations' paper.log; then exit 1; fi
   lean:
-    name: Lean proof component audits
+    name: Clean Lean build and end-to-end theorem gate
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     defaults:
@@ -62,7 +62,18 @@ jobs:
           printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
           tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
-      - name: Load pinned mathlib and check formal contracts
+      - name: Retrieve pinned upstream libraries
         run: |
-          lake exe cache get Mathlib.Tactic
-          lake env python3 ../../002-cover-40-12-2/solution/replay.py --lean-only
+          lake exe cache get Mathlib.Tactic Mathlib.Algebra.Order.Archimedean.Real.Basic Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.LinearAlgebra.Dimension.Constructions
+      - name: Rebuild the imported Problem 001 development
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          for dep in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              rev = subprocess.check_output(["git", "-C", ".lake/packages/" + dep["name"], "rev-parse", "HEAD"], text=True).strip()
+              assert rev == dep["rev"], dep["name"]
+          PY
+          lake --wfail build L14 Solution
+      - name: Rebuild Problem 002 and require every manuscript theorem contract
+        run: lake env python3 ../../002-cover-40-12-2/formal/rebuild.py

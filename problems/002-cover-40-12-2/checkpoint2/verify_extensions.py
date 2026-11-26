@@ -91,7 +91,9 @@ def verify(row,graded):
         def pack(proof,base,upper):
             tag=proof[0]
             if tag=="branch":
-                j,k,left,right=proof[1:];check(0<=j<len(base) and base[j]<=k<upper[j])
+                j,k,left,right=proof[1:]
+                check(type(j) is int and type(k) is int and
+                      0<=j<len(base) and base[j]<=k<upper[j])
                 pack(left,base,upper[:j]+[k]+upper[j+1:]);pack(right,base[:j]+[k+1]+base[j+1:],upper);return
             slack=[v-sum(l*c[i] for l,c in zip(base,cols)) for i,v in enumerate(room)]
             if tag=="over":check(min(slack)<0);return

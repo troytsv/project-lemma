@@ -64,10 +64,14 @@ class Workflow(unittest.TestCase):
         self.cli("ingest",self.batch(r,s))
         self.assertEqual(len(json.loads(self.cli("rank"))),2)
     def test_scores_handoff_and_revision(self):
-        r=self.prospective(); self.cli("ingest",self.batch(r))
+        r=dict(self.prospective(),formal="Lean target and a sound certificate checker")
+        self.cli("ingest",self.batch(r))
         rank=json.loads(self.cli("rank"))[0]
         self.assertEqual((rank["base"],rank["priority"]),(80,78.4))
-        self.assertIn(r["statement"],self.cli("handoff",r["key"]))
+        handoff=self.cli("handoff",r["key"])
+        self.assertIn(r["statement"],handoff)
+        self.assertIn(r["formal"],handoff)
+        self.assertIn("a completeness proof for any necessary search",handoff)
         rev=json.loads(self.cli("show",r["key"]))["revision"]
         p=self.dir/"revision.json"; p.write_text(json.dumps(dict(r,experiment="new evidence")))
         self.cli("revise",p,"--expected",rev); self.cli("revise",p,"--expected",rev,ok=False)

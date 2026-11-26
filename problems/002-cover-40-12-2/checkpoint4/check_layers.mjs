@@ -112,10 +112,12 @@ function check(core,marks=[]) {
   return {nodes,counts,lowSets,highTests,found};
 }
 if(!Number.isInteger(n)||n<20||n>26)throw Error('population out of range');
+if(!Number.isInteger(only)||only<0)throw Error('invalid case selector');
 if(exact && n!==20)throw Error('rank-five completion needs precisely twenty low points');
 const marked=process.argv.find(a=>a.startsWith('--d='));
 if(process.argv.includes('--two-catalogue')){
   const cases=JSON.parse(fs.readFileSync(new URL('two-catalogue.json',import.meta.url)));
+  if(!cases.length||only>cases.length)throw Error('no two-core cases selected');
   for(const [i,{core,marks}] of cases.entries()){
     if(only && i+1!==only)continue;
     if([...core,...marks].reduce((a,b)=>a^b,0)===0){
@@ -128,8 +130,11 @@ if(process.argv.includes('--two-catalogue')){
   }
 }else if(marked){
   const d=Number(marked.slice(4));
+  if(!/^--d=[0-5]$/.test(marked))throw Error('invalid number of marked doubles');
   const catalogue=JSON.parse(fs.readFileSync(new URL('../checkpoint2/enumeration/five_line_representatives.json',import.meta.url)));
+  if(!catalogue.length||only>catalogue.length)throw Error('no marked cases selected');
   for(const [i,lines] of catalogue.entries()){
+    if(only && i+1!==only)continue;
     const stats={cases:0,nodes:0,lowSets:0,highTests:0};
     const started=cpuUsage();
     for(let mask=0;mask<32;mask++)if(pc[mask]===d){
@@ -138,14 +143,18 @@ if(process.argv.includes('--two-catalogue')){
       if(out.found)throw Error('remaining case '+JSON.stringify({core,marks,low:out.found}));
       stats.cases++;stats.nodes+=out.nodes;stats.lowSets+=out.lowSets;stats.highTests+=out.highTests;
     }
+    if(!stats.cases)throw Error('no markings in catalogue row');
     const cpu=cpuUsage(started);
     console.log(JSON.stringify({n,d,catalogueRow:i+1,...stats,cpu:(cpu.user+cpu.system)/1e6}));
   }
-}else for(const [idx,lines] of cores.entries()){
-  if(only && only!==idx+1)continue;
-  const started=cpuUsage();
-  const out=check(lines.map(row=>row.reduce((a,b)=>a+(1<<b),0)));
-  const cpu=cpuUsage(started);
-  console.log(JSON.stringify({row:idx+1,n,...out,cpuSeconds:(cpu.user+cpu.system)/1e6}));
-  if((exact||lowOnly)&&out.found)throw Error('support survived');
+}else {
+  if(only>cores.length)throw Error('no four-core cases selected');
+  for(const [idx,lines] of cores.entries()){
+    if(only && only!==idx+1)continue;
+    const started=cpuUsage();
+    const out=check(lines.map(row=>row.reduce((a,b)=>a+(1<<b),0)));
+    const cpu=cpuUsage(started);
+    console.log(JSON.stringify({row:idx+1,n,...out,cpuSeconds:(cpu.user+cpu.system)/1e6}));
+    if((exact||lowOnly)&&out.found)throw Error('support survived');
+  }
 }

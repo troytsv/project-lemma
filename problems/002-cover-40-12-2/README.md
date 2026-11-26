@@ -1,6 +1,6 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Final result, 25 November 2026. The answer is sixteen.** Both the fifteen-block impossibility proof and the known sixteen-block construction have been checked locally. A weighted inequality combining rank-four and rank-five incidence vectors excludes every remaining case from the fourth checkpoint. This completes the positive-integer family: 17 at scale 1, 16 at scales 2 and 4, and 15 at all other scales. [Manuscript](paper/paper.pdf) · [Proof map and replay](solution/README.md) · [Historical priority](solution/PRIORITY.md) · [Local publication record](PUBLICATION.md)
+**Provisional local review draft v1.1.0.** The conventional computer-assisted argument gives sixteen. Lean verifies the interval (15 ≤ C(40,12,2) ≤ 16), the exact scaled bipartite theorem, and detailed restrictions on arbitrary fifteen-block covers. The unrestricted lower bound of sixteen and the resulting full family classification still require certified structural exclusions. [Local manuscript](paper/paper.pdf) · [Formal dependency map](formal/DEPENDENCIES.md) · [Review record](PUBLICATION.md)
 
 The dated checkpoints below preserve what had been established at the time of each investigation.
 

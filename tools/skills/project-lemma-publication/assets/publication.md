@@ -5,13 +5,13 @@ Record the problem ID, precise claim, version, and last reconciliation date here
 | Question | Assessment | Evidence or limitation |
 | --- | --- | --- |
 | Mathematical correctness | Pending proof review | |
-| Formal verification and scope | Pending assessment | |
+| Mandatory Lean publication gate | Blocked pending end-to-end verification | |
 | Historical novelty | Pending source search | |
 | Independent peer review | No review recorded | |
 
 ## Verification
 
-Record signed-off hypotheses and exclusions, adversarial objections and resolutions, certificate replay, formal contracts and axioms, dependency pins, clean-build commands and discrepancies between proof and formal statement. Identify the reviewer as human or AI and note reused dependency objects.
+Map each established original theorem to its manuscript location, independently reviewed proposition and Lean declaration. Record signed-off hypotheses and exclusions, adversarial objections and resolutions, certificate soundness and completeness, independent replay, audited transitive axioms, dependency pins and clean-build commands. Identify the reviewer as human or AI and note reused dependency objects. Label any theorem with a pending dependency or mismatch provisional and keep the completed-result publication gate blocked.
 
 ## Publication
 

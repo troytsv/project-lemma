@@ -1,3 +1,4 @@
+# Historical checkpoint replay. See VERIFICATION.md for the publication gate.
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $old=Join-Path $repo 'problems/001-mills-number-14/formal'
