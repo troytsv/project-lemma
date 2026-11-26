@@ -1,0 +1,29 @@
+# Triple-overlap matching in every full fifteen-block cover
+
+Write a point's *row* for its block membership set. Call a point low if its row has size four. For two low points sharing three blocks, call each the other's triple partner. Lean proves that all triple partners of a given low point have the same row. Together with the strict frame bound this eliminates zero doubled rows. Padding transfers this reduction to the original capacity-bounded feasibility problem. Padding can change individual rows.
+
+## When the two partners miss the same anchor
+
+A full block A containing only low points expends the entire available repetition budget inside A. To see this, put kᵢ = |A ∩ Bᵢ| on the fourteen other blocks. Their loads sum to 36. Double-counting ordered meetings of members of A gives Σ kᵢ² ≤ 96. Each integer k satisfies k² + 6 ≥ 5k, so the sum is at least 96. Equality forces every kᵢ to be two or three and every point of A to spend all five excess units inside A.
+
+Two such full blocks are impossible. A point in their intersection would have all five units of excess with other points of the intersection. An intersection of size two gives each member at most three units. In an intersection of size three the total would be fifteen, whereas symmetric pair contributions sum to an even number.
+
+Fix a low pivot and two low triple partners. If they miss the same pivot block, their missing exclusive group contains at least ten points. Distinct residual blocks for the two partners force every group member to rank at least six. This exhausts the twenty incidences above minimum replication. Every other point is low, including all points on the three common pivot blocks, contradicting the preceding uniqueness. The two partners therefore have the same residual block and identical rows. Its capacity forces exactly ten exclusive group members together with the two partners. [Lean proof](LowBlock.lean)
+
+## When the two partners miss different anchors
+
+Call the two missing-anchor exclusive groups A and B. Each has at least nine members, all of rank at least five. Write s = |A| + |B|. The partners force two different residual blocks. If s ≥ 20, all points outside those groups are low. Both common pivot blocks would then be full blocks of low points. Thus s ≤ 19. The remaining two exclusive groups C and D satisfy |C| + |D| ≥ 36 − s. The two triple partners expend four of the pivot's five excess units, leaving at most one more multi-anchor point among the other 37.
+
+Here is the inequality that removes the remaining cases without enumerating anchor layouts. In either common-anchor exclusive group G, let m and h be its low and high counts. The total number of high points is at most twenty and A and B supply at least eighteen, so h ≤ 2. In a residual block write l and u for the low and high counts from G, and k for the number of points in the whole common anchor in this block. Summed across residual blocks, l totals 3m and u totals at least 4h. Also Σ lk ≤ 8m. Each low point meets the twelve anchor members at most twenty times including itself, and its anchor block already accounts for twelve meetings.
+
+On an ordinary residual block, 5l + 2u ≤ l(l+u) + 6 ≤ lk + 6 for integers l ≥ 0 and 0 ≤ u ≤ 2. On either forced block, the block also contains its triple partner, a member of the common anchor outside G. Thus k ≥ l+u+1 and 5l+2u ≤ lk+3(l+u). There are nine ordinary residual blocks. If t counts the memberships from G in the two forced blocks, summing gives 7m+8h ≤ 54+3t, hence 7|G| ≤ 54+3t.
+
+The two forced blocks have at most 22−s free slots after their own partners and their respective forced groups. Applying the inequality to C and D gives 7(36−s) ≤ 108+3(22−s), hence 78 ≤ 4s. This contradicts s ≤ 19. Every inequality applies to physical points of the arbitrary covering. [Lean proof](ForkPressure.lean)
+
+## Consequence and verification
+
+The strict weighted frame bound implies that some two low points have identical rows or some low point has two distinct physical triple partners. Matching converts the latter alternative into a duplicate as well. Thus any full witness has between one and nine doubled types. The zero case is eliminated independently of the two-through-nine searches and of the exchange-forest theorem.
+
+One alternative to certifying nine multiplicity branches is to designate a doubled row and classify just its four blocks. Its two points take eight incidences, leaving forty incidences for the other 38 points. Each meets the anchor in at least one position. Up to permutations, the surplus two is a single triple, two identical pairs, two overlapping pairs, or two disjoint pairs. These are precisely the four records containing mask 15 in the independent anchor catalogue. Their sorted exclusive-group sizes are respectively (9,9,9,10), (8,8,10,10), (8,9,9,10), and (9,9,9,9). The new Lean equivalence justifies fixing a doubled row. The further four-way normalization and infeasibility of the eleven residual blocks still need certificates. [Historical catalogue and checker](../anchor/README.md)
+
+The independent conventional anchor program classifies 41 orbits and uses integer partitions to eliminate the different-missing layouts. The kernel proof uses no orbit catalogue, solver result or priced data file. The two independent contracts are `PublicationSpec.tripleMatching` and `PublicationSpec.doubledWitnessReduction`. The exported proofs of those two mathematical results passed a separate Lean4Lean replay of 10,340 declarations in 5.5 seconds. The export was 50,530,101 bytes, SHA-256 `570d6d473953f8d4cda884489e77b02c58552e1ec224dfd5ef16bcae3c816912`. Export from the compiled `ForkPressure` module using theorem names `CoverForty.Incidence.triple_partners_equal` and `CoverForty.Incidence.feasible_iff_with_double`, following the commands in [verification instructions](VERIFICATION.md).

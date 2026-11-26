@@ -1,6 +1,6 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Provisional local review draft v1.1.0.** The conventional computer-assisted argument gives sixteen. Lean verifies the interval (15 ≤ C(40,12,2) ≤ 16), the exact scaled bipartite theorem, and detailed restrictions on arbitrary fifteen-block covers. The unrestricted lower bound of sixteen and the resulting full family classification still require certified structural exclusions. [Local manuscript](paper/paper.pdf) · [Formal dependency map](formal/DEPENDENCIES.md) · [Review record](PUBLICATION.md)
+**Provisional local review draft v1.2.0.** The conventional argument gives sixteen. Lean verifies 15 ≤ C(40,12,2) ≤ 16, the scaled bipartite theorem and all other positive scales of the ratio family. It now proves that every full fifteen-block witness has at least one and at most nine doubled rank-four types. [Manuscript](paper/paper.pdf) · [Triple-partner matching proof](formal/TRIPLE-MATCHING.md) · [Open formal dependencies](formal/DEPENDENCIES.md)
 
 The dated checkpoints below preserve what had been established at the time of each investigation.
 

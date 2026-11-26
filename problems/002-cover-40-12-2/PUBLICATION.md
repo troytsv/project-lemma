@@ -1,6 +1,12 @@
 # Problem 002 publication record
 
-**Current decision — provisional local review draft v1.1.0.** The conventional proof and previous review archive are retained. The sixteen-block construction, the exact scaled bipartite theorem and every positive family scale other than four have end-to-end proofs. Three required declarations depend on the missing unrestricted fifteen-block exclusion. GitHub publication and Palomar registration are premature. The updated draft identifies the formalized results and the [dependency map](formal/DEPENDENCIES.md) identifies the uncertified implications. The full local structural replay and the failed formal publication gate are separate evidence.
+**Current decision — provisional local review draft v1.2.0.** The new [triple-partner matching proof](formal/TRIPLE-MATCHING.md) eliminates the zero-doubled-type case. Its two new contracts have kernel proofs and a successful independent Lean4Lean export check. The unrestricted forty-point obstruction remains open in Lean. GitHub publication and Palomar registration remain premature.
+
+All 31 Problem 002 modules compiled from fresh output with Lean 4.36.0. Eleven of fourteen manuscript contracts checked. The combined gate exited 1 for precisely the missing declarations `no_fifteen`, `ratio_four_exact` and `ratio_classification`. The clean build and contract check took about 5 minutes 38 seconds by log timestamps, reusing the previously rebuilt pinned Problem 001 libraries. The separate 50.5 MB proof export took 4.3 seconds to generate. Lean4Lean checked 10,340 declarations in 5.5 seconds. The independent anchor computation reproduced all 561 labelled layouts and 41 orbits in 0.172 CPU seconds. The conventional proof programs and certificates were unchanged since the full v1.1.0 replay. The new reference manuscript has seven pages.
+
+## Historical local review v1.1.0
+
+**provisional local review draft v1.1.0.** The conventional proof and previous review archive are retained. The sixteen-block construction, the exact scaled bipartite theorem and every positive family scale other than four have end-to-end proofs. Three required declarations depend on the missing unrestricted fifteen-block exclusion. GitHub publication and Palomar registration are premature. The updated draft identifies the formalized results and the [dependency map](formal/DEPENDENCIES.md) identifies the uncertified implications. The full local structural replay and the failed formal publication gate are separate evidence.
 
 ### Verification checkpoint
 

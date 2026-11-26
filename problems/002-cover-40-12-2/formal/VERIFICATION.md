@@ -28,6 +28,8 @@ Successful compilation of the source modules establishes the component results t
 | Exact family values outside scale four | `PublicationSpec.scalesExceptFour` | Every positive scale except four, with the scale-two value and proof independent of the scale-four exclusion. |
 | At most nine doubled rank-four types | `PublicationSpec.atMostNineDoubles` | Counts all distinct rank-four membership types shared by two distinct points. |
 | A singleton rank-four type exists | `PublicationSpec.existsSingletonLow` | Every hypothetical fifteen-block cover has a rank-four point whose membership type occurs exactly once. |
+| Triple-partner matching | `PublicationSpec.tripleMatching` | Two rank-four partners of the same rank-four point, each sharing three of its blocks, have identical rows in any full cover. |
+| Reduction to a doubled witness | `PublicationSpec.doubledWitnessReduction` | Arbitrary fifteen-block feasibility is equivalent to existence of a full witness with a repeated rank-four row. |
 
 From the Problem 002 directory, run `python3 -B solution/replay.py` for the independent conventional computation. It requires Node.js and runs separately from the Lean job. Its success provides independent computational evidence for the research argument. The publication gate requires the corresponding exclusions to follow within Lean.
 

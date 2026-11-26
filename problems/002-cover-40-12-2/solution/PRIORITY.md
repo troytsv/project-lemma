@@ -1,5 +1,9 @@
 # Source and priority review
 
+## Triple-partner matching, local v1.2.0
+
+The new counting proof verifies a claim previously obtained within this investigation by the 41-orbit anchor calculation. Convexity of integer intersection counts, parity of the degree sum and repetition budgets are established tools. Greig, Li and van Rees explicitly use an excess multigraph and constraints on minimum-replication points in block intersections, including their Lemma 3.4 attributed to Todorov. The parameter-specific full-block rigidity and residual inequality in our proof are recorded as proof simplifications. A focused search on block intersections, minimum replication and covering excess found no earlier result settling this parameter or the two remaining anchor totals. Historical priority remains uncertain. The earlier forty-point and bipartite source limitations below still apply. [Greig, Li and van Rees, full paper](https://citeseerx.ist.psu.edu/document?doi=539c8208e8dd780a564e2d51f800037bbce9bbbe&repid=rep1&type=pdf) · [Proof and exact scope](../formal/TRIPLE-MATCHING.md)
+
 ## Formalization audit, local v1.1.0
 
 The new proof of the twenty-point value verifies a previously tabulated result (1995, Table II, row 20, column 6). The Bulgarian Mathematical Union’s electronic proceedings index starts in 1999; it did not supply Todorov’s cited 1986 pp. 472–481. The La Jolla forty-point page again returned HTTP 502, and the successor history link remained inaccessible. [Conference archive](https://www.math.bas.bg/smb/conf.html) · [Gordon–Kuperberg–Patashnik, Table II](https://arxiv.org/html/math/9502238)

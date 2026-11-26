@@ -102,4 +102,16 @@ def existsSingletonLow : Prop :=
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
     ∃ x, (pointType B x).card = 4 ∧ ∀ y, pointType B y = pointType B x → y = x
 
+def tripleMatching : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    ∀ {x y z}, (pointType B x).card = 4 → (pointType B y).card = 4 →
+      (pointType B z).card = 4 → overlaps B x y = 3 → overlaps B x z = 3 →
+      pointType B y = pointType B z
+
+def doubledWitnessReduction : Prop :=
+  pairCover 40 12 15 ↔ ∃ B : Blocks, (∀ i, (B i).card = 12) ∧
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) ∧
+    ∃ x ∈ lowPoints B, ∃ y ∈ (lowPoints B).erase x, pointType B x = pointType B y
+
 end PublicationSpec

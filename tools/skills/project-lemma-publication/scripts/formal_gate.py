@@ -24,6 +24,8 @@ REQUIRED = {
         "all-scales-except-four": "PublicationSpec.scalesExceptFour",
         "at-most-nine-doubles": "PublicationSpec.atMostNineDoubles",
         "singleton-low-type": "PublicationSpec.existsSingletonLow",
+        "triple-partner-matching": "PublicationSpec.tripleMatching",
+        "doubled-witness-reduction": "PublicationSpec.doubledWitnessReduction",
     },
 }
 NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9']*(?:\.[A-Za-z_][A-Za-z_0-9']*)*")
