@@ -1,5 +1,16 @@
 # Seven doubled types
 
+The frozen v1.6.0 primary Lean build passed. Alternate replay of its
+unchunked root equality hit Lean4Lean's deterministic reduction limit,
+and NanoDa reached its separate 900-second limit on the same export.
+The current generator partitions the initial low-row filter by smallest
+coordinate and computes transverse masks by successive core rows.
+The case-one root equality alone then passed Lean4Lean in 4.7 seconds
+(738 declarations). The primary kernel also rebuilt each of the three
+new root modules, their exclusion proofs and the global seven-type
+exclusion. The [generator](../checkpoint2/extension/graded_root_proof.py)
+contains the finite partitions checked by Lean.
+
 Lean proves that a fifteen-block covering on forty points with block capacities at most twelve has at most six distinct doubled rank-four point types. The earlier lower bound of two applies after padding to full blocks; padding can change the number of doubled types.
 
 The proof first normalizes all seven doubled types using actual point embeddings and a single block permutation. Relabeling preserves their exact count. The seven-line catalogue has five representatives. The first, third and fourth use a graded search that branches on whether a particular residual rank-four type occurs. Each remaining low type occurs at most once; higher-rank points meet every protected row and jointly have at most twenty incidences above rank four. A price leaf verifies the lower charge on high rows and accounts for each underpriced low row once. A cardinality leaf counts how many possible low rows remain. The second representative has one underpriced row and fails a direct aggregate inequality. A single price excludes the fifth representative, even if the covering has additional doubled types.

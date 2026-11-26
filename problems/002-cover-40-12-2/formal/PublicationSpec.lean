@@ -169,6 +169,16 @@ noncomputable def fullAtMostFiveDoubles : Prop :=
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
     (repeatedLowTypes B).card ≤ 5
 
+noncomputable def fullAtMostFourDoubles : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (repeatedLowTypes B).card ≤ 4
+
+noncomputable def atMostFourDoubles : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card ≤ 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (repeatedLowTypes B).card ≤ 4
+
 noncomputable def atMostSevenDoubles : Prop :=
   ∀ {B : Blocks}, (∀ i, (B i).card ≤ 12) →
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
@@ -185,6 +195,22 @@ def fiveRowLayouts : List (Fin 5 → Nat) :=
    ![195,269,534,1066,2097], ![269,534,195,1066,2097], ![269,2097,195,534,1066]]
 
 def fixedRow : Fin 7 → Fin 5 := ![0,1,2,3,4,0,1]
+
+def fourMarkedLayouts : List (Fin 5 → Nat) :=
+  [![113,897,1170,7169,15], ![15,113,897,7169,1170], ![212,263,537,1121,170],
+   ![170,212,537,1121,263], ![269,534,1066,2097,195], ![195,534,1066,2097,269]]
+
+noncomputable def markedCoverCases : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    let d := (repeatedLowTypes B).card
+    d ∈ ([2,3,4] : List ℕ) ∧
+    ∃ R ∈ (if d = 4 then fourMarkedLayouts else fiveRowLayouts),
+      ∃ τ : Equiv.Perm (Fin 15), ∃ p : Fin 5 ↪ Fin 40,
+        (∀ j, (pointType B (p j)).map τ.toEmbedding =
+          univ.filter (fun i : Fin 15 => (R j).testBit i.val)) ∧
+        ∀ j, pointType B (p j) ∈ repeatedLowTypes B ↔
+          (if d = 2 then j.val < 2 else if d = 3 then 2 ≤ j.val else j ≠ 4)
 
 def eightResidualDesigns : Prop :=
   pairCover 40 12 15 ↔ ∃ R ∈ fiveRowLayouts, ∃ D : Fin 15 → Finset (Fin 33),

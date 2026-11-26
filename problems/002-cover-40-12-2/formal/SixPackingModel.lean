@@ -64,14 +64,15 @@ theorem stable {F : Finset Mask} (h : Realized codes F) (e : Equiv.Perm Block)
     rw [relabel_row,relabel_row] at eq
     exact one x hx y (map_injective _ eq)
 
-theorem structural_pool (small : d ≤ 10)
+theorem physical_singleton_pool (small : d ≤ 10)
     (shape : ∀ j, (core codes j).card = 4)
     (base_slots : base codes = (univ : Finset (Fin d × Bool)).val.map (fun t => core codes t.1))
     {B : Blocks} (full : ∀ i, (B i).card = 12)
     (cov : L14.CoversPairs B) (slots : Fin d × Bool ↪ Point)
     (realizes : ∀ j c, row B (slots (j,c)) = core codes j)
     (all : ∀ T ∈ ElevenCore.doubledTypes B, ∃ j, core codes j = T) :
-    ∃ F, Realized codes F ∧ 20 - 2*d ≤ F.card ∧ ∀ T ∈ F,
+    let F := ((low B) \ fixedPoints slots).image (row B)
+    Realized codes F ∧ 20 - 2*d ≤ F.card ∧ ∀ T ∈ F,
       T.card = 4 ∧ T ∉ base codes ∧ (∀ j, (core codes j ∩ T).Nonempty) ∧
         (∑ j, rowExcess (core codes j) T) ≤ 2 := by
   have cap (i : Block) := (full i).le
@@ -98,7 +99,9 @@ theorem structural_pool (small : d ≤ 10)
   rw [baseEq] at admit
   change F.card = K.card at fc
   have atLeast : 20 - 2*d ≤ F.card := by rw [fc,sel.card]; omega
-  refine ⟨F,⟨B,full,cov,P,K,parts,separate,pc,baseEq,rfl,sel.singleton⟩,atLeast,?_⟩
+  change Realized codes (((low B) \ P).image (row B)) ∧ _
+  rw [← same]
+  refine ⟨⟨B,full,cov,P,K,parts,separate,pc,baseEq,rfl,sel.singleton⟩,atLeast,?_⟩
   intro T ht
   have c4 := admit.rank_four T ht
   have own : rowExcess T T = 3 := by simp [rowExcess,c4]
@@ -116,6 +119,18 @@ theorem structural_pool (small : d ≤ 10)
   · rw [exactCharge] at charge
     omega
 
-#print axioms structural_pool
+theorem structural_pool (small : d ≤ 10)
+    (shape : ∀ j, (core codes j).card = 4)
+    (base_slots : base codes = (univ : Finset (Fin d × Bool)).val.map (fun t => core codes t.1))
+    {B : Blocks} (full : ∀ i, (B i).card = 12)
+    (cov : L14.CoversPairs B) (slots : Fin d × Bool ↪ Point)
+    (realizes : ∀ j c, row B (slots (j,c)) = core codes j)
+    (all : ∀ T ∈ ElevenCore.doubledTypes B, ∃ j, core codes j = T) :
+    ∃ F, Realized codes F ∧ 20 - 2*d ≤ F.card ∧ ∀ T ∈ F,
+      T.card = 4 ∧ T ∉ base codes ∧ (∀ j, (core codes j ∩ T).Nonempty) ∧
+        (∑ j, rowExcess (core codes j) T) ≤ 2 :=
+  ⟨_,physical_singleton_pool codes small shape base_slots full cov slots realizes all⟩
+
+#print axioms physical_singleton_pool
 
 end CoverForty.SixPacking

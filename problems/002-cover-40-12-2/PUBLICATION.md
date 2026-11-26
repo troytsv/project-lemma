@@ -1,6 +1,8 @@
 # Problem 002 publication record
 
-**Subsequent local proof.** All four six-type configurations are excluded in Lean. A hypothetical full cover now has two through five doubled rank-four types. [Proof, resource measurements and remaining cases](formal/SIX-BOUND.md)
+**Local review v1.7.0.** Lean excludes every configuration with five or more doubled rank-four types. Every hypothetical full cover falls into 22 explicitly marked layouts with two, three or four doubled types. Protected padding extends the upper bound of four to undersized blocks. The unrestricted lower bound and the exact classification at scale four remain open in Lean. [Theorem, certificate timings and remaining cases](formal/FOUR-BOUND.md) · [Review manuscript](paper/paper.pdf)
+
+**Six-type checkpoint.** All four six-type configurations were excluded in Lean. [Six-type proof](formal/SIX-BOUND.md)
 
 **Local review v1.6.0.** Lean restricts the five doubled types in an arbitrary full covering to two explicit configurations. One excluded geometry uses a 1,495-node kernel-checked packing proof. [Reduction and certificate audit](formal/FIVE-PACKING.md) · [Review manuscript](paper/paper.pdf)
 

@@ -59,18 +59,24 @@ def high_failure(loads, rooms, check_avoidance):
     return None
 
 
-def run(core, target, boundary, allow_light, check_avoidance, stop, emit=None):
-    masks = sorted(m for m in FOURS if m not in core and all(hit(m, t) for t in core)
+def run(core, target, boundary, allow_light, check_avoidance, stop, emit=None, fixed=()):
+    anchors = [*core, *fixed]
+    physical = [*core, *core, *fixed]
+    if any(hit(s,t) != 1 for s in fixed for t in anchors if t != s):
+        raise ValueError("the fixed singleton rows must be linear with all prescribed rows")
+    if len(set(anchors)) != len(anchors):
+        raise ValueError("prescribed types must be distinct")
+    masks = sorted(m for m in FOURS if m not in anchors and all(hit(m, t) for t in anchors)
                    and 2 * sum(hit(m, t) - 1 for t in core) <= 5)
     index = {m: i for i, m in enumerate(masks)}
-    coordinates = list(perms(core))
+    coordinates = list(perms(core, fixed))
     actions = [tuple(index[sum(1 << g[i] for i in range(15) if m >> i & 1)]
                      for m in masks) for g in coordinates]
     action_coordinates = dict(zip(actions, coordinates))
     pair = [[hit(a, b) - 1 for b in masks] for a in masks]
-    anchor_cost = [[hit(m, t) - 1 for t in core] for m in masks]
-    charges = [2 * sum(row) for row in anchor_cost]
-    fixed_loads = [2 * sum(m >> i & 1 for m in core) for i in range(15)]
+    anchor_cost = [[hit(m, t) - 1 for t in anchors] for m in masks]
+    charges = [sum(row) + sum(row[:len(core)]) for row in anchor_cost]
+    fixed_loads = [sum((m >> i) & 1 for m in physical) for i in range(15)]
     counts = Counter()
     survivors = []
 
@@ -78,7 +84,7 @@ def run(core, target, boundary, allow_light, check_avoidance, stop, emit=None):
         counts["nodes"] += 1
         if process_time() > stop:
             raise TimeoutError
-        types = core + [masks[i] for i in chosen]
+        types = anchors + [masks[i] for i in chosen]
         slots = {i: anchor_cost[i] + [pair[i][j] for j in chosen] for i in pool}
         remaining = {i: 5 - charges[i] - sum(pair[i][j] for j in chosen) for i in pool}
         live = [i for i in pool if remaining[i] >= 0 and min(slots[i]) >= 0
@@ -156,7 +162,8 @@ def run(core, target, boundary, allow_light, check_avoidance, stop, emit=None):
                      for j in sorted(orbit)]
             return output("split", left=left, right=right, pick=pick, moves=moves)
 
-    visit([], list(range(len(masks))), actions, [2] * len(core), fixed_loads, [False] * len(core))
+    visit([], list(range(len(masks))), actions, [2] * len(core) + [5] * len(fixed),
+          fixed_loads, [False] * len(anchors))
     return {"masks": len(masks), "automorphisms": len(actions), "stats": dict(counts),
             "survivors": [([masks[i] for i in chosen], why) for chosen, why in survivors]}
 

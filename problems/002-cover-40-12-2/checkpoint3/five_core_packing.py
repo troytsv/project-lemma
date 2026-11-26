@@ -6,16 +6,16 @@ import time
 from pathlib import Path
 
 
-def perms(core):
+def perms(core, fixed=()):
     """Enumerate block permutations preserving the unordered set of doubled rows."""
     def signatures(rows):
         return [sum(((mask >> i) & 1) << j for j, mask in enumerate(rows))
                 for i in range(15)]
 
-    source = signatures(core)
+    source = signatures((*core, *fixed))
     groups = {s: [i for i in range(15) if source[i] == s] for s in source}
     for rows in itertools.permutations(core):
-        target = signatures(rows)
+        target = signatures((*rows, *fixed))
         if sorted(source) != sorted(target):
             continue
         options = []

@@ -1,6 +1,8 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Subsequent local proof.** All four six-type configurations are excluded in Lean. A hypothetical full cover now has two through five doubled rank-four types. [Proof, resource measurements and remaining cases](formal/SIX-BOUND.md)
+**Local review v1.7.0.** Lean excludes every configuration with five or more doubled rank-four types. Every hypothetical full cover falls into 22 explicitly marked layouts with two, three or four doubled types. Protected padding extends the upper bound of four to undersized blocks. The unrestricted lower bound and the exact classification at scale four remain open in Lean. [Theorem, certificate timings and remaining cases](formal/FOUR-BOUND.md) · [Review manuscript](paper/paper.pdf)
+
+**Six-type checkpoint.** All four six-type configurations were excluded in Lean. [Six-type proof](formal/SIX-BOUND.md)
 
 **Local review v1.6.0.** A full hypothetical fifteen-block cover has two through six doubled rank-four types. At exactly five, Lean reduces all coverings to two explicit geometries. The conventional exclusion at scale four still awaits complete Lean verification. [Exact-five proof and reproduction](formal/FIVE-PACKING.md) · [Seven-type exclusion](formal/SEVEN-BOUND.md) · [Review manuscript](paper/paper.pdf)
 

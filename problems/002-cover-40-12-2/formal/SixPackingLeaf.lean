@@ -104,6 +104,45 @@ theorem root_possible {d : ℕ} (codes : Fin d → ℕ) (small : d ≤ 10)
   have enters := checked m hm (fun j => and_ne_zero (allHits j)) raw
   exact mem_union_right _ (List.mem_toFinset.mpr (List.mem_map_of_mem enters))
 
+/-- Prescribed singleton masks may seed the search. Every remaining mask covers
+each prescribed point and satisfies the doubled-core intersection budget. -/
+theorem marked_root_possible {d : ℕ} (codes : Fin d → ℕ) (small : d ≤ 10)
+    (shape : ∀ j, (core codes j).card = 4)
+    (base_slots : base codes = (univ : Finset (Fin d × Bool)).val.map (fun t => core codes t.1))
+    {fixed pool : List ℕ}
+    (checked : ∀ m ∈ chooseMasks (List.finRange 15) 4,
+      (∀ j, codes j &&& m ≠ 0) → (∑ j, maskExtra (codes j) m) ≤ 2 →
+      (∀ a ∈ fixed, a &&& m ≠ 0) → m ∈ fixed ∨ m ∈ pool)
+    {B : Blocks} (full : ∀ i, (B i).card = 12) (cov : L14.CoversPairs B)
+    (slots : Fin d × Bool ↪ Point) (realizes : ∀ j c, row B (slots (j,c)) = core codes j)
+    (all : ∀ T ∈ ElevenCore.doubledTypes B, ∃ j, core codes j = T)
+    (marks : ∀ a ∈ fixed, ∃ x ∈ low B \ fixedPoints slots, row B x = maskRow a) :
+    State codes (20 - 2*d) fixed pool := by
+  let K := low B \ fixedPoints slots
+  let F := K.image (row B)
+  obtain ⟨real,sz,dom⟩ := physical_singleton_pool codes small shape base_slots full cov slots realizes all
+  refine ⟨F,real,?_,?_,sz⟩
+  · intro T ht
+    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp ht)
+    obtain ⟨x,hx,e⟩ := marks a ha
+    exact mem_image.mpr ⟨x,hx,e⟩
+  · intro T ht
+    obtain ⟨size,_,hits,cost⟩ := dom T ht
+    obtain ⟨m,hm,rfl⟩ := mask_complete size
+    obtain ⟨y,_,ey⟩ := mem_image.mp ht
+    have hmks (a : ℕ) (ha : a ∈ fixed) : a &&& m ≠ 0 := by
+      obtain ⟨x,_,ex⟩ := marks a ha
+      apply and_ne_zero
+      rw [← ex,← ey]
+      exact card_pos.mp (positive_hits cov x y)
+    have budget : (∑ j : Fin d, maskExtra (codes j) m) ≤ 2 := by
+      simp only [maskExtra_eq]
+      exact cost
+    have hr := checked m hm (fun j => and_ne_zero (hits j)) budget hmks
+    rcases hr with h | h
+    · exact mem_union_left _ (List.mem_toFinset.mpr (List.mem_map_of_mem h))
+    · exact mem_union_right _ (List.mem_toFinset.mpr (List.mem_map_of_mem h))
+
 inductive BoundaryWitness where
   | emptyPool
   | unpayable (r : ℕ)

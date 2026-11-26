@@ -30,3 +30,26 @@ The dimension bound and frame potential are established linear algebra. Discount
 | Scaled bipartite covering and multiplicity | Use the existing area bound and product grid. The arbitrary-subset nine-block divisibility refinement was not found in the sources reviewed. Greig, Li and van Rees previously used the five-unit excess obstruction to triple repetition. These earlier contributions are credited. [Bipartite and registry audit](../checkpoint3/NOVELTY.md) · [Thirteen-block paper](https://utilitasmathematica.com/index.php/Index/article/view/419) |
 
 The exact-parameter and Palomar-title searches were repeated at the solution. The indexed results included other AI-assisted covering proofs at different parameters. The live La Jolla target page returned HTTP 502 and the successor repository history page was inaccessible to this search. Their earlier same-day audit and the concrete cover remain the basis for comparison. Todorov's 1986 proceedings table, his complete 1989 article and Mills's full 1979 article remain historical gaps. A failed title search or an inaccessible page cannot establish priority. [La Jolla target](https://ljcr.dmgordon.org/cover/show_cover.php?v=40&k=12&t=2) · [Successor history](https://www.coveringrepository.com/history.aspx?id=109636) · [Earlier full source audit](../checkpoint3/NOVELTY.md)
+## November 26 marked-cover checkpoint
+
+Searches for the exact covering parameters, duplicated incidence patterns,
+bounded intersecting hypergraphs, excess graphs and small-block formal
+coverings found established methods closely related to parts of our argument.
+The all-to-all comparison paper already describes identical block memberships,
+removing duplicates in a weighted model, and the incident-weight inequality
+behind the basic row-excess count. The recent formal bounds for
+C(24,14,4) and C(25,15,5) use matching restrictions and Gram-matrix
+arguments at other parameters. Neither source supplies the missing
+forty-point exclusion. The protected padding observation is an elementary
+finite-set extension. We claim no historical priority for it. The 22-layout
+reduction is verified here, with its priority undetermined. The historical
+Mills and Todorov gaps recorded above remain material. The La Jolla
+target returned HTTP 502 and the successor history page was inaccessible
+in this recheck. [Duplicate points and weighted incidence](https://link.springer.com/article/10.1007/s10623-024-01418-6) · [Formal covering bounds and dependencies](https://github.com/jamesyc/covering)
+
+For the remaining computational exclusions, certifying clique and coloring
+algorithms provide precedent. The PB-Catcher/PBLean demonstration uses
+native reduction, so importing its demonstrated trust configuration would
+introduce an axiom outside the project's publication policy. An independently
+verified encoding and kernel-reduced checker are still needed for that route.
+[Certifying clique and coloring](https://ciaranm.github.io/papers/cp2020-certifying-clique-mcs.pdf) · [PB-Catcher source and trust discussion](https://github.com/leansolving/pb-catcher)
