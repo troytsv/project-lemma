@@ -65,17 +65,45 @@ private theorem mixedRow {B : Blocks} (cover : L14.CoversPairs B) (H : Finset Po
   simp only [spent,sum_add_distrib,← mul_sum,sum_const,nsmul_eq_mul] at *
   linarith
 
-private theorem highRowWithLow {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+/-- Number of ordered pairs of distinct points of H with equal incidence rows. -/
+def twinPairs (B : Blocks) (H : Finset Point) : ℕ :=
+  ∑ x ∈ H, ∑ y ∈ H.erase x, if row B x = row B y then 1 else 0
+
+theorem hits_eq_iff_rows_eq {B : Blocks} {x y : Point} {k : ℕ}
+    (rx : rank B x = k) (ry : rank B y = k) :
+    hits B x y = k ↔ row B x = row B y := by
+  constructor
+  · intro h
+    have ax : row B x ∩ row B y = row B x :=
+      eq_of_subset_of_card_le inter_subset_left (by change rank B x ≤ hits B x y; omega)
+    have ay : row B x ∩ row B y = row B y :=
+      eq_of_subset_of_card_le inter_subset_right (by change rank B y ≤ hits B x y; omega)
+    exact ax.symm.trans ay
+  · intro e
+    simpa [hits,e,rank] using ry
+
+private theorem highRowPriced {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
     (cover : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5)
-    (x : Point) (hx : x ∈ H) :
-    ∑ y ∈ H, (kernel B x y)^2 ≤ 4/9*H.card + 160/3 - 8/3*spent B x (low B) := by
+    (x : Point) (hx : x ∈ H) (s d : ℝ) (hs : 0 ≤ s)
+    (cost : ∀ e : ℕ, e ≤ 4 → ((e:ℝ)-2/3)^2 ≤ 4/9+s*e+d*(if e=4 then 1 else 0)) :
+    ∑ y ∈ H, (kernel B x y)^2 ≤ 4/9*H.card + 32/3 + s*(16-spent B x (low B)) +
+      d*(∑ y ∈ H.erase x, if row B x = row B y then (1:ℝ) else 0) := by
   have rx := hr x hx
   have each (y : Point) (hy : y ∈ H.erase x) :
-      (kernel B x y)^2 ≤ 4/9 + 8/3*excess B x y := by
+      (kernel B x y)^2 ≤ 4/9 + s*excess B x y +
+        d*(if row B x = row B y then 1 else 0) := by
+    have ry := hr y (mem_of_mem_erase hy)
     have bound := emax cover x y
-    have pair := CoverForty.high_pair (excess B x y) (by omega)
-    rw [kform cover,rx,hr y (mem_of_mem_erase hy)]
-    convert pair using 1; push_cast; ring
+    have eq : excess B x y = 4 ↔ row B x = row B y := by
+      rw [← hits_eq_iff_rows_eq rx ry]
+      have pos := positive_hits cover x y
+      unfold excess; omega
+    have p := cost (excess B x y) (by omega)
+    simp only [eq] at p
+    rw [kform cover,rx,ry]
+    convert p using 1
+    push_cast
+    ring
   have h := sum_le_sum each
   have outsideL : x ∉ low B := by simp [low,rx]
   have disj : Disjoint (H.erase x) (low B) := by
@@ -91,7 +119,16 @@ private theorem highRowWithLow {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
   rw [← sum_erase_add (s := H) (f := fun y => (kernel B x y)^2) hx,kernel_diag,rx]
   have eq : ((H.erase x).card : ℝ) + 1 = H.card := by exact_mod_cast card_erase_add_one hx
   push_cast at *
+  nlinarith only [h,eq,mul_nonneg hs (sub_nonneg.mpr budget)]
+
+private theorem highRowWithLow {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cover : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5)
+    (x : Point) (hx : x ∈ H) :
+    ∑ y ∈ H, (kernel B x y)^2 ≤ 4/9*H.card + 160/3 - 8/3*spent B x (low B) := by
+  have h := highRowPriced cap cover H hr x hx (8/3) 0 (by norm_num)
+    (fun e he => by simpa using CoverForty.high_pair e he)
   linarith
+
 private theorem highRow {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
     (cover : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5)
     (x : Point) (hx : x ∈ H) :
@@ -176,16 +213,120 @@ private theorem spent_swap (B : Blocks) (L H : Finset Point) :
   rw [sum_comm]
   exact sum_congr rfl fun y _ => sum_congr rfl fun x _ => by simp [excess,hits,inter_comm]
 
+private theorem twinHighMoment {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cov : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5) :
+    moment B H H ≤ 4/9*(H.card : ℝ)^2 + 112/3*H.card + 4*twinPairs B H -
+      5/3*(∑ x ∈ low B, spent B x H) := by
+  have pair (e : ℕ) (he : e ≤ 4) :
+      ((e:ℝ)-2/3)^2 ≤ 4/9+(5/3)*e+4*(if e=4 then 1 else 0) := by
+    interval_cases e <;> norm_num
+  have each := sum_le_sum (s := H) (fun x hx =>
+    highRowPriced cap cov H hr x hx (5/3) 4 (by norm_num) pair)
+  change moment B H H ≤ _ at each
+  simp only [mul_sub,sum_add_distrib,sum_sub_distrib,sum_const,nsmul_eq_mul,
+    ← mul_sum,spent_swap B (low B) H] at each
+  unfold twinPairs
+  push_cast
+  nlinarith only [each]
+
+/-- Weighted trace bound with the full-intersection rank-five contribution
+counted separately. Both populations are actual points of the cover. -/
+theorem twin_frame {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cov : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5) :
+    let n : ℝ := (low B).card
+    let t : ℝ := H.card
+    (44/15*n + 2/3*t)^2 ≤ 14*(43/5*n + n^2/225 + 13/3*n + totalBonus B +
+      2*n*t/45 + (4/9*t^2 + 112/3*t + 4*twinPairs B H)/25) := by
+  dsimp only
+  have lr : ∀ x ∈ low B, rank B x = 4 := fun _ h => (mem_filter.mp h).2
+  obtain ⟨a,b,_⟩ := moments cap cov H hr
+  have c := twinHighMoment cap cov H hr
+  have fr := joint_frame_with (1/5) B (low B) H lr hr
+  nlinarith only [a,b,c,fr]
+
+/-- A low point pays twice for any intersection with a repeated high row. -/
+theorem quarter_twin_frame {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cov : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5)
+    (twin : ∀ y ∈ H, ∃ z ∈ H.erase y, row B y = row B z) :
+    let n : ℝ := (low B).card
+    let t : ℝ := H.card
+    (44/15*n + 5/6*t)^2 ≤ 14*(43/5*n + n^2/225 + 13/3*n + totalBonus B +
+      n*t/18 + (4/9*t^2 + 112/3*t + 4*twinPairs B H)/16) := by
+  dsimp only
+  have lr : ∀ x ∈ low B, rank B x = 4 := fun _ h => (mem_filter.mp h).2
+  have mixed (x : Point) (hx : x ∈ low B) :
+      ∑ y ∈ H, (kernel B x y)^2 ≤ H.card/9 + 4/3*spent B x H := by
+    have budget := lowBudget cap cov H hr x hx
+    have nonneg : 0 ≤ spent B x ((low B).erase x) := by unfold spent; positivity
+    have each (y : Point) (hy : y ∈ H) :
+        (kernel B x y)^2 ≤ 1/9 + 4/3*excess B x y := by
+      obtain ⟨z,hz,eq⟩ := twin y hy
+      have sub : ({y,z} : Finset Point) ⊆ H :=
+        insert_subset hy (singleton_subset_iff.mpr (mem_of_mem_erase hz))
+      have charged := sum_le_sum_of_subset_of_nonneg (f := fun z => (excess B x z : ℝ))
+        sub (fun _ _ _ => Nat.cast_nonneg _)
+      have ne := (mem_erase.mp hz).1
+      have ez : excess B x z = excess B x y := by simp [excess,hits,← eq]
+      have outside : y ∉ ({z} : Finset Point) := by simpa only [mem_singleton] using ne.symm
+      simp only [sum_insert outside,sum_singleton,ez] at charged
+      change _ ≤ spent B x H at charged
+      have bound : excess B x y ≤ 2 := by
+        have h : (excess B x y : ℝ) ≤ 5/2 := by linarith
+        by_contra! bad
+        have h3 : (3 : ℝ) ≤ excess B x y := by exact_mod_cast bad
+        linarith
+      have pair (e : ℕ) (he : e ≤ 2) :
+          ((e : ℝ)-1/3)^2 ≤ 1/9 + 4/3*e := by interval_cases e <;> norm_num
+      rw [kform cov,lr x hx,hr y hy]
+      convert pair (excess B x y) bound using 1
+      push_cast
+      ring
+    have h := sum_le_sum each
+    simp only [spent,sum_add_distrib,← mul_sum,sum_const,nsmul_eq_mul] at *
+    linarith
+  have b := sum_le_sum mixed
+  change moment B (low B) H ≤ _ at b
+  simp only [sum_add_distrib,← mul_sum,sum_const,nsmul_eq_mul] at b
+  obtain ⟨a,_,_⟩ := moments cap cov H hr
+  have c := twinHighMoment cap cov H hr
+  have fr := joint_frame_with (1/4) B (low B) H lr hr
+  have nonneg : 0 ≤ ∑ x ∈ low B, spent B x H := by unfold spent; positivity
+  nlinarith only [a,b,c,fr,nonneg]
+
+theorem quarter_twin_frame_21 {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cov : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5)
+    (twin : ∀ y ∈ H, ∃ z ∈ H.erase y, row B y = row B z)
+    (n : (low B).card = 21) (t : H.card = 18)
+    (q : totalBonus B ≤ 56) (r : twinPairs B H ≤ 50) : False := by
+  have f := quarter_twin_frame cap cov H hr twin
+  rw [n,t] at f
+  have qr : (totalBonus B : ℝ) ≤ 56 := by exact_mod_cast q
+  have rr : (twinPairs B H : ℝ) ≤ 50 := by exact_mod_cast r
+  norm_num at f
+  linarith
+
+theorem quarter_twin_frame_20 {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cov : L14.CoversPairs B) (H : Finset Point) (hr : ∀ y ∈ H, rank B y = 5)
+    (twin : ∀ y ∈ H, ∃ z ∈ H.erase y, row B y = row B z)
+    (n : (low B).card = 20) (t : H.card = 20)
+    (q : totalBonus B ≤ 52) (r : twinPairs B H ≤ 20) : False := by
+  have f := quarter_twin_frame cap cov H hr twin
+  rw [n,t] at f
+  have qr : (totalBonus B : ℝ) ≤ 52 := by exact_mod_cast q
+  have rr : (twinPairs B H : ℝ) ≤ 20 := by exact_mod_cast r
+  norm_num at f
+  linarith
+
 /-- Charging mixed incidence excess to both populations permits weight 1/5.
 At every low population the mean ordered bonus per low point exceeds two. -/
-theorem mean_bonus_gt_two {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
-    (cover : L14.CoversPairs B) : 2*(low B).card < totalBonus B := by
+theorem population_bonus_bound {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cover : L14.CoversPairs B) : 2*(low B).card + (if 22 ≤ (low B).card then 14 else 0) < totalBonus B := by
   by_contra! small
-  have bonusR : (totalBonus B : ℝ) ≤ 2*((low B).card:ℝ) := by exact_mod_cast small
+  have bonusR : (totalBonus B : ℝ) ≤ 2*((low B).card:ℝ) + (if 22 ≤ (low B).card then 14 else 0) := by exact_mod_cast small
   have ⟨lo,pop⟩ := population cap cover
   have lr : ∀ x ∈ low B, rank B x = 4 := fun _ h => (mem_filter.mp h).2
   have low20 : (20:ℝ) ≤ (low B).card := by exact_mod_cast lo
-  by_cases hi : (low B).card ≤ 24
+  by_cases hi : (low B).card ≤ 25
   · obtain ⟨H,hsub,hcard⟩ := exists_subset_card_eq (s := five B)
         (show 60-2*(low B).card ≤ (five B).card by omega)
     have hr : ∀ y ∈ H, rank B y = 5 := fun y hy => (mem_filter.mp (hsub hy)).2
@@ -200,16 +341,26 @@ theorem mean_bonus_gt_two {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
     have f := joint_frame_with (1/5) B (low B) H lr hr
     rw [eq] at b c f
     have cpos : 0 ≤ ∑ x ∈ low B, spent B x H := by unfold spent; positivity
-    nlinarith [sq_nonneg (((low B).card:ℝ)-20)]
+    by_cases big : 22 ≤ (low B).card
+    · simp only [big,ite_true] at bonusR
+      have large : (22:ℝ) ≤ (low B).card := by exact_mod_cast big
+      nlinarith [sq_nonneg (((low B).card:ℝ)-22)]
+    · simp only [big,ite_false,add_zero] at bonusR
+      nlinarith [sq_nonneg (((low B).card:ℝ)-20)]
   · have hr : ∀ x ∈ (∅ : Finset Point), rank B x = 5 := by simp
     obtain ⟨a,_,_⟩ := moments cap cover ∅ hr
     have f := joint_frame B (low B) ∅ lr hr
     have emptyR (S : Finset Point) : moment B S ∅ = 0 := by simp [moment]
     simp only [spent,sum_empty,sum_const_zero,card_empty,Nat.cast_zero,mul_zero,emptyR,
       add_zero,sub_zero] at a f
-    have h25 : 25 ≤ (low B).card := by omega
-    have r25 : (25:ℝ) ≤ (low B).card := by exact_mod_cast h25
-    nlinarith [sq_nonneg (((low B).card:ℝ)-25)]
+    have h26 : 26 ≤ (low B).card := by omega
+    have r26 : (26:ℝ) ≤ (low B).card := by exact_mod_cast h26
+    simp only [show 22 ≤ (low B).card by omega,ite_true] at bonusR
+    nlinarith [sq_nonneg (((low B).card:ℝ)-26)]
+
+theorem mean_bonus_gt_two {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
+    (cover : L14.CoversPairs B) : 2*(low B).card < totalBonus B :=
+  (Nat.le_add_right _ _).trans_lt (population_bonus_bound cap cover)
 
 /-- A cover must contain a repeated low type or a low point with two distinct
 physical low partners meeting it in three blocks. -/
@@ -253,6 +404,9 @@ theorem duplicate_or_fork {B : Blocks} (cap : ∀ i, (B i).card ≤ 12)
   simp only [sum_const,smul_eq_mul] at h
   omega
 
+#print axioms twin_frame
+#print axioms quarter_twin_frame_21
+#print axioms quarter_twin_frame_20
 #print axioms duplicate_or_fork
 #print axioms mean_bonus_gt_two
 #print axioms large_bonus

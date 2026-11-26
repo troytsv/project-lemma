@@ -3,7 +3,7 @@
 Use Lean 4.36.0 and the Mathlib revision pinned in the Problem 001 `formal/lake-manifest.json`. From `problems/001-mills-number-14/formal` in a clean checkout, run the following with Python 3.10 or newer. The first command installs the pinned upstream build artifacts. Lake verifies the project source build separately.
 
 ```sh
-lake exe cache get Mathlib.Tactic Mathlib.Algebra.Order.Archimedean.Real.Basic Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.LinearAlgebra.Dimension.Constructions
+lake exe cache get Mathlib.Tactic Mathlib.Algebra.Order.Archimedean.Real.Basic Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.Combinatorics.SetFamily.Shatter
 lake --wfail build L14 Solution
 lake env python3 -B ../../002-cover-40-12-2/formal/rebuild.py
 ```
@@ -34,6 +34,8 @@ Successful compilation of the source modules establishes the component results t
 From the Problem 002 directory, run `python3 -B solution/replay.py` for the independent conventional computation. It requires Node.js and runs separately from the Lean job. Its success provides independent computational evidence for the research argument. The publication gate requires the corresponding exclusions to follow within Lean.
 
 The contracts `PublicationSpec.fourLayoutReduction`, `PublicationSpec.tenGroupHigh` and `PublicationSpec.fourResidualBounds` check the reduction to four fixed residual graphs, the ten-point group restriction, and both bounds for all four graphs. The [four-graph audit](FOUR-GRAPHS.md) gives export commands, point ordering and the scope of each check.
+
+The independent `oneDoubleHighTriple` contract checks the twenty-point population and the existence of a rank-five type of multiplicity at least three in the one-double branch. The [rank-five checkpoint](RANK-FIVE.md) records the proof, numerical evidence and remaining links.
 
 ## Exported proof recheck
 

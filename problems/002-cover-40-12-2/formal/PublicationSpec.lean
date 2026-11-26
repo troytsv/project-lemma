@@ -141,4 +141,12 @@ def residualCover (c : Fin 4) (b : ℕ) : Prop :=
 def fourResidualBounds : Prop :=
   ∀ c, residualCover c 12 ∧ ∀ b, residualCover c b → 11 ≤ b
 
+noncomputable def oneDoubleHighTriple : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (repeatedLowTypes B).card = 1 →
+    (lowPoints B).card = 20 ∧ ∃ x ∈ univ.filter (fun y => (pointType B y).card = 5),
+      3 ≤ ((univ.filter (fun y => (pointType B y).card = 5)).filter
+        (fun y => pointType B y = pointType B x)).card
+
 end PublicationSpec
