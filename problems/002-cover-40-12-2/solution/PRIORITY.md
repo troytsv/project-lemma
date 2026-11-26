@@ -1,5 +1,9 @@
 # Source and priority review
 
+## Rooted two-distance word families and five-row completions, 26 November 2026
+
+The present pencil obstruction adds a local degree restriction at a repeated word and tests two-symbol transversals. The two-distance bound is established prior work. The search by distance spectrum, hitting sets and covering completions located a recent result with distances {2,4} and lengths at least six, and earlier completion classifications for different covering parameters. Neither implies the present rooted length-four {2,3} calculation or its physical hypotheses. The repository still lists a sixteen-block construction. We located no previous proof of the unrestricted lower bound or these two five-row alternatives. First discovery remains uncertain, including the older texts listed below. [Two-weight codes](https://arxiv.org/abs/2005.13623) · [Recent distance-code theorem](https://arxiv.org/abs/2610.30615) · [Prior covering completion theorem](https://dmgordon.org/papers/c-12-6-3.pdf) · [Repository entry](https://www.coveringrepository.com/systems.aspx?k=12)
+
 ## Two-distance pencil words, 26 November 2026
 
 The nine-word upper bound is known from Delsarte's method. For ternary length four, the degree-two Krawtchouk polynomial is 24 at distance zero and −3 at distances two and three. Adding three gives the polynomial in Boyvalenkov, Delchev, Zinoviev and Zinoviev's Theorem 4 with bound 27/3. The equality condition in that theorem explains the vanishing second moment. We reuse the bound and give an integer verification because the individual moment values are also needed at eight words. Intersecting vectors in direct products are an established research area. [On two-weight codes, §4.1](https://arxiv.org/pdf/2005.13623) · [Extremal intersecting families in products](https://www.sciencedirect.com/science/article/abs/pii/S0012365X22002321)

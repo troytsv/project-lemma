@@ -258,4 +258,25 @@ noncomputable def exactFiveSurvivors : Prop :=
       ∃ τ : Equiv.Perm (Fin 15), ∃ slots : Fin 5 × Bool ↪ Fin 40, ∀ j c,
         pointType (fun i => B (τ.symm i)) (slots (j,c)) = univ.filter (fun i : Fin 15 => (R j).testBit i.val)
 
+noncomputable def sixteenMarkedLayouts : Prop :=
+  coverCasesFrom (fun _ => fiveRowLayouts.drop 2) (fourMarkedLayouts.drop 2)
+
+def lastTwoFiveRows : List (Fin 5 → Nat) :=
+  [![170,212,263,537,1121], ![195,269,534,1066,2097]]
+
+noncomputable def twoCoreFeasibility : Prop :=
+  pairCover 40 12 15 ↔ ∃ R ∈ lastTwoFiveRows, ∃ B : Blocks,
+    (∀ i, (B i).card = 12) ∧ (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) ∧
+    ∃ p : Fin 5 ↪ Fin 40, ∀ j, pointType B (p j) =
+      univ.filter (fun i : Fin 15 => (R j).testBit i.val)
+
+noncomputable def excludesSingleTransverse : Prop :=
+  let mask := fun (m : ℕ) => univ.filter (fun i : Fin 15 => m.testBit i.val)
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (∀ j : Fin 4, ∃ x, pointType B x = mask (![15,113,897,7169] j)) →
+    mask 1170 ∈ repeatedLowTypes B →
+    (∀ T ∈ repeatedLowTypes B, T = mask 1170 ∨
+      ∃ j : Fin 4, T = mask (![15,113,897,7169] j)) → False
+
 end PublicationSpec

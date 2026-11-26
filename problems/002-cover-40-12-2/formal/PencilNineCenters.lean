@@ -72,9 +72,9 @@ theorem five_petal_slots {B : Blocks} (full : ∀ i, (B i).card = 12)
   change (∑ x ∈ B 0 \ K, n x) ≤ _
   omega
 
-private theorem regular_misses {B : Blocks} (cov : L14.CoversPairs B)
-    (size : (lowWords B).card = 9) (equal : NineMarginalEquality (lowWords B))
-    (light : ∀ i a, wordMarginal (lowWords B) i a ≤ 7)
+theorem regular_misses_of_no_cross {B : Blocks} (cov : L14.CoversPairs B)
+    (noCross : ∀ {i j : Fin 4}, i ≠ j → ∀ a b : Fin 3,
+      (∀ w ∈ lowWords B, w i = a ∨ w j = b) → False)
     {x : Point} (reg : petalDegree B x = 2) :
     ∃ k, (row B x ∩ petalSet k).card = 2 ∧ ∃ c, wordMarginal (lowWords B) k c = 0 := by
   have card := (centerPetalPairs_degree B x).trans reg
@@ -107,7 +107,7 @@ private theorem regular_misses {B : Blocks} (cov : L14.CoversPairs B)
     rcases hit w hw with ha | hb
     · exact out (mem_insert.mpr (Or.inl (same.symm.trans ha)))
     · exact out (mem_insert.mpr (Or.inr (mem_singleton.mpr (same.symm.trans hb))))
-  · exact (nine_no_cross_cover size equal light same a b hit).elim
+  · exact (noCross same a b hit).elim
 
 theorem pencil_centers_force_two_missing {B : Blocks} (full : ∀ i, (B i).card = 12)
     (cov : L14.CoversPairs B) (anch : Fin 4 → Point) (ar : ∀ j, row B (anch j) = ray j)
@@ -148,7 +148,7 @@ theorem pencil_nine_centers_impossible {B : Blocks} (full : ∀ i, (B i).card = 
   have light : ∀ i a, wordMarginal (lowWords B) i a ≤ 7 :=
     low_words_load_of_rays (fun i => (full i).le) cov anch ar
   obtain ⟨i,j,a,b,ne,ha,hb⟩ := pencil_centers_force_two_missing full cov anch ar
-    (fun _ _ reg => regular_misses cov size equal light reg)
+    (fun _ _ reg => regular_misses_of_no_cross cov (nine_no_cross_cover size equal light) reg)
   exact nine_no_two_missing equal ne ha hb
 
 #print axioms pencil_centers_force_two_missing

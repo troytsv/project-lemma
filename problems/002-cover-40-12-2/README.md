@@ -1,6 +1,6 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Local review v1.9.0.** Four rank-four rows through one block with disjoint remaining coordinates force a repeated rank-four row outside that block. Lean rules out two more marked layouts and leaves 19 possible layouts for a hypothetical full cover. The unrestricted lower bound at scale four still requires a formal proof. [Proof and reproducibility](formal/PENCIL-WORD-BOUND.md) · [Review manuscript](paper/paper.pdf)
+**Local review v1.10.0.** Lean reduces unrestricted fifteen-block feasibility to two explicit five-row extension problems. Sixteen markings survive across the two geometries. The sixteen-block witness is verified, and the lower bound at scale four remains provisional. [Proof and reproducibility](formal/PENCIL-TRANSVERSE.md) · [Review manuscript](paper/paper.pdf)
 
 **Historical review v1.7.0.** The complete five-type exclusion and marked normalization reduced the problem to 22 layouts. [Earlier proof, certificate timings and cases](formal/FOUR-BOUND.md)
 
