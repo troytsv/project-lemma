@@ -7,12 +7,12 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \title{The covering number \(C(40,12,2)\) is sixteen}
 \author{Troy Valiyaparampil\\{\small Project Lemma, with mathematical and computational work by OpenAI Codex}}
-\date{Provisional local review draft, version 1.8.0\\26 November 2026}
+\date{Provisional local review draft, version 1.9.0\\26 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 We give a computer-assisted argument that sixteen twelve-element subsets are necessary and sufficient to cover all pairs on forty points.
-The upper bound comes from doubling a known twenty-point covering. The conventional lower bound combines a classification of repeated rank-four incidence types, finite extension checks and a weighted frame inequality. This determines \(C(10s,3s,2)\) for every positive integer \(s\). Lean verifies the upper construction and the scaled cross-pair theorem. Any full fifteen-block cover would have two, three or four doubled rank-four types and realize one of eight, eight or five marked layouts, respectively. The pencil exclusion proves that no block belongs to more than three doubled rank-four types. Fifteen-block feasibility is also equivalent to feasibility of one of eight fixed residual designs on 33 points. The conventional checker excludes the configurations that remain open in Lean. The principal lower bound and full classification await end-to-end Lean verification.
+The upper bound comes from doubling a known twenty-point covering. The conventional lower bound combines a classification of repeated rank-four incidence types, finite extension checks and a weighted frame inequality. This determines \(C(10s,3s,2)\) for every positive integer \(s\). Lean verifies the upper construction and the scaled cross-pair theorem. Any full fifteen-block cover would have two, three or four doubled rank-four types and realize one of seven, seven or five marked layouts, respectively. The pencil arguments prove the per-block bound of three doubled rank-four types and exclude two more marked layouts by a two-distance code bound. Fifteen-block feasibility is also equivalent to feasibility of one of eight fixed residual designs on 33 points. The conventional checker excludes the configurations that remain open in Lean. The principal lower bound and full classification await end-to-end Lean verification.
 \end{abstract}
 
 \section{Statement and setting}
@@ -113,17 +113,39 @@ The two petals and the spare of each center point partition the exterior into gr
 
 Lean checks both contradictions, including the physical capacities and the passages to the word families, in \texttt{PencilSlack}, \texttt{PencilAllHigh}, \texttt{PencilCode}, and \texttt{PencilExclusion}. Protected padding preserves the pencil if it existed in an undersized cover, which proves the capacity-twelve statement.
 
+\subsection{Four rays with distinct exterior low types}
+A full cover containing a four-ray pencil must repeat a rank-four type outside the center. Let \(W\) comprise its \(N\) distinct exterior low types as ternary words of length four. Any two agree in at least one position by pair coverage. Agreement in three would force every low point to avoid the intersection of the two differing petal blocks by the triple-intersection budget. The ray point lies in both blocks, a contradiction. The two Hamming distances are therefore restricted to 2 and 3.
+
+For a symbol \(a\), put \(g_a(u)=3[\,u=a\,]-1\). For each pair of positions \(i<j\) and symbols \(a,b\), put \(f_{ijab}(w)=g_a(w_i)g_b(w_j)\). The feature inner product is \(216\) on the diagonal and \(-27\) at either allowed distance. Summing the squares of the feature sums gives
+\[
+  \sum_{i<j}\sum_{a,b}
+  \left(\sum_{w\in W} f_{ijab}(w)\right)^2=27N(9-N).
+\]
+This is the degree-two Delsarte bound for this code. The classical linear programming method and its application to two-distance codes are discussed by Boyvalenkov et al.~\cite{two-weight}. Here the bound gives \(N\le9\).
+
+Reserve one point on each ray. The floor on petal occupancy is \(4\cdot3+8\cdot2+28\cdot4=140\), with only four slots above it. At least four of the eight other center points therefore occupy exactly two petals. The three petals on any one ray have 36 slots, at least 28 of which are used by exterior points and three by the reserved ray point. At most five can be used by unreserved center points. Consequently, if each of the four two-petal center points takes both petals in a single ray, at least two different rays omit a symbol from \(W\).
+
+For \(N=9\) all the feature sums vanish. Write \(m_i(a)\) for a symbol count and \(m_{ij}(a,b)\) for a joint count. Then
+\[
+  3m_{ij}(a,b)=m_i(a)+m_j(b)-3 .
+\]
+The marginal counts are multiples of three and at most seven. Two symbols in different rays could cover \(W\) only if both had marginal count six, by inclusion--exclusion and the equality above. Each of those rays would then omit a symbol, which would make the right-hand side negative for the two omitted symbols. Thus both petals of each two-petal center point lie on the same ray. The center occupancy bound forces two omitted symbols on distinct rays, giving the same contradiction. Thus there are at most eight distinct exterior low types.
+
+Suppose the exterior low rows are all distinct. There are at least eight exterior low points, hence \(N=8\). All twelve center points are now low, since there are at least twenty low points altogether. A full low block uses each of its points' excess budget internally, so every center point meets every exterior word exactly once. A two-petal center point using different rays would split \(W\) into the disjoint sets using its two symbols. For those symbols the joint count would be zero and the marginal counts would sum to eight. The corresponding feature sum would be \(-16\), whose square exceeds the total \(27\cdot8\cdot(9-8)=216\). Again the two petals lie on one ray and the center capacity forces omissions on two rays. The resulting mixed alphabet of sizes \(2,2,3,3\) has 36 candidate words. Lean checks the complete include-or-exclude search and finds that a family with the required distances has at most seven words. This contradicts \(N=8\).
+
+The proof applies to the two marked pencil layouts in which all doubled types are rays. The three other retained pencil layouts have a doubled transverse type, so their exterior low types already repeat.
+
 \paragraph{Marked reductions at exactly two, three or four doubles.}
 Lean proves that a full cover in any of these cases contains five types meeting pairwise in exactly one coordinate, including all its doubled types. The others among the five are singleton types. After one permutation of the original block coordinates the selected types have one of the following normalized layouts:
 \begin{center}\small
 \begin{tabular}{ccl}\toprule
 Doubled types & Catalogue entries & Positions of the doubled types\\\midrule
-2 & 8 & first two\\
-3 & 8 & last three\\
+2 & 7 & first two\\
+3 & 7 & last three\\
 4 & 5 & first four\\
 \bottomrule\end{tabular}
 \end{center}
-For exactly two or three doubles, the two marked lines have the minority multiplicity. The line permutations preserve the two marked and three unmarked positions, so the eight surviving layouts above apply in both cases. With exactly four doubles, the fifth line has the unique singleton mark. The coordinate and line transports give six representatives for this marking. Theorem~\ref{pencil} eliminates the one in which the four doubled types share a block, leaving five. The resulting 21 layouts are necessary conditions for the exact multiplicities. The remaining extension exclusions are conventional.
+For exactly two or three doubles, the two marked lines have the minority multiplicity. The line permutations preserve the two marked and three unmarked positions. Of the eight candidate layouts for each count, the distinct-exterior argument eliminates one in each, leaving seven. With exactly four doubles, the fifth line has the unique singleton mark. The coordinate and line transports give six representatives for this marking. Theorem~\ref{pencil} eliminates the one in which the four doubled types share a block, leaving five. The resulting 19 layouts are necessary conditions for the exact multiplicities. The remaining extension exclusions are conventional.
 
 \section{A weighted trace certificate}\label{weighted}
 Exactly \(n-20\) high-rank incidences lie above the baseline of five. Consequently at least \(t=60-2n\) points have rank five. Choose any \(t\) of these. For a type \(T\) of rank \(r\), put \(u_T=\mathbf1_T-(r/15)\mathbf1\). All such vectors are orthogonal to the all-ones vector and \(\langle u_T,u_U\rangle=|T\cap U|-r_T r_U/15\). Give every physical rank-four point weight 1 and each selected rank-five point weight \(w=13/70\). Define
@@ -203,7 +225,7 @@ The verified doubled-type reduction gives a second route to the lower bound. Rem
 Each graph admits a twelve-block cover. The equal-pair example comes from removing four blocks of the historical doubled construction. Point exchanges give covers of the other three graphs. Conversely, lifting any residual cover with \(b\) blocks gives \(4+b\) blocks on forty points, so the verified fourteen-block lower bound gives \(b\ge11\). Thus each residual minimum is eleven or twelve. Lean checks all four witnesses and this lower bound.
 
 \section{Verification, provenance and priority}
-The supplementary archive contains exact integer certificates, independent catalogue and extension checkers, the two implementations of the small-core search, and earlier lower-bound replay receipts. Lean 4.36.0 checks the exact scaled bipartite theorem, the concrete sixteen-block construction, the indexed-cover interpretation of the conventional covering number, all positive scales except four, and the reduction of the entire classification to exclusion at scale four. The new declarations \texttt{twenty\_bonus\_gt\_52} and \texttt{at\_least\_two\_doubles} state the projected bound and its consequence for doubled types. The declarations \texttt{eight\_residual\_designs} and \texttt{full\_doubled\_types\_le\_four} state the residual equivalence and the upper bound for full blocks. The two latest contracts give the per-block bound in Theorem~\ref{pencil} and the reduction to 21 marked layouts. The exact-count reductions retain the original physical points and transport the selected type rows. The remaining conventional exclusions still require end-to-end Lean certification. The principal equality and full classification have provisional status. No independent human referee has examined this draft.
+The supplementary archive contains exact integer certificates, independent catalogue and extension checkers, the two implementations of the small-core search, and earlier lower-bound replay receipts. Lean 4.36.0 checks the exact scaled bipartite theorem, the concrete sixteen-block construction, the indexed-cover interpretation of the conventional covering number, all positive scales except four, and the reduction of the entire classification to exclusion at scale four. The new declarations \texttt{twenty\_bonus\_gt\_52} and \texttt{at\_least\_two\_doubles} state the projected bound and its consequence for doubled types. The declarations \texttt{eight\_residual\_designs} and \texttt{full\_doubled\_types\_le\_four} state the residual equivalence and the upper bound for full blocks. The per-block contract proves Theorem~\ref{pencil}, and the latest reduction gives 19 marked layouts. The exact-count reductions retain the original physical points and transport the selected type rows. The remaining conventional exclusions still require end-to-end Lean certification. The principal equality and full classification have provisional status. No independent human referee has examined this draft.
 
 Replication and excess-matrix methods have established precedents \cite{horsley,greig}; Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. We found no earlier exact result at \((40,12,2)\) or classification in this form. The full texts of Todorov's 1986 proceedings paper and 1989 article, and Mills's 1979 paper, were unavailable for this review. Historical priority remains open. The area argument and grid model have precedents. We located no earlier exact divisibility classification for arbitrary subsets with these parameters.
 
@@ -220,6 +242,7 @@ The author has supplied no funding or competing-interest declaration for this lo
 \bibitem{mills14} T. Valiyaparampil, \emph{The first Mills number on fourteen vertices}, Project Lemma 001, v1.0.0 (2026). \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0}{Release and Lean proof}.
 \bibitem{canli} A. Canli, \emph{A fifteen-block covering on seventy points}, \href{https://quantavane.com/results/coverings/c-70-21-2/}{Quantavane construction}.
 \bibitem{afrati} F. Afrati, S. Dolev, E. Korach, S. Sharma and J. D. Ullman, \emph{Assignment problems of different-sized inputs in MapReduce}, ACM Trans. Knowl. Discov. Data, \href{https://doi.org/10.1145/2987376}{DOI}. See \href{https://arxiv.org/abs/1507.04461}{preprint}, Sec.~2.2 and Theorem~10.1.
+\bibitem{two-weight} P. G. Boyvalenkov, K. V. Delchev, D. V. Zinoviev and V. A. Zinoviev, \emph{On two-weight codes}, 2020, Sec.~4.1. \href{https://arxiv.org/abs/2005.13623v3}{arXiv:2005.13623v3}.
 \bibitem{koumarelas} I. K. Koumarelas, A. Naskos and A. Gounaris, \emph{Binary Theta-Joins using MapReduce: Efficiency Analysis and Improvements}, EDBT/ICDT Workshops, CEUR 1133 (2014), 6--9, \href{https://ceur-ws.org/Vol-1133/paper-02.pdf}{Sec.~3}.
 \end{thebibliography}
 \end{document}

@@ -65,8 +65,14 @@ def root_representatives(core, pool, marked=()):
     return canonical, len(allowed)
 
 
-def search(core, deadline, trade, color, stronger, marked=()):
+def search(core, deadline, trade, color, stronger, marked=(), seven_copy=False):
     d = len(core)
+    if seven_copy:
+        rays = {113, 897, 7169}
+        if not ((set(core) == rays and set(marked) == {15, 1170}) or
+                (set(core) == rays | {1170} and set(marked) == {15})):
+            raise ValueError("seven-copy bounds require the marked normalized pencil")
+    petals = sum(1 << i for i in range(1, 13))
     target = 20 - 2*d - len(marked)
     if trade and d < 4:
         raise ValueError("two-for-two trade pruning in this probe is justified only at four doubles")
@@ -85,6 +91,8 @@ def search(core, deadline, trade, color, stronger, marked=()):
     nodes = color_prunes = anchor_prunes = load_prunes = trade_prunes = 0
 
     def root_room(m):
+        if seven_copy and m & 1 and (m & petals).bit_count() < 2:
+            return -1
         hits = tuple((m & t).bit_count() for t in core)
         if min(hits) == 0 or any(m & t == 0 for t in marked):
             return -1
@@ -94,6 +102,8 @@ def search(core, deadline, trade, color, stronger, marked=()):
     one = tuple(1 << j for j in range(len(pool)))
     root_mask, row_auts = root_representatives(core, pool, marked) if stronger else ((1 << len(pool)) - 1, 1)
     coord_set = tuple(sum(one[j] for j, m in enumerate(pool) if m >> i & 1) for i in range(15))
+    exceptional_centers = sum(one[j] for j, m in enumerate(pool)
+                              if m & 1 and (m & petals).bit_count() == 3) if seven_copy else 0
     e0 = {m: sum(one[j] for j, t in enumerate(pool) if (m & t).bit_count() == 1) for m in (*initial, *pool)}
     e1 = {m: sum(one[j] for j, t in enumerate(pool) if (m & t).bit_count() == 2) for m in (*initial, *pool)}
     e2 = {m: sum(one[j] for j, t in enumerate(pool) if (m & t).bit_count() == 3) for m in (*initial, *pool)}
@@ -137,6 +147,8 @@ def search(core, deadline, trade, color, stronger, marked=()):
         count = available.bit_count()
         if count < need:
             return None
+        if seven_copy and degrees[0] + min(need, (available & coord_set[0]).bit_count()) < 15 - d:
+            return None
         if (available & clean).bit_count() + sum(spare[:d]) < need or any(
             (available & e0[t]).bit_count() + room < need for t, room in zip(rows, spare)
         ):
@@ -155,6 +167,8 @@ def search(core, deadline, trade, color, stronger, marked=()):
             if tail.bit_count() < need - 1:
                 break
             m = pool[index]
+            if bit & exceptional_centers:
+                tail &= ~exceptional_centers
             mine = next(r for r in range(6) if bit & parts[r])
             partners = [i for i, t in enumerate(rows) if (m & t).bit_count() == 3]
             if len(partners) > 1 or (partners and paired[partners[0]]):
@@ -248,8 +262,19 @@ def main():
     parser.add_argument("--stronger", action="store_true",
                         help="Use setwise core symmetry at the root and a stronger coloring graph")
     parser.add_argument("--no-color", action="store_true")
+    parser.add_argument("--seven-copy", type=int, choices=(3, 4),
+                        help="Use the pencil's center population and one-incidence budget at this doubled count")
     args = parser.parse_args()
     start = process_time()
+    if args.seven_copy:
+        if args.case or args.marked_layout:
+            parser.error("select the seven-copy layout or a catalogue case")
+        core = (113, 897, 7169) if args.seven_copy == 3 else (113, 897, 1170, 7169)
+        marked = (15, 1170) if args.seven_copy == 3 else (15,)
+        result = search(core, start + args.seconds, args.trade, not args.no_color,
+                        args.stronger, marked, seven_copy=True)
+        print(json.dumps(dict(doubles=args.seven_copy, **result, cpu=process_time() - start)))
+        return
     if args.marked_layout:
         from four_colored_catalogue import colored_tables
         if args.case is not None:

@@ -46,8 +46,8 @@ theorem low_words_card {B : Blocks} (cap : ∀ i, (B i).card ≤ 12) (cov : L14.
   rw [all,card_image_of_injective _ inj]
   simp [outsideLow]
 
-theorem low_words_load {B : Blocks} (cap : ∀ i, (B i).card ≤ 12) (cov : L14.CoversPairs B)
-    {slots : Fin 4 × Bool ↪ Point} (r : Rays B slots) (k : Fin 4) (a : Fin 3) :
+theorem low_words_load_of_rays {B : Blocks} (cap : ∀ i, (B i).card ≤ 12) (cov : L14.CoversPairs B)
+    (anch : Fin 4 → Point) (r : ∀ j, row B (anch j) = ray j) (k : Fin 4) (a : Fin 3) :
     ((lowWords B).filter fun w => w k = a).card ≤ 7 := by
   classical
   let U := (lowWords B).filter fun w => w k = a
@@ -63,9 +63,13 @@ theorem low_words_load {B : Blocks} (cap : ∀ i, (B i).card ≤ 12) (cov : L14.
     have hit := (word_petal w.val k a).mpr (mem_filter.mp w.property).2
     rw [← eq w] at hit
     exact mem_inter.mpr ⟨hx w,(mem_filter.mp hit).2⟩
-  have bound := (card_le_card inside).trans (symbol_load_le_seven cap cov
-    (fun j => slots (j,false)) (fun j => r j false) k a)
+  have bound := (card_le_card inside).trans (symbol_load_le_seven cap cov anch r k a)
   simpa only [card_image_of_injective _ inj,card_univ,Fintype.card_coe] using bound
+
+theorem low_words_load {B : Blocks} (cap : ∀ i, (B i).card ≤ 12) (cov : L14.CoversPairs B)
+    {slots : Fin 4 × Bool ↪ Point} (r : Rays B slots) (k : Fin 4) (a : Fin 3) :
+    ((lowWords B).filter fun w => w k = a).card ≤ 7 :=
+  low_words_load_of_rays cap cov (fun j => slots (j,false)) (fun j => r j false) k a
 
 /-- An exterior point can avoid either spare and still project to a whole word.
 Each physical low word intersects this projection, including when the exterior

@@ -200,17 +200,20 @@ def fourMarkedLayouts : List (Fin 5 → Nat) :=
   [![113,897,1170,7169,15], ![15,113,897,7169,1170], ![212,263,537,1121,170],
    ![170,212,537,1121,263], ![269,534,1066,2097,195], ![195,534,1066,2097,269]]
 
-noncomputable def coverCasesWith (fourLayouts : List (Fin 5 → Nat)) : Prop :=
+noncomputable def coverCasesFrom (mixedLayouts : ℕ → List (Fin 5 → Nat))
+    (fourLayouts : List (Fin 5 → Nat)) : Prop :=
   ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
     let d := (repeatedLowTypes B).card
     d ∈ ([2,3,4] : List ℕ) ∧
-    ∃ R ∈ (if d = 4 then fourLayouts else fiveRowLayouts),
+    ∃ R ∈ (if d = 4 then fourLayouts else mixedLayouts d),
       ∃ τ : Equiv.Perm (Fin 15), ∃ p : Fin 5 ↪ Fin 40,
         (∀ j, (pointType B (p j)).map τ.toEmbedding =
           univ.filter (fun i : Fin 15 => (R j).testBit i.val)) ∧
         ∀ j, pointType B (p j) ∈ repeatedLowTypes B ↔
           (if d = 2 then j.val < 2 else if d = 3 then 2 ≤ j.val else j ≠ 4)
+
+noncomputable def coverCasesWith := coverCasesFrom (fun _ => fiveRowLayouts)
 
 noncomputable def markedCoverCases : Prop := coverCasesWith fourMarkedLayouts
 
@@ -219,6 +222,21 @@ def fiveNonpencilLayouts : List (Fin 5 → Nat) :=
    ![269,534,1066,2097,195], ![195,534,1066,2097,269]]
 
 noncomputable def markedWithoutPencil : Prop := coverCasesWith fiveNonpencilLayouts
+
+noncomputable def nineteenMarkedLayouts : Prop :=
+  coverCasesFrom (fun d => fiveRowLayouts.erase (if d = 2 then ![15,113,897,1170,7169]
+    else ![15,1170,113,897,7169])) fiveNonpencilLayouts
+
+/-- Four four-block rows through the common block, pairwise disjoint away from it.
+Coordinates are normalized to the four triples 1..3, 4..6, 7..9 and 10..12. -/
+noncomputable def exteriorRepeatedType : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (∀ j : Fin 4, ∃ x, pointType B x = univ.filter (fun i : Fin 15 =>
+      (![15,113,897,7169] j : Nat).testBit i.val)) →
+    let S := univ.filter (fun x => x ∉ B 0 ∧ (pointType B x).card = 4)
+    (S.image (pointType B)).card ≤ 8 ∧
+      ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ pointType B x = pointType B y
 
 noncomputable def threeThroughBlock : Prop :=
   ∀ {B : Blocks}, (∀ i, (B i).card ≤ 12) →

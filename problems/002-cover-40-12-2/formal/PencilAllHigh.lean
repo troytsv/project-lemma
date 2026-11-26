@@ -11,9 +11,8 @@ def centerPetalPairs (B : Blocks) (x : Point) : Finset (Fin 4 × Fin 3) :=
 private def pairBlock (p : Fin 4 × Fin 3) := petal p.1 p.2
 private theorem pairBlock_inj : Function.Injective pairBlock := petal_inj
 
-theorem centerPetalPairs_card {B : Blocks} (full : ∀ i, (B i).card = 12) (cov : L14.CoversPairs B)
-    {slots : Fin 4 × Bool ↪ Point} (r : Rays B slots) {x : Point} (hx : x ∈ centers B slots) :
-    (centerPetalPairs B x).card = 2 := by
+theorem centerPetalPairs_degree (B : Blocks) (x : Point) :
+    (centerPetalPairs B x).card = petalDegree B x := by
   have im : (centerPetalPairs B x).image pairBlock = row B x ∩ petalBlocks := by
     ext i
     constructor
@@ -23,9 +22,13 @@ theorem centerPetalPairs_card {B : Blocks} (full : ∀ i, (B i).card = 12) (cov 
     · intro hi
       obtain ⟨p, _, rfl⟩ := mem_image.mp (mem_inter.mp hi).2
       exact mem_image_of_mem _ (mem_filter.mpr ⟨mem_univ _, (mem_inter.mp hi).1⟩)
-  have h := center_petals full cov r hx
-  rw [← im, card_image_of_injective _ pairBlock_inj] at h
-  exact h
+  change _ = (row B x ∩ petalBlocks).card
+  rw [← im, card_image_of_injective _ pairBlock_inj]
+
+theorem centerPetalPairs_card {B : Blocks} (full : ∀ i, (B i).card = 12) (cov : L14.CoversPairs B)
+    {slots : Fin 4 × Bool ↪ Point} (r : Rays B slots) {x : Point} (hx : x ∈ centers B slots) :
+    (centerPetalPairs B x).card = 2 :=
+  (centerPetalPairs_degree B x).trans (center_petals full cov r hx)
 
 theorem centerPetalPairs_ray_card (B : Blocks) (x : Point) (k : Fin 4) :
     ((centerPetalPairs B x).filter (fun p => p.1 = k)).card = (row B x ∩ petalSet k).card := by

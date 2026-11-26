@@ -1,6 +1,6 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Local review v1.8.0.** Lean proves that no block can belong to four distinct doubled rank-four types. The analytical pencil exclusion leaves 21 marked layouts for a full hypothetical cover. The fifteen-block contradiction and the exact result at scale four remain pending. [Mathematical argument and verification](formal/PENCIL-EXCLUSION.md) · [Review manuscript](paper/paper.pdf)
+**Local review v1.9.0.** Four rank-four rows through one block with disjoint remaining coordinates force a repeated rank-four row outside that block. Lean rules out two more marked layouts and leaves 19 possible layouts for a hypothetical full cover. The unrestricted lower bound at scale four still requires a formal proof. [Proof and reproducibility](formal/PENCIL-WORD-BOUND.md) · [Review manuscript](paper/paper.pdf)
 
 **Historical review v1.7.0.** The complete five-type exclusion and marked normalization reduced the problem to 22 layouts. [Earlier proof, certificate timings and cases](formal/FOUR-BOUND.md)
 

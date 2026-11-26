@@ -1,8 +1,8 @@
 # Reproduce the Lean verification
 
-The v1.8.0 [proof map and replay measurements](PENCIL-EXCLUSION.md) record
-27 passing statement contracts. The complete 30-statement gate remains
-red on the unrestricted lower bound and its two dependent equalities.
+The v1.9.0 [proof map and replay measurements](PENCIL-WORD-BOUND.md) record
+29 passing statement contracts. The full inventory of 32 still reports three
+missing declarations for the unrestricted lower bound and its two dependent equalities.
 
 Use Lean 4.36.0 and the Mathlib revision pinned in the Problem 001 `formal/lake-manifest.json`. From `problems/001-mills-number-14/formal` in a clean checkout, run the following with Python 3.10 or newer. The first command installs the pinned upstream build artifacts. Lake verifies the project source build separately.
 
