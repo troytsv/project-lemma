@@ -1,6 +1,8 @@
 # Problem 002 publication record
 
-**Local review v1.7.0.** Lean excludes every configuration with five or more doubled rank-four types. Every hypothetical full cover falls into 22 explicitly marked layouts with two, three or four doubled types. Protected padding extends the upper bound of four to undersized blocks. The unrestricted lower bound and the exact classification at scale four remain open in Lean. [Theorem, certificate timings and remaining cases](formal/FOUR-BOUND.md) · [Review manuscript](paper/paper.pdf)
+**Local review v1.8.0.** Lean proves that no block can belong to four distinct doubled rank-four types. The analytical pencil exclusion leaves 21 marked layouts for a full hypothetical cover. The fifteen-block contradiction and the exact result at scale four remain pending. [Mathematical argument and verification](formal/PENCIL-EXCLUSION.md) · [Review manuscript](paper/paper.pdf)
+
+**Historical review v1.7.0.** The complete five-type exclusion and marked normalization reduced the problem to 22 layouts. [Earlier proof, certificate timings and cases](formal/FOUR-BOUND.md)
 
 **Six-type checkpoint.** All four six-type configurations were excluded in Lean. [Six-type proof](formal/SIX-BOUND.md)
 

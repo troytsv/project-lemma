@@ -200,17 +200,30 @@ def fourMarkedLayouts : List (Fin 5 → Nat) :=
   [![113,897,1170,7169,15], ![15,113,897,7169,1170], ![212,263,537,1121,170],
    ![170,212,537,1121,263], ![269,534,1066,2097,195], ![195,534,1066,2097,269]]
 
-noncomputable def markedCoverCases : Prop :=
+noncomputable def coverCasesWith (fourLayouts : List (Fin 5 → Nat)) : Prop :=
   ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
     let d := (repeatedLowTypes B).card
     d ∈ ([2,3,4] : List ℕ) ∧
-    ∃ R ∈ (if d = 4 then fourMarkedLayouts else fiveRowLayouts),
+    ∃ R ∈ (if d = 4 then fourLayouts else fiveRowLayouts),
       ∃ τ : Equiv.Perm (Fin 15), ∃ p : Fin 5 ↪ Fin 40,
         (∀ j, (pointType B (p j)).map τ.toEmbedding =
           univ.filter (fun i : Fin 15 => (R j).testBit i.val)) ∧
         ∀ j, pointType B (p j) ∈ repeatedLowTypes B ↔
           (if d = 2 then j.val < 2 else if d = 3 then 2 ≤ j.val else j ≠ 4)
+
+noncomputable def markedCoverCases : Prop := coverCasesWith fourMarkedLayouts
+
+def fiveNonpencilLayouts : List (Fin 5 → Nat) :=
+  [![113,897,1170,7169,15], ![212,263,537,1121,170], ![170,212,537,1121,263],
+   ![269,534,1066,2097,195], ![195,534,1066,2097,269]]
+
+noncomputable def markedWithoutPencil : Prop := coverCasesWith fiveNonpencilLayouts
+
+noncomputable def threeThroughBlock : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card ≤ 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    ∀ i : Fin 15, ((repeatedLowTypes B).filter (fun t => i ∈ t)).card ≤ 3
 
 def eightResidualDesigns : Prop :=
   pairCover 40 12 15 ↔ ∃ R ∈ fiveRowLayouts, ∃ D : Fin 15 → Finset (Fin 33),

@@ -2,7 +2,7 @@
 
 The conventional argument gives sixteen. The Lean theorem for an arbitrary forty-point cover currently gives 15 ≤ C(40,12,2) ≤ 16. All other positive scales of the 10:3 pair-cover family have exact Lean proofs. The one missing implication is that an arbitrary fifteen-block family with block sizes at most twelve fails to cover a pair. Three publication contracts depend on it. See the [independent statements and theorem inventory](VERIFICATION.md), [structural audit](STRUCTURAL-AUDIT.md), and [source review](../solution/PRIORITY.md).
 
-The [current proof](FOUR-BOUND.md) restricts all full covers to 22 marked layouts with two, three or four doubled types. The new certificate trees complete the exact-five exclusion. The outstanding implication is that none of the smaller marked layouts extends to a physical covering.
+The [analytical pencil exclusion](PENCIL-EXCLUSION.md) leaves 21 marked layouts. At most three distinct doubled types can contain any given block, including in undersized covers. The [five-type exclusion](FOUR-BOUND.md) bounds the total at four. The outstanding implication is that none of the remaining eight two-type, eight three-type or five four-type layouts extends to a physical covering.
 
 The [marked-five dependency map](MARKED-FIVE.md) covers the universal reduction to eight residual designs and the unconditional bound of seven doubled patterns. Older ranges below describe intermediate milestones.
 
