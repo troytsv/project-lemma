@@ -1,5 +1,56 @@
 # Twenty-point certificate route
 
+## Color-tree checkpoint
+
+The complete ordinary search exhausted all sixteen marked layouts in 214,432 nodes
+and 114.55 CPU seconds including graph preparation. A second run reproduced every
+per-layout count in 127.55 CPU seconds. The search checks the heredity of the charge,
+column and triple restrictions on every selected prefix. Thirty-two small independent
+enumerations, a planted compatible pair and two types of failure controls exercise
+the counting and branching paths. [Search, controls and per-layout receipts](../checkpoint4/sample_color_search.md)
+
+The Lean reduction from an arbitrary sample works with a list of actual physical
+copies of the five fixed types and a set of singleton codes. The predicate on these
+lists checks pair intersections, excess charges, column capacities, distinct triple
+partners and the restrictions on both differing columns. On every prefix belonging
+to a real sample it returns true. A certificate covers the eligible rows at a node
+with independent color classes and exceptional rows. If there are too few classes,
+the sample must use an exception. Checking the least such exception partitions all
+possibilities and decreases the number of rows still needed. The hint format can
+identify one concrete failed check per omitted row or pair. Lean checks that failure.
+An alternate kernel replayed the complete mask-54 exclusion, including its cover-model
+transfer, in 17.0 seconds (5,983 declarations).
+[Physical-to-numeric reduction](TwentySampleNumericDomain.lean) · [Checker soundness](TwentySampleColorTree.lean) · [Certificate transfer](TwentySampleHintTransfer.lean)
+
+In the first four-double marking eleven singleton extras remain. The four doubled axes
+each have room for two more excess intersections, so at least three distinct extras
+meet every doubled axis exactly once. The verified catalogue contains 46 possibilities,
+with five representatives under block relabeling: 6273, 2092, 2352, 928 and 1920.
+Lean excluded the first three representatives with complete per-branch certificates.
+It also proves that any sample with 1920 yields one with 6273 or 2352.
+The independent mask-54 branch is outside this list.
+[Five-case equivalence](TwentySampleFiveRoots.lean) · [1920 reduction](TwentySample1920.lean)
+
+**The entire first marking is now excluded in Lean.** After those three
+representatives and 1920 are excluded, all three remaining clean types
+928, 1416 and 1666 must occur. Eight further singleton rows remain.
+The doubled types 263, 537 and 1121 have only six excess units between
+them. At least two further rows must meet all three exactly once. Screening
+rank-four sets against the actual fixed copies and the forced triad leaves
+six such candidates, all in the excluded 6273 orbit. This closes the marking
+without evaluating the 1,269-node certificate for 928. The unrestricted
+sample reduction now has fifteen markings: three four-double, six
+three-double and six two-double.
+[Triad proof and six-mask catalogue](TwentySampleThreeClean.lean) · [Unrestricted fifteen-layout reduction](TwentySampleFirstMarking.lean)
+
+The full-domain certificate for a second marking (case 4, with 263, 537 and
+1121 doubled) has 16,860 nodes. Its compact archive can regenerate all 94
+Lean modules. Independent Python replay accepted every inference. Kernel
+checks of individual child modules exercise the transfer; the layout theorem
+requires the complete assembly. See the checked theorem inventory for the
+release status. [Compact input](../checkpoint4/color-certificates/layout-04.zip) ·
+[Regeneration instructions](../checkpoint4/emit_layout_hint_chunks.md)
+
 ## From an arbitrary cover to a finite test
 
 `TwentySample.unrestricted_sample` starts from a fifteen-block pair cover with capacities at most twelve. It pads, applies the sixteen-marked-layout theorem and selects exactly twenty actual rank-four points. Every copy of all five prescribed types is protected in that selection. This applies even when more than twenty rank-four points occur. The five fixed types supply five representatives and one additional copy for each of the two, three or four doubled types. Every other selected row is a singleton. [Physical selection](TwentySample.lean) · [Cover-to-sample theorem](TwentySampleModel.lean)

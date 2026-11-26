@@ -314,4 +314,14 @@ def firstFourForbidden : Prop :=
       1172,1185,338,588,1076] : List ℕ),
        univ.filter (fun i : Fin 15 => m.testBit i.val) ∉ M.toFinset
 
+/-- The first four-double marking permits no physical twenty-low sample. -/
+def firstMarkedSampleImpossible : Prop :=
+  ∀ M, ¬ sampleConditions 4 ![212,263,537,1121,170] M
+
+/-- Target-size samples after removing the first four-double marking. -/
+def fifteenSampleLayouts : Prop :=
+  pairCover 40 12 15 → ∃ d ∈ ([2,3,4] : List ℕ),
+    ∃ R ∈ (if d = 4 then fourMarkedLayouts.drop 3 else fiveRowLayouts.drop 2),
+    ∃ M, sampleConditions d R M
+
 end PublicationSpec

@@ -101,6 +101,30 @@ theorem sample_at_clean_representative {M : Prefix} (model : SampleModel 4 first
   exact mapped ▸ Multiset.mem_toFinset.mpr
     (Multiset.mem_map.mpr ⟨maskRow m,Multiset.mem_toFinset.mp inM,rfl⟩)
 
+/-- The three masks in the 928 orbit are the only clean inputs whose witness
+normalizes to 928. -/
+theorem sample_at_nontriad_representative {M : Prefix} (model : SampleModel 4 firstFour M)
+    {m : ℕ} (hm : m ∈ cleanCodes) (inM : maskRow m ∈ M.toFinset)
+    (notTriad : m ∉ ([928,1416,1666] : List ℕ)) :
+    ∃ r ∈ ([6273,2092,2352,1920] : List ℕ), ∃ N : Prefix,
+      SampleModel 4 firstFour N ∧ maskRow r ∈ N.toFinset := by
+  obtain ⟨w,hw,same⟩ := List.mem_map.mp (covers m hm)
+  obtain ⟨_,ci,li,fixed,color,mapped⟩ := witnesses_valid w hw
+  have target := (by decide +kernel : ∀ w ∈ witnesses,
+    w.source ∉ ([928,1416,1666] : List ℕ) → w.target ∈ ([6273,2092,2352,1920] : List ℕ))
+    w hw (same ▸ notTriad)
+  let e := Equiv.ofBijective w.columns (Finite.injective_iff_bijective.mp ci)
+  let σ := Equiv.ofBijective w.lines (Finite.injective_iff_bijective.mp li)
+  refine ⟨w.target,target,M.map (move e),model_move model e σ ?_ color,?_⟩
+  · intro j
+    rw [move,map_eq_image]
+    exact fixed j
+  · rw [← same] at inM
+    have moved : move e (maskRow w.source) = maskRow w.target := by
+      rw [move,map_eq_image]
+      exact mapped
+    exact moved ▸ Multiset.mem_toFinset.mpr
+      (Multiset.mem_map.mpr ⟨maskRow w.source,Multiset.mem_toFinset.mp inM,rfl⟩)
 #print axioms clean_orbit
 #print axioms sample_at_clean_representative
 end CoverForty.TwentySample

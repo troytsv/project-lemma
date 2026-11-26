@@ -50,3 +50,15 @@ At this stage of the argument, every full cover has at least two and at most nin
 ## Reproduction and readiness
 
 The committed workflow has separate jobs for the manuscript, conventional replay, and the mandatory Lean gate. The gate checks the exact independent statement and transitive axioms, allowing only propext, Classical.choice and Quot.sound. The dated v1.0.0 archive is a historical record. The current local archive includes its own copy of the upstream Problem 001 Lean sources and pin files. Compiled Mathlib dependencies can be obtained using the instructions in [VERIFICATION.md](VERIFICATION.md). The local formal rebuild uses a fresh output directory; independent kernel rechecking, conventional checks, and the intentionally failing full publication gate have separate reports. External registration of the combined result must await the unconditional theorem. The independent PublicationSpec is preparation for a future Comparator challenge; it assigns no external verification or review status.
+## Twenty-point color-tree dependencies
+
+The fixed physical copies and singleton codes in [TwentySampleNumericDomain.lean](TwentySampleNumericDomain.lean)
+give the exact domain for each marked layout. The hereditary charge and
+triple checks feed [TwentySampleColorTransfer.lean](TwentySampleColorTransfer.lean).
+Each certificate rules out the specified cardinality by a coloring and a
+complete split on exceptional rows. The optional per-query rejection hints
+are checked by [TwentySampleHintTransfer.lean](TwentySampleHintTransfer.lean).
+The three accepted representative exclusions feed the triad argument and
+then [TwentySampleFirstMarking.lean](TwentySampleFirstMarking.lean), which
+removes the first four-double marking. All other geometry and family
+dependencies appear in the preceding table.

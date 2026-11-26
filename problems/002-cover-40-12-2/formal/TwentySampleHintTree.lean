@@ -21,10 +21,12 @@ def hintQueries (base pool : List Nat) (colors : List (List Nat)) (roots : List 
 
 def hintByte (tape i : Nat) : Nat := (tape >>> (8*i)) % 256
 
-private def tapeCheck (reject : List Nat → Nat → Bool) (tape : Nat) :
+private def tapeCheckRead (read : Nat → Nat → Nat) (reject : List Nat → Nat → Bool) (tape : Nat) :
     List (List Nat) → Nat → Bool
   | [], _ => true
-  | q :: qs, i => reject q (hintByte tape i) && tapeCheck reject tape qs (i+1)
+  | q :: qs, i => reject q (read tape i) && tapeCheckRead read reject tape qs (i+1)
+
+private abbrev tapeCheck := tapeCheckRead hintByte
 
 private def zipCheck (f : α → β → Bool) : List α → List β → Bool
   | [], [] => true
@@ -42,21 +44,23 @@ def hintChildPool (colors : List (List Nat)) (roots : List Nat) (x : Nat) : List
 abbrev hintZipCheck := @zipCheck
 /-- The tape supplies proposed witnesses only. The supplied rejection test
 checks each witness against the corresponding actual row list. -/
-def hintCheck (reject : List Nat → Nat → Bool) :
+def hintCheckRead (read : Nat → Nat → Nat) (reject : List Nat → Nat → Bool) :
     Nat → List Nat → List Nat → Tree → Hints → Bool
   | 0, _, _, _, _ => false
   | k+1, base, pool, .node colors children, .node tape kids =>
     let roots := children.map Prod.fst
     let live := colors.flatten ++ roots
     decide (colors.length ≤ k) &&
-    tapeCheck reject tape (hintQueries base pool colors roots) 0 &&
-    zipCheck (fun p h => hintCheck reject k (p.1 :: base) (sparsePool live roots p.1) p.2 h)
+    tapeCheckRead read reject tape (hintQueries base pool colors roots) 0 &&
+    zipCheck (fun p h => hintCheckRead read reject k (p.1 :: base) (sparsePool live roots p.1) p.2 h)
       children kids
 
-private theorem tape_sound {reject : List Nat → Nat → Bool} {test : List Nat → Bool}
+abbrev hintCheck := hintCheckRead hintByte
+
+private theorem tape_sound (read : Nat → Nat → Nat) {reject : List Nat → Nat → Bool} {test : List Nat → Bool}
     (certified : ∀ q w, reject q w = true → test q = false)
     (tape : Nat) (queries : List (List Nat)) (i : Nat)
-    (verified : tapeCheck reject tape queries i = true) :
+    (verified : tapeCheckRead read reject tape queries i = true) :
     ∀ q ∈ queries, test q = false := by
   induction queries generalizing i with
   | nil => simp
@@ -64,7 +68,7 @@ private theorem tape_sound {reject : List Nat → Nat → Bool} {test : List Nat
     obtain ⟨head,tail⟩ := Bool.and_eq_true_iff.mp verified
     intro r hr
     rcases List.mem_cons.mp hr with rfl | mem
-    · exact certified r (hintByte tape i) head
+    · exact certified r (read tape i) head
     · exact ih (i+1) tail r mem
 
 private theorem color_sound (test : List Nat → Bool) (base color : List Nat)
@@ -99,13 +103,13 @@ private theorem zip_left {f : α → β → Bool} (xs : List α) (ys : List β)
       · exact ⟨h,first⟩
       · exact ih hs rest x mem
 
-theorem hintCheck_to_sparse {reject : List Nat → Nat → Bool} {test : List Nat → Bool}
+theorem hintCheckRead_to_sparse (read : Nat → Nat → Nat) {reject : List Nat → Nat → Bool} {test : List Nat → Bool}
     (certified : ∀ q w, reject q w = true → test q = false)
     (k : Nat) (base pool : List Nat) (tree : Tree) (hints : Hints)
-    (verified : hintCheck reject k base pool tree hints = true) :
+    (verified : hintCheckRead read reject k base pool tree hints = true) :
     sparseCheck test k base pool tree = true := by
   induction k generalizing base pool tree hints with
-  | zero => simp [hintCheck] at verified
+  | zero => simp [hintCheckRead] at verified
   | succ k ih =>
     obtain ⟨colors,children⟩ := tree
     obtain ⟨tape,kids⟩ := hints
@@ -113,7 +117,7 @@ theorem hintCheck_to_sparse {reject : List Nat → Nat → Bool} {test : List Na
     let live := colors.flatten ++ roots
     obtain ⟨head,sub⟩ := Bool.and_eq_true_iff.mp verified
     obtain ⟨bound,checks⟩ := Bool.and_eq_true_iff.mp head
-    have failed := tape_sound certified tape (hintQueries base pool colors roots) 0 checks
+    have failed := tape_sound read certified tape (hintQueries base pool colors roots) 0 checks
     have covers : pool.all (fun x => live.contains x || !test (x :: base)) = true := by
       apply List.all_eq_true.mpr
       intro x hx
@@ -137,6 +141,17 @@ theorem hintCheck_to_sparse {reject : List Nat → Nat → Bool} {test : List Na
       exact ih _ _ _ h yes
     exact Bool.and_eq_true_iff.mpr
       ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨bound,covers⟩,colorsOK⟩,kidsOK⟩
+
+theorem hintCheck_to_sparse {reject : List Nat → Nat → Bool} {test : List Nat → Bool}
+    (certified : ∀ q w, reject q w = true → test q = false)
+    (k : Nat) (base pool : List Nat) (tree : Tree) (hints : Hints)
+    (verified : hintCheck reject k base pool tree hints = true) :
+    sparseCheck test k base pool tree = true :=
+  hintCheckRead_to_sparse hintByte certified k base pool tree hints verified
+
+def hintIndex24 (tape i : Nat) := (tape >>> (24*i)) % (2^24)
+
+example : hintIndex24 (9 + (70000 <<< 24)) 1 = 70000 := by decide +kernel
 
 private def sampleReject (rows : List Nat) (byte : Nat) : Bool := byte == rows.length
 
