@@ -8,7 +8,7 @@ from time import perf_counter
 import json
 import subprocess
 
-from two_core_sat import COLUMNS, FIXED, MULTIPLICITY, CNF, fixed_cost, validate_witness
+from two_core_sat import COLUMNS, FIXED, MULTIPLICITY, CNF, excess, validate_witness
 
 
 class Counters(CNF):
@@ -44,10 +44,16 @@ class Counters(CNF):
         return self.merge(self.tree(leaves[:k],limit,exact),self.tree(leaves[k:],limit,exact),limit,exact)
 
 
-def encoding(light):
-    target = 11
-    masks=[m for m in range(1<<15) if m.bit_count()==4 and m not in FIXED
-           and all(m&r for r in FIXED) and fixed_cost(m)<=5]
+def encoding(light, required=()):
+    rows = (*FIXED, *required)
+    weights = (*MULTIPLICITY, *(1 for _ in required))
+    if len(set(rows)) != len(rows) or any(not 0 < r < 1 << 15 or r.bit_count() != 4 for r in required):
+        raise ValueError("required rows must be distinct extra four-block masks")
+    target = 20 - sum(weights)
+    if target < 1:
+        raise ValueError("expected a nonempty residual sample")
+    masks=[m for m in range(1<<15) if m.bit_count()==4 and m not in rows
+           and all(m&r for r in rows) and sum(w*excess(m,r) for r,w in zip(rows,weights))<=5]
     ids={m:i for i,m in enumerate(masks,1)}
     c=Counters(len(ids))
     total=c.tree(list(ids.values()),target+1,exact=True)
@@ -55,7 +61,7 @@ def encoding(light):
     c.clause(c.neg(c.threshold(total,target+1)))
     loads={}
     for bit in COLUMNS:
-        fixed=sum(w for m,w in zip(FIXED,MULTIPLICITY) if bit&m)
+        fixed=sum(w for m,w in zip(rows,weights) if bit&m)
         var=c.tree([v for m,v in ids.items() if m&bit],13-fixed)
         loads[bit]=[True]*fixed+var
         c.clause(c.neg(c.threshold(loads[bit],13)))
@@ -67,25 +73,25 @@ def encoding(light):
         return pair[i,j]
     # For exactly 20 physical rows, the self-inclusive charge is the
     # sum of four column loads minus 20 whenever the rows intersect.
-    for m in (*FIXED,*ids):
+    for m in (*rows,*ids):
         a,b,f,g=(bit for bit in COLUMNS if m&bit)
         L,R=pair_load(a,b),pair_load(f,g)
-        guard=() if m in FIXED else (-ids[m],)
+        guard=() if m in rows else (-ids[m],)
         for h in range(5,25):
             c.clause(*guard,c.neg(c.threshold(L,h)),c.neg(c.threshold(R,29-h)))
     for m,n in combinations(ids,2):
         if not m&n:c.clause(-ids[m],-ids[n])
     if light:
-        for m in (*FIXED,*ids):
-            fixed=sum((m&n).bit_count()==3 for n in FIXED)
+        for m in (*rows,*ids):
+            fixed=sum((m&n).bit_count()==3 for n in rows)
             partners=[ids[n] for n in ids if (m&n).bit_count()==3]
             c.at_most(partners,1-fixed,gate=ids.get(m))
-        for m,n in combinations((*FIXED,*ids),2):
+        for m,n in combinations((*rows,*ids),2):
             s=m&n
             if s.bit_count()!=3:continue
             a,b=m^s,n^s
             guard=[-ids[r] for r in (m,n) if r in ids]
-            if any(r&a and r&b for r in FIXED):
+            if any(r&a and r&b for r in rows):
                 c.clause(*guard)
                 continue
             for r,v in ids.items():

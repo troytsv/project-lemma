@@ -63,3 +63,21 @@ native reduction, so importing its demonstrated trust configuration would
 introduce an axiom outside the project's publication policy. An independently
 verified encoding and kernel-reduced checker are still needed for that route.
 [Certifying clique and coloring](https://ciaranm.github.io/papers/cp2020-certifying-clique-mcs.pdf) · [PB-Catcher source and trust discussion](https://github.com/leansolving/pb-catcher)
+
+The November 26 color-tree checkpoint searched again for the exact
+parameters, the scaled pair-cover family and covering bounds expressed in
+terms of the number of blocks. Theorems 16 and 18 of *Private Proximity
+Retrieval Codes* quote Mills and Todorov with explicit ranges. At strength
+two, the hypotheses of those two theorems do not include fifteen blocks.
+The current public results page for another covering-number project
+contained no match for the exact parameters. The successor covering table
+returned HTTP 403 on this particular recheck. Earlier construction evidence
+and the outstanding original-text access gaps remain in the record.
+The use of color classes to certify a clique bound has published precedent.
+Here the additional argument establishes the full implication from a
+physical covering to each hereditary row test and checks certificates
+against those tests. Historical priority for the exact value, family and
+sample reduction remains uncertain.
+[Published ratio bounds, Section III](https://yaakobi.net.technion.ac.il/files/2022/08/63_PPR_IT22.pdf) ·
+[Public covering results index](https://github.com/renidrag/covering) ·
+[Gocht et al., CP 2020](https://eprints.gla.ac.uk/221064/)
