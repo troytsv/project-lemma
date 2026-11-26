@@ -8,3 +8,14 @@
 * [Authors and licenses](CITATION.cff). Troy directed the investigation and selected this problem. Codex developed the mathematical and computational work. The manuscript credits earlier constructions and related models involved in earlier checks.
 
 The numbered research branch and release candidate are local. External release, registration, DOI, journal submission and notification require separate authorization. Previous Problem 001 correspondence does not authorize Problem 002 outreach.
+
+## Clean package acceptance
+
+Candidate source commit `882c475588c650ae55ed3c1d117638a872cff5f4` on the local research branch. The full nine-command replay completed from the extracted archive in 361.3 seconds. It checked the catalogues, exhaustive branch proofs, corrupted-certificate controls, all 780 pairs of the upper witness and the four strictly positive integer contradiction margins. All five formal modules passed a fresh extracted-source replay in 42.8 seconds with previously compiled pinned mathlib dependencies. The family lower-bound module was separately checked against Problem 001.
+
+All 201 archive entries matched their committed Git blobs. The PDF rebuilt byte-for-byte with Tectonic using `SOURCE_DATE_EPOCH=1795564800` and `tectonic --only-cached paper.tex`. All five pages were rendered and inspected. The citation file passed the CFF 1.2.0 schema, and the three-job CI configuration was parsed locally. Remote CI and external peer review have not run for this candidate.
+
+| Candidate asset | SHA-256 |
+|---|---|
+| cover-40-12-2-v1.0.0.pdf | `30adda25a1d743e22702f8a4d01553d812837e9632532896fdaa08cd15c2697a` |
+| cover-40-12-2-v1.0.0-sources.zip | `903682172c08375ea9143b30063386d5bfd9671defd33fb764710b5a5d9400a0` |
