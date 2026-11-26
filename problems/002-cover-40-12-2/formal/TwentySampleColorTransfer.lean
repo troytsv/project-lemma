@@ -29,6 +29,8 @@ def rankFourCodes := chooseMasks (List.finRange 15) 4
 
 private theorem rankFour_bounded : ∀ r ∈ rankFourCodes, r < 2^15 := by decide +kernel
 
+theorem rankFourCodes_bounded : ∀ r ∈ rankFourCodes, r < 2^15 := rankFour_bounded
+
 theorem no_sample_of_tree {d : Nat} (ds : d ∈ ([2,3,4] : List Nat)) {R : Fin 5 → Nat}
     (layout : R ∈ layouts d) {tree : ColorTree.Tree}
     (small : ∀ m ∈ numericFixedCodes d R, m < 2^15)
