@@ -1,0 +1,46 @@
+# Problem 002 · Fifteen or sixteen blocks on forty points?
+
+**First research checkpoint, 25 November 2026.** Let C(v,k,2) be the smallest number of k-element subsets of a v-element set covering every unordered pair. The verified interval is **15 ≤ C(40,12,2) ≤ 16**. The lower bound follows from Project 001. An independent check of the known sixteen-block construction covers all 780 pairs. The search produced no fifteen-block witness or unrestricted impossibility proof.
+
+## Results that apply to any candidate solution
+
+- At least twenty points belong to exactly four blocks. A four-block membership pattern occurs at most twice. **Any two distinct patterns occurring twice intersect in exactly one block, and at most ten such doubled patterns exist.** The proof uses an auxiliary exact result: covering all 320 cross pairs of a 16-set and a 20-set by blocks of size at most twelve requires exactly ten blocks. Lean checks the lower and upper bounds of this auxiliary problem. [Proof and reduction](RANK-FOUR.md) · [Lean theorem](formal/Bipartite.lean)
+- Any pivot of rank four leaves 39 partners and 44 incidences in its four blocks. At least 34 partners are exclusive to one pivot block, with at least six in each group. The 561 labeled layouts become **41** up to relabeling the four blocks. Groups of size 10 or 11 contain at most six rank-four points. [Derivation, orbit data and checker](anchor/README.md)
+- An automorphism cycling the blocks in **three five-cycles** is impossible, by a weighted count. Splitting coordinates of the thirteen-point projective plane into fifteen also fails. More generally, after deleting any two block coordinates, the membership types of the points outside those blocks cannot all be lines of that plane on the remaining coordinates. The latter exclusion has an independently replayed integer certificate. [Proofs and scope](OBSTRUCTIONS.md) · [Certificate verifier](search/verify_plane.py)
+
+The geometric exterior theorem allows arbitrary memberships for all points in either of the two deleted blocks. The bound on doubled rank-four types applies even when neither symmetry nor projective geometry appears. The numerically explored two-triple anchor cases and earlier doubled-pair restrictions are preserved in the [anchor notes](anchor/README.md). The cross-pair theorem now excludes the entire two-doubled-types-with-two-common-blocks branch.
+
+## Ratio family and priority
+
+| Positive n | C(10n,3n,2) |
+|---|---:|
+| 1 | 17 |
+| 2 | 16 |
+| 3 | 15 |
+| 4 | 15 or 16 |
+| Every n ≥ 5 | 15 |
+
+The standalone verifier checks seven finite constructions, then the common-support addition argument covers every larger scale. The exact values for n=2 and n=3 already appear in primary literature. The n=2 lower bound relies on that published result. The project has not established priority for the family or the auxiliary structural results. The older Todorov proceedings and complete Mills paper remain source gaps. [Independent audit](family/README.md) · [Gordon, Kuperberg and Patashnik, Table 2](https://arxiv.org/html/math/9502238)
+
+## Construction experiments and resources
+
+| Experiment | Outcome |
+|---|---|
+| Complementary-transversal branching from 28 historical constructions | 112 capped runs, 6,720 relaxation nodes. No witness. Hitting-set relaxations sometimes become feasible before mutual intersection is imposed. |
+| New point types from minimal transversals | 2,790 restricted pools returned infeasible. These pools allow types outside the original 20-type support. |
+| Rebuild three to six entire blocks of a near-cover | 168 exact completion attempts from six seeds. 41 returned infeasible and 127 timed out. |
+| Fix only the exterior type support and allow two completely free interior blocks | 371 perturbed exterior supports. The solver exhausted 249 and left 122 unfinished. No witness. |
+| Complete projective exterior | 11 cases represent all 2,380 admissible projective line subsets. The independent checker verifies every price inequality with integers and rejects a corrupted certificate. |
+| Doubled pairs | A restricted affine-plane construction attempt failed. A linear program suggested a cross-pair obstruction. Eliminating the solver gave the elementary exact proof in Lean. |
+
+The main four construction searches consumed **393.70 process CPU seconds** together. Smaller probes, certificate generation, independent replays and the final Lean check bring the recorded computational work to approximately **7½ minutes**. Search timers exclude interpreter startup, installation and earlier Lean editing iterations. The original one-hour allowance was aggregate. All search workers used one solver thread; proof and family audits used short independent local checks. No rented compute or paid API was used. [Timing receipts and replay notes](search/README.md)
+
+## Decision and next checkpoint
+
+**Continue with a classification of repeated rank-four types.** More search time on the same near-covers has a weak payoff. For the ten-doubled-type case, the proof reduces the problem to ten pairwise linearly intersecting four-subsets on at most fifteen coordinates. Writing nᵢ for the number of coordinates of degree i, their total incidences and pair intersections already leave only seven possible degree-count vectors. A useful next deliverable is a verified isomorphism-class inventory for this case, followed by an exact integer packing bound or a witness for each surviving class. A suggested next cap is 15 aggregate CPU-minutes. Stop if the class generation cannot be independently audited or if the upper relaxations fail to distinguish the classes. Lower duplication counts and covers with only singly occurring four-types would still need coverage. This checkpoint ends before that next campaign.
+
+## Replay and provenance
+
+From this directory, run `py -3 -B verify_checkpoint.py` for the standard-library family, anchor, corruption-control and certificate checks. Run `./formal/replay.ps1` on the project machine for Lean 4.36.0, using the pinned dependencies and compiled Solution module of Problem 001. This checks the new proofs and prints their axioms; it reuses the existing Problem 001 build. [Lean receipt](formal/replay.txt) · [Problem 001](../001-mills-number-14/README.md)
+
+Troy Valiyaparampil selected the target and approved the bounded investigation. Codex developed the arguments and computational search, with GPT-6.2 Sol assisting the independent family and anchor audits. The research record is local. No external submission or registration was made.

@@ -16,6 +16,10 @@ The theorem gives $C(70,21,2)=C(33,10,2)=C(43,13,2)=15$. For every positive inte
 
 [Read the paper](problems/001-mills-number-14/paper/paper.pdf) · [Inspect the Lean proof](problems/001-mills-number-14/formal/VERIFICATION.md) · [Construction certificates](problems/001-mills-number-14/certificates/README.md) · [Reproduce the checks](problems/001-mills-number-14/README.md) · [Supplementary results](problems/001-mills-number-14/results/README.md)
 
+### Problem 002 · The forty-point pair covering
+
+Can fifteen twelve-element blocks cover all 780 pairs on forty points? The first local checkpoint leaves the value at 15 or 16. It proves restrictions on repeated membership types and block symmetries, and verifies the other scales in the family. [Investigation and replay](problems/002-cover-40-12-2/README.md)
+
 ## Research practice
 
 We look for questions whose status can be checked against primary sources. A proof establishes a mathematical statement. A literature search addresses priority. Formal verification and explicit construction certificates give readers ways to check the reasoning independently. Each problem reports which checks ran and whether the work has received peer review.
