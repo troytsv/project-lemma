@@ -5,6 +5,8 @@ description: Prepare, publish, audit, or disseminate a numbered Project Lemma ma
 
 # Project Lemma publication
 
+Use the most recent checkpoint's claim-by-claim novelty review when preparing the manuscript. Refresh material changes, new generalizations and unresolved priority questions before costly new work or a public originality claim. [Research and manuscript checks](references/research.md)
+
 Resolve the checkout of `troytsv/project-lemma`, problem directory, version and requested mode. Run bundled Python scripts using their paths relative to **this skill**. Run repository commands from the checkout. Assume no access to earlier chats. Use the problem README, verification evidence, dated policy decisions and `PUBLICATION.md` to reconstruct state. For 001, that Markdown record predates the action-receipt helper and remains authoritative for past actions.
 
 | Mode | What to execute |

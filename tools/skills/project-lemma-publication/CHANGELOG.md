@@ -1,5 +1,9 @@
 # Skill changelog
 
+## 1.2.0 · 25 November 2026
+
+Publication preparation now carries forward continuous claim-level novelty checks, including earlier results that resolve part of an investigation and priority questions that remain open.
+
 ## 1.1.0 · 25 November 2026
 
 Added the Palomar toolchain-floor check, exact-commit hosted preflight, and separate confirmation steps for submission and permanent registration. The Problem 001 port provides an example with seven independently stated contracts.

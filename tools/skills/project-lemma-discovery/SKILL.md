@@ -5,6 +5,8 @@ description: Survey, shortlist, probe, and recommend open mathematical problems 
 
 # Project Lemma discovery
 
+Repeat novelty screening when a significant new conjecture, structural lemma, auxiliary theorem or generalization emerges, before a costly probe or formalization. Reassess the main and significant auxiliary objectives at each checkpoint. Update the existing search note and carry its findings into the research handoff. Routine intermediate steps only need proportionate checking. [Source checks](references/sources.md)
+
 Work from the Project Lemma repository. Keep the campaign under `discovery/private/` (local and ignored by Git). Use the bundled `scripts/discover.py` and [operating guide](references/operations.md). Reuse the existing SQLite ledger across campaigns. Begin by reading earlier outcomes, deferred items and the latest completed research. The [evaluation rubric](references/rubric.md) sets the gates, score, effort allocation and stopping rules. The [source guide](references/sources.md) gives starting points.
 
 | Mode | Deliverable |
