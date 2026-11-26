@@ -1,6 +1,12 @@
 # Problem 002 publication record
 
-**Current decision — provisional local review draft v1.2.0.** The new [triple-partner matching proof](formal/TRIPLE-MATCHING.md) eliminates the zero-doubled-type case. Its two new contracts have kernel proofs and a successful independent Lean4Lean export check. The unrestricted forty-point obstruction remains open in Lean. GitHub publication and Palomar registration remain premature.
+**Current decision, provisional local review v1.3.0.** Lean reduces any fifteen-block cover to one of four fixed graphs on 38 points and reconstructs a cover from a solution to any of them. The unrestricted forty-point lower bound and full family theorem await their exclusions. The new group inequalities prune three graphs. The manuscript and archive are for local review. [Mathematics and verification evidence](formal/FOUR-GRAPHS.md)
+
+The v1.3.0 clean run compiled 37 modules and audited the full inventory in 492.4 seconds. The gate refused release because the unrestricted fifteen-block exclusion, the resulting exact equality and the complete family theorem were absent. A separate audit accepted the other fourteen contracts. Both new proof exports passed Lean4Lean. The ten-command conventional replay took 471.3 seconds, and all eleven skill regressions passed. [Reproduction and individual controls](formal/FOUR-GRAPHS.md)
+
+## Historical local review v1.2.0
+
+**Provisional local review draft v1.2.0.** The new [triple-partner matching proof](formal/TRIPLE-MATCHING.md) eliminates the zero-doubled-type case. Its two new contracts have kernel proofs and a successful independent Lean4Lean export check. The unrestricted forty-point obstruction remains open in Lean. GitHub publication and Palomar registration remain premature.
 
 All 31 Problem 002 modules compiled from fresh output with Lean 4.36.0. Eleven of fourteen manuscript contracts checked. The combined gate exited 1 for precisely the missing declarations `no_fifteen`, `ratio_four_exact` and `ratio_classification`. The clean build and contract check took about 5 minutes 38 seconds by log timestamps, reusing the previously rebuilt pinned Problem 001 libraries. The separate 50.5 MB proof export took 4.3 seconds to generate. Lean4Lean checked 10,340 declarations in 5.5 seconds. The independent anchor computation reproduced all 561 labelled layouts and 41 orbits in 0.172 CPU seconds. The conventional proof programs and certificates were unchanged since the full v1.1.0 replay. The new reference manuscript has seven pages.
 

@@ -1,6 +1,6 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Provisional local review draft v1.2.0.** The conventional argument gives sixteen. Lean verifies 15 ≤ C(40,12,2) ≤ 16, the scaled bipartite theorem and all other positive scales of the ratio family. It now proves that every full fifteen-block witness has at least one and at most nine doubled rank-four types. [Manuscript](paper/paper.pdf) · [Triple-partner matching proof](formal/TRIPLE-MATCHING.md) · [Open formal dependencies](formal/DEPENDENCIES.md)
+**Provisional local review draft v1.3.0.** The conventional proof gives sixteen. Lean verifies all other positive family scales, the exact scaled bipartite theorem, and an equivalence between fifteen-block feasibility and four explicit residual graphs on 38 points. Each graph still needs a checked exclusion. [Manuscript](paper/paper.pdf) · [Four-graph proof and replay](formal/FOUR-GRAPHS.md) · [Proof dependencies](formal/DEPENDENCIES.md)
 
 The dated checkpoints below preserve what had been established at the time of each investigation.
 

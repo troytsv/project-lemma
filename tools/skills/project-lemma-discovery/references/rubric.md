@@ -4,6 +4,8 @@ Every candidate needs a defined domain, quantifiers and target. A gate passes on
 
 For a theorem intended for publication, the verification gate requires a credible plan for end-to-end Lean verification alongside an independent check. The resources gate includes the cost of formalizing the largest reduction, checking certificates, and proving enumeration completeness, pruning and symmetry where applicable. Consider a bounded kernel-checkable probe when feasibility hinges on a computational reduction or a missing library result. Record the fallback and defer the full target if there is no plausible route. Scope a useful partial milestone separately when its claim can be verified in budget.
 
+For a near-threshold construction problem, a feasible witness just above the target can test every symmetry class of a proposed encoding. Check what the witness survives when the resource limit changes. Estimate the cost of proving that the classes exhaust arbitrary inputs and of checking a refutation on a meaningful branch. Record these costs separately from the time to generate witnesses.
+
 Give each criterion an integer 0–10 and an individual evidence-based reason. Zero means adverse evidence, five means mixed or limited evidence, ten means unusually strong evidence. Unknown competition is uncertain, never a ten. The base score is the sum of score × weight / 10, out of 100.
 
 | Criterion | Weight | Evidence to cite |

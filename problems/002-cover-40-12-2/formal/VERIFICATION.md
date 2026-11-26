@@ -33,6 +33,8 @@ Successful compilation of the source modules establishes the component results t
 
 From the Problem 002 directory, run `python3 -B solution/replay.py` for the independent conventional computation. It requires Node.js and runs separately from the Lean job. Its success provides independent computational evidence for the research argument. The publication gate requires the corresponding exclusions to follow within Lean.
 
+The contracts `PublicationSpec.fourLayoutReduction`, `PublicationSpec.tenGroupHigh` and `PublicationSpec.fourResidualBounds` check the reduction to four fixed residual graphs, the ten-point group restriction, and both bounds for all four graphs. The [four-graph audit](FOUR-GRAPHS.md) gives export commands, point ordering and the scope of each check.
+
 ## Exported proof recheck
 
 In a Lean 4.36.0 environment where `LEAN_PATH` resolves the compiled `BipartiteExact` module and its imports, recheck the exact bipartite result as follows.

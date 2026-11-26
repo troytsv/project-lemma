@@ -114,4 +114,31 @@ def doubledWitnessReduction : Prop :=
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) ∧
     ∃ x ∈ lowPoints B, ∃ y ∈ (lowPoints B).erase x, pointType B x = pointType B y
 
+/-- Anchor incidence masks in the order of the four canonical residual graphs. -/
+def residualMask (c : Fin 4) (w : Fin 38) : ℕ :=
+  let x := w.val
+  match c.val with
+  | 0 => if x = 0 then 7 else if x < 10 then 1 else if x < 19 then 2 else if x < 28 then 4 else 8
+  | 1 => if x < 2 then 3 else if x < 10 then 1 else if x < 18 then 2 else if x < 28 then 4 else 8
+  | 2 => if x = 0 then 3 else if x = 1 then 5 else if x < 10 then 1 else if x < 19 then 2 else if x < 28 then 4 else 8
+  | _ => if x = 0 then 3 else if x = 1 then 12 else if x < 11 then 1 else if x < 20 then 2 else if x < 29 then 4 else 8
+
+def fourLayoutReduction : Prop :=
+  pairCover 40 12 15 ↔ ∃ c : Fin 4, ∃ D : Fin 11 → Finset (Fin 38),
+    (∀ i, (D i).card ≤ 12) ∧ ∀ x y, x ≠ y → (residualMask c x &&& residualMask c y) = 0 →
+      ∃ i, x ∈ D i ∧ y ∈ D i
+
+def tenGroupHigh : Prop :=
+  ∀ {D : Fin 11 → Finset (Fin 38)} {G : Finset (Fin 38)},
+    (∀ i, (D i).card ≤ 12) → G.card = 10 →
+    (∀ x ∈ G, ∀ y ∉ G, ∃ i, x ∈ D i ∧ y ∈ D i) →
+    4 ≤ (G.filter fun x => 4 ≤ (univ.filter fun i => x ∈ D i).card).card
+
+def residualCover (c : Fin 4) (b : ℕ) : Prop :=
+  ∃ D : Fin b → Finset (Fin 38), (∀ i, (D i).card ≤ 12) ∧
+    ∀ x y, x ≠ y → (residualMask c x &&& residualMask c y) = 0 → ∃ i, x ∈ D i ∧ y ∈ D i
+
+def fourResidualBounds : Prop :=
+  ∀ c, residualCover c 12 ∧ ∀ b, residualCover c b → 11 ≤ b
+
 end PublicationSpec

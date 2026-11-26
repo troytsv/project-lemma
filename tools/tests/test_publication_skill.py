@@ -43,11 +43,13 @@ class FormalGateTest(unittest.TestCase):
         self.inventory.parent.mkdir()
         required = [{"id": ident, "theorem": f"Proof.result{index}", "type": prop}
                     for index, (ident, prop) in enumerate(REQUIRED[problem].items())]
-        self.write_inventory(["PublicationSpec"], required[1:])
-        result = self.run_gate("missing-executable")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("required theorem contracts missing", result.stderr)
-        self.assertIn("no-fifteen", result.stderr)
+        for index, claim in enumerate(required):
+            with self.subTest(omitted=claim["id"]):
+                self.write_inventory(["PublicationSpec"], required[:index] + required[index + 1:])
+                result = self.run_gate("missing-executable")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("required theorem contracts missing", result.stderr)
+                self.assertIn(claim["id"], result.stderr)
         self.write_inventory(["PublicationSpec"], [dict(required[0], type="True"), *required[1:]])
         result = self.run_gate("missing-executable")
         self.assertNotEqual(result.returncode, 0)
