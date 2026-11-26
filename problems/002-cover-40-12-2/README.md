@@ -1,6 +1,8 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
-**Provisional local review draft v1.3.0.** The conventional proof gives sixteen. Lean verifies all other positive family scales, the exact scaled bipartite theorem, and an equivalence between fifteen-block feasibility and four explicit residual graphs on 38 points. Each graph still needs a checked exclusion. [Manuscript](paper/paper.pdf) · [Four-graph proof and replay](formal/FOUR-GRAPHS.md) · [Proof dependencies](formal/DEPENDENCIES.md)
+**Provisional local review draft v1.4.0.** The conventional proof gives sixteen. Lean now proves that a full fifteen-block cover with twenty rank-four points has ordered low-overlap bonus greater than 52, and that any full fifteen-block cover has at least two doubled rank-four types. Together with the checked upper bound of nine doubled types, this leaves exactly the range of two through nine to exclude in Lean. The forty-point equality and full ratio-family classification remain provisional. [Manuscript](paper/paper.pdf) · [New Lean theorems](formal/ProfileExclusion.lean) · [Publication record](PUBLICATION.md)
+
+Lean also verifies all other positive family scales, the exact scaled bipartite theorem and the equivalence between fifteen-block feasibility and four residual graphs on 38 points. [Four-graph proof and replay](formal/FOUR-GRAPHS.md) · [Proof dependencies](formal/DEPENDENCIES.md)
 
 The dated checkpoints below preserve what had been established at the time of each investigation.
 
@@ -27,7 +29,7 @@ The geometric exterior theorem allows arbitrary memberships for all points in ei
 | 1 | 17 |
 | 2 | 16 |
 | 3 | 15 |
-| 4 | 16 (final proof) |
+| 4 | 16 (conventional proof, with end-to-end Lean verification pending) |
 | Every n ≥ 5 | 15 |
 
 The standalone verifier checks seven finite constructions, then the common-support addition argument covers every larger scale. The exact values for n=2 and n=3 already appear in primary literature. The n=2 lower bound relies on that published result. The project has not established priority for the family or the auxiliary structural results. The older Todorov proceedings and complete Mills paper remain source gaps. [Independent audit](family/README.md) · [Gordon, Kuperberg and Patashnik, Table 2](https://arxiv.org/html/math/9502238)
@@ -47,7 +49,7 @@ The main four construction searches consumed **393.70 process CPU seconds** toge
 
 ## Decision and next checkpoint
 
-**Continue with a classification of repeated rank-four types.** More search time on the same near-covers has a weak payoff. For the ten-doubled-type case, the proof reduces the problem to ten pairwise linearly intersecting four-subsets on at most fifteen coordinates. Writing nᵢ for the number of coordinates of degree i, their total incidences and pair intersections already leave only seven possible degree-count vectors. A useful next deliverable is a verified isomorphism-class inventory for this case, followed by an exact integer packing bound or a witness for each surviving class. A suggested next cap is 15 aggregate CPU-minutes. Stop if the class generation cannot be independently audited or if the upper relaxations fail to distinguish the classes. Lower duplication counts and covers with only singly occurring four-types would still need coverage. This checkpoint ends before that next campaign.
+The remaining formal obligation is to exclude covers with two through nine doubled rank-four types. The conventional proof uses core catalogues and marked searches for those cases. Closing that route requires checked catalogue and search completeness and a proof that the resulting obstructions apply to every candidate cover.
 
 ## Replay and provenance
 

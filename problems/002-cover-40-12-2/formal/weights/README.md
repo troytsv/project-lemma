@@ -50,4 +50,4 @@ The witness field t is zero throughout. With exactly one doubled low type, an op
 
 For each partition, `witnesses.json` gives the five weights indexed by fiber size, t, the signed transfer coefficient, and the rational margin T²/(14−k)−E. The minimum margin was 1707/812500 across all 192 partitions. A local Windows run used about 1.1 CPU seconds to generate the witnesses and 1.0 CPU seconds to verify them. Removing one witness made verification exit with status 1 and report coverage of 191 of 192 partitions.
 
-The arithmetic certificates and their derivation are external evidence. The verifier does not invoke Lean.
+Python supplies an independent arithmetic replay. The [Lean checker](../ProfileChecker.lean) checks a conservative integer rounding of the same row bound, and [ProfileExclusion](../ProfileExclusion.lean) connects all 192 cases to the physical forty-point covering. The rounded comparisons and the independent Python margins are distinct verification results.

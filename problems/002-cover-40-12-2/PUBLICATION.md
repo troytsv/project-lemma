@@ -1,6 +1,12 @@
 # Problem 002 publication record
 
-**Current decision, provisional local review v1.3.0.** Lean reduces any fifteen-block cover to one of four fixed graphs on 38 points and reconstructs a cover from a solution to any of them. The unrestricted forty-point lower bound and full family theorem await their exclusions. The new group inequalities prune three graphs. The manuscript and archive are for local review. [Mathematics and verification evidence](formal/FOUR-GRAPHS.md)
+**Current decision, provisional local review v1.4.0.** Lean proves that a full fifteen-block cover with twenty rank-four points has ordered low-overlap bonus greater than 52, and that a full fifteen-block cover has at least two doubled rank-four types. The upper bound of nine doubled types was checked earlier. The remaining formal gap is the exclusion of two through nine doubled types. The conventional proof gives sixteen, while the principal equality and full ratio-family classification remain provisional under the end-to-end Lean requirement. This package is for local review. [New Lean theorems](formal/ProfileExclusion.lean) · [Manuscript](paper/paper.pdf)
+
+The checked proof connects the projected frame inequality to the physical incidence budgets and an exhaustive list of 192 rank-five multiplicity partitions. The separate rational verifier reproduced all 192, with minimum margin 1707/812500. Lean4Lean accepted the two new theorem exports and their dependency closure, checking 11,545 declarations. The independent mathematical review and external publication steps remain outstanding. [Proof chain and replay instructions](formal/RANK-FIVE.md)
+
+## Historical local review v1.3.0
+
+Lean reduces any fifteen-block cover to one of four fixed graphs on 38 points and reconstructs a cover from a solution to any of them. The group inequalities prune three graphs. [Mathematics and verification evidence](formal/FOUR-GRAPHS.md)
 
 The v1.3.0 clean run compiled 37 modules and audited the full inventory in 492.4 seconds. The gate refused release because the unrestricted fifteen-block exclusion, the resulting exact equality and the complete family theorem were absent. A separate audit accepted the other fourteen contracts. Both new proof exports passed Lean4Lean. The ten-command conventional replay took 471.3 seconds, and all eleven skill regressions passed. [Reproduction and individual controls](formal/FOUR-GRAPHS.md)
 

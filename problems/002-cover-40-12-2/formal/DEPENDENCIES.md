@@ -19,7 +19,7 @@ The conventional argument gives sixteen. The Lean theorem for an arbitrary forty
 
 For low points L and selected rank-five points H, IncidenceFrame proves the dot-product identity for centered membership vectors, the zero-sum restriction on fifteen coordinates, the weighted frame inequality on the actual ordered populations, and the diagonal terms. IncidenceBounds derives the three moment bounds from actual row budgets and chooses H using the population theorem.
 
-Let Q=sum over ordered distinct low pairs of 2 for an intersection of size three and 6 for an intersection of size four. The original weight 13/70 gives Q>36 for every admissible fifteen-block cover, including the low-only argument above 23. There is no structural bound or unproved premise on the population in this Lean theorem. In the conventional proof Q=4m+12d, hence m≤6 and d≤1 give Q≤36. Connecting that upper bound to every physical cover remains open. The stronger mean bound Q>2n, also derived from the covering, allows a separate route by proving Q≤2n. Subtracting the selected mixed excess from the high-row budget makes weight 1/5 sufficient. An injective collection of low types in which each point has at most one triple partner would violate this inequality. The verified triple-partner matching now converts every fork into a duplicate. The remaining formal cases are precisely the multiplicities one through nine in the full-block feasibility reduction. Their inclusion here does not assert existence.
+Let Q=sum over ordered distinct low pairs of 2 for an intersection of size three and 6 for an intersection of size four. The original weight 13/70 gives Q>36 for every admissible fifteen-block cover, including the low-only argument above 23. There is no structural bound or unproved premise on the population in this Lean theorem. In the conventional proof Q=4m+12d, hence m≤6 and d≤1 give Q≤36. Connecting that upper bound to every physical cover remains open. The stronger mean bound Q>2n, also derived from the covering, allows a separate route by proving Q≤2n. Subtracting the selected mixed excess from the high-row budget makes weight 1/5 sufficient. An injective collection of low types in which each point has at most one triple partner would violate this inequality. The verified triple-partner matching now converts every fork into a duplicate. The later projected-frame argument excludes one doubled type. The remaining formal cases have two through nine doubled types.
 
 ## Constructions, exact minima and family
 
@@ -39,7 +39,7 @@ A 15-second single-process CaDiCaL 2.1.2 pilot on the unsplit forty-point formul
 
 ## Rank-five multiplicities
 
-The one-double branch now forces a population of twenty rank-four and twenty rank-five points. At least one rank-five type occurs three times. The restricted assumption here is the number of distinct repeated low types. The 192 rational weight certificates treat all rank-five multiplicities at population twenty. Their correspondence with the physical cover is a separate proof obligation. [Rank-five dependency and evidence record](RANK-FIVE.md)
+Every full cover must have at least two and at most nine distinct doubled rank-four types. Lean first forces the one-double branch to have twenty rank-four points and Q ≤ 52. Then `twenty_bonus_gt_52` rules out those inequalities for every physical cover, using kernel-checked certificates over all 192 rank-five partitions. The outstanding structural cases are two through nine. [Rank-five dependencies and evidence](RANK-FIVE.md)
 
 ## Reproduction and readiness
 

@@ -37,6 +37,8 @@ The contracts `PublicationSpec.fourLayoutReduction`, `PublicationSpec.tenGroupHi
 
 The independent `oneDoubleHighTriple` contract checks the twenty-point population and the existence of a rank-five type of multiplicity at least three in the one-double branch. The [rank-five checkpoint](RANK-FIVE.md) records the proof, numerical evidence and remaining links.
 
+The contracts `PublicationSpec.twentyBonusGt52` and `PublicationSpec.twoDoubledTypes` verify the conclusion of the entire 192-profile exclusion and its consequence for every full covering. [Proof chain and certificate replay](RANK-FIVE.md)
+
 ## Exported proof recheck
 
 In a Lean 4.36.0 environment where `LEAN_PATH` resolves the compiled `BipartiteExact` module and its imports, recheck the exact bipartite result as follows.

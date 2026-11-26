@@ -149,4 +149,13 @@ noncomputable def oneDoubleHighTriple : Prop :=
       3 ≤ ((univ.filter (fun y => (pointType B y).card = 5)).filter
         (fun y => pointType B y = pointType B x)).card
 
+def twentyBonusGt52 : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (lowPoints B).card = 20 → 52 < overlapBonus B
+
+noncomputable def twoDoubledTypes : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) → 2 ≤ (repeatedLowTypes B).card
+
 end PublicationSpec
