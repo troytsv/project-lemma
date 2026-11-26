@@ -1,5 +1,7 @@
 # Problem 002 publication record
 
+**Subsequent local proof.** Lean excludes all five configurations with exactly seven doubled types. Full hypothetical covers now have two through six doubled types. The frozen v1.5.0 review below retains its original seven-type upper bound. [Theorem, proof coverage and timings](formal/SEVEN-BOUND.md)
+
 **Local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md) · [Manuscript](paper/paper.pdf)
 
 ## Historical local review v1.4.0
