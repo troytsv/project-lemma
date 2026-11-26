@@ -1,5 +1,7 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
+**Subsequent local proof.** All four six-type configurations are excluded in Lean. A hypothetical full cover now has two through five doubled rank-four types. [Proof, resource measurements and remaining cases](formal/SIX-BOUND.md)
+
 **Local review v1.6.0.** A full hypothetical fifteen-block cover has two through six doubled rank-four types. At exactly five, Lean reduces all coverings to two explicit geometries. The conventional exclusion at scale four still awaits complete Lean verification. [Exact-five proof and reproduction](formal/FIVE-PACKING.md) · [Seven-type exclusion](formal/SEVEN-BOUND.md) · [Review manuscript](paper/paper.pdf)
 
 **Historical local review v1.5.0.** Lean proves that a hypothetical full fifteen-block covering has two through seven doubled rank-four types. Unrestricted fifteen-block feasibility is equivalent to eight fixed residual problems on 33 points. The conventional argument gives sixteen, and the end-to-end Lean proof at scale four remains open. [Proof map and remaining obligations](formal/MARKED-FIVE.md)

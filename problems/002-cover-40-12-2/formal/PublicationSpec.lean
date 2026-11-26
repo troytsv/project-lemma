@@ -164,6 +164,11 @@ noncomputable def atMostSixDoubles : Prop :=
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
     (repeatedLowTypes B).card ≤ 6
 
+noncomputable def fullAtMostFiveDoubles : Prop :=
+  ∀ {B : Blocks}, (∀ i, (B i).card = 12) →
+    (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →
+    (repeatedLowTypes B).card ≤ 5
+
 noncomputable def atMostSevenDoubles : Prop :=
   ∀ {B : Blocks}, (∀ i, (B i).card ≤ 12) →
     (∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →

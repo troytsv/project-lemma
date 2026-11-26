@@ -1,5 +1,7 @@
 # Problem 002 publication record
 
+**Subsequent local proof.** All four six-type configurations are excluded in Lean. A hypothetical full cover now has two through five doubled rank-four types. [Proof, resource measurements and remaining cases](formal/SIX-BOUND.md)
+
 **Local review v1.6.0.** Lean restricts the five doubled types in an arbitrary full covering to two explicit configurations. One excluded geometry uses a 1,495-node kernel-checked packing proof. [Reduction and certificate audit](formal/FIVE-PACKING.md) · [Review manuscript](paper/paper.pdf)
 
 **Subsequent local proof.** Lean excludes all five configurations with exactly seven doubled types. Full hypothetical covers now have two through six doubled types. The frozen v1.5.0 review below retains its original seven-type upper bound. [Theorem, proof coverage and timings](formal/SEVEN-BOUND.md)
