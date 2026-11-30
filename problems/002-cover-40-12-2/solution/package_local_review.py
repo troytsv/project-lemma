@@ -354,7 +354,7 @@ def main():
         source_zip = args.prepare_sources / (PREFIX + "-sources.zip")
         pdf = args.prepare_sources / (PREFIX + ".pdf")
         write_zip(source_zip, {f"{PREFIX}/{name}": data for name, data in source.items()},
-                  f"Local review {revision}")
+                  revision)
         pdf.write_bytes(source[f"{PROBLEM}/paper/paper.pdf"])
         checksums = manifest({path.name: path.read_bytes() for path in (source_zip, pdf)})
         (args.prepare_sources / "SHA256SUMS.txt").write_bytes(checksums)
@@ -474,7 +474,7 @@ review ZIP to recheck its manifests, theorem receipts and nested certificates.
         name = PREFIX + "-sources" + suffix + ".zip"
         source_zip = temporary / name
         write_zip(source_zip, {f"{PREFIX}/{name}": data for name, data in source.items()},
-                  f"{title} {revision}")
+                  f"{title} {revision}" if prefinal else revision)
         if not prefinal:
             verify_archive_audit(evidence, source_zip.read_bytes(), revision)
         evidence["paper-rebuild.log"] = verify_paper(source_zip, pdf, args.cache)
