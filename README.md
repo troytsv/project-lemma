@@ -27,7 +27,7 @@ The theorem gives $C(70,21,2)=C(33,10,2)=C(43,13,2)=15$. For every positive inte
 
 ### Problem 002 · The forty-point pair covering
 
-The local manuscript gives a computer-assisted argument for sixteen blocks and a classification at every positive scale. The unrestricted impossibility proof still needs certified structural reductions. [Local manuscript](problems/002-cover-40-12-2/paper/paper.pdf) · [Investigation and replay](problems/002-cover-40-12-2/README.md)
+Lean verifies that the exact covering number is sixteen and classifies the entire family at every positive scale. All 39 local theorem contracts passed. [Local manuscript](problems/002-cover-40-12-2/paper/paper.pdf) · [Investigation and replay](problems/002-cover-40-12-2/README.md)
 
 ## Research practice
 

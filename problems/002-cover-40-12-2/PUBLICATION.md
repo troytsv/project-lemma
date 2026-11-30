@@ -1,5 +1,9 @@
 # Problem 002 publication record
 
+**Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 39 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
+
+## Earlier local checkpoints
+
 **Local review v1.12.0.** Lean excludes one entire four-double marking. Three color-tree certificates and a counting argument leave fifteen possible marked layouts. The ordinary exhaustive search rejected all fifteen as well. The three principal publication contracts still require kernel-checked exclusions sufficient to cover every remaining case. [Proof and remaining cases](formal/TWENTY-SAMPLE.md) · [Manuscript](paper/paper.pdf)
 
 **Historical local review v1.11.0.** Every hypothetical fifteen-block cover yields a sample of twenty rank-four points with one of sixteen markings in two geometries. Lean checks that 21 of the 217 candidate singleton rows in the first four-double marking cannot occur. The remaining whole-marking exclusions continue to block the exact covering-number claim. [Sample theorem and verification](formal/TWENTY-SAMPLE.md) · [Review manuscript](paper/paper.pdf)

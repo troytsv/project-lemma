@@ -1,0 +1,38 @@
+name: Pinned Problem 002 Lean environment
+description: Verify the Lean distribution and build the pinned Problem 001 imports
+runs:
+  using: composite
+  steps:
+    - name: Cache the pinned Lean distribution archive
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ~/.cache/project-lemma/lean-4.36.0-linux.tar.zst
+        key: lean-dist-ubuntu-x64-4.36.0-2b7ab1ed
+    - name: Install the pinned Lean release
+      shell: bash
+      run: |
+        archive="$HOME/.cache/project-lemma/lean-4.36.0-linux.tar.zst"
+        mkdir -p "$(dirname "$archive")"
+        if [ ! -s "$archive" ]; then
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+        fi
+        printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+        tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+    - name: Retrieve pinned upstream libraries
+      shell: bash
+      working-directory: problems/001-mills-number-14/formal
+      run: lake exe cache get Mathlib.Tactic Mathlib.Algebra.Order.Archimedean.Real.Basic Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.Combinatorics.SetFamily.Shatter
+    - name: Rebuild the imported Problem 001 development
+      shell: bash
+      working-directory: problems/001-mills-number-14/formal
+      run: |
+        python3 - <<'PY'
+        import json, subprocess
+        from pathlib import Path
+        for dep in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+            rev = subprocess.check_output(["git", "-C", ".lake/packages/" + dep["name"], "rev-parse", "HEAD"], text=True).strip()
+            if rev != dep["rev"]:
+                raise SystemExit(f"upstream revision mismatch for {dep['name']}: {rev}")
+        PY
+        lake --wfail build L14 Solution

@@ -1,6 +1,6 @@
 # Conventional verification and independent Lean status
 
-The following map explains the conventional argument. The [end-to-end dependency audit](../formal/DEPENDENCIES.md) records the current formal status of each implication. The principal equality remains provisional.
+The following map explains the conventional argument. The [end-to-end dependency audit](../formal/DEPENDENCIES.md) records the current formal status of each implication. Lean verifies the principal equality by an independent certified twenty-point sample argument.
 
 The [paper](../paper/paper.pdf) proves that fifteen blocks are impossible and gives the exact ratio family. It first reduces an arbitrary putative covering to at most one doubled four-type, at most six pairs meeting in three coordinates, and 20–23 rank-four points. It then uses all rank-four points and sufficiently many rank-five points together in one centered Gram matrix. Weighting the rank-five rows by 13/70 cancels the unknown cross excess. The upper construction predates the project.
 

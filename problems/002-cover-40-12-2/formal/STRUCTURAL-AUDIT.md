@@ -2,6 +2,8 @@
 
 The audit found two replay weaknesses. The original projective certificate uses an integer split, and the original marked commands visit their intended cases. The fixes preserve the original certificates and search predicates. At the end of the formalization checkpoint Lean also certifies the complete ten-type exclusion. The compound reductions at counts two through nine remain ordinary proofs backed by executable checks.
 
+For the final unrestricted theorem, see the [final adversarial audit](FINAL-AUDIT.md). The remaining text describes the audit at its original checkpoint.
+
 ## Findings and corrections
 
 1. **A fractional split skipped an integer count.** The [projective checker](../search/verify_plane.py) and [fixed-core checker](../checkpoint2/verify_extensions.py) accepted a split bound without checking its type. In a temporary copy of the projective certificate, changing its only integer split in case 1279, column 4, from 1 to 1.01 still passed replay with 11 representatives and 2,380 white-line subsets. The intervals x ≤ 1.01 and x ≥ 2.01 omit x = 2. The checker also accepted 1.000001. The fixed-core checker likewise accepted a branch at 1.01 inserted over two copies of a valid ten-core leaf. Both checkers now require Python integers for the column index and split bound, excluding Boolean values.

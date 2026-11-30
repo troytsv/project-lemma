@@ -1,5 +1,9 @@
 # Problem 002 · Fifteen or sixteen blocks on forty points?
 
+**Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 39 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
+
+## Earlier local checkpoints
+
 **Local review v1.12.0.** Lean excludes one entire four-double marking. Three color-tree certificates and a counting argument leave fifteen possible marked layouts. The ordinary exhaustive search rejected all fifteen as well. The three principal publication contracts still require kernel-checked exclusions sufficient to cover every remaining case. [Proof and remaining cases](formal/TWENTY-SAMPLE.md) · [Manuscript](paper/paper.pdf)
 
 **Historical local review v1.11.0.** Every hypothetical fifteen-block cover yields a sample of twenty rank-four points with one of sixteen markings in two geometries. Lean checks that 21 of the 217 candidate singleton rows in the first four-double marking cannot occur. The remaining whole-marking exclusions continue to block the exact covering-number claim. [Sample theorem and verification](formal/TWENTY-SAMPLE.md) · [Review manuscript](paper/paper.pdf)
@@ -39,7 +43,7 @@ The geometric exterior theorem allows arbitrary memberships for all points in ei
 | 1 | 17 |
 | 2 | 16 |
 | 3 | 15 |
-| 4 | 16 (conventional proof, with end-to-end Lean verification pending) |
+| 4 | 16 (unconditional Lean proof) |
 | Every n ≥ 5 | 15 |
 
 The standalone verifier checks seven finite constructions, then the common-support addition argument covers every larger scale. The exact values for n=2 and n=3 already appear in primary literature. The n=2 lower bound relies on that published result. The project has not established priority for the family or the auxiliary structural results. The older Todorov proceedings and complete Mills paper remain source gaps. [Independent audit](family/README.md) · [Gordon, Kuperberg and Patashnik, Table 2](https://arxiv.org/html/math/9502238)
@@ -57,9 +61,9 @@ The standalone verifier checks seven finite constructions, then the common-suppo
 
 The main four construction searches consumed **393.70 process CPU seconds** together. Smaller probes, certificate generation, independent replays and the final Lean check bring the recorded computational work to approximately **7½ minutes**. Search timers exclude interpreter startup, installation and earlier Lean editing iterations. The original one-hour allowance was aggregate. All search workers used one solver thread; proof and family audits used short independent local checks. No rented compute or paid API was used. [Timing receipts and replay notes](search/README.md)
 
-## Decision and next checkpoint
+## Historical research checkpoint
 
-The remaining formal obligation is to exclude covers with two through six doubled rank-four types, including the two surviving five-type geometries. The conventional proof uses core catalogues and marked searches for those cases. Closing that route requires checked catalogue and search completeness and a proof that the resulting obstructions apply to every candidate cover.
+At this checkpoint the outstanding cases had two through six doubled types. The subsequent kernel-checked proof covers every admissible family through the sixteen marked twenty-point sample layouts. [Final proof](formal/Problem002.lean)
 
 ## Replay and provenance
 

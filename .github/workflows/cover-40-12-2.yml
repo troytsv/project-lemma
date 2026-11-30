@@ -2,9 +2,9 @@ name: Problem 002 verification
 on:
   push:
     branches: [main]
-    paths: ['problems/002-cover-40-12-2/**', 'problems/001-mills-number-14/formal/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/cover-40-12-2.yml']
+    paths: ['problems/002-cover-40-12-2/**', 'problems/001-mills-number-14/formal/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/cover-40-12-2.yml', '.github/actions/problem002-lean/**']
   pull_request:
-    paths: ['problems/002-cover-40-12-2/**', 'problems/001-mills-number-14/formal/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/cover-40-12-2.yml']
+    paths: ['problems/002-cover-40-12-2/**', 'problems/001-mills-number-14/formal/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/cover-40-12-2.yml', '.github/actions/problem002-lean/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,45 +36,88 @@ jobs:
           pdflatex -halt-on-error -interaction=batchmode paper
           pdflatex -halt-on-error -interaction=batchmode paper
           if grep -Ei 'undefined references|Citation .* undefined|undefined citations' paper.log; then exit 1; fi
-  lean:
-    name: Clean Lean build and end-to-end theorem gate
+  lean-support:
+    name: Clean Lean support build
     runs-on: ubuntu-24.04
-    # Several independent certificate modules each take tens of minutes locally.
     timeout-minutes: 330
     defaults:
       run:
         working-directory: problems/001-mills-number-14/formal
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - name: Cache the verified Lean distribution archive
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: ./.github/actions/problem002-lean
+      - run: |
+          lake env python3 -B ../../002-cover-40-12-2/formal/rebuild.py \
+            --phase support --workers 2 --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/lean-support"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          path: ~/.cache/project-lemma/lean-4.36.0-linux.tar.zst
-          key: lean-dist-ubuntu-x64-4.36.0-2b7ab1ed
-      - name: Install the pinned Lean release
+          name: lean-support
+          overwrite: true
+          retention-days: 2
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/lean-support/proof-shard.json
+            ${{ runner.temp }}/lean-support/*.olean*
+            ${{ runner.temp }}/lean-support/*.ir*
+  lean-layout:
+    name: Clean Lean layout ${{ matrix.case }}
+    needs: lean-support
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        case: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    defaults:
+      run:
+        working-directory: problems/001-mills-number-14/formal
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/problem002-lean
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: lean-support
+          path: ${{ runner.temp }}/lean-inputs/lean-support
+      - env:
+          LAYOUT_CASE: ${{ matrix.case }}
         run: |
-          archive="$HOME/.cache/project-lemma/lean-4.36.0-linux.tar.zst"
-          mkdir -p "$(dirname "$archive")"
-          if [ ! -s "$archive" ]; then
-            curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
-          fi
-          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
-          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
-      - name: Retrieve pinned upstream libraries
+          lake env python3 -B ../../002-cover-40-12-2/formal/rebuild.py \
+            --phase layout --case "$LAYOUT_CASE" --workers 2 --revision "$GITHUB_SHA" \
+            --inputs "$RUNNER_TEMP/lean-inputs" --output "$RUNNER_TEMP/lean-case-$LAYOUT_CASE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lean-case-${{ matrix.case }}
+          overwrite: true
+          retention-days: 2
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/lean-case-${{ matrix.case }}/proof-shard.json
+            ${{ runner.temp }}/lean-case-${{ matrix.case }}/*.olean*
+            ${{ runner.temp }}/lean-case-${{ matrix.case }}/*.ir*
+  lean:
+    name: Clean Lean build and end-to-end theorem gate
+    needs: [lean-support, lean-layout]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: problems/001-mills-number-14/formal
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/problem002-lean
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          pattern: lean-*
+          path: ${{ runner.temp }}/lean-inputs
+          merge-multiple: false
+      - name: Join the current run's checked proofs and verify every manuscript contract
         run: |
-          lake exe cache get Mathlib.Tactic Mathlib.Algebra.Order.Archimedean.Real.Basic Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.Combinatorics.SetFamily.Shatter
-      - name: Rebuild the imported Problem 001 development
-        run: |
-          python3 - <<'PY'
-          import json, subprocess
-          from pathlib import Path
-          for dep in json.loads(Path("lake-manifest.json").read_text())["packages"]:
-              rev = subprocess.check_output(["git", "-C", ".lake/packages/" + dep["name"], "rev-parse", "HEAD"], text=True).strip()
-              assert rev == dep["rev"], dep["name"]
-          PY
-          lake --wfail build L14 Solution
-      - name: Rebuild Problem 002 and require every manuscript theorem contract
-        run: lake env python3 ../../002-cover-40-12-2/formal/rebuild.py
+          lake env python3 -B ../../002-cover-40-12-2/formal/rebuild.py \
+            --phase gate --workers 2 --revision "$GITHUB_SHA" --inputs "$RUNNER_TEMP/lean-inputs"

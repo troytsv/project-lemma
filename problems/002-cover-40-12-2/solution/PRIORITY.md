@@ -1,5 +1,9 @@
 # Source and priority review
 
+The [30 November 2026 check](NOVELTY-2026-11-30.md) covers Left to Solve,
+Palomar and recent covering-number records. No prior proof of the unrestricted
+forty-point lower bound was located. The historical source gaps remain open.
+
 ## Rooted two-distance word families and five-row completions, 26 November 2026
 
 The present pencil obstruction adds a local degree restriction at a repeated word and tests two-symbol transversals. The two-distance bound is established prior work. The search by distance spectrum, hitting sets and covering completions located a recent result with distances {2,4} and lengths at least six, and earlier completion classifications for different covering parameters. Neither implies the present rooted length-four {2,3} calculation or its physical hypotheses. The repository still lists a sixteen-block construction. We located no previous proof of the unrestricted lower bound or these two five-row alternatives. First discovery remains uncertain, including the older texts listed below. [Two-weight codes](https://arxiv.org/abs/2005.13623) · [Recent distance-code theorem](https://arxiv.org/abs/2610.30615) · [Prior covering completion theorem](https://dmgordon.org/papers/c-12-6-3.pdf) · [Repository entry](https://www.coveringrepository.com/systems.aspx?k=12)
@@ -81,3 +85,14 @@ sample reduction remains uncertain.
 [Published ratio bounds, Section III](https://yaakobi.net.technion.ac.il/files/2022/08/63_PPR_IT22.pdf) ·
 [Public covering results index](https://github.com/renidrag/covering) ·
 [Gocht et al., CP 2020](https://eprints.gla.ac.uk/221064/)
+
+The Union of Bulgarian Mathematicians links a seven-page scanned contents
+index for its 1986 proceedings. Gordon, Kuperberg and Patashnik give pages
+472–481 for Todorov's contribution and identify his 1989 paper as a second
+source for the lower-bound techniques (references 34–35). Neither the contents
+index nor that citation reveals the entries in Todorov's table. The publisher
+confirms the page range 199–315 for Mills's 1979 paper. The exact historical
+priority of the forty-point value remains undetermined.
+[1986 proceedings index](https://www.math.bas.bg/smb/PK/15-1986.pdf) ·
+[Gordon, Kuperberg and Patashnik](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Kuperberg/Kuperberg5.pdf) ·
+[Mills publisher record](https://combinatorialpress.com/ars/vol8/)

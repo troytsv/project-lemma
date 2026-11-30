@@ -88,6 +88,29 @@ private theorem color_sound (test : List Nat → Bool) (base color : List Nat)
     · intro q hq
       exact falseQueries q (List.mem_append_right _ hq)
 
+theorem hintLocal_sound {reject : List Nat → Nat → Bool} {test : List Nat → Bool}
+    (certified : ∀ q w, reject q w = true → test q = false)
+    {k : Nat} {base pool : List Nat} {colors : List (List Nat)} {roots : List Nat} {tape : Nat}
+    (verified : hintLocal reject k base pool colors roots tape = true) :
+    let live := colors.flatten ++ roots
+    (pool.all (fun x => live.contains x || !test (x :: base)) = true) ∧
+      colors.all (sparsePairs test base) = true := by
+  let live := colors.flatten ++ roots
+  have failed := tape_sound hintByte certified tape (hintQueries base pool colors roots) 0
+    (Bool.and_eq_true_iff.mp verified).2
+  refine ⟨List.all_eq_true.mpr ?_, List.all_eq_true.mpr ?_⟩
+  · intro x hx
+    cases inLive : live.contains x
+    · have omitted : (!live.contains x) = true := by rw [inLive]; rfl
+      have listed : x :: base ∈ hintQueries base pool colors roots :=
+        List.mem_append_left _ (List.mem_map_of_mem (List.mem_filter.mpr ⟨hx,omitted⟩))
+      simp [failed _ listed]
+    · rfl
+  · intro c hc
+    apply color_sound
+    intro q hq
+    exact failed q (List.mem_append_right _ (List.mem_flatMap.mpr ⟨c,hc,hq⟩))
+
 private theorem zip_left {f : α → β → Bool} (xs : List α) (ys : List β)
     (verified : zipCheck f xs ys = true) :
     ∀ x ∈ xs, ∃ y, f x y = true := by
