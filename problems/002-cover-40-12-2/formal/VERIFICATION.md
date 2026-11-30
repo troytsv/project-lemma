@@ -1,11 +1,11 @@
 # Reproduce the Lean verification
 
-On 30 November 2026 the full local gate passed all 39 independently specified theorem contracts after compiling [the three unconditional principal declarations](Problem002.lean). Only `propext`, `Classical.choice` and `Quot.sound` occur in their transitive axiom sets. Every necessary marked layout has a kernel proof. The [certificate index](../checkpoint4/orbit-certificates/index.json) supplies the inputs for the generated proofs.
+On 30 November 2026 the full local gate passed all 42 independently specified theorem contracts after compiling [the three unconditional principal declarations](Problem002.lean). Only `propext`, `Classical.choice` and `Quot.sound` occur in their transitive axiom sets. Every necessary marked layout has a kernel proof. The [certificate index](../checkpoint4/orbit-certificates/index.json) supplies the inputs for the generated proofs.
 
 Use Lean 4.36.0 and the Mathlib revision pinned in the Problem 001 `formal/lake-manifest.json`. From `problems/001-mills-number-14/formal` in a clean checkout, run the following with Python 3.10 or newer. The first command installs the pinned upstream build artifacts. Lake verifies the project source build separately.
 
 ```sh
-lake exe cache get Mathlib.Tactic Mathlib.Algebra.Order.Archimedean.Real.Basic Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.Combinatorics.SetFamily.Shatter
+lake exe cache get Mathlib.Tactic Mathlib.Algebra.Order.Archimedean.Real.Basic Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.Combinatorics.SetFamily.Shatter Mathlib.Combinatorics.SimpleGraph.Acyclic
 lake --wfail build L14 Solution
 lake env python3 -B ../../002-cover-40-12-2/formal/rebuild.py
 ```
@@ -16,9 +16,14 @@ Successful compilation of the source modules establishes the component results t
 
 ## Manuscript and contract correspondence
 
+The independent statement for the physical forest reduction is in [OriginalFrameSpec.lean](OriginalFrameSpec.lean). Compiling [OriginalFrameFinal.lean](OriginalFrameFinal.lean) also checks its proof dependencies, including the 13/70 inequality, and rejects dependence on the pre-existing unrestricted exclusion. The final inventory retains the earlier 39 claims and adds three. [Adversarial audit](FINAL-AUDIT.md) · [Resource and discovery feedback](RESEARCH-FEEDBACK.md)
+
 | Manuscript claim | Independent proposition | Scope checked |
 | --- | --- | --- |
 | Theorem 1 and the fifteen-block reduction | `PublicationSpec.noFifteen` | Every indexed family of fifteen blocks on forty points, with capacity at most twelve and no restrictions on repeated blocks or membership patterns. |
+| Marked upper bound | `PublicationSpec.fullAtMostOneDouble` | Starting with at least two doubled types in a full cover leads to an excluded marking. |
+| Forest reduction | `PublicationSpec.originalFrameBounds` | At most six unordered physical triple-intersection pairs and one doubled type, 20–23 rank-four points, and ordered bonus at most 36. |
+| Original weighted proof | `PublicationSpec.noFifteen` | A second declaration consumes the forest reduction and the strict weighted lower bound on the bonus. |
 | Sixteen blocks suffice | `PublicationSpec.sixteenConstruction` | An actual indexed sixteen-block family covers all distinct point pairs and satisfies the capacities. |
 | Theorem 1, exact forty-point value | `PublicationSpec.exactCoveringNumber` | The conventional exactly-sized block covering number is sixteen. |
 | Theorem 1, full ratio family | `PublicationSpec.familyClassification` | Every positive integer scale, with both extremal directions implicit in each exact covering number. |

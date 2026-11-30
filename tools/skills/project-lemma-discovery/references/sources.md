@@ -1,5 +1,7 @@
 # Source checks
 
+Left to Solve indexes formal targets, partial steps and solution records. Compare the exact Lean quantifiers and parameter regime with the proposed theorem, then follow the listed source. A broad subject title can refer to a different problem. Record the search date and whether you inspected metadata, declarations or proof text. [Problem catalogue](https://lefttosolve.com/problems) · [Solved-record feed](https://lefttosolve.com/api/solved)
+
 Investigate leads across historical papers and cited-by chains, small classification boundaries and independent construction databases. Record dated URLs, precise theorem/page or entry, aliases, inclusion bounds, later papers, access limits and corrections. A search hit is a lead. Check the paper and whether its hypotheses actually imply the proposed result.
 
 - [Covering Repository](https://www.coveringrepository.com/) and [historical La Jolla data](https://doi.org/10.5281/zenodo.24119701). Preserve point/block conventions and check upper constructions independently.
