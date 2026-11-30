@@ -72,7 +72,7 @@ def upstream_environment(extracted, upstream):
     lake = upstream / ".lake"
     roots = (lake / "build/lib/lean",)
     pins = json.loads((shipped / "lake-manifest.json").read_bytes())["packages"]
-    for dep in sorted(pins, key=lambda item: item["name"]):
+    for dep in sorted(pins, key=lambda item: lake / "packages" / item["name"]):
         package = lake / "packages" / dep["name"]
         if git(package, "rev-parse", "HEAD") != dep["rev"]:
             raise ValueError(f"prepared upstream revision differs for {dep['name']}")
