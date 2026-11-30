@@ -461,6 +461,12 @@ reproduced the 12-page PDF byte for byte with SOURCE_DATE_EPOCH={EPOCH}.
 
 {alternate_status}
 
+The current venue recommendation is in PUBLICATION.md in the numbered
+problem directory. For the fully checked snapshot, request the owner's
+GitHub release authorization first. Palomar intake has its own challenge
+and reproducibility requirements. Left to Solve's closest catalogue entry
+concerns a different mathematical statement.
+
 See the extracted Problem 002 file formal/VERIFICATION.md for the pinned
 Lean rebuild and solution/replay.py for the conventional replay. Run the
 source package's solution/package_local_review.py with --verify and this

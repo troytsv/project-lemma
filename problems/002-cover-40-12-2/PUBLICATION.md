@@ -2,6 +2,12 @@
 
 **Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 42 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
 
+## Recommendation for the next release
+
+Recommend a GitHub release of the reviewed snapshot after its source-archive replay passes and Troy authorizes publication. Preserve the known constructions' attribution and qualify the forty-point priority claim. The sixteen-block witness predates this investigation. Its new mathematical contribution under review is the exclusion of fifteen blocks.
+
+Palomar is a reasonable subsequent venue for the exact covering-number theorem. Before requesting registration, check that the registry can rebuild the pinned dependencies and the complete certificate set within its current limits, and prepare the independent challenge for the intended theorem. Registry acceptance and public release are separate decisions. Left to Solve offers a useful comparison catalogue. Its closest target concerns fixed-block-size asymptotics, so we recommend against submitting this finite result under that target. [Dated venue and priority audit](solution/NOVELTY-2026-11-30.md) · [Proof inventory](formal/VERIFICATION.md)
+
 ## Earlier local checkpoints
 
 **Local review v1.12.0.** Lean excludes one entire four-double marking. Three color-tree certificates and a counting argument leave fifteen possible marked layouts. The ordinary exhaustive search rejected all fifteen as well. The three principal publication contracts still require kernel-checked exclusions sufficient to cover every remaining case. [Proof and remaining cases](formal/TWENTY-SAMPLE.md) · [Manuscript](paper/paper.pdf)
