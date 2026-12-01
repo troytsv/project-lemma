@@ -3,37 +3,39 @@
 \usepackage{amsmath,amssymb,amsthm}
 \DeclareMathSizes{10}{10}{8}{7}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Sparse Critical Restricted Sumsets in Prime Cyclic Groups},pdfauthor={Troy Valiyaparampil}}
+\hypersetup{pdftitle={Five-point reflection growth and a uniform prime cutoff for critical restricted sumsets},pdfauthor={Troy Valiyaparampil}}
 \newtheorem{theorem}{Theorem}
 \newcommand{\Fp}{\mathbb F_p}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\rsum}{\mathbin{\widehat{+}}}
 \newcommand{\R}{\mathcal R}
-\title{Sparse Critical Restricted Sumsets\\in Prime Cyclic Groups}
+\title{Five-point reflection growth and a uniform prime\\ cutoff for critical restricted sumsets}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{30 November 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 2.0.0}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let \(p\) be prime and let \(A,B\subseteq\Fp\) have sizes \(k,\ell\).
-If \(\ell\ge5\), \(p>6^{\ell-1}\), \(k+2\ell\le p+1\), and
-\(|A\rsum B|=k+\ell-2\), then \(|A+B|\ne p-1\).
-This excludes the upper endpoint of the ordinary sumset band under
-the size condition of Li, Long and Liang. Their reduction gives a
-three-term-progression-free set with at most \(3\ell-1\) values of
-\(2b-c\). Over the integers, an ordered-translate count after a
-parity split gives at least \(3\ell\) such values. A simultaneous
-pigeonhole argument transfers this bound to the prime field.
+For a five-element subset \(B\) of a prime cyclic group with no
+nontrivial three-term arithmetic progression, the set of values \(2b-c\)
+has at least \(16\) elements, and at least \(17\) when the prime is
+at least \(19\). Both bounds are sharp over their respective ranges.
+This excludes the ordinary sumset size \(p-1\) for critical restricted
+sumsets with \(|B|=5\) under the size condition of Li, Long and Liang.
+For \(|B|\ge5\) we also obtain a prime cutoff independent of \(|B|\)
+by combining triangle removal with an integer reflection bound.
+The proofs include a finite check and an affine collision certificate
+for the five-point case. The accompanying Lean development verifies
+the results.
 \end{abstract}
 
 \noindent\textbf{Keywords}\quad restricted sumsets, critical pairs, sums of dilates,
 rectification\\
 \textbf{Mathematics Subject Classification (2020)}\quad 11B13, 11B30
 
-\section{The upper endpoint}
+\section{The upper endpoint and the five-point bound}
 
 The restricted sumset \(A\rsum B\) consists of the sums \(a+b\) with
-\(a\in A\), \(b\in B\), and \(a\ne b\). For unequal set sizes,
+\(a\in A\), \(b\in B\), and \(a\ne b\). For nonempty sets of unequal sizes,
 Alon, Nathanson and Ruzsa proved the lower bound
 \(\min\{p,|A|+|B|-2\}\) \cite{anr}. Li, Long and Liang ask when a pair
 attaining this bound must be arithmetic. Their dichotomy in
@@ -41,7 +43,25 @@ Conjecture~4.5 would exclude the entire band
 \(|A|+|B|\le|A+B|\le p-1\) in its stated range. Their Theorem~4.8
 reduces the endpoint \(p-1\) under the size condition \(k+2\ell\le p+1\)
 to a small set of reflections, and Theorem~4.9 excludes the endpoint
-for \(\ell=3\) in the specified range \cite{lll}.
+for \(\ell=3\) in the specified range. Remark~4.10 reports finite
+checks for \(\ell\le5\) and \(p\le53\) \cite{lll}.
+
+Write \(\R(B)=\{2b-c:b,c\in B\}\), including the diagonal \(b=c\).
+A set is progression-free if \(a+c=2b\) within the set always
+implies \(a=b\).
+
+\begin{theorem}\label{thm:five}
+Let \(p\) be prime, and let \(B\subseteq\Fp\) be progression-free with
+\(|B|=5\). Then \(|\R(B)|\ge16\). If \(p\ge19\), then
+\(|\R(B)|\ge17\). Equality is attained in the first bound at \(p=17\)
+and in the second at \(p=19\).
+\end{theorem}
+
+\begin{theorem}\label{thm:fiveendpoint}
+Let \(p\) be prime and \(A,B\subseteq\Fp\), with \(|A|=k\) and
+\(|B|=5\). If \(k+10\le p+1\) and \(|A\rsum B|=k+3\), then
+\(|A+B|\ne p-1\).
+\end{theorem}
 
 \begin{theorem}\label{thm:endpoint}
 Let \(p\) be prime, \(A,B\subseteq\Fp\), \(k=|A|\), and \(\ell=|B|\).
@@ -49,9 +69,86 @@ Suppose that \(\ell\ge5\), \(p>6^{\ell-1}\), \(k+2\ell\le p+1\), and
 \(|A\rsum B|=k+\ell-2\). Then \(|A+B|\ne p-1\).
 \end{theorem}
 
-Write \(\R(B)=\{2b-c:b,c\in B\}\), including the diagonal \(b=c\).
-A set is progression-free here if \(a+c=2b\) within the set always
-implies \(a=b\).
+\paragraph{Endpoint reduction.}
+Suppose \(|A+B|=p-1\), \(|A\rsum B|=k+\ell-2\), and
+\(k+2\ell\le p+1\), with \(\ell\ge5\). In particular \(p\) is odd.
+Each element of \(D=(A+B)\setminus(A\rsum B)\) has only diagonal
+representations, so
+\[
+\ell\le p-1-(k+\ell-2)=|D|\le |A\cap B|\le\ell.
+\]
+Thus \(k+2\ell=p+1\), \(B\subseteq A\), and \(D=2\cdot B\).
+If \(b,c\in B\) are distinct, then \(2b-c\notin A\), since otherwise
+\((2b-c)+c\) gives an unequal-summand representation of \(2b\).
+Consequently \(B\) is progression-free and
+\[
+|\R(B)|\le |B|+|\Fp\setminus A|=3\ell-1.
+\]
+This is the reduction of Li, Long and Liang \cite[Theorem~4.8]{lll}.
+Theorem~\ref{thm:five} contradicts this upper bound when \(\ell=5\).
+For the prime range of Theorem~\ref{thm:endpoint}, the contradiction
+follows from Theorem~\ref{thm:prime} below.
+
+\section{The five-point certificate}
+
+The off-diagonal set is \(\R^\circ(B)=\{2b-c:b,c\in B,\ b\ne c\}\).
+Progression-freeness makes it disjoint from the diagonal \(B\), so
+\(|\R(B)|=5+|\R^\circ(B)|\). An affine bijection
+\(f(z)=uz+v\) preserves both progression-freeness and reflection
+cardinality because \(f(2b-c)=2f(b)-f(c)\).
+
+\paragraph{The primes below \(29\).}
+Normalize any two distinct points to \(0,1\). Enumerate the sorted triples
+\(2\le x<y<z<p\) and form \(B=\{0,1,x,y,z\}\). For each such set,
+either \(\R^\circ(B)\) meets \(B\), or the direct count gives the
+bounds in the table. The field of order two or three has fewer than
+five elements, and the check finds no progression-free five-point set
+at the remaining primes below \(17\).
+\begin{center}
+\begin{tabular}{crcl}
+\(p\) & Progression-free triples & \(\min|\R(B)|\) & Witness \\
+\hline
+17 & 20 & 16 & \(\{0,1,3,7,8\}\) \\
+19 & 60 & 17 & \(\{0,1,3,4,9\}\) \\
+23 & 220 & 17 & \(\{0,1,3,4,11\}\)
+\end{tabular}
+\end{center}
+The Lean enumeration proves the lower bounds and checks all three
+witnesses. The independent Python replay reproduces the counts.
+
+\paragraph{The primes at least \(29\).}
+Suppose \(|\R^\circ(B)|<12\). The twenty ordered off-diagonal pairs
+then give a collision \(2a-b=2c-d\) between distinct pairs.
+Necessarily \(a\ne c\) and \(b\ne d\). If \(b=c\), normalizing
+\((a,b)\) to \((0,1)\) sends \(d\) to \(3\). If \(d=a\), swap the
+two pairs to get the same case. Both identifications simultaneously
+would give \(3(a-b)=0\), which is impossible. In the remaining case
+all four entries are distinct. Normalize \((c,a)\) to \((0,1)\).
+The images of \(d,b\) then have the form \(x,x+2\).
+It suffices to check the two ordered templates
+\[
+(0,1,3,x,y)\qquad\hbox{and}\qquad(0,1,x,x+2,y).
+\]
+
+In each template all twenty expressions \(2b-c\), \(b\ne c\), have
+integer coefficient rows acting on \((1,x,y)\). The constant \(1\),
+each difference of two points, and each midpoint equation on three
+distinct points give rows whose evaluations must be nonzero. At a
+branch of the certificate, select twelve off-diagonal expressions.
+The assumed upper bound forces a collision between two of them.
+The \(66\) children correspond to all such pairs, with the difference
+row of the colliding pair added to the rows already known to vanish.
+At a leaf, an integer linear combination of the accumulated rows equals
+a positive integer multiple of a row required to be nonzero. The
+multiplier divides \((28!)^3\), so it is nonzero in \(\Fp\). The
+combination gives a contradiction.
+
+The two certificate trees have \(454\) branches and \(29{,}512\) leaves
+in total, counted before sharing identical subtrees. The search for
+rows and multipliers is external to Lean. The checker verifies all row
+identities and the coverage of each branch. Its soundness proof connects
+the two trees to \(|\R^\circ(B)|\ge12\). This completes the proof of
+Theorem~\ref{thm:five}.
 
 \section{The integer expansion}
 
@@ -68,7 +165,7 @@ Their union has at least \(|X|+\lceil|X|/2\rceil\ge |X|+3\) elements.
 For each \(i\ge3\), the point \(\max X+y_i\) exceeds every earlier
 translate, so it adds at least one element.
 
-\pagebreak[3]\begin{theorem}\label{thm:integer}
+\begin{theorem}\label{thm:integer}
 If \(B\subseteq\Z\) is finite and progression-free and \(|B|\ge5\),
 then \(|\R(B)|\ge3|B|\).
 \end{theorem}
@@ -124,50 +221,123 @@ The integer representatives give
 \(|\R(B)|=|\R(X)|\ge3|X|=3\ell\) by Theorem~\ref{thm:integer}.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:endpoint}]
-Suppose \(|A+B|=p-1\). Every element of
-\(D=(A+B)\setminus(A\rsum B)\) must be a diagonal sum \(2b\) with
-\(b\in A\cap B\). Consequently
+\paragraph{The order of a Freiman model.}
+An integer Freiman model of order \(s\) is a bijection onto an integer
+set that preserves and reflects every equality between two sums of
+\(s\) terms, with repetitions allowed. A model of order three preserves
+reflection cardinality since
 \[
-\ell\le p-1-(k+\ell-2)=|D|\le|A\cap B|\le\ell.
+2a-b=2c-d\quad\Longleftrightarrow\quad a+a+d=c+c+b.
 \]
-Hence \(k+2\ell=p+1\), \(B\subseteq A\), and \(D=2\cdot B\).
-For distinct \(b,c\in B\) we have \(2b-c\notin A\), since otherwise
-\((2b-c)+c\) would be a restricted representation of \(2b\).
-The summands are distinct because \(p\) is odd. It follows that
-\(B\) is progression-free and that
+Padding by the same term on both sides shows it also preserves
+progression-freeness. Hence a progression-free set of at least five
+points admitting such a model satisfies \(|\R(B)|\ge3|B|\) by
+Theorem~\ref{thm:integer}. The endpoint reduction gives the corresponding
+exclusion whenever \(B\) admits this model.
+
+To see how order two can lose reflection information, send the ordered
+residues \((0,1,3,10,24)\) in \(\mathbb F_{53}\) to
+\((0,1,4,10,24)\) in \(\Z\). The fifteen unordered sums with
+repetitions are distinct in both lists, so this is an order-two
+isomorphism. But \(2\cdot0-1=2\cdot1-3\) in the first list and
+\(2\cdot0-1\ne2\cdot1-4\) in the second.
+
+\section{A uniform prime cutoff}
+
+\begin{theorem}\label{thm:uniform}
+There is an absolute integer \(P\) such that for every prime \(p>P\)
+and every progression-free \(B\subseteq\Fp\) with \(|B|\ge5\), one has
+\(|\R(B)|\ge3|B|\).
+\end{theorem}
+
+\begin{proof}
+Suppose \(p\) is odd, \(n=|B|>0\), and \(|\R(B)|\le3n\).
+The Ruzsa triangle inequality with middle set \(2\cdot B\) gives
 \[
-|\R(B)| \le |B|+|\Fp\setminus A|=\ell+(2\ell-1)=3\ell-1.
+|B-B|\,n\le|B-2\cdot B|\,|2\cdot B-B|=|\R(B)|^2\le9n^2.
 \]
-This is the reduction of Li, Long and Liang \cite[Theorem~4.8]{lll}.
-This contradicts Theorem~\ref{thm:prime}.
+Use disjoint vertex classes \(-B\), \(B-B\), and \(\R(B)\). For
+every \(t,b\in B\), put in the edges of the triangle
+\[
+(-t,\ b-t,\ 2b-t).
+\]
+Each edge determines \((t,b)\). For the edge between the first and
+third classes this uses the invertibility of \(2\). Hence there are
+\(n^2\) edge-disjoint triangles of this form. In any triangle with
+vertices \((u,v,w)\) from the three classes, the edge labels
+\(v-u\), \(w-v\), and \((w-u)/2\) belong to \(B\). The sum of the
+first two is twice the third. Progression-freeness makes the labels
+equal, so every triangle is one of those inserted.
+
+Let \(N\) denote the number of vertices. Then \(n\le N\le13n\).
+To destroy every triangle requires deletion of at least \(n^2\ge
+N^2/169\) edges. In the triangle removal lemma, take \(\delta>0\)
+such that being this far from triangle-free forces at least
+\(\delta N^3\) triangles \cite{ruzzaszem,fox}. Consequently
+\(\delta n^3\le n^2\). Put \(M=\lceil\delta^{-1}\rceil\), so
+\(n\le M\). If \(p>6^M+2\) and the bound in
+Theorem~\ref{thm:uniform} failed, this argument would yield
+\(5\le n\le M\). Since \(p>6^{n-1}\), Theorem~\ref{thm:prime}
+would supply the required contradiction.
 \end{proof}
 
-\newpage
-\section{Scope and verification}
+\begin{theorem}\label{thm:uniformendpoint}
+There is an absolute integer \(P\) such that for every prime \(p>P\)
+and \(A,B\subseteq\Fp\), with \(|A|=k\) and \(|B|=\ell\ge5\),
+the conditions \(k+2\ell\le p+1\) and
+\(|A\rsum B|=k+\ell-2\) imply \(|A+B|\ne p-1\).
+\end{theorem}
+
+\begin{proof}
+The endpoint reduction gives \(|\R(B)|\le3\ell-1\), contrary to
+Theorem~\ref{thm:uniform}.
+\end{proof}
+
+\section{Related results and verification}
+
+The cardinality cutoff used in Theorem~\ref{thm:uniform} also follows
+from earlier small-doubling theory. If \(|2\cdot B-B|\le3|B|\),
+Pl\"unnecke's inequality applied with base set \(2\cdot B\) and
+increment \(-B\) gives \(|B+B|\le9|B|\) \cite[Theorem~1.5]{petridis}.
+Henriot's theorem then
+bounds the size of a progression-free \(B\) absolutely
+\cite[Theorem~3 of the preprint]{henriot}. Combining that cutoff
+with the six-box transfer also gives a uniform prime threshold.
+The triangle argument above gives a direct proof on vertex classes of
+size \(O(|B|)\) and uses the available formal triangle removal lemma.
 
 For general integer sets the classical bound for \(B+(-2)\cdot B\)
 is \(3|B|-2\), which an arithmetic progression attains
 \cite{plagne}. An alternative parity argument using Lev and Smeliansky's two-set estimate also gives the integer bound \cite[Theorem~6]{levsmeliansky}.
 Fiz Pontiveros uses integer rectification for related prime-field dilate
 bounds with an asymptotic error term \cite[Section~2]{pontiveros}.
-The threshold here comes from counting boxes.
-The interior of the band and primes at or below the stated threshold
-for \(\ell\ge5\) remain outside Theorem~\ref{thm:endpoint}.
-The historical priority of the exact scoped result remains undetermined.
+Lev's rectification theorem gives order-three integer models for
+five-point sets whenever \(p>3^4\) \cite[Theorem~1]{lev}.
+The certificate gives the five-point lower bound directly for every
+prime \(p\ge29\). The interior of the ordinary sumset
+band remains open in the Li--Long--Liang conjecture, and the present
+proof gives no endpoint exclusion for sizes \(\ell\ge6\) at primes
+outside both stated cutoff ranges. Historical priority for the exact
+five-point bound and scoped endpoint remains undetermined.
 
-The accompanying Lean sources implement the defect reduction,
-the ordered-translate and parity proof, and the six-box transfer.
+The accompanying Lean sources implement the affine normalization,
+small-prime enumeration, certificate checker and soundness proof,
+defect reduction, integer expansion, six-box transfer, and
+tripartite-graph argument.
 The paper uses greatest-common-divisor normalization for the parity
 split. The Lean proof instead divides a single-parity set by two
 and inducts on the radius of an integer interval containing it.
-Both arguments preserve the required reflection cardinality. See the formal verification record in the \href{https://github.com/troytsv/project-lemma/tree/sparse-critical-sumsets-v1.0.0/problems/004-sparse-critical-sumsets/formal}{tagged source} for the toolchain, contracts, and replay commands.
+Both arguments preserve the required reflection cardinality.
+The \href{https://github.com/troytsv/project-lemma/tree/sparse-critical-sumsets-v2.0.0/problems/004-sparse-critical-sumsets}{tagged source}
+contains the theorem contracts, toolchain and replay instructions,
+certificate generator, and independent Python checks.
 
 \paragraph{Contributions and use of AI.}
 Troy Valiyaparampil directed the investigation and set the verification
 requirements. OpenAI Codex contributed to screening, comparison with
-prior work, the proof, Lean formalization, and manuscript drafting.
-The result has not undergone independent human peer review.
+prior work, proof development, certificate generation, Lean
+formalization, and manuscript drafting. The result has not undergone
+independent human peer review.
 
 \paragraph{Funding and competing interests.}
 This work received no external funding. It used personal computing

@@ -1,8 +1,86 @@
 {
-  "imports": ["Specification", "Problem004"],
+  "imports": [
+    "Specification",
+    "Problem004",
+    "UniformCutoff",
+    "FreimanTransfer",
+    "FiveReflectionTheorem"
+  ],
   "claims": [
-    {"id":"integer-reflection-expansion","theorem":"SparseCritical.integer_reflection_expansion","type":"SparseSpec.integerExpansion"},
-    {"id":"prime-reflection-expansion","theorem":"SparseCritical.prime_reflection_expansion","type":"SparseSpec.modularExpansion"},
-    {"id":"critical-top-endpoint","theorem":"SparseCritical.excluded_top_endpoint","type":"SparseSpec.excludedEndpoint"}
+    {
+      "id": "integer-reflection-expansion",
+      "theorem": "SparseCritical.integer_reflection_expansion",
+      "type": "SparseSpec.integerExpansion"
+    },
+    {
+      "id": "prime-reflection-expansion",
+      "theorem": "SparseCritical.prime_reflection_expansion",
+      "type": "SparseSpec.modularExpansion"
+    },
+    {
+      "id": "critical-top-endpoint",
+      "theorem": "SparseCritical.excluded_top_endpoint",
+      "type": "SparseSpec.excludedEndpoint"
+    },
+    {
+      "id": "uniform-prime-reflection-growth",
+      "theorem": "SparseTriangle.uniform_prime_expansion",
+      "type": "∃ threshold : ℕ, ∀ (p : ℕ) [Fact p.Prime] (B : Finset (ZMod p)), threshold < p → 5 ≤ B.card → SparseSpec.progressionFree B → 3 * B.card ≤ (SparseSpec.reflected B).card"
+    },
+    {
+      "id": "uniform-prime-endpoint",
+      "theorem": "SparseTriangle.uniform_excluded_endpoint",
+      "type": "∃ threshold : ℕ, ∀ (p : ℕ) [Fact p.Prime] (A B : Finset (ZMod p)), threshold < p → 5 ≤ B.card → A.card + 2 * B.card ≤ p + 1 → (SparseSpec.restricted A B).card = A.card + B.card - 2 → (SparseSpec.sums A B).card ≠ p - 1"
+    },
+    {
+      "id": "integer-freiman-three-reflection-growth",
+      "theorem": "SparseCritical.prime_reflection_expansion_of_integerFreimanThree",
+      "type": "∀ {p : ℕ} (B : Finset (ZMod p)), 5 ≤ B.card → SparseSpec.progressionFree B → (∃ f : ZMod p → ℤ, Set.InjOn f (B : Set (ZMod p)) ∧ ∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, ∀ d ∈ B, ∀ e ∈ B, ∀ j ∈ B, a + b + c = d + e + j ↔ f a + f b + f c = f d + f e + f j) → 3 * B.card ≤ (SparseSpec.reflected B).card"
+    },
+    {
+      "id": "integer-freiman-three-endpoint",
+      "theorem": "SparseCritical.excluded_top_endpoint_of_integerFreimanThree",
+      "type": "∀ {p : ℕ} [Fact p.Prime] (A B : Finset (ZMod p)), 5 ≤ B.card → (∃ f : ZMod p → ℤ, Set.InjOn f (B : Set (ZMod p)) ∧ ∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, ∀ d ∈ B, ∀ e ∈ B, ∀ j ∈ B, a + b + c = d + e + j ↔ f a + f b + f c = f d + f e + f j) → A.card + 2 * B.card ≤ p + 1 → (SparseSpec.restricted A B).card = A.card + B.card - 2 → (SparseSpec.sums A B).card ≠ p - 1"
+    },
+    {
+      "id": "order-two-obstruction",
+      "theorem": "SparseCritical.order_two_can_lose_reflection_collision",
+      "type": "∃ (x : Fin 5 → ZMod 53) (f : Fin 5 → ℤ), Function.Injective x ∧ Function.Injective f ∧ (∀ a b c d, x a + x b = x c + x d ↔ f a + f b = f c + f d) ∧ x 0 + x 0 - x 1 = x 1 + x 1 - x 2 ∧ f 0 + f 0 - f 1 ≠ f 1 + f 1 - f 2"
+    },
+    {
+      "id": "no-five-point-progression-free-set-at-small-primes",
+      "theorem": "FivePoint.no_five_at_small_prime",
+      "type": "∀ {p : ℕ} [Fact p.Prime], p ≤ 13 → ∀ (B : Finset (ZMod p)), B.card = 5 → SparseSpec.progressionFree B → False"
+    },
+    {
+      "id": "sharp-five-point-reflections-at-17",
+      "theorem": "FivePoint.sharp_at_seventeen",
+      "type": "∃ B : Finset (ZMod 17), B.card = 5 ∧ SparseSpec.progressionFree B ∧ (SparseSpec.reflected B).card = 16"
+    },
+    {
+      "id": "sharp-five-point-reflections-at-19",
+      "theorem": "FivePoint.sharp_at_nineteen",
+      "type": "∃ B : Finset (ZMod 19), B.card = 5 ∧ SparseSpec.progressionFree B ∧ (SparseSpec.reflected B).card = 17"
+    },
+    {
+      "id": "sharp-five-point-reflections-at-23",
+      "theorem": "FivePoint.sharp_at_twenty_three",
+      "type": "∃ B : Finset (ZMod 23), B.card = 5 ∧ SparseSpec.progressionFree B ∧ (SparseSpec.reflected B).card = 17"
+    },
+    {
+      "id": "all-prime-five-point-reflection-growth",
+      "theorem": "FivePoint.all_prime_reflection_bound",
+      "type": "∀ (p : ℕ) [Fact p.Prime] (B : Finset (ZMod p)), B.card = 5 → SparseSpec.progressionFree B → (if p = 17 then 16 else 17) ≤ (SparseSpec.reflected B).card"
+    },
+    {
+      "id": "five-point-reflection-growth-at-least-nineteen",
+      "theorem": "FivePoint.reflection_bound_at_least_nineteen",
+      "type": "∀ (p : ℕ) [Fact p.Prime], 19 ≤ p → ∀ (B : Finset (ZMod p)), B.card = 5 → SparseSpec.progressionFree B → 17 ≤ (SparseSpec.reflected B).card"
+    },
+    {
+      "id": "all-prime-five-point-endpoint",
+      "theorem": "FivePoint.all_prime_excluded_endpoint",
+      "type": "∀ (p : ℕ) [Fact p.Prime] (A B : Finset (ZMod p)), B.card = 5 → A.card + 2 * B.card ≤ p + 1 → (SparseSpec.restricted A B).card = A.card + B.card - 2 → (SparseSpec.sums A B).card ≠ p - 1"
+    }
   ]
 }

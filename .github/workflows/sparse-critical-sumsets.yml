@@ -2,7 +2,7 @@ name: Problem 004 verification
 on:
   push:
     branches: [main, release/sparse-critical-sumsets]
-    paths: ['problems/004-sparse-critical-sumsets/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/sparse-critical-sumsets.yml']
+    paths: ['problems/004-sparse-critical-sumsets/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', 'problems/001-mills-number-14/formal/lake-manifest.json', 'problems/001-mills-number-14/formal/lean-toolchain', '.github/workflows/sparse-critical-sumsets.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,14 +11,19 @@ defaults:
     working-directory: problems/004-sparse-critical-sumsets
 jobs:
   conventional:
-    name: Exact example replay
+    name: Exact example and certificate replay
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - run: python3 -B check_examples.py
+      - run: |
+          python3 -B check_examples.py
+          python3 -B check_five_points.py
+          python3 -B check_five_certificate.py formal/FiveReflectionData.lean
+          python3 -B make_five_certificate.py "$RUNNER_TEMP/FiveReflectionData.lean"
+          cmp formal/FiveReflectionData.lean "$RUNNER_TEMP/FiveReflectionData.lean"
   manuscript:
     name: Compile manuscript and bibliography
     runs-on: ubuntu-24.04
@@ -56,7 +61,7 @@ jobs:
           echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
       - name: Retrieve and verify pinned upstream libraries
         run: |
-          lake exe cache get Mathlib.Tactic Mathlib.Data.Fintype.Pigeonhole Mathlib.Data.Finset.NAry Mathlib.Data.Finset.Max Mathlib.Data.ZMod.Basic Mathlib.Data.Finset.Prod
+          lake exe cache get Mathlib.Tactic Mathlib.Data.Fintype.Pigeonhole Mathlib.Data.Finset.NAry Mathlib.Data.Finset.Max Mathlib.Data.ZMod.Basic Mathlib.Data.Finset.Prod Mathlib.Algebra.Field.ZMod Mathlib.Data.Nat.Factorial.Basic Mathlib.Combinatorics.SimpleGraph.Triangle.Tripartite Mathlib.Combinatorics.SimpleGraph.Triangle.Removal Mathlib.Combinatorics.Additive.PluenneckeRuzsa
           python3 - <<'PY'
           import json
           import subprocess
