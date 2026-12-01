@@ -13,7 +13,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [001 · The First Mills Number on Fourteen Vertices](problems/001-mills-number-14/README.md) | $M_1(14)=7/23$ | Public preprint, Lean verified, independent peer review pending |
 | [002 · Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)](problems/002-cover-40-12-2/README.md) | C(40,12,2)=16 and the full 3/10 ratio family | Lean verified, local review v2.0.0, publication pending |
 | [003 · Four-Point Reflection Expansion and Critical Restricted Sumsets in Prime Cyclic Groups](problems/003-four-point-restricted-sums/README.md) | A sharp eight-reflection bound excludes the upper endpoint for four-point critical restricted sumsets. | Public preprint, Lean verified, independent peer review pending |
-| [004 · Sparse Critical Restricted Sumsets in Prime Cyclic Groups](problems/004-sparse-critical-sumsets/README.md) | A reflection bound excludes ordinary sumset size p−1 for sparse critical pairs at every second-set size of at least five. | Lean-verified research preprint |
+| [004 · Sparse Critical Restricted Sumsets in Prime Cyclic Groups](problems/004-sparse-critical-sumsets/README.md) | A reflection bound excludes ordinary sumset size p−1 for sparse critical pairs at every second-set size of at least five. | Public preprint, Lean verified, independent peer review pending |
 
 <!-- end project-lemma problem index -->
 
