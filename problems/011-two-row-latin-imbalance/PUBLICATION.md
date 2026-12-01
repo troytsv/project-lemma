@@ -21,3 +21,15 @@ An anonymous download verified each asset digest and compared the source ZIP ent
 ## Version 2.0.0 · 1 December 2026
 
 This revision proves a parameterized finite lower inequality for physical rectangles. Its specialization raises the limiting lower endpoint from 29/324 to 2999/32400, a gain of 11/3600. The upper endpoint is 256/2187. Four additional theorem contracts cover the shifted pointwise inequality, endpoint-band estimate, finite lower inequality and eventual interval. The exact limiting constant remains open. Independent human peer review is pending. [Version 2 preprint and downloads](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v2.0.0) · [Version 2 tagged source](https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v2.0.0/problems/011-two-row-latin-imbalance)
+
+### Version 2 public verification
+
+All three hosted jobs passed on the tagged commit. The extracted package reproduced the five-page PDF byte for byte, ran the integer checks, and rebuilt 19 Lean modules. Twelve independently stated theorem contracts and their transitive axiom audits passed. The finite estimates hold at all sufficiently large orders. Their interval for the real limit uses Li and Ganesh's Proposition 10. [Hosted verification](https://github.com/troytsv/project-lemma/actions/runs/46704174446) · [Tagged commit](https://github.com/troytsv/project-lemma/commit/ebef4480a5cb75426785af4fe26ef7d400bc1ef6) · [Li and Ganesh, §8](https://arxiv.org/html/2611.06003v1#S8)
+
+An anonymous download verified the following GitHub asset digests, the checksum manifest, and every source ZIP entry against the tagged Git tree. [Release 465138822](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v2.0.0)
+
+| Asset | SHA-256 |
+| --- | --- |
+| SHA256SUMS.txt | `ca3a028c0004ad05138761d288437aaa28a8ae1b9fc0b0d52c11be19a8cb5e0e` |
+| two-row-latin-imbalance-v2.0.0-sources.zip | `25dda859a68bcc0e7c68bacd67f4b4c3a436757382744dca212f56e9852328f6` |
+| two-row-latin-imbalance-v2.0.0.pdf | `e09a04309ea6bceb81524e63b65e65e1c45f4760c0e698dc66ee3a1a22950dba` |
