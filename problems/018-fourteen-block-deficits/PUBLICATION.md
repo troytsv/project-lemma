@@ -4,6 +4,18 @@
 
 The formula gives the maximum at every capacity at least 364. All its orders are attainable from capacity six. A quantitative Barker-copy theorem and point replication reduce the least threshold to 48 finite upper-bound tests together with the published covering numbers at capacities five and six. The paper spells out the four progressions and the distinction between the cited small values and the Lean-checked reduction. Independent human peer review is pending. [Current manuscript](paper/paper.pdf) · [Formal verification](formal/VERIFICATION.md)
 
+### Verified version 2 release
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46764855604) passed at the tagged commit [`2ce18862f18a`](https://github.com/troytsv/project-lemma/commit/2ce18862f18a06b26d31c350df4eb76985f9b0c2). A separate program checked all 9,002 compatible incidence masks and expanded 63 labelled coverings, checking 1,017,363 unordered pairs. A fresh build of the extracted source archive reproduced the manuscript PDF byte for byte and passed all thirteen theorem contracts and axiom audits across 38 Lean modules. The threshold checker also verified the structural estimates, 48 test capacities and 38 expanded coverings.
+
+An anonymous download verified the PDF, source ZIP and checksum manifest against the tag. Every source ZIP entry matched the tagged Git tree. [Published release](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v2.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v2.0.0/problems/018-fourteen-block-deficits)
+
+| Asset | SHA-256 |
+| --- | --- |
+| fourteen-block-deficits-v2.0.0.pdf | `2a0ee01656ff9c6452b8204f5f7db7463eb2f38f065d4c5364b4140a67bd4973` |
+| fourteen-block-deficits-v2.0.0-sources.zip | `ed8de47d982443af316230b5a001d9e0da5f78853962069cf7c5b9eae54de3fc` |
+| SHA256SUMS.txt | `8219f5d460380d01a1db69201c43b1f1dddc0ee1def979a4f481162384652360` |
+
 ## Version 1.0.0 · 1 December 2026
 
 *An Exact Eventual Formula for Pair Coverings with Fourteen Blocks*, by Troy Valiyaparampil, determines the eventual maximum number of pair-covered points at each integer block capacity. It gives a construction for every capacity at least 21 and a matching upper bound for all sufficiently large capacities. Four Lean contracts cover the physical maximum, the construction, the uniform Barker-copy implication and the modular inequality. The paper credits the prior slope, extremizer classification and known constructions. Independent human peer review is pending. [Original manuscript](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v1.0.0/fourteen-block-deficits-v1.0.0.pdf) · [Proof and replay](formal/VERIFICATION.md) · [Historical scope](solution/PRIORITY.md)
