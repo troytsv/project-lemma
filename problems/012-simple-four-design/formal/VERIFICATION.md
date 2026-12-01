@@ -26,4 +26,4 @@ lake exe cache get Mathlib.Tactic Mathlib.Algebra.BigOperators.Group.Finset.Basi
 lake env python3 -B replay.py
 ```
 
-The Lean toolchain and Lake manifest in this directory pin the dependencies. The workflow compares each upstream checkout with the manifest. The replay creates a fresh directory for local proof objects, builds with warnings treated as errors, and runs the exact-type and axiom checks. The paper can also be rebuilt in its own directory with LaTeX, BibTeX and two further LaTeX passes. [Hosted workflow](../../../.github/workflows/simple-four-design.yml)
+The Lean toolchain and Lake manifest in this directory pin the dependencies. The workflow compares each upstream checkout with the manifest. The replay creates a fresh directory for local proof objects, builds with warnings treated as errors, and runs the exact-type and axiom checks. The larger finite checks are split across declarations so the kernel can release its working memory between batches. The paper can also be rebuilt in its own directory with LaTeX, BibTeX and two further LaTeX passes. [Hosted workflow](../../../.github/workflows/simple-four-design.yml)
