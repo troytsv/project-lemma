@@ -17,6 +17,7 @@ PROBLEM_002 = "problems/002-cover-40-12-2"
 PIN_ONLY_PROBLEMS = {
     "problems/003-four-point-restricted-sums",
     "problems/004-sparse-critical-sumsets",
+    "problems/006-nut-graphs-order-19n",
 }
 PROBLEM_001_FORMAL = "problems/001-mills-number-14/formal/"
 
