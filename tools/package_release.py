@@ -49,7 +49,8 @@ def main():
                      } if args.problem in (
                          "003-four-point-restricted-sums", "004-sparse-critical-sumsets",
                          "006-nut-graphs-order-19n",  "007-dihedral-difference-bases",
-                         "008-petersen-gap-labellings", "009-zebra-paths"
+                         "008-petersen-gap-labellings", "009-zebra-paths",
+                         "010-latin-rectangle-imbalance"
                      ) else set()
         files = {m.name: tree.extractfile(m).read() for m in tree if m.isfile() and
                  (not m.name.startswith("problems/") or m.name.startswith(problem + "/")

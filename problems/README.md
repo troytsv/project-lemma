@@ -10,5 +10,6 @@
 | [007 · Difference Bases in Dihedral Groups of Prime-Square Rotation Order](007-dihedral-difference-bases/README.md) | A lower bound of 2p+1 for odd prime-square rotation orders, attained at p=7. | Public preprint, Lean verified, independent peer review pending |
 | [008 · Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step](008-petersen-gap-labellings/README.md) | The vertex-gap number is three for odd steps k ≥ 3 at odd orders n ≥ 9k, and at all admissible odd orders for steps 3, 5 and 7. | Public preprint, Lean verified, independent peer review pending |
 | [009 · Longest Zebra Paths on Four Exceptional Rectangular Boards](009-zebra-paths/README.md) | Exact path maxima of 54, 59, 63 and 133 on the four exceptional boards. | Public preprint, Lean verified, independent peer review pending |
+| [010 · A Uniform Cubic Lower Bound for Latin Rectangle Imbalance](010-latin-rectangle-imbalance/README.md) | A fixed-row limit inferior of at least 1/12 for minimum imbalance divided by the cube of the column count. | Lean-verified research preprint |
 
 Each investigation uses the next three-digit identifier and a descriptive directory name. The problem README identifies the current manuscript, data provenance, verification commands and publication status. Release tags identify a specific problem and version.

@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\DeclareMathSizes{10}{10}{8}{7}
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Uniform Cubic Lower Bound for Latin Rectangle Imbalance},pdfauthor={Troy Valiyaparampil}}
+\newtheorem{theorem}{Theorem}
+\title{A Uniform Cubic Lower Bound for\\Latin Rectangle Imbalance}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every \(k\times n\) Latin rectangle with \(k\ge1\), its
+unordered-pair imbalance \(I\) satisfies
+\(12I\ge n^3-n-2kn(n+1)\). For each fixed positive row count,
+the limit inferior of the minimum imbalance divided by \(n^3\)
+is therefore at least \(1/12\), independently of the row count.
+The proof assigns opposite signs to the two halves of one row.
+A cut expansion of the line metric makes every row's signed
+energy nonnegative. The chosen row alone supplies the cubic term.
+The finite inequality and its rational epsilon form are formalized
+in Lean.
+\end{abstract}
+
+\noindent\textbf{Keywords}\quad Latin rectangle, spatial balance,
+cut metric, taxicab distance\\
+\textbf{Mathematics Subject Classification (2020)}\quad 05B15, 05C12
+
+\section{Rectangle imbalance}
+
+Let \(L\) be a \(k\times n\) array on the symbols \(0,\ldots,n-1\),
+with no repetitions in any row or column. For each row \(i\),
+let \(p_i(u)\) be the column of symbol \(u\) in that row.
+Each \(p_i\) is a permutation of \(0,\ldots,n-1\). The column
+condition says that for a fixed symbol \(u\), the positions
+\(p_i(u)\) are distinct as \(i\) varies.
+Following D\'iaz, Le Bras and Gomes \cite{diaz} and Li and Ganesh
+\cite{li}, set
+\[
+ d(u,v)=\sum_{i=1}^k |p_i(u)-p_i(v)|,\qquad
+ t=\frac{k(n+1)}{3},\qquad I(L)=\sum_{u<v}|d(u,v)-t|.
+\]
+For \(n\ge2\), \(t\) is the mean of \(d(u,v)\) over unordered
+distinct pairs \cite[Proposition~1]{diaz}.
+
+Li and Ganesh prove cubic growth of the minimum imbalance for
+each fixed row count. Their pigeonhole proof gives limiting lower
+constants \(4/375\) for \(k=2\) and \(k/(12\cdot4^k)\) for
+\(k\ge3\) \cite[Theorem~5 and Remark~7]{li}. We give a bound with
+a common leading constant.
+
+\begin{theorem}\label{thm:finite}
+For every \(k\times n\) Latin rectangle \(L\) with \(k\ge1\),
+\[
+ 12I(L)\ge n^3-n-2kn(n+1).
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:eventual}
+For each integer \(k\ge1\) and each rational \(\varepsilon>0\),
+there is an integer \(N\) such that for every \(n\ge N\) and every
+\(k\times n\) Latin rectangle \(L\),
+\[
+ I(L)\ge (1/12-\varepsilon)n^3.
+\]
+\end{theorem}
+
+\section{Signed row energy}
+
+Take rational weights \(x_u\) with \(\sum_u x_u=0\), and let
+\(p\) be a row permutation. Use ordered pairs to define
+\[
+ E_p(x)=-\sum_{u,v}x_u x_v|p(u)-p(v)|.
+\]
+For \(0\le r<n\), the cut at \(r\) separates the columns less
+than \(r\) from the remaining columns. The number of cuts
+separating two columns equals their absolute difference. If
+\(M_r=\sum_{p(u)<r}x_u\), the sum of the weights on the other
+side is \(-M_r\). In the ordered-pair energy, the contribution
+from a cut is \(-2M_r(-M_r)=2M_r^2\). Thus
+\begin{equation}\label{eq:cuts}
+ E_p(x)=2\sum_{r=0}^{n-1}M_r^2\ge0.
+\end{equation}
+The TrureTuring proof of the perfect-balance dimension bound
+uses this cut identity with weights linear in the position in
+one row \cite{trureturing}. We use the sign of the position
+relative to the median.
+
+In the first row, set \(x_u=1\) when \(2p_1(u)+1<n\), set
+\(x_u=-1\) when \(2p_1(u)+1>n\), and set \(x_u=0\) at equality.
+The two halves have equal size, so \(\sum_u x_u=0\) and
+\(|x_u|\le1\). In the first row the prefix sum at cut \(r\)
+is \(\min\{r,n-r\}\). This holds for even \(n\) because the
+prefix increases by one in the first half and decreases by one
+in the second. For odd \(n\), the middle zero gives two equal
+central prefix sums. Write \(E_i(x)\) for the energy of row \(i\).
+The cut identity and the sum of squares give
+\begin{equation}\label{eq:median}
+ E_1(x)=2\sum_{r=0}^{n-1}\min\{r,n-r\}^2
+ =\begin{cases}
+ n(n^2+2)/6 &n\ \mathrm{even},\\
+ n(n^2-1)/6 &n\ \mathrm{odd}.
+ \end{cases}
+\end{equation}
+
+\section{The finite and asymptotic bounds}
+
+The zero-sum condition allows subtraction of \(t\) from each
+distance in the total signed energy, since the constant term
+is a multiple of \((\sum_u x_u)^2\). Hence
+\[
+ \sum_{i=1}^k E_i(x)=-\sum_{u,v}x_u x_v\bigl(d(u,v)-t\bigr).
+\]
+For \(u\ne v\), each summand is at most \(|d(u,v)-t|\) by
+\(|x_u x_v|\le1\). The off-diagonal ordered sum contributes
+at most \(2I(L)\). On the diagonal, \(d(u,u)=0\), so the
+contribution is \(t\sum_u x_u^2\le tn\). Each row energy is
+nonnegative by \eqref{eq:cuts}, so \eqref{eq:median} gives
+\[
+ \frac{n(n^2-1)}6\le E_1(x)\le \sum_{i=1}^k E_i(x)
+ \le 2I(L)+\frac{kn(n+1)}3.
+\]
+This proves Theorem~\ref{thm:finite}.
+
+For \(n\ge1\) the subtracted terms obey
+\(n+2kn(n+1)\le(1+4k)n^2\). Any positive integer \(N\) exceeding
+\((1+4k)/(12\varepsilon)\) therefore suffices in
+Theorem~\ref{thm:eventual}. At each fixed \(k\) there are Latin
+rectangles for every \(n\ge k\), for example the first \(k\) rows
+of the cyclic addition table. As positive rational \(\varepsilon\)
+can be arbitrarily small, this gives the limit inferior bound in
+the abstract. The leading constant is independent of \(k\),
+while the threshold \(N\) depends on \(k\) and \(\varepsilon\).
+
+\section{Scope and verification}
+
+For two rows, Li and Ganesh prove that the normalized minimum
+has a limit and give an upper bound of approximately \(0.1196\)
+from a permuton \cite[Section~8]{li}. The present lower bound
+places that limit at least at \(1/12\). Its exact value and
+sharpness of the common constant remain undetermined here.
+Historical priority for the quantitative bound remains undetermined.
+
+Lean~4.36.0 checks the two theorem statements using row
+permutations and the distinct-position condition, with the
+imbalance summed over unordered distinct pairs. It also checks
+the cut identity and the exact even and odd energy formulas.
+The formal proof of the cut identity uses squared differences
+of threshold indicators and was written independently of the
+TrureTuring source. The
+\href{https://github.com/troytsv/project-lemma/tree/latin-rectangle-imbalance-v1.0.0/problems/010-latin-rectangle-imbalance}{tagged source}
+contains the declarations, theorem contracts and replay instructions.
+The \href{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-imbalance-v1.0.0}{release page}
+lists the manuscript and source distribution for this version.
+
+\section*{Statements and Declarations}
+
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil directed the investigation and set the verification
+requirements. AI systems working in OpenAI Codex contributed to
+problem selection, comparison with prior work, the proof, Lean
+formalization and manuscript drafting. Lean checked the proof terms.
+The cut identity and its earlier application to perfect balance are
+credited to TrureTuring. The result has not undergone independent
+human peer review.
+
+\paragraph{Funding and competing interests.}
+This work received no external funding. It used personally funded
+computing resources and a commercial AI subscription. The author
+declares no competing interests.
+
+\paragraph{Correspondence.}
+Corrections and inquiries may be posted on the
+\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

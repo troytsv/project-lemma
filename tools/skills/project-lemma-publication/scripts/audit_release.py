@@ -21,6 +21,7 @@ PIN_ONLY_PROBLEMS = {
     "problems/007-dihedral-difference-bases",
     "problems/008-petersen-gap-labellings",
     "problems/009-zebra-paths",
+    "problems/010-latin-rectangle-imbalance",
 }
 PROBLEM_001_FORMAL = "problems/001-mills-number-14/formal/"
 
