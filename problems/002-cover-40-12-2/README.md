@@ -1,4 +1,4 @@
-# Problem 002 · Fifteen or sixteen blocks on forty points?
+# Problem 002 · Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)
 
 **Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 42 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
 
@@ -69,4 +69,4 @@ At this checkpoint the outstanding cases had two through six doubled types. The 
 
 From this directory, run `py -3 -B verify_checkpoint.py` for the standard-library family, anchor, corruption-control and certificate checks. Run `./formal/replay.ps1` on the project machine for Lean 4.36.0, using the pinned dependencies and compiled Solution module of Problem 001. This checks the new proofs and prints their axioms; it reuses the existing Problem 001 build. [Lean receipt](formal/replay.txt) · [Problem 001](../001-mills-number-14/README.md)
 
-Troy Valiyaparampil selected the target and approved the bounded investigation. Codex developed the arguments and computational search, with GPT-6.2 Sol assisting the independent family and anchor audits. The research record is local. No external submission or registration was made.
+Troy Valiyaparampil (Independent researcher) is the manuscript author. He selected the target and directed the investigation. Codex developed the arguments and computational search, with GPT-6.2 Sol assisting the independent family and anchor audits. The research record is local. No external submission or registration was made.

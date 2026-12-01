@@ -114,8 +114,14 @@ class PublicationTest(unittest.TestCase):
                                "new", "second", "--title", 'Second "question"')
 
     def test_scaffold_and_index_replay(self):
+        paper = self.problem / "paper"
+        for target, asset in [("paper.tex", "manuscript.tex"), ("references.bib", "references.bib")]:
+            self.assertEqual((paper / target).read_bytes(), (SKILL / "assets" / asset).read_bytes())
+        with (paper / "references.bib").open("a", encoding="utf-8") as bibliography:
+            bibliography.write("\n@book{fixture, title={Fixture}}\n")
+        before = (paper / "references.bib").read_bytes()
         self.assertIn(self.name, self.allocate())
-        self.assertTrue((self.problem / "paper/paper.tex").is_file())
+        self.assertEqual((paper / "references.bib").read_bytes(), before)
         self.assertIn("Blocked pending end-to-end verification",
                       (self.problem / "PUBLICATION.md").read_text(encoding="utf-8"))
         self.assertIn(r'Second \"question\"', (self.problem / "CITATION.cff").read_text())

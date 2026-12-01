@@ -9,7 +9,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | Problem | Result | Status |
 | --- | --- | --- |
 | [001 · The First Mills Number on Fourteen Vertices](problems/001-mills-number-14/README.md) | $M_1(14)=7/23$ | Public preprint, Lean verified, independent peer review pending |
-| [002 · The forty-point pair covering](problems/002-cover-40-12-2/README.md) | C(40,12,2)=16 and the full 3/10 ratio family | Provisional computer-assisted result; mandatory Lean publication gate open |
+| [002 · Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)](problems/002-cover-40-12-2/README.md) | C(40,12,2)=16 and the full 3/10 ratio family | Lean verified, local review v2.0.0, publication pending |
 
 <!-- end project-lemma problem index -->
 
@@ -25,9 +25,9 @@ The theorem gives $C(70,21,2)=C(33,10,2)=C(43,13,2)=15$. For every positive inte
 
 [Read the paper](problems/001-mills-number-14/paper/paper.pdf) · [Inspect the Lean proof](problems/001-mills-number-14/formal/VERIFICATION.md) · [Construction certificates](problems/001-mills-number-14/certificates/README.md) · [Reproduce the checks](problems/001-mills-number-14/README.md) · [Supplementary results](problems/001-mills-number-14/results/README.md)
 
-### Problem 002 · The forty-point pair covering
+### Problem 002 · Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)
 
-Lean verifies that the exact covering number is sixteen and classifies the entire family at every positive scale. All 39 local theorem contracts passed. [Local manuscript](problems/002-cover-40-12-2/paper/paper.pdf) · [Investigation and replay](problems/002-cover-40-12-2/README.md)
+The 30 November 2026 local review (v2.0.0) records 42 passing Lean theorem contracts, including the exact covering number, the classification at every positive scale and the scaled bipartite covering theorem. Publication is pending. [Local manuscript](problems/002-cover-40-12-2/paper/paper.pdf) · [Investigation and replay](problems/002-cover-40-12-2/README.md)
 
 ## Research practice
 

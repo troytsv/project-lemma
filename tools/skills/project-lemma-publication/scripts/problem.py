@@ -101,7 +101,11 @@ def main():
             citation = (ASSETS / "citation.cff").read_text(encoding="utf-8")
             (draft / "CITATION.cff").write_text(
                 citation.replace("TITLE_JSON", json.dumps(title, ensure_ascii=False)), encoding="utf-8")
-            for template, target in [("manuscript.tex", "paper/paper.tex"), ("publication.md", "PUBLICATION.md")]:
+            for template, target in [
+                ("manuscript.tex", "paper/paper.tex"),
+                ("references.bib", "paper/references.bib"),
+                ("publication.md", "PUBLICATION.md"),
+            ]:
                 (draft / target).write_bytes((ASSETS / template).read_bytes())
             draft.rename(dest)
         print(dest)

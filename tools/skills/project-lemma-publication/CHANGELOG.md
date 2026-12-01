@@ -1,5 +1,9 @@
 # Skill changelog
 
+## 1.3.1 · 30 November 2026
+
+New problem scaffolds use the published Problem 001 manuscript style and ship a BibTeX starter. Fill declarations with facts confirmed for each investigation and link the exact versioned source and artifacts.
+
 ## 1.3.0 · 26 November 2026
 
 Made end-to-end Lean verification a publication gate for every established original theorem. Added the Lean declaration and axiom checks, an inventory template, explicit provisional-status guidance and regression controls that reject weakened statements and unapproved axiom dependencies.

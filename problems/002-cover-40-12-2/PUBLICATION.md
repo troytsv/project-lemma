@@ -1,5 +1,9 @@
 # Problem 002 publication record
 
+**Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)**
+
+Troy Valiyaparampil (Independent researcher) is the sole author. The manuscript credits OpenAI Codex for the mathematical, computational, formalization and manuscript work, and GPT-6.2 Sol for independent checks. The editorial revision is pending publication.
+
 **Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 42 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
 
 ## Recommendation for the next release

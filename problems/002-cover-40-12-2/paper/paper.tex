@@ -1,18 +1,28 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
-\hypersetup{hidelinks,pdftitle={The covering number C(40,12,2) is sixteen},pdfauthor={Troy Valiyaparampil}}
+\usepackage[hmargin=1in,vmargin=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Project Lemma Problem 002, version 2.0.0},
+  pdfkeywords={covering designs, pair coverings, extremal set theory, computer-assisted proofs}
+}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\title{The covering number \(C(40,12,2)\) is sixteen}
-\author{Troy Valiyaparampil\\{\small Project Lemma, with mathematical and computational work by OpenAI Codex}}
-\date{Local review draft, version 2.0.0\\30 November 2026}
+\title{Pair Coverings at Ratio 3/10:\\
+The Exact Value of \(C(40, 12, 2)\)}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{30 November 2026 \enspace$\cdot$\enspace Version 2.0.0}
 \begin{document}
 \maketitle
+\begin{center}\small\itshape Local review draft\end{center}
 \begin{abstract}
 The covering number \(C(40,12,2)\) is sixteen. Doubling a known covering gives the upper bound. For the lower bound, an incidence argument reduces a hypothetical fifteen-block cover to twenty rank-four points in one of sixteen marked layouts. Lean checks the reduction, the finite certificates that exclude every layout, and the final implication for arbitrary covers. We obtain the exact family \(C(10s,3s,2)\) for every positive integer \(s\). A separate theorem gives the minimum number of capacity-\(12s\) blocks covering all cross pairs between sets of sizes \(16s\) and \(20s\). The minimum is nine if \(3\mid s\) and ten otherwise, with uniform block occupancies and unique cross-pair coverage in the nine-block case. Both the family and the bipartite theorem are verified in Lean.
 \end{abstract}
+\noindent\textbf{Keywords}\quad covering designs, pair coverings, extremal set theory, computer-assisted proofs\\
+\textbf{Mathematics Subject Classification (2020)}\quad Primary 05B40, Secondary 05-08, 68V20
 
 \section{Statement and setting}
 A pair covering consists of \(k\)-element subsets of a \(v\)-element point set such that every pair of distinct points lies in a common subset. Let \(C(v,k,2)\) denote the minimum number of blocks. For fifteen hypothetical blocks label their coordinates \(1,\ldots,15\). The \emph{type} of a point is the set of coordinates containing it, and its \emph{rank} is its replication number.
@@ -23,7 +33,7 @@ No fifteen blocks of size at most twelve cover all pairs on forty points. Conseq
  \begin{cases}17&s=1,\\16&s=2,4,\\15&s=3\text{ or }s\ge5.\end{cases}
 \]
 \end{theorem}
-The values at \(s=2,3\) already occur in Gordon, Kuperberg and Patashnik \cite{gkp}. The sixteen-block construction for \(s=4\) is also prior. Section~\ref{certified-exclusion} proves the forty-point lower bound. Section~\ref{family} shows how it fits into the full sequence. The supplement contains the structural proofs, input catalogues, certificate generators and replay instructions.
+The values at \(s=2,3\) already occur in Gordon, Patashnik and Kuperberg \cite{gkp}. The sixteen-block construction for \(s=4\) is also prior. Section~\ref{certified-exclusion} proves the forty-point lower bound. Section~\ref{family} shows how it fits into the full sequence. The supplement contains the structural proofs, input catalogues, certificate generators and replay instructions.
 
 \section{Reduction to small multiplicity}
 Any covering with at most fifteen blocks can be padded to a list of fifteen full blocks, allowing repetitions. The type of every point meets every other type. A point of rank \(r\) has excess \(11r-39\), counting its other 39 partners with weight one less than the size of the common type intersection. Thus \(r\ge4\). Write \(n\) for the number of rank-four points. The 180 incidences give \(n\ge20\), and a rank-four point has five excess units. Let \(d\) be the number of repeated rank-four types. Each such type occurs twice, since three copies would consume more than the available excess.
@@ -215,26 +225,50 @@ A complementary reduction describes four residual covering problems. Remove the 
 Each graph admits a twelve-block cover. The equal-pair example comes from removing four blocks of the historical doubled construction. Point exchanges give covers of the other three graphs. Conversely, lifting any residual cover with \(b\) blocks gives \(4+b\) blocks on forty points, so the verified fourteen-block lower bound gives \(b\ge11\). The separate residual bounds give eleven or twelve. With the forty-point exclusion, the minimum is twelve in each case.
 
 \section{Verification, provenance and priority}
-The top-level module \texttt{Problem002.lean} proves the fifteen-block exclusion, the forty-point equality and the full ratio classification. The independent statement contracts check the capacity-twelve indexed model, its agreement with the usual covering number, and every positive scale in the family. The module \texttt{OriginalFrameFinal.lean} proves the exclusion again by combining the exchange-forest bounds with the \(13/70\) weighted inequality. The scaled cross-pair optimum and its equality conditions have a separate proof in \texttt{BipartiteExact.lean}. Lean 4.36.0 checks the proof terms. The axiom audit permits \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separately implemented conventional search cross-checks the finite exclusion. No independent human referee has examined this draft.
+The top-level module \texttt{Problem002.lean} proves the fifteen-block exclusion, the forty-point equality and the full ratio classification. The independent statement contracts check the capacity-twelve indexed model, its agreement with the usual covering number, and every positive scale in the family. The module \texttt{OriginalFrameFinal.lean} proves the exclusion again by combining the exchange-forest bounds with the \(13/70\) weighted inequality. The scaled cross-pair optimum and its equality conditions have a separate proof in \texttt{BipartiteExact.lean}. Lean 4.36.0 checks the proof terms. The axiom audit permits \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separately implemented conventional search cross-checks the finite exclusion. The manuscript has not undergone independent human peer review.
 
-Replication and excess-matrix methods have established precedents \cite{horsley,greig}; Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. We found no earlier exact result at \((40,12,2)\) or classification in this form. The full texts of Todorov's 1986 proceedings paper and 1989 article and of Mills's 1979 paper were unavailable for this review. Historical priority remains open. The area argument and grid model have precedents. We located no earlier exact divisibility classification for arbitrary subsets with these parameters.
+Replication and excess-matrix methods have established precedents \cite{horsley,greig}; Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. We found no earlier exact result at \((40,12,2)\) or classification in this form. The full texts of Todorov's 1986 proceedings paper and 1989 article \cite{todorov86,todorov89} and of Mills's 1979 paper \cite{mills79} were unavailable for this review. Historical priority remains open. The area argument and grid model have precedents. We located no earlier exact divisibility classification for arbitrary subsets with these parameters.
 
-Troy Valiyaparampil selected and directed the investigation and requested independent verification. OpenAI Codex developed the mathematical arguments, enumerations, formalizations and manuscript. GPT-6.2 Sol assisted the family and anchor audits and independently reviewed the closing argument and selected search reductions. Computational independence here means different algorithms, and formal verification means Lean's kernel checked the stated contracts.
+\paragraph{Data and code availability.}
+The archive \nolinkurl{cover-40-12-2-v2.0.0-sources.zip} contains the Lean
+proofs, dependency manifest, certificates, independent replay programs,
+source audit and build instructions. The public
+\href{https://github.com/troytsv/project-lemma}{Project Lemma repository}
+maintains a \href{https://github.com/troytsv/project-lemma/releases}{versioned release index}.
+The published Problem 001 proof used here is available at its tagged release \cite{mills14}.
 
-\paragraph{Declarations and availability.}
-The author has supplied no funding or competing-interest declaration for this local review draft. The review source archive contains the formal specification, pinned dependency manifest, proof modules, conventional certificates, independent replay programs, source audit and build instructions.
+\section*{Statements and Declarations}
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil selected and directed the investigation and requested
+independent verification. AI systems working in OpenAI Codex developed the
+mathematical arguments, designed and ran the enumerations, wrote the Lean
+formalizations, and drafted and revised the manuscript. GPT-6.2 Astra
+coordinated this work. GPT-6.2 Sol sessions assisted the family and anchor
+audits and independently reviewed the closing argument and selected search
+reductions. Computational independence here means that different algorithms
+checked the exclusions. Lean's kernel checked the stated theorem contracts.
+The historical constructions are credited to their sources.
+
+\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
+\paragraph{Competing interests.} The author declares no competing interests.
+\paragraph{Correspondence.} Corrections and inquiries may be posted on the
+\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
 
 \begin{thebibliography}{10}
-\bibitem{gkp} D. M. Gordon, G. Kuperberg and O. Patashnik, \emph{New constructions for covering designs}, J. Combin. Des. 3 (1995), 269--284, Table II. \href{https://doi.org/10.1002/jcd.3180030404}{DOI}.
-\bibitem{greig} M. Greig, P. C. Li and G. H. J. van Rees, \emph{Covering designs on 13 blocks revisited}, Utilitas Math. 70 (2006), 221--261. \href{https://utilitasmathematica.com/index.php/Index/article/view/419}{Publisher record}.
-\bibitem{horsley} D. Horsley, \emph{Generalising Fisher's inequality to coverings and packings}, Combinatorica 37 (2017), 673--696. \href{https://doi.org/10.1007/s00493-016-3326-9}{DOI}.
-\bibitem{frame} D. G. Mixon, T. Needham, C. Shonkwiler and S. Villar, \emph{Three proofs of the Benedetto--Fickus theorem}, in Sampling, Approximation, and Signal Analysis, Birkh\"auser, 2023, 371--391, Proposition 1. \href{https://doi.org/10.1007/978-3-031-41130-4_14}{DOI}.
-\bibitem{mills14} T. Valiyaparampil, \emph{The first Mills number on fourteen vertices}, Project Lemma 001, v1.0.0 (2026). \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0}{Release and Lean proof}.
-\bibitem{canli} A. Canli, \emph{A fifteen-block covering on seventy points}, \href{https://quantavane.com/results/coverings/c-70-21-2/}{Quantavane construction}.
-\bibitem{covering-hunt} Meliwat, \emph{Covering-hunt}, \href{https://github.com/Meliwat/covering-hunt/blob/b9ee6c3c07af209b73fcd5e4e155a088f468119a/records/C70_21_2_b15.txt}{seventy-point witness}, commit dated 17 October 2026.
-\bibitem{afrati} F. Afrati, S. Dolev, E. Korach, S. Sharma and J. D. Ullman, \emph{Assignment problems of different-sized inputs in MapReduce}, ACM Trans. Knowl. Discov. Data, \href{https://doi.org/10.1145/2987376}{DOI}. See \href{https://arxiv.org/abs/1507.04461}{preprint}, Sec.~2.2 and Theorem~10.1.
-\bibitem{two-weight} P. G. Boyvalenkov, K. V. Delchev, D. V. Zinoviev and V. A. Zinoviev, \emph{On two-weight codes}, 2020, Sec.~4.1. \href{https://arxiv.org/abs/2005.13623v3}{arXiv:2005.13623v3}.
-\bibitem{koumarelas} I. K. Koumarelas, A. Naskos and A. Gounaris, \emph{Binary Theta-Joins using MapReduce: Efficiency Analysis and Improvements}, EDBT/ICDT Workshops, CEUR 1133 (2014), 6--9, \href{https://ceur-ws.org/Vol-1133/paper-02.pdf}{Sec.~3}.
-\bibitem{gocht} S. Gocht, R. McBride, C. McCreesh, J. Nordstr\"om, P. Prosser and J. Trimble, \emph{Certifying solvers for clique and maximum common (connected) subgraph problems}, CP 2020, 338--357. \href{https://eprints.gla.ac.uk/221064/}{Author manuscript and publication record}.
+\small\setlength{\itemsep}{2pt plus .3pt}
+\bibitem{gkp} Daniel M. Gordon, Oren Patashnik and Greg Kuperberg, \emph{New constructions for covering designs}, Journal of Combinatorial Designs 3(4) (1995), 269--284, Table II. \href{https://doi.org/10.1002/jcd.3180030404}{DOI}.
+\bibitem{greig} Malcolm Greig, Ben Pak Ching Li and G. H. J. van Rees, \emph{Covering designs on 13 blocks revisited}, Utilitas Mathematica 70 (2006), 221--261. \href{https://utilitasmathematica.com/index.php/Index/article/view/419}{Publisher record}.
+\bibitem{horsley} Daniel Horsley, \emph{Generalising Fisher's inequality to coverings and packings}, Combinatorica 37(4) (2017), 673--696. \href{https://doi.org/10.1007/s00493-016-3326-9}{DOI}.
+\bibitem{frame} Dustin G. Mixon, Tom Needham, Clayton Shonkwiler and Soledad Villar, \emph{Three proofs of the Benedetto--Fickus theorem}, in \emph{Sampling, Approximation, and Signal Analysis}, S. D. Casey, M. M. Dodson, P. J. S. G. Ferreira and A. Zayed (eds.), Applied and Numerical Harmonic Analysis, Birkh\"auser, Cham, 2023, 371--391, Proposition 1. \href{https://doi.org/10.1007/978-3-031-41130-4_14}{DOI}. \href{https://arxiv.org/abs/2112.02916}{Preprint}.
+\bibitem{mills14} Troy Valiyaparampil, \emph{The First Mills Number on Fourteen Vertices: The \(q=3\) Case of F\"uredi's Conjecture}, Project Lemma Problem 001, v1.0.0, 25 November 2026. \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0}{Release and Lean proof}.
+\bibitem{canli} Arhan Canli, \emph{\(C(70,21,2)\le15\)}, Quantavane, 22 October 2026. \href{https://quantavane.com/results/coverings/c-70-21-2/}{Construction and data}.
+\bibitem{covering-hunt} Meliwat, \emph{Add \(C(70,21,2)\le15\)}, covering-hunt, \href{https://github.com/Meliwat/covering-hunt/commit/b9ee6c3c07af209b73fcd5e4e155a088f468119a}{commit b9ee6c3}, 17 October 2026. \href{https://github.com/Meliwat/covering-hunt/blob/b9ee6c3c07af209b73fcd5e4e155a088f468119a/records/C70_21_2_b15.txt}{Covering data}.
+\bibitem{afrati} Foto Afrati, Shlomi Dolev, Ephraim Korach, Shantanu Sharma and Jeffrey D. Ullman, \emph{Assignment problems of different-sized inputs in MapReduce}, ACM Transactions on Knowledge Discovery from Data 11(2) (2016), article 18. \href{https://doi.org/10.1145/2987376}{DOI}. See \href{https://arxiv.org/abs/1507.04461v2}{arXiv:1507.04461v2}, Sec.~2.2 and Theorem~10.1.
+\bibitem{two-weight} Peter G. Boyvalenkov, Konstantin Delchev, Dmitrii V. Zinoviev and Victor A. Zinoviev, \emph{On two-weight codes}, Discrete Mathematics 344(5) (2021), article 112318. \href{https://doi.org/10.1016/j.disc.2021.112318}{Publisher record}. \href{https://arxiv.org/abs/2005.13623v3}{Preprint, Sec.~4.1}.
+\bibitem{koumarelas} Ioannis K. Koumarelas, Athanasios Naskos and Anastasios Gounaris, \emph{Binary theta-joins using MapReduce: efficiency analysis and improvements}, in \emph{Proceedings of the Workshops of the EDBT/ICDT 2014 Joint Conference}, CEUR Workshop Proceedings 1133 (2014), 6--9. \href{https://ceur-ws.org/Vol-1133/paper-02.pdf}{Paper}, Sec.~3.
+\bibitem{gocht} Stephan Gocht, Ross McBride, Ciaran McCreesh, Jakob Nordstr\"om, Patrick Prosser and James Trimble, \emph{Certifying solvers for clique and maximum common (connected) subgraph problems}, in \emph{Principles and Practice of Constraint Programming (CP 2020)}, H. Simonis (ed.), Lecture Notes in Computer Science 12333, Springer, Cham, 2020, 338--357. \href{https://doi.org/10.1007/978-3-030-58475-7_20}{DOI}. \href{https://eprints.gla.ac.uk/221064/}{Author manuscript}.
+\bibitem{mills79} W. H. Mills, \emph{Covering designs I: Coverings by a small number of subsets}, Ars Combinatoria 8 (1979), 199--315. \href{https://combinatorialpress.com/ars/vol8/}{Publisher's volume contents}.
+\bibitem{todorov86} D. T. Todorov, \emph{A table for the coverings of pairs}, in \emph{Proceedings of the 15th Conference of the Union of Bulgarian Mathematicians}, 1986, 472--481. \href{https://www.math.bas.bg/smb/PK/15-1986.pdf}{Proceedings contents}. Bibliographic details from \cite[ref.~34]{gkp}.
+\bibitem{todorov89} D. T. Todorov, \emph{Lower bounds for coverings of pairs by large blocks}, Combinatorica 9(2) (1989), 217--225. \href{https://doi.org/10.1007/BF02124682}{DOI}.
 \end{thebibliography}
 \end{document}
