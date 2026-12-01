@@ -5,7 +5,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 [Project Lemma homepage](https://troytsv.github.io/project-lemma/)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 014 · Progression Bounds for Dihedral Difference Bases and the Case of Order 242 · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.0/dihedral-difference-bases-242-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.0)
+**Latest preprint** · 016 · The Gap-Vertex Number of Generalized Petersen Graphs · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.0/petersen-gap-conjecture-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index
@@ -27,7 +27,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [012 · Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points](problems/012-simple-four-design/README.md) | Every five-set restricts its disjoint four-sets, a single five-cycle is excluded, and the least positive cyclic squared error is six. | Public preprint, Lean verified, independent peer review pending |
 | [014 · Progression Bounds for Dihedral Difference Bases and the Case of Order 242](problems/014-dihedral-difference-bases-242/README.md) | At group order 242 the minimum is 23 or 24, and exactly 24 with a rotation coset. At rotation order p², a component of a (2p+1)-element basis must leave gaps in any enclosing unit-step progression as p grows. | Preprint v1.0.0, independent peer review pending |
 | [015 · The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four](problems/015-petersen-gap-step-four/README.md) | Gap-vertex number three for every P(n,4) with n ≥ 9, with a constant minimum outer label outside three small orders. | Lean-verified preprint |
-| [016 · The Gap-Vertex Number of Generalized Petersen Graphs](problems/016-petersen-gap-conjecture/README.md) | Complete vertex-gap classification for every generalized Petersen graph, settling Sundarrajan and Murugan’s Conjecture 4.1. | Lean-verified preprint |
+| [016 · The Gap-Vertex Number of Generalized Petersen Graphs](problems/016-petersen-gap-conjecture/README.md) | Complete vertex-gap classification for every generalized Petersen graph, settling Sundarrajan and Murugan’s Conjecture 4.1. | Public preprint, Lean verified, independent peer review pending |
 
 <!-- end project-lemma problem index -->
 
