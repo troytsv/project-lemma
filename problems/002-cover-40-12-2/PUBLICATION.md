@@ -2,9 +2,11 @@
 
 **Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)**
 
-Troy Valiyaparampil (Independent researcher) is the sole author. The manuscript credits OpenAI Codex for the mathematical, computational, formalization and manuscript work, and GPT-6.2 Sol for independent checks. The editorial revision is pending publication.
+Troy Valiyaparampil (Independent researcher) is the sole author. The manuscript credits OpenAI Codex for the mathematical, computational, formalization and manuscript work, and GPT-6.2 Sol for independent checks. The local editorial revision is complete. Public release and independent human peer review remain pending.
 
 **Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 42 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
+
+The frozen clean build at commit `98570b1772414fb1d5a28d41e04a408affd82d60` rebuilt 2,790 Lean modules and passed its 39-contract gate. The empty-start run resumed after 1,161 modules using its own hash-checked receipts. Its elapsed wall time includes the interruption. A separate replay of the frozen source archive reused those checked modules and passed all 42 contracts, including the three original-frame additions. The local review package supplies `principal-gate.log`, `full-gate.log`, `archive-audit.json`, `archive-gate.log` and `conventional-replay.log`. A separate local closure receipt records the audit and verification of the final editorial archive. External release and registration are pending.
 
 ## Recommendation for the next release
 

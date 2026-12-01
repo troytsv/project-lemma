@@ -438,7 +438,9 @@ def main():
                    "and the v2.0 manuscript. The overlay manifest identifies every replacement. "
                    "Draft repository metadata may still describe the previous checkpoint."
                    if origins else f"Every source file is from Git {revision}.")
-    review = f"""# Problem 002 v2.0.0 — {title}
+    review = f"""# Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)
+
+Problem 002 v2.0.0 — {title}
 
 Lean verifies the unrestricted fifteen-block exclusion, the equality
 C(40,12,2) = 16, and the full ratio family. The pinned principal gate passed
@@ -451,7 +453,7 @@ The source ZIP contains the proof specifications, the compact certificates
 for all fifteen orbit checks, the separate first-marking proof and the
 rebuild programs. The archive audit checks the digests and membership of
 each case ZIP and of every nested rooted certificate. A fresh extraction
-reproduced the 12-page PDF byte for byte with SOURCE_DATE_EPOCH={EPOCH}.
+reproduced the manuscript PDF byte for byte with SOURCE_DATE_EPOCH={EPOCH}.
 
 ## Replay evidence
 
