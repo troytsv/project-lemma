@@ -5,7 +5,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 [Project Lemma homepage](https://troytsv.github.io/project-lemma/)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 011 · Finite Bounds for Two-Row Latin Rectangle Imbalance · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.0/two-row-latin-imbalance-v3.0.0.pdf) · [Version 3.0.0](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.0)
+**Latest preprint** · 017 · Uniqueness at the First Mills Number on Fourteen Vertices · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.0/mills-14-extremizers-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index

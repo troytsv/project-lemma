@@ -3,3 +3,15 @@
 ## Version 1.0.0 · 1 December 2026
 
 *Uniqueness at the First Mills Number on Fourteen Vertices*, by Troy Valiyaparampil, classifies every positive optimal real weighting and its complete support up to one permutation of the fourteen vertices. The probability and integer multiplicity conclusions identify the normalized distributions and uniform replications of Barker’s construction. The known value and historical witness are credited to their sources. The proof, independent finite checks, formal contracts, disclosures and historical scope accompany the preprint. Independent human peer review is pending. [Manuscript](paper/paper.pdf) · [Verification](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md)
+
+## Verified public release
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46740251088) passed at the tagged commit [`2e49b028995e`](https://github.com/troytsv/project-lemma/commit/2e49b028995e1320c2dafc2c3180f4e995cd7eeb). An independent program reconstructed the Barker support and checked all 16,384 possible edge masks. A fresh build of the extracted source archive reproduced the manuscript PDF byte for byte and passed all four theorem contracts and axiom audits across twenty-two Lean modules.
+
+An anonymous download verified the PDF, source ZIP and checksum manifest against the tag. Every source ZIP entry matched the tagged Git tree. [Published release](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.0/problems/017-mills-14-extremizers)
+
+| Asset | SHA-256 |
+| --- | --- |
+| mills-14-extremizers-v1.0.0.pdf | `babe92a6b8c06663716c09fc061a2fa069b43cec003f14631cc6ab8b4f572862` |
+| mills-14-extremizers-v1.0.0-sources.zip | `5d24fb497f288e837cf7bd20bec958482b6916efaeaabaa6f68d6fb6fea563a6` |
+| SHA256SUMS.txt | `88eff7c255da3940b9352a59527f16bef0081ac29a72c18c1db5623b56ec10a9` |
