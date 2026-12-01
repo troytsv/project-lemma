@@ -24,10 +24,11 @@ runs:
         record = json.loads(Path(sys.argv[1]).read_bytes())
         print(f"run={record['run']}")
         primary = [entry for entry in record["artifacts"].values() if "run" not in entry]
-        latest = record["artifacts"]["support-11"]
         ids = ",".join(str(entry["artifact_id"]) for entry in primary)
-        print(f"latest-run={latest['run']}")
-        print(f"latest-id={latest['artifact_id']}")
+        for number in (11, 12):
+            entry = record["artifacts"][f"support-{number}"]
+            print(f"run{number}={entry['run']}")
+            print(f"id{number}={entry['artifact_id']}")
         print(f"ids={ids}")
         PY
     - name: Retrieve the ten pinned provider artifacts
@@ -42,30 +43,34 @@ runs:
       uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
       with:
         repository: ${{ github.repository }}
-        run-id: ${{ steps.provider.outputs.latest-run }}
-        artifact-ids: ${{ steps.provider.outputs.latest-id }}
+        run-id: ${{ steps.provider.outputs.run11 }}
+        artifact-ids: ${{ steps.provider.outputs.id11 }}
         github-token: ${{ github.token }}
         path: ${{ runner.temp }}/lean-inputs/lean-support-11
+    - name: Retrieve the pinned singleton provider checkpoint
+      uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+      with:
+        repository: ${{ github.repository }}
+        run-id: ${{ steps.provider.outputs.run12 }}
+        artifact-ids: ${{ steps.provider.outputs.id12 }}
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/lean-inputs/lean-support-12
     - if: inputs.upstream != ''
       uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
       with:
         pattern: ${{ inputs.upstream }}
-        path: ${{ runner.temp }}/lean-inputs${{ inputs.upstream == 'lean-support-12' && '/lean-support-12' || '' }}
+        path: ${{ runner.temp }}/lean-inputs${{ inputs.upstream == 'lean-support-13' && '/lean-support-13' || '' }}
     - name: Add swap for memory-intensive kernel checks
-      if: inputs.phase != 'support' || inputs.number == '12'
       shell: bash
-      env:
-        SWAP_GIB: ${{ inputs.phase == 'support' && '32' || '16' }}
       run: |
         available=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
-        required=$(( (SWAP_GIB + 16) * 1024 ))
-        if (( available < required )); then
-          echo "Need ${required} MiB free to reserve ${SWAP_GIB} GiB swap and keep 16 GiB for proof artifacts." >&2
+        if (( available < 49152 )); then
+          echo "Need 48 GiB free to reserve 32 GiB swap and keep 16 GiB for proof artifacts." >&2
           exit 1
         fi
         swap="$RUNNER_TEMP/project-lemma.swap"
         sudo install -m 0600 /dev/null "$swap"
-        sudo dd if=/dev/zero of="$swap" bs=1M count="$(( SWAP_GIB * 1024 ))" status=none
+        sudo dd if=/dev/zero of="$swap" bs=1M count=32768 status=none
         sudo mkswap "$swap"
         sudo swapon "$swap"
         swapon --show --bytes
