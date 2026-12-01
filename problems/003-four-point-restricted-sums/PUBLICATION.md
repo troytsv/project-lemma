@@ -2,7 +2,7 @@
 
 ## Version 1.0.0 · 1 December 2026
 
-First public research preprint, with the same mathematical statements and Lean development as the local review version. The paper supplies three independently specified theorem contracts, an exact conventional replay, and a separate Lean kernel certificate. The [tagged source](https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.0/problems/003-four-point-restricted-sums) and [release assets](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.0) identify the reproducibility package. Independent human peer review and historical priority remain open.
+First public research preprint, with the same mathematical statements and Lean development as the local review version. GitHub published the release after [all three hosted jobs passed](https://github.com/troytsv/project-lemma/actions/runs/46585893145) at the exact tagged commit. Anonymous downloads verified the asset digests, checksum manifest, and the ZIP contents against the tagged Git tree. The paper supplies three independently specified theorem contracts, an exact conventional replay, and a separate Lean kernel certificate. The [tagged source](https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.0/problems/003-four-point-restricted-sums) and [release assets](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.0) identify the reproducibility package. Independent human peer review and historical priority remain open.
 
 ## Version 0.1.0 · 30 November 2026 (Chicago)
 
