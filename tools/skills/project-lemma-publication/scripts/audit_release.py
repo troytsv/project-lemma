@@ -18,6 +18,7 @@ PIN_ONLY_PROBLEMS = {
     "problems/003-four-point-restricted-sums",
     "problems/004-sparse-critical-sumsets",
     "problems/006-nut-graphs-order-19n",
+    "problems/007-dihedral-difference-bases",
 }
 PROBLEM_001_FORMAL = "problems/001-mills-number-14/formal/"
 

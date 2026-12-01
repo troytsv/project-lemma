@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\DeclareMathSizes{10}{10}{8}{7}
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Difference Bases in Dihedral Groups of Prime-Square Rotation Order},pdfauthor={Troy Valiyaparampil}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\title{Difference Bases in Dihedral Groups\\of Prime-Square Rotation Order}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every odd prime \(p\), a difference basis of the dihedral group
+of order \(2p^2\) has at least \(2p+1\) elements. Equality in the
+previous counting bound would force a factorization of
+\(\Z/p^2\Z\) by two sets of size \(p\). The cyclotomic polynomial
+\(\Phi_{p^2}\) forces one factor to be a coset of the subgroup of
+order \(p\). The other factor would be a transversal whose differences cover
+every element outside the subgroup, contrary to Hoffman's
+telescoping sum. We give a \(15\)-element basis at order \(98\),
+where the new lower bound is attained. Lean verifies the uniform
+bound and the exact value at order \(98\).
+\end{abstract}
+
+\noindent\textbf{Keywords}\quad difference bases, dihedral groups, cyclic tilings,
+relative difference sets\\
+\textbf{Mathematics Subject Classification (2020)}\quad 05B10, 11B13, 20D60
+
+\section{Difference bases at prime-square rotation order}
+
+A difference basis of a finite group \(G\) is a subset \(S\) with
+\(SS^{-1}=G\), and \(\Delta(G)\) is the minimum size of such a subset.
+Write \(D_{2n}\) for the dihedral group of order \(2n\). Banakh and
+Gavrylkiv prove \(2\sqrt n\le\Delta(D_{2n})\) \cite[Corollary~3]{bg}.
+Their lower bound follows by counting representations of reflections.
+We examine the equality case at \(n=p^2\).
+
+\begin{theorem}\label{thm:lower}
+If \(p\) is an odd prime, then \(\Delta(D_{2p^2})\ge2p+1\).
+\end{theorem}
+
+\begin{proof}
+Let \(R=\Z/p^2\Z\), and write the elements of \(D_{2p^2}\) as
+\(r^a\) and \(sr^b\) for \(a,b\in R\), with \(s^2=1\) and
+\(srs=r^{-1}\). The exponents of the rotations and reflections
+in a difference basis \(S\) form subsets \(U,V\) of \(R\).
+Both orders of a mixed pair give the reflection exponent \(b-a\).
+Pairs within a single part give the rotation exponents in
+\((U-U)\cup(V-V)\). Put \(A=-U\) and \(B=V\). Thus
+\[
+ A+B=R,\qquad (A-A)\cup(B-B)=R.
+\]
+Suppose \(|S|=|A|+|B|\le2p\). The first equality gives
+\(|A||B|\ge p^2\), whereas the arithmetic--geometric mean inequality
+gives \(|A||B|\le p^2\) and equality only when \(|A|=|B|=p\).
+The sum map \(A\times B\to R\) is therefore bijective.
+
+\paragraph{The two factors.}
+For \(T\subset R\), put \(F_T(X)=\sum_{t\in T}X^{\bar t}\), where
+\(\bar t\in\{0,\ldots,p^2-1\}\) represents \(t\). Let \(\zeta\) be a
+primitive \(p^2\)-th root of unity. The bijective sum map gives
+\[
+ F_A(\zeta)F_B(\zeta)=\sum_{j=0}^{p^2-1}\zeta^j=0.
+\]
+Thus one factor, say \(F_A\), is divisible over \(\Q[X]\) by
+\[
+ \Phi_{p^2}(X)=1+X^p+\cdots+X^{p(p-1)}.
+\]
+Its quotient has degree at most \(p-1\), since
+\(\deg F_A\le p^2-1\) and \(\deg\Phi_{p^2}=p(p-1)\).
+For each \(i\in\{0,\ldots,p-1\}\), the coefficients at exponents
+\(i+pj\), \(0\le j<p\), therefore all coincide with the coefficient
+of \(X^i\) in the quotient. The coefficients of \(F_A\) are zero
+or one, and exactly \(p\) are one. It follows that \(A\) is one whole
+residue class modulo \(p\). This is the cyclic prime-square case
+of R\'edei's factorization theorem \cite{redei,corradi}.
+
+\paragraph{The transversal.}
+Write \(H=pR\). Since \(A\) is a coset of \(H\) and \(A+B=R\)
+with \(|B|=p\), there is a unique \(b_i\in B\) above each
+\(i\in\Z/p\Z\). Every element in the class \(1\) modulo \(p\)
+must be in \(B-B\), since \(A-A=H\). The only ordered pairs in \(B\)
+that can give these differences are \((b_{i+1},b_i)\), with indices
+modulo \(p\). There are \(p\) of them, so their differences must be
+the \(p\) elements \(1+pj\), \(0\le j<p\), in some order.
+The sum of the differences telescopes to zero in \(R\), while
+\[
+ \sum_{j=0}^{p-1}(1+pj)=p+p^2\frac{p-1}{2}\equiv p\pmod{p^2}.
+\]
+This is a contradiction, since \(p\) is odd and \(p\ne0\) in \(R\).
+The telescoping argument is due to Hoffman \cite[Section~5]{hoffman}.
+\end{proof}
+
+\section{A basis at order 98}
+
+\begin{corollary}\label{cor:exact}
+\(\Delta(D_{98})=15\).
+\end{corollary}
+
+\begin{proof}
+Take rotation exponents and reflection exponents in \(\Z/49\Z\) as
+\[
+ U=\{0,7,14,21,28,35,42\},\qquad
+ V=\{0,1,2,10,28,34,39,47\}.
+\]
+The set \(V\) meets every residue class modulo \(7\). Since \(U\)
+is the subgroup of order \(7\), the mixed pairs cover all reflection
+exponents. The rotation differences from \(U\) give every multiple
+of \(7\). The following rows give the other rotation residues up to
+sign, with one ordered difference from \(V\) for each residue.
+\[
+\setlength{\arraycolsep}{4pt}
+\begin{array}{c|rrrrrrr}
+d & 1 & 2 & 3 & 4 & 5 & 6 & 8\\
+x-y & 1-0 & 0-47 & 1-47 & 2-47 & 39-34 & 34-28 & 10-2\\[2pt]
+d & 9 & 10 & 11 & 12 & 13 & 15 & 16\\
+x-y & 10-1 & 0-39 & 1-39 & 2-39 & 47-34 & 0-34 & 1-34\\[2pt]
+d & 17 & 18 & 19 & 20 & 22 & 23 & 24\\
+x-y & 2-34 & 28-10 & 47-28 & 10-39 & 1-28 & 2-28 & 34-10
+\end{array}
+\]
+Reversing the pair realizes the negative of each residue.
+Thus the \(15\) displayed elements give a difference basis.
+Theorem~\ref{thm:lower} with \(p=7\) gives the reverse inequality.
+\end{proof}
+
+\section{Scope and verification}
+
+The hypothetical transversal in the lower-bound proof would be a
+cyclic \((p,p,p,1)\) relative difference set with forbidden subgroup
+\(H\). There are \(p(p-1)\) ordered pairs of distinct elements,
+all giving differences outside \(H\), so coverage would force each
+such difference to occur exactly once. Its nonexistence also follows
+from Pott's exponent bound \cite{pott}.
+
+The published table of Banakh and Gavrylkiv gives
+\(\Delta(D_{18})=7\) and \(\Delta(D_{50})=11\), both attaining
+Theorem~\ref{thm:lower}. It also gives \(\Delta(D_8)=4\), so the
+odd-prime restriction cannot be dropped. Their dihedral table ends
+at order \(80\) \cite[Table~2]{bg}. Corollary~\ref{cor:exact}
+supplies a further exact value at order \(98\). The historical
+priority of the uniform dihedral bound and the order \(98\) value
+remains undetermined. For \(p>7\) the result here is a lower bound.
+
+Lean~4.36.0 checks two theorem contracts for Mathlib's dihedral
+group. The lower bound quantifies over all odd primes and all
+difference bases, and the exact value uses the displayed witness.
+The proof checks the split into rotations and reflections, the cyclic
+factorization, and the transversal obstruction. The separate
+\texttt{check\_examples.py} verifies coverage for witnesses at orders
+\(18,50,98\) by composing permutations of the polygon. The
+\href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-v1.0.0/problems/007-dihedral-difference-bases}{tagged source}
+contains the formal declarations, theorem contracts, and replay
+instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.0}{release page}
+lists the manuscript and source distribution for this version.
+
+\section*{Statements and Declarations}
+
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil directed the investigation and set the verification
+requirements. AI systems working in OpenAI Codex contributed to
+problem selection, screening, comparison with prior work, the proof,
+Lean formalization, computational checks, and manuscript drafting.
+Lean checked the proof terms. The underlying factorization and
+relative difference set results are credited to their published
+sources. The result has not undergone independent human peer review.
+
+\paragraph{Funding.}
+No external funding was received for this research. The author used
+personally funded computing resources and a commercially available
+AI subscription.
+
+\paragraph{Competing interests.}
+The author declares no competing interests.
+
+\paragraph{Correspondence.}
+Corrections and inquiries may be posted on the
+\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
