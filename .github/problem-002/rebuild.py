@@ -53,6 +53,9 @@ def main():
     print(version, flush=True)
     context = identity(lean, version, args.revision, os.environ)
     plan = json.loads(Path(__file__).with_name("support-plan.json").read_bytes())
+    prior = json.loads(Path(__file__).with_name("provider-checkpoints.json").read_bytes())
+    if prior["revision"] != args.revision:
+        raise ValueError("provider checkpoint source revision differs")
     with tempfile.TemporaryDirectory(prefix="lemma-002-frozen-") as temp:
         generated_root = Path(temp) / "generated"
         generated, manifests = stage_orbits(ORBIT_INDEX, generated_root)
@@ -70,7 +73,12 @@ def main():
                 write_shard(args.output, phase, context, receipts, parent_receipts)
                 return 0
             directory = args.inputs / f"lean-{phase}"
-            parent_receipts[phase] = verify_shard(directory, phase, context, sources=selected, parents=parent_receipts)
+            provider = prior["artifacts"].get(phase)
+            expected_context = dict(context, run=str(prior["run"])) if provider else context
+            receipt = verify_shard(directory, phase, expected_context, sources=selected, parents=parent_receipts)
+            if provider and receipt != provider["receipt_sha256"]:
+                raise ValueError(f"{phase}: prior provider receipt hash differs")
+            parent_receipts[phase] = receipt
             roots.append(directory.resolve())
 
         if args.phase == "layout":

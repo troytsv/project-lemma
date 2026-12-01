@@ -14,13 +14,33 @@ runs:
   using: composite
   steps:
     - uses: ./.github/actions/problem002-lean
+    - id: provider
+      name: Read the verified provider checkpoint IDs
+      shell: bash
+      run: |
+        python3 - "$GITHUB_WORKSPACE/ci/.github/problem-002/provider-checkpoints.json" <<'PY' >> "$GITHUB_OUTPUT"
+        import json, sys
+        from pathlib import Path
+        record = json.loads(Path(sys.argv[1]).read_bytes())
+        print(f"run={record['run']}")
+        ids = ",".join(str(entry["artifact_id"]) for entry in record["artifacts"].values())
+        print(f"ids={ids}")
+        PY
+    - name: Retrieve the ten pinned provider artifacts
+      uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+      with:
+        repository: ${{ github.repository }}
+        run-id: ${{ steps.provider.outputs.run }}
+        artifact-ids: ${{ steps.provider.outputs.ids }}
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/lean-inputs
     - if: inputs.upstream != ''
       uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
       with:
         pattern: ${{ inputs.upstream }}
-        path: ${{ runner.temp }}/lean-inputs${{ inputs.upstream == 'lean-support-1' && '/lean-support-1' || '' }}
+        path: ${{ runner.temp }}/lean-inputs${{ inputs.upstream == 'lean-support-11' && '/lean-support-11' || '' }}
     - name: Add swap for memory-intensive kernel checks
-      if: inputs.phase == 'support' && inputs.number == '3'
+      if: inputs.phase != 'support' || inputs.number == '12'
       shell: bash
       run: |
         available=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
