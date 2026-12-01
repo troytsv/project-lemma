@@ -2,6 +2,8 @@
 
 Project Lemma is an independent research project led by Troy Valiyaparampil. It investigates open mathematical questions using AI to develop arguments and formal proofs. Each investigation records the problem, the proof or certificate, what the literature already establishes, and the roles of the human researcher and AI systems.
 
+[Project Lemma homepage](https://troytsv.github.io/project-lemma/)
+
 ## Research index
 
 <!-- project-lemma problem index -->
