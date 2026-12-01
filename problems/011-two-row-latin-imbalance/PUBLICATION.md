@@ -5,3 +5,15 @@
 *Finite Bounds for Two-Row Latin Rectangle Imbalance*, by Troy Valiyaparampil, independent researcher. The finite lower and upper estimates yield the interval [29/324, 256/2187] for the limit of the minimum unordered-pair imbalance divided by the cube of the column count. Li and Ganesh established existence of the limit. The sharp constant remains open. [Manuscript](paper/paper.pdf) · [Prior work](solution/PRIORITY.md)
 
 The source package includes the physical two-row model, the nine-block derangement, the padding argument, eight independent type and axiom checks, and two integer programs. The manuscript discloses the AI contributions. Independent human peer review is pending. [Reproduction](formal/VERIFICATION.md) · [Tagged source](https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v1.0.0/problems/011-two-row-latin-imbalance) · [Release downloads](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v1.0.0)
+
+## Public verification
+
+The three hosted jobs passed on the exact tagged commit. They independently checked the finite examples, compiled the manuscript and bibliography, and rebuilt the Lean proof and audited its eight contracts. The extracted release package reproduced the manuscript PDF byte for byte and passed the finite and formal checks. [Hosted verification](https://github.com/troytsv/project-lemma/actions/runs/46698728526) · [Tagged commit](https://github.com/troytsv/project-lemma/commit/e8d9321a901c75ffca6ace385d6f5e4e4d041bb5)
+
+An anonymous download verified each asset digest and compared the source ZIP entry by entry with the tagged Git tree. GitHub release ID 465105420 carries the following SHA-256 digests. [Release assets](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v1.0.0)
+
+| Asset | SHA-256 |
+| --- | --- |
+| SHA256SUMS.txt | `eec2495fcb5e857a72e2886ebae8ef62a72cab6d1255c7b7298c1083f608f4df` |
+| two-row-latin-imbalance-v1.0.0-sources.zip | `0c2b154147a9c40763e9d1594e3eb5f24d36fca5a290782d329bc5d82846d403` |
+| two-row-latin-imbalance-v1.0.0.pdf | `78c94b94a4974c3f087e49ed5a4a0d3d6ebd5dc7bfd491a214a70b3a960bb896` |
