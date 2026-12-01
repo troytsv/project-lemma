@@ -14,7 +14,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [002 · Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)](problems/002-cover-40-12-2/README.md) | C(40,12,2)=16 and the full 3/10 ratio family | Lean verified, local review v2.0.0, publication pending |
 | [003 · Four-Point Reflection Expansion and Critical Restricted Sumsets in Prime Cyclic Groups](problems/003-four-point-restricted-sums/README.md) | A sharp eight-reflection bound excludes the upper endpoint for four-point critical restricted sumsets. | Public preprint, Lean verified, independent peer review pending |
 | [004 · Sparse Critical Restricted Sumsets in Prime Cyclic Groups](problems/004-sparse-critical-sumsets/README.md) | A reflection bound excludes ordinary sumset size p−1 for sparse critical pairs at every second-set size of at least five. | Public preprint, Lean verified, independent peer review pending |
-| [006 · Nut Graphs of Order 19n with Two Vertex Orbits and Three Edge Orbits](problems/006-nut-graphs-order-19n/README.md) | An odd-cycle family of nut graphs covers fifteen listed orders with two vertex orbits and three edge orbits. | Lean-verified research preprint |
+| [006 · Nut Graphs of Order 19n with Two Vertex Orbits and Three Edge Orbits](problems/006-nut-graphs-order-19n/README.md) | An odd-cycle family of nut graphs covers fifteen listed orders with two vertex orbits and three edge orbits. | Public preprint, Lean verified, independent peer review pending |
 
 <!-- end project-lemma problem index -->
 
