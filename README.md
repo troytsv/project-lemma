@@ -5,7 +5,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 [Project Lemma homepage](https://troytsv.github.io/project-lemma/)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 011 · Finite Bounds for Two-Row Latin Rectangle Imbalance · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v2.0.0/two-row-latin-imbalance-v2.0.0.pdf) · [Version 2.0.0](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v2.0.0)
+**Latest preprint** · 014 · Progression Bounds for Dihedral Difference Bases and the Case of Order 242 · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.0/dihedral-difference-bases-242-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index
@@ -25,6 +25,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [010 · A Uniform Cubic Lower Bound for Latin Rectangle Imbalance](problems/010-latin-rectangle-imbalance/README.md) | A fixed-row limit inferior of at least 1/12 for minimum imbalance divided by the cube of the column count. | Public preprint, Lean verified, independent peer review pending |
 | [011 · Finite Bounds for Two-Row Latin Rectangle Imbalance](problems/011-two-row-latin-imbalance/README.md) | The limiting minimum imbalance divided by n³ lies between 2999/32400 and 256/2187. | Public preprint, Lean verified, independent peer review pending |
 | [012 · Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points](problems/012-simple-four-design/README.md) | Every five-set restricts its disjoint four-sets, a single five-cycle is excluded, and the least positive cyclic squared error is six. | Public preprint, Lean verified, independent peer review pending |
+| [014 · Progression Bounds for Dihedral Difference Bases and the Case of Order 242](problems/014-dihedral-difference-bases-242/README.md) | At group order 242 the minimum is 23 or 24, and exactly 24 with a rotation coset. At rotation order p², a component of a (2p+1)-element basis must leave gaps in any enclosing unit-step progression as p grows. | Preprint v1.0.0, independent peer review pending |
 | [015 · The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four](problems/015-petersen-gap-step-four/README.md) | Gap-vertex number three for every P(n,4) with n ≥ 9, with a constant minimum outer label outside three small orders. | Lean-verified preprint |
 
 <!-- end project-lemma problem index -->
