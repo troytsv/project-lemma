@@ -23,7 +23,11 @@ runs:
         from pathlib import Path
         record = json.loads(Path(sys.argv[1]).read_bytes())
         print(f"run={record['run']}")
-        ids = ",".join(str(entry["artifact_id"]) for entry in record["artifacts"].values())
+        primary = [entry for entry in record["artifacts"].values() if "run" not in entry]
+        latest = record["artifacts"]["support-11"]
+        ids = ",".join(str(entry["artifact_id"]) for entry in primary)
+        print(f"latest-run={latest['run']}")
+        print(f"latest-id={latest['artifact_id']}")
         print(f"ids={ids}")
         PY
     - name: Retrieve the ten pinned provider artifacts
@@ -34,11 +38,19 @@ runs:
         artifact-ids: ${{ steps.provider.outputs.ids }}
         github-token: ${{ github.token }}
         path: ${{ runner.temp }}/lean-inputs
+    - name: Retrieve the pinned 58-module provider checkpoint
+      uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+      with:
+        repository: ${{ github.repository }}
+        run-id: ${{ steps.provider.outputs.latest-run }}
+        artifact-ids: ${{ steps.provider.outputs.latest-id }}
+        github-token: ${{ github.token }}
+        path: ${{ runner.temp }}/lean-inputs/lean-support-11
     - if: inputs.upstream != ''
       uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
       with:
         pattern: ${{ inputs.upstream }}
-        path: ${{ runner.temp }}/lean-inputs${{ inputs.upstream == 'lean-support-11' && '/lean-support-11' || '' }}
+        path: ${{ runner.temp }}/lean-inputs${{ inputs.upstream == 'lean-support-12' && '/lean-support-12' || '' }}
     - name: Add swap for memory-intensive kernel checks
       if: inputs.phase != 'support' || inputs.number == '12'
       shell: bash
@@ -54,6 +66,12 @@ runs:
         sudo mkswap "$swap"
         sudo swapon "$swap"
         swapon --show --bytes
+        zswap=/sys/module/zswap/parameters/enabled
+        if [[ -e "$zswap" ]]; then
+          if ! printf '1\n' | sudo tee "$zswap"; then
+            echo "zswap unavailable. Continuing with disk-backed swap."
+          fi
+        fi
     - name: Replay frozen Lean sources and sample resources
       shell: bash
       working-directory: problems/001-mills-number-14/formal

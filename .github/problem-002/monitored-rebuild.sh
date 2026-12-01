@@ -16,7 +16,8 @@ sample() {
         fi
       done
     done
-    ps -eo pid,ppid,comm,rss,etimes,args --sort=-rss | awk 'NR==1 || $3=="lean"'
+    awk '/^(pgmajfault|pswpin|pswpout) / {print}' /proc/vmstat
+    ps -eo pid,ppid,comm,rss,etimes,time,pcpu,args --sort=-rss | awk 'NR==1 || $3=="lean"'
     sleep 15
   done
 }

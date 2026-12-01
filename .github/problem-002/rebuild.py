@@ -74,7 +74,7 @@ def main():
                 return 0
             directory = args.inputs / f"lean-{phase}"
             provider = prior["artifacts"].get(phase)
-            expected_context = dict(context, run=str(prior["run"])) if provider else context
+            expected_context = dict(context, run=str(provider.get("run", prior["run"]))) if provider else context
             receipt = verify_shard(directory, phase, expected_context, sources=selected, parents=parent_receipts)
             if provider and receipt != provider["receipt_sha256"]:
                 raise ValueError(f"{phase}: prior provider receipt hash differs")

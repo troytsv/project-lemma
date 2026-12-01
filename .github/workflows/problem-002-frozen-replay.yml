@@ -43,29 +43,10 @@ jobs:
           pdflatex -halt-on-error -interaction=batchmode paper
           pdflatex -halt-on-error -interaction=batchmode paper
           if grep -Ei 'undefined references|Citation .* undefined|undefined citations' paper.log; then exit 1; fi
-  support-11:
-    name: Clean Lean support group 11
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          ref: ${{ env.RELEASE_SHA }}
-          persist-credentials: false
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          ref: ${{ github.sha }}
-          path: ci
-          persist-credentials: false
-      - uses: ./ci/.github/problem-002
-        with:
-          phase: support
-          number: '11'
   support-12:
     name: Clean Lean support group 12
-    needs: support-11
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -80,7 +61,6 @@ jobs:
         with:
           phase: support
           number: '12'
-          upstream: 'lean-support-11'
   support-13:
     name: Clean Lean support group 13
     needs: support-12
@@ -100,7 +80,7 @@ jobs:
         with:
           phase: support
           number: '13'
-          upstream: 'lean-support-{11..12}'
+          upstream: 'lean-support-12'
   layout:
     name: Clean Lean layout ${{ matrix.case }}
     needs: support-13
@@ -125,7 +105,7 @@ jobs:
         with:
           phase: layout
           number: ${{ matrix.case }}
-          upstream: 'lean-support-{11..13}'
+          upstream: 'lean-support-{12..13}'
   lean:
     name: Clean Lean build and end-to-end theorem gate
     needs: [support-13, layout]
