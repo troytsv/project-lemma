@@ -5,3 +5,15 @@
 *The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four*, by Troy Valiyaparampil. The exact value is three at every admissible order. The paper gives a two-string construction and a general insertion lemma for cyclic words. It credits Sundarrajan and Murugan and records the use of OpenAI Codex. Independent human peer review is pending. [Manuscript](paper/paper.pdf) · [Prior work](solution/PRIORITY.md)
 
 Six Lean modules establish the physical theorem. Five independently stated contracts check the types and transitive axioms. The separate Python checker builds adjacency sets from graph edges, computes neighborhood ranges and checks both endpoints. The tagged archive includes the pinned environment and the three upstream Problem 008 modules used by the proof. [Formal replay](formal/VERIFICATION.md) · [Checker](checks/check_words.py) · [Release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.0)
+
+## Verified public release
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46700159155) passed at the tagged commit [`f40d713e9816`](https://github.com/troytsv/project-lemma/commit/f40d713e98166ff42ce9e858b1459314d21f104b). An independent program checked the displayed constructions on the physical graph at 507 orders. A fresh build of the extracted source archive reproduced the manuscript PDF byte for byte and passed all five theorem contracts and axiom audits across six Lean modules.
+
+An anonymous download verified the PDF, source ZIP and checksum manifest against the tag. Every source ZIP entry matched the tagged Git tree. [Published release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/petersen-gap-step-four-v1.0.0/problems/015-petersen-gap-step-four)
+
+| Asset | SHA-256 |
+| --- | --- |
+| petersen-gap-step-four-v1.0.0.pdf | `8f23d01065c27d72196fb4039387a7bf5a7e227a5ebc24ad5c63eb7f22eeaee7` |
+| petersen-gap-step-four-v1.0.0-sources.zip | `247f3b8be77f346edfb9b6c042b238599dacba5a7b587dee80f9f63ed896937b` |
+| SHA256SUMS.txt | `e21bdb796d4c5880967ced2179e9c9e6c89c9077fc1de02e6c2c9d2634d1d857` |
