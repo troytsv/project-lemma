@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.87in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Uniqueness at the First Mills Number on Fourteen Vertices},pdfauthor={Troy Valiyaparampil},pdfkeywords={Mills numbers, fractional matchings, intersecting hypergraphs, covering designs, 05B40, 05C65}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Uniqueness at the First Mills Number\\on Fourteen Vertices}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+The largest fractional matching mass of an intersecting hypergraph on fourteen vertices is \(23/7\). We classify every real weighting attaining this value. Up to a permutation of the vertices, its positive support is the fourteen incidence patterns in Colin Barker's covering of 69 points by fourteen blocks of size 21. With vertex capacity one, the weights are \(5/21\) on nine four-edges, \(3/21\) on two four-edges, and \(6/21\) on three five-edges. Equality in the load bounds forces a split point and four groups of three vertices. Nine transversals of these groups reconstruct the support. A strict fractional cover excludes additional positive edges after sparse reduction. For integral point multiplicities the equality cases are precisely the uniform replications of Barker's patterns. The classification for unrestricted support is formally verified in Lean~4.
+\end{abstract}
+\noindent\textbf{Keywords}\quad intersecting hypergraphs, fractional matchings, covering designs, Mills numbers\\
+\textbf{Mathematics Subject Classification (2020)}\quad 05B40, 05C65
+
+\section{The equality question}
+Let \(V\) have fourteen elements. An intersecting support \(\mathcal S\) consists of distinct nonempty subsets of \(V\), every two of which intersect. Assign each member \(A\) a positive real weight \(w_A\). Write \(\ell_v=\sum_{A\ni v}w_A\) for the load at \(v\). Zero-weight edges can be discarded and repeated incidence patterns can be merged by adding their weights. We allow isolated vertices. A vertex permutation acts on all edges simultaneously.
+
+For a probability distribution on the edges, the least possible maximum load is the first Mills number \(M_1(14)\) \cite{mills,gk}. The equivalent unit-capacity problem maximizes the sum of the weights subject to \(\ell_v\le1\) for every \(v\). Hall, Horsley and Stinson give the same formulation for the data limit in all-to-all comparison and characterize equality in two families of projective-plane parameters \cite{hhs}. F\"uredi's conjecture on \(q^2+q+2\) vertices predicts the optimal value for a different family \cite{furedi90,furedi94}. At \(q=3\), the exact values \(M_1(14)=7/23\) and \(23/7\) for the unit-capacity maximum were proved in Project Lemma 001 \cite{lemma001}. The earlier Lean declarations are \texttt{L14.mills\_eq\_seven\_twentyThree} and \texttt{L14.fractional\_matching\_maximum}.
+
+Barker exhibited a covering of 69 points by fourteen 21-subsets in 2008 \cite{barker}. Represent each point by the indices of the blocks through it. The fourteen resulting patterns, with multiplicities \(m_A\), give an optimal weighting \(m_A/21\). We ask which other weighted supports attain equality. Write \(\mathcal B\) for the support of Barker's patterns in the numbering of Project Lemma 001.
+
+\begin{theorem}\label{thm:classification}
+Suppose \(\ell_v\le1\) for every \(v\) and \(\sum_{A\in\mathcal S}w_A=23/7\). There is a permutation \(e\) of \(V\) such that \(\mathcal S=\{e(A):A\in\mathcal B\}\) and \(21w_{e(A)}=m_A\) for every \(A\in\mathcal B\).
+\end{theorem}
+This classifies the positive weighting even if the given intersecting hypergraph has additional zero-weight edges. The proof allows any number of positive edges when it begins. It identifies the four groups and their transversals directly from equality, including the labels needed for a single isomorphism. The elementary order-three calculation below supplies the needed geometry.
+
+\input{proof}
+
+\section{Probability and integer multiplicity}
+For total probability one and maximum load at most \(7/23\), rescale by \(23/7\) and apply Theorem~\ref{thm:classification}. In this normalization the weights are \(m_A/69\).
+
+\begin{corollary}\label{cor:replication}
+Let \(N>0\) points have positive integer multiplicities on their distinct intersecting incidence patterns in fourteen indexed blocks. If every block contains at most \(7N/23\) points, then \(N=69k\) for a positive integer \(k\). After one relabeling of the blocks, each Barker pattern \(A\) has multiplicity \(k m_A\), and these are all the patterns. Conversely, these replications attain equality.
+\end{corollary}
+Divide the multiplicities by \(N\) to obtain probability weights. The pattern of Barker multiplicity five then has integer multiplicity \(5N/69\). Since \(5\) and \(69\) are coprime, \(69\) divides \(N\). All the other multiplicities follow from the same permutation. Replicating each point in the original covering \(k\) times gives the converse, using its pair coverage and its fourteen block sizes \(21k\). Once the block labels agree, the two point sets for each pattern have equal size. Bijections within these disjoint sets give a permutation of the points. In particular, the fourteen-block covering at \((69,21,2)\) is unique up to permutations of blocks and points.
+
+\section{Verification and data availability}
+The main Lean declaration \texttt{Mills017.barker\_unique} quantifies over the full finite support and arbitrary real weights. The import of \texttt{L14.sparse} preserves mass and bounds each new load by its original load. The implementation uses a sparse Barker copy to build the strict dual certificate on the original support. Its exact inverse-incidence calculation recovers all fourteen weights. The probability and integer multiplicity formulations use the same physical incidence sums. The transitive axiom audit admits propositional extensionality, classical choice, and quotient soundness. The separate integer checker shares the canonical witness table for comparison and constructs its own projective plane, mask enumeration and exact linear solve.
+
+The \href{https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.0/problems/017-mills-14-extremizers}{versioned source tree} and
+\href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0}{release archive} contain the manuscript, proof, theorem contracts and replay instructions. Barker's construction is available from the archived La Jolla Coverings Repository \cite{barker}. Independent human peer review is pending.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil initiated and directed the project and requested the investigation and verification of this result. OpenAI Codex systems compared candidate questions, developed the equality argument, wrote and checked the formal proof and independent computations, investigated prior work, and drafted and revised the manuscript. Separate Codex sessions reviewed the equality argument and the scope of the formal theorem. Lean checked the proof terms.
+\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
+\paragraph{Competing interests.} The author declares no competing interests.
+\paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

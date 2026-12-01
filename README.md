@@ -28,6 +28,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [014 · Progression Bounds for Dihedral Difference Bases and the Case of Order 242](problems/014-dihedral-difference-bases-242/README.md) | At group order 242 the minimum is 23 or 24, and exactly 24 with a rotation coset. At rotation order p², a component of a (2p+1)-element basis must leave gaps in any enclosing unit-step progression as p grows. | Preprint v1.0.0, independent peer review pending |
 | [015 · The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four](problems/015-petersen-gap-step-four/README.md) | Gap-vertex number three for every P(n,4) with n ≥ 9, with a constant minimum outer label outside three small orders. | Lean-verified preprint |
 | [016 · The Gap-Vertex Number of Generalized Petersen Graphs](problems/016-petersen-gap-conjecture/README.md) | Complete vertex-gap classification for every generalized Petersen graph, settling Sundarrajan and Murugan’s Conjecture 4.1. | Public preprint, Lean verified, independent peer review pending |
+| [017 · Uniqueness at the First Mills Number on Fourteen Vertices](problems/017-mills-14-extremizers/README.md) | Every optimal real weighting is Barker’s fourteen-vertex split-plane construction up to relabeling. All integral equality cases are its uniform replications. | Lean-verified preprint |
 
 <!-- end project-lemma problem index -->
 
