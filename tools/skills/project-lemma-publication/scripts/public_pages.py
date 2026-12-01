@@ -1,6 +1,7 @@
 """Refresh the README release links and GitHub Pages catalogue from public, versioned releases."""
 import argparse
 from html import escape
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -90,6 +91,21 @@ def replace_block(content, block):
     return before + START + "\n" + block + "\n" + END + rest.split(END)[1]
 
 
+class ProblemAnchors(HTMLParser):
+    """Catch a published paper that is still listed in the hand-maintained drafts."""
+
+    def __init__(self):
+        super().__init__()
+        self.seen = set()
+
+    def handle_starttag(self, tag, attrs):
+        anchor = dict(attrs).get("id") or ""
+        if anchor.startswith("problem-"):
+            if anchor in self.seen:
+                raise ValueError(f"Duplicate {anchor}. Reconcile its published and draft entries.")
+            self.seen.add(anchor)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
@@ -102,6 +118,8 @@ def main():
         path = args.repo / name
         old = path.read_text(encoding="utf-8")
         new = replace_block(old, block)
+        if name == "docs/index.html":
+            ProblemAnchors().feed(new)
         if old != new:
             changes[path] = new
     if args.check and changes:

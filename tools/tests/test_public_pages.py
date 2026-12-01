@@ -41,6 +41,11 @@ class LandingPagesTest(unittest.TestCase):
             self.assertIn("A &amp; B", html)
             self.assertIn("/tree/example-v1.0.0/problems/017-example/formal", html)
 
+    def test_promoted_draft_must_leave_the_drafts_section(self):
+        html = '<article id="problem-002">Public</article><section><article id="problem-002">Draft</article></section>'
+        with self.assertRaisesRegex(ValueError, "Duplicate problem-002"):
+            pages.ProblemAnchors().feed(html)
+
 
 if __name__ == "__main__":
     unittest.main()
