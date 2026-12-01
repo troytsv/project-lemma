@@ -54,24 +54,21 @@ runs:
     - name: Add swap for memory-intensive kernel checks
       if: inputs.phase != 'support' || inputs.number == '12'
       shell: bash
+      env:
+        SWAP_GIB: ${{ inputs.phase == 'support' && '32' || '16' }}
       run: |
         available=$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
-        if (( available < 32768 )); then
-          echo "Need 32 GiB free to reserve 16 GiB of swap and keep 16 GiB for proof artifacts." >&2
+        required=$(( (SWAP_GIB + 16) * 1024 ))
+        if (( available < required )); then
+          echo "Need ${required} MiB free to reserve ${SWAP_GIB} GiB swap and keep 16 GiB for proof artifacts." >&2
           exit 1
         fi
         swap="$RUNNER_TEMP/project-lemma.swap"
         sudo install -m 0600 /dev/null "$swap"
-        sudo dd if=/dev/zero of="$swap" bs=1M count=16384 status=none
+        sudo dd if=/dev/zero of="$swap" bs=1M count="$(( SWAP_GIB * 1024 ))" status=none
         sudo mkswap "$swap"
         sudo swapon "$swap"
         swapon --show --bytes
-        zswap=/sys/module/zswap/parameters/enabled
-        if [[ -e "$zswap" ]]; then
-          if ! printf '1\n' | sudo tee "$zswap"; then
-            echo "zswap unavailable. Continuing with disk-backed swap."
-          fi
-        fi
     - name: Replay frozen Lean sources and sample resources
       shell: bash
       working-directory: problems/001-mills-number-14/formal
