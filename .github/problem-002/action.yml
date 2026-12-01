@@ -1,0 +1,49 @@
+name: Replay one frozen Problem 002 Lean job
+description: Build or join source-bound proof shards with runner telemetry
+inputs:
+  phase:
+    description: support, layout, or gate
+    required: true
+  number:
+    description: Support group or layout case
+    required: false
+  upstream:
+    description: Artifact glob for dependencies
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/problem002-lean
+    - if: inputs.upstream != ''
+      uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+      with:
+        pattern: ${{ inputs.upstream }}
+        path: ${{ runner.temp }}/lean-inputs
+    - name: Replay frozen Lean sources and sample resources
+      shell: bash
+      working-directory: problems/001-mills-number-14/formal
+      env:
+        PHASE: ${{ inputs.phase }}
+        NUMBER: ${{ inputs.number }}
+      run: |
+        case "$PHASE" in
+          support) name="support-$NUMBER" ;;
+          layout) name="case-$NUMBER" ;;
+          gate) name=gate ;;
+        esac
+        number=()
+        if [[ -n "$NUMBER" ]]; then number=(--number "$NUMBER"); fi
+        bash "$GITHUB_WORKSPACE/ci/.github/problem-002/monitored-rebuild.sh" \
+          "$PHASE" "$RUNNER_TEMP/lean-inputs" "$RUNNER_TEMP/lean-$name" "${number[@]}"
+        echo "SHARD_NAME=lean-$name" >> "$GITHUB_ENV"
+    - if: inputs.phase != 'gate'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: ${{ env.SHARD_NAME }}
+        overwrite: true
+        retention-days: 7
+        if-no-files-found: error
+        path: |
+          ${{ runner.temp }}/${{ env.SHARD_NAME }}/proof-shard.json
+          ${{ runner.temp }}/${{ env.SHARD_NAME }}/*.olean*
+          ${{ runner.temp }}/${{ env.SHARD_NAME }}/*.ir*
