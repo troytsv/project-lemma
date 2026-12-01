@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 VENDOR = HERE / "upstream007"
 VENDOR_REV = "d8658ab87d5426876d933b09ef80f96ba5881d30"
 UPSTREAM = {"Split", "Tile", "Relative", "Obstruction", "Specification", "Problem007"}
-GRID = [f"Grid014Part{i:02}" for i in range(15)]
+GRID = [f"Grid014Part{i:03}" for i in range(115)]
 GATE = HERE.parents[2] / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
 CLAIMS = {
     "physical-lower": ("Dihedral014.lower", "Spec014.lower"),

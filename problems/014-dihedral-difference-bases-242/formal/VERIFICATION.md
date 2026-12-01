@@ -27,7 +27,7 @@ lake exe cache get $(python3 -B replay.py --cache-modules)
 python3 -B replay.py
 ```
 
-For an existing cache, supply `--packages /path/to/.lake/packages` to the last command. A Lean binary can be supplied using `--lean /path/to/lean`. The replay checks dependency revisions against `lake-manifest.json`, verifies each vendored file against its SHA-256 pin, and builds 44 modules serially into empty storage. It uses a fresh Lean process with one worker for each module. The finite calculation is split over 15 modules, each containing at most eight kernel reductions on intervals of at most 128 grid positions. Together they cover `[0,14641)`.
+For an existing cache, supply `--packages /path/to/.lake/packages` to the last command. A Lean binary can be supplied using `--lean /path/to/lean`. The replay checks dependency revisions against `lake-manifest.json`, verifies each vendored file against its SHA-256 pin, and builds 144 modules serially into empty storage. It uses a fresh Lean process with one worker for each module. The finite calculation is split over 115 modules. Each covers at most 128 grid positions in at most four kernel reductions, each covering at most 32 positions. The proofs join to cover the entire interval `[0,14641)`.
 
 The repository publication gate verifies the exact types of all ten named theorems against separately defined propositions and reports the transitive axioms of each theorem and its specification. Only `propext`, `Quot.sound` and `Classical.choice` are allowed. The final pass message requires every compile step and the theorem audit to succeed. The source-only command checks file and contract inventory.
 

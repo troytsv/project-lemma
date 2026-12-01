@@ -11,8 +11,9 @@ private theorem red_val (x : Z) : (red x).val = x.val % 11 := by
   decide +kernel
 
 private theorem modsub (x y : Z) : (x.val + 121 - y.val) % 121 = (x - y).val := by
-  revert x y
-  decide +kernel
+  have hy : y.val ≤ x.val + 121 := by have := ZMod.val_lt y; omega
+  rw [← ZMod.val_natCast, Nat.cast_sub hy, Nat.cast_add, ZMod.natCast_self,
+    add_zero, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
 
 theorem represented {C : Finset Z} (hc : C.card = 12) (hclasses : FullClasses C)
     (h0 : (0 : Z) ∈ C) (h11 : (11 : Z) ∈ C) (h1 : (1 : Z) ∈ C) :
