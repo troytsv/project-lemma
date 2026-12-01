@@ -17,3 +17,7 @@ An anonymous download verified each asset digest and compared the source ZIP ent
 | SHA256SUMS.txt | `eec2495fcb5e857a72e2886ebae8ef62a72cab6d1255c7b7298c1083f608f4df` |
 | two-row-latin-imbalance-v1.0.0-sources.zip | `0c2b154147a9c40763e9d1594e3eb5f24d36fca5a290782d329bc5d82846d403` |
 | two-row-latin-imbalance-v1.0.0.pdf | `78c94b94a4974c3f087e49ed5a4a0d3d6ebd5dc7bfd491a214a70b3a960bb896` |
+
+## Version 2.0.0 · 1 December 2026
+
+This revision proves a parameterized finite lower inequality for physical rectangles. Its specialization raises the limiting lower endpoint from 29/324 to 2999/32400, a gain of 11/3600. The upper endpoint is 256/2187. Four additional theorem contracts cover the shifted pointwise inequality, endpoint-band estimate, finite lower inequality and eventual interval. The exact limiting constant remains open. Independent human peer review is pending. [Version 2 preprint and downloads](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v2.0.0) · [Version 2 tagged source](https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v2.0.0/problems/011-two-row-latin-imbalance)

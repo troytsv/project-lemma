@@ -9,19 +9,19 @@
 \newcommand{\ab}[1]{\left|#1\right|}
 \title{Finite Bounds for Two-Row\\ Latin Rectangle Imbalance}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 2.0.0}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let $M_n$ be the least total deviation of the pairwise symbol distances
 from their mean in a two-row Latin rectangle on $n$ symbols. We prove
-that the limit of $M_n/n^3$ lies between $29/324$ and $256/2187$.
-The lower estimate counts the part of one row's distance beyond a
-cap, which survives a signed cut bound from the other row. For the
-upper estimate, a nine-block derangement reduces the leading coefficient
-to two sums over 81 ordered block pairs. Padding gives a construction
-at every size $n\ge20$. Both finite inequalities and the resulting
-eventual bounds have been checked in Lean.
+that the limit of $M_n/n^3$ lies between $2999/32400$ and $256/2187$.
+Moving a cap below the mean retains more of the second row's distance
+tail. Long pairs in that row must cross two disjoint sets of columns.
+An interval-overlap inequality bounds the loss on those pairs and improves
+the previous lower bound by $11/3600$. The upper bound comes from a
+nine-block derangement and a cyclic extension. Lean verifies both finite
+bounds and their simultaneous eventual form.
 \end{abstract}
 \noindent\textbf{Keywords}\quad Latin rectangle, spatial balance, permuton, cut metric\\
 \textbf{Mathematics Subject Classification (2020)}\quad 05B15, 05C12
@@ -40,9 +40,10 @@ $n-d$ unordered pairs have distance $d$. Let $M_n=\min_L I(L)$ for
 $n\ge2$. A cyclic shift of the first row gives a feasible second row.
 
 \begin{theorem}\label{finite}
-For $n\ge2$ put $m=\lfloor(n-2)/3\rfloor$. Then
+Let $h,k$ be nonnegative integers with $n/2\le h\le n$ and $t\le h+k$,
+and put $m=n-h$. Then
 \[
- 12 M_n\ \ge\ n^3-n-4n(n+1)+2(m^3-m).
+ 12 M_n\ \ge\ n^3-n-4n(n+1)+2(m^3-m)-12mk^2 .
 \]
 For every positive multiple $n$ of $18$,
 $M_n\le(256/2187)n^3+2n^2$. For every $n\ge20$,
@@ -51,12 +52,12 @@ $M_n\le(256/2187)n^3+53n^2$.
 Consequently, using existence of the limit from Li and Ganesh
 \cite[Proposition~10]{li},
 \[
- \boxed{\displaystyle \frac{29}{324}\ \le\
+ \boxed{\displaystyle \frac{2999}{32400}\ \le\
     \lim_{n\to\infty}\frac{M_n}{n^3}\ \le\ \frac{256}{2187}.}
 \]
-The lower endpoint improves the fixed-row bound $1/12$ \cite{prior}.
-The upper endpoint improves the bound of approximately $0.119574$ from
-\cite[Section~8]{li}. The exact limiting value remains open.
+Version~1 gave $29/324$ on the left \cite{first}. Li and Ganesh gave
+approximately $0.119574$ on the right \cite[Section~8]{li}. The exact
+limiting value remains open.
 
 \newpage
 \section{Extracting a tail from the second row}
@@ -76,7 +77,8 @@ Indeed, the weights on the two sides of each cut sum to opposites.
 The last sum with its factor two equals $(n^3+2n)/6$ for even $n$
 and $(n^3-n)/6$ for odd $n$.
 
-Let $h=n-m$, so $h\ge t$. For the intervals of integers
+First take $m=\lfloor(n-2)/3\rfloor$ and $h=n-m$, so $h\ge t$.
+For the intervals of integers
 $J_u=[p_2(u),p_2(u)+h)$, their overlap has size
 $h-\min(b_{uv},h)$. Expanding the square and using the vanishing
 weight sum yields
@@ -105,8 +107,55 @@ For $m=0,1$ the sums are empty. We have proved
 \[
  2I(L)+nt\ \ge\ \frac{n^3-n}{6}+\frac{m^3-m}{3}.
 \]
-Substituting $t$ gives the lower inequality of Theorem~\ref{finite}.
-The tail improves the normalized lower bound by $1/162$ since $m/n\to1/3$.
+Since $m/n\to1/3$, this proves the earlier lower bound $29/324$
+\cite{first}, improving the fixed-row bound $1/12$ \cite{prior}.
+
+\newpage
+\section{Moving the cap below the mean}
+We now allow $t>h$ and take $k\ge t-h$, as in Theorem~\ref{finite}.
+For $|z|\le1$ the corrected pointwise estimate is
+\[
+ -z(a+\min(b,h)-t)+(b-h)_+
+ \le |a+b-t|+2(k-a)_+\,{\bf1}_{\{b>h\}} .
+\]
+For $b\le h$ this is the unshifted signed estimate. For $b>h$, the
+left side equals $a+b-t+(1+z)(t-h-a)$. The second term is at most
+$2(k-a)_+$, including when $t-h-a<0$.
+
+Let $l_u$ and $r_u$ indicate $p_2(u)<m$ and $p_2(u)\ge h$,
+respectively. The two bands contain $m$ ranks each and are disjoint
+because $m\le h$. If $b_{uv}>h$, one rank lies in each band.
+Write $s=l+r$ and $K_{uv}=(k-a_{uv})_+$. Then
+\[
+ \sum_{u,v:\,b_{uv}>h}K_{uv}
+ \ \le\ 2l^{\top}Kr
+ \ \le\ \tfrac12 s^{\top}Ks\ \le\ mk^2 .
+\]
+For the middle inequality, $K_{uv}$ counts the common integer sites of
+two length-$k$ intervals starting at $p_1(u)$ and $p_1(v)$. Hence
+$(l-r)^{\top}K(l-r)\ge0$. For the last inequality $0\le s_v\le1$,
+$\sum_u s_u=2m$, and each row of $K$ sums to at most
+$\sum_{j\in\mathbb Z}(k-|j|)_+=k^2$.
+
+Apply the new pointwise estimate with $z=w_uw_v$ and sum. The median
+cut, capped second-row energy and diagonal term are exactly as on the
+previous page. The ordered tail still contributes $(m^3-m)/3$.
+The ordered penalty costs at most $2mk^2$, giving
+\[
+ 2I(L)+nt\ \ge\ (n^3-n)/6+(m^3-m)/3-2mk^2 .
+\]
+This proves the finite lower bound. Choose $m=\lfloor13n/30\rfloor$,
+$h=n-m$, $k=\lfloor n/10\rfloor+2$. Then $h\ge n/2$ and
+$h+k\ge 17n/30+n/10+1\ge t$. Dividing by $12n^3$ in
+Theorem~\ref{finite} gives a limiting lower coefficient of
+\[
+ \frac1{12}+\frac16\left(\frac{13}{30}\right)^3
+      -\frac{13}{30}\left(\frac1{10}\right)^2
+   =\frac{2999}{32400}=\frac{29}{324}+\frac{11}{3600}.
+\]
+This estimate applies to every rectangle. Even if the penalty vanished,
+the median term and the tail with $m\le n/2$ could supply at most
+$1/12+(1/2)^3/6=5/48$ in the limit.
 
 \newpage
 \section{A nine-block derangement}
@@ -177,8 +226,8 @@ $n$. This argument needs no convergence theorem. Proposition~10 of
 measures on $[0,1]^2$ with uniform coordinate marginals. The interval
 does not identify an attaining permuton.
 
-The \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v1.0.0/problems/011-two-row-latin-imbalance}{tagged source}
-includes eight theorem contracts. Lean checks the finite estimates using the
+The \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v2.0.0/problems/011-two-row-latin-imbalance}{tagged source}
+includes twelve theorem contracts. Lean checks the finite estimates using the
 two symbol-to-column permutations and the column constraint, as well as
 the simultaneous rational-tolerance statement. An auxiliary contract checks
 a signed grid computation independently of the bounds. Integer programs
