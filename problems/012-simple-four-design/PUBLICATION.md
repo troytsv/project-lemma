@@ -7,3 +7,15 @@
 The results cover the incidence of blocks through four-sets disjoint from an arbitrary five-set, exclusion of a single five-cycle, intersection parity with two classical five-designs, and the sharp positive cyclic error. These proofs leave zero cyclic error and unrestricted existence undecided. Historical priority for the partial results is undetermined. [Prior work](solution/PRIORITY.md) · [Formal verification](formal/VERIFICATION.md)
 
 The tagged source includes the exact theorem contracts, independent counting programs and manuscript source. [Tagged source](https://github.com/troytsv/project-lemma/tree/simple-four-design-v1.0.0/problems/012-simple-four-design) · [Release and downloads](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.0)
+
+## Verified public release
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46690398381) passed at the tagged commit [`19dd75ffc70c`](https://github.com/troytsv/project-lemma/commit/19dd75ffc70c26eec304ece9a3397dd0124071e5). The independent counting programs checked the manuscript data. A fresh build of the extracted source archive reproduced the manuscript PDF byte for byte and passed all 14 theorem contracts and axiom audits across 30 Lean modules.
+
+An anonymous download verified the PDF, source ZIP and checksum manifest against the tag. Every source ZIP entry matched the tagged Git tree. [Published release](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/simple-four-design-v1.0.0/problems/012-simple-four-design)
+
+| Asset | SHA-256 |
+| --- | --- |
+| simple-four-design-v1.0.0.pdf | `d5be6723a211bd9d277d3195efa90898b46ded7b308d249f422ce3c0aeef6882` |
+| simple-four-design-v1.0.0-sources.zip | `9a019c87053775040c38870e288845cd2663b41f2ddf7cfc1f6f1acf8f6601ba` |
+| SHA256SUMS.txt | `d2335ab9ec10a602df577cb58b9c0aa0e53bdc7b21afc2a8886b88a18ea22b67` |
