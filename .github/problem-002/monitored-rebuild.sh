@@ -9,7 +9,7 @@ sample() {
     awk '/^(MemTotal|MemAvailable|SwapTotal|SwapFree):/' /proc/meminfo
     cg=$(sed -n 's/^0:://p' /proc/self/cgroup)
     for root in /sys/fs/cgroup "/sys/fs/cgroup$cg"; do
-      for metric in memory.current memory.peak memory.max memory.events; do
+      for metric in memory.current memory.peak memory.max memory.events memory.swap.current memory.swap.peak memory.swap.max memory.swap.events; do
         if [[ -r "$root/$metric" ]]; then
           printf '%s: ' "$root/$metric"
           paste -sd ' ' "$root/$metric"

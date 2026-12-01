@@ -99,7 +99,7 @@ jobs:
         with:
           phase: support
           number: '3'
-          upstream: 'lean-support-[1-2]'
+          upstream: 'lean-support-{1..2}'
   support-4:
     name: Clean Lean support group 4
     needs: support-3
@@ -119,7 +119,7 @@ jobs:
         with:
           phase: support
           number: '4'
-          upstream: 'lean-support-[1-3]'
+          upstream: 'lean-support-{1..3}'
   support-5:
     name: Clean Lean support group 5
     needs: support-4
@@ -139,7 +139,7 @@ jobs:
         with:
           phase: support
           number: '5'
-          upstream: 'lean-support-[1-4]'
+          upstream: 'lean-support-{1..4}'
   support-6:
     name: Clean Lean support group 6
     needs: support-5
@@ -159,7 +159,7 @@ jobs:
         with:
           phase: support
           number: '6'
-          upstream: 'lean-support-[1-5]'
+          upstream: 'lean-support-{1..5}'
   support-7:
     name: Clean Lean support group 7
     needs: support-6
@@ -179,7 +179,7 @@ jobs:
         with:
           phase: support
           number: '7'
-          upstream: 'lean-support-[1-6]'
+          upstream: 'lean-support-{1..6}'
   support-8:
     name: Clean Lean support group 8
     needs: support-7
@@ -199,7 +199,7 @@ jobs:
         with:
           phase: support
           number: '8'
-          upstream: 'lean-support-[1-7]'
+          upstream: 'lean-support-{1..7}'
   support-9:
     name: Clean Lean support group 9
     needs: support-8
@@ -219,10 +219,50 @@ jobs:
         with:
           phase: support
           number: '9'
-          upstream: 'lean-support-[1-8]'
+          upstream: 'lean-support-{1..8}'
+  support-10:
+    name: Clean Lean support group 10
+    needs: support-9
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ github.sha }}
+          path: ci
+          persist-credentials: false
+      - uses: ./ci/.github/problem-002
+        with:
+          phase: support
+          number: '10'
+          upstream: 'lean-support-{1..9}'
+  support-11:
+    name: Clean Lean support group 11
+    needs: support-10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ github.sha }}
+          path: ci
+          persist-credentials: false
+      - uses: ./ci/.github/problem-002
+        with:
+          phase: support
+          number: '11'
+          upstream: 'lean-support-{1..10}'
   layout:
     name: Clean Lean layout ${{ matrix.case }}
-    needs: support-9
+    needs: support-11
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
@@ -247,7 +287,7 @@ jobs:
           upstream: 'lean-support-*'
   lean:
     name: Clean Lean build and end-to-end theorem gate
-    needs: [support-9, layout]
+    needs: [support-11, layout]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
