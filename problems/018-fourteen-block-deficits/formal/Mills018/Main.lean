@@ -20,7 +20,7 @@ private theorem arithmetic_bound {k v : ℕ} (hk : 21 ≤ k)
   · omega
 
 /-- The modular obstruction survives a simultaneous permutation of all fourteen block labels. -/
-private theorem transported_price (s : Finset Edge) (n : Edge → ℕ) (k : ℕ)
+theorem transported_price (s : Finset Edge) (n : Edge → ℕ) (k : ℕ)
     (hi : Intersecting s) (hc : ∀ i : Fin 14, (∑ p ∈ s, if i ∈ p then n p else 0) ≤ k)
     (e : Equiv.Perm (Fin 14)) (copy : ∀ p ∈ witness, e.finsetCongr p ∈ s) :
     21*(∑ p ∈ s,n p)+9*((4*k-(∑ p ∈ s,n p))%3) ≤ 69*k := by

@@ -22,6 +22,51 @@
       "id": "eventual-barker-copy",
       "theorem": "Mills018.eventual_copy",
       "type": "∃ K : ℕ, ∀ k : ℕ, K ≤ k →\n  ∀ (s : Finset (Finset (Fin 14))) (n : Finset (Fin 14) → ℕ),\n  (∀ p ∈ s, ∀ q ∈ s, (p ∩ q).Nonempty) →\n  (∀ i : Fin 14, (∑ p ∈ s, if i ∈ p then n p else 0) ≤ k) →\n  23 * k ≤ 7 * (∑ p ∈ s, n p) + 7 →\n  ∃ e : Equiv.Perm (Fin 14), ∀ p ∈ L14.witness, e.finsetCongr p ∈ s"
+    },
+    {
+      "id": "explicit-maximum",
+      "theorem": "Mills018.Threshold.maximum_at",
+      "type": "∀ {k : ℕ}, 364 ≤ k →\n  IsGreatest {v : ℕ | ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i }\n    (23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0))"
+    },
+    {
+      "id": "attainment-from-six",
+      "theorem": "Mills018.Threshold.target_attainable",
+      "type": "∀ {k : ℕ}, 6 ≤ k →\n  ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin (23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0))),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i"
+    },
+    {
+      "id": "near-physical-upper",
+      "theorem": "Mills018.Threshold.near_upper",
+      "type": "∀ {k v : ℕ}, 2 ≤ v →\n  (∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →\n  1724 * k ≤ 525 * v →\n  v ≤ 23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0)"
+    },
+    {
+      "id": "near-sparse-barker",
+      "theorem": "Mills018.Threshold.Near.barker",
+      "type": "∀ z : Mills018.Threshold.Near,\n  ∃ e : Equiv.Perm (Fin 14), ∀ p ∈ L14.witness, e.finsetCongr p ∈ z.s"
+    },
+    {
+      "id": "exception-conditions",
+      "theorem": "Mills018.Threshold.failure_conditions",
+      "type": "let physical : ℕ → ℕ → Prop := fun k v =>\n  ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i\nlet classes : Finset ℕ := {1, 2, 6, 7, 11, 14, 15, 18, 19}\n∀ {k v : ℕ}, 6 ≤ k → physical k v →\n  23 * k / 7 - (if k % 21 ∈ classes then 1 else 0) < v →\n  v = 23 * k / 7 ∧ k % 21 ∈ classes ∧ k < 75 * ((23 * k) % 7)"
+    },
+    {
+      "id": "maximal-test-count",
+      "theorem": "Mills018.Threshold.maximal_tests_card",
+      "type": "Mills018.Threshold.maximalTests.card = 48"
+    },
+    {
+      "id": "maximal-test-list",
+      "theorem": "Mills018.Threshold.test_list",
+      "type": "Mills018.Threshold.maximalTests = ({15, 19, 23, 27, 36, 40, 44, 48, 57, 61, 65, 69, 78, 82, 86, 90, 99, 103, 107, 111, 120, 124, 128, 132, 141, 145, 149, 153, 166, 170, 174, 187, 191, 195, 208, 212, 216, 233, 237, 254, 258, 275, 279, 296, 300, 321, 342, 363} : Finset ℕ)"
+    },
+    {
+      "id": "finite-tests-above",
+      "theorem": "Mills018.Threshold.tests_above",
+      "type": "let physical : ℕ → ℕ → Prop := fun k v =>\n  ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i\nlet order : ℕ → ℕ := fun k =>\n  23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0)\n∀ {K : ℕ}, 7 ≤ K →\n  ((∀ k : ℕ, K ≤ k → IsGreatest {v : ℕ | physical k v} (order k)) ↔\n    ∀ t ∈ Mills018.Threshold.maximalTests, K ≤ t → ¬ physical t (23 * t / 7))"
+    },
+    {
+      "id": "finite-tests-at-six",
+      "theorem": "Mills018.Threshold.tests_at_six",
+      "type": "let physical : ℕ → ℕ → Prop := fun k v =>\n  ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i\nlet order : ℕ → ℕ := fun k =>\n  23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0)\n(∀ k : ℕ, 6 ≤ k → IsGreatest {v : ℕ | physical k v} (order k)) ↔\n  (¬ physical 6 19) ∧ ∀ t ∈ Mills018.Threshold.maximalTests, ¬ physical t (23 * t / 7)"
     }
   ]
 }

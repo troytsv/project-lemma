@@ -70,19 +70,24 @@ def check_contracts(lean, env, out):
         return [sys.executable, "-B", str(gate), str(contract), "--", lean, "-j1"]
 
     subprocess.run(command(inventory), cwd=out, env=env, check=True)
-    wrong = json.loads(inventory.read_text(encoding="utf-8"))
-    claim = next(claim for claim in wrong["claims"] if claim["id"] == "eventual-maximum")
-    if claim["type"].count("18, 19}") != 1:
-        raise ValueError("negative control could not identify exceptional residue 19")
-    claim["type"] = claim["type"].replace("18, 19}", "18, 20}")
-    wrong["claims"] = [claim]
-    altered = out / "false-residue-contract.json"
-    altered.write_text(json.dumps(wrong, ensure_ascii=False), encoding="utf-8")
-    result = subprocess.run(command(altered), cwd=out, env=env, capture_output=True, encoding="utf-8")
-    expected = "Mills018.eventual_max does not have the independently specified proposition"
-    if result.returncode != 1 or expected not in result.stdout + result.stderr:
-        raise ValueError(f"altered residue did not yield the expected type rejection\n{result.stdout}{result.stderr}")
-    print("Rejected the contract with residue 20 substituted for residue 19.", flush=True)
+    original = json.loads(inventory.read_text(encoding="utf-8"))
+    controls = [
+        ("eventual-maximum", "18, 19}", "18, 20}", "residue 20 substituted for residue 19"),
+        ("explicit-maximum", "364 ≤ k", "363 ≤ k", "cutoff 363 substituted for cutoff 364"),
+    ]
+    for ident, before, after, label in controls:
+        claim = next(claim for claim in original["claims"] if claim["id"] == ident)
+        if claim["type"].count(before) != 1:
+            raise ValueError(f"negative control for {ident} could not identify its replacement site")
+        changed = dict(claim, type=claim["type"].replace(before, after))
+        wrong = {"imports": original["imports"], "claims": [changed]}
+        altered = out / f"false-{ident}-contract.json"
+        altered.write_text(json.dumps(wrong, ensure_ascii=False), encoding="utf-8")
+        result = subprocess.run(command(altered), cwd=out, env=env, capture_output=True, encoding="utf-8")
+        expected = f"{claim['theorem']} does not have the independently specified proposition"
+        if result.returncode != 1 or expected not in result.stdout + result.stderr:
+            raise ValueError(f"{label} did not yield the expected type rejection\n{result.stdout}{result.stderr}")
+        print(f"Rejected the contract with {label}.", flush=True)
 
 
 def main():

@@ -10,11 +10,11 @@
 \newcommand{\cE}{\mathcal E}
 \title{An Exact Eventual Formula for Pair Coverings\\with Fourteen Blocks}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 2.0.0}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let \(N_{14}(k)\) be the largest number of points on which at most fourteen blocks of size at most \(k\) cover every pair. For all sufficiently large \(k\), we prove that \(N_{14}(k)=\lfloor 23k/7\rfloor-1\) if \(k\bmod21\) belongs to \(\{1,2,6,7,11,14,15,18,19\}\), and \(N_{14}(k)=\lfloor 23k/7\rfloor\) in the other twelve classes. The uniqueness of the fourteen-vertex fractional extremizer forces a copy of Barker's incidence patterns into every sufficiently large covering close to the fractional bound. Counting repeated intersections modulo three on nine of those patterns gives the one-point losses. Seventeen pairwise-intersecting patterns realize the formula for every capacity \(k\ge21\) as a lower bound. Lean~4 verifies the eventual maximum for actual point sets and blocks.
+Let \(N_{14}(k)\) be the largest number of points on which at most fourteen blocks of size at most \(k\) cover every pair. For every \(k\ge364\), we prove that \(N_{14}(k)=\lfloor 23k/7\rfloor-1\) if \(k\bmod21\) belongs to \(\{1,2,6,7,11,14,15,18,19\}\), and \(N_{14}(k)=\lfloor 23k/7\rfloor\) in the other twelve classes. The uniqueness of the fourteen-vertex fractional extremizer forces a copy of Barker's incidence patterns into every sufficiently large covering close to the fractional bound. Counting repeated intersections modulo three on nine of those patterns gives the one-point losses. The stated orders are attainable for every \(k\ge6\). An explicit stability bound and replication reduce the least threshold to 48 finite covering problems, using two published small covering numbers. Lean~4 verifies the effective cutoff and the finite reduction on actual points and blocks.
 \end{abstract}
 \noindent\textbf{Keywords}\quad covering designs, fractional matchings, Mills numbers, integer packing\\
 \textbf{Mathematics Subject Classification (2020)}\quad 05B40, 05C65
@@ -35,7 +35,7 @@ There is an integer \(K\) such that \(N_{14}(k)=T(k)\) for every \(k\ge K\).
 A covering of \(T(k)\) points exists for every \(k\ge21\).
 \end{theorem}
 
-The upper bound uses a compactness argument. The proof does not give a numerical threshold for the equality \(N_{14}(k)=T(k)\).
+The compactness argument in the original proof gives an unspecified threshold for \(N_{14}(k)=T(k)\). Theorem~\ref{thm:cutoff} gives the effective bound.
 
 \section{Finding Barker's patterns in a near-optimal cover}
 Pad a family with empty blocks and label the fourteen block indices \(0,\ldots,13\). To a point associate the subset \(p\) of indices of the blocks containing it. If \(v\ge2\), these patterns are nonempty and intersect pairwise. Let \(s\) be the distinct patterns, \(n_p\) their point multiplicities, and \(\ell_i=\sum_{p\ni i}n_p\). Thus \(v=\sum_{p\in s}n_p\) and \(\ell_i\le k\). Conversely, replace each pattern by \(n_p\) distinct points in exactly the indicated blocks. Intersecting patterns supply the pair covering, including pairs of distinct points with the same pattern.
@@ -49,7 +49,7 @@ For all sufficiently large \(k\), every intersecting support with nonnegative in
 Fix an intersecting support \(s\). Its nonnegative real weightings under unit capacity form a compact polytope, since each edge is nonempty and each weight is at most one. The total mass attains its maximum. If the maximum is at least \(23/7\), rescale a maximizing weighting to mass \(23/7\) and discard zero weights. The uniqueness theorem of \cite{prior017} gives a Barker copy in its positive support and hence in \(s\). For each support avoiding every copy, its maximum is therefore strictly less than \(23/7\). There are finitely many supports on fourteen labels, so one positive gap works for all avoiding supports. For \(k>0\) the normalized multiplicities \(n_p/k\) have mass at least \(23/7-1/k\). For sufficiently large \(k\) this exceeds every avoiding maximum. \hfill\(\square\)
 
 \section{A modular constraint from nine four-edges}
-Relabel the coordinates so that \(\B\subseteq s\). Denote by \(\F\) the nine Barker patterns of size four that have multiplicity five in the original 69-point construction. In the numbering used below the vertex prices are
+Use the following fixed labeling of \(\B\). Denote by \(\F\) the nine Barker patterns of size four that have multiplicity five in the original 69-point construction. In the numbering used below the vertex prices are
 \[
  (y_0,\ldots,y_{13})=(3,5,5,5,5,6,5,6,5,5,5,6,5,3).
 \]
@@ -139,14 +139,15 @@ Adjoin the three masks \(617,713,2633\), in that order, to the fourteen Barker m
 
 The first row is a common replication step. It adds \(69\) points and load \(21\) at every block. Write \(k=21+r+21q\) for \(k\ge21\), with \(0\le r<21\). Add \(q\) copies of the first row to row \(r\) on the same seventeen masks. All pairwise intersections persist, and the number of points is \(T(21+r)+69q=T(k)\). This proves the construction assertion and completes Theorem~\ref{thm:main}.
 
+\input{threshold}
 \section{Verification and data availability}
-The formal declaration \texttt{Mills018.eventual\_max} states that, beyond one threshold, \(T(k)\) is the greatest attainable order of a covering. Its definition quantifies over a block count \(b\le14\), \(b\) subsets of a labelled \(v\)-point set, their sizes and all distinct pairs. The proof constructs separate labelled points for each multiplicity and recovers multiplicities by counting equal incidence patterns in an arbitrary covering. Separate theorem contracts check the uniform Barker-copy statement, the modular inequality and attainability at every capacity \(k\ge21\). The acceptance test changes one residue class in the asserted maximum and requires a type mismatch. The transitive axiom audit permits only propositional extensionality, classical choice and quotient soundness.
+The formal declaration \texttt{Mills018.eventual\_max} states that, beyond one threshold, \(T(k)\) is the greatest attainable order of a covering. Its definition quantifies over a block count \(b\le14\), \(b\) subsets of a labelled \(v\)-point set, their sizes and all distinct pairs. The proof constructs separate labelled points for each multiplicity and recovers multiplicities by counting equal incidence patterns in an arbitrary covering. The original four contracts cover the eventual theorem, the construction, compactness and the modular price. Nine additional contracts check the quantitative argument and its consequences, including attainment from six, the cutoff at 364, the literal set of 48 capacities, and the equivalences for a proposed threshold. The capacity-six equivalence includes the explicit condition that nineteen points cannot be covered. The published values at capacities five and six enter only the historical corollary. Acceptance requires type mismatches for a changed residue and a changed cutoff. The transitive axiom audit permits only propositional extensionality, classical choice and quotient soundness.
 
-The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v1.0.0/problems/018-fourteen-block-deficits}{versioned source tree} and
-\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v1.0.0}{release archive} contain the proof, pinned dependency manifest, point-cover checker and seed data. The mathematical proof and the separate computational replay share the listed incidence and seed tables. Independent human peer review is pending.
+The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v2.0.0/problems/018-fourteen-block-deficits}{versioned source tree} and
+\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v2.0.0}{release archive} contain the proof, pinned dependency manifest, point-cover checker and seed data. The mathematical proof and the separate computational replay share the listed incidence and seed tables and the two archived small coverings. Independent human peer review is pending.
 
 \section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed the project and requested the investigation, independent verification and publication review. OpenAI Codex systems selected the question, derived the compactness and modular arguments, found the seed constructions, wrote and checked the formal proof, compared prior work and drafted and revised the manuscript. Separate Codex sessions checked the arithmetic and the physical coverings. Lean checked the proof terms.
+\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed the project and requested the investigation, independent verification and publication review. OpenAI Codex systems selected the question, derived the compactness and modular arguments, found and checked the seed constructions, derived the quantitative stability and finite reduction, wrote and checked the formal proof, compared prior work and drafted and revised the manuscript. Separate Codex sessions checked the arithmetic and the physical coverings. Lean checked the proof terms.
 \paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
 \paragraph{Competing interests.} The author declares no competing interests.
 \paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.

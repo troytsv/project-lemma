@@ -1,0 +1,76 @@
+\section{An explicit threshold}
+
+Version 1 of this paper obtained a common threshold by compactness \cite{prior018}. We now give an explicit sufficient value and reduce the determination of the least one to a finite list.
+
+\begin{theorem}\label{thm:cutoff}
+The equality \(N_{14}(k)=T(k)\) holds for every \(k\ge364\). For every \(k\ge6\), a covering of \(T(k)\) points exists. Define \(\mathcal M\) by the following four arithmetic progressions, with endpoints included:
+\[
+\begin{array}{c|rrrr}
+ k\bmod21&2&6&15&19\\ \hline
+ \text{first capacity}&23&27&15&19\\
+ \text{last capacity}&296&363&141&208\\
+ \text{number of capacities}&14&17&7&10
+\end{array}
+\]
+For every \(K\ge7\), equality holds at all \(k\ge K\) if and only if no \(t\in\mathcal M\) with \(t\ge K\) admits a fourteen-block covering of \(\lfloor23t/7\rfloor\) points.
+\end{theorem}
+
+The classical values \(C(16,5,2)=15\) and \(C(19,6,2)=15\) give the small-capacity boundaries \cite[Theorem 8.1]{glv}. Bate, Li and van Rees proved the second value \cite{blv}. At \(k=5\) the formula predicts 16 points, and at most 15 can be covered. The archived 15-point construction gives \(N_{14}(5)=15\). At \(k=6\) the formula gives 18 points, which are attained. The cited 19-point exclusion proves optimality. Thus the least threshold is 6 if all 48 floor orders are excluded. Otherwise it is one more than the largest successful capacity in \(\mathcal M\). Both classical exclusions are cited inputs to this conclusion. The effective cutoff and the equivalence in Theorem~\ref{thm:cutoff} are proved directly in Lean. Which of the 48 orders admit a covering remains unresolved here.
+
+\subsection{A fixed test mass for all supports}
+
+Suppose that \(v\ge2\) and \(525v\ge1724k\). Give each incidence pattern weight \(20688n_p/v\). These weights have mass \(W=20688\) and each vertex load is at most \(C=6300\). The sparse reduction in Problem 001 preserves this mass on a subset of at most fourteen positive patterns, without increasing any load \cite{prior001}. We prove that this sparse family is a Barker copy. The entire original family must then meet every member of that copy, so Lemma~\ref{lem:res} applies to the original integer multiplicities.
+
+Let \(s\) be the sparse family and \(w_p>0\) its weights. Adding the loads on an edge \(a\) gives the identity
+\[
+ \sum_{i\in a}\ell_i=W+(|a|-1)w_a+
+    \sum_{p\ne a}(|a\cap p|-1)w_p .
+\]
+In particular every edge has at least four vertices. Write \(F\) for the four-edges, \(G=s\setminus F\), \(t=|F|\), \(H=\sum_G w_p\), and \(E=\sum_s(|p|-4)w_p\).
+The total vertex slack is \(S=\sum_i(C-\ell_i)=5448-E\), so \(H\le E\le5448\). Four-edges weigh at most \(a=1504\), five-edges at most 2703. The mass on \(F\) is at least \(20688-5448=15240>10a\). Put
+\[
+ \delta_p=a-w_p\quad(p\in F),\qquad
+ D=\sum_F\delta_p=1504t-20688+H .
+\]
+Every vertex belongs to a four-edge because \(\ell_i\ge C-S=852+E>H\).
+
+We record two incidence estimates used below. First \(D\ge1220=5a-C\). Otherwise each four-edge degree \(d_i\) is at most four. On each four-edge \(p\), \(\sum_{i\in p}d_i\ge t+3\) by intersection, so \(d_i\ge t-9\) for every vertex. Counting \(\sum_i d_i(4-d_i)\) first over vertices and then over four-edges gives
+\((t-9)(56-4t)\le t(13-t)\), which fails for all \(11\le t\le14\).
+Second, if \(i\) lies outside the union of the high edges, \(d_i\ge5\). Summing the loads on the three other vertices of each incident four-edge gives \(3Cd_i\ge Wd_i+(3-d_i)\ell_i\). Since \(W>13C/4\) and \(d_i>0\), all \(d_i\le4\) are impossible. Its incident deficit is at least \(1220\); when \(G\ne\varnothing\) each four-edge spends deficit on at most three outside vertices. Thus an outside set of size \(o\) satisfies \(1220o\le3D\).
+
+\paragraph{A five-edge with small overlap.}
+For a five-edge \(A\) of weight \(g\), the total slack on \(A\) plus its weighted extra intersections is exactly \(R=10812-4g\). If a second high edge \(B\) weighs more than \(R\), it meets \(A\) at just one vertex \(x\). Let \(c=H-g-w_B\). At each \(y\in A\setminus\{x\}\), the four-edges meeting \(A\) just at \(y\) have combined weight at least \(C-g-c-R\). Indeed, slack at \(y\) and the weight of every four-edge through \(y\) meeting \(A\) again are covered together by \(R\). If this lower bound exceeds \(2a=3008\), at least three such four-edges are needed at each of four distinct vertices. A four-edge through \(x\) supplies a thirteenth. We use this test in both rank cases.
+
+\subsection{The number of four-edges}
+
+With no high edge, \(D\le14a-W=368\), impossible. With \(t\ge12\) and just one high edge, its weight is at least \(1220+W-13a=2356\). Its rank is at most six by the excess bound. At rank five its weight is at most 2703, and at rank six it is at most 2724. Hence \(D\le1588\), incompatible with at least eight outside vertices.
+
+With two high edges and \(t\ge12\), sparsity gives \(t=12\) and \(H=D+2640\ge3860\). At least one high edge has rank five since \(2H>5448\). The other weighs at least \(H-2703\), so rank at least seven would give \(E\ge3H-5406>5448\). At rank six, the four or more outside vertices give \(D\ge4880/3\), while \(E\ge2H-2703>5448\). Thus both have rank five.
+
+Call these edges \(A,B\), with intersection size \(j\) and outside set of size \(4+j\). We have \(D\le2808\), so \(j\le2\). If \(j=2\), \(D\ge2440\) and \(H\ge5080\). The six outside vertices have at least 30 four-edge incidences. An edge missing \(A\cap B\) has at most two outside vertices, so at least six four-edges meet the intersection. Their mass is at least \(6a-D\ge6216\), while the common vertices can receive only \(2(C-H)\le2440\).
+
+If \(A\cap B=\{x\}\), let \(m\) count the four-edges through \(x\), and \(s_x=C-\ell_x\). Their deficit is \(D_x=ma-C+H+s_x\). The inequalities \(D_x\le D\) and \(5\cdot1220\le2D+D_x\) follow from total and outside deficits. The first gives \(m\le2\). For \(m\le1\) the second gives \(6100\le3H-10076+s_x\); since \(S=5448-H\) and \(s_x\le S\), we get \(S\le84\). Both five-edges then weigh at least 2661. The five-edge test applies with \(c=0\) since \(C-g-R=3g-4512>3008\), contradicting \(t=12\).
+
+For \(m=2\) the ten four-edges missing \(x\) have combined deficit \(D-D_x=652-s_x\le652\). Two of them meeting twice would have combined deficit at least \(a/2=752\): the overlap budget of each is three times its own deficit, and includes the other's weight. Each high edge weighs at least \(2640+6100/3-2703>3\cdot652\), so each of the ten four-edges meets each high edge just once. In particular it contains one of the four vertices of \(A\setminus B\) and two of the five outside vertices. For each fixed vertex of \(A\setminus B\) these outside pairs are disjoint, so there are at most eight such edges. This excludes \(t\ge12\).
+
+\subsection{The incidence profile at eleven four-edges}
+
+Now \(t=11\), \(D=H-4144\), \(5364\le H\le5448\), and \(\Delta=D-1220=H-5364\le84\). The total mass on ranks at least six is at most \(E-H\le5448-H\). There are at least two five-edges, since one contributes at most 2703 and ranks at least six at most 84. Choose two such edges and let \(g\) be the larger weight and \(c\) the mass of the remaining high edges. Then \(g\ge(H-c)/2\), and the second weighs at least \(H-c-2703\).
+
+If there are exactly two five-edges, \(c\le5448-H\). If there are three, suppose the smallest weighs \(c\le3\Delta\) and choose the other two. In the first case \(3g-c\ge4H-13620>7520\); in the second \(3g-c\ge40230-6H\ge7542\). In both cases \(c\le252\), so the second edge weighs at least 2409 and \(R\le588\). Since \(C-g-c-R=3g-c-4512>3008\), the five-edge test contradicts \(t=11\). We have proved that there are three five-edges and each weighs more than \(3\Delta\).
+
+Let \(O\) be the complement of their union. Three pairwise intersecting five-edges cover at most thirteen vertices. The outside deficit bound gives \(1\le|O|\le3\). Each outside vertex has degree five, since \(6a-C>D\). A four-edge \(p\) missing any outside vertex has \(\delta_p\le\Delta\). It meets each high edge once by its overlap budget. If it met another four-edge \(q\) twice, then \(w_q\le3\delta_p\) and \(D\ge\delta_p+\delta_q\ge a-2\delta_p\), whereas \(D+2\Delta\le1472<a\).
+
+Call a four-edge clean when it meets every other edge once. All remaining four-edges contain \(O\). At least one is not clean, since for a clean edge \(3\delta_p\) is the sum of its slacks and \(11S/3<1220\). A clean four-edge meets each of the three high edges once, so it has an outside vertex; it meets a nonclean four-edge just once, so that outside vertex is unique. If \(b\) is the number of nonclean four-edges and \(o=|O|\), counting outside incidences gives \(5o=bo+(11-b)\). Hence \(o=3\), \(b=2\), and nine four-edges are clean.
+
+Assign fresh weights 5 to each clean edge, 3 to each remaining four-edge, and 6 to each high edge. Their total is 69. Outside vertices receive exactly 21. At a vertex \(i\) off \(O\), at most one of the two nonclean four-edges occurs, since both contain all three points of \(O\) and are distinct. At most three clean edges pass through \(i\), since two meeting there cannot also use the same outside point. If a clean edge passes through \(i\), its three nonoutside vertices account for exactly three high-edge incidences and each lies in at least one high edge. Thus \(i\) lies in exactly one high edge. A nonclean edge through \(i\) would meet that clean edge at \(i\) and at its outside point. Consequently the fresh load is at most \(3\cdot5+6=21\). At every other nonoutside vertex it is at most \(3+3\cdot6=21\). Problem 017 now forces a Barker copy in this sparse family. This completes the proof of the explicit structural bound for arbitrary physical covers.
+
+\subsection{The remaining capacities}
+
+For \(6\le k<21\) subtract one replication step from the seed at \(k+21\). The differences give the required nonnegative counts except for \(k=10,14\). At these two capacities the archived coverings of 32 and 45 points supply the missing constructions. The first is credited to Rade Belic and Jan de Heer in 2001 and the second to Michael Dambmann in 2008 \cite{barkerdata}. The formal proof checks the integer incidence patterns and all vertex capacities.
+
+Suppose an order \(v>T(k)\) is attainable with \(k\ge6\). The fractional bound gives \(v=\lfloor23k/7\rfloor\) and \(k\bmod21\in\mathcal E\). The explicit structural bound and Lemma~\ref{lem:res} require \(525v<1724k\). Substituting \(r=23k\bmod7\) gives
+\[
+ k<75r.
+\]
+The last capacity meeting these conditions is 363, proving the cutoff. Above capacity six there are 62 candidates in residues \(1,2,6,11,15,18,19\bmod21\). An attainable order \(v\ge2\) at \(k\) replicates to an attainable order \(dv\) at \(dk\) for every positive integer \(d\). For the candidates in residues 1, 11 and 18 take \(d=2,4,2\), respectively. In residue 11 multiplication by four lands in residue 2, in residue 1 doubling lands in residue 2, and in residue 18 doubling lands in residue 15. In each case the floor multiplies exactly: \(d(23k\bmod7)<7\). The destination lies in \(\mathcal M\). Every floor cover in \(\mathcal M\) itself exceeds \(T(k)\). This proves the claimed equivalence and Theorem~\ref{thm:cutoff}.

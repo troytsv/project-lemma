@@ -1,2 +1,2 @@
 module
-public import Mills018.Main
+public import Mills018.Threshold.Tests
