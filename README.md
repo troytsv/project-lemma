@@ -4,6 +4,10 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 
 [Project Lemma homepage](https://troytsv.github.io/project-lemma/)
 
+<!-- project-lemma public releases -->
+**Latest preprint** · 015 · The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.0/petersen-gap-step-four-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.0)
+<!-- end project-lemma public releases -->
+
 ## Research index
 
 <!-- project-lemma problem index -->

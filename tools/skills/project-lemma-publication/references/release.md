@@ -14,6 +14,20 @@ python <skill>/scripts/audit_release.py --repo <checkout> --problem 001-mills-nu
 
 **Tools.** Prefer an authenticated connector or GitHub CLI. Standard CLI equivalents include `gh auth status`, `gh run list --workflow FILE --commit SHA`, `gh run view ID`, `gh release list`, `gh release create TAG --draft --target SHA --notes-file NOTES`, `gh release upload TAG FILES`, and `gh release edit TAG --draft=false`. Supply actual paths and verify owner before mutation. If the CLI is absent, use ordinary Git plus the official GitHub REST release endpoints with existing host-authorized authentication. Keep credentials out of arguments, output, repository and skill. For archives or alternate layouts outside this packager's contract, compare the published assets directly to their documented tagged manifests and record that method.
 
+## Public landing pages
+
+The repository landing page is `README.md`. GitHub Pages serves `docs/index.html` from public `main`. The `index` command above maintains the two Markdown research tables. The release listing on the homepage and the latest-paper link in the root README come from `public_pages.py`.
+
+After the anonymous release audit, use a checkout of current public main. Fetch the release tags, run the helper, and inspect the diff. It reads GitHub’s public releases and the research index at each tag. It keeps the highest published version per investigation and orders entries by publication date. Compare the result with the audited receipt, including the paper, precise result, proof link and review status. Check any hand-written highlights or review-draft entries on both pages. When a draft becomes public, remove or update its draft entry and any pending-publication wording. Keep private investigations and unverified candidate results out of public listings.
+
+```sh
+git fetch origin main --tags
+python <skill>/scripts/public_pages.py --repo <public-checkout>
+python <skill>/scripts/public_pages.py --repo <public-checkout> --check
+```
+
+For parallel releases coordinate the short main update with Project Lemma Master, reconcile intervening changes, and rerun the helper on the resulting head. Include the landing-page changes in the release receipt update when practical. Verify the rendered repository README and wait for the Pages deployment containing the change. Open the homepage anonymously and check its published version, paper, Lean source and release links against the receipt. Record the public commit, deployment and both landing URLs. Prepare work stays local; an audit may use `--check` without writing.
+
 **Action receipts.** The durable human-facing ledger is `PUBLICATION.md`; add one immutable action-key record per new remote operation that could be duplicated. Choose a key from problem version, destination and purpose, stable across retries. Before a send, submission or release creation, inspect the external system even when this is the first local run:
 
 ```sh

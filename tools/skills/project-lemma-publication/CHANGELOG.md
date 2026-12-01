@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Public landing pages · 1 December 2026
+
+Refresh the GitHub README and Pages catalogue after a verified release. The helper reads public release versions and tagged results. The workflow checks the deployed pages and reconciles draft notices.
+
 ## 2026-12-01
 
 - Audit Problem 003, 004, 006, 007, 008, 009 and 010 source bundles against their exact Git tree, including the three pinned Lake configuration files used for replay.
