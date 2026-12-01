@@ -9,241 +9,175 @@
 \newcommand{\ab}[1]{\left|#1\right|}
 \title{Finite Bounds for Two-Row\\ Latin Rectangle Imbalance}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 2.0.0}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 3.0.0}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $M_n$ be the least total deviation of the pairwise symbol distances
-from their mean in a two-row Latin rectangle on $n$ symbols. We prove
-that the limit of $M_n/n^3$ lies between $2999/32400$ and $256/2187$.
-Moving a cap below the mean retains more of the second row's distance
-tail. Long pairs in that row must cross two disjoint sets of columns.
-An interval-overlap inequality bounds the loss on those pairs and improves
-the previous lower bound by $11/3600$. The upper bound comes from a
-nine-block derangement and a cyclic extension. Lean verifies both finite
-bounds and their simultaneous eventual form.
+For a two-row Latin rectangle let $M_n$ be the minimum total absolute
+deviation of the pairwise symbol distances from their mean. We raise the
+lower bound on $\lim M_n/n^3$ from $2999/32400$ to $1047949/9600000$,
+about $0.109161$. We minorize the positive distance shortfall by a
+piecewise bilinear function. Some terms have expectations fixed by the
+two individual rows; the others have nonnegative ordered sums by an
+autocorrelation identity. Integer coefficients certify the inequality on
+the entire distance square. Lean verifies the finite bound for every
+positive multiple of $48$. The conclusion about the real limit uses the
+convergence theorem of Li and Ganesh.
 \end{abstract}
-\noindent\textbf{Keywords}\quad Latin rectangle, spatial balance, permuton, cut metric\\
+\noindent\textbf{Keywords}\quad Latin rectangle, spatial balance, permuton, autocorrelation\\
 \textbf{Mathematics Subject Classification (2020)}\quad 05B15, 05C12
 
-\section{The two-row problem}
-A Latin rectangle has two permutations of the symbols $0,\ldots,n-1$
-as rows, with distinct symbols in each column. Let $p_i(u)$ be the
-column of symbol $u$ in row $i$. Following D\'iaz, Le Bras and Gomes
-\cite{diaz} and Li and Ganesh \cite{li}, put
+\section{The finite bound and the limit}
+Each row of a two-row Latin rectangle is a permutation of the symbols
+$0,\ldots,n-1$, and the entries in each column differ. Write $p_i(u)$ for
+the column of symbol $u$ in row $i$. The two-row spatial imbalance
+\cite{diaz,li} and its minimum are
 \[
- D_{uv}=\ab{p_1(u)-p_1(v)}+\ab{p_2(u)-p_2(v)},\qquad
- I(L)=\sum_{u<v}\ab{D_{uv}-t},\qquad t=\frac{2(n+1)}3 .
+ D_{uv}=\sum_{i=1}^{2}|p_i(u)-p_i(v)|,\quad t_n=2(n+1)/3,\quad
+ I(L)=\sum_{u<v}|D_{uv}-t_n|,\quad M_n=\min_L I(L).
 \]
-The mean of the distance in one row is $(n+1)/3$, since exactly
-$n-d$ unordered pairs have distance $d$. Let $M_n=\min_L I(L)$ for
-$n\ge2$. A cyclic shift of the first row gives a feasible second row.
+There are $n-d$ unordered pairs at distance $d$ in each row, so $t_n$ is
+the mean of $D_{uv}$ on distinct pairs.
 
-\begin{theorem}\label{finite}
-Let $h,k$ be nonnegative integers with $n/2\le h\le n$ and $t\le h+k$,
-and put $m=n-h$. Then
+\begin{theorem}\label{main}
+For $q\ge1$, $n=48q$, and every two-row Latin rectangle $L$ of order $n$,
 \[
- 12 M_n\ \ge\ n^3-n-4n(n+1)+2(m^3-m)-12mk^2 .
+ \frac{I(L)}{n^3}+\frac{2(n+1)}{3n^2}\ \ge\ B,\qquad
+ B=\frac{1047949}{9600000}.
 \]
-For every positive multiple $n$ of $18$,
-$M_n\le(256/2187)n^3+2n^2$. For every $n\ge20$,
-$M_n\le(256/2187)n^3+53n^2$.
 \end{theorem}
-Consequently, using existence of the limit from Li and Ganesh
-\cite[Proposition~10]{li},
+The orders $48q$ tend to infinity. Li and Ganesh prove convergence of
+$M_n/n^3$ and identify its limit with a minimum over permutons
+\cite[Proposition~10]{li}. Together with the construction of
+version~2 \cite{second}, Theorem~\ref{main} gives
 \[
- \boxed{\displaystyle \frac{2999}{32400}\ \le\
-    \lim_{n\to\infty}\frac{M_n}{n^3}\ \le\ \frac{256}{2187}.}
+ \boxed{\displaystyle
+  0.10916135\ldots=\frac{1047949}{9600000}\ \le\
+  \lim_{n\to\infty}\frac{M_n}{n^3}\ \le\
+  \frac{256}{2187}=0.11705532\ldots .}
 \]
-Version~1 gave $29/324$ on the left \cite{first}. Li and Ganesh gave
-approximately $0.119574$ on the right \cite[Section~8]{li}. The exact
-limiting value remains open.
+The previous lower bound was $2999/32400$ \cite{second}; the new bound
+exceeds $5/48$ by $15983/3200000$. The exact limit and a description of
+a minimizing permuton remain open.
 
 \newpage
-\section{Extracting a tail from the second row}
-Write $a_{uv}$ and $b_{uv}$ for the first- and second-row distances.
-Assign weights $w_u=+1$ to the first $\lfloor n/2\rfloor$ symbols
-in first-row order and $-1$ to the last $\lfloor n/2\rfloor$.
-For odd $n$ the middle symbol has weight zero. Thus $\sum_u w_u=0$.
-Splitting the first-row distance into the cuts between adjacent ranks
-gives the ordered signed energy \cite{trureturing,prior}
+\section{A minorant of the physical shortfall}
+Write $z_+=\max(z,0)$ and $K(a,b)=(2/3-a-b)_+$.
+Draw two symbols $u,v$ independently and uniformly, allowing equality.
+Put $a=|p_1(u)-p_1(v)|/n$ and $b=|p_2(u)-p_2(v)|/n$. The ordered sum
+of $(t_n-D_{uv})_+$ off the diagonal equals $I(L)$: on unordered pairs
+the total signed deviation vanishes, and ordering doubles the deficit.
+Adding the $n$ diagonal terms gives
 \[
- -\sum_{u,v}w_uw_v a_{uv}
-   =2\sum_{k=0}^{n-1}\left(\sum_{p_1(u)<k}w_u\right)^2
-   =2\sum_{k=0}^{n-1}\min(k,n-k)^2
-   \ \ge\ \frac{n^3-n}{6}.
+ \mathbb E K(a,b)\le \frac{I(L)+nt_n}{n^3}.
 \]
-Indeed, the weights on the two sides of each cut sum to opposites.
-The last sum with its factor two equals $(n^3+2n)/6$ for even $n$
-and $(n^3-n)/6$ for odd $n$.
+It suffices to bound the expectation from below. Both ranks of each
+sampled symbol come from the same rectangle.
 
-First take $m=\lfloor(n-2)/3\rfloor$ and $h=n-m$, so $h\ge t$.
-For the intervals of integers
-$J_u=[p_2(u),p_2(u)+h)$, their overlap has size
-$h-\min(b_{uv},h)$. Expanding the square and using the vanishing
-weight sum yields
+Let $m=48$, $P=2m$, $h=3$, $D=100000$. Wave $k$ is a list of $P$
+integers $w_{kr}$, extended periodically in $r$. At a knot $d/m$ define
 \[
- -\sum_{u,v}w_uw_v\min(b_{uv},h)
-    =\sum_{k\in\mathbb Z}\left(\sum_{u:\, k\in J_u} w_u\right)^2\ge0 .
+ f_k(d/m)=\frac{1}{Ph^2}\sum_{r=0}^{P-1}w_{kr}w_{k,r+d}.
 \]
-To recover the excess removed by the cap, observe that for
-$a,b\ge0$, $|z|\le1$ and $h\ge t$,
-\begin{equation}\label{cap}
- |a+b-t|\ \ge\ -z\big(a+\min(b,h)-t\big)+(b-h)_+ .
-\end{equation}
-For $b\le h$ this is $|a+b-t|\ge-z(a+b-t)$.
-For $b>h$, write $a+b-t=(a+h-t)+(b-h)$ and use $a+h-t\ge0$.
+Interpolate linearly between knots. The functions are even under periodic
+extension to the real line with period $2$. For a second list of integers
+$v_i$, define $F(i/m)=v_i/D$ and interpolate in the same way.
+The certificate contains ten waves and 22 triples $(k,l,c)$ with $c\ge0$.
+Its minorant is
+\[
+ H(a,b)=F(a)+F(b)+
+ \sum_{(k,l,c)}\frac{c}{2D}\bigl(f_k(a)f_l(b)+f_l(a)f_k(b)\bigr).
+\]
+Positive-definite auxiliary functions occur in classical energy bounds
+\cite{cohnkumar}. Here the two univariate potential terms exploit the
+prescribed rank marginals.
 
-Take $z=w_uw_v$ in \eqref{cap} and sum over ordered pairs, including
-the diagonal. The $t$ term on the right vanishes. The diagonal adds
-$nt$ on the left. Since $p_2$ is a permutation, the residual sum is
-independent of the first row:
+\paragraph{Full-square check.}
+On each mesh cell $H$ is bilinear. Where $K$ is affine, the four corner
+inequalities imply $H\le K$ by bilinear interpolation. The other cells
+have lower-left corner $(i/m,j/m)$ with $i+j=31$. Their threshold line
+connects local corners $(0,1)$ and $(1,0)$. Let $H_{ij}$ in the rest of
+this paragraph denote the four \emph{local} corner heights.
+At the two threshold corners $H_{01},H_{10}\le0$. The certificate also
+verifies $H_{00}+H_{11}\le0$ in each cut cell. Along its threshold diagonal
+the value is
 \[
- \sum_{u,v}(b_{uv}-h)_+
-  =2\sum_{d=h+1}^{n-1}(n-d)(d-h)
-  =2\sum_{j=1}^{m-1}(m-j)j=\frac{m^3-m}{3}.
+ (1-s)^2H_{01}+s^2H_{10}+s(1-s)(H_{00}+H_{11})\le0
+       \qquad(0\le s\le1).
 \]
-For $m=0,1$ the sums are empty. We have proved
-\[
- 2I(L)+nt\ \ge\ \frac{n^3-n}{6}+\frac{m^3-m}{3}.
-\]
-Since $m/n\to1/3$, this proves the earlier lower bound $29/324$
-\cite{first}, improving the fixed-row bound $1/12$ \cite{prior}.
-
-\newpage
-\section{Moving the cap below the mean}
-We now allow $t>h$ and take $k\ge t-h$, as in Theorem~\ref{finite}.
-For $|z|\le1$ the corrected pointwise estimate is
-\[
- -z(a+\min(b,h)-t)+(b-h)_+
- \le |a+b-t|+2(k-a)_+\,{\bf1}_{\{b>h\}} .
-\]
-For $b\le h$ this is the unshifted signed estimate. For $b>h$, the
-left side equals $a+b-t+(1+z)(t-h-a)$. The second term is at most
-$2(k-a)_+$, including when $t-h-a<0$.
-
-Let $l_u$ and $r_u$ indicate $p_2(u)<m$ and $p_2(u)\ge h$,
-respectively. The two bands contain $m$ ranks each and are disjoint
-because $m\le h$. If $b_{uv}>h$, one rank lies in each band.
-Write $s=l+r$ and $K_{uv}=(k-a_{uv})_+$. Then
-\[
- \sum_{u,v:\,b_{uv}>h}K_{uv}
- \ \le\ 2l^{\top}Kr
- \ \le\ \tfrac12 s^{\top}Ks\ \le\ mk^2 .
-\]
-For the middle inequality, $K_{uv}$ counts the common integer sites of
-two length-$k$ intervals starting at $p_1(u)$ and $p_1(v)$. Hence
-$(l-r)^{\top}K(l-r)\ge0$. For the last inequality $0\le s_v\le1$,
-$\sum_u s_u=2m$, and each row of $K$ sums to at most
-$\sum_{j\in\mathbb Z}(k-|j|)_+=k^2$.
-
-Apply the new pointwise estimate with $z=w_uw_v$ and sum. The median
-cut, capped second-row energy and diagonal term are exactly as on the
-previous page. The ordered tail still contributes $(m^3-m)/3$.
-The ordered penalty costs at most $2mk^2$, giving
-\[
- 2I(L)+nt\ \ge\ (n^3-n)/6+(m^3-m)/3-2mk^2 .
-\]
-This proves the finite lower bound. Choose $m=\lfloor13n/30\rfloor$,
-$h=n-m$, $k=\lfloor n/10\rfloor+2$. Then $h\ge n/2$ and
-$h+k\ge 17n/30+n/10+1\ge t$. Dividing by $12n^3$ in
-Theorem~\ref{finite} gives a limiting lower coefficient of
-\[
- \frac1{12}+\frac16\left(\frac{13}{30}\right)^3
-      -\frac{13}{30}\left(\frac1{10}\right)^2
-   =\frac{2999}{32400}=\frac{29}{324}+\frac{11}{3600}.
-\]
-This estimate applies to every rectangle. Even if the penalty vanished,
-the median term and the tail with $m\le n/2$ could supply at most
-$1/12+(1/2)^3/6=5/48$ in the limit.
+For each fixed $s$, interpolate vertically from the boundary to the
+diagonal, then from the diagonal to the opposite boundary. This covers
+every point, including the endpoints. The source checks the integer
+inequalities at all $49^2$ knots and all 32 cut cells, and reconstructs
+each knot correlation from the wave entries.
 
 \newpage
-\section{A nine-block derangement}
-Let $n=9q$ with $q\ge2$ even. Take $p_1$ to be the identity. Write a
-symbol as $iq+x$ with $0\le i<9$ and $0\le x<q$. Use the permutation
-\[
- (p(0),\ldots,p(8))=(6,1,8,3,4,5,0,7,2).
-\]
-Let $\tau$ swap $0$ with $1$, $2$ with $3$, and so on. Define
-$p_2(iq+x)=p(i)q+\tau(x)$. This is a permutation and has no fixed
-point because its residue modulo $q$ always changes. The rows therefore
-form a Latin rectangle.
+\section{Why the products have nonnegative average}
+On the cyclic group of length $Pq$ replace each wave entry $w_{kr}/h$
+by $q$ identical consecutive entries; call the resulting function $W_k$.
+A shift of $d=iq+r$, $0\le r<q$, overlaps offsets $i$ and $i+1$ on
+respectively $q-r$ and $r$ slots of each block. Thus the normalized
+autocorrelation of $W_k$ at $d$ equals $f_k(d/n)$. The correlation is even,
+so signed rank differences can be used throughout.
 
-For the count, first retain the residue $x$ and use center $6q$.
-For block difference $a=i-j$, image difference $b=p(i)-p(j)$, and
-residue difference $d=x-y$, the ordered summand is
+Write $E_s$ and $E_t$ for uniform means over independent cyclic shifts.
+Expanding a square and translating the shifts gives
 \[
- H_{a,b}(d)=\big|\ |aq+d|+|bq+d|-6q\ \big|.
+ \mathbb E_{u,v}\, f_k(a)f_l(b)
+   = E_s E_t
+     \left(\frac1n\sum_u W_k(s+p_1(u))W_l(t+p_2(u))\right)^2
+   \ge0 .
 \]
-For $0\le d\le q$, each inner absolute value is affine, since $a$ and
-$b$ are integers. Convexity of the outer absolute value bounds the result
-by its chord between $0$ and $q$. With
-$e_s(a,b)=\big|\ |a+s|+|b+s|-6\ \big|$, this says
-\[
- H_{a,b}(d)\le(q-d)e_0(a,b)+d e_1(a,b).
-\]
-The small sums that determine the leading coefficient are displayed below.
-Each entry sums $e_s(i-j,p(i)-p(j))$ over the nine values of $j$.
-\[
-\begin{array}{c|rrrrrrrrr|r}
- &i=0&1&2&3&4&5&6&7&8&\mathrm{sum}\\ \hline
- s=0&22&20&22&16&14&16&22&20&22&174\\
- s=1&20&14&20&14&16&14&20&26&20&164
-\end{array}
-\]
-Swapping $i,j$ covers $d<0$. The sum of $H_{a,b}(d)$ over the ordered
-block pairs is at most $174q-10|d|$. Summing over the $q^2$ residue
-pairs and using $\sum_{x,y}|x-y|=(q^3-q)/3$ gives
-\[
- R:=\sum_{i,j,x,y}H_{i-j,p(i)-p(j)}(x-y)
- \ \le\ \frac{512q^3+10q}{3}.
-\]
-Restoring $\tau$ changes each second-row distance by at most two.
-The exact center differs from $6q$ by $2/3$. The triangle inequality
-and removal of diagonal terms give $2I(L)\le R+3n^2$. Since $n=9q$,
-\[
- I(L)\le \frac{256}{2187}n^3+\frac{5q}{3}+\frac32n^2
-       \le\frac{256}{2187}n^3+2n^2 .
-\]
+The factorization uses independent draws of the two \emph{symbols}.
+The two positions belonging to a single symbol may be dependent. The
+same reasoning applies with $k,l$ interchanged, so $\mathbb E H(a,b)$
+is at least $\mathbb E(F(a)+F(b))$.
 
-\section{Padding to every size}
-For $n\ge20$, choose $b=18\lfloor(n-2)/18\rfloor$ and $r=n-b$.
-Then $b\ge18$ and $2\le r\le19$. Append $r$ new symbols to the
-right of both rows of the $b$-column construction, in identity order
-in the first row and cyclically shifted by one in the second. This
-preserves all old distances. Their center changes by $2r/3$, increasing
-the old total by at most $(2r/3)n^2$. At most $rn$ unordered pairs
-involve a new symbol. Both their distances and the center lie in $[0,2n]$,
-so their contribution is at most $2rn^2$. In total the addition costs at
-most $(8r/3)n^2\le51n^2$. Replacing $b$ by $n$ in the increasing upper
-polynomial proves the last assertion of Theorem~\ref{finite}.
+\paragraph{Averaging the potential.}
+For any row, each ordered distance $d>0$ has multiplicity $2(n-d)$,
+and the diagonal has multiplicity $n$. Put $V_i=v_i/D$. Substituting
+the interpolation rule for $F$, and summing first over the residues
+$0\le r<q$ in $d=iq+r$, gives
+\begin{align*}
+ \mathbb E F(a)&=J+\frac{V_0-V_m}{3n^2},\\
+ J&=\frac1{m^2}\sum_{i=0}^{m-1}
+ \left[\left(m-i-\tfrac13\right)V_i+
+       \left(m-i-\tfrac23\right)V_{i+1}\right].
+\end{align*}
+Indeed, start with $2\sum_{d=0}^{n-1}(n-d)F(d/n)-nV_0$ before division
+by $n^2$. The terms of order $q^2$ give $n^2J$. The terms of order $q$
+telescope to $nV_0$ and the constant terms sum to $(V_0-V_m)/3$.
+Equivalently $J=\int_0^1 2(1-a)F(a)\,da$, the triangular rank-distance
+average. The second row has the same distance multiplicities.
+
+The certificate has $v_0=16746$ and $v_m=-17070$. Its endpoint correction
+is positive, and exact evaluation gives $2J=B$. Combining the preceding
+inequalities yields $B\le\mathbb E H\le\mathbb E K\le
+I(L)/n^3+2(n+1)/(3n^2)$, proving Theorem~\ref{main}.
 
 \newpage
-\section{The limit and formal verification}
-The two finite estimates bracket $M_n/n^3$ to within any prescribed
-positive tolerance of the stated endpoints for all sufficiently large
-$n$. This argument needs no convergence theorem. Proposition~10 of
-\cite{li} identifies the limit with a minimum over permutons, the probability
-measures on $[0,1]^2$ with uniform coordinate marginals. The interval
-does not identify an attaining permuton.
+\section{Verification and data}
+\paragraph{Data availability.}
+The \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v3.0.0/problems/011-two-row-latin-imbalance}{tagged sources}
+contain the waves, potential, coefficient list, integer checker and Lean
+proofs. Numerical linear programming was used to find the coefficients.
+A separate evaluator recomputes every integer correlation and checks the
+vertex and threshold-diagonal inequalities. Controls alter weights and
+potential entries, and exhibit a bilinear function that passes the corner
+tests while exceeding the shortfall inside a cut cell.
 
-\paragraph{Data availability.} The
-\href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v2.0.0/problems/011-two-row-latin-imbalance}{tagged source}
-includes twelve theorem contracts. Lean checks the finite estimates using the
-two symbol-to-column permutations and the column constraint, as well as
-the simultaneous rational-tolerance statement. An auxiliary contract checks
-a signed grid computation independently of the bounds. Integer programs
-also enumerate small rectangles and construct larger witnesses directly.
-The \href{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v2.0.0}{versioned release}
-contains the PDF, the source ZIP with replay instructions, and their checksums.
+Lean checks the physical rectangle model, the exact finite bound and its
+rational-tolerance consequence on the orders $48q$. The release retains
+the earlier all-order upper bounds. The real-limit corollary uses the
+convergence statement of Li and Ganesh's Proposition~10. See the
+\href{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.0}{versioned release}
+for the PDF, reproducible source and checksums.
 
 \section*{Statements and Declarations}
 \paragraph{Contributions and use of AI.}
 Troy Valiyaparampil directed the investigation and set the verification
 requirements. AI systems in OpenAI Codex developed the proofs, checked prior
-results and drafted the manuscript. GPT-6.2 Sol sessions contributed an
-independent derivation, searched for constructions and formalized the endpoint
-and rounding estimates. Lean checked the proof terms. Independent human
+results and drafted the manuscript. GPT-6.2 Sol sessions contributed independent coefficient and normalization checks, and formalized the cyclic correlations and rank averages. Lean checked the proof terms. Independent human
 peer review is pending.
 \paragraph{Funding.} The author received no external funding and used
 personally funded computing resources and a commercial AI subscription.

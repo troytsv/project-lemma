@@ -33,3 +33,7 @@ An anonymous download verified the following GitHub asset digests, the checksum 
 | SHA256SUMS.txt | `ca3a028c0004ad05138761d288437aaa28a8ae1b9fc0b0d52c11be19a8cb5e0e` |
 | two-row-latin-imbalance-v2.0.0-sources.zip | `25dda859a68bcc0e7c68bacd67f4b4c3a436757382744dca212f56e9852328f6` |
 | two-row-latin-imbalance-v2.0.0.pdf | `e09a04309ea6bceb81524e63b65e65e1c45f4760c0e698dc66ee3a1a22950dba` |
+
+## Version 3.0.0 · 1 December 2026
+
+The new finite theorem bounds the physical imbalance for every positive multiple of 48. Combining that cofinal lower bound with Li and Ganesh's convergence theorem raises the real limiting lower endpoint to 1047949/9600000. The previously verified upper endpoint is 256/2187. The exact value and independent human peer review remain open. [Version 3](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.0)

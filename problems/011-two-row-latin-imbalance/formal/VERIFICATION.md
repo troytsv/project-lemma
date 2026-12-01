@@ -1,6 +1,6 @@
 # Verification and reproduction
 
-The release contains four unchanged Lean modules from Project Lemma 010 in `upstream010/` and fifteen Problem 011 modules. The original software and formal proofs are under the repository MIT license. Mathlib and Lean are obtained separately under their upstream licenses. The manuscript and original documentation use CC BY 4.0. [Problem 010 source](https://github.com/troytsv/project-lemma/tree/latin-rectangle-imbalance-v1.0.0/problems/010-latin-rectangle-imbalance/formal) · [Licensing](../../../LICENSING.md)
+The release contains four unchanged Lean modules from Project Lemma 010 in `upstream010/` and twenty-four Problem 011 modules. The original software and formal proofs are under the repository MIT license. Mathlib and Lean are obtained separately under their upstream licenses. The manuscript and original documentation use CC BY 4.0. [Problem 010 source](https://github.com/troytsv/project-lemma/tree/latin-rectangle-imbalance-v1.0.0/problems/010-latin-rectangle-imbalance/formal) · [Licensing](../../../LICENSING.md)
 
 | Claim | Declaration |
 | --- | --- |
@@ -16,17 +16,25 @@ The release contains four unchanged Lean modules from Project Lemma 010 in `upst
 | Total triangular-kernel cost of ordered pairs crossing the endpoint bands | `LatinTail.endpoint_penalty` |
 | Finite lower bound for every admissible integer cap and allowance, with the physical sum expanded | `LatinTail.shifted_finite_bound` |
 | Simultaneous interval with lower endpoint 2999/32400 at all sufficiently large sizes | `LatinTail.shifted_interval_eventual` |
+| Ordered physical shortfall, including the diagonal | `LatinFullKernel.normalized_shortfall_le` |
+| Exact triangular rank average on positive multiples of the mesh size | `LatinFullKernel.rankInterp_mean` |
+| Nonnegative product of two cyclic rank autocorrelations | `LatinFullKernel.rank_product` |
+| Finite physical lower bound at every positive order 48q | `LatinFullKernel.full_shortfall_bound` |
+| Lower bound with every positive rational tolerance on those orders | `LatinFullKernel.full_shortfall_eventual` |
+
+The five new contracts are accompanied by kernel-checked correlations, integer vertex checks and a separate cut-cell proof. The finite physical statement has no certificate hypothesis. Convergence from Li and Ganesh extends its limiting coefficient to the full sequence. The independent Python evaluator integrates by cell and rejects six mutations; additional controls cover an interior cut-diagonal failure and fifteen finite rectangles.
 
 The rectangle stores two symbol-to-column permutations and requires each symbol to occupy distinct columns across the two rows. For each positive rational tolerance, the joint theorem quantifies universally over rectangles in the lower estimate and provides a rectangle for the upper estimate. The grid calculation is independent of these inequalities. The limit theorem used in the manuscript is Li and Ganesh's Proposition 10. [Rectangle model](upstream010/Rectangle.lean) · [Statement contracts](theorem-contracts.json) · [Li and Ganesh](https://arxiv.org/html/2611.06003v1#S8)
 
 Run from this formal directory with Lean 4.36.0, Lake and Python 3. The checked-in Lake manifest pins Mathlib and its dependencies.
 
 ```sh
-lake exe cache get Mathlib.Tactic Mathlib.Algebra.BigOperators.Intervals Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Rat.Cast.Order Mathlib.Order.Interval.Finset.Nat Mathlib.Logic.Equiv.Fin.Basic Mathlib.Logic.Equiv.Fin.Rotate
+lake exe cache get Mathlib.Tactic Mathlib.Algebra.BigOperators.Intervals Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Rat.Cast.Order Mathlib.Order.Interval.Finset.Nat Mathlib.Logic.Equiv.Fin.Basic Mathlib.Logic.Equiv.Fin.Rotate Mathlib.Data.ZMod.Basic
 lake env python3 -B replay.py
 python3 -B ../check_lower.py
 python3 -B ../check_upper.py
 python3 -B ../check_shifted.py
+python3 -B ../certificate/controls.py
 ```
 
 The replay builds project modules into an empty temporary directory with warnings treated as errors. The gate compares each theorem with a separately stated Lean type and audits its transitive axioms. Each contract used only `propext`, `Classical.choice` and `Quot.sound`. The integer checks enumerate all 17,008 two-row derangements for n = 2 through 8 with the first row fixed, 48 larger lower-bound examples, the two block sums, 16 unpadded sizes and every padded size from 20 through 220.

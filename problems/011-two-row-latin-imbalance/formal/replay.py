@@ -11,7 +11,9 @@ gate = formal.parents[2] / "tools/skills/project-lemma-publication/scripts/forma
 upstream = ("Median", "CutEnergy", "Rectangle", "Problem010")
 local = ("Capped", "TailBound", "TailSum", "Problem011", "Lift", "BlockEnvelope",
          "BlockSum", "Upper", "GridVariation", "Pad", "Interval011",
-         "EndpointKernel", "ShiftedPhysical", "ShiftedRate", "Shifted011")
+         "EndpointKernel", "ShiftedPhysical", "ShiftedRate", "Shifted011",
+         "Autocorrelation", "RankBridge", "ShortfallCell", "ShortfallTables", "ShortfallData",
+         "ShortfallMinorant", "ShortfallPSD", "ShortfallRank", "FullShortfall")
 
 
 def main():
