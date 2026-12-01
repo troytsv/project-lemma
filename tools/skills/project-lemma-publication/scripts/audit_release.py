@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 PROJECT = "troytsv/project-lemma"
 API = "https://api.github.com/repos/" + PROJECT
 PROBLEM_002 = "problems/002-cover-40-12-2"
+PROBLEM_003 = "problems/003-four-point-restricted-sums"
 PROBLEM_001_FORMAL = "problems/001-mills-number-14/formal/"
 
 
@@ -36,9 +37,12 @@ def verify_archive(archive, git_tree, commit, problem, tag, paper):
         include_upstream = problem == PROBLEM_002 and (
             PROBLEM_002 + "/formal/theorem-contracts.json" in entries
         )
+        pin_files = {PROBLEM_001_FORMAL + name for name in (
+            "lean-toolchain", "lakefile.toml", "lake-manifest.json"
+        )} if problem == PROBLEM_003 else set()
         files = {name: entry for name, entry in entries.items()
                  if (not name.startswith("problems/") or name.startswith(problem + "/")
-                     or name == "problems/README.md"
+                     or name == "problems/README.md" or name in pin_files
                      or (include_upstream and name.startswith(PROBLEM_001_FORMAL)))}
         names = bundle.namelist()
         check(len(names) == len(files) and set(names) == {prefix + n for n in files},

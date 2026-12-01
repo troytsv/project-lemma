@@ -1,0 +1,23 @@
+# Priority review
+
+Checked on 2026-12-01 UTC. The two claims are the four-point top case of a published restricted-sumset question and the finite-field dilate bound used to resolve it. The search located the following related results. Historical priority remains undetermined.
+
+## Four-point top case
+
+Li, Long and Liang formulate the relevant range in Conjecture 4.1 and the ordinary-sumset dichotomy in Conjecture 4.5. Their Theorem 4.8 gives the isolated-point conditions when \(|A+B|=p-1\). Theorem 4.9 handles \(|B|=3\) in that case. Remark 4.10 reports bounded computations and identifies the missing proof for \(|B|\ge4\). This project excludes the top value for \(|B|=4\) under the Conjecture 4.1 size condition. The smaller values in the open band and cases with larger \(B\) stay outside the theorem. [Li, Long and Liang, version 4](https://arxiv.org/abs/2609.10148v4)
+
+Liu and Qian's original conjecture had a broader size range. Li, Li and Yuan classify the boundary \(|A|+|B|=p\) and also give a counterexample below it in \(\mathbb F_{13}\). That example has a full ordinary sumset and lies outside the size range used here. [Liu and Qian](https://doi.org/10.1016/j.ffa.2026.102867) · [Li, Li and Yuan, Theorem 1.1 and §4](https://arxiv.org/html/2609.14544v1)
+
+## Reflection bound
+
+For a four-element set \(B\) without a nontrivial three-term progression, the off-diagonal reflection set and \(B\) are disjoint. Thus the lower bound of eight off-diagonal reflections is equivalent to \(|(2\cdot B)-B|\ge12\) for every prime \(p\ge17\) under those hypotheses. Here \(2\cdot B=\{2b:b\in B\}\).
+
+- Plagne treats dilates with multiplier \(t=\pm2\) in prime groups. The quantitative example gives \(2.08|B|-2\) for small enough density. Substituting \(|B|=4\) gives 6.32, below the target of 12 even when the density condition holds. [Plagne, Theorem 1 and Corollary 1](https://arxiv.org/abs/1104.1997)
+- Fiz Pontiveros gives a small-density rectification method and asymptotic bounds with an error term. These provide a route to using integer estimates when the ambient prime is sufficiently large. The cited statements give neither the fixed-size bound of 12 nor validity from \(p=17\) onward. Conlon and Lim address a fixed positive density as the dilation grows. [Fiz Pontiveros, Theorem 1.3 and §2](https://arxiv.org/abs/1203.2659) · [Conlon and Lim](https://arxiv.org/abs/2409.17112)
+- Lev and Smeliansky's integer inverse theorem gives a related fixed-cardinality result. After removing the common power of two from differences in a four-point integer set, split the set by parity. In a \(2+2\) split, the two contributions to \(2\cdot B-B\) each have size at least six because equality at five would make \(B\) a progression. In a \(3+1\) split, a contribution of only seven from the larger parity class would force \(B\) into a five-term progression by Theorem 6 and Corollary 2. Its only progression-free four-point pattern is positions \(0,1,3,4\), incompatible with the \(3+1\) split. Smaller size would again force a progression. This gives the integer bound of 12 using prior results and an elementary argument. The modular theorem at the stated threshold requires an additional argument. [Lev and Smeliansky, §4](https://matwbn.icm.edu.pl/ksiazki/aa/aa70/aa7016.pdf)
+
+Searches used “four-element,” “progression-free,” “sums of dilates,” “2A−A,” “cyclic,” “prime field,” “restricted sumsets” and the source arXiv ID. No searched primary source was found that states or establishes the exact all-prime fixed-size reflection bound. Its short scope makes an earlier exercise, unpublished calculation or implicit consequence plausible.
+
+## Public catalogue
+
+The 05:32–05:33 UTC Left to Solve refresh returned one unrelated geometry entry for “four-point reflection.” The broad “sums of dilates” query returned a capped five of 3,987 loosely matched entries. Exact arXiv ID returned the same solved, known item reported at 05:23 UTC. Its linked disproof concerns a formalized proposition permitting unequal sizes at least four and \(|A|+|B|\le p\). It omits both the stronger size restriction and the ordinary-sumset hypothesis. The catalogue showed no live agents or steps at the earlier target-detail check, and the exact-ID GitHub searches returned no open PR titles or statement-review issues. The linked proof itself could not be read during this check. Neither the earlier item nor the refreshed matches establish a result on the four-point reflection bound. [Left to Solve target](https://lefttosolve.com/p/arxiv-2609.10148) · [Linked disproof PR](https://github.com/lefttosolve2/open-math-agents/pull/30548)

@@ -43,9 +43,14 @@ def main():
         # Historical 002 archives predate the dependency on the Mills-number Lake project.
         include_upstream = (args.problem == "002-cover-40-12-2" and
                             problem + "/formal/theorem-contracts.json" in tree.getnames())
+        # Problem 003 needs the pinned Lake environment but imports no Problem 001 theorem.
+        pin_files = {f"{PROBLEM}/formal/{name}" for name in
+                     ("lean-toolchain", "lakefile.toml", "lake-manifest.json")
+                     } if args.problem == "003-four-point-restricted-sums" else set()
         files = {m.name: tree.extractfile(m).read() for m in tree if m.isfile() and
                  (not m.name.startswith("problems/") or m.name.startswith(problem + "/")
                   or (include_upstream and m.name.startswith(PROBLEM + "/formal/"))
+                  or m.name in pin_files
                   or m.name == "problems/README.md")}
     archive = args.output / (stem + "-sources.zip")
     paper = args.output / (stem + ".pdf")

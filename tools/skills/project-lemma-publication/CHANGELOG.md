@@ -1,3 +1,7 @@
+## 2026-12-01
+
+- Audit Problem 003 source bundles against their exact Git tree, including the three pinned Lake configuration files used for replay.
+
 # Skill changelog
 
 ## 1.3.1 · 30 November 2026

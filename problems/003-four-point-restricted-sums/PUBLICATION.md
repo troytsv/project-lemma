@@ -1,0 +1,21 @@
+# Publication record
+
+## Version 1.0.0 · 1 December 2026
+
+First public research preprint, with the same mathematical statements and Lean development as the local review version. The paper supplies three independently specified theorem contracts, an exact conventional replay, and a separate Lean kernel certificate. The [tagged source](https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.0/problems/003-four-point-restricted-sums) and [release assets](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.0) identify the reproducibility package. Independent human peer review and historical priority remain open.
+
+## Version 0.1.0 · 30 November 2026 (Chicago)
+
+**Stage.** Local research preprint. This version is prepared for review.
+
+**Author.** Troy Valiyaparampil, independent researcher. The manuscript identifies the substantive contributions of OpenAI Codex to screening, mathematical development, computation, formalization and writing.
+
+**Claims.** The preprint gives an eight-reflection bound for every progression-free quartet in prime characteristic at least seventeen, then excludes the ordinary-sumset size p−1 for the four-point critical-pair case in the range k+8 ≤ p+1 and k ≥ 7. The conventional proof uses two affine templates and a finite exact-arithmetic check. The standalone checker regenerated 26 rational cases and 19 exceptional parameter-prime pairs at 17, 19 and 23. [Proof](proof.md) · [Exact checker](check_reflections.py)
+
+**Formal verification.** The clean local Lean 4.36.0 replay exited zero. It built nine Problem 003 modules with warnings treated as errors, using Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842. The exact top-band theorem, reflection lower bound and sharpness at p=17 passed their independent statement and transitive axiom checks. The only reported axioms were propext, Classical.choice and Quot.sound. The separate kernel certificate uses 102 forks, 2,755 leaves and fuel five. [Replay log](formal/VERIFICATION.log) · [Contracts](formal/theorem-contracts.json)
+
+**Priority and review.** Li, Long and Liang provide the defect reduction and the corresponding theorem for a three-point second set. Their v4 reports finite computation for larger second sets and leaves the general upper endpoint open. The formal Left to Solve refutation concerns the earlier, wider Liu–Qian conjecture. The scoped four-point result and the separate reflection bound have promising originality subject to further independent confirmation. Independent human peer review is pending. [Primary source](https://arxiv.org/abs/2609.10148v4) · [Earlier conjecture refutation](https://github.com/lefttosolve2/open-math-agents/pull/30548)
+
+**Materials.** [Manuscript PDF](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Bibliography](paper/references.bib) · [Citation metadata](CITATION.cff)
+
+**Manuscript checks.** Cached Tectonic 0.17.0+20260731 with source epoch 1796061600 rebuilt the PDF and resolved its references. Poppler rendered all three pages for visual inspection. CITATION.cff passed the CFF 1.2.0 schema. The independent Python arithmetic replay matched the manuscript tables. The local study date is 30 November 2026 in Chicago (1 December 2026 UTC).
