@@ -1,0 +1,72 @@
+name: Problem 014 verification
+on:
+  push:
+    branches: [main, release/dihedral-difference-bases-242]
+    paths: ['problems/014-dihedral-difference-bases-242/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/dihedral-difference-bases-242.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: problems/014-dihedral-difference-bases-242
+jobs:
+  conventional:
+    name: Physical witness and two finite searches
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B checks/check_witness.py
+          python3 -B checks/check_span.py
+          for search in check_normalized check_windows; do
+            cc -O2 -std=c11 -Wall -Wextra -Werror "checks/$search.c" -o "$RUNNER_TEMP/$search"
+            "$RUNNER_TEMP/$search"
+          done
+  manuscript:
+    name: Compile manuscript and bibliography
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended
+          cd paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          bibtex paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          if grep -Ei 'undefined references|Citation .* undefined|undefined citations' paper.log; then exit 1; fi
+  lean:
+    name: Clean Lean build and theorem audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: problems/014-dihedral-difference-bases-242/formal
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean 4.36.0
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Retrieve the upstream Lean modules referenced in the release
+        run: |
+          python3 -B replay.py --sources-only
+          modules=$(python3 -B replay.py --cache-modules)
+          lake exe cache get $modules
+      - name: Verify every module, theorem contract and axiom closure
+        run: |
+          /usr/bin/time -f '%M' -o "$RUNNER_TEMP/peak-kib" python3 -B replay.py
+          peak=$(cat "$RUNNER_TEMP/peak-kib")
+          echo "Peak individual process RSS was $peak KiB"
