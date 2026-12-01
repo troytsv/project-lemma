@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Gap-Vertex Number of Generalized Petersen Graphs},pdfauthor={Troy Valiyaparampil}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\vg}{\chi_v^g}
+\title{The Gap-Vertex Number of Generalized Petersen Graphs}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \quad Version 1.0.0}
+\linespread{0.94}
+\begin{document}
+\maketitle
+\begin{abstract}
+The vertex-gap number of every nonbipartite generalized Petersen graph is three, apart from the two known exceptions of value four. This settles Conjecture 4.1 of Sundarrajan and Murugan. A three-colouring of a circulant with jumps $1,k,3k$ or $1,3,k$ produces a gap labelling with one whole layer at its minimum. We construct the required colourings by multiplying indices modulo $n$ and reading them in thirds. Near $n=2k$ the rounding uses the difference $n-2k$. The closest diagonal $n=2k+1$ reduces to step two for $k\ge2$, where four repeatable words suffice. The proof includes finite certificates and a Lean verification on the graph.
+\end{abstract}
+
+
+\section{The classification}
+Let $1\le k<n/2$. Write $u_i,v_i$ for the outer and inner vertices of $P(n,k)$, indexed modulo $n$. Its edges are $u_i u_{i+1}$, $u_i v_i$ and $v_i v_{i+k}$. Given vertex labels in $\{0,\ldots,q-1\}$, the gap at a vertex is the largest minus the smallest label among its three neighbours. A gap labelling requires adjacent vertices to have distinct gaps. Write $\vg$ for the least admissible $q$. Adding one to every label gives the positive-label convention in~\cite{sm}.
+
+\begin{theorem}\label{main}
+For every admissible pair $(n,k)$,
+\[
+\vg(P(n,k))=
+\begin{cases}
+4 & (n,k)=(3,1)\text{ or }(6,2),\\
+2 & n\text{ even and }k\text{ odd},\\
+3 & \text{otherwise}.
+\end{cases}
+\]
+\end{theorem}
+
+Sundarrajan and Murugan proved the first two branches and several infinite families of the third~\cite[Theorems 3.1 and 3.3--3.8, Corollary 3.2 and Proposition 3.9]{sm}. They proposed the displayed classification as Conjecture~4.1. Earlier Project Lemma constructions treat odd steps in specified ranges and all orders at step four~\cite{odd,four}. The result proved here supplies a uniform upper bound for the whole remaining branch.
+
+The lower bound follows directly. With at most two labels, every gap is zero or one. If $n$ is odd the outer cycle prevents these gaps from colouring the graph. If $k$ is even, use the odd cycle $u_0,u_1,\ldots,u_k,v_k,v_0,u_0$. In the bipartite case, label $u_i$ by $i\bmod 2$ and every $v_i$ by one. The gaps on the two layers are respectively $i\bmod2$ and $1-(i\bmod2)$. A single label makes all gaps zero. The four-label cases and their three-label exclusions are given in~\cite[Proposition 3.9]{sm}.
+
+\section{Transferring a circulant colouring}
+A word $c:\mathbb Z/n\mathbb Z\to\{0,1,2\}$ separates a jump $d$ if $c_i\ne c_{i+d}$ for every $i$.
+\begin{lemma}\label{transfer}
+If $c$ separates $1,k,3k$, there is a three-label gap labelling with every outer label zero. If it separates $1,k,3$, there is one with every inner label zero.
+\end{lemma}
+\begin{proof}
+In the first case label $v_i$ by $c_i$. The outer gap is $c_i$, and the inner gap is $\max(c_{i-k},c_{i+k})$. Jump one handles the outer edges. Jump $k$ rules out equality across a spoke. For an inner edge the two maxima come from index sets $\{i-k,i+k\}$ and $\{i,i+2k\}$. Every cross difference is $\pm k$ or $\pm3k$, so equality is impossible. In the second case label $u_i$ by $c_i$. The inner gap is $c_i$ and the outer gap is $\max(c_{i-1},c_{i+1})$. Across an outer edge the cross differences are $\pm1$ or $\pm3$. The remaining edges use jumps one and $k$.
+\end{proof}
+
+Write $[a]_n$ for the least residue. Call $a$ separated if $n/3\le[a]_n\le2n/3$. For any integer $q$ set
+\[
+ c_i=\lfloor 3qi/n\rfloor\bmod3.
+\]
+This is periodic modulo $n$. If $qd$ is separated, adding $d$ increases the floor by one or two modulo three, including at the two closed endpoints. Thus $c$ separates $d$. This elementary character construction is part of the ordinary circulant colouring method. A stronger character criterion is recorded in~\cite{characters}. We use only the sufficient direction just proved.
+
+Let $I=[n/3,2n/3]$ and $J=[4n/9,5n/9]$. If $x\in J$, then $x$ and $3x-n$ lie in $I$. By Lemma~\ref{transfer}, either of the following conditions on an integer $q$ suffices:
+\[
+  [q]_n\in I,\ [kq]_n\in J \quad\text{(outer zero)},\qquad
+  [q]_n\in J,\ [kq]_n\in I \quad\text{(inner zero)}.
+\]
+
+\section{Choosing the multiplier}
+Assume first $n\ge90$, $k\ge12$ and $n\ne2k+1$. We give the choices explicitly.
+
+\paragraph{Orders $n\ge3k$.}
+For odd $k$ choose $q=\lfloor n/2\rfloor$. This belongs to $J$. The residue $[kq]_n$ is $n/2$ for even $n$ and $(n-k)/2$ for odd $n$, both in $I$. For even $k$ choose $q=\lceil n/2+n/(3k)\rceil$ and set $r=2q-n$. Then
+\[
+ 2n/(3k)\le r < 2n/(3k)+2 \le 4n/(3k).
+\]
+Consequently $0\le r\le n/9$ and $[kq]_n=kr/2\in I$. The inequality $r\le n/9$ uses $k\ge12$. Thus $q\in J$.
+
+\paragraph{Even $n$ with $2k<n<3k$.}
+For odd $k$ use $q=n/2$. For even $k$ take $q=n/2+1\in J$. Then $[kq]_n=k\in I$.
+
+\paragraph{Odd $n$ with $2k<n<3k$.}
+Put $s=n-2k$. For $s=3$, take $m=\lceil n/6\rceil$ and $q=2m$. We have $n/6\le m<n/6+1$, giving $q\in I$ and $[kq]_n=n-3m\in J$, since $n\ge90$. This uses the outer-zero condition.
+
+For odd $s\ge5$, take the least integer $r\ge n/(3s)$ with $r\equiv3-2k\pmod4$, and put $q=(n+r)/2$. We have
+\[
+  n\le3sr<n+12s,\qquad 9r\le n,\qquad 3sr\le5n .
+\]
+Indeed $3s<n$, and $36s\le n(s-3)$ follows from $s\ge5$ and $n\ge90$. Together with $r<n/(3s)+4$ this gives $9r\le n$. Thus $q$ is an integer in $J$. Writing $u=(2k+r-3)/4$, expansion gives
+\[
+ 4(kq-un)=3n-sr.
+\]
+The bounds on $3sr$ put $kq-un$ in $I$. This proves the inner-zero condition and exhausts the near-diagonal cases except $s=1$.
+
+\paragraph{Steps below twelve.}
+For $n\ge90$ and $1\le k<12$, an odd $k$ works with $q=\lfloor n/2\rfloor$, as $3k\le n$. For $k=4,6,8,10$, choose the nearest integer to $(k-1)n/(2k)$, rounding a tie upwards. The residue $[kq]_n$ differs from $n/2$ by at most $k/2\le n/18$. Also $q\in I$, since $k\ge4$ and $n\ge90$. The remaining step is two.
+
+\section{Step two, the diagonal and the finite range}
+At step two every gap comparison uses a cyclic window of seven consecutive column pairs $(u_i,v_i)$. A word of length $b\ge10$ whose first six columns agree with the six starting at column four can be extended by prepending its first four columns. Every window of span six in the new word occurs in the old word, and the prefix condition persists~\cite{four}. Table~\ref{seeds} gives one seed in every residue class modulo four. Each row passes the three edge comparisons directly.
+\begin{table}[ht]
+\centering
+\begin{tabular}{rll}
+\toprule
+$b$ & Outer labels & Inner labels\\
+\midrule
+12 & \texttt{121012101210} & \texttt{021202120212}\\
+13 & \texttt{2201220122121} & \texttt{2022202220222}\\
+18 & \texttt{011201120110101111} & \texttt{122212221201112011}\\
+15 & \texttt{102210221022202} & \texttt{222222222211221}\\
+\bottomrule
+\end{tabular}
+\caption{The four repeatable step-two words.}\label{seeds}
+\end{table}
+
+Below the seeds, the admissible nonexceptional orders are $5,7,8,9,10,11,14$. Their words accompany the source. These eleven checks and insertion settle step two. At $n=2k+1$, the map $u_i\mapsto v_{2i}$, $v_i\mapsto u_{2i}$ gives an isomorphism onto $P(n,2)$ for $k\ge2$, since $2k\equiv-1\bmod n$ and doubling is invertible. The remaining diagonal pair $(3,1)$ is the known exception.
+
+For $3\le n<90$, remove step two, the diagonal, and the bipartite pairs. This leaves 1,324 pairs. Testing $q=0,\ldots,n-1$ gives an inner or outer character for 1,282. For the other 42 we supply the two rows of a labelling. To verify a row pair $(a,b)$ compute, with cyclic subscripts,
+\[
+ U_i=D(a_{i-1},a_{i+1},b_i),\qquad V_i=D(b_{i-k},b_{i+k},a_i),
+ \quad D(x,y,z)=\max(x,y,z)-\min(x,y,z).
+\]
+Check $U_i\ne U_{i+1}$, $U_i\ne V_i$, $V_i\ne V_{i+k}$ for every $i$. The archive includes the label strings and their packed ternary Lean encoding. Lean checks every bounded pair, including the range partition, in the kernel. This completes the proof of Theorem~\ref{main}.
+
+\paragraph{Evidence and contributions.}
+The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.0}{versioned source} contains the formal proof and an independent graph checker. The classification concerns the open-neighbourhood vertex invariant. Historical priority beyond the sources examined remains undetermined. Troy Valiyaparampil directed the investigation and set its verification requirements. OpenAI Codex contributed to discovery, proofs, the source review, formalization and drafting. Independent human peer review is pending. The work used personal computing resources and a commercial AI subscription.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
