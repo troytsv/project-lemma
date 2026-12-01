@@ -29,6 +29,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [015 · The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four](problems/015-petersen-gap-step-four/README.md) | Gap-vertex number three for every P(n,4) with n ≥ 9, with a constant minimum outer label outside three small orders. | Lean-verified preprint |
 | [016 · The Gap-Vertex Number of Generalized Petersen Graphs](problems/016-petersen-gap-conjecture/README.md) | Complete vertex-gap classification for every generalized Petersen graph, settling Sundarrajan and Murugan’s Conjecture 4.1. | Public preprint, Lean verified, independent peer review pending |
 | [017 · Uniqueness at the First Mills Number on Fourteen Vertices](problems/017-mills-14-extremizers/README.md) | Every optimal real weighting is Barker’s fourteen-vertex split-plane construction up to relabeling. All integral equality cases are its uniform replications. | Lean-verified preprint |
+| [018 · An Exact Eventual Formula for Pair Coverings with Fourteen Blocks](problems/018-fourteen-block-deficits/README.md) | For all sufficiently large block sizes, fourteen blocks attain the fractional floor in twelve residue classes modulo 21 and miss it by one point in the other nine. | Lean-verified preprint |
 
 <!-- end project-lemma problem index -->
 

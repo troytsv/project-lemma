@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.87in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={An Exact Eventual Formula for Pair Coverings with Fourteen Blocks},pdfauthor={Troy Valiyaparampil},pdfkeywords={covering designs, fractional matchings, Mills numbers, integer packing, 05B40, 05C65}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\cE}{\mathcal E}
+\title{An Exact Eventual Formula for Pair Coverings\\with Fourteen Blocks}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(N_{14}(k)\) be the largest number of points on which at most fourteen blocks of size at most \(k\) cover every pair. For all sufficiently large \(k\), we prove that \(N_{14}(k)=\lfloor 23k/7\rfloor-1\) if \(k\bmod21\) belongs to \(\{1,2,6,7,11,14,15,18,19\}\), and \(N_{14}(k)=\lfloor 23k/7\rfloor\) in the other twelve classes. The uniqueness of the fourteen-vertex fractional extremizer forces a copy of Barker's incidence patterns into every sufficiently large covering close to the fractional bound. Counting repeated intersections modulo three on nine of those patterns gives the one-point losses. Seventeen pairwise-intersecting patterns realize the formula for every capacity \(k\ge21\) as a lower bound. Lean~4 verifies the eventual maximum for actual point sets and blocks.
+\end{abstract}
+\noindent\textbf{Keywords}\quad covering designs, fractional matchings, Mills numbers, integer packing\\
+\textbf{Mathematics Subject Classification (2020)}\quad 05B40, 05C65
+
+\section{The maximum order}
+A pair covering on \(v\) points is a family of blocks in which each pair of distinct points lies in a common block. We allow at most fourteen blocks, each of size at most the integer \(k\). The largest possible \(v\) is \(N_{14}(k)\). For \(2\le k\le v\), blocks of smaller size can be extended to size \(k\), so \(N_{14}\) also describes the upper endpoint of the range \(C(v,k,2)\le14\) for the usual covering number.
+
+Mills studied coverings by a small number of subsets \cite{mills}. F\"uredi used \(n(k,s)\) for the inverse problem with \(s\) blocks and established remainder results for \(s=q^2+q+1\) in projective-plane parameters \cite{furedi}. Greig, Li and van Rees determined fourteen-block covering numbers in the two families \((13r+3,4r+1)\) and \((13r+6,4r+2)\) for \(r\ge2\) \cite{glv}. Parametric integer programming gives eventual quasipolynomiality on each fixed incidence support \cite{shen}. For fourteen blocks there are finitely many supports. The explicit range and losses for the maximum over these supports are the question here.
+
+Project Lemma 001 proved \(7N_{14}(k)\le23k\) for \(k\ge1\), and the recorded Barker design attains \(N_{14}(21t)=69t\) for \(t\ge1\) \cite{prior001,barker}. Project Lemma 017 classified every real fractional matching attaining the ratio \(23/7\) \cite{prior017}. In particular, at the exact slope one can have fourteen blocks only when \(21\) divides \(k\). This resolves the failure of the floor in the classes \(7,14\bmod21\), without determining the size of either loss. The other residues require information about coverings below the fractional optimum.
+
+\begin{theorem}\label{thm:main}
+Put \(\cE=\{1,2,6,7,11,14,15,18,19\}\) and
+\[
+ T(k)=\lfloor23k/7\rfloor-\mathbf1_{\{k\bmod21\in\cE\}}.
+\]
+There is an integer \(K\) such that \(N_{14}(k)=T(k)\) for every \(k\ge K\).
+A covering of \(T(k)\) points exists for every \(k\ge21\).
+\end{theorem}
+
+The upper bound uses a compactness argument. The proof does not give a numerical threshold for the equality \(N_{14}(k)=T(k)\).
+
+\section{Finding Barker's patterns in a near-optimal cover}
+Pad a family with empty blocks and label the fourteen block indices \(0,\ldots,13\). To a point associate the subset \(p\) of indices of the blocks containing it. If \(v\ge2\), these patterns are nonempty and intersect pairwise. Let \(s\) be the distinct patterns, \(n_p\) their point multiplicities, and \(\ell_i=\sum_{p\ni i}n_p\). Thus \(v=\sum_{p\in s}n_p\) and \(\ell_i\le k\). Conversely, replace each pattern by \(n_p\) distinct points in exactly the indicated blocks. Intersecting patterns supply the pair covering, including pairs of distinct points with the same pattern.
+
+Write \(\B\) for the fourteen Barker patterns, as in \cite{prior017}. A copy in a support \(s\) is an inclusion \(e(\B)\subseteq s\) under a single permutation \(e\) of the fourteen block labels.
+
+\begin{lemma}\label{lem:compact}
+For all sufficiently large \(k\), every intersecting support with nonnegative integer multiplicities, loads at most \(k\), and \(23k\le7v+7\) contains a copy of \(\B\).
+\end{lemma}
+\noindent\textit{Proof.}
+Fix an intersecting support \(s\). Its nonnegative real weightings under unit capacity form a compact polytope, since each edge is nonempty and each weight is at most one. The total mass attains its maximum. If the maximum is at least \(23/7\), rescale a maximizing weighting to mass \(23/7\) and discard zero weights. The uniqueness theorem of \cite{prior017} gives a Barker copy in its positive support and hence in \(s\). For each support avoiding every copy, its maximum is therefore strictly less than \(23/7\). There are finitely many supports on fourteen labels, so one positive gap works for all avoiding supports. For \(k>0\) the normalized multiplicities \(n_p/k\) have mass at least \(23/7-1/k\). For sufficiently large \(k\) this exceeds every avoiding maximum. \hfill\(\square\)
+
+\section{A modular constraint from nine four-edges}
+Relabel the coordinates so that \(\B\subseteq s\). Denote by \(\F\) the nine Barker patterns of size four that have multiplicity five in the original 69-point construction. In the numbering used below the vertex prices are
+\[
+ (y_0,\ldots,y_{13})=(3,5,5,5,5,6,5,6,5,5,5,6,5,3).
+\]
+They sum to \(69\). Define \(c(p)=\sum_{i\in p} y_i\), and let \([a]_3\) denote the least nonnegative residue of \(a\) modulo three.
+
+\begin{lemma}\label{lem:res}
+Suppose each pattern in \(s\) meets every member of \(\B\). With nonnegative integer multiplicities \(n_p\), total \(v\), and vertex loads at most \(k\), one has
+\begin{equation}\label{eq:res}
+ 21v+9[4k-v]_3\ \le\ 69k .
+\end{equation}
+\end{lemma}
+\noindent\textit{Proof.}
+For \(f\in\F\), summing the four loads over \(f\) counts each point at least once, with \(|p\cap f|-1\) additional copies for a point of pattern \(p\). Put \(z_i=k-\ell_i\). Then
+\[
+ 4k-v=\sum_{i\in f}z_i+\sum_{p\in s}(|p\cap f|-1)n_p.
+\]
+Replace each \(|p\cap f|-1\) on the right by its residue modulo three. The resulting sum is nonnegative and congruent to \(4k-v\), so it is at least \([4k-v]_3\).
+
+The following two finite inequalities use only the Barker incidence table:
+\begin{align}
+ |\{f\in\F:i\in f\}|&\le y_i, \label{eq:deg}\\
+ 21+\sum_{f\in\F}[|p\cap f|-1]_3&\le c(p)
+ \quad\text{if \(p\) meets every member of \(\B\).} \label{eq:mask}
+\end{align}
+For reproducibility, encode a subset \(p\) by \(\sum_{i\in p}2^i\). The following are the masks, in order, for the fourteen members of \(\B\):
+\[
+ \begin{gathered}
+ 7680,\ 2209,\ 4152,\ 4544,\ 804,\ 2132,\ 1122,\\
+ 1164,\ 9489,\ 658,\ 2314,\ 8777,\ 12295,\ 10400.
+ \end{gathered}
+\]
+Their multiplicities are the first fourteen entries of the \(r=0\) row of Table~\ref{tab:seeds}. Select its weight-five entries to obtain \(\F\). Inequality~\eqref{eq:deg} follows by counting these entries at each set bit. For~\eqref{eq:mask}, loop over integers \(0\le p<2^{14}\), retaining those with nonzero bitwise intersection with every listed mask. For the \(9{,}002\) masks retained, sum the nine residues using the popcount of the respective bitwise intersection. In each case \(21\) plus this sum is at most the sum of the prices at the set bits. The distributed checker performs precisely these integer tests. The Lean proof uses a separately proved hitting-set search in which~\eqref{eq:deg} makes the charge inequality persist under insertion of a vertex.
+
+Sum the nine nonnegative-residue bounds and apply~\eqref{eq:deg} and~\eqref{eq:mask}:
+\[
+ 9[4k-v]_3\le
+ \sum_i y_i z_i+\sum_{p\in s}\bigl(c(p)-21\bigr)n_p
+ =69k-21v.
+\]
+The equality uses \(\sum_p c(p)n_p=\sum_i y_i\ell_i\). \hfill\(\square\)
+
+To obtain the upper bound, consider a cover with \(v>T(k)\). It has \(v\ge\lfloor23k/7\rfloor\) and hence satisfies Lemma~\ref{lem:compact}. For all sufficiently large \(k\), we can relabel and apply Lemma~\ref{lem:res}. Its first term gives \(v\le\lfloor23k/7\rfloor\). It remains to test the floor in~\eqref{eq:res}. Write \(v=\lfloor23k/7\rfloor\). For \(k\equiv t\bmod7\) the slack \(69k-21v\) equals \(3(23t\bmod7)\). Increasing \(k\) by seven increases \(4k-v\) by five. The three tests for each \(t\) are displayed below.
+\[
+\begin{array}{c|rrrrrrr}
+t&0&1&2&3&4&5&6\\ \hline
+69k-21v&0&6&12&18&3&9&15\\
+{[4k-v]_3},\ k\equiv t\pmod{21}&0&1&2&0&0&1&2\\
+{[4k-v]_3},\ k\equiv t+7\pmod{21}&2&0&1&2&2&0&1\\
+{[4k-v]_3},\ k\equiv t+14\pmod{21}&1&2&0&1&1&2&0
+\end{array}
+\]
+Comparing nine times each residue with the slack excludes exactly the nine floor values in \(\cE\). This proves \(N_{14}(k)\le T(k)\) for all sufficiently large \(k\).
+
+\section{Constructions in every residue class}
+Adjoin the three masks \(617,713,2633\), in that order, to the fourteen Barker masks displayed above. All seventeen masks meet pairwise. Table~\ref{tab:seeds} gives the multiplicities of the seventeen patterns for capacity \(21+r\). Each row sums to \(T(21+r)\). For each of the fourteen bit positions, the sum of the multiplicities whose mask contains that bit is at most \(21+r\). These calculations use only the listed masks and the entries of the table.
+
+\begin{table}[htbp]\centering
+\caption{Seed multiplicities at capacity \(21+r\). Columns follow the displayed mask order.}
+\label{tab:seeds}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{r|r|rrrrrrrrrrrrrr|rrr}
+\(r\)&points&\multicolumn{14}{c|}{Barker patterns}&\multicolumn{3}{c}{additional}\\ \hline
+0&69&5&3&5&5&5&5&5&5&6&5&5&6&6&3&0&0&0\\
+1&71&5&2&5&5&5&5&5&5&6&5&5&5&7&4&1&1&0\\
+2&74&4&3&5&5&6&5&6&6&7&6&5&7&6&3&0&0&0\\
+3&78&5&3&6&6&6&5&6&6&7&6&5&7&7&3&0&0&0\\
+4&82&6&3&6&6&6&6&6&6&7&6&6&7&7&4&0&0&0\\
+5&85&6&2&6&6&6&6&6&6&8&6&6&5&8&5&1&1&1\\
+6&87&6&3&6&7&6&6&6&7&8&7&6&8&8&3&0&0&0\\
+7&91&6&3&7&7&7&6&7&7&8&7&6&8&8&4&0&0&0\\
+8&95&7&3&7&7&7&7&7&7&8&7&7&8&8&5&0&0&0\\
+9&98&7&3&7&7&7&7&7&7&9&7&7&7&9&5&1&1&0\\
+10&101&7&1&7&7&7&7&7&7&10&7&7&4&10&7&2&2&2\\
+11&104&7&3&8&8&8&7&8&8&9&8&7&9&9&5&0&0&0\\
+12&108&8&3&8&8&8&8&8&8&9&8&8&9&9&6&0&0&0\\
+13&111&8&5&8&8&8&8&8&8&10&8&8&10&9&5&0&0&0\\
+14&114&8&1&8&8&8&8&8&8&11&8&8&5&11&8&2&2&2\\
+15&117&8&3&9&9&9&8&9&9&10&9&8&10&10&6&0&0&0\\
+16&121&9&3&9&9&9&9&9&9&10&9&9&10&10&7&0&0&0\\
+17&124&9&5&9&9&9&9&9&9&11&9&9&11&11&5&0&0&0\\
+18&127&9&4&9&9&9&9&9&9&11&9&9&9&12&7&1&1&1\\
+19&130&9&3&10&10&10&9&10&10&11&10&9&11&11&7&0&0&0\\
+20&134&9&6&9&9&10&10&10&10&12&10&10&12&11&6&0&0&0\\
+\end{tabular}
+\end{table}
+
+The first row is a common replication step. It adds \(69\) points and load \(21\) at every block. Write \(k=21+r+21q\) for \(k\ge21\), with \(0\le r<21\). Add \(q\) copies of the first row to row \(r\) on the same seventeen masks. All pairwise intersections persist, and the number of points is \(T(21+r)+69q=T(k)\). This proves the construction assertion and completes Theorem~\ref{thm:main}.
+
+\section{Verification and data availability}
+The formal declaration \texttt{Mills018.eventual\_max} states that, beyond one threshold, \(T(k)\) is the greatest attainable order of a covering. Its definition quantifies over a block count \(b\le14\), \(b\) subsets of a labelled \(v\)-point set, their sizes and all distinct pairs. The proof constructs separate labelled points for each multiplicity and recovers multiplicities by counting equal incidence patterns in an arbitrary covering. Separate theorem contracts check the uniform Barker-copy statement, the modular inequality and attainability at every capacity \(k\ge21\). The acceptance test changes one residue class in the asserted maximum and requires a type mismatch. The transitive axiom audit permits only propositional extensionality, classical choice and quotient soundness.
+
+The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v1.0.0/problems/018-fourteen-block-deficits}{versioned source tree} and
+\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v1.0.0}{release archive} contain the proof, pinned dependency manifest, point-cover checker and seed data. The mathematical proof and the separate computational replay share the listed incidence and seed tables. Independent human peer review is pending.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed the project and requested the investigation, independent verification and publication review. OpenAI Codex systems selected the question, derived the compactness and modular arguments, found the seed constructions, wrote and checked the formal proof, compared prior work and drafted and revised the manuscript. Separate Codex sessions checked the arithmetic and the physical coverings. Lean checked the proof terms.
+\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
+\paragraph{Competing interests.} The author declares no competing interests.
+\paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
