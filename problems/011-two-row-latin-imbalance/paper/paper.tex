@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\DeclareMathSizes{10}{10}{8}{8}
+\DeclareMathSizes{10.95}{10.95}{8}{8}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Finite Bounds for Two-Row Latin Rectangle Imbalance},pdfauthor={Troy Valiyaparampil}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ab}[1]{\left|#1\right|}
+\title{Finite Bounds for Two-Row\\ Latin Rectangle Imbalance}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $M_n$ be the least total deviation of the pairwise symbol distances
+from their mean in a two-row Latin rectangle on $n$ symbols. We prove
+that the limit of $M_n/n^3$ lies between $29/324$ and $256/2187$.
+The lower estimate counts the part of one row's distance beyond a
+cap, which survives a signed cut bound from the other row. For the
+upper estimate, a nine-block derangement reduces the leading coefficient
+to two sums over 81 ordered block pairs. Padding gives a construction
+at every size $n\ge20$. Both finite inequalities and the resulting
+eventual bounds have been checked in Lean.
+\end{abstract}
+\noindent\textbf{Keywords}\quad Latin rectangle, spatial balance, permuton, cut metric\\
+\textbf{Mathematics Subject Classification (2020)}\quad 05B15, 05C12
+
+\section{The two-row problem}
+A Latin rectangle has two permutations of the symbols $0,\ldots,n-1$
+as rows, with distinct symbols in each column. Let $p_i(u)$ be the
+column of symbol $u$ in row $i$. Following D\'iaz, Le Bras and Gomes
+\cite{diaz} and Li and Ganesh \cite{li}, put
+\[
+ D_{uv}=\ab{p_1(u)-p_1(v)}+\ab{p_2(u)-p_2(v)},\qquad
+ I(L)=\sum_{u<v}\ab{D_{uv}-t},\qquad t=\frac{2(n+1)}3 .
+\]
+The mean of the distance in one row is $(n+1)/3$, since exactly
+$n-d$ unordered pairs have distance $d$. Let $M_n=\min_L I(L)$ for
+$n\ge2$. A cyclic shift of the first row gives a feasible second row.
+
+\begin{theorem}\label{finite}
+For $n\ge2$ put $m=\lfloor(n-2)/3\rfloor$. Then
+\[
+ 12 M_n\ \ge\ n^3-n-4n(n+1)+2(m^3-m).
+\]
+For every positive multiple $n$ of $18$,
+$M_n\le(256/2187)n^3+2n^2$. For every $n\ge20$,
+$M_n\le(256/2187)n^3+53n^2$.
+\end{theorem}
+Consequently, using existence of the limit from Li and Ganesh
+\cite[Proposition~10]{li},
+\[
+ \boxed{\displaystyle \frac{29}{324}\ \le\
+    \lim_{n\to\infty}\frac{M_n}{n^3}\ \le\ \frac{256}{2187}.}
+\]
+The lower endpoint improves the fixed-row bound $1/12$ \cite{prior}.
+The upper endpoint improves the bound of approximately $0.119574$ from
+\cite[Section~8]{li}. The exact limiting value remains open.
+
+\newpage
+\section{Extracting a tail from the second row}
+Write $a_{uv}$ and $b_{uv}$ for the first- and second-row distances.
+Assign weights $w_u=+1$ to the first $\lfloor n/2\rfloor$ symbols
+in first-row order and $-1$ to the last $\lfloor n/2\rfloor$.
+For odd $n$ the middle symbol has weight zero. Thus $\sum_u w_u=0$.
+Splitting the first-row distance into the cuts between adjacent ranks
+gives the ordered signed energy \cite{trureturing,prior}
+\[
+ -\sum_{u,v}w_uw_v a_{uv}
+   =2\sum_{k=0}^{n-1}\left(\sum_{p_1(u)<k}w_u\right)^2
+   =2\sum_{k=0}^{n-1}\min(k,n-k)^2
+   \ \ge\ \frac{n^3-n}{6}.
+\]
+Indeed, the weights on the two sides of each cut sum to opposites.
+The last sum with its factor two equals $(n^3+2n)/6$ for even $n$
+and $(n^3-n)/6$ for odd $n$.
+
+Let $h=n-m$, so $h\ge t$. For the intervals of integers
+$J_u=[p_2(u),p_2(u)+h)$, their overlap has size
+$h-\min(b_{uv},h)$. Expanding the square and using the vanishing
+weight sum yields
+\[
+ -\sum_{u,v}w_uw_v\min(b_{uv},h)
+    =\sum_{k\in\mathbb Z}\left(\sum_{u:\, k\in J_u} w_u\right)^2\ge0 .
+\]
+To recover the excess removed by the cap, observe that for
+$a,b\ge0$, $|z|\le1$ and $h\ge t$,
+\begin{equation}\label{cap}
+ |a+b-t|\ \ge\ -z\big(a+\min(b,h)-t\big)+(b-h)_+ .
+\end{equation}
+For $b\le h$ this is $|a+b-t|\ge-z(a+b-t)$.
+For $b>h$, write $a+b-t=(a+h-t)+(b-h)$ and use $a+h-t\ge0$.
+
+Take $z=w_uw_v$ in \eqref{cap} and sum over ordered pairs, including
+the diagonal. The $t$ term on the right vanishes. The diagonal adds
+$nt$ on the left. Since $p_2$ is a permutation, the residual sum is
+independent of the first row:
+\[
+ \sum_{u,v}(b_{uv}-h)_+
+  =2\sum_{d=h+1}^{n-1}(n-d)(d-h)
+  =2\sum_{j=1}^{m-1}(m-j)j=\frac{m^3-m}{3}.
+\]
+For $m=0,1$ the sums are empty. We have proved
+\[
+ 2I(L)+nt\ \ge\ \frac{n^3-n}{6}+\frac{m^3-m}{3}.
+\]
+Substituting $t$ gives the lower inequality of Theorem~\ref{finite}.
+The tail improves the normalized lower bound by $1/162$ since $m/n\to1/3$.
+
+\newpage
+\section{A nine-block derangement}
+Let $n=9q$ with $q\ge2$ even. Take $p_1$ to be the identity. Write a
+symbol as $iq+x$ with $0\le i<9$ and $0\le x<q$. Use the permutation
+\[
+ (p(0),\ldots,p(8))=(6,1,8,3,4,5,0,7,2).
+\]
+Let $\tau$ swap $0$ with $1$, $2$ with $3$, and so on. Define
+$p_2(iq+x)=p(i)q+\tau(x)$. This is a permutation and has no fixed
+point because its residue modulo $q$ always changes. The rows therefore
+form a Latin rectangle.
+
+For the count, first retain the residue $x$ and use center $6q$.
+For block difference $a=i-j$, image difference $b=p(i)-p(j)$, and
+residue difference $d=x-y$, the ordered summand is
+\[
+ H_{a,b}(d)=\big|\ |aq+d|+|bq+d|-6q\ \big|.
+\]
+For $0\le d\le q$, each inner absolute value is affine, since $a$ and
+$b$ are integers. Convexity of the outer absolute value bounds the result
+by its chord between $0$ and $q$. With
+$e_s(a,b)=\big|\ |a+s|+|b+s|-6\ \big|$, this says
+\[
+ H_{a,b}(d)\le(q-d)e_0(a,b)+d e_1(a,b).
+\]
+The small sums that determine the leading coefficient are displayed below.
+Each entry sums $e_s(i-j,p(i)-p(j))$ over the nine values of $j$.
+\[
+\begin{array}{c|rrrrrrrrr|r}
+ &i=0&1&2&3&4&5&6&7&8&\mathrm{sum}\\ \hline
+ s=0&22&20&22&16&14&16&22&20&22&174\\
+ s=1&20&14&20&14&16&14&20&26&20&164
+\end{array}
+\]
+Swapping $i,j$ covers $d<0$. The sum of $H_{a,b}(d)$ over the ordered
+block pairs is at most $174q-10|d|$. Summing over the $q^2$ residue
+pairs and using $\sum_{x,y}|x-y|=(q^3-q)/3$ gives
+\[
+ R:=\sum_{i,j,x,y}H_{i-j,p(i)-p(j)}(x-y)
+ \ \le\ \frac{512q^3+10q}{3}.
+\]
+Restoring $\tau$ changes each second-row distance by at most two.
+The exact center differs from $6q$ by $2/3$. The triangle inequality
+and removal of diagonal terms give $2I(L)\le R+3n^2$. Since $n=9q$,
+\[
+ I(L)\le \frac{256}{2187}n^3+\frac{5q}{3}+\frac32n^2
+       \le\frac{256}{2187}n^3+2n^2 .
+\]
+
+\newpage
+\section{Padding and verification}
+For $n\ge20$, choose $b=18\lfloor(n-2)/18\rfloor$ and $r=n-b$.
+Then $b\ge18$ and $2\le r\le19$. Append $r$ new symbols to the
+right of both rows of the $b$-column construction, in identity order
+in the first row and cyclically shifted by one in the second. This
+preserves all old distances. Their center changes by $2r/3$, increasing
+the old total by at most $(2r/3)n^2$. At most $rn$ unordered pairs
+involve a new symbol. Both their distances and the center lie in $[0,2n]$,
+so their contribution is at most $2rn^2$. In total the addition costs at
+most $(8r/3)n^2\le51n^2$. Replacing $b$ by $n$ in the increasing upper
+polynomial proves the last assertion of Theorem~\ref{finite}.
+
+The two finite estimates bracket $M_n/n^3$ to within any prescribed
+positive tolerance of the stated endpoints for all sufficiently large
+$n$. This argument needs no convergence theorem. Proposition~10 of
+\cite{li} identifies the limit with a minimum over permutons, the probability
+measures on $[0,1]^2$ with uniform coordinate marginals. The interval
+does not identify an attaining permuton.
+
+The \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v1.0.0/problems/011-two-row-latin-imbalance}{tagged source}
+includes eight theorem contracts. Lean checks the finite estimates using the
+two symbol-to-column permutations and the column constraint, as well as
+the simultaneous rational-tolerance statement. An auxiliary contract checks
+a signed grid computation independently of the bounds. Integer programs
+also enumerate small rectangles and construct larger witnesses directly.
+
+\section*{Statements and declarations}
+Troy Valiyaparampil directed the investigation and set the verification
+requirements. AI systems in OpenAI Codex contributed the proof,
+implementation, literature comparison and manuscript drafting. Independent
+human peer review is pending. The work used personally funded computing
+resources and a commercial AI subscription. The author received no external
+funding and declares no competing interests. Corrections may be submitted
+through the \href{https://github.com/troytsv/project-lemma/issues}{project's issue tracker}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
