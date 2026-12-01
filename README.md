@@ -18,7 +18,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [007 · Difference Bases in Dihedral Groups of Prime-Square Rotation Order](problems/007-dihedral-difference-bases/README.md) | A lower bound of 2p+1 for odd prime-square rotation orders, attained at p=7. | Public preprint, Lean verified, independent peer review pending |
 | [008 · Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step](problems/008-petersen-gap-labellings/README.md) | The vertex-gap number is three for odd steps k ≥ 3 at odd orders n ≥ 9k, and at all admissible odd orders for steps 3, 5 and 7. | Public preprint, Lean verified, independent peer review pending |
 | [009 · Longest Zebra Paths on Four Exceptional Rectangular Boards](problems/009-zebra-paths/README.md) | Exact path maxima of 54, 59, 63 and 133 on the four exceptional boards. | Public preprint, Lean verified, independent peer review pending |
-| [010 · A Uniform Cubic Lower Bound for Latin Rectangle Imbalance](problems/010-latin-rectangle-imbalance/README.md) | A fixed-row limit inferior of at least 1/12 for minimum imbalance divided by the cube of the column count. | Lean-verified research preprint |
+| [010 · A Uniform Cubic Lower Bound for Latin Rectangle Imbalance](problems/010-latin-rectangle-imbalance/README.md) | A fixed-row limit inferior of at least 1/12 for minimum imbalance divided by the cube of the column count. | Public preprint, Lean verified, independent peer review pending |
 
 <!-- end project-lemma problem index -->
 
