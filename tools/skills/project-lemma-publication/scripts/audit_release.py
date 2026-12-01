@@ -20,6 +20,7 @@ PIN_ONLY_PROBLEMS = {
     "problems/006-nut-graphs-order-19n",
     "problems/007-dihedral-difference-bases",
     "problems/008-petersen-gap-labellings",
+    "problems/009-zebra-paths",
 }
 PROBLEM_001_FORMAL = "problems/001-mills-number-14/formal/"
 

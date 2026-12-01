@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\DeclareMathSizes{10}{10}{8}{7}
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Longest Zebra Paths on Four Exceptional Rectangular Boards},pdfauthor={Troy Valiyaparampil}}
+\newtheorem{theorem}{Theorem}
+\title{Longest Zebra Paths on Four Exceptional\\Rectangular Boards}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+The maximum numbers of squares visited by a simple \((2,3)\)-leaper
+path on the boards \(5\times11\), \(5\times12\), \(5\times13\), and
+\(15\times9\) are \(54\), \(59\), \(63\), and \(133\), respectively.
+These are the four boards excluded from the open-tour classification
+of Mohd Yusof, Ong and Wong. Explicit paths give the lower bounds.
+For the upper bounds, adding a universal vertex closes each candidate
+path into a cycle, and integer weights on vertices and cuts rule out
+such cycles. The verification uses the paths and integer certificates
+directly in Lean.
+\end{abstract}
+
+\noindent\textbf{Keywords}\quad zebra leaper, longest path, Hamilton path,
+rectangular chessboard, cut certificate\\
+\textbf{Mathematics Subject Classification (2020)}\quad 05C45, 00A08
+
+\section{The four boards}
+
+A zebra move changes the two coordinates by absolute differences
+\(2\) and \(3\) in either order. The zebra graph of an \(h\times w\)
+board has the squares as vertices and these moves as edges.
+A path visits distinct squares, and here its size is the number of
+squares visited. A spanning path is an open zebra tour.
+
+Mohd Yusof, Ong and Wong exclude the four boards below in Theorem~8
+of their open-tour classification for \(5p\times n\) boards \cite{yow}.
+Jelliss had already given forced-cycle arguments ruling out open
+tours on \(5\times11\) and \(5\times13\). His argument for
+\(5\times12\) rules out a closed tour \cite[p.~31]{jellissnotes}.
+Jelliss reports that Awani Kumar studied longest paths on the boards
+\(5\times6\) through \(5\times15\) \cite{jellissweb,kumar153}.
+Kumar also published further work on five-rank boards and a study of
+nine-rank boards \cite{kumar156,kumar159}. We could verify the
+bibliographic records for these studies. Historical priority for the
+exact values below remains undetermined.
+
+\begin{theorem}\label{thm:main}
+The maximum path sizes in the four zebra graphs are as follows.
+\[
+\begin{array}{c|rrrr}
+\text{Board} & 5\times11 & 5\times12 & 5\times13 & 15\times9\\ \hline
+\text{Squares visited} & 54 & 59 & 63 & 133
+\end{array}
+\]
+\end{theorem}
+
+\section{A weighted bound for cycles}
+
+Let \(G=(V,E)\) be a finite simple graph, and suppose that a cycle
+has vertex set \(U\subseteq V\) and edge set \(F\subseteq E\).
+Give every vertex \(v\) an integer weight \(y_v\). Choose a list of
+cuts \(S_1,\ldots,S_c\subseteq V\) with positive integer weights
+\(z_1,\ldots,z_c\). Each cut must meet \(U\) on both sides.
+Write \(\delta(S_j)\) for the edges with exactly one endpoint in \(S_j\).
+For each edge \(ab\), let \(J(ab)=\{j: ab\in\delta(S_j)\}\).
+For an edge \(ab\), define its score and its nonnegative part by
+\[
+ s(ab)=y_a+y_b+\sum_{j\in J(ab)}z_j,
+ \qquad q(ab)=\max\{0,s(ab)\}.
+\]
+The degree equations contribute \(2\sum_{v\in U}y_v\) to the total
+score on the cycle. Each cut contributes at least \(2z_j\), since
+the cycle must cross to the other side and back. These are the
+degree and cut conditions underlying the standard subtour relaxation
+for the traveling-salesman problem \cite{dfj}. Since the cycle uses
+each of its edges once, we have
+\begin{equation}\label{eq:capacity}
+ 2\sum_{v\in U}y_v+2\sum_{j=1}^c z_j
+ \ \le\ \sum_{e\in F}s(e)
+ \ \le\ \sum_{e\in E(G[U])}q(e).
+\end{equation}
+A strict inequality between the two outer expressions in the
+opposite direction is an integer certificate that \(G[U]\) has
+no spanning cycle. In Lean the capacity is summed over ordered
+adjacent pairs. The score is symmetric, so that capacity and the
+corresponding lower bound are both doubled.
+
+\section{Certificates and paths}
+
+Adjoin a dummy vertex \(\ast\) adjacent to every board square.
+A path on a prescribed set of at least two squares, together with
+the two edges from its endpoints to \(\ast\), forms a cycle visiting
+exactly those squares and \(\ast\).
+All cuts used below omit \(\ast\) and contain at least two board
+squares. When the cycle is required to visit all or all but one of
+the board squares, each cut therefore meets the cycle on both
+sides.
+
+For the boards \(5\times11\) and \(5\times12\) we rule out paths
+visiting all squares. For \(5\times13\) and \(15\times9\) we rule out
+paths visiting all but one square. In the latter cases, let \(H\)
+be the full augmented graph, with unordered capacity
+\(Q=\sum_{e\in E(H)}q(e)\). When one square \(a\) is omitted, the
+capacity becomes \(Q-R_a\), where \(R_a=\sum_{b:\,ab\in E(H)}q(ab)\).
+The sum of vertex weights decreases by \(y_a\). Thus a single
+full-graph calculation for each weight list, followed by the row
+correction at each applicable square, suffices to verify the margin
+in \eqref{eq:capacity}. The minimum margins below are computed in
+the unordered convention, as the proposed lower bound minus the
+capacity.
+\begin{center}
+\begin{tabular}{c|r|r|r|r}
+Board & Excluded size & Omission cases & Certificates & Min. margin\\ \hline
+\(5\times11\) & 55 & 1 & 1 & 2\\
+\(5\times12\) & 60 & 1 & 1 & 2\\
+\(5\times13\) & 64 & 65 & 10 & 1\\
+\(15\times9\) & 134 & 135 & 1 & 2
+\end{tabular}
+\end{center}
+For instance, on \(15\times9\) the one weight list has \(Q=56\),
+\(\sum_{v\in V(H)} y_v=28\), and two cuts of weight one.
+For every omitted square \(a\), the checked inequality is
+\[
+56-R_a < 2(28-y_a)+4.
+\]
+On \(5\times13\), a finite table assigns one of the ten weight
+lists to each of the 65 possible omitted squares. Taking an initial
+segment of any longer path would give a path of the excluded size,
+so these exclusions give the desired upper bounds.
+
+The lower bounds use one explicit ordered list of distinct squares
+per board. Coordinates in the source start at zero. The paths omit
+\((0,0)\) on \(5\times11\), \((2,0)\) on \(5\times12\),
+\((0,0),(2,0)\) on \(5\times13\), and \((0,0),(0,2)\) on
+\(15\times9\). Verification checks the range, distinctness, and both
+coordinate differences of every consecutive pair. Their sizes are
+one less than the excluded sizes in the table, proving
+Theorem~\ref{thm:main}.
+
+\section{Verification and scope}
+
+A SAT search found the paths and candidate cuts. Rational linear
+feasibility supplied vertex and cut weights, which were scaled to
+integers. The proof uses the resulting lists and integer comparisons.
+Lean~4.36.0 checks the path witnesses, the capacity inequality, and
+its application to each full board or possible omission. No SAT or
+linear solver runs in the proof replay.
+The \href{https://github.com/troytsv/project-lemma/tree/zebra-paths-v1.0.0/problems/009-zebra-paths}{tagged source}
+contains the proof, finite data and replay instructions.
+The \href{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.0}{release page}
+lists the manuscript and source distribution for this version.
+
+\section*{Statements and Declarations}
+
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil directed the investigation and set the verification
+requirements. AI systems working in OpenAI Codex contributed to
+problem selection, comparison with prior work, computational search,
+the proof, Lean formalization and manuscript drafting. Lean checked
+the proof terms. The result has not undergone independent human
+peer review.
+
+\paragraph{Funding and competing interests.}
+This work received no external funding. It used personally funded
+computing resources and a commercial AI subscription. The author
+declares no competing interests.
+
+\paragraph{Correspondence.}
+Corrections and inquiries may be posted on the
+\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
