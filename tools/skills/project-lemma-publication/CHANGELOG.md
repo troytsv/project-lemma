@@ -2,7 +2,7 @@
 
 ## 2026-12-01
 
-- Audit Problem 003, 004, 006 and 007 source bundles against their exact Git tree, including the three pinned Lake configuration files used for replay.
+- Audit Problem 003, 004, 006, 007 and 008 source bundles against their exact Git tree, including the three pinned Lake configuration files used for replay.
 
 ## 1.3.1 · 30 November 2026
 

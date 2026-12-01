@@ -16,6 +16,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [004 · Sparse Critical Restricted Sumsets in Prime Cyclic Groups](problems/004-sparse-critical-sumsets/README.md) | A reflection bound excludes ordinary sumset size p−1 for sparse critical pairs at every second-set size of at least five. | Public preprint, Lean verified, independent peer review pending |
 | [006 · Nut Graphs of Order 19n with Two Vertex Orbits and Three Edge Orbits](problems/006-nut-graphs-order-19n/README.md) | An odd-cycle family of nut graphs covers fifteen listed orders with two vertex orbits and three edge orbits. | Public preprint, Lean verified, independent peer review pending |
 | [007 · Difference Bases in Dihedral Groups of Prime-Square Rotation Order](problems/007-dihedral-difference-bases/README.md) | A lower bound of 2p+1 for odd prime-square rotation orders, attained at p=7. | Public preprint, Lean verified, independent peer review pending |
+| [008 · Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step](problems/008-petersen-gap-labellings/README.md) | The vertex-gap number is three for odd steps k ≥ 3 at odd orders n ≥ 9k, and at all admissible odd orders for steps 3, 5 and 7. | Lean-verified research preprint |
 
 <!-- end project-lemma problem index -->
 
