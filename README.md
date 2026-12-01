@@ -21,6 +21,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 | [010 · A Uniform Cubic Lower Bound for Latin Rectangle Imbalance](problems/010-latin-rectangle-imbalance/README.md) | A fixed-row limit inferior of at least 1/12 for minimum imbalance divided by the cube of the column count. | Public preprint, Lean verified, independent peer review pending |
 | [011 · Finite Bounds for Two-Row Latin Rectangle Imbalance](problems/011-two-row-latin-imbalance/README.md) | The limiting minimum imbalance divided by n³ lies between 29/324 and 256/2187. | Public preprint, Lean verified, independent peer review pending |
 | [012 · Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points](problems/012-simple-four-design/README.md) | Every five-set restricts its disjoint four-sets, a single five-cycle is excluded, and the least positive cyclic squared error is six. | Public preprint, Lean verified, independent peer review pending |
+| [015 · The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four](problems/015-petersen-gap-step-four/README.md) | Gap-vertex number three for every P(n,4) with n ≥ 9, with a constant minimum outer label outside three small orders. | Lean-verified preprint |
 
 <!-- end project-lemma problem index -->
 

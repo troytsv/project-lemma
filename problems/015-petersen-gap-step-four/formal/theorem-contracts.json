@@ -1,0 +1,32 @@
+{
+  "imports": [
+    "Problem015"
+  ],
+  "claims": [
+    {
+      "id": "physical-gap-number",
+      "theorem": "PetersenGap.StepFour.gapNumber",
+      "type": "∀ n : ℕ, 9 ≤ n → IsLeast {q : ℕ | PetersenGap.HasGapLabeling (PetersenGap.petersen n 4) q} 3"
+    },
+    {
+      "id": "constant-minimum-outer-rim",
+      "theorem": "PetersenGap.StepFour.constantOuter",
+      "type": "∀ n : ℕ, 9 ≤ n → n ≠ 9 → n ≠ 12 → n ≠ 17 → ∃ l : PetersenGap.Vertex n → Fin 3, PetersenGap.Admissible (PetersenGap.petersen n 4) (fun v => (l v).val) ∧ ∀ z : ZMod n, l (z,false) = 0"
+    },
+    {
+      "id": "even-step-lower-bound",
+      "theorem": "PetersenGap.evenStep_noTwo",
+      "type": "∀ {n k q : ℕ}, 0 < k → 2*k < n → Even k → q ≤ 2 → ¬ PetersenGap.HasGapLabeling (PetersenGap.petersen n k) q"
+    },
+    {
+      "id": "cyclic-window-insertion",
+      "theorem": "PetersenGap.insertion_windows",
+      "type": "∀ {α : Type} (W n d : ℕ) (w : ℕ → α), W+d ≤ n → PetersenGap.matchingPrefix W d w → ∀ i < n+d, ∃ j < n, ∀ t ≤ W, PetersenGap.insertBlock d w ((i+t)%(n+d)) = w ((j+t)%n)"
+    },
+    {
+      "id": "iterated-period",
+      "theorem": "PetersenGap.extendByPeriod",
+      "type": "∀ {n k d : ℕ}, 0 < k → 3*k+d ≤ n → ∀ w : ℕ → PetersenGap.Col, PetersenGap.GoodWord n k w → PetersenGap.matchingPrefix (3*k) d w → ∀ r : ℕ, ∃ v, PetersenGap.GoodWord (n+d*r) k v ∧ PetersenGap.matchingPrefix (3*k) d v ∧ ∀ i, ∃ j, v i = w j"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four},pdfauthor={Troy Valiyaparampil}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\vg}{\chi_v^g}
+\newcommand{\gap}{\operatorname{gap}}
+\title{The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 December 2026 \quad Version 1.0.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+The gap-vertex number of the generalized Petersen graph $P(n,4)$ is three for every $n\ge9$. Apart from three small orders, the construction assigns the minimum label to the whole outer cycle and builds the inner labels from the strings $01012$ and $012$. Five cyclic words generate the infinite part of the construction. The extension argument applies to any cyclic labelling rule determined by a bounded window. Lean verifies the insertion lemma and the minimum on the graph itself.
+\end{abstract}
+
+\section{Statement and scope}
+The vertices of $P(n,k)$ are $u_i,v_i$ indexed by $i\in\mathbb Z/n\mathbb Z$, with edges $u_i u_{i+1}$, $u_i v_i$, and $v_i v_{i+k}$, where $1\le k<n/2$. Given labels from $\{0,\ldots,q-1\}$, the gap at a vertex is the largest minus the smallest label in its \emph{open} neighborhood. A gap-vertex labelling requires adjacent vertices to have different gaps. Write $\vg$ for the least possible $q$. Translating all labels by one recovers the convention $\{1,\ldots,q\}$.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge9$, $\vg(P(n,4))=3$. For $n\notin\{9,12,17\}$ in this range there is a realizing labelling with every $u_i$ labelled zero.
+\end{theorem}
+
+Sundarrajan and Murugan conjectured the value three throughout the nonbipartite range apart from two exceptional graphs~\cite[Table~1 and Conjecture~4.1]{sm}. Their theorems already give several step-four cases, including $5\mid n$, $8\mid n$ with $n\ge16$, and $n=12$. A previous construction treats odd inner steps at odd orders~\cite{odd}. Theorem~\ref{thm:main} settles the whole step-four case and leaves other steps of the conjecture open.
+
+The lower bound also follows from the earlier two-label classification~\cite[Corollary~3.2]{sm}. For a direct proof let $k$ be even. The path $u_0,\ldots,u_k,v_k,v_0,u_0$ is a cycle of odd length $k+3$. With at most two labels all gaps lie in $\{0,1\}$, so they cannot properly color this cycle.
+
+\section{Extending a cyclic word}
+Number a cyclic word $w$ of length $n$ from $0$ to $n-1$. A window of span $W$ consists of $W+1$ consecutive letters, read cyclically. The following lemma extends the period-two insertion in~\cite{odd} to an arbitrary period and alphabet.
+\begin{lemma}\label{lem:insert}
+Suppose $W+d\le n$ and $w_{j+d}=w_j$ for $0\le j<W$. Prepending $w_0\cdots w_{d-1}$ gives a cyclic word of length $n+d$ whose every window of span $W$ occurs in $w$. The new word satisfies the same prefix condition, so the operation can be repeated any number of times.
+\end{lemma}
+\begin{proof}
+The first $W+d$ letters of the new word agree with those of the old one. For positions $i<d$ this follows from the copy, and for $d\le i<W+d$ it follows from $w_{i-d}=w_i$. A window starting at $i<d$ therefore occurs at $i$ in the old word. A window starting at $i\ge d$ occurs at $i-d$. Before wrapping it reads the shifted original word. After wrapping, both windows read the same indices in the common prefix, all less than $W$. The first $W+d$ letters also give the next prefix condition.
+\end{proof}
+
+Write $a_i,b_i$ for the labels on $u_i,v_i$ and $D(x,y,z)=\max(x,y,z)-\min(x,y,z)$. The gaps at these vertices are
+\[
+ U_i=D(a_{i-1},a_{i+1},b_i),\qquad V_i=D(b_{i-4},b_{i+4},a_i).
+\]
+The three comparisons at index $i$ are $U_i\ne U_{i+1}$, $U_i\ne V_i$, and $V_i\ne V_{i+4}$. All subscripts belong to $[i-4,i+8]$. Thus Lemma~\ref{lem:insert} with $W=12$ preserves all edge comparisons for the word of column pairs $(a_i,b_i)$. When $a_i=0$ throughout, the formulas simplify to
+\[
+ U_i=b_i,\qquad V_i=\max(b_{i-4},b_{i+4}).
+\]
+
+\section{The two strings and the finite checks}
+Set $A=01012$, $B=012$. Exponents denote concatenation. For $n\ge9$ outside $\{9,12,17\}$ put $t=(2n\bmod 5)$ and $s=(n-3t)/5$. Give the outer cycle label zero and use the inner word
+\[
+  \begin{cases}
+    A^s B^t,&0\le t\le3,\\
+    A^{s-1}B A B^3,&t=4.
+  \end{cases}
+\]
+Here $s\ge1$, and $s\ge2$ when $t=4$. The exponents give length $5s+3t=n$ in both cases. For example, $n=22$ gives $ABAB^3$. The split between the four copies of $B$ matters for the edge comparisons.
+
+\begin{center}
+\begin{tabular}{c@{\qquad}l@{\qquad}l}
+$n\bmod5$ & direct short checks & repeatable base and inner word\\
+\hline
+0 & $10,15$ & $20:\ A^4$\\
+1 & $11,16$ & $21:\ A^3B^2$\\
+2 & $22,27$ & $32:\ A^3BAB^3$\\
+3 & $13$ & $18:\ A^3B$\\
+4 & $14,19$ & $24:\ A^3B^3$
+\end{tabular}
+\end{center}
+
+At the three remaining orders use both rows in the following table. The first digit in each row labels index zero.
+\begin{center}\small
+\begin{tabular}{rll}
+$n$ & outer labels & inner labels\\
+\hline
+9 & \texttt{222212122} & \texttt{102022212}\\
+12 & \texttt{122020210202} & \texttt{212122102220}\\
+17 & \texttt{21011011002101111} & \texttt{12112102111110120}
+\end{tabular}
+\end{center}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+For each order printed in the tables, compute $U_i,V_i$ by the displayed formulas, taking indices modulo $n$. The three comparisons hold at each index. The following pseudocode reproduces the entire finite check.
+\begin{verbatim}
+for i in range(n):
+    U[i] = D(a[(i-1)%n], a[(i+1)%n], b[i])
+    V[i] = D(b[(i-4)%n], b[(i+4)%n], a[i])
+for i in range(n):
+    assert U[i] != U[(i+1)%n] and U[i] != V[i]
+    assert V[i] != V[(i+4)%n]
+\end{verbatim}
+Every repeatable word starts with $A^3\,01$, so its first 17 columns have period five. Lemma~\ref{lem:insert} prepends $A$ on the inner rim and five zeroes on the outer rim. This increases $s$ by one while preserving $t$. Repetition gives every order at or above the listed base in its residue class. The two tables account for every smaller admissible order.
+\end{proof}
+
+\paragraph{Overlap with earlier constructions.}
+At a prime order $p\equiv1\pmod8$, $p>29$, interchanging layers and multiplying indices by $4^{-1}$ gives the signed inverse step $(p-1)/4$. Both this step and four are even and exceed two. Neither is in the odd-step results of~\cite{odd}. The odd-order rows of~\cite[Table~1]{sm} do not supply either step at these primes. A reduction of indices to a proper admissible divisor is unavailable. Infinitely many primes have this form. If $M$ is even and divisible by any prescribed finite set of such primes, a prime divisor of $M^4+1$ is new and the order of $M$ modulo that prime is eight. This comparison concerns the specified constructions. Historical priority for the full step-four statement remains undetermined.
+
+\paragraph{Reproducibility and contributions.}
+The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.0}{versioned source} includes the Lean proofs, their exact contracts, and an independent checker that constructs the graph and visits each open neighborhood.
+Troy Valiyaparampil directed the investigation and set its verification requirements. OpenAI Codex contributed to source screening, discovery, proofs, formalization and drafting. Independent human peer review is pending. The research used personal computing resources and a commercial AI subscription.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
