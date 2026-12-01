@@ -1,0 +1,13 @@
+# Scope and prior work
+
+Reviewed on 1 December 2026. The investigation concerns simple designs, so each six-element block occurs at most once.
+
+McKay and Radziszowski excluded the twelve-point design and recorded the thirteen-point question in §6. Kreher and Radziszowski posed the related fourteen-point question as Problem 4 in 1987. Pavčević and Tabak included the thirteen-point parameters in their 2022 table of open cases. These sources establish the history of the question. The preprint leaves its unrestricted answer open. [McKay and Radziszowski](https://users.cecs.anu.edu.au/~bdm/papers/McKayRadziszowski12_6_6_designs.pdf#page=11) · [Kreher and Radziszowski](https://www.cs.rit.edu/~spr/PUBL/paper11.pdf) · [Pavčević and Tabak](https://web.math.pmf.unizg.hr/acco/conf/MTNS-Designing.pdf#page=7)
+
+Two close results delimit the symmetry and construction claims. Kreher, de Caen, Hobart, Kramer and Radziszowski excluded order five for the twelve-point parameters in Theorem A5. Kreher and Radziszowski constructed cyclic five-designs on thirteen points whose induced four-set multiplicity is eighteen. The present exclusion concerns one five-cycle on thirteen points, and the cyclic error is measured relative to multiplicity six. [Twelve-point automorphisms](https://www.cs.rit.edu/~spr/PUBL/paper21.pdf) · [Cyclic designs](https://doi.org/10.1016/0097-3165(86)90064-6)
+
+Bollobás’s finite interpolation inequality already gives the eight-vertex graph lower bound. For 22 edges the interpolation between the three- and four-partite Turán graphs gives at least 16/3 four-cliques, hence at least six. The manuscript applies that count to the complements of blocks disjoint from each five-set and supplies an independent kernel computation. [Bollobás, 1976](https://doi.org/10.1017/S0305004100052063) · [Handbook statement, Theorem 1.2.1](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Bollobas/Bollobas.pdf#page=4)
+
+Radcliffe and Scott studied reconstruction of subsets of a prime cyclic group from their integer triple decks. Here the finite property needed for the sharp error bound is uniqueness of unordered pair sums of the 55 four-orbit incidence vectors modulo three. [Radcliffe and Scott](https://doi.org/10.1006/jcta.1998.2870)
+
+Searches included the thirteen- and fourteen-point parameters, cyclic designs, near-designs and triple-deck reconstruction. Two fresh Left to Solve exact-parameter queries each returned a capped five-item page of unrelated sequence records. Those searches were inconclusive. Earlier publication of the specific partial results remains possible. Independent human peer review is pending. [Left to Solve](https://lefttosolve.com/)

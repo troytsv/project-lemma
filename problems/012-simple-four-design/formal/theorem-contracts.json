@@ -1,0 +1,75 @@
+{
+  "imports": [
+    "NearDesign",
+    "TripleDeck",
+    "Physical",
+    "ArbitraryCycle",
+    "PhysicalSharp",
+    "CyclicSpec",
+    "FiveLinks",
+    "LinkTheorem",
+    "SharpEight"
+  ],
+  "claims": [
+    {
+      "id": "simple-family",
+      "theorem": "NearDesign13.distinctBlocks",
+      "type": "NearDesign13.blocks.length = 286 ∧ NearDesign13.blocks.Nodup"
+    },
+    {
+      "id": "six-points",
+      "theorem": "NearDesign13.sixPoints",
+      "type": "NearDesign13.blocks.all (fun b => b < 2^13 && ((List.range 13).countP b.testBit == 6)) = true"
+    },
+    {
+      "id": "triple-incidence",
+      "theorem": "NearDesign13.tripleCounts",
+      "type": "(NearDesign13.subsets 13 3).all (fun q => NearDesign13.blocks.countP (fun b => b &&& q == q) == 20) = true"
+    },
+    {
+      "id": "four-set-incidence",
+      "theorem": "NearDesign13.quadHistogram",
+      "type": "let xs := (NearDesign13.subsets 13 4).map (fun q => NearDesign13.blocks.countP (fun b => b &&& q == q)); (xs.count 5, xs.count 6, xs.count 7, xs.length) = (39, 637, 39, 715)"
+    },
+    {
+      "id": "modular-pair-sums",
+      "theorem": "Design13.TripleDeck.checkPairSums",
+      "type": "Design13.TripleDeck.audit = true"
+    },
+    {
+      "id": "single-five-cycle-excluded",
+      "theorem": "Design13.physical_exclusion",
+      "type": "∀ B : Fin 8192 → Bool, (∀ q : Nat, q < 8192 → ((List.range 13).filter q.testBit).length = 4 → ((Design13.completions q).map (fun s => (B (Design13.pointSet s)).toNat)).sum = 6) → (∀ q : Fin 8192, B (Design13.pointSet (q.val / 32 * 32 + q.val % 16 * 2 + q.val % 32 / 16)) = B q) → False"
+    },
+    {
+      "id": "arbitrary-single-five-cycle",
+      "theorem": "Design13.finite_point_exclusion",
+      "type": "∀ {X : Type} [Fintype X] [DecidableEq X], Fintype.card X = 13 → ∀ D : Finset (Finset X), ((∀ B ∈ D, B.card = 6) ∧ (∀ Q : Finset X, Q.card = 4 → (D.filter (fun B => Q ⊆ B)).card = 6)) → ∀ σ : Equiv.Perm X, σ.IsCycle → σ.support.card = 5 → (∀ B : Finset X, B.map σ.toEmbedding ∈ D ↔ B ∈ D) → False"
+    },
+    {
+      "id": "physical-cyclic-error-gap",
+      "theorem": "Design13.Cyclic.physical_gap",
+      "type": "Design13.CyclicSpec.gap"
+    },
+    {
+      "id": "sharp-positive-cyclic-error",
+      "theorem": "Design13.Cyclic.sharp_physical",
+      "type": "Design13.CyclicSpec.sharp"
+    },
+    {
+      "id": "five-set-block-count",
+      "theorem": "Design13.Links.disjoint_plus_containing",
+      "type": "∀ D : Finset (Finset (Fin 13)), Design13.IsFourBlockDesign D → ∀ C : Finset (Fin 13), C.card = 5 → (D.filter (fun B => Disjoint C B)).card + (D.filter (fun B => C ⊆ B)).card = 6"
+    },
+    {
+      "id": "six-four-sets-hitting-five-set",
+      "theorem": "Design13.Links.six_meeting_rows",
+      "type": "∀ {X : Type} [Fintype X] [DecidableEq X], Fintype.card X = 13 → ∀ D : Finset (Finset X), ((∀ B ∈ D, B.card = 6) ∧ (∀ Q : Finset X, Q.card = 4 → (D.filter (fun B => Q ⊆ B)).card = 6)) → ∀ C : Finset X, C.card = 5 → 6 ≤ (((Finset.univ : Finset X).powersetCard 4).filter (fun Q => Disjoint C Q ∧ ∀ B ∈ D, Q ⊆ B → ¬ Disjoint C B)).card"
+    },
+    {
+      "id": "sharp-eight-point-bound",
+      "theorem": "Design13.Links.eight_sharp",
+      "type": "∃ D : Finset (Finset (Fin 8)), (∀ B ∈ D, B.card = 6) ∧ D.card = 6 ∧ (((Finset.univ : Finset (Fin 8)).powersetCard 4).filter (fun Q => ∀ B ∈ D, ¬ Q ⊆ B)).card = 6"
+    }
+  ]
+}
