@@ -1,0 +1,7 @@
+# Prior work and scope
+
+Kreher, Chee, de Caen, Colbourn and Kramer give the historical index-ten host as two starter blocks and the Frobenius group of order 80. We use the groups and point labels in Section A.3 and Table VI. [Some New Simple t-Designs](https://ymchee66.github.io/home/PDF/newsimple.pdf#page=10)
+
+Chee, Colbourn and Kreher list index five as undecided and credit the index-ten construction in Table 2. Nakić excludes automorphisms of odd prime order in the sought index-five design, leaving a 2-group or the trivial group. That restriction still permits an asymmetric subdesign of an index-ten host that has more symmetry. [Simple t-designs with v ≤ 30](https://combinatorialpress.com/article/ars/Volume%20029/volume-29-paper-21.pdf#page=17) · [Nakić’s automorphism result](https://doi.org/10.1016/j.disc.2014.11.016)
+
+The exact-parameter search used the strings `3-(16,7,5)` and `3-(16,7,10)` with halving, subdesign, splitting, resolution and large sets. The earlier tactical-decomposition conference contribution removes the order-three symmetry of the target design and precedes Nakić’s full paper. It does not claim the affine-host exclusion. Historical priority for the specific parity certificate, exclusion and fixed-action catalogue remains uncertain. Independent human peer review is pending. [2014 tactical-decomposition abstract](https://www.croris.hr/crosbi/publikacija/prilog-skup/629714)
