@@ -20,7 +20,7 @@ Lean proves the completeness of the search over all words, neighbor compatibilit
 
 ## Verification scope
 
-Lean 4.36.0 accepted the sixteen-layout reduction, the two-geometry equivalence and the physical pencil exclusion against separately written statements. The restricted run passed 32 contracts. The complete inventory of 35 still reports the missing unrestricted lower bound, exact value at scale four and full ratio classification. The sixteen-block witness, every other positive scale and the separate scaled bipartite classification already pass.
+Lean 4.36.0 accepted the sixteen-layout reduction, the two-geometry equivalence and the physical pencil exclusion against separately written statements. The restricted run passed 32 contracts. This stage preceded the [final proofs](Problem002.lean) of the unrestricted lower bound, the exact value at scale four, and the full ratio classification. The sixteen-block witness, every other positive scale and the separate scaled bipartite classification already pass.
 
 The alternate Lean4Lean kernel replayed the physical exclusion and all its dependencies. The 63,628,194-byte proof export had SHA-256 `631bbeb7438d703cde79a294a6ebed0b2d93c10c59a30d3de66e4badee837d35`; the checker accepted 14,097 declarations in a 40.8-second export-and-check run. To repeat, use the pinned toolchain and the compiled module path from the [verification guide](VERIFICATION.md).
 

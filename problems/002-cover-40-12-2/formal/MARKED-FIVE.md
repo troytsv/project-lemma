@@ -1,6 +1,6 @@
 # Five marked rows and the large doubled cores
 
-A full fifteen-block pair cover on forty points would have between two and seven distinct doubled rank-four membership patterns. A separate theorem reduces unrestricted fifteen-block feasibility exactly to eight residual designs on 33 points. A solution of any one residual design lifts to an actual cover. The remaining formal task is to refute all eight designs, or equivalently to exclude every surviving doubled count. The eight designs are alternatives, and a single cover could realize more than one.
+A full fifteen-block pair cover on forty points would have between two and seven distinct doubled rank-four membership patterns. A separate theorem reduces unrestricted fifteen-block feasibility exactly to eight residual designs on 33 points. A solution of any one residual design lifts to an actual cover. This reduction left eight residual designs. The [completed proof](Problem002.lean) excludes a fifteen-block cover in all cases. The eight designs are alternatives, and a single cover could realize more than one.
 
 ## Certified implications
 

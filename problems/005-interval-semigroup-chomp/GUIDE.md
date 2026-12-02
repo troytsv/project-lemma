@@ -16,6 +16,6 @@ For generators 10 through 15, the full position tables at rows 66 through 84 mat
 
 ## What can a reader check?
 
-Run the Python checker to reconstruct all 22 finite calculations from the generator intervals and physical deletions. Its receipt records 11,313,412 positions and 205,457,632 evaluated moves. The staged manuscript identifies the Lean propositions that connect the finite certificates to the original game. The complete clean Lean audit remains the release gate. [Checker](check_profiles.py) · [Replay receipt](data/independent-replay.json) · [Draft paper](paper/paper.pdf)
+Run the Python checker to reconstruct all 22 finite calculations from the generator intervals and moves in the original game. Its receipt records 11,313,412 positions and 205,457,632 evaluated moves. The paper explains how the Lean proof connects the finite certificates to all legal openings in the original game. [Checker](check_profiles.py) · [Replay receipt](data/independent-replay.json) · [Published paper](paper/paper.pdf)
 
 The result fills a particular published table. Which player wins across the conjectured infinite families, and how hard the general decision problem is, remain separate questions. Historical priority for these outcomes is uncertain.

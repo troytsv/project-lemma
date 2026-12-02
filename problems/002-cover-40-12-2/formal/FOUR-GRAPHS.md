@@ -29,7 +29,7 @@ The equal-pair witness comes from the historical doubled sixteen-block construct
 
 ## Verification and remaining obligation
 
-Run the clean build in [VERIFICATION.md](VERIFICATION.md). From the problem root also run `python -B formal/check_anchor_witnesses.py`. The principal verification contract still requires the unrestricted forty-point theorem. The independent conventional replay passed its ten commands in 471.3 seconds in this checkpoint.
+Run the clean build in [VERIFICATION.md](VERIFICATION.md). From the problem root also run `python -B formal/check_anchor_witnesses.py`. This calculation covers the four fixed graphs. The unrestricted theorem is in [Problem002.lean](Problem002.lean). The independent conventional replay passed its ten commands in 471.3 seconds in this checkpoint.
 
 After compilation, the following commands reproduce the independent kernel checks in a shell with the compiled modules on LEAN_PATH.
 

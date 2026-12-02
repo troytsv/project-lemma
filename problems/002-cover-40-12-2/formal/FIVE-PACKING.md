@@ -7,7 +7,7 @@ Lean proves that in every full fifteen-block pair covering of forty points with 
 | Three | 170, 212, 263, 537, 1121 |
 | Four | 195, 269, 534, 1066, 2097 |
 
-This is a necessary condition. The conventional replay rules out both remaining geometries, but their complete exclusions still need Lean proofs. In the unrestricted problem the [seven-type bound](SEVEN-BOUND.md) and the earlier two-type lower bound leave counts two through six after padding. Padding may change the rank-four types.
+This is a necessary condition. The conventional replay ruled out both remaining geometries. The [release verification](VERIFICATION.md) records the completed formal result. In the unrestricted problem the [seven-type bound](SEVEN-BOUND.md) and the earlier two-type lower bound leave counts two through six after padding. Padding may change the rank-four types.
 
 ## Dependency map
 
@@ -46,4 +46,4 @@ Basic excess, intersection and capacity tests alone leave a ten-singleton packin
 
 The [light-column theorem](TripleLight.lean) supplies the omitted structural pruning. Write the two overlapping types as a common triple of columns plus distinct columns a and b. If p physical points belong to all three common columns, their union contains at most p + 3(12−p) points. All remaining points must belong to both a and b to meet the chosen pair. Thus at least 4+2p points belong to both columns. A rank-four point in their intersection would have at least six other points contributing excess as soon as the intersection has size seven, exceeding its five-unit budget. When p is at least two, each differing column contains at most 8−2p low points. This covers an ordinary pair (at most four lows per column) and a pair with a repeated type (at most two). The combinatorial restrictions were already used in the project's fourth checkpoint. Their formal proof now applies to arbitrary indexed covers with block capacities at most twelve. Historical priority remains uncertain as recorded in [the source audit](../checkpoint3/NOVELTY.md).
 
-The [six-type study](../checkpoint3/six_boundary_probe.md) gives a separate rank-five boundary obstruction and measures its effect. A direct 79 MB SAT proof and an ungraded seven-type price tree were costlier to transfer into the kernel. The ungraded seven-type experiment was interrupted after approximately seventeen minutes and replaced by the [graded proofs](SEVEN-BOUND.md). Future discovery budgets should include proof-checker runtime and the cost of proving coverage of the initial search pool.
+The [six-type study](../checkpoint3/six_boundary_probe.md) gives a separate rank-five boundary obstruction and measures its effect. A direct 79 MB SAT proof and an ungraded seven-type price tree were costlier to transfer into the kernel. The ungraded seven-type experiment was interrupted after approximately seventeen minutes and replaced by the [graded proofs](SEVEN-BOUND.md).

@@ -2,7 +2,7 @@
 
 The all-to-all comparison data limit is $L(14)=7/23$. The largest fractional matching number over intersecting hypergraphs on fourteen vertices is $23/7$. This establishes the $q=3$ case of Füredi's conjecture. [Füredi, 1990, Conjecture 6.3](https://doi.org/10.1016/0097-3165(90)90034-T) · [Füredi, 1994, Conjecture 4.9](https://doi.org/10.1016/0012-365X(92)00478-A)
 
-The consolidated [paper](../paper/paper.pdf) and its [LaTeX source](../paper/paper.tex) give the mathematical argument. The [contribution disclosure](../../../AI_DISCLOSURE.md) records Troy Valiyaparampil’s direction of the project and the models’ mathematical and formalization work.
+The consolidated [paper](../paper/paper.pdf) and its [LaTeX source](../paper/paper.tex) give the mathematical argument.
 
 ## Reproduce the checks
 

@@ -12,7 +12,7 @@ lake env python3 -B ../../002-cover-40-12-2/formal/rebuild.py
 
 Problem 002's runner discovers its Lean source modules, orders them by imports, and compiles them into a temporary directory with warnings treated as errors. It prints the SHA-256 of each staged module. It then checks the theorem names in `theorem-contracts.json` against the corresponding propositions in `PublicationSpec.lean`. The specification defines admissible pair covers, the conventional covering number, and cross-pair covers independently of the implementation. Its indexed families allow repeated blocks and repeated membership patterns. `PublicationAlignment.lean` checks that the three models are definitionally equal to the ones used in the proofs. The checker requires the exact proposition and audits transitive axioms of each theorem and contract. Only `propext`, `Classical.choice`, and `Quot.sound` are permitted.
 
-Successful compilation of the source modules establishes the component results they state. The publication gate also requires unconditional declarations for the fifteen-block impossibility, exact covering number, and infinite family, the sixteen-block construction, and the exact scaled bipartite optimum. The gate exits nonzero while any required declaration remains missing or conditional.
+Successful compilation of the source modules establishes the component results they state. The publication gate also requires unconditional declarations for the fifteen-block impossibility, exact covering number, and infinite family, the sixteen-block construction, and the exact scaled bipartite optimum. The checker rejects missing or conditional declarations.
 
 ## Manuscript and contract correspondence
 
@@ -38,7 +38,7 @@ The independent statement for the physical forest reduction is in [OriginalFrame
 | Triple-partner matching | `PublicationSpec.tripleMatching` | Two rank-four partners of the same rank-four point, each sharing three of its blocks, have identical rows in any full cover. |
 | Reduction to a doubled witness | `PublicationSpec.doubledWitnessReduction` | Arbitrary fifteen-block feasibility is equivalent to existence of a full witness with a repeated rank-four row. |
 
-From the Problem 002 directory, run `python3 -B solution/replay.py` for the independent conventional computation. It requires Node.js and runs separately from the Lean job. Its success provides independent computational evidence for the research argument. The publication gate requires the corresponding exclusions to follow within Lean.
+From the Problem 002 directory, run `python3 -B solution/replay.py` for the independent conventional computation. It requires Node.js and runs separately from the Lean job. Its success provides independent computational evidence for the research argument. The formal proof establishes the necessary exclusions in Lean.
 
 The contracts `PublicationSpec.fourLayoutReduction`, `PublicationSpec.tenGroupHigh` and `PublicationSpec.fourResidualBounds` check the reduction to four fixed residual graphs, the ten-point group restriction, and both bounds for all four graphs. The [four-graph audit](FOUR-GRAPHS.md) gives export commands, point ordering and the scope of each check.
 

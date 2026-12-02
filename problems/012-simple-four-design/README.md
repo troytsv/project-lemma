@@ -2,7 +2,7 @@
 
 Can 286 distinct six-element blocks cover every four-element subset of thirteen points exactly six times? The unrestricted existence question remains open.
 
-For each five-set C in a hypothetical design, at least six four-sets disjoint from C have every covering block meeting C. The bound of six is sharp for the auxiliary eight-point graph problem. The preprint also excludes an automorphism that moves five points in one cycle and fixes the other eight.
+Fix any five points in a hypothetical design. There are at least six sets of four other points for which every block containing all four also meets the chosen five. The bound of six is sharp for the auxiliary eight-point graph problem. The preprint also excludes an automorphism that moves five points in one cycle and fixes the other eight.
 
 Every such design also has an even number of blocks in common with each of two classical cyclic five-designs on the same thirteen points. A cyclic design must take an even number of block orbits from each.
 

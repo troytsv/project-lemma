@@ -1,6 +1,6 @@
 # Research replay and CPU record
 
-The four searches most relevant to future construction attempts are:
+Four searches tested whether fifteen blocks could suffice. The [final proof](../solution/README.md) establishes that sixteen are necessary.
 
 | Program | Measured CPU seconds | Preserved scope |
 |---|---:|---|

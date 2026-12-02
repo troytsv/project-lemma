@@ -1,6 +1,6 @@
 # Progression Bounds for Dihedral Difference Bases and the Case of Order 242
 
-The minimum size of a difference basis for the symmetries of a regular 121-gon is **23 or 24**. An explicit set of 24 symmetries covers the group by quotients. If the rotation exponents form a coset of the order-eleven subgroup, the minimum is **exactly 24**. The existence of an unrestricted 23-element basis remains open.
+A difference basis is a set of symmetries whose quotients give every symmetry of the polygon. The minimum size of a difference basis for the symmetries of a regular 121-gon is **23 or 24**. An explicit set of 24 symmetries covers the group by quotients. If the rotation exponents form a coset of the order-eleven subgroup, the minimum is **exactly 24**. The existence of an unrestricted 23-element basis remains open.
 
 For every integer $p\ge11$, consider a difference basis of size $2p+1$ at square rotation order $p^2$. If the rotation or reflection exponents fit inside an $m$-term progression with invertible step and their component has size $a$, then
 

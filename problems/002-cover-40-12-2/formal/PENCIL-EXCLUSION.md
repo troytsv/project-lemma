@@ -25,7 +25,7 @@ A concrete eleven-word family passes every hypothesis of the two-symbol lemma ex
 
 Five of the remaining 21 marked layouts still contain the same four rays with fewer doubled rays. Their integer slack is one, two or three. The exact saturation argument stops working there. The other marked geometries have different incidence structures. A verified threshold bound for those searches charges the cost of each future row against a protected row, crediting the cheaper candidates individually. Neither approach has yet supplied the unrestricted fifteen-block contradiction. [Threshold inequality](MarkedPrice.lean)
 
-The 30-statement publication inventory passes 27 claims in the restricted audit. The comprehensive gate still fails on `no_fifteen`, `ratio_four_exact` and `ratio_classification`. The project retains its established 16-block upper bound, exact classification at all other positive scales and scaled bipartite theorem. This review uses incrementally checked pre-pencil dependencies. The older independent cold run and these new source checks have separate receipts.
+This stage verified 27 of the 30 statements in its inventory. The outstanding statements at this stage were `no_fifteen`, `ratio_four_exact` and `ratio_classification`. The preceding proofs gave the 16-block upper bound, exact classification at all other positive scales and scaled bipartite theorem. This review used incrementally checked pre-pencil dependencies. The older independent cold run and these new source checks have separate receipts.
 
 ## Historical scope
 

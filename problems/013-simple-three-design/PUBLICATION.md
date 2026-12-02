@@ -1,6 +1,6 @@
 # Problem 013 publication record
 
-Version 3.0.0 adds physical proofs of at least 735 useful unordered bisections, at least 200 unordered adjacent pairs, and one impossible pattern on two adjacent cuts. Unrestricted existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Prior-work comparison](PRIORITY.md)
+Suppose eighty distinct seven-point blocks cover every triple on sixteen points exactly five times. Then at least 735 ways to split the points into two equal halves satisfy the paper’s bisection conditions, and at least 200 pairs of these splits differ by a single exchange. Version 3 also rules out one pattern of block counts on two adjacent cuts. Whether the design exists remains open. [Manuscript](paper/paper.pdf) · [Prior-work comparison](PRIORITY.md)
 
 ## Verified release 3.0.0
 
@@ -30,7 +30,7 @@ The [public release](https://github.com/troytsv/project-lemma/releases/tag/simpl
 | `simple-three-design-v2.0.0-sources.zip` | `3aacc0631c08bd0d831ebdeefd17206d9849fd825c2196eb85ab8b625736972e` |
 | `simple-three-design-v2.0.0.pdf` | `a5931634cd8796c933572b81bb91b8c74ff29d7a537e1eee5dc170800cbed66b` |
 
-Version 1.0.0 reports the affine-host halving obstruction. The unrestricted existence question is open. The tagged source records the candidate before its hosted checks. The release receipt and links are recorded on the default branch after publication. Independent human peer review is pending.
+Version 1.0.0 reports the affine-host halving obstruction. The unrestricted existence question is open.
 
 ## Verified release 1.0.0
 

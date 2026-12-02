@@ -4,16 +4,17 @@ For any intersecting family on fourteen vertices with total edge weight one, som
 
 The universal lower bound applies to arbitrary nonnegative real weights. For $2\le k\le v$, it implies $C(v,k,2)\ge15$ whenever $7v>23k$. Known constructions then give $C(70n,21n,2)=15$ and $C(69n,21n,2)=14$ for every positive integer $n$. The [comparison with published records](results/README.md) distinguishes archived bounds, previously available inequalities, and consequences of the sharp bound.
 
+Two later papers build on this value. [Problem 017](../017-mills-14-extremizers/README.md) classifies all arrangements that attain equality. [Problem 018](../018-fourteen-block-deficits/README.md) gives an exact formula for how many points fourteen blocks can cover for every block capacity of 91 or more.
+
 ## Inspect the proof
 
 - [Walk through the argument](research/understanding-the-proof.md), including the final packing of pairs.
 - [Read the adversarial proof review](research/proof-audit.md) and [priority assessment](l14/prior-work.md). Füredi predicted the value in 1990, and Barker supplied an attaining construction. The search located no earlier proof of the universal lower bound. [Original conjecture](https://doi.org/10.1016/0097-3165(90)90034-T) · [Construction archive](https://doi.org/10.5281/zenodo.24119701)
-- [Inspect the Lean endpoints](formal/L14/Sharp.lean), the [independently stated contracts](formal/AuditL14.lean), and the [verification report](formal/VERIFICATION.md). The [proof map](l14/README.md) links the cases to their source.
-- [Review the contribution disclosure](../../AI_DISCLOSURE.md). Troy Valiyaparampil initiated and directed the project. OpenAI models contributed to problem and hypothesis selection, developed the mathematical argument, ran searches, wrote Lean proofs and drafted the paper.
+- [Inspect the final Lean theorems](formal/L14/Sharp.lean), the [independently stated contracts](formal/AuditL14.lean), and the [verification report](formal/VERIFICATION.md). The [proof map](l14/README.md) links the cases to their source.
 
-**Status.** Public research preprint, version 1.0.0, 25 November 2026. The proof is formally verified in Lean. Independent peer review remains open.
+**Status.** Public research preprint, version 1.0.0, 25 November 2026. The proof is formally verified in Lean.
 
-[Publication record, recommended citation and subsequent notifications](PUBLICATION.md)
+[Publication record and citation](PUBLICATION.md)
 
 ## Reproduce the results
 

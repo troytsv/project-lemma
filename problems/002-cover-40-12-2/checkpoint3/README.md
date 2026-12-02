@@ -1,6 +1,6 @@
 # Problem 002 · Four doubled patterns at most
 
-**25 November 2026.** In a fifteen-block covering of forty points by twelve-element blocks, **at most four rank-four membership patterns can occur twice**. There are **20 to 26 rank-four points**. If there are 26, exactly four patterns are doubled. The exact covering number remains 15 or 16. The [dated novelty review](NOVELTY.md) identifies the published results used here and the refinements whose priority remains uncertain.
+**25 November 2026.** In a fifteen-block covering of forty points by twelve-element blocks, **at most four rank-four membership patterns can occur twice**. There are **20 to 26 rank-four points**. If there are 26, exactly four patterns are doubled. This stage left the exact value at 15 or 16. The [completed proof](../solution/README.md) established sixteen. The [dated novelty review](NOVELTY.md) identifies the published results used here and the refinements whose priority remains uncertain.
 
 ## Why checking twenty and twenty-one suffices
 
@@ -26,7 +26,7 @@ At the previous checkpoint n=27 required five or six doubled types; both options
 
 The [low-excess lemma](LOW-EXCESS.md) applies to any twenty distinct rank-four types. At least one point must spend four of its five excess units within that selection. This excludes the previous scalar test example and gives a pivot restriction even when no type is doubled. The proof specializes published excess-matrix methods and uses the integer column sums in the equality case. A [finite rank check](check_excess.py) independently computes the boundary examples. The [code comparison](check_subcodes.py) relates the previously enumerated ten-pattern cases to classical geometry.
 
-The constructive search found low supports in three six-pattern classes before testing their higher-rank completions. No complete cover survived. The known sixteen-block upper witness and the unrestricted fifteen-block lower bound still apply. The next useful investigation is the four-pattern case with a fixed high-excess pivot when there are twenty distinct low types, alongside the two remaining four-pattern geometries at population 26. A covering with fewer distinct types need not have that pivot, so keep those cases separately.
+The constructive search found low supports in three six-pattern classes before testing their higher-rank completions. No complete cover survived. The known sixteen-block upper witness and the unrestricted fifteen-block lower bound still apply. The [fourth checkpoint](../checkpoint4/README.md) treats the remaining four-pattern cases. A covering with fewer distinct types need not have that pivot, so keep those cases separately.
 
 ## Reproduction and effort
 

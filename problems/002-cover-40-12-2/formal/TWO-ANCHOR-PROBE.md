@@ -20,7 +20,7 @@ Join distinct members of C if they meet exactly once. A low point has at most fi
 
 Of the other eight low points, four are the two doubled pairs. A member of a doubled pair contributes six to its ordered row bonus from its twin and at most two more from its remaining budget. A singleton of rank four has no identical partner. Its contributions come only from intersections of size three, each of which costs two excess units and contributes two bonus units. It can contribute at most four. Summing gives Q≤4·8+4·4=48. This contradicts the independently verified inequality Q>52 at n=20.
 
-Thus two doubled types always admit three clean singleton rows meeting one another exactly once. The five distinct types are a linear five-line core. Checking all three mutual intersections is essential. This argument uses the actual global population at the equality boundary; a twenty-point subset of a larger low population would not by itself permit an appeal to `twenty_bonus_gt_52`. The argument here is an analytical handoff. The subsequent nine marked extension exclusions still require certified enumeration.
+Thus two doubled types always admit three clean singleton rows meeting one another exactly once. The five distinct types are a linear five-line core. Checking all three mutual intersections is essential. This argument uses the actual global population at the equality boundary; a twenty-point subset of a larger low population would not by itself permit an appeal to `twenty_bonus_gt_52`. The argument here is an counting argument. The nine marked extension cases required a separate enumeration. [Orbit verification](ORBIT-VERIFICATION.md)
 
 ## Existing route beyond the relaxation
 

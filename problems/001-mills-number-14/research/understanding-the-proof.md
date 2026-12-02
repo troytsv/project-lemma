@@ -38,12 +38,12 @@ If two of those ten met twice, the extra intersections in both directions would 
 
 Sort the ten lists by their first-only card. There are four groups. In a single group the lists already share that first card, so their outside pairs must be disjoint. Five outside cards accommodate at most two disjoint pairs. Four groups therefore accommodate at most eight lists. The required ten cannot exist.
 
-## Questions worth answering in your own words
+## Questions about the proof
 
 - **Does the argument rely on enumerating every arrangement?** It eliminates all arrangements by inequalities. The numerical search recovered a known example. Removing the search leaves the proof intact.
 - **Why doesn't the proof exclude Barker's covering?** There $W=69$. The nine retained plane lines have weight exactly five and the three large lists weigh eighteen in total. Both are strict inequalities in the contradiction argument. The construction actually has eleven four-card lists.
 - **How does this settle the 70-point problem?** Fourteen blocks of size 21 could have load only $21/70$, smaller than $7/23$. So at least fifteen blocks are necessary. A separately published certificate attains fifteen.
-- **What did Lean certify?** The universal statement about real weights and an explicit equality example. The verification report identifies the separate formal results about ordinary block systems. Scholarly priority, human authorship and the adequacy of a journal submission are questions for people.
-- **What remains open here?** This paper settles one value of $q$. The proof does not classify every optimal fourteen-vertex arrangement or settle the conjecture in general.
+- **What did Lean certify?** The universal statement about real weights and an explicit equality example. The verification report identifies the separate formal results about ordinary block systems.
+- **Which arrangements attain equality?** [Problem 017](../../017-mills-14-extremizers/README.md) subsequently classified every optimal fourteen-vertex arrangement. The general conjecture for other values of $q$ is a separate question.
 
-To prepare for an expert discussion, derive $w<5$, $D\ge4$ for $t=11$, and the final eight-list limit on paper. Then follow the two common-vertex cases in the manuscript, especially the use of total slack to rule out zero or one four-card list through $v$. [Manuscript](../paper/paper.pdf) · [Axiom and build audit](../formal/VERIFICATION.md)
+The manuscript works through both cases for the shared vertex. [Manuscript](../paper/paper.pdf) · [Formal verification](../formal/VERIFICATION.md)

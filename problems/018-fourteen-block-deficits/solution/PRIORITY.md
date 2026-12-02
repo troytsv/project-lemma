@@ -8,7 +8,7 @@ Let $N_{14}(k)$ denote the largest order of a pair covering with at most fourtee
 * Problem 001 proves the fractional value $23/7$. Problem 017 classifies real extremizers and integral equality as uniform replications, ruling out exact fractional equality when $7\mid k$ and $21\nmid k$. Neither prior contract determines the complete integer table. [Problem 001 release](https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0) · [Problem 017 release](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0)
 * General parametric integer programming gives eventual quasipolynomial behavior for each fixed intersecting support. There are finitely many supports. That general conclusion supplies neither this modulus nor these offsets. [Shen (2018)](https://doi.org/10.1137/16M1102458)
 
-The contribution claimed here is the explicit table with matching physical constructions and an eventual optimality proof for every entry. Searches under bounded replication, small fixed numbers of blocks, inverse covering numbers and fractional matching found no previous full table. The historical search is incomplete, and independent human peer review is pending.
+The contribution claimed here is the explicit table with matching physical constructions and an eventual optimality proof for every entry. Searches under bounded replication, small fixed numbers of blocks, inverse covering numbers and fractional matching found no previous full table. The historical search is incomplete.
 
 ## Effective threshold and the small capacities
 

@@ -2,6 +2,8 @@
 
 Let $p$ be prime and $A,B\subseteq\mathbb F_p$, with $k=|A|\ge7$ and $|B|=4$. Write $A\mathbin{\widehat{+}}B$ for the sums $a+b$ with $a\in A$, $b\in B$ and $a\ne b$. If $k+8\le p+1$ and $|A\mathbin{\widehat{+}}B|=k+2$, then $|A+B|\ne p-1$. This excludes the $|B|=4$ case of the top of the band in Li, Long and Liang's Conjecture 4.1. Their Theorem 4.9 excludes the corresponding $|B|=3$ case. [Li, Long and Liang, version 4, §4.2](https://arxiv.org/abs/2609.10148v4)
 
+Zhang and Li’s earlier classification also implies the endpoint exclusion. The argument below gives an independent proof and a sharp bound on the number of reflections. [Prior-work comparison](solution/PRIORITY.md)
+
 ## Reduction to four points
 
 Suppose $|A+B|=p-1$. The difference $D=(A+B)\setminus(A\mathbin{\widehat{+}}B)$ consists of diagonal sums from $A\cap B$, so $|D|\le|A\cap B|\le4$. On the other hand, $k+8\le p+1$ gives $|D|=p-1-(k+2)\ge4$. Equality throughout gives $B\subseteq A$, $D=\{2b:b\in B\}$ and $|\mathbb F_p\setminus A|=7$.

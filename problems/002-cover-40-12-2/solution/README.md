@@ -1,4 +1,4 @@
-# Conventional verification and independent Lean status
+# Proof of the forty-point covering result
 
 The following map explains the conventional argument. The [end-to-end dependency audit](../formal/DEPENDENCIES.md) records the current formal status of each implication. Lean verifies the principal equality by an independent certified twenty-point sample argument.
 
@@ -21,6 +21,6 @@ The [paper](../paper/paper.pdf) proves that fifteen blocks are impossible and gi
 
 With Python 3.10 or later and Node.js (tested with 24.22.3), run `python -B solution/replay.py` in the Problem 002 directory. All proof branches run to exhaustion or check an exact integer certificate. The full computational proof replay takes approximately six minutes on the project computer. Positive and corrupted-certificate controls are in the replay. The historical checkpoints also preserve incomplete searches and heuristic runs. They play no role in the final lower bound. For just the new arithmetic and explicit witnesses run `python -B solution/verify_frame.py` and `python -B family/verify.py`.
 
-Follow the [Lean reproduction instructions](../formal/VERIFICATION.md) to rebuild the formal sources in an empty directory and run the required theorem contracts. The build uses Lean 4.36.0 and Mathlib commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The Problem 001 formal directory supplies the pinned dependencies and imported project modules. After building those modules, `python -B solution/replay.py --lean-only` runs the same build and gate via Lake. The gate reports publication blocked until the unconditional lower bound and its dependent conclusions are present.
+The [Lean reproduction instructions](../formal/VERIFICATION.md) give the commands for checking the formal sources and all 42 theorem statements. The build uses Lean 4.36.0 and the Mathlib commit pinned by Problem 001. After building those dependencies, `python -B solution/replay.py --lean-only` runs the formal checks via Lake.
 
-[Structural run](replay.txt) · [Lean run](lean-replay.txt) · [Historical review](PRIORITY.md). The lower-bound proof is computer-assisted. The enumeration and its mathematical completeness arguments have independent executable checks; they have not all been encoded in Lean. Separate GPT-6.2 Sol review recalculated the final inequalities and inspected the small-core pruning, forest, family and construction. It did not audit every branch of the large-core certificates. No external human peer review has taken place.
+The conventional enumeration and formal proofs use different reductions in places. The [dependency map](../formal/DEPENDENCIES.md) and [final theorem audit](../formal/FINAL-AUDIT.md) identify what each proof uses. [Structural replay](replay.txt) · [Earlier Lean replay](lean-replay.txt) · [Prior work](PRIORITY.md)

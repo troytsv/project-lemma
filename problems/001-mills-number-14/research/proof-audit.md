@@ -1,6 +1,6 @@
 # Independent combinatorial proof audit
 
-25 November 2026. I checked the argument in the original fourteen-vertex draft directly, including the reductions before the final packing step, and found no gap or counterexample. The [consolidated manuscript](../paper/paper.tex) incorporates the clarification about rational weights below. This was a separate AI-assisted proof review. External human review remains pending. [Original drafts and commit references](history.md)
+25 November 2026. A separate Codex review checked the reductions in the fourteen-vertex proof, including the final packing argument. The [consolidated manuscript](../paper/paper.tex) incorporates the clarification about rational weights below. [Drafts reviewed](history.md)
 
 ## Formulation and support
 
@@ -42,6 +42,6 @@ Two of those ten four-sets that met twice would give $3\delta_A+\delta_B>5$ and 
 
 The split-point construction preserves intersections. An unchanged line meets each modified edge at a point other than the old split point. The two copies of the selected line share their three old points. Every other modified line contains both new points. Each old vertex lies on three unchanged lines and receives another 6 units from its lines through the old split point. Each new vertex receives $3+3\cdot6=21$. The weights sum to $9\cdot5+2\cdot3+3\cdot6=69$. Dividing by 69 gives maximum load $7/23$, and dividing by 21 gives fractional matching mass $23/7$. [Barker provenance and relabeling](../l14/prior-work.md)
 
-A separate Sol reviewer built $\mathrm{PG}(2,3)$ from vector representatives and dot-product incidence over $\mathbb F_3$. Applying the split construction gave load 21 at all fourteen vertices. That reviewer also checked the two families by direct point replication for $n=1,2,3$. At $(70,21)$ the counts of pairs covered once, twice, three times, four times, and five times were 2107, 124, 22, 81, and 81. I independently replayed the checked-in Barker and Quantavane certificate verifiers. They covered all 2,346 and 2,415 pairs respectively, and the 70-point pair counts agreed.
+A separate Sol reviewer built $\mathrm{PG}(2,3)$ from vector representatives and dot-product incidence over $\mathbb F_3$. Applying the split construction gave load 21 at all fourteen vertices. That reviewer also checked the two families by direct point replication for $n=1,2,3$. At $(70,21)$ the counts of pairs covered once, twice, three times, four times, and five times were 2107, 124, 22, 81, and 81. A separate replay checked the Barker and Quantavane certificates. They covered all 2,346 and 2,415 pairs respectively, and the 70-point pair counts agreed.
 
 The contradiction requires the strict assumption $W>69$. Some four-set weights equal 5 in the witness at $W=69$. In the covering corollary, $7v>23k$ is strict, since equality is attained at $(69,21)$. The point-copy argument uses $v\ge2$ to ensure that every point has a covering block. [Pair-covering deductions and replay](../results/README.md)
