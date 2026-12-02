@@ -12,7 +12,10 @@
     "SaturatedFive",
     "DoubleOmissions",
     "SixMatching",
-    "QuartetResidual"
+    "QuartetResidual",
+    "CutKernelAudit",
+    "GoodCutDensity",
+    "AdjacentObstruction"
   ],
   "claims": [
     {
@@ -239,6 +242,26 @@
       "id": "physical-quartet-residual-diagonal",
       "theorem": "Design16.FourthOrder.quartet_residual_diagonal",
       "type": "∀ (F : Finset (Finset (Fin 16))), ((∀ B ∈ F, B.card = 7) ∧ (∀ T : Finset (Fin 16), T.card = 3 → (F.filter (fun B => T ⊆ B)).card = 5)) → ∀ (Q : Finset (Fin 16)), Q.card = 4 → ∀ (x : Fin 16), x ∉ Q → let g (j : ℕ) := (F.filter (fun B => x ∈ B ∧ x ∈ B ∧ (B ∩ Q).card = j)).card; 2 * g 0 + g 1 = 14 + 2 * g 4 + g 3"
+    },
+    {
+      "id": "abundance",
+      "theorem": "Design16.GoodCuts.many",
+      "type": "∀ (D : Finset (Finset (Fin 16))), ((∀ B ∈ D, B.card = 7) ∧ ∀ T : Finset (Fin 16), T.card = 3 → (D.filter (fun B => T ⊆ B)).card = 5) →\nlet h := fun (A : Finset (Fin 16)) (i : ℕ) => (D.filter (fun B => (B ∩ A).card = i)).card\nlet cuts := ((Finset.univ : Finset (Fin 16)).powersetCard 8).filter (fun A => (h A 0 + h A 7 = 0 ∧ h A 1 ≤ 1 ∧ h A 6 ≤ 1) ∧ (0 : Fin 16) ∈ A)\n735 ≤ cuts.card"
+    },
+    {
+      "id": "exchange",
+      "theorem": "Design16.GoodCuts.adjacent",
+      "type": "∀ (D : Finset (Finset (Fin 16))), ((∀ B ∈ D, B.card = 7) ∧ ∀ T : Finset (Fin 16), T.card = 3 → (D.filter (fun B => T ⊆ B)).card = 5) →\nlet h := fun (A : Finset (Fin 16)) (i : ℕ) => (D.filter (fun B => (B ∩ A).card = i)).card\nlet cuts := ((Finset.univ : Finset (Fin 16)).powersetCard 8).filter (fun A => (h A 0 + h A 7 = 0 ∧ h A 1 ≤ 1 ∧ h A 6 ≤ 1) ∧ (0 : Fin 16) ∈ A)\n∃ S ∈ cuts, ∃ T ∈ cuts, S ≠ T ∧ ((S ∩ T).card = 7 ∨ (S ∩ Tᶜ).card = 7)"
+    },
+    {
+      "type": "∀ (D : Finset (Finset (Fin 16))), ((∀ B ∈ D, B.card = 7) ∧ ∀ T : Finset (Fin 16), T.card = 3 → (D.filter (fun B => T ⊆ B)).card = 5) →\nlet h := fun (A : Finset (Fin 16)) (i : ℕ) => (D.filter (fun B => (B ∩ A).card = i)).card\nlet cuts := ((Finset.univ : Finset (Fin 16)).powersetCard 8).filter (fun A => (h A 0 + h A 7 = 0 ∧ h A 1 ≤ 1 ∧ h A 6 ≤ 1) ∧ (0 : Fin 16) ∈ A)\n400 ≤ (cuts.offDiag.filter (fun p => (p.1 ∩ p.2).card = 7 ∨ (p.1 ∩ p.2ᶜ).card = 7)).card",
+      "id": "exchange-count",
+      "theorem": "Design16.GoodCuts.adjacent_density"
+    },
+    {
+      "id": "physical-adjacent-profile-obstruction",
+      "theorem": "Design16.AdjacentObstruction.physical_profile_impossible",
+      "type": "∀ (D : Finset (Finset (Fin 16))),\n ((∀ B ∈ D, B.card = 7) ∧\n  ∀ T : Finset (Fin 16), T.card = 3 → (D.filter fun B => T ⊆ B).card = 5) →\n ∀ (K : Finset (Fin 16)), K.card = 7 → ∀ (x y : Fin 16), x ∉ K → y ∉ K →\n (∀ B ∈ D, let j := (B ∩ K).card\n   if x ∈ B ∧ y ∈ B then j = 1 ∨ j = 4 else\n   if x ∈ B ∨ y ∈ B then j = 3 else j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5) →\n (D.filter (fun B => x ∉ B ∧ y ∉ B ∧ (B ∩ K).card = 3)).card = 3 →\n (D.filter (fun B => x ∉ B ∧ y ∉ B ∧ (B ∩ K).card = 4)).card = 3 →\n (D.filter (fun B => x ∉ B ∧ y ∉ B ∧ (B ∩ K).card = 5)).card = 9 → False"
     }
   ]
 }

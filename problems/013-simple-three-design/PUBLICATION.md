@@ -2,6 +2,12 @@
 
 Version 2.0.0 adds universal intersection restrictions to the original affine-host obstruction. The unrestricted existence question and independent human peer review remain open.
 
+## Version 3.0.0 candidate, 2 December 2026
+
+The candidate adds at least 735 useful unordered bisections, at least 200 unordered adjacent pairs of those bisections, and an analytic exclusion of one specified `00/00` adjacent-cut profile. The public scope is the physical theorem inventory. The prior affine-host and intersection results remain part of the preprint. [Candidate manuscript](paper/paper.pdf) · [Theorem contracts](formal/theorem-contracts.json) · [Prior-work comparison](PRIORITY.md)
+
+The candidate awaits verification of the extracted source archive, hosted CI for the exact candidate revision, and public release checks. Independent human peer review and unrestricted existence remain open. The source distribution and checks are described in the [formal verification instructions](formal/VERIFICATION.md).
+
 ## Verified release 2.0.0
 
 The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/46933643146) passed all three jobs at tagged commit [67a458d7e535](https://github.com/troytsv/project-lemma/commit/67a458d7e535e522852f1dce903a0aa0249c8c92). The extracted archive rebuilt 83 Lean modules, passed 45 literal contracts and transitive axiom audits, and rejected 4 altered contracts. It also reproduced the PDF and bibliography byte for byte.

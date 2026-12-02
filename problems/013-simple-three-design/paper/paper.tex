@@ -2,7 +2,7 @@
 \usepackage[hmargin=1in,vmargin=.92in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 2.0.0},pdfkeywords={block designs, subdesigns, block intersections, parity certificates, affine groups, 05B05, 05B20}}
+\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 3.0.0},pdfkeywords={block designs, subdesigns, block intersections, bisections, parity certificates, affine groups, 05B05, 05B20}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
@@ -10,13 +10,13 @@
 \newcommand{\DD}{\mathcal D}
 \title{Halving and Intersection Restrictions for Triple Designs on Sixteen Points}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{2 December 2026 \enspace$\cdot$\enspace Version 2.0.0}
+\date{2 December 2026 \enspace$\cdot$\enspace Version 3.0.0}
 \begin{document}
 \maketitle
 \begin{abstract}
-Can a simple $3$-$(16,7,5)$ design be obtained by taking half of the blocks of a known $3$-$(16,7,10)$ design? For the affine group of order $80$ used by Kreher, Chee, de Caen, Colbourn and Kramer, the twelve labelled invariant index-ten designs form one isomorphism class, and none admits such a half. We also prove restrictions on every hypothetical index-five design. A four-set occurs in at most four blocks. If a five-set occurs in three blocks, the three pairs outside it are disjoint. It follows that six-point block intersections form a matching and that at least eighty pairs of points cannot be exchanged to obtain one block from another. A four-set in exactly four blocks has at most three outside points occurring in exactly two of the four. The physical statements are checked in Lean~4. Unrestricted existence remains open.
+The twelve labelled simple $3$-$(16,7,10)$ designs invariant under the specified affine group of order $80$ form one isomorphism class and admit no $3$-$(16,7,5)$ half. In any hypothetical simple index-five design, a four-set occurs in at most four blocks. A five-set in three blocks has disjoint outside pairs, so six-point intersections form a matching. At a four-set in exactly four blocks, at most three outside points occur in exactly two of the four. There are at least $735$ useful bisections and at least $200$ unordered adjacent pairs of them. Each useful cut is crossed by every block and has at most one singleton intersection per side. One specific joint profile at adjacent cuts is impossible. Lean~4 checks the physical statements. Unrestricted existence remains open.
 \end{abstract}
-\noindent\textbf{Keywords}\quad block designs, subdesigns, block intersections, parity certificates, affine groups\\
+\noindent\textbf{Keywords}\quad block designs, subdesigns, block intersections, bisections, parity certificates, affine groups\\
 \textbf{Mathematics Subject Classification (2020)}\quad 05B05, 05B20
 
 \section{The selection problem}
@@ -125,21 +125,104 @@ Fix any quartet $Q$. For $j=0,\ldots,4$, let $M_j$ be the incidence matrix with 
 \end{equation}
 where $J$ is the all-ones matrix and $I$ is the identity on the outside points. The pair counts on the zero-root layer follow from the one-, three- and four-root layers. The two-root layer cancels from the calculation.
 
+\section{Many useful bisections}\label{sec:cuts}
+For a point set $S$ of size eight let $h_i(S)$ count blocks meeting $S$ in exactly $i$ points. The unordered split $\{S,S^{c}\}$ is \emph{useful} if $h_0=h_7=0$ and $h_1,h_6\le1$. Complementing the side reverses the histogram. Two distinct bisections are \emph{adjacent} if sides can be chosen that meet in seven points. They differ by a single exchange, and together mark cells of sizes $7,1,1,7$.
+
+Cameron and Soicher developed block intersection polynomials for bounding the distribution of block intersections with a fixed point set \cite{cameron-soicher}. Soicher extended the method to higher-order intersection numbers \cite{soicher}. We sum a quadratic function of the ordinary intersection counts over all bisections by turning it into a weight on pairs of blocks. These bounds apply to every hypothetical design, including those with trivial automorphism group under Naki\'c's theorem \cite{nakic}.
+
+\begin{theorem}\label{thm:useful}
+Among the $6{,}435$ unordered bisections of the point set of $\DD$, at least $735$ are useful. At least $200$ unordered pairs of distinct useful bisections are adjacent.
+\end{theorem}
+\begin{proof}
+Suppress $S$ in $h$ and write $\overline h_i=h_{7-i}$. Let $T(h)$ be the sum over unordered pairs of distinct blocks of a symmetric weight $w(i,j)$, where $i,j$ are the two intersection sizes with $S$. Its only nonzero entries for $i\le j$ are
+\[
+\begin{array}{c|rrrrrr}
+(i,j)&(0,0)&(0,1)&(0,3)&(0,7)&(1,1)&(1,6)\\ \hline
+w(i,j)&176&21&-8&-78&-12&5 .
+\end{array}
+\]
+Give the bisection the score
+\[
+P(h)=16+300(h_0+h_7)-8(h_1+h_6)+T(h)+T(\overline h).
+\]
+The four binomial moments of $h$ in \eqref{eq:moments} are $(80,280,392,280)$. They imply
+\[
+6(h_0+h_7)+3(h_1+h_6)+h_2+h_5=32.
+\]
+To check the score bound, take $a=h_0,b=h_1,c=h_6,d=h_7$ in their finite nonnegative ranges given by this equation. The moments determine
+\[
+h_2=16-10a-4b+c+4d,\qquad h_3=24+20a+6b-4c-15d,
+\]
+and determine $h_5,h_4$ by reversing $(a,b,c,d)$. Discard negative middle entries and evaluate $P(h)$, using $h_i(h_i-1)/2$ for equal-size pairs and $h_i h_j$ for unequal-size pairs. This gives $P(h)\le0$ on every non-useful histogram.
+
+\begin{samepage}
+\noindent The useful histograms and scores, up to reversal, are
+\begin{center}
+\begin{tabular}{c|r}
+$(h_0,h_1,h_2,h_3,h_4,h_5,h_6,h_7)$ & $P(h)$\\ \hline
+$(0,0,16,24,24,16,0,0)$ & 16\\
+$(0,0,17,20,30,12,1,0)$ & 8\\
+$(0,1,13,26,26,13,1,0)$ & 10 .
+\end{tabular}
+\end{center}
+\end{samepage}
+
+We now sum $P$ over the bisections. A fixed heptad meets respectively $9,252,252,9$ oriented eight-sets in $0,1,6,7$ points. For a pair of distinct heptads with overlap $\ell$, the sum of $w$ over the oriented eight-sets is
+\[
+p(\ell)=668-308\ell+68\binom{\ell}{2}-12\binom{\ell}{3}.
+\]
+Indeed, the cells common to both, exclusive to either, and outside both have sizes $\ell,7-\ell,7-\ell,2+\ell$. For each $a+b+c+d=8$, multiply the four binomial coefficients choosing $a,b,c,d$ from those cells by $w(a+b,a+c)$. The resulting sums for $\ell=0,\ldots,6$ are $668,360,120,-64,-204,-312,-400$, the values of $p$.
+
+For a fixed block, the overlap moments against the other 79 blocks are $79,238,273,140$, by \eqref{eq:moments} with $W$ that block and its own contribution removed. The sum of $p$ over the other blocks is therefore $-3{,}648$. The unordered block pairs contribute $-145{,}920$ to the sum of $T(h)+T(\overline h)$ over the unordered cuts, because that expression considers both orientations once. The full sum is
+\[
+16\cdot6{,}435+300\cdot720-8\cdot20{,}160-145{,}920=11{,}760.
+\]
+At most 16 comes from each useful cut and at most zero from every other cut. This gives at least $735$ useful cuts.
+
+Each useful cut contains $16$ seven-sets in its two sides. None is a block, so at most $\binom{16}{7}-80=11{,}360$ distinct seven-sets can be used in this count. A seven-set contained in the sides of $r\ge1$ useful cuts witnesses $\binom r2\ge r-1$ adjacent pairs. Thus the number of witnesses, counted with their seven-sets, is at least $16\cdot735-11{,}360=400$. Distinct cuts sharing one such seven-set share exactly two, one on each matching side, and the remaining two cells are singletons. Each adjacent pair is counted twice. This gives at least $200$ pairs.
+\end{proof}
+
+\section{An impossible profile at adjacent cuts}\label{sec:obstruction}
+Orient adjacent cuts as $F\cup\{p\}$ and $F\cup\{q\}$ with $|F|=7$. For each of the four possibilities for which of $p,q$ a block contains, count its intersection sizes with $F$.
+
+\begin{theorem}\label{thm:adjacent-obstruction}
+The four layers of $\DD$ cannot have the following joint profile. Both cut histograms for this profile would be $(0,0,16,24,24,16,0,0)$.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{Points contained from }\{p,q\} &0&1&2&3&4&5&6&7\\ \hline
+\text{Neither}&0&0&9&3&3&9&0&0\\
+p\text{ only}&0&0&0&21&0&0&0&0\\
+q\text{ only}&0&0&0&21&0&0&0&0\\
+\text{Both}&0&7&0&0&7&0&0&0
+\end{array}
+\]
+\end{theorem}
+\newpage
+\begin{proof}
+For a pair $e$ in $F$ let $z_j(e)$ count blocks with neither root that contain $e$ and meet $F$ in $j$ points. If $w$ blocks through both roots contain $e$, they each meet $F$ in four points, and each single-root layer has $5-w$ blocks containing $e$, all meeting $F$ in three points. The five triples obtained by adding one point of $F$ to $e$ give $25$ incidences. The three rooted layers account for $2w+2(5-w)=10$, so
+\[
+z_3(e)+2z_4(e)+3z_5(e)=15.
+\]
+Summing over the six pairs through a point $i\in F$ and dividing by two gives $z_3(i)+3z_4(i)+6z_5(i)=45$, with the analogous point counts. Every $z_3(i)$ is divisible by three. Since there are three size-three projections, all three are copies of the same triple $T$. The pair equation now gives $3\mid z_4(e)$ for every pair $e$, so the three size-four projections are also copies of a single set $Q$.
+
+Divide the point equation by three and take it modulo two. Every point of $F$ lies in exactly one of $T,Q$. A point of $T$ must then belong to seven of the nine size-five projections. The pair equation requires four occurrences for each pair of $T$. Two subsets of size seven of the nine distinct blocks have at least five common blocks. This is a contradiction, and the reasoning allows repeated projections of distinct blocks.
+\end{proof}
+
 \section{What the exclusion leaves open}
 Suppose $\DD$ is \emph{any} simple $3$-$(16,7,5)$ design. Under a uniformly random permutation $\pi$ of the points, a given seven-set lands on any fixed seven-set with probability $1/\binom{16}{7}$. Therefore
 \[
 \mathbb E\,|\DD\cap\pi\DD|=\frac{80^2}{11{,}440}<1.
 \]
-For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a simple index-ten design containing $\DD$. Thus unrestricted existence is equivalent to existence of a halvable simple index-ten host. Theorem~\ref{thm:main} removes one isomorphism class of hosts, and Theorems~\ref{thm:four}--\ref{thm:doubles} give necessary conditions on any candidate half. The existence question remains open.
+For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a simple index-ten design containing $\DD$. Thus unrestricted existence is equivalent to existence of a halvable simple index-ten host. Theorem~\ref{thm:main} removes one isomorphism class of hosts, and Theorems~\ref{thm:four}--\ref{thm:adjacent-obstruction} give necessary conditions on any candidate half. The adjacent bisections can be fixed by relabelling before searching for blocks, and the displayed joint profile can be omitted from that search. The existence question remains open.
 
 \section*{Verification and data availability}
-Lean~4 checks the physical point and block statements in all five theorems, the affine enumeration and isomorphisms, the exterior-block conclusion, and the disjoint-copy construction. It also checks the diagonal and off-diagonal equations underlying \eqref{eq:gram}. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. An independent program regenerates the affine group, checks all seven-sets, all orbit pairs and the individual parity witnesses, and rejects deliberately corrupted witnesses. Historical priority for the application-specific restrictions remains unresolved. Independent human peer review is pending.
+Lean~4 checks the physical point and block statements in all seven theorems, including the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, and the diagonal and off-diagonal equations underlying \eqref{eq:gram}. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the affine calculations and the bisection weights. Historical priority for the application-specific restrictions remains unresolved. Independent human peer review is pending.
 
-\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v2.0.0/problems/013-simple-three-design}{tagged source tree} and the \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{versioned release} contain the manuscript, pinned Lean development, independently stated theorem contracts, and replay commands. The original affine treatment remains available as the \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{version 1.0.0 release}.
+\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0}{version 3.0.0 release} provides the \href{https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v3.0.0/simple-three-design-v3.0.0.pdf}{manuscript PDF} and source archive. The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v3.0.0/problems/013-simple-three-design/formal}{tagged Lean sources} include independently stated theorem contracts and replay commands. Earlier versions remain available as the \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{version 1.0.0 release} and \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{version 2.0.0 release}.
 
 \newpage
 \section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested this investigation, formal verification and publication. OpenAI Codex systems located and interpreted the source construction, developed the host and intersection arguments, implemented the searches and parity certificates, wrote and checked the Lean proofs, and drafted and revised the paper. GPT-6.2 Sol subagents developed and independently checked parts of the enumerations, mathematics, certificates and formal proofs. The historical construction and prior results are credited to their published authors.
+\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested this investigation, formal verification and publication. OpenAI Codex systems located and interpreted the source construction, developed the host, intersection and bisection arguments, implemented the searches and certificates, wrote and checked the Lean proofs, and drafted and revised the paper. GPT-6.2 Sol subagents developed and independently checked parts of the enumerations, mathematics, certificates and formal proofs. The historical construction and prior results are credited to their published authors.
 \paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
 \paragraph{Competing interests.} The author declares no competing interests.
 \paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.

@@ -13,6 +13,25 @@ The v2.0.0 replay covers 83 modules, 45 literal theorem contracts and four
 altered-statement controls. The 36 v1 contracts and their three controls
 are included in those totals.
 
+## Useful cuts and the adjacent profile in v3.0.0
+
+The v3.0.0 replay covers 96 modules, 49 literal theorem contracts and seven
+altered-statement controls. It retains the full v2 inventory and its four
+controls. Three new controls change 735 cuts to 736, 400 ordered exchanges to
+401, and nine unmarked-layer quints to ten.
+
+| Exact proposition | Lean declaration |
+| --- | --- |
+| At least 735 unordered useful bisections | `Design16.GoodCuts.many` |
+| Two distinct useful bisections are related by a single exchange | `Design16.GoodCuts.adjacent` |
+| At least 400 ordered pairs of useful bisections are related by a single exchange | `Design16.GoodCuts.adjacent_density` |
+| The specified nine-point projection cannot occur | `Design16.AdjacentObstruction.physical_profile_impossible` |
+
+Use `python3 -B checks/useful_cuts.py` from the problem directory to
+reproduce the cut constants without Lean. The checker enumerates all
+oriented eight-point sides and verifies its physical index-ten control
+on all 560 triples using the explicit host masks in `formal/HalvingHostChee.lean`.
+
 ## Physical incidence additions in v2.0.0
 
 | Exact proposition | Lean declaration |
