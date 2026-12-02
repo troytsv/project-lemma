@@ -5,7 +5,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 [Project Lemma homepage](https://troytsv.github.io/project-lemma/)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 018 · An Exact Eventual Formula for Pair Coverings with Fourteen Blocks · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v4.0.0/fourteen-block-deficits-v4.0.0.pdf) · [Version 4.0.0](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.0)
+**Latest preprint** · 005 · Twenty-Two Outcomes for Chomp on Interval-Generated Numerical Semigroups · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.0/interval-semigroup-chomp-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index
