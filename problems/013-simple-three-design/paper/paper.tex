@@ -2,7 +2,7 @@
 \usepackage[hmargin=1in,vmargin=.92in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 3.0.0},pdfkeywords={block designs, subdesigns, block intersections, bisections, parity certificates, affine groups, 05B05, 05B20}}
+\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 4.0.0},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, affine groups, 05B05, 05B20}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
@@ -10,13 +10,13 @@
 \newcommand{\DD}{\mathcal D}
 \title{Halving and Intersection Restrictions for Triple Designs on Sixteen Points}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{2 December 2026 \enspace$\cdot$\enspace Version 3.0.0}
+\date{2 December 2026 \enspace$\cdot$\enspace Version 4.0.0}
 \begin{document}
 \maketitle
 \begin{abstract}
-The twelve labelled simple $3$-$(16,7,10)$ designs invariant under the specified affine group of order $80$ form one isomorphism class and admit no $3$-$(16,7,5)$ half. In any hypothetical simple index-five design, a four-set occurs in at most four blocks. A five-set in three blocks has disjoint outside pairs, so six-point intersections form a matching. At a four-set in exactly four blocks, at most three outside points occur in exactly two of the four. There are at least $735$ useful bisections and at least $200$ unordered adjacent pairs of them. Each useful cut is crossed by every block and has at most one singleton intersection per side. One specific joint profile at adjacent cuts is impossible. Lean~4 checks the physical statements. Unrestricted existence remains open.
+The twelve labelled simple $3$-$(16,7,10)$ designs invariant under the specified affine group of order $80$ form one isomorphism class and admit no $3$-$(16,7,5)$ half. In any hypothetical simple index-five design, a four-set occurs in at most four blocks. A five-set in three blocks has disjoint outside pairs, so six-point intersections form a matching. At a four-set in exactly four blocks, at most three outside points occur in exactly two of the four. There are at least $735$ useful bisections and at least $200$ unordered adjacent pairs of them. Each useful cut is crossed by every block and has at most one singleton intersection per side. One specific joint profile at adjacent cuts is impossible. We also prove that in a simple $2$-$(15,6,5)$ design with triple multiplicities one and two, the block-disjointness graph consists of seven pentagons. Lean~4 checks the physical statements. Unrestricted existence remains open.
 \end{abstract}
-\noindent\textbf{Keywords}\quad block designs, subdesigns, block intersections, bisections, parity certificates, affine groups\\
+\noindent\textbf{Keywords}\quad block designs, subdesigns, block intersections, bisections, Lee codes, affine groups\\
 \textbf{Mathematics Subject Classification (2020)}\quad 05B05, 05B20
 
 \section{The selection problem}
@@ -208,6 +208,8 @@ Summing over the six pairs through a point $i\in F$ and dividing by two gives $z
 Divide the point equation by three and take it modulo two. Every point of $F$ lies in exactly one of $T,Q$. A point of $T$ must then belong to seven of the nine size-five projections. The pair equation requires four occurrences for each pair of $T$. Two subsets of size seven of the nine distinct blocks have at least five common blocks. This is a contradiction, and the reasoning allows repeated projections of distinct blocks.
 \end{proof}
 
+\input{derived}
+
 \section{What the exclusion leaves open}
 Suppose $\DD$ is \emph{any} simple $3$-$(16,7,5)$ design. Under a uniformly random permutation $\pi$ of the points, a given seven-set lands on any fixed seven-set with probability $1/\binom{16}{7}$. Therefore
 \[
@@ -216,13 +218,12 @@ Suppose $\DD$ is \emph{any} simple $3$-$(16,7,5)$ design. Under a uniformly rand
 For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a simple index-ten design containing $\DD$. Thus unrestricted existence is equivalent to existence of a halvable simple index-ten host. Theorem~\ref{thm:main} removes one isomorphism class of hosts, and Theorems~\ref{thm:four}--\ref{thm:adjacent-obstruction} give necessary conditions on any candidate half. The adjacent bisections can be fixed by relabelling before searching for blocks, and the displayed joint profile can be omitted from that search. The existence question remains open.
 
 \section*{Verification and data availability}
-Lean~4 checks the physical point and block statements in all seven theorems, including the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, and the diagonal and off-diagonal equations underlying \eqref{eq:gram}. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the affine calculations and the bisection weights. Historical priority for the application-specific restrictions remains unresolved. Independent human peer review is pending.
+Lean~4 checks the physical point and block statements in the host, intersection, bisection and pentagon theorems, including the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, and the diagonal and off-diagonal equations underlying \eqref{eq:gram}. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the affine calculations, bisection weights, labelled path extensions and signed pentagon certificate. The reduction to Lee distance is checked on physical blocks. Polak's code classification and Eslami's extension calculation are cited results. Historical priority for the application-specific restrictions remains unresolved. Independent human peer review is pending.
 
-\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0}{version 3.0.0 release} provides the \href{https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v3.0.0/simple-three-design-v3.0.0.pdf}{manuscript PDF} and source archive. The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v3.0.0/problems/013-simple-three-design/formal}{tagged Lean sources} include independently stated theorem contracts and replay commands. Earlier versions remain available as the \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{version 1.0.0 release} and \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{version 2.0.0 release}.
+\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0}{version 4.0.0 release} provides the \href{https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v4.0.0/simple-three-design-v4.0.0.pdf}{manuscript PDF} and source archive. The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v4.0.0/problems/013-simple-three-design/formal}{tagged Lean sources} include independently stated theorem contracts and replay commands. Earlier versions remain available as the \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{version 1.0.0 release}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{version 2.0.0 release} and \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0}{version 3.0.0 release}.
 
-\newpage
 \section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested this investigation, formal verification and publication. OpenAI Codex systems located and interpreted the source construction, developed the host, intersection and bisection arguments, implemented the searches and certificates, wrote and checked the Lean proofs, and drafted and revised the paper. GPT-6.2 Sol subagents developed and independently checked parts of the enumerations, mathematics, certificates and formal proofs. The historical construction and prior results are credited to their published authors.
+\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested this investigation, formal verification and publication. OpenAI Codex systems located and interpreted the source construction, developed the host, intersection, bisection and pentagon arguments, implemented the searches and certificates, wrote and checked the Lean proofs, and drafted and revised the paper. GPT-6.2 Sol subagents developed and independently checked parts of the enumerations, mathematics, certificates and formal proofs. The historical construction and prior results are credited to their published authors.
 \paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
 \paragraph{Competing interests.} The author declares no competing interests.
 \paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.

@@ -2,6 +2,10 @@
 
 Suppose eighty distinct seven-point blocks cover every triple on sixteen points exactly five times. Then at least 735 ways to split the points into two equal halves satisfy the paper’s bisection conditions, and at least 200 pairs of these splits differ by a single exchange. Version 3 also rules out one pattern of block counts on two adjacent cuts. Whether the design exists remains open. [Manuscript](paper/paper.pdf) · [Prior-work comparison](PRIORITY.md)
 
+## Version 4.0.0 candidate
+
+The revised manuscript proves the balanced-derived pentagon theorem and explains the resulting restriction using the published classifications of Polak and Eslami. The exact-source hosted verification and archival release are recorded after completion.
+
 ## Verified release 3.0.0
 
 The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/46945052424) passed all three jobs at tagged commit [9d950d3a3ed0](https://github.com/troytsv/project-lemma/commit/9d950d3a3ed07e7f079cbc0a8dc390331c209d1e). The extracted archive rebuilt 96 Lean modules, passed 49 literal contracts and transitive axiom audits, and rejected 7 altered contracts. It also reproduced the PDF and bibliography byte for byte.

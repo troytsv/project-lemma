@@ -1,5 +1,12 @@
 # Formal verification
 
+## The balanced derived family in v4.0.0
+
+The replay covers 111 Lean modules, 54 literal contracts and ten altered-statement controls. All v3 contracts and controls are included. Starting from physical incidence counts, the kernel proves the seven-pentagon decomposition and reconstructs the given blocks from fifteen distinct words of mutual Lee distance nine. Separate contracts check the action of the order-seven permutation on the explicit model from Polak’s equation (8.13). New negative controls change five pentagon vertices to six, the code distance from nine to eight, and the period of the point permutation from seven to six. The code uniqueness theorem and Eslami’s extension exclusion are literature inputs to the final application.
+
+The independent Python check follows labelled blocks around a cycle and tests its signed certificate with integer arithmetic. It also checks a rational completion of the six-block prefix. [Independent check and controls](../checks/balanced/README.md)
+
+
 Lean 4.36.0 and the upstream Git revisions pinned in [lake-manifest.json](lake-manifest.json) reproduce the proof. From this folder run:
 
 ```sh

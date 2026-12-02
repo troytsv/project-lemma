@@ -32,6 +32,14 @@ The proof gives a score to each split based on how pairs of tests meet its two s
 
 Suppose two useful splits have sides that share seven features, with one extra feature on each side. A search can fix these seven shared features and the two extra features by renaming them. The paper then excludes one precise profile of the test layers containing neither extra feature, only the first, only the second, or both. In that profile both splits would have 16 tests meeting a selected side in two features, 24 in three, 24 in four, and 16 in five. The proof uses counts on individual pairs of shared features to exclude the four-layer profile. The two total histograms by themselves do not specify those layers.
 
+## What if every group of four were nearly as balanced as possible?
+
+Pick a feature and call it A. Exactly 35 tests contain A. Cross it out of those 35 test descriptions. Every pair of the remaining features now appears together five times, because that pair together with A is a triple of the original suite. But different triples of the remaining features need not turn up equally often. There are 700 appearances to distribute among 455 triples. The closest possible counts would be one and two.
+
+Suppose the counts really were that even. Draw a dot for each of the 35 tests and join two dots whenever the tests have no remaining feature in common. The proof shows that every dot has two neighbours. That alone permits a long loop, or many short ones. But following the loop fixes each next test so tightly that seven consecutive tests would leave too little room to finish the other 28. The only possible picture is **seven separate pentagons**.
+
+This picture connects the test-suite question to an older result about codes. Give each feature a string of seven digits, one for each pentagon. The digits record where that feature occurs on the ring. The strings reconstruct the original tests. Sven Polak classified the possible strings, and Ziba Eslami had already tested whether the resulting neighbourhood could occur in a complete suite. It cannot. So whichever feature you choose as A, some group of four containing it must appear in no tests at all or in at least three tests. That helps a search discard an entire strategy. It leaves open whether a suitably *uneven* collection of 80 tests exists.
+
 ## Why looking at larger suites still makes sense
 
 Suppose a successful 80-test suite existed. Shuffle its sixteen feature names uniformly at random. For any original test and any one shuffled test, the chance they agree is one in 11,440. There are only 6,400 pairs to compare. The average number of matches is therefore less than one. Some shuffle must give zero matches. Combining those two suites would give a simple 160-test suite with ten appearances per triple, split into two valid halves by construction.

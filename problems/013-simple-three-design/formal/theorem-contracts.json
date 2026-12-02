@@ -15,7 +15,9 @@
     "QuartetResidual",
     "CutKernelAudit",
     "GoodCutDensity",
-    "AdjacentObstruction"
+    "AdjacentObstruction",
+    "PhysicalLee",
+    "PolakExample"
   ],
   "claims": [
     {
@@ -262,6 +264,31 @@
       "id": "physical-adjacent-profile-obstruction",
       "theorem": "Design16.AdjacentObstruction.physical_profile_impossible",
       "type": "∀ (D : Finset (Finset (Fin 16))),\n ((∀ B ∈ D, B.card = 7) ∧\n  ∀ T : Finset (Fin 16), T.card = 3 → (D.filter fun B => T ⊆ B).card = 5) →\n ∀ (K : Finset (Fin 16)), K.card = 7 → ∀ (x y : Fin 16), x ∉ K → y ∉ K →\n (∀ B ∈ D, let j := (B ∩ K).card\n   if x ∈ B ∧ y ∈ B then j = 1 ∨ j = 4 else\n   if x ∈ B ∨ y ∈ B then j = 3 else j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5) →\n (D.filter (fun B => x ∉ B ∧ y ∉ B ∧ (B ∩ K).card = 3)).card = 3 →\n (D.filter (fun B => x ∉ B ∧ y ∉ B ∧ (B ∩ K).card = 4)).card = 3 →\n (D.filter (fun B => x ∉ B ∧ y ∉ B ∧ (B ∩ K).card = 5)).card = 9 → False"
+    },
+    {
+      "id": "physical-ideal-intersections",
+      "theorem": "Design16.IdealDerived.physical_ideal_intersections",
+      "type": "∀ (E : Finset (Finset (Fin 15))),\n      (∀ C ∈ E, C.card = 6) →\n      (∀ P : Finset (Fin 15), P.card = 2 →\n        (E.filter (fun C => P ⊆ C)).card = 5) →\n      (∀ T : Finset (Fin 15), T.card = 3 →\n        (E.filter (fun C => T ⊆ C)).card = 1 ∨ (E.filter (fun C => T ⊆ C)).card = 2) →\n      ∀ C ∈ E, (∀ D ∈ E, D ≠ C →\n        (C ∩ D).card = 0 ∨ (C ∩ D).card = 2 ∨ (C ∩ D).card = 3) ∧\n        (E.filter (fun D => Disjoint C D)).card = 2"
+    },
+    {
+      "id": "physical-disjointness-pentagons",
+      "theorem": "Design16.LeePentagons.physical_pentagons",
+      "type": "\n  ∀ (E : Finset (Finset (Fin 15))) (six : ∀ B, B ∈ E → B.card = 6),\n    (∀ P : Finset (Fin 15), P.card = 2 → (E.filter (fun B => P ⊆ B)).card = 5) →\n    (∀ T : Finset (Fin 15), T.card = 3 →\n      (E.filter (fun B => T ⊆ B)).card = 1 ∨ (E.filter (fun B => T ⊆ B)).card = 2) →\n    ∀ C : (Design16.LeePentagons.disjointnessGraph E six).ConnectedComponent, C.supp.ncard = 5\n"
+    },
+    {
+      "id": "balanced-to-lee-code",
+      "theorem": "Design16.PhysicalLee.balanced_to_lee_code",
+      "type": "∀ (family : Finset (Finset (Fin 15))),\n  (∀ B ∈ family, B.card = 6) →\n  (∀ T : Finset (Fin 15), T.card = 2 → (family.filter (fun B => T ⊆ B)).card = 5) →\n  (∀ T : Finset (Fin 15), T.card = 3 →\n      (family.filter (fun B => T ⊆ B)).card = 1 ∨\n      (family.filter (fun B => T ⊆ B)).card = 2) →\n  ∃ code : Fin 15 → Fin 7 → Fin 5, Function.Injective code ∧\n      family = (Finset.univ : Finset (Fin 7 × Fin 5)).image\n        (fun q => Finset.univ.filter (fun x => code x q.1 = q.2 ∨ code x q.1 = q.2+1)) ∧\n      ∀ x y : Fin 15, x ≠ y →\n        Finset.sum (Finset.univ : Finset (Fin 7))\n          (fun d => min (code x d-code y d).val (code y d-code x d).val) = 9"
+    },
+    {
+      "id": "model-shift-period-seven",
+      "theorem": "Design16.PolakExample.order_seven",
+      "type": "(∀ x : Fin 15, ((Design16.PolakExample.shift : Fin 15 → Fin 15)^[7]) x = x) ∧ Design16.PolakExample.shift 0 = 1"
+    },
+    {
+      "id": "model-shift-preserves-six-sets",
+      "theorem": "Design16.PolakExample.preserves_blocks",
+      "type": "(Design16.PolakExample.blocks.image (fun B => B.map Design16.PolakExample.shift.toEmbedding)) = Design16.PolakExample.blocks"
     }
   ]
 }
