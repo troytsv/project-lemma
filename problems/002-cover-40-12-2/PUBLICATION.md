@@ -2,13 +2,21 @@
 
 **Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)**
 
-Troy Valiyaparampil (Independent researcher) is the sole author. The manuscript credits OpenAI Codex for the mathematical, computational, formalization and manuscript work, and GPT-6.2 Sol for independent checks. The local editorial revision is complete. Public release and independent human peer review remain pending.
+## GitHub release v2.0.0 · 1 December 2026
+
+GitHub release 464298499 publishes the five sealed v2.0.0 assets. The public tag resolves to `b2a7095513f6a0a539264e7745b04f254dc306a2`. An anonymous download audit matched all five asset sizes and SHA-256 digests. The ZIP source audit matched 710 files to the tagged tree and verified the manuscript PDF. [Release assets](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/cover-40-12-2-v2.0.0)
+
+The original named GitHub workflow was interrupted three times in its Lean support job, after 75, 112, and 75 of the 358 support modules. Its final theorem gate did not run. Troy approved the completed supplemental hosted replay of the exact tagged proof checkout. The supplemental controller used a separate commit, `fa6ee2d1dbdfb22e9fec5d6a9b4caffe6acfdb07`. [Original workflow](https://github.com/troytsv/project-lemma/actions/runs/46578930653) · [Completed hosted replay](https://github.com/troytsv/project-lemma/actions/runs/46665682010)
+
+The final hosted gate checked the exact source revision, pinned Lean toolchain and library artifacts, source and binary digests, and predecessor receipts for every shard. Across the replays, it joined 358 support modules, 2,437 layout modules, and four gate modules. All 42 theorem contracts and their axiom checks passed. The receipt records provider workflows, successful job IDs, archive and receipt digests, and sealed asset checks. [Hosted verification and publication receipt](hosted-exact-source-receipt.json)
+
+Troy Valiyaparampil (Independent researcher) is the sole author. The manuscript credits OpenAI Codex for the mathematical, computational, formalization and manuscript work, and GPT-6.2 Sol for independent checks. Independent human peer review remains pending.
 
 **Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 42 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
 
-The frozen clean build at commit `98570b1772414fb1d5a28d41e04a408affd82d60` rebuilt 2,790 Lean modules and passed its 39-contract gate. The empty-start run resumed after 1,161 modules using its own hash-checked receipts. Its elapsed wall time includes the interruption. A separate replay of the frozen source archive reused those checked modules and passed all 42 contracts, including the three original-frame additions. The local review package supplies `principal-gate.log`, `full-gate.log`, `archive-audit.json`, `archive-gate.log` and `conventional-replay.log`. A separate local closure receipt records the audit and verification of the final editorial archive. External release and registration are pending.
+The frozen clean build at commit `98570b1772414fb1d5a28d41e04a408affd82d60` rebuilt 2,790 Lean modules and passed its 39-contract gate. The empty-start run resumed after 1,161 modules using its own hash-checked receipts. Its elapsed wall time includes the interruption. A separate replay of the frozen source archive reused those checked modules and passed all 42 contracts, including the three original-frame additions. The local review package supplies `principal-gate.log`, `full-gate.log`, `archive-audit.json`, `archive-gate.log` and `conventional-replay.log`. A separate local closure receipt records the audit and verification of the final editorial archive. External registration is pending.
 
-## Recommendation for the next release
+## Prepublication recommendation
 
 Recommend a GitHub release of the reviewed snapshot after its source-archive replay passes and Troy authorizes publication. Preserve the known constructions' attribution and qualify the forty-point priority claim. The sixteen-block witness predates this investigation. Its new mathematical contribution under review is the exclusion of fifteen blocks.
 

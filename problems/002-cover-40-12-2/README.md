@@ -1,6 +1,6 @@
 # Problem 002 · Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)
 
-**Local review v2.0.0, 30 November 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 42 theorem contracts passed the local statement and axiom audit, including the exact value sixteen, the full ratio family and the scaled bipartite theorem. The independent conventional replay passed all ten commands. The result is available for private review. [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
+**Public research preprint v2.0.0, 1 December 2026.** Lean 4.36.0 verifies that fifteen indexed blocks of capacity twelve cannot cover all pairs on forty points. All 42 theorem contracts passed a hosted replay of the exact tagged source, including the exact value sixteen, the full ratio family, and the scaled bipartite theorem. The independent conventional replay passed all ten commands. [Release assets](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0) · [Manuscript](paper/paper.pdf) · [Unconditional Lean proof](formal/Problem002.lean) · [Reproduction](formal/VERIFICATION.md) · [Historical priority review](solution/PRIORITY.md)
 
 ## Earlier local checkpoints
 
