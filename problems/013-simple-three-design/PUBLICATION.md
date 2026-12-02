@@ -1,12 +1,20 @@
 # Problem 013 publication record
 
-Version 2.0.0 adds universal intersection restrictions to the original affine-host obstruction. The unrestricted existence question and independent human peer review remain open.
+Version 3.0.0 adds physical proofs of at least 735 useful unordered bisections, at least 200 unordered adjacent pairs, and one impossible pattern on two adjacent cuts. Unrestricted existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Prior-work comparison](PRIORITY.md)
 
-## Version 3.0.0 candidate, 2 December 2026
+## Verified release 3.0.0
 
-The candidate adds at least 735 useful unordered bisections, at least 200 unordered adjacent pairs of those bisections, and an analytic exclusion of one specified `00/00` adjacent-cut profile. The public scope is the physical theorem inventory. The prior affine-host and intersection results remain part of the preprint. [Candidate manuscript](paper/paper.pdf) · [Theorem contracts](formal/theorem-contracts.json) · [Prior-work comparison](PRIORITY.md)
+The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/46945052424) passed all three jobs at tagged commit [9d950d3a3ed0](https://github.com/troytsv/project-lemma/commit/9d950d3a3ed07e7f079cbc0a8dc390331c209d1e). The extracted archive rebuilt 96 Lean modules, passed 49 literal contracts and transitive axiom audits, and rejected 7 altered contracts. It also reproduced the PDF and bibliography byte for byte.
 
-The candidate awaits verification of the extracted source archive, hosted CI for the exact candidate revision, and public release checks. Independent human peer review and unrestricted existence remain open. The source distribution and checks are described in the [formal verification instructions](formal/VERIFICATION.md).
+The independent cut check enumerated the ninety possible single-side histograms, reconstructed the cut interaction for all seven block overlap sizes, and checked the double count against the 160-block index-ten design. The affine and intersection checks from the previous release also passed.
+
+The [public release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0) has three assets. Anonymous downloads matched the published hashes, and all 184 ZIP entries matched the tagged distribution. [Release receipt](publication-actions/v3.0.0.github.release/outcome.json)
+
+| Asset | SHA-256 |
+|---|---|
+| `SHA256SUMS.txt` | `77ab59654768b467ff255a47994c87b0a41f5a0ad5d4b15eab2abbbbc91b219a` |
+| `simple-three-design-v3.0.0-sources.zip` | `2db3d214d64505f6bfd412a780c02647ee7afdc1bc9bcf7edc79ddc8d6ab4b56` |
+| `simple-three-design-v3.0.0.pdf` | `f0ef325e69ee3878d2f139fcac1c6299a57f346c4ae4da3312d2d26198117d65` |
 
 ## Verified release 2.0.0
 
