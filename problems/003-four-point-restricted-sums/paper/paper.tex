@@ -1,26 +1,26 @@
 \documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.87in]{geometry}
+\usepackage[hmargin=1in,vmargin=.76in]{geometry}
 \usepackage{amsmath,amssymb}
 \DeclareMathSizes{10}{10}{8}{7}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Four-Point Reflection Expansion and Critical Restricted Sumsets in Prime Cyclic Groups},pdfauthor={Troy Valiyaparampil}}
+\hypersetup{pdftitle={Four-Point Reflection Expansion and Critical Restricted Sumsets in Prime Cyclic Groups},pdfauthor={Troy Valiyaparampil},pdfkeywords={11B13, 11B30, restricted sumsets, critical pairs, sums of dilates}}
 \newtheorem{theorem}{Theorem}
 \newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
 \newcommand{\Fp}{\mathbb F_p}
 \newcommand{\rsum}{\mathbin{\widehat{+}}}
 \title{Four-Point Reflection Expansion and Critical Restricted Sumsets in Prime Cyclic Groups}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0\\[2pt]
+\date{2 December 2026 \enspace$\cdot$\enspace Version 1.0.1\\[2pt]
  {\small Research preprint}}
 \begin{document}
 \maketitle
 \begin{abstract}
 Let \(A,B\subseteq\Fp\), where \(p\) is prime, \(|B|=4\), \(k=|A|\ge7\),
 and \(k+8\le p+1\). If the restricted sumset has size \(k+2\), then
-the ordinary sumset cannot have size \(p-1\). This is the four-point
-case of the upper endpoint of the open band described by Li, Long and
-Liang. Their defect reduction gives a four-point set with at most seven
-off-diagonal reflections. We show that a four-point set with no nontrivial
+the ordinary sumset cannot have size \(p-1\). This follows from
+Zhang and Li's earlier classification. We give an independent
+Lean-verified proof via the defect reduction of Li, Long and Liang.
+We show that a four-point set with no nontrivial
 three-term arithmetic progression has at least eight distinct
 off-diagonal reflections in every prime field of order at least seventeen.
 A collision reduces the problem to two affine templates. Exact arithmetic
@@ -43,10 +43,12 @@ the band
 \[
     |A|+|B|\le |A+B|\le p-1.
 \]
-Their Theorem~4.9 excludes the upper endpoint when \(|B|=3\) in the
-conjectured size range. Remark~4.10 reports computational checks for
-\(|B|\le5\) and \(p\le53\). We address the next second-set size,
-\(|B|=4\), at this endpoint.
+Their Theorem~4.9 excludes the upper endpoint for \(|B|=3\) in that range.
+Zhang and Li's earlier classification settles the full size-gap range
+\cite[Theorem~1.1 and Table~1]{zhangli}. Here \(k+4\le p-3\), and
+their exceptional orbit \((p,k,|B|)=(13,7,4)\) fails \(k+8\le p+1\).
+The remaining common-endpoint progressions give \(|A+B|=k+3\).
+The proof below obtains the endpoint independently from a reflection bound.
 
 \begin{theorem}\label{thm:sum}
 Let \(p\) be prime and \(A,B\subseteq\Fp\), with \(|B|=4\) and
@@ -164,7 +166,6 @@ reflection counts drop, for primes at least seventeen.}
 \end{table}
 
 
-\newpage
 \section{Verification and data availability}
 
 The companion \texttt{check\_reflections.py} uses exact rational arithmetic
@@ -184,19 +185,20 @@ All three contracts and declarations depend only on propositional
 extensionality, classical choice and quotient soundness.
 The accompanying \texttt{formal/VERIFICATION.log} records the replay.
 
-The \href{https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.0/problems/003-four-point-restricted-sums}{tagged source} and \href{https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.0}{release assets}
+The \href{https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.1/problems/003-four-point-restricted-sums}{tagged source} and \href{https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.1}{release assets}
 provide the exact reproducibility materials.
 
+\newpage
 \section*{Statements and Declarations}
 
-\paragraph{Priority and scope.}
-Theorem~\ref{thm:sum} treats the four-point upper-endpoint case of
-Conjecture~4.1 in \cite{lll}. That paper supplies the defect reduction
-and the proof for three points. The results here leave the interior
-of the band and larger second sets open. Targeted searches found no
-earlier proof of the scoped four-point conclusion or the uniform
-reflection bound. Historical priority and independent human peer review
-remain open.
+\paragraph{Attribution and scope.}
+Version 1.0.0 omitted Zhang and Li's preprint of 20 September 2026.
+Their classification implies Theorem~\ref{thm:sum} and rules out the
+whole band under the size conditions of \cite[Conjecture~4.1]{lll}.
+The classification concerns critical pairs, while Theorem~\ref{thm:ref}
+concerns every progression-free quartet. Historical priority for the
+sharp reflection bound is undetermined. Independent human peer review
+is pending.
 
 \paragraph{Contributions and use of AI.}
 Troy Valiyaparampil selected and directed the investigation and
@@ -209,6 +211,8 @@ use separate calculations.
 \paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
 \paragraph{Competing interests.} The author declares no known competing interests.
 
+\begingroup\small
 \bibliographystyle{plain}
 \bibliography{references}
+\endgroup
 \end{document}

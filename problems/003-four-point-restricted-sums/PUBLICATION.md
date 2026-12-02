@@ -1,5 +1,9 @@
 # Publication record
 
+## Version 1.0.1 · 2 December 2026 UTC
+
+The revised manuscript credits Weilin Zhang and Hongjian Li’s earlier classification for the four-point critical endpoint and for excluding the full band under the original size hypotheses. The independent Lean proof of the endpoint, the sharp eight-reflection bound, and its attaining example retain their exact statements. Historical priority for the reflection bound is undetermined. Independent human peer review is pending. [Attribution and scope](solution/PRIORITY.md) · [Revised manuscript](paper/paper.pdf) · [Exact contracts](formal/theorem-contracts.json)
+
 ## Version 1.0.0 · 1 December 2026
 
 First public research preprint, with the same mathematical statements and Lean development as the local review version. GitHub published the release after [all three hosted jobs passed](https://github.com/troytsv/project-lemma/actions/runs/46585893145) at the exact tagged commit. Anonymous downloads verified the asset digests, checksum manifest, and the ZIP contents against the tagged Git tree. The paper supplies three independently specified theorem contracts, an exact conventional replay, and a separate Lean kernel certificate. The [tagged source](https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.0/problems/003-four-point-restricted-sums) and [release assets](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.0) identify the reproducibility package. Independent human peer review and historical priority remain open.

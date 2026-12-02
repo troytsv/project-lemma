@@ -1,9 +1,9 @@
 \documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+\usepackage[hmargin=1in,vmargin=.73in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \DeclareMathSizes{10}{10}{8}{7}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Five-point reflection growth and a uniform prime cutoff for critical restricted sumsets},pdfauthor={Troy Valiyaparampil}}
+\hypersetup{pdftitle={Five-point reflection growth and a uniform prime cutoff for critical restricted sumsets},pdfauthor={Troy Valiyaparampil},pdfkeywords={11B13, 11B30, restricted sumsets, critical pairs, sums of dilates, rectification}}
 \newtheorem{theorem}{Theorem}
 \newcommand{\Fp}{\mathbb F_p}
 \newcommand{\Z}{\mathbb Z}
@@ -11,7 +11,7 @@
 \newcommand{\R}{\mathcal R}
 \title{Five-point reflection growth and a uniform prime\\ cutoff for critical restricted sumsets}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 2.0.0}
+\date{2 December 2026 \enspace$\cdot$\enspace Version 2.0.1}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -19,9 +19,11 @@ For a five-element subset \(B\) of a prime cyclic group with no
 nontrivial three-term arithmetic progression, the set of values \(2b-c\)
 has at least \(16\) elements, and at least \(17\) when the prime is
 at least \(19\). Both bounds are sharp over their respective ranges.
-This excludes the ordinary sumset size \(p-1\) for critical restricted
-sumsets with \(|B|=5\) under the size condition of Li, Long and Liang.
-For \(|B|\ge5\) we also obtain a prime cutoff independent of \(|B|\)
+The reflection bound gives an independent exclusion of ordinary sumset
+size \(p-1\) for critical pairs with \(|B|=5\) under the size condition
+of Li, Long and Liang. Zhang and Li's earlier classification implies
+the endpoint exclusion for distinct pairs in the stated size range.
+For \(|B|\ge5\) we obtain a prime cutoff independent of \(|B|\)
 by combining triangle removal with an integer reflection bound.
 The proofs include a finite check and an affine collision certificate
 for the five-point case. The accompanying Lean development verifies
@@ -38,13 +40,15 @@ The restricted sumset \(A\rsum B\) consists of the sums \(a+b\) with
 \(a\in A\), \(b\in B\), and \(a\ne b\). For nonempty sets of unequal sizes,
 Alon, Nathanson and Ruzsa proved the lower bound
 \(\min\{p,|A|+|B|-2\}\) \cite{anr}. Li, Long and Liang ask when a pair
-attaining this bound must be arithmetic. Their dichotomy in
-Conjecture~4.5 would exclude the entire band
-\(|A|+|B|\le|A+B|\le p-1\) in its stated range. Their Theorem~4.8
-reduces the endpoint \(p-1\) under the size condition \(k+2\ell\le p+1\)
-to a small set of reflections, and Theorem~4.9 excludes the endpoint
-for \(\ell=3\) in the specified range. Remark~4.10 reports finite
-checks for \(\ell\le5\) and \(p\le53\) \cite{lll}.
+attaining this bound must be arithmetic. Their Theorem~4.8 reduces
+the endpoint \(p-1\) under \(k+2\ell\le p+1\) to a small set of
+reflections \cite{lll}. An earlier preprint by Zhang and Li classifies
+distinct critical pairs \cite[Theorem~1.1 and Table~1]{zhangli}.
+When \(\ell\ge3\), \(k\ge\ell+3\) and \(k+2\ell\le p+1\),
+the classification gives common-endpoint progressions. Its one
+exception at \((p,k,\ell)=(13,7,4)\) fails the last inequality.
+Thus \(|A+B|=k+\ell-1\) throughout the range of
+\cite[Conjecture~4.1]{lll}.
 
 Write \(\R(B)=\{2b-c:b,c\in B\}\), including the diagonal \(b=c\).
 A set is progression-free if \(a+c=2b\) within the set always
@@ -314,11 +318,23 @@ bounds with an asymptotic error term \cite[Section~2]{pontiveros}.
 Lev's rectification theorem gives order-three integer models for
 five-point sets whenever \(p>3^4\) \cite[Theorem~1]{lev}.
 The certificate gives the five-point lower bound directly for every
-prime \(p\ge29\). The interior of the ordinary sumset
-band remains open in the Li--Long--Liang conjecture, and the present
-proof gives no endpoint exclusion for sizes \(\ell\ge6\) at primes
-outside both stated cutoff ranges. Historical priority for the exact
-five-point bound and scoped endpoint remains undetermined.
+prime \(p\ge29\).
+
+\paragraph{Attribution and scope.}
+Versions 1.0.0 and 2.0.0 omitted Zhang and Li's preprint of
+20 September 2026. Their classification also implies the broader
+dichotomy in \cite[Conjecture~4.5]{lll}. In its interior range, the
+progressions give \(|A+B|=k+\ell-1\). The exceptional orbit has
+\(A+B=\mathbb F_{13}\), as direct addition shows. At \(k+\ell=p\),
+Cauchy--Davenport gives \(|A+B|\in\{p-1,p\}\).
+
+For this paper's gap-free endpoint, the defect argument forces
+\(B\subseteq A\) and progression-freeness. Every applicable
+distinct-set row of Table~1 contains a three-term progression in \(B\)
+when \(\ell\ge5\). Equal sets fall outside the classification.
+There \(p=3\ell-1\) excludes the five-point and explicit large-prime
+cases. The reflection bounds cover the uniform-cutoff and model cases.
+Priority for the sharp five-point reflection bounds remains undetermined.
 
 The accompanying Lean sources implement the affine normalization,
 small-prime enumeration, certificate checker and soundness proof,
@@ -328,9 +344,11 @@ The paper uses greatest-common-divisor normalization for the parity
 split. The Lean proof instead divides a single-parity set by two
 and inducts on the radius of an integer interval containing it.
 Both arguments preserve the required reflection cardinality.
-The \href{https://github.com/troytsv/project-lemma/tree/sparse-critical-sumsets-v2.0.0/problems/004-sparse-critical-sumsets}{tagged source}
+The \href{https://github.com/troytsv/project-lemma/tree/sparse-critical-sumsets-v2.0.1/problems/004-sparse-critical-sumsets}{tagged source}
 contains the theorem contracts, toolchain and replay instructions,
-certificate generator, and independent Python checks.
+certificate generator, and independent Python checks. The
+\href{https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.1}{release assets}
+include the PDF, source archive, and checksums.
 
 \paragraph{Contributions and use of AI.}
 Troy Valiyaparampil directed the investigation and set the verification
@@ -344,6 +362,11 @@ This work received no external funding. It used personal computing
 resources and a commercial AI subscription. The author declares no
 known competing interests.
 
+\begingroup\small
+\let\lemmaorigbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}%
+  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
 \bibliographystyle{plain}
 \bibliography{references}
+\endgroup
 \end{document}

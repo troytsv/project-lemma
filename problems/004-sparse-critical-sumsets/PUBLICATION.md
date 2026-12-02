@@ -1,5 +1,9 @@
 # Publication record
 
+## Version 2.0.1 · 2 December 2026 UTC
+
+The revised manuscript credits Weilin Zhang and Hongjian Li’s earlier classification for the original conjectural band and for the gap-free endpoint with distinct sets. It explains the separate equal-set case and the scope of the reflection arguments. The Lean theorems and exact contracts retain their previous statements. Historical priority for the sharp five-point reflection bounds is undetermined. Independent human peer review is pending. [Attribution and scope](solution/PRIORITY.md) · [Revised manuscript](paper/paper.pdf) · [Exact contracts](formal/theorem-contracts.json)
+
 ## Version 2.0.0 · 1 December 2026
 
 **Five-point reflection growth and a uniform prime cutoff for critical restricted sumsets** is a research preprint by Troy Valiyaparampil. A progression-free five-point set in a prime cyclic group has at least 16 distinct reflections, and at least 17 when the prime is at least 19. The paper gives attaining examples for both bounds. Under the hypotheses of Theorem 2, this excludes ordinary sumset size $p-1$ at every prime. For arbitrary second-set size at least five, one prime cutoff independent of the size suffices. Independent human peer review is pending. [Paper](paper/paper.pdf) · [Prior work and scope](solution/PRIORITY.md) · [Citation](CITATION.cff)

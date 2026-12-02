@@ -1,5 +1,11 @@
 # Priority review
 
+## Attribution correction · 2 December 2026
+
+Weilin Zhang and Hongjian Li’s preprint of 20 September 2026 already implies the four-point endpoint theorem. Their Theorem 1.1, Table 1, applies to distinct nonempty sets ordered by size in an odd prime field. Here \(k\ge7\), \(|B|=4\) and \(k+8\le p+1\), so \(k+4\le p-3\) and the size gap is at least three. The exceptional orbit at \((p,k,|B|)=(13,7,4)\) fails \(7+8\le14\). The remaining row makes both sets arithmetic progressions with a common endpoint and step, giving \(|A+B|=k+3\). In the whole range of Li–Long–Liang Conjecture 4.1, the same argument gives \(|A+B|=|A|+|B|-1\).
+
+The classification concerns critical pairs. The two other checked contracts concern the reflections of an arbitrary progression-free quartet and the sharp witness at 17. Historical priority for those reflection results remains undetermined. The older review below records the original search, whose conclusion about endpoint priority this note supersedes. The attribution uses the primary preprint’s stated theorem and case table. The arXiv history listed only v1 on 2 December 2026. [Zhang–Li, Theorem 1.1 and Table 1](https://arxiv.org/pdf/2609.23343v1#page=4) · [Version history](https://arxiv.org/abs/2609.23343) · [Exact contracts](../formal/theorem-contracts.json)
+
 Checked on 2026-12-01 UTC. The two claims are the four-point top case of a published restricted-sumset question and the finite-field dilate bound used to resolve it. The search located the following related results. Historical priority remains undetermined.
 
 ## Four-point top case

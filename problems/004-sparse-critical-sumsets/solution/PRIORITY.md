@@ -1,5 +1,15 @@
 # Priority review
 
+## Attribution correction · 2 December 2026
+
+Weilin Zhang and Hongjian Li’s preprint of 20 September 2026 classifies nonempty distinct critical pairs. In the original size-gap setting, write \(\ell=|B|\ge3\), \(k=|A|\ge\ell+3\), and \(k+2\ell\le p+1\). Then \(k+\ell\le p-2\). Table 1 gives common-endpoint progressions, except for the orbit at \((p,k,\ell)=(13,7,4)\), which fails \(15\le14\). Thus \(|A+B|=k+\ell-1\) throughout the range of Li–Long–Liang Conjecture 4.1. The broader dichotomy of Conjecture 4.5 follows as well. In the interior the progression row has size \(k+\ell-1\), and adding the two listed representatives for the exceptional orbit gives every residue modulo 13. At \(k+\ell=p\), Cauchy–Davenport gives an ordinary sumset of size \(p-1\) or \(p\). [Zhang–Li, Theorem 1.1 and Table 1](https://arxiv.org/pdf/2609.23343v1#page=4) · [Li–Long–Liang, Conjectures 4.1 and 4.5](https://arxiv.org/pdf/2609.10148v4#page=6)
+
+The gap-free endpoint contracts apply even when the input sets are listed in the opposite order or coincide. A hypothetical endpoint has \(p+1-k-\ell\ge\ell\) missing diagonal sums, yet this count is at most \(|A\cap B|\le\ell\). Equality forces \(k+2\ell=p+1\), \(B\subseteq A\), and progression-freeness of \(B\). For distinct sets, at gap one Table 1 gives an interval with one deletion and hence a consecutive run of length at least \(\lceil\ell/2\rceil\). At gap two its four allowed end-deletion patterns give a consecutive run of at least \(\ell-1\). Both yield a three-term progression when \(\ell\ge5\). The large-gap row already gives a progression. The distinct equal-size case is ruled out by containment.
+
+For identical sets the necessary equality becomes \(p=3\ell-1\). At \(\ell=5\) this gives the nonprime 14, and the explicit \(p>6^{\ell-1}\) regime is impossible. The uniform-cutoff theorem and the order-three-model theorem handle equal sets through their reflection bounds. Those four checked endpoint proofs are included for their independent arguments. The separate estimates for \(2\cdot B-B\), including the sharp five-point results, concern arbitrary progression-free sets. Their hypotheses do not require a critical pair. Priority for the exact five-point bounds remains undetermined. [Exact contracts](../formal/theorem-contracts.json)
+
+The arXiv history listed only v1 on 2 December 2026. The attribution uses the preprint’s stated classification and a direct check of its exceptional representatives. The older review below records the original search, whose conclusion about endpoint priority this note supersedes. [Version history](https://arxiv.org/abs/2609.23343)
+
 Checked 2026-12-01 UTC for version 2.0.0.
 
 ## Five-point reflection growth and endpoint
