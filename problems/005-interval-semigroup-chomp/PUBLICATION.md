@@ -6,7 +6,7 @@ The preprint determines the outcomes of the 22 bounded-search entries in García
 
 ## Verified public release
 
-All nine [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46897933072) passed at the exact tagged commit `ff1a59a2eff18458f5f9170772120952574bc8ec`. A fresh replay from the source ZIP passed all 44 independently stated contracts across all 22 games, the two altered Lean contracts, and the independent minimax replay with its two data corruption controls. The source ZIP rebuilt the manuscript PDF and bibliography byte for byte.
+All nine [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46897933072) passed at the exact tagged commit `ff1a59a2eff18458f5f9170772120952574bc8ec`. A fresh replay from the source ZIP passed all 44 independently stated contracts across all 22 games and the independent minimax check. It rejected both altered Lean statements and both corrupted data inputs. The source ZIP rebuilt the manuscript PDF and bibliography byte for byte.
 
 An anonymous audit matched all three assets and the 116 ZIP entries to the tag and checksum manifest. [Release](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.0) · [Tagged proof](https://github.com/troytsv/project-lemma/tree/interval-semigroup-chomp-v1.0.0/problems/005-interval-semigroup-chomp/formal) · [Verified action record](publication-actions/v1.0.0.github.release/outcome.json)
 
