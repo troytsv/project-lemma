@@ -7,7 +7,12 @@
     "IsoAll",
     "Packing16",
     "WrongHost",
-    "WrongOrbitControl"
+    "WrongOrbitControl",
+    "QuartetCap",
+    "SaturatedFive",
+    "DoubleOmissions",
+    "SixMatching",
+    "QuartetResidual"
   ],
   "claims": [
     {
@@ -189,6 +194,51 @@
       "id": "changed-host-family",
       "theorem": "Design16.Halving.wrong_host_differs",
       "type": "Design16.Halving.hostOf 33339 33847 ≠ Design16.Halving.hostOf 33341 33847"
+    },
+    {
+      "id": "physical-four-set-multiplicity-at-most-four",
+      "theorem": "Design16.FourthOrder.four_set_bound",
+      "type": "∀ (D : Finset (Finset (Fin 16))) (Q : Finset (Fin 16)), (∀ B ∈ D, B.card = 7) → (∀ T : Finset (Fin 16), T.card = 3 → (D.filter (fun B => T ⊆ B)).card = 5) → Q.card = 4 → (D.filter (fun B => Q ⊆ B)).card ≤ 4"
+    },
+    {
+      "id": "physical-five-set-cap",
+      "theorem": "Design16.FourthOrder.five_set_count_le_three",
+      "type": "∀ (F : Finset (Finset (Fin 16))) (W : Finset (Fin 16)), (∀ B ∈ F, B.card = 7) → (∀ T : Finset (Fin 16), T.card = 3 → (F.filter (fun B => T ⊆ B)).card = 5) → W.card = 5 → (F.filter (fun B => W ⊆ B)).card ≤ 3"
+    },
+    {
+      "id": "doubled-six-has-no-five-overlap",
+      "theorem": "Design16.FourthOrder.doubled_six_no_five_overlap",
+      "type": "∀ (F : Finset (Finset (Fin 16))) (S B : Finset (Fin 16)), (∀ B ∈ F, B.card = 7) → (∀ T : Finset (Fin 16), T.card = 3 → (F.filter (fun B => T ⊆ B)).card = 5) → S.card = 6 → (F.filter (fun C => S ⊆ C)).card = 2 → B ∈ F → (S ∩ B).card ≠ 5"
+    },
+    {
+      "id": "saturated-five-disjoint-extras",
+      "theorem": "Design16.FourthOrder.saturated_five_disjoint_extras",
+      "type": "∀ (F : Finset (Finset (Fin 16))) (W : Finset (Fin 16)), (∀ B ∈ F, B.card = 7) → (∀ T : Finset (Fin 16), T.card = 3 → (F.filter (fun B => T ⊆ B)).card = 5) → W.card = 5 → (F.filter (fun B => W ⊆ B)).card = 3 → ∀ B ∈ F, ∀ C ∈ F, B ≠ C → W ⊆ B → W ⊆ C → Disjoint (B \\ W) (C \\ W)"
+    },
+    {
+      "id": "physical-no-quartet-with-four-double-outsiders",
+      "theorem": "Design16.FourthOrder.no_four_double_quartet",
+      "type": "∀ (F : Finset (Finset (Fin 16))), ((∀ B ∈ F, B.card = 7) ∧ (∀ T : Finset (Fin 16), T.card = 3 → (F.filter (fun B => T ⊆ B)).card = 5)) → ∀ (Q D : Finset (Fin 16)), Q.card = 4 → D.card = 4 → Disjoint Q D → (F.filter (fun B => Q ⊆ B)).card = 4 → (∀ x ∈ D, ((F.filter (fun B => Q ⊆ B)).filter (fun B => x ∈ B)).card = 2) → False"
+    },
+    {
+      "id": "physical-intersection-six-degree-one",
+      "theorem": "Design16.SixMatching.physical_degree_le_one",
+      "type": "∀ (blocks : Finset (Finset (Fin 16))),\n (∀ B, B ∈ blocks → B.card = 7) →\n (∀ T : Finset (Fin 16), T.card = 3 → (blocks.filter (fun B => T ⊆ B)).card = 5) →\n ∀ B : Finset (Fin 16), B ∈ blocks →\n   (blocks.filter (fun C => (C ∩ B).card = 6)).card ≤ 1"
+    },
+    {
+      "id": "physical-eighty-clean-root-pairs",
+      "theorem": "Design16.SixMatching.physical_eighty_good_roots",
+      "type": "∀ (blocks : Finset (Finset (Fin 16))),\n (∀ B, B ∈ blocks → B.card = 7) →\n (∀ T : Finset (Fin 16), T.card = 3 → (blocks.filter (fun B => T ⊆ B)).card = 5) →\n let isClean := fun pair : Finset (Fin 16) =>\n   ∀ a b : Fin 16, ({a,b} : Finset (Fin 16)) = pair →\n   ∀ common : Finset (Fin 16), common.card = 6 → Disjoint common pair →\n   ¬ (insert a common ∈ blocks ∧ insert b common ∈ blocks)\n 80 ≤ (@Finset.filter (Finset (Fin 16)) isClean (Classical.decPred isClean)\n   (Finset.powersetCard 2 (Finset.univ : Finset (Fin 16)))).card"
+    },
+    {
+      "id": "physical-quartet-residual-off-diagonal",
+      "theorem": "Design16.FourthOrder.quartet_residual_off_diagonal",
+      "type": "∀ (F : Finset (Finset (Fin 16))), ((∀ B ∈ F, B.card = 7) ∧ (∀ T : Finset (Fin 16), T.card = 3 → (F.filter (fun B => T ⊆ B)).card = 5)) → ∀ (Q : Finset (Fin 16)), Q.card = 4 → ∀ (x y : Fin 16), x ∉ Q → y ∉ Q → x ≠ y → let g (j : ℕ) := (F.filter (fun B => x ∈ B ∧ y ∈ B ∧ (B ∩ Q).card = j)).card; 2 * g 0 + g 1 = 8 + 2 * g 4 + g 3"
+    },
+    {
+      "id": "physical-quartet-residual-diagonal",
+      "theorem": "Design16.FourthOrder.quartet_residual_diagonal",
+      "type": "∀ (F : Finset (Finset (Fin 16))), ((∀ B ∈ F, B.card = 7) ∧ (∀ T : Finset (Fin 16), T.card = 3 → (F.filter (fun B => T ⊆ B)).card = 5)) → ∀ (Q : Finset (Fin 16)), Q.card = 4 → ∀ (x : Fin 16), x ∉ Q → let g (j : ℕ) := (F.filter (fun B => x ∈ B ∧ x ∈ B ∧ (B ∩ Q).card = j)).card; 2 * g 0 + g 1 = 14 + 2 * g 4 + g 3"
     }
   ]
 }

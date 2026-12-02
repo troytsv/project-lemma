@@ -9,6 +9,37 @@ lake env python3 -B replay.py
 
 The replay builds the proof modules from their sources into an empty temporary directory, with warnings treated as errors. It matches the physical theorems against independently stated [exact contracts](theorem-contracts.json), checks the transitive axioms of both sides, and checks that [altered statements](negative-controls.json) are rejected. Its only allowed axioms are `Classical.choice`, `propext`, and `Quot.sound`. Computational proof steps reduce in the Lean kernel.
 
+The v2.0.0 replay covers 83 modules, 45 literal theorem contracts and four
+altered-statement controls. The 36 v1 contracts and their three controls
+are included in those totals.
+
+## Physical incidence additions in v2.0.0
+
+| Exact proposition | Lean declaration |
+| --- | --- |
+| Every four-set belongs to at most four blocks | `Design16.FourthOrder.four_set_bound` |
+| Every five-set belongs to at most three blocks | `Design16.FourthOrder.five_set_count_le_three` |
+| Among the three blocks through a five-set, the points outside that five-set are pairwise disjoint | `Design16.FourthOrder.saturated_five_disjoint_extras` |
+| If a six-set belongs to two blocks then no block meets that six-set in exactly five points | `Design16.FourthOrder.doubled_six_no_five_overlap` |
+| For a quartet with four containing blocks, four outside points cannot each belong to exactly two of those blocks | `Design16.FourthOrder.no_four_double_quartet` |
+| Each block shares six points with at most one other block | `Design16.SixMatching.physical_degree_le_one` |
+| At least 80 unordered point pairs are clean | `Design16.SixMatching.physical_eighty_good_roots` |
+| The quartet residual identity for a pair of distinct outside points | `Design16.FourthOrder.quartet_residual_off_diagonal` |
+| The quartet residual identity for a single outside point | `Design16.FourthOrder.quartet_residual_diagonal` |
+
+A clean pair `{a,b}` has no disjoint six-set `S` for which both
+`S ∪ {a}` and `S ∪ {b}` are blocks. The altered statement raises 80
+to 81, which the exact type gate rejects.
+
+These proofs start from the complete triple-incidence condition on
+the original block family. `QuartetCap` uses the lower incidences
+counted in `FourthOrder`. `DoubleOmissions` combines `RootLedger`,
+`OddIntersections`, and `ForbiddenShell`. `SixMatching` applies
+`SaturatedFive` and counts the pairs with a six-set witness.
+`QuartetResidual` counts rooted incidences using `Bisection16`.
+
+## Independent affine host checks
+
 From the problem directory run both independent incidence checks:
 
 ```sh

@@ -57,6 +57,7 @@ def closure(inventory):
 
 
 def check_contracts(lean, environment, out, inventory):
+    environment = dict(environment, PYTHONIOENCODING="utf-8")
     gate = SOURCE.parents[2] / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
 
     def command(source):
@@ -78,7 +79,7 @@ def check_contracts(lean, environment, out, inventory):
         if result.returncode != 1 or expected not in result.stdout + result.stderr:
             raise ValueError(f"wrong contract {ident} did not yield exact type rejection\n"
                              f"{result.stdout}{result.stderr}")
-        print(f"Rejected altered {ident} contract ({before} → {after}).", flush=True)
+        print(f"Rejected altered {ident} contract.", flush=True)
     return len(controls)
 
 

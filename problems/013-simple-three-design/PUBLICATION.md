@@ -1,8 +1,10 @@
 # Problem 013 publication record
 
+Version 2.0.0 adds universal intersection restrictions to the original affine-host obstruction. The tagged candidate includes the physical theorem statements and their verification commands. The hosted and public download receipts are added once those stages pass.
+
 Version 1.0.0 reports the affine-host halving obstruction. The unrestricted existence question is open. The tagged source records the candidate before its hosted checks. The release receipt and links are recorded on the default branch after publication. Independent human peer review is pending.
 
-## Verified public release
+## Verified release 1.0.0
 
 All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46903421277) passed at tagged commit [`e618191aa07e`](https://github.com/troytsv/project-lemma/commit/e618191aa07e31595cf119a4c45b4788ddc7bf6b). The extracted source archive reproduced the PDF and bibliography byte for byte, rebuilt 71 Lean modules and passed 34 result contracts and two altered-host contracts with the standard axioms. All 3 deliberately altered statements were rejected.
 
