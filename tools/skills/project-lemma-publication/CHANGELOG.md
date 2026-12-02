@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Public guides and release histories · 2 December 2026
+
+Added guidance for writing directly to readers, carrying later results back to earlier guides, and checking the live links after publication. The citation template now gives a simple citation instruction.
+
 ## Public landing pages · 1 December 2026
 
 Refresh the GitHub README and Pages catalogue after a verified release. The helper reads public release versions and tagged results. The workflow checks the deployed pages and reconciles draft notices.

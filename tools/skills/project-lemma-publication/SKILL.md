@@ -22,6 +22,8 @@ Resolve the checkout of `troytsv/project-lemma`, problem directory, version and 
 4. **Register or notify.** Consult the [dated platform registry](references/platforms.md) and current official rules. Check eligibility for the origin of the mathematics as well as the formalization. Record the reason for skipping a destination and continue independent work. A DOI is optional.
 5. **Finish with receipts.** Update the problem's publication record after each stage, including negative results and outstanding decisions. Verify the public outcome of each external action. A skill invocation conveys no blanket external authorization. Spend nothing. For auth, CAPTCHA, missing permission, or a material decision, request only the specific intervention required. Keep recipients, portals and prior submissions scoped to the problem.
 
+For public guides, indexes and release histories, follow [Writing for public readers](references/release.md#writing-for-public-readers).
+
 After an authorized release or revision, refresh the repository landing page and GitHub Pages homepage from verified public releases. Check both live pages after deployment. [Public landing pages](references/release.md#public-landing-pages)
 
 After a completed publication, record operational lessons in the problem history. Apply reusable fixes to the portable source under `tools/skills/project-lemma-publication/`, test in a disposable checkout, update its [changelog](CHANGELOG.md), and synchronize the installed copy. Journal or arXiv submissions, paid options, affiliations and broad outreach are outside ordinary GitHub publication.

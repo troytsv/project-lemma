@@ -14,6 +14,14 @@ python <skill>/scripts/audit_release.py --repo <checkout> --problem 001-mills-nu
 
 **Tools.** Prefer an authenticated connector or GitHub CLI. Standard CLI equivalents include `gh auth status`, `gh run list --workflow FILE --commit SHA`, `gh run view ID`, `gh release list`, `gh release create TAG --draft --target SHA --notes-file NOTES`, `gh release upload TAG FILES`, and `gh release edit TAG --draft=false`. Supply actual paths and verify owner before mutation. If the CLI is absent, use ordinary Git plus the official GitHub REST release endpoints with existing host-authorized authentication. Keep credentials out of arguments, output, repository and skill. For archives or alternate layouts outside this packager's contract, compare the published assets directly to their documented tagged manifests and record that method.
 
+## Writing for public readers
+
+Open a problem README with the question and the strongest result in the latest published paper. Explain the terms someone needs for that result and link to the paper and its proof. Use the author’s first person for decisions he made. Keep the account of AI’s role in the repository’s `AI_DISCLOSURE.md` and the paper’s contribution statement. A guide can link to the disclosure when it helps a reader.
+
+Read the affected files as someone arriving directly from GitHub. Check the investigation guide, both research indexes and any earlier problem that calls the question open. If a later paper settles it, name and link that paper. Link each published index status to its release. Date earlier proof stages and link version-specific claims to their tagged evidence. Remove completed plans, chat handoffs and repeated notices from current summaries. Preserve attribution and the evidence for each result.
+
+For an editorial update to existing releases, check the changed wording against the published papers and verify the links. Publication gates for a new or revised mathematical claim still apply when the claim itself changes. After deployment, open the public README and Pages homepage anonymously. Follow the affected guide, disclosure, paper, proof and release links, and inspect the homepage at phone and desktop widths when its presentation changes.
+
 ## Public landing pages
 
 The repository landing page is `README.md`. GitHub Pages serves `docs/index.html` from public `main`. The `index` command above maintains the two Markdown research tables. The release listing on the homepage and the latest-paper link in the root README come from `public_pages.py`.
