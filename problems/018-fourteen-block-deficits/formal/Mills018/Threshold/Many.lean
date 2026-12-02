@@ -17,32 +17,20 @@ private theorem sumIncidences (f : Finset Edge) (u : Edge) :
   exact_mod_cast h
 
 private theorem localPigeonhole (f : Finset Edge) (y u : Edge)
-    (hy : y.card = 4) (hu : u.card = 5) (hdisj : Disjoint y u)
+    (hy : y.card = 4) (hu : u.card = 5)
     (hyHit : ∀ p ∈ f, (p ∩ y).card = 1)
     (huHit : ∀ p ∈ f, (p ∩ u).card = 2)
-    (hlin : ∀ p ∈ f, ∀ q ∈ f, p ≠ q → (p ∩ q).card ≤ 1) :
+    (hlin : ∀ x ∈ y, ∀ v ∈ u, ∀ p ∈ f, ∀ q ∈ f,
+      x ∈ p ∩ q → v ∈ p ∩ q → p = q) :
     f.card ≤ 8 := by
   have hsmall (x : Fin 14) (hx : x ∈ y) : (f.filter (fun p => x ∈ p)).card ≤ 2 := by
     let fx := f.filter (fun p => x ∈ p)
     have hunique (z : Fin 14) (hz : z ∈ u) : (fx.filter (fun p => z ∈ p)).card ≤ 1 := by
       rw [card_le_one]
       intro p hp q hq
-      by_contra hne
       obtain ⟨⟨hp, hxp⟩, hzp⟩ := (mem_filter.mp hp).imp (fun h => mem_filter.mp h) id
       obtain ⟨⟨hq, hxq⟩, hzq⟩ := (mem_filter.mp hq).imp (fun h => mem_filter.mp h) id
-      have hxz : x ≠ z := by
-        intro heq
-        exact disjoint_left.mp hdisj hx (heq ▸ hz)
-      have htwo : ({x, z} : Edge) ⊆ p ∩ q := by
-        intro a ha
-        rcases mem_insert.mp ha with rfl | ha
-        · exact mem_inter.mpr ⟨hxp, hxq⟩
-        · obtain rfl := mem_singleton.mp ha
-          exact mem_inter.mpr ⟨hzp, hzq⟩
-      have hcard := card_le_card htwo
-      simp [hxz] at hcard
-      have hlimit := hlin p hp q hq hne
-      exact (by omega : False)
+      exact hlin x hx z hz p hp q hq (mem_inter.mpr ⟨hxp, hxq⟩) (mem_inter.mpr ⟨hzp, hzq⟩)
     have h := sumIncidences fx u
     have hright : (∑ p ∈ fx, (p ∩ u).card) = fx.card * 2 := by
       calc
@@ -67,12 +55,24 @@ private theorem localPigeonhole (f : Finset Edge) (y u : Edge)
       _ = _ := by simp [hy]
   omega
 
+private theorem localRepeatedPair (f : Finset Edge) (y u : Edge)
+    (hy : y.card = 4) (hu : u.card = 5)
+    (hyHit : ∀ p ∈ f, (p ∩ y).card = 1)
+    (huHit : ∀ p ∈ f, (p ∩ u).card = 2) (hn : 9 ≤ f.card) :
+    ∃ p ∈ f, ∃ q ∈ f, p ≠ q ∧ ∃ x ∈ y, ∃ v ∈ u, x ∈ p ∩ q ∧ v ∈ p ∩ q := by
+  by_contra! missing
+  have bound := localPigeonhole f y u hy hu hyHit huHit (by
+    intro x hx v hv p hp q hq hx' hv'
+    by_contra! hne
+    exact missing p hp q hq hne x hx v hv hx' hv')
+  omega
+
 private theorem outsideCounts (p a b : Edge) (hp : p.card = 4)
     (ha : (p ∩ a).Nonempty) (hb : (p ∩ b).Nonempty) :
     let u := univ \ (a ∪ b)
     (p ∩ u).card ≤ 3 ∧
       (Disjoint p (a ∩ b) → (p ∩ u).card ≤ 2) ∧
-      ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1) := by
+      ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1 ∧ (p ∩ b).card = 1) := by
   let u : Edge := univ \ (a ∪ b)
   have heq : p ∩ u = p \ (a ∪ b) := by
     ext x
@@ -91,7 +91,7 @@ private theorem outsideCounts (p a b : Edge) (hp : p.card = 4)
     exact hd hxp (mem_inter.mpr ⟨hxa, (mem_inter.mp hy).2⟩)
   change (p ∩ u).card ≤ 3 ∧
     (Disjoint p (a ∩ b) → (p ∩ u).card ≤ 2) ∧
-    ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1)
+    ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1 ∧ (p ∩ b).card = 1)
   refine ⟨by omega, ?_, ?_⟩
   · intro hd
     have hpa := card_pos.mpr ha
@@ -102,15 +102,15 @@ private theorem outsideCounts (p a b : Edge) (hp : p.card = 4)
     have hpa := card_pos.mpr ha
     have hpb := card_pos.mpr hb
     have h := hab hd
-    omega
+    constructor <;> omega
 
 private theorem repeatedWeight (z : Near) (p q : Edge) (hp : p ∈ z.F)
-    (hq : q ∈ z.s) (hne : q ≠ p) (hr : 2 ≤ (p ∩ q).card) :
-    z.w q ≤ 3 * z.deficit p := by
+    (hq : q ∈ z.s) (hne : q ≠ p) {m : ℕ} (hr : m + 1 ≤ (p ∩ q).card) :
+    (m : ℝ) * z.w q ≤ 3 * z.deficit p := by
   have hq' := mem_erase.mpr ⟨hne, hq⟩
-  have hterm : z.w q ≤ (((p ∩ q).card : ℝ) - 1) * z.w q := by
-    have hr' : (2 : ℝ) ≤ ((p ∩ q).card : ℝ) := by exact_mod_cast hr
-    nlinarith [mul_nonneg (show 0 ≤ ((p ∩ q).card : ℝ) - 2 by linarith) (z.hw q hq).le]
+  have hterm : (m : ℝ) * z.w q ≤ (((p ∩ q).card : ℝ) - 1) * z.w q := by
+    have hr' : (m : ℝ) + 1 ≤ ((p ∩ q).card : ℝ) := by exact_mod_cast hr
+    exact mul_le_mul_of_nonneg_right (by linarith) (z.hw q hq).le
   have hsum :
       (((p ∩ q).card : ℝ) - 1) * z.w q ≤
         ∑ r ∈ z.s.erase p, (((p ∩ r).card : ℝ) - 1) * z.w r := by
@@ -121,6 +121,54 @@ private theorem repeatedWeight (z : Near) (p q : Edge) (hp : p ∈ z.F)
       exact_mod_cast card_pos.mpr (z.hi p (z.fourSubset hp) r hrs)
     exact mul_nonneg (sub_nonneg.mpr hc) (z.hw r hrs).le
   exact hterm.trans (hsum.trans (z.overlap p hp))
+
+private theorem repeatBudget (z : Near) (f : Finset Edge) (hf : f ⊆ z.F)
+    (hcut : (∑ p ∈ f, z.deficit p) ≤ 1148) {p q : Edge}
+    (hp : p ∈ f) (hq : q ∈ f) (hpq : p ≠ q) (hpair : 2 ≤ (p ∩ q).card) :
+    (p ∩ q).card ≤ 2 ∧
+      ∀ r ∈ f, ∀ s ∈ f, r ≠ s → 2 ≤ (r ∩ s).card → r = p ∧ s = q ∨ r = q ∧ s = p := by
+  have nonnegative (v : Edge) (hv : v ∈ f) : 0 ≤ z.deficit v := z.deficitNonneg v (hf hv)
+  have support {v : Edge} (hv : v ∈ f) : v ∈ z.s := z.fourSubset (hf hv)
+  have pairSmall : z.deficit p + z.deficit q ≤ 1148 := by
+    have sub : ({p,q} : Finset Edge) ⊆ f := by simp [insert_subset_iff, hp, hq]
+    simpa [hpq] using
+      (sum_le_sum_of_subset_of_nonneg sub (fun v hv _ => nonnegative v hv)).trans hcut
+  have overlap (r s : Edge) (hr : r ∈ f) (hs : s ∈ f) (hne : r ≠ s)
+      (h : 2 ≤ (r ∩ s).card) : z.w s ≤ 3 * z.deficit r := by
+    simpa using repeatedWeight z r s (hf hr) (support hs) hne.symm (m := 1) h
+  have reversed : 2 ≤ (q ∩ p).card := by simpa [inter_comm] using hpair
+  have pairLarge : 1120 ≤ z.deficit p + z.deficit q := by
+    have hp' := overlap p q hp hq hpq hpair
+    have hq' := overlap q p hq hp hpq.symm reversed
+    simp only [Near.deficit] at hp' hq' ⊢
+    linarith
+  constructor
+  · by_contra! hh
+    have hh' : 3 ≤ (p ∩ q).card := by omega
+    have hr : 3 ≤ (q ∩ p).card := by simpa [inter_comm] using hh'
+    have hp' := repeatedWeight z p q (hf hp) (support hq) hpq.symm (m := 2) hh'
+    have hq' := repeatedWeight z q p (hf hq) (support hp) hpq (m := 2) hr
+    norm_num [Near.deficit] at hp' hq' pairSmall
+    linarith
+  · have endpoint (r s : Edge) (hr : r ∈ f) (hs : s ∈ f) (hne : r ≠ s)
+        (h : 2 ≤ (r ∩ s).card) : r = p ∨ r = q := by
+      by_contra! hnot
+      obtain ⟨hrp, hrq⟩ := hnot
+      have sub : ({p,q,r} : Finset Edge) ⊆ f := by simp [insert_subset_iff, hp, hq, hr]
+      have hsum := (sum_le_sum_of_subset_of_nonneg sub (fun v hv _ => nonnegative v hv)).trans hcut
+      simp [hpq, hrp.symm, hrq.symm] at hsum
+      have hds := (single_le_sum (fun v hv => nonnegative v hv) hs).trans hcut
+      have repeated := overlap r s hr hs hne h
+      change 2240 - z.w s ≤ 1148 at hds
+      linarith
+    intro r hr s hs hne h
+    have hrev : 2 ≤ (s ∩ r).card := by simpa [inter_comm] using h
+    rcases endpoint r s hr hs hne h with h1 | h1 <;>
+      rcases endpoint s r hs hr hne.symm hrev with h2 | h2
+    · exact (hne (h1.trans h2.symm)).elim
+    · exact Or.inl ⟨h1,h2⟩
+    · exact Or.inr ⟨h1,h2⟩
+    · exact (hne (h1.trans h2.symm)).elim
 
 set_option maxHeartbeats 1500000 in
 private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edge} (hne : a ≠ b)
@@ -150,15 +198,15 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
     rw [sum_insert (by simpa [hne] using haf), sum_insert hbf]
     ring
   have hH : z.H = z.w a + z.w b := by simp [Near.H, hg, hne]
-  have hD : z.D = z.H - 1716 := by norm_num [Near.D, hf]; ring
+  have hD : z.D = z.H - 3696 := by norm_num [Near.D, hf]; ring
   have hE : z.E = z.H := by
     rw [z.excessHigh, hg]
     norm_num [ha, hb, hne, hH]
-  have hS : z.H + z.S = 3768 := by norm_num [Near.S, ← hE]
-  have hHlt : z.H ≤ 3768 := by
+  have hS : z.H + z.S = 8232 := by norm_num [Near.S, ← hE]
+  have hHlt : z.H ≤ 8232 := by
     rw [← hE]
     exact z.excess_le
-  have hDlt : z.D ≤ 2052 := by linarith [z.hW]
+  have hDlt : z.D ≤ 4536 := by linarith [z.hW]
   have hjpos : 0 < j.card := card_pos.mpr (z.hi a has b hbs)
   have huj : u.card = 4 + j.card := by
     have hpart := card_union_add_card_inter a b
@@ -170,7 +218,7 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
   have hcounts (p : Edge) (hp : p ∈ z.F) :
       (p ∩ u).card ≤ 3 ∧
         (Disjoint p (a ∩ b) → (p ∩ u).card ≤ 2) ∧
-        ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1) :=
+        ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1 ∧ (p ∩ b).card = 1) :=
     outsideCounts p a b (z.mem_F.mp hp).2
       (z.hi p (z.fourSubset hp) a has) (z.hi p (z.fourSubset hp) b hbs)
   have houtside (x : Fin 14) (hx : x ∈ u) (p : Edge) (hp : p ∈ z.G) : x ∉ p := by
@@ -180,9 +228,9 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       (fun h => h.symm ▸ hx'.1) (fun h => (mem_singleton.mp h).symm ▸ hx'.2)
   have hu5 (x : Fin 14) (hx : x ∈ u) : 5 ≤ z.degree x := z.star x (houtside x hx)
   have hdeflo :
-      856 * (u.card : ℝ) ≤ ∑ p ∈ z.F, ((p ∩ u).card : ℝ) * z.deficit p := by
+      1876 * (u.card : ℝ) ≤ ∑ p ∈ z.F, ((p ∩ u).card : ℝ) * z.deficit p := by
     calc
-      _ = ∑ _x ∈ u, (856 : ℝ) := by simp [nsmul_eq_mul, mul_comm]
+      _ = ∑ _x ∈ u, (1876 : ℝ) := by simp [nsmul_eq_mul, mul_comm]
       _ ≤ ∑ x ∈ u, load z.F z.deficit x := by
         apply sum_le_sum
         intro x hx
@@ -212,10 +260,10 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       rw [← z.sum_deficit]
       exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun p hp _ =>
         z.deficitNonneg p hp
-    have hw3 : (∑ p ∈ f3, z.w p) = 1028 * (f3.card : ℝ) - ∑ p ∈ f3, z.deficit p := by
+    have hw3 : (∑ p ∈ f3, z.w p) = 2240 * (f3.card : ℝ) - ∑ p ∈ f3, z.deficit p := by
       simp [Near.deficit, sum_sub_distrib, nsmul_eq_mul]
       ring
-    have hbig : 5140 * (j.card : ℝ) - 4112 - z.D ≤ ∑ p ∈ f3, z.w p := by
+    have hbig : 11200 * (j.card : ℝ) - 8960 - z.D ≤ ∑ p ∈ f3, z.w p := by
       have h : (5 : ℝ) * (j.card : ℝ) ≤ 4 + (f3.card : ℝ) := by exact_mod_cast hf3
       linarith
     have hbound : (∑ p ∈ f3, z.w p) ≤ ∑ x ∈ j, load z.F z.w x := by
@@ -237,10 +285,10 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
         _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun p hp _ =>
           mul_nonneg (Nat.cast_nonneg _) (z.hw p (z.fourSubset hp)).le
     have hu6' : (6 : ℝ) ≤ u.card := by exact_mod_cast hu6
-    have hHlower : (3428 : ℝ) ≤ z.H := by linarith
-    have hcap : (∑ x ∈ j, load z.F z.w x) ≤ 856 * (j.card : ℝ) := by
+    have hHlower : (7448 : ℝ) ≤ z.H := by linarith
+    have hcap : (∑ x ∈ j, load z.F z.w x) ≤ 1876 * (j.card : ℝ) := by
       calc
-        _ ≤ ∑ _x ∈ j, (856 : ℝ) := by
+        _ ≤ ∑ _x ∈ j, (1876 : ℝ) := by
           apply sum_le_sum
           intro x hx
           have ⟨hxa, hxb⟩ := mem_inter.mp hx
@@ -272,7 +320,7 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       have h : 0 ≤ ∑ p ∈ f0, z.deficit p :=
         sum_nonneg (fun p hp => z.deficitNonneg p (mem_filter.mp hp).1)
       linarith
-    have hdxload : dx = 1028 * (fx.card : ℝ) - 4284 + z.H + z.slack x := by
+    have hdxload : dx = 2240 * (fx.card : ℝ) - 9324 + z.H + z.slack x := by
       have hh := hload x
       have hl := z.deficitAt x
       have hxload : dx = load z.F z.deficit x := by simp [dx, fx, load, sum_filter]
@@ -280,13 +328,13 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       simp only [hxab.1, hxab.2, ite_true] at hh
       have heq : z.degree x = fx.card := rfl
       rw [heq] at hl
-      linarith [show z.slack x = 4284 - load z.s z.w x from rfl]
+      linarith [show z.slack x = 9324 - load z.s z.w x from rfl]
     have hmiss (p : Edge) (hp : x ∉ p) : Disjoint p (a ∩ b) := by
       change Disjoint p j
       rw [hx, disjoint_left]
       intro y hyp hyx
       exact hp ((mem_singleton.mp hyx) ▸ hyp)
-    have hrefined : (4280 : ℝ) ≤ 2 * z.D + dx := by
+    have hrefined : (9380 : ℝ) ≤ 2 * z.D + dx := by
       have h := hdeflo
       norm_num [hu5card] at h
       apply h.trans
@@ -313,35 +361,14 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       have hslack : z.slack x ≤ z.S := by
         rw [← z.sum_slack]
         exact single_le_sum (fun i _ => z.slackNonneg i) (mem_univ x)
-      have hS84 : z.S ≤ 168 := by linarith
+      have hS84 : z.S ≤ 420 := by linarith
       have hwa := z.weightFive a hag ha
       have hwb := z.weightFive b hbg hb
       have hpack := z.quint_pack hne hag hbg ha (by linarith) (by linarith)
       omega
-    have hsmallD : (∑ p ∈ f0, z.deficit p) ≤ 512 := by
+    have hsmallD : (∑ p ∈ f0, z.deficit p) ≤ 1148 := by
       norm_num [hfx2] at hdxload
       linarith [z.slackNonneg x]
-    have hlin (p : Edge) (hp : p ∈ f0) (q : Edge) (hq : q ∈ f0) (hpq : p ≠ q) :
-        (p ∩ q).card ≤ 1 := by
-      by_contra! hh
-      have hpF := (mem_filter.mp hp).1
-      have hqF := (mem_filter.mp hq).1
-      have hpqtwo : 2 ≤ (p ∩ q).card := by omega
-      have hqptwo : 2 ≤ (q ∩ p).card := by simpa [inter_comm] using hpqtwo
-      have h1 := repeatedWeight z p q hpF (z.fourSubset hqF) hpq.symm hpqtwo
-      have h2 := repeatedWeight z q p hqF (z.fourSubset hpF) hpq hqptwo
-      have hsub : {p, q} ⊆ f0 := by
-        intro r hr
-        rcases mem_insert.mp hr with rfl | hr
-        · exact hp
-        · simpa using (mem_singleton.mp hr).symm ▸ hq
-      have hsum := sum_le_sum_of_subset_of_nonneg hsub
-        (fun r hr _ => z.deficitNonneg r (mem_filter.mp hr).1)
-      simp [hpq] at hsum
-      dsimp only [Near.deficit] at h1 h2
-      have hdp : z.deficit p = 1028 - z.w p := rfl
-      have hdq : z.deficit q = 1028 - z.w q := rfl
-      linarith
     let good := f0.filter (fun p => (p ∩ u).card = 2)
     have hgood : 9 ≤ good.card := by
       have hlower : 25 ≤ ∑ p ∈ z.F, (p ∩ u).card := by
@@ -364,28 +391,49 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
           _ = _ := by simp [sum_add_distrib, good]
       rw [← hpart, sum_union hdisj] at hlower
       omega
-    have hpc := localPigeonhole good (a.erase x) u
-      (by simp [card_erase_of_mem hxab.1, ha]) hu5card
-      (by
-        rw [disjoint_left]
-        intro y hya hyu
-        exact (mem_sdiff.mp hyu).2 (mem_union_left _ (mem_erase.mp hya).2))
-      (fun p hp => by
-        obtain ⟨hp0, hpu⟩ := mem_filter.mp hp
-        obtain ⟨hpF, hpx⟩ := mem_filter.mp hp0
-        have hpa := (hcounts p hpF).2.2 hpu (hmiss p hpx)
-        have heq : p ∩ a.erase x = p ∩ a := by
-          ext y
-          by_cases hy : y = x
-          · subst y
-            simp [hpx]
-          · simp [hy]
-        rw [heq, hpa])
-      (fun p hp => (mem_filter.mp hp).2)
-      (fun p hp q hq hpq => hlin p (mem_filter.mp hp).1 q (mem_filter.mp hq).1 hpq)
+    have hinside (p : Edge) (hp : p ∈ good) :
+        (p ∩ a.erase x).card = 1 ∧ (p ∩ b.erase x).card = 1 := by
+      obtain ⟨hp0, hpu⟩ := mem_filter.mp hp
+      obtain ⟨hpF, hpx⟩ := mem_filter.mp hp0
+      have eraseHit (s : Edge) : p ∩ s.erase x = p ∩ s := by
+        ext y
+        by_cases hy : y = x
+        · subst y
+          simp [hpx]
+        · simp [hy]
+      simpa [eraseHit] using (hcounts p hpF).2.2 hpu (hmiss p hpx)
+    have huHit (p : Edge) (hp : p ∈ good) : (p ∩ u).card = 2 := (mem_filter.mp hp).2
+    obtain ⟨p, hp, q, hq, hne', v, hv, i, hi, hvpq, hipq⟩ :=
+      localRepeatedPair good (a.erase x) u (by simp [card_erase_of_mem hxab.1, ha]) hu5card
+        (fun p hp => (hinside p hp).1) huHit hgood
+    obtain ⟨r, hr, s, hs, hrs, w, hw, j', hj', hwrs, hjrs⟩ :=
+      localRepeatedPair good (b.erase x) u (by simp [card_erase_of_mem hxab.2, hb]) hu5card
+        (fun p hp => (hinside p hp).2) huHit hgood
+    have hvA := (mem_erase.mp hv).2
+    have hwB := (mem_erase.mp hw).2
+    have hvi : v ≠ i := fun eq => (mem_sdiff.mp hi).2 (mem_union_left _ (eq ▸ hvA))
+    have hwj : w ≠ j' := fun eq => (mem_sdiff.mp hj').2 (mem_union_right _ (eq ▸ hwB))
+    have hvw : v ≠ w := by
+      intro eq
+      have hmem : v ∈ a ∩ b := mem_inter.mpr ⟨hvA, eq.symm ▸ hwB⟩
+      exact (mem_erase.mp hv).1 (mem_singleton.mp (hx ▸ hmem))
+    have hwi : w ≠ i := fun eq => (mem_sdiff.mp hi).2 (mem_union_right _ (eq ▸ hwB))
+    have two (p q : Edge) (v i : Fin 14) (hv : v ∈ p ∩ q) (hi : i ∈ p ∩ q) (ne : v ≠ i) :
+        2 ≤ (p ∩ q).card := by
+      have sub : ({v,i} : Edge) ⊆ p ∩ q := by simp [insert_subset_iff, hv, hi]
+      simpa [ne] using card_le_card sub
+    obtain ⟨bound, unique⟩ := repeatBudget z f0 (filter_subset _ _) hsmallD
+      (mem_filter.mp hp).1 (mem_filter.mp hq).1 hne' (two p q v i hvpq hipq hvi)
+    have hwpq : w ∈ p ∩ q := by
+      rcases unique r (mem_filter.mp hr).1 s (mem_filter.mp hs).1 hrs (two r s w j' hwrs hjrs hwj) with
+        ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · exact hwrs
+      · simpa [inter_comm] using hwrs
+    have sub : ({v,w,i} : Edge) ⊆ p ∩ q := by simp [insert_subset_iff, hvpq, hwpq, hipq]
+    have hthree : 3 ≤ (p ∩ q).card := by simpa [hvw, hvi, hwi] using card_le_card sub
     omega
 
-/-- A sparse support of mass 14052 consists of exactly eleven four-edges and high edges. -/
+/-- A sparse support of mass 30576 consists of exactly eleven four-edges and high edges. -/
 theorem eleven (z : Near) : z.F.card = 11 := by
   have hlo := z.manyFour
   by_contra bad

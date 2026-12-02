@@ -1,8 +1,12 @@
 # Publication record
 
+## Version 4.0.0 · 2 December 2026
+
+At capacity 111, the exact fourteen-block maximum is 363 and the covering number on 364 points is 15. The new stability proof lowers the sufficient cutoff from 112 to 91 and removes capacity 111 from the previous list, leaving thirteen maximal tests. The fifteen-block construction comes from the published ratio family at scale 37. Independent human peer review is pending. [Manuscript](paper/paper.pdf) · [Guide](GUIDE.md) · [Exact theorem inventory](formal/theorem-contracts.json)
+
 ## Version 3.0.0 · 2 December 2026
 
-The new stability proof uses degree counting at eleven four-edges and an outside-pair packing obstruction at twelve. The sufficient cutoff drops from 364 to 112. Fourteen tests, down from 48, determine the least threshold together with the classical small cases. The constructions and modular inequality of the earlier versions still apply. Independent human peer review is pending. [Manuscript](paper/paper.pdf) · [Physical theorem and finite tests](formal/Mills018/Threshold/Sharper.lean)
+The new stability proof uses degree counting at eleven four-edges and an outside-pair packing obstruction at twelve. The sufficient cutoff drops from 364 to 112. Fourteen tests, down from 48, determine the least threshold together with the classical small cases. The constructions and modular inequality of the earlier versions still apply. Independent human peer review is pending. [Version 3 manuscript](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v3.0.0/fourteen-block-deficits-v3.0.0.pdf) · [Version 3 physical theorem and finite tests](https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v3.0.0/problems/018-fourteen-block-deficits/formal/Mills018/Threshold/Sharper.lean)
 
 ### Verified version 3 release
 

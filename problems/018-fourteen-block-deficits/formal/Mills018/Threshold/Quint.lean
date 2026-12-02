@@ -6,11 +6,34 @@ public import Mills018.Threshold.Base
 open Finset L14
 namespace Mills018.Threshold.Near
 
+theorem quint_inter_eq_one (z : Near) {a b : Edge} (hne : a ≠ b) (ha : a ∈ z.G)
+    (hb : b ∈ z.G) (hr : a.card = 5) (hB : 16044-4*z.w a < z.w b) :
+    (a ∩ b).card = 1 := by
+  have haS := z.highSubset ha
+  have hbS := z.highSubset hb
+  let charge (p : Edge) := (((a ∩ p).card : ℝ) - 1) * z.w p
+  have nonneg (p : Edge) (hp : p ∈ z.s.erase a) : 0 ≤ charge p := by
+    have hpS := mem_of_mem_erase hp
+    have hit : (1 : ℝ) ≤ (a ∩ p).card := by
+      exact_mod_cast card_pos.mpr (z.hi a haS p hpS)
+    exact mul_nonneg (sub_nonneg.mpr hit) (z.hw p hpS).le
+  have budget := edgeLoadOverlap z.s z.w 30576 z.hm a haS
+  change _ = _ + _ + ∑ p ∈ z.s.erase a, charge p at budget
+  have capped := sumLoadsCap z.s z.w 9324 z.hc a
+  norm_num [hr] at budget capped
+  have one := card_pos.mpr (z.hi a haS b hbS)
+  by_contra h
+  have two : (2 : ℝ) ≤ (a ∩ b).card := by
+    exact_mod_cast (show 2 ≤ (a ∩ b).card by omega)
+  have bound := single_le_sum nonneg (mem_erase.mpr ⟨hne.symm,hbS⟩)
+  dsimp [charge] at bound
+  nlinarith [mul_nonneg (sub_nonneg.mpr two) (z.hw b hbS).le]
+
 /-- A nearly saturated five-edge forces three distinct singly attached four-edges
 at each of its four vertices away from a second heavy pattern. -/
 theorem quint_pack (z : Near) {a b : Edge} (hne : a ≠ b) (ha : a ∈ z.G)
-    (hb : b ∈ z.G) (hr : a.card = 5) (hB : 7368-4*z.w a < z.w b)
-    (hload : 2056 < 4284-z.w a-(z.H-z.w a-z.w b)-(7368-4*z.w a)) :
+    (hb : b ∈ z.G) (hr : a.card = 5) (hB : 16044-4*z.w a < z.w b)
+    (hload : 4480 < 9324-z.w a-(z.H-z.w a-z.w b)-(16044-4*z.w a)) :
     13 ≤ z.F.card := by
   classical
   let charge (p : Edge) := (((a ∩ p).card : ℝ) - 1) * z.w p
@@ -21,19 +44,12 @@ theorem quint_pack (z : Near) {a b : Edge} (hne : a ≠ b) (ha : a ∈ z.G)
     have h : (1 : ℝ) ≤ (a ∩ p).card := by
       exact_mod_cast card_pos.mpr (z.hi a haS p hpS)
     exact mul_nonneg (sub_nonneg.mpr h) (z.hw p hpS).le
-  have budget : (∑ i ∈ a, z.slack i) + penalty = 7368-4*z.w a := by
-    have eq := edgeLoadOverlap z.s z.w 14052 z.hm a haS
+  have budget : (∑ i ∈ a, z.slack i) + penalty = 16044-4*z.w a := by
+    have eq := edgeLoadOverlap z.s z.w 30576 z.hm a haS
     dsimp only [penalty,charge]
     simp only [slack,sum_sub_distrib,sum_const,nsmul_eq_mul,hr,Nat.cast_ofNat] at eq ⊢
     linarith
-  have hab : (a ∩ b).card = 1 := by
-    have one := card_pos.mpr (z.hi a haS b (z.highSubset hb))
-    by_contra h
-    have two : (2 : ℝ) ≤ (a ∩ b).card := by exact_mod_cast (show 2 ≤ (a ∩ b).card by omega)
-    have hl : charge b ≤ penalty := single_le_sum nonneg (mem_erase.mpr ⟨hne.symm,z.highSubset hb⟩)
-    have hs := sum_nonneg (s := a) (fun i _ => z.slackNonneg i)
-    dsimp [charge] at hl
-    nlinarith [mul_nonneg (sub_nonneg.mpr two) (z.hw b (z.highSubset hb)).le]
+  have hab := z.quint_inter_eq_one hne ha hb hr hB
   obtain ⟨x,hx⟩ := card_eq_one.mp hab
   have hxab : x ∈ a ∧ x ∈ b := mem_inter.mp (hx.symm ▸ mem_singleton_self x)
   let e := a.erase x
@@ -89,12 +105,12 @@ theorem quint_pack (z : Near) {a b : Edge} (hne : a ≠ b) (ha : a ∈ z.G)
     have hs := single_le_sum (fun i (_ : i ∈ a) => z.slackNonneg i) hya
     have parts := z.sum_parts (fun p => if y ∈ p then z.w p else 0)
     change load z.F z.w y + load z.G z.w y = load z.s z.w y at parts
-    change 4284-load z.s z.w y ≤ _ at hs
-    have needed : 2056 < load f z.w y := by linarith
-    have upper : load f z.w y ≤ ((f.filter (fun p => y ∈ p)).card : ℝ)*1028 := by
+    change 9324-load z.s z.w y ≤ _ at hs
+    have needed : 4480 < load f z.w y := by linarith
+    have upper : load f z.w y ≤ ((f.filter (fun p => y ∈ p)).card : ℝ)*2240 := by
       rw [load,← sum_filter]
       calc
-        _ ≤ ∑ _p ∈ f.filter (fun p => y ∈ p), (1028:ℝ) := sum_le_sum fun p hp =>
+        _ ≤ ∑ _p ∈ f.filter (fun p => y ∈ p), (2240:ℝ) := sum_le_sum fun p hp =>
           z.weightFour p (mem_filter.mp (mem_filter.mp hp).1).1
         _ = _ := by simp
     by_contra! bad

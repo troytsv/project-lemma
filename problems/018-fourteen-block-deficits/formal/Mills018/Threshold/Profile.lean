@@ -39,6 +39,32 @@ private theorem overlap_single {p q : Edge} (hp : p ∈ z.F) (hq : q ∈ z.s)
   have hl := (single_le_sum chargeNonneg (mem_erase.mpr ⟨hne,hq⟩)).trans (z.overlap p hp)
   nlinarith [mul_nonneg (sub_nonneg.mpr hc) (z.hw q hq).le]
 
+private theorem overlap_pair {p q r : Edge} (hp : p ∈ z.F)
+    (hq : q ∈ z.s) (hr : r ∈ z.s) (hqp : q ≠ p) (hrp : r ≠ p) (hqr : q ≠ r)
+    (hq2 : 2 ≤ (p ∩ q).card) (hr2 : 2 ≤ (p ∩ r).card) :
+    z.w q + z.w r ≤ 3 * z.deficit p := by
+  let charge (b : Edge) := (((p ∩ b).card : ℝ) - 1) * z.w b
+  have hnon (b : Edge) (hb : b ∈ z.s.erase p) : 0 ≤ charge b := by
+    have hbs := mem_of_mem_erase hb
+    have hpos : (1 : ℝ) ≤ (p ∩ b).card := by
+      exact_mod_cast card_pos.mpr (z.hi p (z.fourSubset hp) b hbs)
+    exact mul_nonneg (sub_nonneg.mpr hpos) (z.hw b hbs).le
+  have hpay (b : Edge) (hb : b ∈ z.s) (h2 : 2 ≤ (p ∩ b).card) : z.w b ≤ charge b := by
+    have hcast : (2 : ℝ) ≤ (p ∩ b).card := by exact_mod_cast h2
+    dsimp [charge]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hcast) (z.hw b hb).le]
+  have hsub : ({q,r} : Finset Edge) ⊆ z.s.erase p := by
+    intro x hx
+    simp only [mem_insert,mem_singleton] at hx
+    rcases hx with rfl | rfl
+    · exact mem_erase.mpr ⟨hqp,hq⟩
+    · exact mem_erase.mpr ⟨hrp,hr⟩
+  have hsum := sum_le_sum_of_subset_of_nonneg hsub (fun b hb _ => hnon b hb)
+  have hov := z.overlap p hp
+  simp [hqr] at hsum
+  change (∑ b ∈ z.s.erase p, charge b) ≤ _ at hov
+  linarith [hpay q hq hq2,hpay r hr hr2]
+
 theorem outside_degree_bad (hF : z.F.card = 11) {x} (hx : x ∈ z.outside) :
     z.degree x = 5 ∧ ∀ p ∈ z.bad, x ∈ p := by
   obtain ⟨_,hH,_,hD⟩ := z.profile_mass_bounds hF
@@ -58,12 +84,12 @@ theorem outside_degree_bad (hF : z.F.card = 11) {x} (hx : x ∈ z.outside) :
   linarith [z.deficitAt x]
 
 private theorem good_deficit (hF : z.F.card = 11) {p} (hp : p ∈ z.good) :
-    z.deficit p ≤ z.H - 3600 := by
+    z.deficit p ≤ z.H - 7812 := by
   classical
   obtain ⟨hpF, hmiss⟩ := z.mem_good.mp hp
   obtain ⟨x,hx,hxp⟩ := not_subset.mp hmiss
   obtain ⟨hdeg,_⟩ := z.outside_degree_bad hF hx
-  have hl : 856 ≤ load z.F z.deficit x := by
+  have hl : 1876 ≤ load z.F z.deficit x := by
     have he := z.deficitAt x
     rw [hdeg] at he
     norm_num at he
@@ -213,7 +239,7 @@ private theorem bad_nonempty (hF : z.F.card = 11) : z.bad.Nonempty := by
   have allGood (p) (hp : p ∈ z.F) : p ∈ z.good := by
     apply z.mem_good.mpr
     exact ⟨hp,fun hc => h ⟨p,z.mem_bad.mpr ⟨hp,hc⟩⟩⟩
-  have upper (p) (hp : p ∈ z.F) : z.deficit p ≤ 56 := by
+  have upper (p) (hp : p ∈ z.F) : z.deficit p ≤ 140 := by
     have hg := allGood p hp
     have hz : (∑ q ∈ z.s.erase p, (((p ∩ q).card : ℝ) - 1) * z.w q) = 0 := by
       apply sum_eq_zero
@@ -224,7 +250,7 @@ private theorem bad_nonempty (hF : z.F.card = 11) : z.bad.Nonempty := by
       rcases hqs with hqF | hqG
       · rw [z.good_good hF hg (allGood q hqF) hne]; norm_num
       · rw [z.good_high hF hg hqG]; norm_num
-    have h := edgeLoadOverlap z.s z.w 14052 z.hm p (z.fourSubset hp)
+    have h := edgeLoadOverlap z.s z.w 30576 z.hm p (z.fourSubset hp)
     rw [hz] at h
     norm_num [(z.mem_F.mp hp).2] at h
     have hs : (∑ i ∈ p, z.slack i) ≤ z.S := by
@@ -274,16 +300,22 @@ private theorem shape (hF : z.F.card = 11) :
   have hb : z.bad.card = 2 := by
     by_contra hb
     have hb1 : z.bad.card = 1 := by omega
-    have hex : ∃ p ∈ z.good, 2 ≤ (p ∩ z.outside).card := by
-      by_contra! h
-      have he := sum_congr rfl (fun p hp => show (p ∩ z.outside).card = 1 by
-        have := hgood p hp
-        have := h p hp
-        omega)
-      simp only [sum_const,nsmul_eq_mul,Nat.cast_id,mul_one] at he
+    let two := z.good.filter (fun p => 2 ≤ (p ∩ z.outside).card)
+    have many : 1 < two.card := by
+      have hupper : (∑ p ∈ z.good, (p ∩ z.outside).card) ≤ z.good.card + two.card := by
+        calc
+          _ ≤ ∑ p ∈ z.good, (1 + if 2 ≤ (p ∩ z.outside).card then 1 else 0) := by
+            apply sum_le_sum
+            intro p hp
+            have h := (z.good_outside_bounds hF hp).2
+            rw [ho] at h
+            split_ifs <;> omega
+          _ = _ := by simp [sum_add_distrib, two]
       rw [ho,hb1] at hsum
       omega
-    obtain ⟨p,hp,hpO⟩ := hex
+    obtain ⟨p,r,hpt,hrt,hpr⟩ := one_lt_card_iff.mp many
+    obtain ⟨hp,hpO⟩ := mem_filter.mp hpt
+    obtain ⟨hr,hrO⟩ := mem_filter.mp hrt
     obtain ⟨q,hq⟩ := card_eq_one.mp hb1
     have hqb : q ∈ z.bad := by simp [hq]
     obtain ⟨x,hxo,hqx,hxHigh⟩ := z.bad_tip hqb ho
@@ -305,16 +337,23 @@ private theorem shape (hF : z.F.card = 11) :
     rw [z.sum_slack] at hsl
     unfold slack at hsl
     rw [hload] at hsl
-    have hS : z.S ≤ 3768 - z.H := by
+    have hS : z.S ≤ 8232 - z.H := by
       unfold S
       rw [z.W_eq]
       linarith [z.high_le_excess]
-    have hsub : p ∩ z.outside ⊆ p ∩ q := inter_subset_inter Subset.rfl (z.mem_bad.mp hqb).2
-    have htwo := hpO.trans (card_le_card hsub)
-    have hneq : q ≠ p := fun he => disjoint_left.mp z.disjointBadGood hqb (he ▸ hp)
-    have hpay := z.overlap_single (z.mem_good.mp hp).1
-      (z.fourSubset (z.mem_bad.mp hqb).1) hneq htwo
-    linarith [z.good_deficit hF hp,(z.profile_mass_bounds hF).2.1]
+    have subset (b : Edge) : z.outside ∩ b ⊆ q ∩ b :=
+      inter_subset_inter (z.mem_bad.mp hqb).2 Subset.rfl
+    have htwo (b : Edge) (h : 2 ≤ (b ∩ z.outside).card) : 2 ≤ (q ∩ b).card := by
+      rw [inter_comm] at h
+      exact h.trans (card_le_card (subset b))
+    have hneq (b : Edge) (h : b ∈ z.good) : b ≠ q :=
+      fun he => disjoint_left.mp z.disjointBadGood hqb (he ▸ h)
+    have hpay := z.overlap_pair (z.mem_bad.mp hqb).1 (z.fourSubset (z.mem_good.mp hp).1)
+      (z.fourSubset (z.mem_good.mp hr).1) (hneq p hp) (hneq r hr) hpr (htwo p hpO) (htwo r hrO)
+    have hpD := z.good_deficit hF hp
+    have hrD := z.good_deficit hF hr
+    unfold deficit at hpD hrD hpay
+    linarith [(z.profile_mass_bounds hF).2.1]
   have hg : z.good.card = 9 := by omega
   refine ⟨ho,hb,hg,fun p hp => ?_⟩
   rw [ho,hb] at hsum

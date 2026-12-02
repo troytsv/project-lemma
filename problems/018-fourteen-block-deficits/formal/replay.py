@@ -72,6 +72,7 @@ def check_contracts(lean, env, out):
     subprocess.run(command(inventory), cwd=out, env=env, check=True)
     original = json.loads(inventory.read_text(encoding="utf-8"))
     controls = [
+        ("exact-364-111", "} 15", "} 14", "fourteen substituted for the minimum fifteen"),
         ("eventual-maximum", "18, 19}", "18, 20}", "residue 20 substituted for residue 19"),
         ("explicit-maximum", "364 ≤ k", "363 ≤ k", "cutoff 363 substituted for cutoff 364"),
         ("sharper-maximum", "112 ≤ k", "111 ≤ k", "cutoff 111 substituted for cutoff 112"),
