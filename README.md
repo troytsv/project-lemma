@@ -5,7 +5,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 [Project Lemma homepage](https://troytsv.github.io/project-lemma/)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 013 · Halving Affine Triple Designs on Sixteen Points · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v1.0.0/simple-three-design-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0)
+**Latest preprint** · 013 · Halving and Intersection Restrictions for Triple Designs on Sixteen Points · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v2.0.0/simple-three-design-v2.0.0.pdf) · [Version 2.0.0](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index

@@ -1,6 +1,20 @@
 # Problem 013 publication record
 
-Version 2.0.0 adds universal intersection restrictions to the original affine-host obstruction. The tagged candidate includes the physical theorem statements and their verification commands. The hosted and public download receipts are added once those stages pass.
+Version 2.0.0 adds universal intersection restrictions to the original affine-host obstruction. The unrestricted existence question and independent human peer review remain open.
+
+## Verified release 2.0.0
+
+The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/46933643146) passed all three jobs at tagged commit [67a458d7e535](https://github.com/troytsv/project-lemma/commit/67a458d7e535e522852f1dce903a0aa0249c8c92). The extracted archive rebuilt 83 Lean modules, passed 45 literal contracts and transitive axiom audits, and rejected 4 altered contracts. It also reproduced the PDF and bibliography byte for byte.
+
+The independent checks reproduced the affine hosts and the parity obstruction. A separate check reconstructed the index-ten design and verified the residual identity for all 141,960 entries across 1,820 choices of four roots. It rejected both altered constants.
+
+The [public release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0) has three assets. Anonymous downloads matched the published hashes, and all 168 ZIP entries matched the tagged distribution. [Release receipt](publication-actions/v2.0.0.github.release/outcome.json)
+
+| Asset | SHA-256 |
+|---|---|
+| `SHA256SUMS.txt` | `d44d30975f28c80047013eddfcbd7fc494de8d12eb8c454e2d78c25cff9022ed` |
+| `simple-three-design-v2.0.0-sources.zip` | `3aacc0631c08bd0d831ebdeefd17206d9849fd825c2196eb85ab8b625736972e` |
+| `simple-three-design-v2.0.0.pdf` | `a5931634cd8796c933572b81bb91b8c74ff29d7a537e1eee5dc170800cbed66b` |
 
 Version 1.0.0 reports the affine-host halving obstruction. The unrestricted existence question is open. The tagged source records the candidate before its hosted checks. The release receipt and links are recorded on the default branch after publication. Independent human peer review is pending.
 
