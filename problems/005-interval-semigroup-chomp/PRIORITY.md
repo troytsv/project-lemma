@@ -1,0 +1,15 @@
+# Problem 005 · Scope and historical priority
+
+Checked 2 December 2026 UTC. The claim concerns only the 22 entries marked with a bounded opening search in García-Marco and Knauer’s 2018 Table 1. Every Alice entry specifies a legal first move leaving a losing finite remainder. Every Bob entry quantifies over all legal first moves on the original infinite semigroup.
+
+## What the earlier work proves
+
+- García-Marco and Knauer, *Chomp on numerical semigroups*, Algebraic Combinatorics 1(3), 371–394 (2018), Table 1 and Remark 5.5, p. 385, explain the bounded notation. The marked ranges in rows (a=7 through 14) are exactly those listed in the draft. The first is 49 at (7,3). Proposition 4.2 concerns the least generator and Proposition 5.4 concerns the (k=a-3) family. Their general results do not give the missing outcomes tabulated here. [Version of record](https://doi.org/10.5802/alco.16) · [Table 1](https://www.numdam.org/article/ALCO_2018__1_3_371_0.pdf#page=16)
+- Section 6, Lemmas 6.2–6.3 and Theorem 6.5, pp. 386–388, already provide the least-missing-element description, translated recurrence and finite decision argument from repeated windows. The scoped contribution here is the 22 concrete outcomes and their independent and kernel-checkable certificates. Conjecture 8.1, p. 393, is eventual in the least generator for each fixed distance from the upper endpoint (2a). The finite table does not decide that conjecture. [Section 6](https://www.numdam.org/article/ALCO_2018__1_3_371_0.pdf#page=17) · [Conjecture 8.1](https://www.numdam.org/article/ALCO_2018__1_3_371_0.pdf#page=24)
+- Fabián Rivero Herrera’s *Hanf numbers for poset games*, arXiv:2504.07317v3, revised 5 January 2026, studies ordinal powers. Proposition 4.2 assumes maximal embedding dimension and an ordinary second-player win before extending it to all ordinal powers. It supplies no ordinary verdict for these 22 cases. [Versioned preprint](https://arxiv.org/abs/2504.07317v3) · [Proposition 4.2](https://arxiv.org/html/2504.07317v3#S4)
+
+## Search scope
+
+The refreshed searches included `site:arxiv.org Chomp interval generated numerical semigroups classification winning strategies least generator gaps Apéry poset game`, `site:arxiv.org numerical semigroup poset chomp resolution interval games 2026`, `"Chomp on numerical semigroups" "Table 1" outcomes new winners interval 2025 2026 Garcia Knauer` and searches for the original arXiv identifier alongside Left to Solve and Lean. The retrieved matching game sources were the original paper and ordinal follow-up. The Lean search also surfaced work on Wilf’s conjecture and modules over numerical semigroups. Those are different problems.
+
+The earlier audit checked indexed forward citations, original authors’ publication lists and the formal registries through their available search results. Forward citations were incomplete, and text indexes can skip unpublished or unindexed work. The current review examined the versioned results above and found no previous full outcome table for the exact 22 cells. Historical priority remains uncertain, and independent human peer review is pending.

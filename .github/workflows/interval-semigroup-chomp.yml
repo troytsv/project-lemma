@@ -1,0 +1,116 @@
+name: Problem 005 verification
+on:
+  push:
+    branches: [main, release/interval-semigroup-chomp]
+    paths:
+      - 'problems/005-interval-semigroup-chomp/**'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - '.github/workflows/interval-semigroup-chomp.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: problems/005-interval-semigroup-chomp
+jobs:
+  conventional:
+    name: Independent game and certificate replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 -B check_profiles.py --receipt "$RUNNER_TEMP/chomp-independent-replay.json"
+  manuscript:
+    name: Compile manuscript and bibliography
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended
+          cd paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          bibtex paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          if grep -Ei 'undefined references|Citation .* undefined|undefined citations' paper.log; then exit 1; fi
+  lean:
+    name: Lean game and axiom audits (group ${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: problems/005-interval-semigroup-chomp/formal
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        include:
+          - {group: 1, games: '7,3 8,4 9,5 10,3 10,5'}
+          - {group: 2, games: '10,6 11,5 11,7 12,6 12,7'}
+          - {group: 3, games: '12,3 12,4 12,8'}
+          - {group: 4, games: '13,3 13,5'}
+          - {group: 5, games: '13,7 13,9 14,5'}
+          - {group: 6, games: '14,8'}
+          - {group: 7, games: '14,7 14,9 14,10'}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install the pinned Lean release
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Retrieve and verify pinned upstream libraries
+        run: |
+          lake exe cache get Mathlib.Tactic Mathlib.Data.Finset.Basic Mathlib.Data.Finset.Card
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          for dep in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              revision = subprocess.check_output(
+                  ["git", "-C", ".lake/packages/" + dep["name"], "rev-parse", "HEAD"],
+                  text=True,
+              ).strip()
+              if revision != dep["rev"]:
+                  raise SystemExit(f"upstream revision mismatch for {dep['name']}: {revision}")
+          PY
+      - name: Replay all contracts in this group
+        shell: bash
+        env:
+          CHOMP_GAMES: ${{ matrix.games }}
+        run: |
+          read -ra games <<< "$CHOMP_GAMES"
+          lake env python3 -B replay.py --games "${games[@]}" | tee "$RUNNER_TEMP/chomp-replay.log"
+          python3 - "$RUNNER_TEMP/chomp-replay.log" "${games[@]}" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          lines = Path(sys.argv[1]).read_text().splitlines()
+          games = set(sys.argv[2:])
+          completed = [line.removeprefix("COMPLETE ") for line in lines if line.startswith("COMPLETE ")]
+          expected = {"games": len(games), "contracts": 2 * len(games),
+                      "rejected": len(games & {"7,3", "14,8"})}
+          if sorted(completed) != sorted(games) or json.loads(lines[-1]) != expected:
+              raise SystemExit("replay coverage or contract count differs from the assigned games")
+          PY
