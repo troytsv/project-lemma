@@ -27,3 +27,9 @@ The cap-6300, mass-20688 inequalities force the sparse positive subfamily to hav
 The acceptance suite checks thirteen claims in total. The additional cutoff control changes 364 to 363 in the independently stated type. Rejection checks that the contract encodes the stated bound. Feasibility at 363 remains a separate mathematical question. The capacity-six equivalence explicitly carries the nineteen-point exclusion. The values at five and six used in the manuscript's least-threshold conclusion are credited to published results.
 
 The [threshold checker](../checks/threshold.py) independently evaluates the arithmetic endpoints, validates the progressions and replication, and checks 38 labelled coverings. It shares the published seed table, two archived coverings and the point-cover check with the other verification.
+
+## Sharper physical threshold in version 3
+
+The physical density test now uses mass 14,052 and cap 4,284. The sparse certificate counts the incidence demands of all fourteen vertices, including those lying on a possible light third five-edge. A separate packing count rules out twelve four-edges. The earlier eventual and effective covering statements remain in the exact-type inventory. Eight further contracts check the copy in the given incidence family, the stronger physical result, its integral consequence, the bound from 112, the literal set and size of the reduced test list, and both finite equivalences. The negative controls change 112 to 111 and replace the listed capacity 111 by 110, alongside the two previous controls. The earlier proof with the original normalization is available at the [version 2 tag](https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v2.0.0/problems/018-fourteen-block-deficits/formal).
+
+[New physical contracts](Mills018/Threshold/Sharper.lean) · [Independent arithmetic and controls](../checks/sharper.py)

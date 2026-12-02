@@ -72,8 +72,7 @@ private theorem outsideCounts (p a b : Edge) (hp : p.card = 4)
     let u := univ \ (a ∪ b)
     (p ∩ u).card ≤ 3 ∧
       (Disjoint p (a ∩ b) → (p ∩ u).card ≤ 2) ∧
-      ((p ∩ a).card = 1 → (p ∩ b).card = 1 → Disjoint p (a ∩ b) →
-        (p ∩ u).card = 2) := by
+      ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1) := by
   let u : Edge := univ \ (a ∪ b)
   have heq : p ∩ u = p \ (a ∪ b) := by
     ext x
@@ -92,14 +91,16 @@ private theorem outsideCounts (p a b : Edge) (hp : p.card = 4)
     exact hd hxp (mem_inter.mpr ⟨hxa, (mem_inter.mp hy).2⟩)
   change (p ∩ u).card ≤ 3 ∧
     (Disjoint p (a ∩ b) → (p ∩ u).card ≤ 2) ∧
-    ((p ∩ a).card = 1 → (p ∩ b).card = 1 → Disjoint p (a ∩ b) → (p ∩ u).card = 2)
+    ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1)
   refine ⟨by omega, ?_, ?_⟩
   · intro hd
     have hpa := card_pos.mpr ha
     have hpb := card_pos.mpr hb
     have h := hab hd
     omega
-  · intro hpa hpb hd
+  · intro hpu hd
+    have hpa := card_pos.mpr ha
+    have hpb := card_pos.mpr hb
     have h := hab hd
     omega
 
@@ -149,15 +150,15 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
     rw [sum_insert (by simpa [hne] using haf), sum_insert hbf]
     ring
   have hH : z.H = z.w a + z.w b := by simp [Near.H, hg, hne]
-  have hD : z.D = z.H - 2640 := by norm_num [Near.D, hf]; ring
+  have hD : z.D = z.H - 1716 := by norm_num [Near.D, hf]; ring
   have hE : z.E = z.H := by
     rw [z.excessHigh, hg]
     norm_num [ha, hb, hne, hH]
-  have hS : z.H + z.S = 5448 := by norm_num [Near.S, ← hE]
-  have hHlt : z.H ≤ 5448 := by
+  have hS : z.H + z.S = 3768 := by norm_num [Near.S, ← hE]
+  have hHlt : z.H ≤ 3768 := by
     rw [← hE]
     exact z.excess_le
-  have hDlt : z.D ≤ 2808 := by linarith [z.hW]
+  have hDlt : z.D ≤ 2052 := by linarith [z.hW]
   have hjpos : 0 < j.card := card_pos.mpr (z.hi a has b hbs)
   have huj : u.card = 4 + j.card := by
     have hpart := card_union_add_card_inter a b
@@ -169,7 +170,7 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
   have hcounts (p : Edge) (hp : p ∈ z.F) :
       (p ∩ u).card ≤ 3 ∧
         (Disjoint p (a ∩ b) → (p ∩ u).card ≤ 2) ∧
-        ((p ∩ a).card = 1 → (p ∩ b).card = 1 → Disjoint p (a ∩ b) → (p ∩ u).card = 2) :=
+        ((p ∩ u).card = 2 → Disjoint p (a ∩ b) → (p ∩ a).card = 1) :=
     outsideCounts p a b (z.mem_F.mp hp).2
       (z.hi p (z.fourSubset hp) a has) (z.hi p (z.fourSubset hp) b hbs)
   have houtside (x : Fin 14) (hx : x ∈ u) (p : Edge) (hp : p ∈ z.G) : x ∉ p := by
@@ -179,9 +180,9 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       (fun h => h.symm ▸ hx'.1) (fun h => (mem_singleton.mp h).symm ▸ hx'.2)
   have hu5 (x : Fin 14) (hx : x ∈ u) : 5 ≤ z.degree x := z.star x (houtside x hx)
   have hdeflo :
-      1220 * (u.card : ℝ) ≤ ∑ p ∈ z.F, ((p ∩ u).card : ℝ) * z.deficit p := by
+      856 * (u.card : ℝ) ≤ ∑ p ∈ z.F, ((p ∩ u).card : ℝ) * z.deficit p := by
     calc
-      _ = ∑ _x ∈ u, (1220 : ℝ) := by simp [nsmul_eq_mul, mul_comm]
+      _ = ∑ _x ∈ u, (856 : ℝ) := by simp [nsmul_eq_mul, mul_comm]
       _ ≤ ∑ x ∈ u, load z.F z.deficit x := by
         apply sum_le_sum
         intro x hx
@@ -189,18 +190,14 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
         linarith [z.deficitAt x, z.lowCap x]
       _ = _ := by simpa [inter_comm u] using sumLoadsOn z.F z.deficit u
   have hdefcoarse := z.outsideDeficit u ⟨a, hag⟩ houtside
-  have hjle : j.card ≤ 2 := by
-    by_contra! h
-    have huc : (7 : ℝ) ≤ u.card := by exact_mod_cast (show 7 ≤ u.card by omega)
-    linarith
-  by_cases hj2 : j.card = 2
-  · have hu6 : u.card = 6 := by omega
+  by_cases hj2 : 2 ≤ j.card
+  · have hu6 : 6 ≤ u.card := by omega
     let f3 := z.F.filter (fun p => (p ∩ u).card = 3)
     have hinc := sumIncidences z.F u
-    have hlo : 30 ≤ ∑ p ∈ z.F, (p ∩ u).card := by
+    have hlo : 5 * u.card ≤ ∑ p ∈ z.F, (p ∩ u).card := by
       rw [← hinc]
       calc
-        _ = ∑ _x ∈ u, 5 := by simp [hu6]
+        _ = ∑ _x ∈ u, 5 := by simp [Nat.mul_comm]
         _ ≤ _ := sum_le_sum hu5
     have hup : (∑ p ∈ z.F, (p ∩ u).card) ≤ 24 + f3.card := by
       calc
@@ -210,16 +207,16 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
           have h := (hcounts p hp).1
           split_ifs <;> omega
         _ = _ := by simp [sum_add_distrib, hf, f3]
-    have hf3 : 6 ≤ f3.card := by omega
+    have hf3 : 5 * j.card ≤ 4 + f3.card := by omega
     have hd3 : (∑ p ∈ f3, z.deficit p) ≤ z.D := by
       rw [← z.sum_deficit]
       exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun p hp _ =>
         z.deficitNonneg p hp
-    have hw3 : (∑ p ∈ f3, z.w p) = 1504 * (f3.card : ℝ) - ∑ p ∈ f3, z.deficit p := by
+    have hw3 : (∑ p ∈ f3, z.w p) = 1028 * (f3.card : ℝ) - ∑ p ∈ f3, z.deficit p := by
       simp [Near.deficit, sum_sub_distrib, nsmul_eq_mul]
       ring
-    have hbig : (6216 : ℝ) ≤ ∑ p ∈ f3, z.w p := by
-      have h : (6 : ℝ) ≤ f3.card := by exact_mod_cast hf3
+    have hbig : 5140 * (j.card : ℝ) - 4112 - z.D ≤ ∑ p ∈ f3, z.w p := by
+      have h : (5 : ℝ) * (j.card : ℝ) ≤ 4 + (f3.card : ℝ) := by exact_mod_cast hf3
       linarith
     have hbound : (∑ p ∈ f3, z.w p) ≤ ∑ x ∈ j, load z.F z.w x := by
       rw [sumLoadsOn]
@@ -239,18 +236,20 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
           simpa only [one_mul] using mul_le_mul_of_nonneg_right hcard (z.hw p (z.fourSubset hpf)).le
         _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun p hp _ =>
           mul_nonneg (Nat.cast_nonneg _) (z.hw p (z.fourSubset hp)).le
-    have hcap : (∑ x ∈ j, load z.F z.w x) ≤ 2 * (6300 - z.H) := by
+    have hu6' : (6 : ℝ) ≤ u.card := by exact_mod_cast hu6
+    have hHlower : (3428 : ℝ) ≤ z.H := by linarith
+    have hcap : (∑ x ∈ j, load z.F z.w x) ≤ 856 * (j.card : ℝ) := by
       calc
-        _ ≤ ∑ _x ∈ j, (6300 - z.H) := by
+        _ ≤ ∑ _x ∈ j, (856 : ℝ) := by
           apply sum_le_sum
           intro x hx
           have ⟨hxa, hxb⟩ := mem_inter.mp hx
           have hh := hload x
           simp [hxa, hxb] at hh
           linarith [z.hc x]
-        _ = _ := by simp [hj2, nsmul_eq_mul]; ring
-    have hd : 2440 ≤ z.D := by have h := hdefcoarse; norm_num [hu6] at h; linarith
-    linarith [z.hW]
+        _ = _ := by simp [nsmul_eq_mul, mul_comm]
+    have hj2' : (2 : ℝ) ≤ j.card := by exact_mod_cast hj2
+    linarith
   · have hj1 : j.card = 1 := by omega
     obtain ⟨x, hx⟩ := card_eq_one.mp hj1
     have hxab : x ∈ a ∧ x ∈ b := by
@@ -273,7 +272,7 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       have h : 0 ≤ ∑ p ∈ f0, z.deficit p :=
         sum_nonneg (fun p hp => z.deficitNonneg p (mem_filter.mp hp).1)
       linarith
-    have hdxload : dx = 1504 * (fx.card : ℝ) - 6300 + z.H + z.slack x := by
+    have hdxload : dx = 1028 * (fx.card : ℝ) - 4284 + z.H + z.slack x := by
       have hh := hload x
       have hl := z.deficitAt x
       have hxload : dx = load z.F z.deficit x := by simp [dx, fx, load, sum_filter]
@@ -281,13 +280,13 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       simp only [hxab.1, hxab.2, ite_true] at hh
       have heq : z.degree x = fx.card := rfl
       rw [heq] at hl
-      linarith [show z.slack x = 6300 - load z.s z.w x from rfl]
+      linarith [show z.slack x = 4284 - load z.s z.w x from rfl]
     have hmiss (p : Edge) (hp : x ∉ p) : Disjoint p (a ∩ b) := by
       change Disjoint p j
       rw [hx, disjoint_left]
       intro y hyp hyx
       exact hp ((mem_singleton.mp hyx) ▸ hyp)
-    have hrefined : (6100 : ℝ) ≤ 2 * z.D + dx := by
+    have hrefined : (4280 : ℝ) ≤ 2 * z.D + dx := by
       have h := hdeflo
       norm_num [hu5card] at h
       apply h.trans
@@ -314,23 +313,14 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
       have hslack : z.slack x ≤ z.S := by
         rw [← z.sum_slack]
         exact single_le_sum (fun i _ => z.slackNonneg i) (mem_univ x)
-      have hS84 : z.S ≤ 84 := by linarith
+      have hS84 : z.S ≤ 168 := by linarith
       have hwa := z.weightFive a hag ha
       have hwb := z.weightFive b hbg hb
       have hpack := z.quint_pack hne hag hbg ha (by linarith) (by linarith)
       omega
-    have hsmallD : (∑ p ∈ f0, z.deficit p) ≤ 652 := by
+    have hsmallD : (∑ p ∈ f0, z.deficit p) ≤ 512 := by
       norm_num [hfx2] at hdxload
       linarith [z.slackNonneg x]
-    have hdefsum (p : Edge) (hp : p ∈ f0) : z.deficit p ≤ 652 := by
-      refine le_trans (single_le_sum (fun q hq =>
-        z.deficitNonneg q (mem_filter.mp hq).1) hp) hsmallD
-    have hhigh : (1956 : ℝ) < z.w a ∧ (1956 : ℝ) < z.w b := by
-      have hH : (6100 : ℝ) ≤ 3 * z.D := by
-        have hc := z.outsideDeficit u ⟨a,hag⟩ houtside
-        norm_num [hu5card] at hc
-        exact hc
-      constructor <;> linarith [z.weightFive a hag ha, z.weightFive b hbg hb]
     have hlin (p : Edge) (hp : p ∈ f0) (q : Edge) (hq : q ∈ f0) (hpq : p ≠ q) :
         (p ∩ q).card ≤ 1 := by
       by_contra! hh
@@ -349,43 +339,53 @@ private theorem two_quints_impossible (z : Near) (hf : z.F.card = 12) {a b : Edg
         (fun r hr _ => z.deficitNonneg r (mem_filter.mp hr).1)
       simp [hpq] at hsum
       dsimp only [Near.deficit] at h1 h2
-      have hdp : z.deficit p = 1504 - z.w p := rfl
-      have hdq : z.deficit q = 1504 - z.w q := rfl
+      have hdp : z.deficit p = 1028 - z.w p := rfl
+      have hdq : z.deficit q = 1028 - z.w q := rfl
       linarith
-    have hquint (p : Edge) (hp : p ∈ f0) (q : Edge) (hq : q ∈ z.G)
-        (hh : (1956 : ℝ) < z.w q) : (p ∩ q).card = 1 := by
-      have hpF := (mem_filter.mp hp).1
-      have hpos := card_pos.mpr (z.hi p (z.fourSubset hpF) q (z.highSubset hq))
-      by_contra h
-      have hr : 2 ≤ (p ∩ q).card := by omega
-      have hne' : q ≠ p := by
-        intro heq
-        exact disjoint_left.mp z.disjointFG hpF (heq ▸ hq)
-      linarith [repeatedWeight z p q hpF (z.highSubset hq) hne' hr, hdefsum p hp]
-    have hpc := localPigeonhole f0 (a.erase x) u
+    let good := f0.filter (fun p => (p ∩ u).card = 2)
+    have hgood : 9 ≤ good.card := by
+      have hlower : 25 ≤ ∑ p ∈ z.F, (p ∩ u).card := by
+        rw [← sumIncidences]
+        calc
+          _ = ∑ _x ∈ u, 5 := by simp [hu5card]
+          _ ≤ _ := sum_le_sum hu5
+      have hfront : (∑ p ∈ fx, (p ∩ u).card) ≤ 3 * fx.card := by
+        calc
+          _ ≤ ∑ _p ∈ fx, 3 := sum_le_sum fun p hp => (hcounts p (mem_filter.mp hp).1).1
+          _ = _ := by simp [Nat.mul_comm]
+      have hback : (∑ p ∈ f0, (p ∩ u).card) ≤ f0.card + good.card := by
+        calc
+          _ ≤ ∑ p ∈ f0, (1 + if (p ∩ u).card = 2 then 1 else 0) := by
+            apply sum_le_sum
+            intro p hp
+            obtain ⟨hpF, hpx⟩ := mem_filter.mp hp
+            have htwo := (hcounts p hpF).2.1 (hmiss p hpx)
+            split_ifs <;> omega
+          _ = _ := by simp [sum_add_distrib, good]
+      rw [← hpart, sum_union hdisj] at hlower
+      omega
+    have hpc := localPigeonhole good (a.erase x) u
       (by simp [card_erase_of_mem hxab.1, ha]) hu5card
       (by
         rw [disjoint_left]
         intro y hya hyu
         exact (mem_sdiff.mp hyu).2 (mem_union_left _ (mem_erase.mp hya).2))
       (fun p hp => by
-        have hpa := hquint p hp a hag hhigh.1
+        obtain ⟨hp0, hpu⟩ := mem_filter.mp hp
+        obtain ⟨hpF, hpx⟩ := mem_filter.mp hp0
+        have hpa := (hcounts p hpF).2.2 hpu (hmiss p hpx)
         have heq : p ∩ a.erase x = p ∩ a := by
           ext y
-          have hpx := (mem_filter.mp hp).2
           by_cases hy : y = x
           · subst y
             simp [hpx]
           · simp [hy]
         rw [heq, hpa])
-      (fun p hp => by
-        obtain ⟨hpF, hpx⟩ := mem_filter.mp hp
-        exact (hcounts p hpF).2.2 (hquint p hp a hag hhigh.1)
-          (hquint p hp b hbg hhigh.2) (hmiss p hpx))
-      hlin
+      (fun p hp => (mem_filter.mp hp).2)
+      (fun p hp q hq hpq => hlin p (mem_filter.mp hp).1 q (mem_filter.mp hq).1 hpq)
     omega
 
-/-- A sparse support of mass 20688 consists of exactly eleven four-edges and high edges. -/
+/-- A sparse support of mass 14052 consists of exactly eleven four-edges and high edges. -/
 theorem eleven (z : Near) : z.F.card = 11 := by
   have hlo := z.manyFour
   by_contra bad

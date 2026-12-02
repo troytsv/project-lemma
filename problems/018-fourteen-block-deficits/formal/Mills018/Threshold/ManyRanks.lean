@@ -18,14 +18,14 @@ private theorem one_high_impossible (q : Edge) (hg : z.G = {q}) : False := by
     simp [hg] at h
     grind [z.hs]
   have hf' : (z.F.card : ℝ) ≤ 13 := by exact_mod_cast hf
-  have hd : z.D = 1504 * (z.F.card : ℝ) - 20688 + z.w q := by simp [D, hm]
-  have hw : 2356 ≤ z.w q := by linarith [z.deficit_min]
+  have hd : z.D = 1028 * (z.F.card : ℝ) - 14052 + z.w q := by simp [D, hm]
+  have hw : 1544 ≤ z.w q := by linarith [z.deficit_min]
   have hpos := (z.hw q (z.highSubset hq)).le
   have hRank : q.card ≤ 6 := by
     by_contra! bad
     have hr : (7 : ℝ) ≤ q.card := by exact_mod_cast bad
     nlinarith [z.excess_le, mul_nonneg (sub_nonneg.mpr hr) hpos]
-  have hb : z.w q ≤ 2724 := by
+  have hb : z.w q ≤ 1884 := by
     have hmin := (z.mem_G.mp hq).2
     rcases (show q.card = 5 ∨ q.card = 6 by omega) with h | h
     · linarith [z.weightFive q hq h]
@@ -52,8 +52,8 @@ private theorem high_pair (q r : Edge) (hne : q ≠ r) (hg : z.G = {q,r})
   have hm : z.H = z.w q + z.w r := by simp [H, hg, hne]
   have he : z.E = ((q.card : ℝ) - 4) * z.w q + ((r.card : ℝ) - 4) * z.w r := by
     simp [z.excessHigh, hg, hne]
-  have hd : z.D = z.H - 2640 := by norm_num [D, hF]; ring
-  have hH : 3860 ≤ z.H := by linarith [z.deficit_min]
+  have hd : z.D = z.H - 1716 := by norm_num [D, hF]; ring
+  have hH : 2572 ≤ z.H := by linarith [z.deficit_min]
   have minq := (z.mem_G.mp hq).2
   have minr := (z.mem_G.mp hr).2
   have six (a b : Edge) (ha : a ∈ z.G) (h5 : a.card = 5) (hb : 6 ≤ b.card)
@@ -61,7 +61,7 @@ private theorem high_pair (q r : Edge) (hne : q ≠ r) (hg : z.G = {q,r})
       (he : z.E = z.w a + ((b.card : ℝ) - 4) * z.w b)
       (hpair : z.G = {a,b}) : False := by
     have hwa := z.weightFive a ha h5
-    have hwb : 1157 ≤ z.w b := by linarith
+    have hwb : 730 ≤ z.w b := by linarith
     have hb6 : b.card = 6 := by
       by_contra bad
       have hh : (7 : ℝ) ≤ b.card := by exact_mod_cast (show 7 ≤ b.card by omega)
@@ -108,7 +108,7 @@ theorem two_quints_of_many (hf : 12 ≤ z.F.card) :
     · have empty := card_eq_zero.mp zero
       have hm : z.H = 0 := by simp [H, empty]
       have hf14 : (z.F.card : ℝ) ≤ 14 := by exact_mod_cast (show z.F.card ≤ 14 by omega)
-      have hd : z.D = 1504 * (z.F.card : ℝ) - 20688 := by simp [D, hm]
+      have hd : z.D = 1028 * (z.F.card : ℝ) - 14052 := by simp [D, hm]
       linarith [z.deficit_min]
     · obtain ⟨q,hq⟩ := card_eq_one.mp (show z.G.card = 1 by omega)
       exact z.one_high_impossible q hq

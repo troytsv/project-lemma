@@ -74,6 +74,8 @@ def check_contracts(lean, env, out):
     controls = [
         ("eventual-maximum", "18, 19}", "18, 20}", "residue 20 substituted for residue 19"),
         ("explicit-maximum", "364 ≤ k", "363 ≤ k", "cutoff 363 substituted for cutoff 364"),
+        ("sharper-maximum", "112 ≤ k", "111 ≤ k", "cutoff 111 substituted for cutoff 112"),
+        ("reduced-list", "90, 111}", "90, 110}", "capacity 110 substituted for 111"),
     ]
     for ident, before, after, label in controls:
         claim = next(claim for claim in original["claims"] if claim["id"] == ident)

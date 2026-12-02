@@ -1,8 +1,12 @@
 # Publication record
 
+## Version 3.0.0 · 2 December 2026
+
+The new stability proof uses degree counting at eleven four-edges and an outside-pair packing obstruction at twelve. The sufficient cutoff drops from 364 to 112. Fourteen tests, down from 48, determine the least threshold together with the classical small cases. The constructions and modular inequality of the earlier versions still apply. Independent human peer review is pending. [Manuscript](paper/paper.pdf) · [Physical theorem and finite tests](formal/Mills018/Threshold/Sharper.lean)
+
 ## Version 2.0.0 · 1 December 2026
 
-The formula gives the maximum at every capacity at least 364. All its orders are attainable from capacity six. A quantitative Barker-copy theorem and point replication reduce the least threshold to 48 finite upper-bound tests together with the published covering numbers at capacities five and six. The paper spells out the four progressions and the distinction between the cited small values and the Lean-checked reduction. Independent human peer review is pending. [Current manuscript](paper/paper.pdf) · [Formal verification](formal/VERIFICATION.md)
+The formula gives the maximum at every capacity at least 364. All its orders are attainable from capacity six. A quantitative Barker-copy theorem and point replication reduce the least threshold to 48 finite upper-bound tests together with the published covering numbers at capacities five and six. The paper spells out the four progressions and the distinction between the cited small values and the Lean-checked reduction. Independent human peer review is pending. [Version 2 manuscript](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v2.0.0/fourteen-block-deficits-v2.0.0.pdf) · [Formal verification](formal/VERIFICATION.md)
 
 ### Verified version 2 release
 
