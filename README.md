@@ -3,7 +3,7 @@
 I’m Troy Valiyaparampil. Project Lemma is my independent research project in combinatorics. The papers below cover questions about graphs, designs, games, and sets of numbers. Each numbered folder explains the result and includes the paper, the proof, and instructions for checking it. [Project homepage](https://troytsv.github.io/project-lemma/) · [How I use AI](AI_DISCLOSURE.md)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 013 · Halving and Intersection Restrictions for Triple Designs on Sixteen Points · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v3.0.0/simple-three-design-v3.0.0.pdf) · [Version 3.0.0](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0)
+**Latest preprint** · 013 · Halving and Intersection Restrictions for Triple Designs on Sixteen Points · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v4.0.0/simple-three-design-v4.0.0.pdf) · [Version 4.0.0](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index

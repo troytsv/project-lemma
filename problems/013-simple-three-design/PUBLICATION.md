@@ -1,10 +1,20 @@
 # Problem 013 publication record
 
-Suppose eighty distinct seven-point blocks cover every triple on sixteen points exactly five times. Then at least 735 ways to split the points into two equal halves satisfy the paper’s bisection conditions, and at least 200 pairs of these splits differ by a single exchange. Version 3 also rules out one pattern of block counts on two adjacent cuts. Whether the design exists remains open. [Manuscript](paper/paper.pdf) · [Prior-work comparison](PRIORITY.md)
+Version 4.0.0 shows that the 35 six-point blocks around a point must form seven pentagons if every remaining triple occurs once or twice. The physical proof reconstructs the associated Lee code and checks the model permutation. The application cites Polak and Eslami. Unrestricted existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Prior-work comparison](PRIORITY.md)
 
-## Version 4.0.0 candidate
+## Verified release 4.0.0
 
-The revised manuscript proves the balanced-derived pentagon theorem and explains the resulting restriction using the published classifications of Polak and Eslami. The exact-source hosted verification and archival release are recorded after completion.
+The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/46972457649) passed all three jobs at tagged commit [3856743f681a](https://github.com/troytsv/project-lemma/commit/3856743f681aa7f31b02a54255308c9a13b24432). The extracted archive rebuilt 111 Lean modules, passed 54 literal contracts and transitive axiom audits, and rejected 10 altered contracts. It also reproduced the PDF and bibliography byte for byte.
+
+The independent balanced-derived checker enumerated 1,102 path states, reproduced the 863 eligible exterior blocks and verified the signed price contradiction. It also checked the six-block rational control, relabelling and reversed-price rejection. All previous affine, intersection and bisection checks passed.
+
+The [public release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0) has three assets. Anonymous downloads matched the published hashes, and all 207 ZIP entries matched the tagged distribution. [Release receipt](publication-actions/v4.0.0.github.release/outcome.json)
+
+| Asset | SHA-256 |
+|---|---|
+| `SHA256SUMS.txt` | `3eb31630a0e0c3047a721ecda813119d38916facff91333ba40cc2b5930667f8` |
+| `simple-three-design-v4.0.0-sources.zip` | `1d6aae5fb9fd5888f5e802abe73eac179de5d856a01aaf0bf8269f31c12815ee` |
+| `simple-three-design-v4.0.0.pdf` | `f5a8f8f0ae7c69e09c1ddc11d75ece3d706f80ea13d4950ee6afd5d16406a252` |
 
 ## Verified release 3.0.0
 
