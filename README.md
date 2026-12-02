@@ -5,7 +5,7 @@ Project Lemma is an independent research project led by Troy Valiyaparampil. It 
 [Project Lemma homepage](https://troytsv.github.io/project-lemma/)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 002 · Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2) · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/cover-40-12-2-v2.0.0/cover-40-12-2-v2.0.0.pdf) · [Version 2.0.0](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0)
+**Latest preprint** · 004 · Five-point reflection growth and a uniform prime cutoff for critical restricted sumsets · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/sparse-critical-sumsets-v2.0.1/sparse-critical-sumsets-v2.0.1.pdf) · [Version 2.0.1](https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.1)
 <!-- end project-lemma public releases -->
 
 ## Research index
