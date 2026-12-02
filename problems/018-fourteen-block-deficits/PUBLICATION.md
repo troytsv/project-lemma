@@ -4,6 +4,18 @@
 
 At capacity 111, the exact fourteen-block maximum is 363 and the covering number on 364 points is 15. The new stability proof lowers the sufficient cutoff from 112 to 91 and removes capacity 111 from the previous list, leaving thirteen maximal tests. The fifteen-block construction comes from the published ratio family at scale 37. Independent human peer review is pending. [Manuscript](paper/paper.pdf) · [Guide](GUIDE.md) · [Exact theorem inventory](formal/theorem-contracts.json)
 
+### Verified version 4 release
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46889584181) passed at tagged commit [`2a3fde1f6717`](https://github.com/troytsv/project-lemma/commit/2a3fde1f6717f552fce8d69b41098172d75332aa). The extracted source archive reproduced the manuscript PDF and bibliography byte for byte and passed all 28 exact theorem contracts and transitive-axiom audits. The independent covering check expanded the physical 15-block construction and checked every pair. The prior conventional replays and the inherited exact contracts also passed.
+
+An anonymous audit checked all three public assets, their digests, and all 131 source ZIP entries against the tagged tree. [Published release](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v4.0.0/problems/018-fourteen-block-deficits)
+
+| Asset | SHA-256 |
+| --- | --- |
+| fourteen-block-deficits-v4.0.0.pdf | `ea3dcf781031800db166db39c34973bd05387e0788a89a8393f1c6e5d279243a` |
+| fourteen-block-deficits-v4.0.0-sources.zip | `5f50bba2abdc4a3be5667786f34774efc1ffccb8e430b5bdbde31251b41a10e2` |
+| SHA256SUMS.txt | `79434c06dc8185cdce1f10e176ad2711554db90681b9b5f4382ead73999a80da` |
+
 ## Version 3.0.0 · 2 December 2026
 
 The new stability proof uses degree counting at eleven four-edges and an outside-pair packing obstruction at twelve. The sufficient cutoff drops from 364 to 112. Fourteen tests, down from 48, determine the least threshold together with the classical small cases. The constructions and modular inequality of the earlier versions still apply. Independent human peer review is pending. [Version 3 manuscript](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v3.0.0/fourteen-block-deficits-v3.0.0.pdf) · [Version 3 physical theorem and finite tests](https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v3.0.0/problems/018-fourteen-block-deficits/formal/Mills018/Threshold/Sharper.lean)
