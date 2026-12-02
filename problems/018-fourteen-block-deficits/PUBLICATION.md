@@ -4,6 +4,18 @@
 
 The new stability proof uses degree counting at eleven four-edges and an outside-pair packing obstruction at twelve. The sufficient cutoff drops from 364 to 112. Fourteen tests, down from 48, determine the least threshold together with the classical small cases. The constructions and modular inequality of the earlier versions still apply. Independent human peer review is pending. [Manuscript](paper/paper.pdf) · [Physical theorem and finite tests](formal/Mills018/Threshold/Sharper.lean)
 
+### Verified version 3 release
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/46823906322) passed at the tagged commit [`44c2a2a830a2`](https://github.com/troytsv/project-lemma/commit/44c2a2a830a2757c22ab5337c84428e2aad8ebe2). A separate program checked all 9,002 compatible incidence masks and expanded 63 labelled coverings, checking 1,017,363 unordered pairs. A fresh build of the extracted source archive reproduced the manuscript PDF byte for byte and passed all 21 theorem contracts and axiom audits across 39 Lean modules. The threshold checker also verified the structural estimates, the historical finite reduction and 38 expanded coverings. The independent strengthened check verified the 14 surviving test capacities, the degree margins and the floor-preserving replications.
+
+An anonymous download verified the PDF, source ZIP and checksum manifest against the tag. Every source ZIP entry matched the tagged Git tree. [Published release](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v3.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v3.0.0/problems/018-fourteen-block-deficits)
+
+| Asset | SHA-256 |
+| --- | --- |
+| fourteen-block-deficits-v3.0.0.pdf | `955b49ab7f77355a4f8991e1fbc741e2cb858a08f4c7ed9e83beb85a61027e58` |
+| fourteen-block-deficits-v3.0.0-sources.zip | `d9659ca035e7ebc1484c537236ba63a4ce04cafb2a1499dd75afa86848e212c6` |
+| SHA256SUMS.txt | `66112925864d4a4337f534c50af10f6568c2d5ea66b5234689459f8e4491f7cc` |
+
 ## Version 2.0.0 · 1 December 2026
 
 The formula gives the maximum at every capacity at least 364. All its orders are attainable from capacity six. A quantitative Barker-copy theorem and point replication reduce the least threshold to 48 finite upper-bound tests together with the published covering numbers at capacities five and six. The paper spells out the four progressions and the distinction between the cited small values and the Lean-checked reduction. Independent human peer review is pending. [Version 2 manuscript](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v2.0.0/fourteen-block-deficits-v2.0.0.pdf) · [Formal verification](formal/VERIFICATION.md)
