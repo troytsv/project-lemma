@@ -1,8 +1,18 @@
-# Can we split a known design in half?
+# Can eighty tests cover each group of three exactly five times?
 
 Imagine a test suite for sixteen features. Each test activates seven features. You want every group of three features to appear in exactly five tests. Running the same seven-feature test twice is forbidden. For example, the triple consisting of features 0, 1 and 2 must appear five times, regardless of which other four features are active with it. So must each of the other 559 triples. This is a way to picture a **simple 3-(16,7,5) design**. We study the mathematical object; we have no evidence that a real test suite needs these exact parameters.
 
-The arithmetic looks encouraging. A single seven-feature test covers 35 triples. Five appearances of each of 560 triples requires 2,800 appearances, which is exactly what 80 tests provide. Mathematicians have also known a 160-test suite since 1990 in which each triple appears ten times. A tempting idea is to keep the right 80 tests from that larger suite.
+The arithmetic looks encouraging. A single seven-feature test covers 35 triples. Five appearances of each of 560 triples requires 2,800 appearances, which is exactly what 80 tests provide. Version 5 builds a weighted suite that satisfies all 560 counts and keeps 35 tests at full weight. The choice of eighty whole tests remains open. [Version 5 paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v5.0.0)
+
+## What changes if we allow fractions?
+
+Choose the test descriptions that use feature 15 first. Keep 35 of them at full weight. The tests are chosen so that every pair of the other fifteen features occurs five times with feature 15. Among the triples avoiding feature 15, the triple `{0,2,8}` is already covered three times. It needs another two units of coverage from the other tests. A test of weight one-half, for example, contributes one-half to each triple it contains.
+
+The published list gives positive weights to 443 tests avoiding feature 15. Their weights add to 45. They supply exactly the missing weight at every triple, so all 560 triples have total weight five. An ordinary solution would have to supply the same counts using 45 different whole tests outside the original 35. Choosing individual tests or rounding their weights can change several triple counts at once. The construction shows that checking the triple equations with fractional weights can leave this selection step unresolved. [Exact weights](checks/unbalanced/positive-13.json)
+
+## Can we split a known design in half?
+
+Mathematicians have known a 160-test suite since 1990 in which each triple appears ten times. A tempting idea is to keep the right 80 tests from that larger suite. [Version 1 paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0)
 
 ## A short reason the idea fails
 
@@ -38,7 +48,7 @@ Pick a feature and call it A. Exactly 35 tests contain A. Cross it out of those 
 
 Suppose the counts really were that even. Draw a dot for each of the 35 tests and join two dots whenever the tests have no remaining feature in common. The proof shows that every dot has two neighbours. That alone permits a long loop, or many short ones. But following the loop fixes each next test so tightly that seven consecutive tests would leave too little room to finish the other 28. The only possible picture is **seven separate pentagons**.
 
-This picture connects the test-suite question to an older result about codes. Give each feature a string of seven digits, one for each pentagon. The digits record where that feature occurs on the ring. The strings reconstruct the original tests. Sven Polak classified the possible strings, and Ziba Eslami had already tested whether the resulting neighbourhood could occur in a complete suite. It cannot. So whichever feature you choose as A, some group of four containing it must appear in no tests at all or in at least three tests. That helps a search discard an entire strategy. It leaves open whether a suitably *uneven* collection of 80 tests exists.
+This picture connects the test-suite question to an older result about codes. Give each feature a string of seven digits, one for each pentagon. The digits record where that feature occurs on the ring. The strings reconstruct the original tests. Sven Polak classified the possible strings, and Ziba Eslami had already tested whether the resulting neighbourhood could occur in a complete suite. It cannot. So whichever feature you choose as A, some group of four containing it must appear in no tests at all or in at least three tests. That helps a search discard an entire strategy. In the weighted example above, twelve triples on the remaining fifteen features already appear three times in the chosen tests through feature 15. [Version 4 paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0)
 
 ## Why looking at larger suites still makes sense
 

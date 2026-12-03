@@ -1,12 +1,20 @@
 # Halving and Intersection Restrictions for Triple Designs on Sixteen Points
 
-**Problem 013.** Can every triple on sixteen points occur in exactly five of eighty distinct seven-point blocks? The unrestricted question remains open. Any possible design obeys restrictions on how its blocks overlap. Three blocks through five common points have disjoint remaining pairs. A block can share six points with at most one other block. At a quartet appearing in four blocks, at most three outside points can occur in exactly two of them. The paper also settles a specific construction route. Every index-ten design invariant under the specified affine group of order 80 belongs to one isomorphism class, and none of these hosts contains an index-five subdesign. A selection of blocks may be completely asymmetric.
+**Problem 013.** Can eighty distinct seven-point blocks cover each triple on sixteen points exactly five times? The unrestricted question remains open. Version 5 fixes 35 blocks through one point at full weight. After that point is removed, twelve triples occur in three of the remaining six-point blocks. Assigning weights between zero and one to blocks away from the fixed point satisfies every triple equation exactly. This leaves the question of choosing actual blocks, each with weight one. [Paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v5.0.0) · [Exact rational witness](checks/unbalanced/positive-13.json)
+
+## Completing the triple counts with fractions
+
+The 35 prescribed blocks use 16 points, with point 15 in every block. On removing point 15, every pair of the other points is covered five times. Of the 455 triples on those points, 222 occur once, 221 twice and twelve three times. In particular, the triple `{0,2,8}` occurs three times. The witness supplies 443 positive weights for seven-point blocks avoiding point 15, with common denominator `519813860918`. Those weights add to 45. Together with the 35 full blocks, they give total weight five at each of the 560 triples. An integral completion would instead have to select 45 distinct seven-point blocks away from point 15. [Reader’s guide](GUIDE.md#what-changes-if-we-allow-fractions) · [Prior work](PRIORITY.md#bounded-fractional-completion-in-version-5)
 
 ## What happens around a single point
 
 Fix one point and keep the 35 blocks containing it. Remove that point from each block. Every pair of the other fifteen points then occurs together exactly five times. If each triple occurs once or twice, the 35 blocks have just one possible disjointness graph. They split into seven rings of five. Each block is disjoint from its two neighbours in its ring and meets all other blocks. This is a theorem about actual point sets and assumes no symmetry.
 
 The rings give a code previously classified by Sven Polak. Ziba Eslami had already excluded its block family as the neighbourhood of a point in the sought design. Consequently, at every point of a hypothetical design, some quartet through that point occurs zero times or at least three times. [Pentagon proof](formal/Pentagons.lean) · [Code reconstruction](formal/LeeEncoding.lean) · [Prior work](PRIORITY.md)
+
+## Halving and overlapping blocks
+
+Every index-ten design invariant under the specified affine group of order 80 belongs to one isomorphism class. None of these larger designs contains an index-five subdesign, even when the selection is completely asymmetric. In any possible index-five design, three blocks through five common points have disjoint remaining pairs. A block can share six points with at most one other block. At a quartet appearing in four blocks, at most three outside points can occur in exactly two of them. [Halving result, version 1](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0) · [Overlap results, version 2](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0)
 
 ## Useful bisections
 
@@ -25,6 +33,6 @@ An analytic count of core-pair incidences rules out that profile. The Lean theor
 
 ## Paper and verification
 
-The [manuscript](paper/paper.pdf) gives the proofs. The [plain-language guide](GUIDE.md) explains the parity argument and the block restrictions. The [formal verification instructions](formal/VERIFICATION.md) give the Lean replay and altered-input controls. The [version 4 release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0) includes the paper, proofs, and data. [Publication record](PUBLICATION.md)
+The [manuscript](paper/paper.pdf) gives the proofs. The [plain-language guide](GUIDE.md) explains the weighted completion, parity argument and block restrictions. The [formal verification instructions](formal/VERIFICATION.md) give the Lean replay and altered-input controls. The [version 4 release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0) records the original pentagon and Lee-code results. [Publication record](PUBLICATION.md)
 
 Run `python3 -B checks/verify.py` and `python3 -B checks/affine.py` for the independent incidence and isomorphism checks. Run `python3 -B checks/intersections.py` for the quartet identity on the historical index-ten design, and `python3 -B checks/useful_cuts.py` for the bisection count and its check on a known index-ten design. Run `python3 -B checks/balanced/verify.py` for independent checks of the path enumeration, the seven-block contradiction and the feasible six-block control. All five entry points use the Python standard library.

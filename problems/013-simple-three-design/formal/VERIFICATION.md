@@ -1,5 +1,13 @@
 # Formal verification
 
+## The unbalanced rational witness in v5.0.0
+
+The replay covers 118 Lean modules, 55 literal contracts and eleven altered-statement controls. It includes all 54 v4 contracts and their ten controls.
+
+The new contract, `Design16.Unbalanced.physical_unbalanced_witness`, gives distinct seven-point blocks on sixteen points with positive rational weights at most one. Every triple has total weight five. The 35 blocks through point 15 all have weight one, and exactly three contain the ordinary triple `{0, 2, 8}` in the checked witness. The contract states that at least three marked blocks contain some ordinary triple. Its altered statement changes the required total weight from five to six.
+
+The finite checks cover every increasing triple. The proof connects those checks to the rational incidence sum over the physical family of finite sets. The [exact witness data](../checks/unbalanced/positive-13.json) are also available separately.
+
 ## The balanced derived family in v4.0.0
 
 The replay covers 111 Lean modules, 54 literal contracts and ten altered-statement controls. All v3 contracts and controls are included. Starting from physical incidence counts, the kernel proves the seven-pentagon decomposition and reconstructs the given blocks from fifteen distinct words of mutual Lee distance nine. Separate contracts check the action of the order-seven permutation on the explicit model from Polak’s equation (8.13). New negative controls change five pentagon vertices to six, the code distance from nine to eight, and the period of the point permutation from seven to six. The code uniqueness theorem and Eslami’s extension exclusion are literature inputs to the final application.

@@ -1,8 +1,14 @@
 # Problem 013 publication record
 
-Version 4.0.0 shows that the 35 six-point blocks around a point must form seven pentagons if every remaining triple occurs once or twice. The physical proof reconstructs the associated Lee code and checks the model permutation. The application cites Polak and Eslami. Unrestricted existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Prior-work comparison](PRIORITY.md)
+Version 5.0.0 exhibits a bounded rational completion with 35 blocks through point 15 fixed at weight one. The rooted triple histogram is 222 at one, 221 at two and twelve at three. The certificate gives 443 positive weights away from point 15, with common denominator `519813860918`. An independent integer check verifies all 560 triple equations. Unrestricted integral existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Exact weight list](checks/unbalanced/positive-13.json) · [Prior-work comparison](PRIORITY.md)
+
+## Version 5.0.0 verification
+
+The public source, hosted jobs and asset hashes will be recorded here after release verification.
 
 ## Verified release 4.0.0
+
+Version 4.0.0 shows that the 35 six-point blocks around a point must form seven pentagons if every remaining triple occurs once or twice. The physical proof reconstructs the associated Lee code and checks the model permutation. The application cites Polak and Eslami.
 
 The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/46972457649) passed all three jobs at tagged commit [3856743f681a](https://github.com/troytsv/project-lemma/commit/3856743f681aa7f31b02a54255308c9a13b24432). The extracted archive rebuilt 111 Lean modules, passed 54 literal contracts and transitive axiom audits, and rejected 10 altered contracts. It also reproduced the PDF and bibliography byte for byte.
 
