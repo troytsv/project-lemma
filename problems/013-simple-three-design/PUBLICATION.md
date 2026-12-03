@@ -2,9 +2,19 @@
 
 Version 5.0.0 exhibits a bounded rational completion with 35 blocks through point 15 fixed at weight one. The rooted triple histogram is 222 at one, 221 at two and twelve at three. The certificate gives 443 positive weights away from point 15, with common denominator `519813860918`. An independent integer check verifies all 560 triple equations. Unrestricted integral existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Exact weight list](checks/unbalanced/positive-13.json) · [Prior-work comparison](PRIORITY.md)
 
-## Version 5.0.0 verification
+## Verified release 5.0.0
 
-The public source, hosted jobs and asset hashes will be recorded here after release verification.
+The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/47209859867) passed all three jobs at tagged commit [f8ceba395a71](https://github.com/troytsv/project-lemma/commit/f8ceba395a719cf448dc85347b3adefbfbd33e9e). The extracted archive rebuilt 118 Lean modules, passed 55 literal contracts and transitive axiom audits, and rejected 11 altered contracts. It also reproduced the PDF and bibliography byte for byte.
+
+The independent checker verified the 35 prescribed six-sets, their triple histogram, and the 443 positive bounded weights. Integer arithmetic confirmed all 560 physical triple equations. Independent human peer review and unrestricted integral existence remain open.
+
+The [public release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v5.0.0) has three assets. Anonymous downloads matched the published hashes, and all 219 ZIP entries matched the tagged distribution. [Release receipt](publication-actions/v5.0.0.github.release/outcome.json)
+
+| Asset | SHA-256 |
+|---|---|
+| `SHA256SUMS.txt` | `7d451d2dcfc5b6192f7639153097f2e67930899eb0b36e78f012abf31afb573b` |
+| `simple-three-design-v5.0.0-sources.zip` | `4ad69374ed275712b0932b3eb00d95652dce19ecefb26876cc317c43e225e306` |
+| `simple-three-design-v5.0.0.pdf` | `95ac3a6d5e1439f2f983671cdc0b521d3741c9de96b32fb1ef8677de2924f333` |
 
 ## Verified release 4.0.0
 
