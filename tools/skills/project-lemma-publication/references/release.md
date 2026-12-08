@@ -30,8 +30,8 @@ After the anonymous release audit, use a checkout of current public main. Fetch 
 
 ```sh
 git fetch origin main --tags
-python <skill>/scripts/public_pages.py --repo <public-checkout>
-python <skill>/scripts/public_pages.py --repo <public-checkout> --check
+python <public-checkout>/tools/skills/project-lemma-publication/scripts/public_pages.py --repo <public-checkout>
+python <public-checkout>/tools/skills/project-lemma-publication/scripts/public_pages.py --repo <public-checkout> --check
 ```
 
 For parallel releases coordinate the short main update with Project Lemma Master, reconcile intervening changes, and rerun the helper on the resulting head. Include the landing-page changes in the release receipt update when practical. Verify the rendered repository README and wait for the Pages deployment containing the change. Open the homepage and the new article anonymously. Check the author, publication date, abstract, same-site PDF and original verification links against the released version. Confirm the current-source workflow link and keep its results distinct from the tagged verification. Record the public commit, deployment and both landing URLs. Prepare work stays local; an audit may use `--check` without writing.

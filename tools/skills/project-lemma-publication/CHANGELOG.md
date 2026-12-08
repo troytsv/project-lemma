@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Palomar submissions from a multi-paper repository · 7 December 2026
+
+Documented how to isolate a paper when the registry checks the whole Git snapshot, linked Paper 016’s v0.4 attribution example, and added a private review receipt check before public registration.
+
 ## Public guides and release histories · 2 December 2026
 
 Added guidance for writing directly to readers, carrying later results back to earlier guides, and checking the live links after publication. The citation template now gives a simple citation instruction.

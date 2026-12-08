@@ -15,3 +15,7 @@ An anonymous download verified the PDF, source ZIP and checksum manifest against
 | petersen-gap-conjecture-v1.0.0.pdf | `9f36105e5d53f655d1764b7e6cdf59ecb89d4b9b9e6632eb5f0bbc116ebf58b9` |
 | petersen-gap-conjecture-v1.0.0-sources.zip | `ebd630356053ec307eed9101a2bbc63ce161e5a88cd78ad6e7a6c2ea614b37d8` |
 | SHA256SUMS.txt | `01382d9b0c50325ddf090af160dc5621b15b194f5d1e82ccb42338f30458ed13` |
+
+## Palomar registration · 8 December 2026
+
+Palomar registered the complete gap-vertex classification as [PALOMAR-2026-12-08-000054, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1). Its mechanical verification checked the dedicated [Lean proof snapshot](https://github.com/troytsv/project-lemma/tree/25cfa7c4785691e76996e036b2b77ab379ba8f2a/problems/016-petersen-gap-conjecture/palomar). The automated editorial review reported no blocking issues, warnings or requested changes. Independent human peer review remains outstanding. [Registry verification run](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/47988861304)

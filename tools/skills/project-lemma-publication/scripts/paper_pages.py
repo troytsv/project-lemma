@@ -9,11 +9,17 @@ import subprocess
 from string import Template
 
 from audit_release import PROJECT, fetch
-from referee_evidence import referee_receipt
+from referee_evidence import has_audit_marker, main_receipt, referee_receipt
 from referee_statements import check_statement, contract_inventory
 
 PUBLIC = "https://github.com/" + PROJECT
 SITE = "https://troytsv.github.io/project-lemma/"
+RELATED_RECORDS = {
+    "006": (("House of Graphs · 57-vertex nut graph (Graph 58271)",
+             "https://houseofgraphs.org/graphs/58271", "Dataset"),),
+    "016": (("Palomar Registry · formal proof (PALOMAR-2026-12-08-000054)",
+             "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1", "CreativeWork"),),
+}
 HEAD = Template((Path(__file__).resolve().parents[1] / "templates/citation-head.html").read_text(encoding="utf-8").rstrip())
 # These texts describe the named releases and stay fixed when a paper is revised.
 RELEASE_CLAIMS = {
@@ -132,7 +138,8 @@ def citation_fields(cff, tex, release):
 
 
 def render_paper(*, title, authors, date, published, abstract, claim, canonical, pdf_name,
-                 release, proof, folder, tag, version, revision, record, evidence, receipt, has_interface):
+                 release, proof, folder, tag, version, revision, record, evidence, receipt, has_interface,
+                 main_audit=None, related_records=(), later_audit=False):
     pdf = canonical + pdf_name
     article = {
         "@context": "https://schema.org", "@type": "ScholarlyArticle",
@@ -142,6 +149,9 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         "encoding": {"@type": "MediaObject", "contentUrl": pdf, "encodingFormat": "application/pdf"},
         "isPartOf": {"@type": "CreativeWorkSeries", "name": "Project Lemma"},
     }
+    if related_records:
+        article["subjectOf"] = [{"@type": kind, "name": label, "url": url}
+                                for label, url, kind in related_records]
     structured = json.dumps(article, ensure_ascii=False, indent=2).replace("<", "\\u003c")
     head = HEAD.substitute(
         canonical=escape(canonical), title=escape(title), publication_date=escape(published.replace("-", "/")),
@@ -160,20 +170,51 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
             statement_link = f'<a href="{PUBLIC}/blob/{revision}/problems/{folder}/formal/{named_file}">Read the release’s theorem specifications</a> and compare them with the paper.'
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
     audit_runs = workflow_url(tag)
-    status = (f'<a href="{receipt}">Passed on the exact release commit</a>.'
-              if receipt else "No whole-module referee audit is recorded for this release commit.")
+    if main_audit:
+        audited_sha, run, audited_at = main_audit
+        audit_date = escape(audited_at[:10])
+        status = (f'<a href="{run}">Passed on <code>main</code></a> at '
+                  f'<a href="{PUBLIC}/commit/{audited_sha}"><code>{audited_sha[:12]}</code></a> '
+                  f'(run started <time datetime="{audit_date}">{audit_date}</time>). '
+                  'Lean checked the stated theorem types and found zero <code>sorry</code> '
+                  'placeholders in the audited proof modules. The only permitted axioms were '
+                  '<code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.')
+    elif folder.startswith("002-"):
+        status = (f'The <a href="{evidence}">hosted release replay</a> checked all 42 theorem contracts '
+                  'at the tagged source revision. It checked the exact types and allowed only '
+                  '<code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code> in their '
+                  'dependencies. This verification covers the named theorems. A complete proof-module '
+                  'audit on <code>main</code> has yet to pass.')
+    else:
+        status = 'A successful proof-module audit on <code>main</code> is pending verification.'
     audit_note = ""
     if folder.startswith("001-"):
         palomar = f"{PUBLIC}/blob/main/problems/{folder}/formal"
         audit_note = (
-            f'\n      <p>The Palomar <a href="{palomar}/Challenge.lean">challenge</a> contains seven intentional '
-            f'<code>sorry</code> placeholders for participants. Read the proved '
-            f'<a href="{palomar}/Solution.lean">solution</a> for the project’s answers.</p>'
+            f'\n      <p>The module audit excludes the earlier <code>Audit.lean</code> and <code>AuditL14.lean</code> '
+            f'elaboration checks and the Palomar <a href="{palomar}/Challenge.lean">challenge</a>, which contains '
+            f'seven intentional <code>sorry</code> placeholders. The proved '
+            f'<a href="{palomar}/Solution.lean">solution</a> is in scope.</p>'
         )
     manuscript_date = f' · Manuscript dated <time datetime="{date}">{date}</time>' if date != published else ""
-    release_evidence = f'<a href="{evidence}">Original release verification</a>'
+    release_evidence = f'<a href="{evidence}">Tagged release verification record</a>'
     if evidence != record:
         release_evidence += f' · <a href="{record}">Publication record</a>'
+    if receipt:
+        release_evidence += f' · <a href="{receipt}">Tagged proof-module audit</a>'
+    history = ('\n      <p>The tagged version used the release verification linked above. '
+               'The proof-module audit shown here ran later on <code>main</code>.</p>' if later_audit else '')
+    related = ""
+    if related_records:
+        links = "\n".join(f'        <li><a href="{escape(url)}">{escape(label)}</a></li>'
+                          for label, url, _ in related_records)
+        related = f"""
+    <section aria-labelledby="related-records">
+      <h2 id="related-records">Related records</h2>
+      <ul>
+{links}
+      </ul>
+    </section>"""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -204,19 +245,17 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         Project Lemma preprint. <a href="{release}">{release}</a></p>
     </details>
     <section aria-labelledby="verification">
-      <h2 id="verification">60-second verification</h2>
+      <h2 id="verification">Formal verification (Lean 4)</h2>
       <p>{escape(claim)}</p>
       <ul>
         <li>{statement_link}</li>
         <li>Open the <a href="{proof}">release proof source</a> at <a href="{PUBLIC}/commit/{revision}"><code>{revision[:12]}</code></a>.</li>
-        <li>{release_evidence} for this tagged version.</li>
+        <li>{release_evidence}</li>
       </ul>
-      <p><strong>Whole-module referee check.</strong> {status}
-        The check requires zero proof placeholders in the checked proof sources and permits only
-        <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>
-        in the compiled declarations’ dependencies.</p>
-      <p><a href="{audit_runs}">Current Lean workflow runs on main</a>. Those runs report on the commits they tested.</p>{audit_note}
-    </section>
+      <h3>Axiom &amp; completeness check</h3>
+      <p>{status}</p>{history}{audit_note}
+      <p><a href="{audit_runs}">Lean workflow runs on main</a></p>
+    </section>{related}
   </main>
 </body>
 </html>
@@ -273,12 +312,17 @@ def build_paper(repo, entry, release):
             raise ValueError("Paper 002 statement inventory differs from the tagged contracts")
         statement, _, _ = check_statement(problem)
         files[statement] = statement.read_bytes()
+    filename = tag.rsplit("-v", 1)[0] + ".yml"
+    audit = main_receipt(repo, number, filename)
+    later_audit = bool(audit and release["published_at"] < audit[2]
+                       and not has_audit_marker(repo, revision, f".github/workflows/{filename}"))
     html = render_paper(
         title=title, authors=authors, date=date, published=published, abstract=abstract,
         claim=RELEASE_CLAIMS.get(tag, summary.replace("$", "")), canonical=SITE + directory, pdf_name=pdf_name,
         release=release_url, proof=proof, folder=folder, tag=tag, version=version, revision=revision,
         record=record, evidence=evidence,
-        receipt=referee_receipt(repo, number, revision, tag.rsplit("-v", 1)[0] + ".yml"),
+        receipt=referee_receipt(repo, number, revision, filename),
         has_interface=(problem / "Statement.lean").is_file(),
+        main_audit=audit, related_records=RELATED_RECORDS.get(number, ()), later_audit=later_audit,
     )
     return {**files, path / "index.html": html.encode("utf-8"), path / pdf_name: pdf}

@@ -1,4 +1,4 @@
-"""Find positive evidence for the *tagged* referee gate in public GitHub check results."""
+"""Find positive evidence for the proof audit in public GitHub check results."""
 import json
 import subprocess
 
@@ -34,10 +34,39 @@ def verified_attempt(number, sha, workflow, run, jobs):
     return names == required_jobs(number)
 
 
+def has_audit_marker(repo, sha, workflow):
+    checked = subprocess.run(["git", "-C", repo, "show", f"{sha}:{workflow}"], capture_output=True)
+    return checked.returncode == 0 and MARKER.encode() in checked.stdout
+
+
+def main_receipt(repo, number, filename):
+    if number == "002":
+        # This paper's independently verified release has a different, per-contract gate.
+        return None
+    workflow = f".github/workflows/{filename}"
+    url = f"{API}/actions/workflows/{filename}/runs?branch=main&status=success&per_page=20"
+    for run in json.loads(fetch(url))["workflow_runs"]:
+        sha = run["head_sha"]
+        if run.get("head_branch") != "main":
+            continue
+        ancestor = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", sha, "HEAD"],
+                                  capture_output=True)
+        if ancestor.returncode:
+            continue
+        if not has_audit_marker(repo, sha, workflow):
+            continue
+        attempt = f"{run['id']}/attempts/{run['run_attempt']}"
+        response = json.loads(fetch(f"{API}/actions/runs/{attempt}/jobs?per_page=100"))
+        if len(response["jobs"]) != response["total_count"]:
+            raise ValueError(f"Incomplete audit job inventory for {attempt}")
+        if verified_attempt(number, sha, workflow, run, response["jobs"]):
+            return sha, f"https://github.com/{PROJECT}/actions/runs/{attempt}", run["run_started_at"]
+    return None
+
+
 def referee_receipt(repo, number, revision, filename):
     workflow = f".github/workflows/{filename}"
-    tagged = subprocess.run(["git", "-C", repo, "show", f"{revision}:{workflow}"], capture_output=True)
-    if tagged.returncode or MARKER.encode() not in tagged.stdout:
+    if not has_audit_marker(repo, revision, workflow):
         return None  # Historical verification used the paper's earlier release gate.
     url = f"{API}/actions/workflows/{filename}/runs?head_sha={revision}&status=success&per_page=100"
     for run in json.loads(fetch(url))["workflow_runs"]:

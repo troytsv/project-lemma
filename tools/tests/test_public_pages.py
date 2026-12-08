@@ -1,9 +1,11 @@
 """Offline controls for public-only version selection and scoped page replacement."""
 from hashlib import sha256
+import json
 import sys
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/project-lemma-publication/scripts"))
@@ -30,6 +32,30 @@ class LandingPagesTest(unittest.TestCase):
         self.assertFalse(verified_attempt("005", sha, workflow, run, old))
         old[0]["steps"] = [{"name": MARKER, "conclusion": "skipped"}]
         self.assertFalse(verified_attempt("005", sha, workflow, run, old))
+
+    def test_main_receipt_checks_public_branch_and_local_ancestry(self):
+        from referee_evidence import MARKER, PROJECT, main_receipt, required_jobs
+
+        sha = "f" * 40
+        workflow = ".github/workflows/example.yml"
+        started = "2026-12-08T14:00:00Z"
+        run = dict(head_sha=sha, status="completed", conclusion="success", path=workflow,
+                   event="push", head_repository={"full_name": PROJECT}, id=123, run_attempt=2,
+                   head_branch="main", run_started_at=started)
+        jobs = [dict(name=name, head_sha=sha, run_id=123, status="completed", conclusion="success",
+                     steps=[{"name": MARKER, "conclusion": "success"}]) for name in required_jobs("017")]
+        inventory = json.dumps({"workflow_runs": [dict(run, head_branch="topic"), run]})
+        proof = json.dumps({"jobs": jobs, "total_count": len(jobs)})
+        git_responses = [SimpleNamespace(returncode=0), SimpleNamespace(returncode=0, stdout=MARKER.encode())]
+        with patch("referee_evidence.fetch", side_effect=[inventory, proof]) as fetch, \
+             patch("referee_evidence.subprocess.run", side_effect=git_responses) as git:
+            self.assertEqual(main_receipt(Path("."), "017", "example.yml"),
+                             (sha, f"https://github.com/{PROJECT}/actions/runs/123/attempts/2", started))
+            self.assertTrue(fetch.call_args.args[0].endswith("/123/attempts/2/jobs?per_page=100"))
+            self.assertEqual(git.call_count, 2)
+        with patch("referee_evidence.fetch", return_value=inventory), \
+             patch("referee_evidence.subprocess.run", return_value=SimpleNamespace(returncode=1)):
+            self.assertIsNone(main_receipt(Path("."), "017", "example.yml"))
 
     def test_public_versions_and_dates(self):
         def record(tag, date, **flags):
@@ -62,8 +88,12 @@ class LandingPagesTest(unittest.TestCase):
             self.assertIn(pdf, markdown)
             self.assertIn("A &amp; B", html)
             self.assertIn('href="papers/017/"', html)
-            self.assertIn('href="papers/017/#verification"', html)
-            self.assertIn('actions/workflows/example.yml?query=branch%3Amain', html)
+            self.assertIn('>Paper &amp; verification</a>', html)
+            self.assertIn('>PDF</a>', html)
+            self.assertIn('>Lean 4 source</a>', html)
+            self.assertIn('>Release v1.0.0</a>', html)
+            self.assertEqual(html.count('<li>'), 4)
+            self.assertNotIn('actions/workflows/', html)
             self.assertIn("/tree/example-v1.0.0/problems/017-example/formal", html)
 
     def test_paper_landing_and_immutable_pdf_are_checked_together(self):
@@ -84,7 +114,10 @@ class LandingPagesTest(unittest.TestCase):
         proof = f"{pages.PUBLIC}/tree/{tag}/problems/017-example/formal"
         release_page = f"{pages.PUBLIC}/releases/tag/{tag}"
         entry = ("017", "", "A < B.", "1.0.0", url, proof, release_page)
-        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]):
+        audit = ("a" * 40, "https://github.com/troytsv/project-lemma/actions/runs/123/attempts/1",
+                 "2026-12-03T05:00:00Z")
+        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]), \
+             patch.object(papers, "main_receipt", return_value=audit):
             generated = papers.build_paper(Path("."), entry, release)
         directory = Path("docs/papers/017")
         html = generated[directory / "index.html"].decode()
@@ -96,6 +129,12 @@ class LandingPagesTest(unittest.TestCase):
         self.assertIn('First sentence. x ≥ 1 and y&lt;2.', html)
         self.assertIn('A &lt; B.', html)
         self.assertIn('actions/workflows/example.yml?query=branch%3Amain', html)
+        self.assertIn('Formal verification (Lean 4)', html)
+        self.assertIn('Axiom &amp; completeness check', html)
+        self.assertIn('Passed on <code>main</code>', html)
+        self.assertIn(audit[1], html)
+        self.assertIn('ran later on <code>main</code>', html)
+        self.assertNotIn('referee', html.lower())
         self.assertIn('blob/abcdef0123456789/problems/017-example/formal/theorem-contracts.json', html)
         self.assertIn(f'blob/{tag}/problems/017-example/CITATION.cff', html)
         self.assertIn(f'content="{papers.SITE}papers/017/paper.pdf"', html)
@@ -106,11 +145,13 @@ class LandingPagesTest(unittest.TestCase):
         later = release_page.replace("v1.0.0", "v2.0.0")
         next_release = dict(release, tag_name="example-v2.0.0")
         next_entry = (*entry[:3], "2.0.0", url, proof, later)
-        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]):
+        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]), \
+             patch.object(papers, "main_receipt", return_value=None):
             next_pages = papers.build_paper(Path("."), next_entry, next_release)
         self.assertEqual(generated.keys(), next_pages.keys())
         self.assertIn(canonical, next_pages[directory / "index.html"].decode())
         self.assertIn(later, next_pages[directory / "index.html"].decode())
+        self.assertNotIn('ran later on <code>main</code>', next_pages[directory / "index.html"].decode())
         self.assertEqual(pages.sitemap([entry]), pages.sitemap([next_entry]))
         with self.assertRaisesRegex(ValueError, "same canonical"):
             pages.sitemap([entry, next_entry])
@@ -134,11 +175,16 @@ class LandingPagesTest(unittest.TestCase):
             pdf_name="paper.pdf", release="release", proof="proof", folder=folder,
             tag="cover-40-12-2-v2.0.0", version="2.0.0", revision="f" * 40,
             record=record, evidence=evidence, receipt=None, has_interface=False,
+            related_records=(("Example & data", "https://example.org/data", "Dataset"),),
         )
         self.assertIn('href="Statement.lean"', html)
         self.assertIn('actions/workflows/cover-40-12-2.yml?query=branch%3Amain', html)
         self.assertIn(evidence, html)
-        self.assertNotIn("Passed on the exact release commit", html)
+        self.assertIn('checked all 42 theorem contracts', html)
+        self.assertNotIn('Passed on <code>main</code>', html)
+        self.assertNotIn('zero <code>sorry</code>', html)
+        self.assertIn('<a href="https://example.org/data">Example &amp; data</a>', html)
+        self.assertIn('"subjectOf": [', html)
 
     def test_promoted_draft_must_leave_the_drafts_section(self):
         html = '<article id="problem-002">Public</article><section><article id="problem-002">Draft</article></section>'
