@@ -3,6 +3,7 @@ import TripleDeck
 import Physical
 import CyclicSpec
 import SetIncidence
+import Mathlib.GroupTheory.Perm.Cycle.Type
 
 /-!
 # Problem 012 · referee statements

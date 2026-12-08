@@ -169,6 +169,19 @@ def audit_modules(sources, command, *, build_dir, env=None, batch_size=None, for
     record(f"PASS module axiom audit | {len(modules)} modules | {total} kernel declarations")
 
 
+def parse_axiom_reports(output):
+    reports = {}
+    pattern = r"^'([^\r\n]+?)' (?:depends on axioms:\s+\[([^\]]*)\]|does not depend on any axioms)$"
+    for name, raw in re.findall(pattern, output, re.MULTILINE):
+        if name in reports:
+            raise ValueError(f"duplicate axiom report for {name}")
+        used = {part.strip() for part in raw.split(",")} if raw else set()
+        if unexpected := used - AXIOMS:
+            raise ValueError(f"{name}: disallowed axioms {', '.join(sorted(unexpected))}")
+        reports[name] = used
+    return reports
+
+
 def check_contract_file(problem, command, *, env=None, only_module=None):
     statement, proof_imports, claims = check_statement(problem)
     statement_imports = MODEL_IMPORTS.get(problem.name[:3], proof_imports)
@@ -193,18 +206,7 @@ def check_contract_file(problem, command, *, env=None, only_module=None):
     results = run_lean(command, source + "\nset_option warningAsError true" + contract_checks, env=env)
     # Match every #print axioms report, including the exported propositions.
     record(f"STATEMENT {statement.relative_to(ROOT).as_posix()} | sha256={source_digest(statement)}")
-    reports = {}
-    for line in results.splitlines():
-        match = re.fullmatch(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", line)
-        if not match:
-            continue
-        name, raw = match.groups()
-        if name in reports:
-            raise ValueError(f"duplicate axiom report for {name}")
-        used = {part.strip() for part in raw.split(",")} if raw else set()
-        if unexpected := used - AXIOMS:
-            raise ValueError(f"{name}: disallowed axioms {', '.join(sorted(unexpected))}")
-        reports[name] = used
+    reports = parse_axiom_reports(results)
     for index, claim in enumerate(claims):
         for name in (claim["theorem"], f"LemmaPublicationGateExpected{index}"):
             if name not in reports:

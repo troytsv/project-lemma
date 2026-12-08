@@ -1,4 +1,4 @@
-import HalvingParity
+import HalvingExhaust
 import Pentagons
 import PolakExample
 

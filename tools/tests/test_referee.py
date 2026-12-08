@@ -10,7 +10,7 @@ import unittest
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/project-lemma-publication/scripts"))
-from referee import audit_modules, module_sources, run_lean, source_has_sorry
+from referee import audit_modules, module_sources, parse_axiom_reports, run_lean, source_has_sorry
 from referee_statements import ROOT, check_statement
 
 
@@ -49,6 +49,17 @@ class RefereeTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing compiled module Missing"):
                 audit_modules({"Missing": source}, ["missing-executable"], build_dir=source.parent)
 
+    def test_wrapped_axiom_report_rejects_duplicates_and_unexpected_axioms(self):
+        wrapped = "'Theorem' depends on axioms: [Classical.choice,\n  Quot.sound,\n  propext]\n"
+        self.assertEqual(parse_axiom_reports(wrapped),
+                         {"Theorem": {"Classical.choice", "Quot.sound", "propext"}})
+        self.assertEqual(parse_axiom_reports(wrapped.replace(": [", ":\n  [")),
+                         parse_axiom_reports(wrapped))
+        with self.assertRaisesRegex(ValueError, "duplicate axiom report for Theorem"):
+            parse_axiom_reports(wrapped + "'Theorem' does not depend on any axioms\n")
+        with self.assertRaisesRegex(ValueError, "disallowed axioms sorryAx"):
+            parse_axiom_reports(wrapped.replace("propext", "sorryAx"))
+
     def test_kernel_detects_unused_private_axiom_and_admission(self):
         lean = os.environ.get("PROJECT_LEMMA_TEST_LEAN") or shutil.which("lean")
         if not lean:
@@ -79,6 +90,19 @@ class RefereeTest(unittest.TestCase):
             (build / "Clean.olean.private").unlink()
             with self.assertRaisesRegex(ValueError, "missing private kernel data for Clean"):
                 audit_modules({"Clean": build / "Clean.lean"}, [lean], build_dir=build, env=env)
+            long_name = "SparseCritical.prime_reflection_expansion_of_integerFreimanThree"
+            wrapped = run_lean([lean], f"""\
+import Lean
+
+theorem {long_name} :
+    ((True ↔ True) → True = True) ∧ (∀ p : Prop, p ∨ ¬p) ∧
+    (∀ x : Nat, Quot.mk (fun _ _ : Nat => True) x = Quot.mk (fun _ _ : Nat => True) x) :=
+  ⟨propext, Classical.em, fun _ => Quot.sound trivial⟩
+#print axioms {long_name}
+""", env=env)
+            self.assertRegex(wrapped, r"axioms:(?:[ \t]*\n[ \t]*\[| \[[^\]]*\n[^\]]*\])")
+            self.assertEqual(parse_axiom_reports(wrapped),
+                             {long_name: {"Classical.choice", "Quot.sound", "propext"}})
 
 
 if __name__ == "__main__":
