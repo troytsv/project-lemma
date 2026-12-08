@@ -9,7 +9,7 @@ import subprocess
 from xml.etree import ElementTree as ET
 
 from audit_release import API, PROJECT, fetch
-from paper_pages import SITE, build_paper, paper_path
+from paper_pages import SITE, build_paper, paper_path, workflow_url
 from problem import write_changed
 
 PUBLIC = "https://github.com/" + PROJECT
@@ -73,6 +73,7 @@ def blocks(entries):
     for number, title, summary, version, pdf, proof, release in entries:
         result = re.sub(r"\$([^$]+)\$", r"<code>\1</code>", escape(summary))
         path = paper_path(number)
+        workflow = workflow_url(release.rsplit("/", 1)[1])
         articles.append(
             f'      <article id="problem-{number}">\n'
             f'        <h3><span class="number">{number}</span> {escape(title)}</h3>\n'
@@ -80,6 +81,8 @@ def blocks(entries):
             f'        <ul class="links" role="list">\n'
             f'          <li><a href="{path}">Paper and verification</a></li>\n'
             f'          <li><a href="{path}paper.pdf">Paper (PDF)</a></li>\n'
+            f'          <li><a href="{path}#verification">60-second referee check</a></li>\n'
+            f'          <li><a href="{workflow}">Lean runs on main</a></li>\n'
             f'          <li><a href="{proof}">Lean proof</a></li>\n'
             f'          <li><a href="{release}">Release v{version}</a></li>\n'
             f'        </ul>\n'

@@ -5,6 +5,7 @@ on:
     paths:
       - 'problems/005-interval-semigroup-chomp/**'
       - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
       - '.github/workflows/interval-semigroup-chomp.yml'
   workflow_dispatch:
 permissions:
@@ -114,3 +115,26 @@ jobs:
           if sorted(completed) != sorted(games) or json.loads(lines[-1]) != expected:
               raise SystemExit("replay coverage or contract count differs from the assigned games")
           PY
+      - name: Referee proof audit passed
+        env:
+          CHOMP_GAMES: ${{ matrix.games }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          lines = (Path(os.environ["RUNNER_TEMP"]) / "referee-audit.txt").read_text().splitlines()
+          games = os.environ["CHOMP_GAMES"].split()
+          revision = f"REFEREE_REVISION {os.environ['GITHUB_SHA']}"
+          if (lines.count(revision) != len(games) + 1
+                  or sum(line.startswith("PASS module axiom audit | ") for line in lines) != len(games) + 1
+                  or lines.count("PASS statement contracts | 2 exact theorem types") != len(games)):
+              raise SystemExit("referee receipt must cover the base modules and every assigned game")
+          PY
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: referee-audit-group-${{ matrix.group }}
+          path: ${{ runner.temp }}/referee-audit.txt
+          if-no-files-found: error

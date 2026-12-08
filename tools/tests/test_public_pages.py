@@ -62,6 +62,8 @@ class LandingPagesTest(unittest.TestCase):
             self.assertIn(pdf, markdown)
             self.assertIn("A &amp; B", html)
             self.assertIn('href="papers/017/"', html)
+            self.assertIn('href="papers/017/#verification"', html)
+            self.assertIn('actions/workflows/example.yml?query=branch%3Amain', html)
             self.assertIn("/tree/example-v1.0.0/problems/017-example/formal", html)
 
     def test_paper_landing_and_immutable_pdf_are_checked_together(self):
@@ -115,6 +117,28 @@ class LandingPagesTest(unittest.TestCase):
         with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), b"%PDF-altered"]):
             with self.assertRaisesRegex(ValueError, "differs from uploaded"):
                 papers.build_paper(Path("."), entry, release)
+
+    def test_referee_sources_keep_001_and_002_workflows_and_evidence_distinct(self):
+        from referee_statements import ROOT, check_statement
+        self.assertIn("/actions/workflows/mills-14.yml?", papers.workflow_url("mills-14-v1.0.0"))
+        folder = "002-cover-40-12-2"
+        statement, _, claims = check_statement(ROOT / "problems" / folder)
+        self.assertEqual(statement, ROOT / "docs/papers/002/Statement.lean")
+        self.assertGreater(len(claims), 0)
+        record, evidence = papers.verification_urls(ROOT, folder, "2.0.0", "f" * 40)
+        self.assertTrue(record.endswith("/PUBLICATION.md"))
+        self.assertTrue(evidence.endswith("/hosted-exact-source-receipt.json"))
+        html = papers.render_paper(
+            title="Example", authors=["Example Author"], date="2026-12-02", published="2026-12-02",
+            abstract=["Abstract"], claim="Claim", canonical=papers.SITE + "papers/002/",
+            pdf_name="paper.pdf", release="release", proof="proof", folder=folder,
+            tag="cover-40-12-2-v2.0.0", version="2.0.0", revision="f" * 40,
+            record=record, evidence=evidence, receipt=None, has_interface=False,
+        )
+        self.assertIn('href="Statement.lean"', html)
+        self.assertIn('actions/workflows/cover-40-12-2.yml?query=branch%3Amain', html)
+        self.assertIn(evidence, html)
+        self.assertNotIn("Passed on the exact release commit", html)
 
     def test_promoted_draft_must_leave_the_drafts_section(self):
         html = '<article id="problem-002">Public</article><section><article id="problem-002">Draft</article></section>'

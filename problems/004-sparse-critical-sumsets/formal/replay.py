@@ -75,7 +75,7 @@ def main():
 
     upstream = [str(Path(path).resolve()) for path in pinned.split(os.pathsep) if path]
     artifacts = overlay_objects(args.overlay.resolve(strict=True)) if args.overlay else {}
-    gate = PROJECT / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
+    gate = PROJECT / "tools/skills/project-lemma-publication/scripts/referee_replay.py"
     with tempfile.TemporaryDirectory(prefix="lemma-004-lean-") as directory:
         out = Path(directory).resolve()
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out), *upstream]))

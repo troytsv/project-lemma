@@ -18,7 +18,7 @@ VENDOR = HERE / "upstream007"
 VENDOR_REV = "d8658ab87d5426876d933b09ef80f96ba5881d30"
 UPSTREAM = {"Split", "Tile", "Relative", "Obstruction", "Specification", "Problem007"}
 GRID = [f"Grid014Part{i:03}" for i in range(115)]
-GATE = HERE.parents[2] / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
+GATE = HERE.parents[2] / "tools/skills/project-lemma-publication/scripts/referee_replay.py"
 CLAIMS = {
     "physical-lower": ("Dihedral014.lower", "Spec014.lower"),
     "physical-upper": ("Dihedral014.upper", "Spec014.upper"),

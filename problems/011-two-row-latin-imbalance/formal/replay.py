@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 formal = Path(__file__).resolve().parent
-gate = formal.parents[2] / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
+gate = formal.parents[2] / "tools/skills/project-lemma-publication/scripts/referee_replay.py"
 upstream = ("Median", "CutEnergy", "Rectangle", "Problem010")
 local = ("Capped", "TailBound", "TailSum", "Problem011", "Lift", "BlockEnvelope",
          "BlockSum", "Upper", "GridVariation", "Pad", "Interval011",

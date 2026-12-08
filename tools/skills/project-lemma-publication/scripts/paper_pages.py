@@ -10,6 +10,7 @@ from string import Template
 
 from audit_release import PROJECT, fetch
 from referee_evidence import referee_receipt
+from referee_statements import check_statement, contract_inventory
 
 PUBLIC = "https://github.com/" + PROJECT
 SITE = "https://troytsv.github.io/project-lemma/"
@@ -61,6 +62,11 @@ def paper_path(number):
     if not re.fullmatch(r"[0-9]{3,}", number):
         raise ValueError(f"Invalid numbered paper: {number}")
     return f"papers/{number}/"
+
+
+def workflow_url(tag):
+    workflow = tag.rsplit("-v", 1)[0] + ".yml"
+    return f"{PUBLIC}/actions/workflows/{workflow}?query=branch%3Amain"
 
 
 def abstract_text(tex):
@@ -143,16 +149,17 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         pdf_url=escape(pdf), article_json=structured, report_number=folder.split("-", 1)[0],
     )
     paragraphs = "\n".join(f"      <p>{escape(paragraph)}</p>" for paragraph in abstract)
-    statement = f"{PUBLIC}/blob/{revision if receipt else 'main'}/problems/{folder}/Statement.lean"
-    statement_edition = "at the verified release commit" if receipt else "in the current review interface on <code>main</code>"
-    if receipt or has_interface:
-        statement_link = f'<a href="{statement}">Read the Lean statements and follow their definitions</a> {statement_edition}.'
+    if folder.startswith("002-"):
+        statement_link = '<a href="Statement.lean">Read the Lean statements</a> from the tagged contract inventory.'
     else:
-        named_file = "AuditL14.lean" if folder.startswith("001-") else "theorem-contracts.json"
-        statement_link = f'<a href="{PUBLIC}/blob/{revision}/problems/{folder}/formal/{named_file}">Read the release’s theorem specifications</a> and compare them with the paper.'
+        statement = f"{PUBLIC}/blob/main/problems/{folder}/Statement.lean"
+        if has_interface:
+            statement_link = f'<a href="{statement}">Read the Lean statements and follow their definitions</a> on <code>main</code>.'
+        else:
+            named_file = "AuditL14.lean" if folder.startswith("001-") else "theorem-contracts.json"
+            statement_link = f'<a href="{PUBLIC}/blob/{revision}/problems/{folder}/formal/{named_file}">Read the release’s theorem specifications</a> and compare them with the paper.'
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
-    workflow = tag.rsplit("-v", 1)[0] + ".yml"
-    audit_runs = f"{PUBLIC}/actions/workflows/{workflow}?query=branch%3Amain"
+    audit_runs = workflow_url(tag)
     status = (f'<a href="{receipt}">Passed on the exact release commit</a>.'
               if receipt else "No whole-module referee audit is recorded for this release commit.")
     audit_note = ""
@@ -207,7 +214,8 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
       <p><strong>Whole-module referee check.</strong> {status}
         The check requires zero proof placeholders in the checked proof sources and permits only
         <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>
-        in the compiled declarations’ dependencies. <a href="{audit_runs}">See this paper’s current Lean runs.</a></p>{audit_note}
+        in the compiled declarations’ dependencies.</p>
+      <p><a href="{audit_runs}">Current Lean workflow runs on main</a>. Those runs report on the commits they tested.</p>{audit_note}
     </section>
   </main>
 </body>
@@ -256,12 +264,21 @@ def build_paper(repo, entry, release):
     directory = paper_path(number)
     pdf_name = "paper.pdf"
     path = Path(repo) / "docs" / directory
+    problem = Path(repo) / "problems" / folder
+    files = {}
+    if number == "002":
+        inventory = contract_inventory(problem)
+        tagged_inventory = git(repo, "show", f"{prefix}/formal/theorem-contracts.json")
+        if json.loads(tagged_inventory) != json.loads(inventory.read_bytes()):
+            raise ValueError("Paper 002 statement inventory differs from the tagged contracts")
+        statement, _, _ = check_statement(problem)
+        files[statement] = statement.read_bytes()
     html = render_paper(
         title=title, authors=authors, date=date, published=published, abstract=abstract,
         claim=RELEASE_CLAIMS.get(tag, summary.replace("$", "")), canonical=SITE + directory, pdf_name=pdf_name,
         release=release_url, proof=proof, folder=folder, tag=tag, version=version, revision=revision,
         record=record, evidence=evidence,
         receipt=referee_receipt(repo, number, revision, tag.rsplit("-v", 1)[0] + ".yml"),
-        has_interface=(Path(repo) / "problems" / folder / "Statement.lean").is_file(),
+        has_interface=(problem / "Statement.lean").is_file(),
     )
-    return {path / "index.html": html.encode("utf-8"), path / pdf_name: pdf}
+    return {**files, path / "index.html": html.encode("utf-8"), path / pdf_name: pdf}

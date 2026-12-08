@@ -1,0 +1,34 @@
+name: Referee statement inventory
+on:
+  push:
+    paths:
+      - 'problems/**/Statement.lean'
+      - 'docs/papers/002/Statement.lean'
+      - 'problems/**/theorem-contracts.json'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+      - 'tools/tests/test_referee.py'
+      - '.github/workflows/referee-statements.yml'
+  pull_request:
+    paths:
+      - 'problems/**/Statement.lean'
+      - 'docs/papers/002/Statement.lean'
+      - 'problems/**/theorem-contracts.json'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+      - 'tools/tests/test_referee.py'
+      - '.github/workflows/referee-statements.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compare statement sources with their independently stated inventories
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B tools/skills/project-lemma-publication/scripts/referee_statements.py
+          python3 -B -m unittest discover -s tools/tests -p test_referee.py

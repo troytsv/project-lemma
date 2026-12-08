@@ -1,0 +1,79 @@
+version: "v0.4"
+project:
+  name: "The gap-vertex number of generalized Petersen graphs"
+  description: >-
+    For every pair of positive integers k and n with 2k < n, this formalization
+    determines the least palette size q permitting labels from 1 through q on the generalized Petersen
+    graph P(n,k) so that the differences between the largest and smallest
+    neighbor labels properly color its vertices. The minimum is four for
+    P(3,1) and P(6,2), two when n is even and k is odd, and three otherwise.
+    This gives the classification stated in Conjecture 4.1 of Sundarrajan and Murugan.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C78, 05C15]
+repository:
+  role: substantive-development
+sources:
+  - title: "The Gap-Vertex Number of Generalized Petersen Graphs"
+    authors: ["Troy Valiyaparampil"]
+    type: preprint
+    relationship: formalizes
+    id: https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.0
+    location: https://troytsv.github.io/project-lemma/papers/016/
+    note: >-
+      Project Lemma Paper 016, version 1.0.0. The preprint and original Lean proof
+      were released together. The submitted project includes the complete proof
+      ported to Lean module mode and an independently readable Comparator statement.
+  - title: "Gap-vertex labellings of generalized Petersen graphs"
+    authors: ["Sundarrajan R.", "Murugan V."]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.61091/ars168-08
+    note: >-
+      The authors stated Conjecture 4.1 and proved the two-label branch, both
+      four-label exceptions and several families with three labels.
+  - title: "The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four"
+    authors: ["Troy Valiyaparampil"]
+    type: preprint
+    relationship: adapts
+    id: https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.0
+    note: Project Lemma 015 supplies the word-insertion argument used at step two.
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/d0899abe7604f90402745f7119a09798f0a75493/problems/016-petersen-gap-conjecture/formal
+    relationship: builds-on
+    note: The immutable first release of the full classification.
+status:
+  scope: "For all k > 0 and 2k < n, the minimum is over consecutive palettes {1,...,q}. Lean uses Fin q and shifting all labels by one preserves their gaps. The Solution has zero proof holes. The independent Challenge contains one intentional exercise."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.2 Astra", "OpenAI GPT-6.2 Sol"]
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, pinned Mathlib, finite labelling certificates, independent Python graph checks, Lake and Comparator."
+  notes: >-
+    Troy Valiyaparampil directed the research and requested a stronger result,
+    formal verification and a priority review. Codex agents developed the transfer
+    and multiplier arguments, found finite labellings, wrote and cross-checked proofs,
+    formalized the classification, reviewed the literature and drafted the manuscript.
+    Codex also prepared this submission. The human maintainer takes responsibility
+    for the project; independent human mathematical review remains outstanding.
+fidelity:
+  divergences: >-
+    The theorem checks the exact piecewise minimum on the graph. Classification of
+    historical priority is outside Lean. The project's literature review found no
+    intervening complete proof. Full historical novelty and priority remain unknown.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: "The release includes Lean theorem-type and axiom audits and a separate finite graph checker. The paper has not undergone independent human peer review."
+alignment:
+  namespace: Petersen016
+  statements:
+    - {source: "Theorem 1 and Sundarrajan–Murugan Conjecture 4.1", lean: Petersen016.gap_number, module: Petersen016.Solution, status: proved}
+acknowledgements: "Sundarrajan R. and Murugan V. for the conjecture and earlier cases; the Lean and Mathlib communities."

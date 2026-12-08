@@ -32,7 +32,7 @@ def main():
                             str(Path(out) / (module + ".olean")), module + ".lean"],
                            check=True, cwd=source, env=env)
             print("Built", module, flush=True)
-        gate = repo / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
+        gate = repo / "tools/skills/project-lemma-publication/scripts/referee_replay.py"
         subprocess.run([sys.executable, "-B", str(gate), str(source / "theorem-contracts.json"),
                         "--", lean, "-j1"], cwd=out, env=env, check=True)
 

@@ -2,7 +2,7 @@ name: Problem 004 verification
 on:
   push:
     branches: [main, release/sparse-critical-sumsets]
-    paths: ['problems/004-sparse-critical-sumsets/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', 'problems/001-mills-number-14/formal/lake-manifest.json', 'problems/001-mills-number-14/formal/lean-toolchain', '.github/workflows/sparse-critical-sumsets.yml']
+    paths: ['problems/004-sparse-critical-sumsets/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', 'tools/skills/project-lemma-publication/scripts/referee*.py', 'problems/001-mills-number-14/formal/lake-manifest.json', 'problems/001-mills-number-14/formal/lean-toolchain', '.github/workflows/sparse-critical-sumsets.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -82,3 +82,15 @@ jobs:
                   raise SystemExit(f"upstream revision mismatch for {dep['name']}: {rev}")
           PY
       - run: lake env python3 -B ../../004-sparse-critical-sumsets/formal/replay.py
+      - name: Referee proof audit passed
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq "REFEREE_REVISION $GITHUB_SHA" "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS module axiom audit' "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS statement contracts' "$RUNNER_TEMP/referee-audit.txt"
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: referee-audit
+          path: ${{ runner.temp }}/referee-audit.txt
+          if-no-files-found: error

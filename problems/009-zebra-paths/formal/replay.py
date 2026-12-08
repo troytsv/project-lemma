@@ -29,7 +29,7 @@ def main():
             subprocess.run([lean, "-j1", "-DwarningAsError=true", "-o", str(Path(directory) / (module + ".olean")),
                             module + ".lean"], cwd=formal, env=env, check=True)
             print(f"PASS {module} in {time.monotonic() - start:.2f} seconds", flush=True)
-        gate = repo / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
+        gate = repo / "tools/skills/project-lemma-publication/scripts/referee_replay.py"
         return subprocess.run([sys.executable, "-B", str(gate), str(formal / "theorem-contracts.json"),
                                "--", lean, "-j1"], cwd=directory, env=env).returncode
 

@@ -5,10 +5,16 @@ on:
     branches: [main]
     paths:
       - 'problems/001-mills-number-14/**'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+      - 'tools/tests/test_referee.py'
       - '.github/workflows/mills-14.yml'
   pull_request:
     paths:
       - 'problems/001-mills-number-14/**'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+      - 'tools/tests/test_referee.py'
       - '.github/workflows/mills-14.yml'
   workflow_dispatch:
 
@@ -107,3 +113,22 @@ jobs:
           lake --wfail build
           lake env lean -DwarningAsError=true Audit.lean
           lake env lean -DwarningAsError=true AuditL14.lean
+      - name: Audit all compiled proof declarations and exact statements
+        run: lake env python3 -B ../../../tools/skills/project-lemma-publication/scripts/referee.py .. --build-dir .lake/build/lib/lean
+      - name: Exercise referee kernel rejection controls
+        run: |
+          export PROJECT_LEMMA_TEST_LEAN="$(command -v lean)"
+          test -x "$PROJECT_LEMMA_TEST_LEAN"
+          env -u GITHUB_ACTIONS python3 -B ../../../tools/tests/test_referee.py RefereeTest.test_kernel_detects_unused_private_axiom_and_admission
+      - name: Referee proof audit passed
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq "REFEREE_REVISION $GITHUB_SHA" "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS module axiom audit' "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS statement contracts' "$RUNNER_TEMP/referee-audit.txt"
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: referee-audit
+          path: ${{ runner.temp }}/referee-audit.txt
+          if-no-files-found: error

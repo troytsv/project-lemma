@@ -39,6 +39,13 @@ def clean_replay(lean, out, selected, data_path, gate):
     for m in BASE:
         shutil.copyfile(SOURCE/(m+".lean"),out/(m+".lean"))
         compile_module(m)
+    sys.path.insert(0, str(SOURCE.parents[2] / "tools/skills/project-lemma-publication/scripts"))
+    from referee import audit_modules, check_contract_file, run_lean
+    from referee_statements import check_statement
+
+    audit_modules({m: out / (m + ".lean") for m in BASE}, cmd, build_dir=out, env=env)
+    statement, _, _ = check_statement(SOURCE.parent)
+    run_lean(cmd, statement.read_text(encoding="utf-8"), env=env)
     roster=json.loads((data_path/"manifest.json").read_bytes())
     inventory=json.loads((SOURCE/"theorem-contracts.json").read_bytes())
     keys={(entry["a"],entry["k"]) for entry in roster}
@@ -63,6 +70,7 @@ def clean_replay(lean, out, selected, data_path, gate):
         modules,_=generate_case(data,out)
         for m in modules:
             compile_module(m)
+        audit_modules({m: out / (m + ".lean") for m in modules}, cmd, build_dir=out, env=env)
         name=modules[-1]
         prefix=f"IntervalChomp.Periodic.Symbolic.{name}."
         claims=[c for c in inventory["claims"] if c["theorem"].startswith(prefix)]
@@ -72,6 +80,7 @@ def clean_replay(lean, out, selected, data_path, gate):
         contract_path.write_text(json.dumps({"imports":[name],"claims":claims},ensure_ascii=False),encoding="utf8")
         audit=[sys.executable,"-B",str(gate),str(contract_path),"--",lean,"-j1"]
         subprocess.run(audit,cwd=out,env=env,check=True)
+        check_contract_file(SOURCE.parent, cmd, env=env, only_module=name)
         # Test both kinds of verdict when running the full set.
         if (a,k) in {(7,3),(14,8)}:
             original=next(c for c in claims if c["theorem"].endswith(".verdict"))

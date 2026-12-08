@@ -2,7 +2,7 @@ name: Problem 003 verification
 on:
   push:
     branches: [main, release/four-point-restricted-sums]
-    paths: ['problems/003-four-point-restricted-sums/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', '.github/workflows/four-point-restricted-sums.yml']
+    paths: ['problems/003-four-point-restricted-sums/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', 'tools/skills/project-lemma-publication/scripts/referee*.py', '.github/workflows/four-point-restricted-sums.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -77,3 +77,15 @@ jobs:
                   raise SystemExit(f"upstream revision mismatch for {dep['name']}: {rev}")
           PY
       - run: lake env python3 -B ../../003-four-point-restricted-sums/formal/replay.py
+      - name: Referee proof audit passed
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq "REFEREE_REVISION $GITHUB_SHA" "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS module axiom audit' "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS statement contracts' "$RUNNER_TEMP/referee-audit.txt"
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: referee-audit
+          path: ${{ runner.temp }}/referee-audit.txt
+          if-no-files-found: error

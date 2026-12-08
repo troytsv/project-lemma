@@ -58,7 +58,7 @@ def closure(inventory):
 
 def check_contracts(lean, environment, out, inventory):
     environment = dict(environment, PYTHONIOENCODING="utf-8")
-    gate = SOURCE.parents[2] / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
+    gate = SOURCE.parents[2] / "tools/skills/project-lemma-publication/scripts/referee_replay.py"
 
     def command(source):
         return [sys.executable, "-B", str(gate), str(source), "--", lean, "-j1"]
