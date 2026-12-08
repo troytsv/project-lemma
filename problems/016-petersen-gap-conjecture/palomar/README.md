@@ -1,0 +1,7 @@
+# The gap-vertex number of generalized Petersen graphs
+
+Give each vertex of a generalized Petersen graph a label from 1 through (q). At each vertex take the difference between the largest and smallest labels among its neighbors. What is the least (q) for which adjacent vertices can have different differences?
+
+For every positive step (k) and order parameter (n) with (2k<n), the minimum is four at ((3,1)) and ((6,2)), two for even (n) and odd (k), and three otherwise. Sundarrajan and Murugan stated this classification as Conjecture 4.1 and proved several branches. Project Lemma Paper 016 gives the remaining cases and a complete Lean proof. Historical priority remains undetermined. [Read the paper, citations and verification evidence](https://troytsv.github.io/project-lemma/papers/016/) · [Original conjecture](https://doi.org/10.61091/ars168-08)
+
+The nested Lake project contains the substantive proof. Read the theorem and graph definitions in [the Challenge](Petersen016/Challenge.lean), then compare [the Solution](Petersen016/Solution.lean). Run `lake build` and `lake comparator --config comparator.json` with the committed toolchain and manifest. The Challenge deliberately leaves its exercise open. The Solution supplies the proof. The metadata describes the roles of Troy Valiyaparampil and the AI systems that developed and formalized the argument. [Formalization metadata](formalization.yaml)
