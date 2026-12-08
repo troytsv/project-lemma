@@ -1,14 +1,36 @@
 """Offline controls for public-only version selection and scoped page replacement."""
+from hashlib import sha256
 import sys
 import unittest
+from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/project-lemma-publication/scripts"))
+import paper_pages as papers
 import public_pages as pages
 
 
 class LandingPagesTest(unittest.TestCase):
+    def test_referee_badge_requires_complete_exact_sha_attempt(self):
+        from referee_evidence import MARKER, PROJECT, required_jobs, verified_attempt
+        sha = "f" * 40
+        workflow = ".github/workflows/interval-semigroup-chomp.yml"
+        run = dict(head_sha=sha, status="completed", conclusion="success", path=workflow,
+                   event="push", head_repository={"full_name": PROJECT}, id=123)
+        jobs = [dict(name=name, head_sha=sha, run_id=123, status="completed", conclusion="success",
+                     steps=[{"name": MARKER, "conclusion": "success"}]) for name in required_jobs("005")]
+        self.assertTrue(verified_attempt("005", sha, workflow, run, jobs))
+        self.assertFalse(verified_attempt("005", sha, workflow, run, jobs[:-1]))
+        self.assertFalse(verified_attempt("005", sha, workflow, run, [*jobs[:-1], jobs[0]]))
+        self.assertFalse(verified_attempt("005", "e" * 40, workflow, run, jobs))
+        self.assertFalse(verified_attempt("005", sha, workflow, dict(run, conclusion="failure"), jobs))
+        old = deepcopy(jobs)
+        old[0]["steps"].clear()
+        self.assertFalse(verified_attempt("005", sha, workflow, run, old))
+        old[0]["steps"] = [{"name": MARKER, "conclusion": "skipped"}]
+        self.assertFalse(verified_attempt("005", sha, workflow, run, old))
+
     def test_public_versions_and_dates(self):
         def record(tag, date, **flags):
             return dict({"tag_name": tag, "published_at": date, "draft": False, "prerelease": False}, **flags)
@@ -39,7 +61,60 @@ class LandingPagesTest(unittest.TestCase):
             markdown, html = pages.blocks([pages.catalogue(".", release)])
             self.assertIn(pdf, markdown)
             self.assertIn("A &amp; B", html)
+            self.assertIn('href="papers/017/"', html)
             self.assertIn("/tree/example-v1.0.0/problems/017-example/formal", html)
+
+    def test_paper_landing_and_immutable_pdf_are_checked_together(self):
+        tag = "example-v1.0.0"
+        pdf = b"%PDF-example"
+        url = f"{pages.PUBLIC}/releases/download/{tag}/{tag}.pdf"
+        release = {
+            "tag_name": tag,
+            "published_at": "2026-12-02T04:00:00Z",
+            "assets": [{
+                "browser_download_url": url,
+                "state": "uploaded",
+                "digest": "sha256:" + sha256(pdf).hexdigest(),
+            }],
+        }
+        cff = 'title: "A & B"\nauthors:\n  - family-names: Example\n    given-names: Alice\n'
+        tex = r"\date{30 November 2026}\begin{abstract}First sentence. $x\ge1$ and $y<2$.\end{abstract}"
+        proof = f"{pages.PUBLIC}/tree/{tag}/problems/017-example/formal"
+        release_page = f"{pages.PUBLIC}/releases/tag/{tag}"
+        entry = ("017", "", "A < B.", "1.0.0", url, proof, release_page)
+        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]):
+            generated = papers.build_paper(Path("."), entry, release)
+        directory = Path("docs/papers/017")
+        html = generated[directory / "index.html"].decode()
+        self.assertEqual(generated[directory / "paper.pdf"], pdf)
+        self.assertIn('name="citation_title" content="A &amp; B"', html)
+        self.assertIn('name="citation_publication_date" content="2026/12/02"', html)
+        self.assertIn('"datePublished": "2026-12-02"', html)
+        self.assertIn('datetime="2026-11-30"', html)
+        self.assertIn('First sentence. x ≥ 1 and y&lt;2.', html)
+        self.assertIn('A &lt; B.', html)
+        self.assertIn('actions/workflows/example.yml?query=branch%3Amain', html)
+        self.assertIn('blob/abcdef0123456789/problems/017-example/formal/theorem-contracts.json', html)
+        self.assertIn(f'blob/{tag}/problems/017-example/CITATION.cff', html)
+        self.assertIn(f'content="{papers.SITE}papers/017/paper.pdf"', html)
+        self.assertIn('name="citation_technical_report_institution" content="Project Lemma"', html)
+        self.assertIn('name="citation_technical_report_number" content="017"', html)
+        canonical = f'<link rel="canonical" href="{papers.SITE}papers/017/">'
+        self.assertIn(canonical, html)
+        later = release_page.replace("v1.0.0", "v2.0.0")
+        next_release = dict(release, tag_name="example-v2.0.0")
+        next_entry = (*entry[:3], "2.0.0", url, proof, later)
+        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]):
+            next_pages = papers.build_paper(Path("."), next_entry, next_release)
+        self.assertEqual(generated.keys(), next_pages.keys())
+        self.assertIn(canonical, next_pages[directory / "index.html"].decode())
+        self.assertIn(later, next_pages[directory / "index.html"].decode())
+        self.assertEqual(pages.sitemap([entry]), pages.sitemap([next_entry]))
+        with self.assertRaisesRegex(ValueError, "same canonical"):
+            pages.sitemap([entry, next_entry])
+        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), b"%PDF-altered"]):
+            with self.assertRaisesRegex(ValueError, "differs from uploaded"):
+                papers.build_paper(Path("."), entry, release)
 
     def test_promoted_draft_must_leave_the_drafts_section(self):
         html = '<article id="problem-002">Public</article><section><article id="problem-002">Draft</article></section>'

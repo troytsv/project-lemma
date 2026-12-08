@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from xml.etree import ElementTree as ET
 
 from audit_release import API, PROJECT, fetch
+from paper_pages import SITE, build_paper, paper_path
 from problem import write_changed
 
 PUBLIC = "https://github.com/" + PROJECT
@@ -70,12 +72,14 @@ def blocks(entries):
     articles = []
     for number, title, summary, version, pdf, proof, release in entries:
         result = re.sub(r"\$([^$]+)\$", r"<code>\1</code>", escape(summary))
+        path = paper_path(number)
         articles.append(
             f'      <article id="problem-{number}">\n'
             f'        <h3><span class="number">{number}</span> {escape(title)}</h3>\n'
             f'        <p>{result}</p>\n'
             f'        <ul class="links" role="list">\n'
-            f'          <li><a href="{pdf}">Paper (PDF)</a></li>\n'
+            f'          <li><a href="{path}">Paper and verification</a></li>\n'
+            f'          <li><a href="{path}paper.pdf">Paper (PDF)</a></li>\n'
             f'          <li><a href="{proof}">Lean proof</a></li>\n'
             f'          <li><a href="{release}">Release v{version}</a></li>\n'
             f'        </ul>\n'
@@ -89,6 +93,17 @@ def replace_block(content, block):
         raise ValueError("Expected one ordered pair of public-release markers")
     before, rest = content.split(START)
     return before + START + "\n" + block + "\n" + END + rest.split(END)[1]
+
+
+def sitemap(entries):
+    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    urls = [SITE] + [SITE + paper_path(entry[0]) for entry in sorted(entries)]
+    if len(urls) != len(set(urls)):
+        raise ValueError("Two releases claim the same canonical paper URL")
+    for url in urls:
+        ET.SubElement(ET.SubElement(root, "url"), "loc").text = url
+    ET.indent(root)
+    return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
 
 
 class ProblemAnchors(HTMLParser):
@@ -110,9 +125,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--check", action="store_true", help="Report stale pages without writing")
+    parser.add_argument("--release-inventory", type=Path, help="Use a saved public release API response")
     args = parser.parse_args()
-    releases = latest_versions(public_releases())
-    content = blocks([catalogue(args.repo, r) for r in releases])
+    records = json.loads(args.release_inventory.read_text(encoding="utf-8-sig")) if args.release_inventory else public_releases()
+    releases = latest_versions(records)
+    entries = [catalogue(args.repo, release) for release in releases]
+    content = blocks(entries)
+    papers = {args.repo / "docs/sitemap.xml": sitemap(entries)}
+    for entry, release in zip(entries, releases):
+        papers.update(build_paper(args.repo, entry, release))
+    stale_papers = {path: data for path, data in papers.items() if not path.is_file() or path.read_bytes() != data}
     changes = {}
     for name, block in zip(("README.md", "docs/index.html"), content):
         path = args.repo / name
@@ -122,11 +144,14 @@ def main():
             ProblemAnchors().feed(new)
         if old != new:
             changes[path] = new
-    if args.check and changes:
-        parser.exit(1, "Stale release listings: " + ", ".join(map(str, changes)) + "\n")
+    if args.check and (changes or stale_papers):
+        parser.exit(1, "Stale release listings or paper files: " + ", ".join(map(str, [*changes, *stale_papers])) + "\n")
     for path, new in changes.items():
         write_changed(path, new)
-    print(f"{len(releases)} published investigations. {len(changes)} page(s) updated.")
+    for path, new in stale_papers.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(new)
+    print(f"{len(releases)} published investigations. {len(changes)} listing(s), {len(stale_papers)} paper file(s) updated.")
 
 
 if __name__ == "__main__":
