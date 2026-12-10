@@ -40,6 +40,8 @@ The weighted contract uses `Finset (Finset (Fin 14))`. The intersection conditio
 
 [`CoveringWitnesses.lean`](L14/CoveringWitnesses.lean) expands the weighted Barker witness and checks the Canli covering by its incidence columns. The Canli columns transcribe [the attributed source certificate](../certificates/README.md). The independent witness and relabeling scripts validate the original Barker construction by integer arithmetic.
 
+The root MIT license applies to Project Lemma’s Lean formalization and scripts. The covering certificate data and its transcription into incidence columns are credited to Arhan Canli (Quantavane) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [certificate attribution](../certificates/README.md) identifies the original source and records the data checksum.
+
 ## Version 1.0.0 replay results
 
 The 2026-11-25 Windows replay used Lean 4.24.0, commit `797c613eb9b6d4ec95db23e3e00af9ac6657f24b`. All nine local dependency checkouts matched the pinned commits and had clean tracked files. The import path contained only those dependencies' precompiled libraries and a newly created project output directory. Lean compiled all 21 local source files with `-DwarningAsError=true`, including both audits. The replay reused third-party library objects. It rebuilt all local proof objects from source.
