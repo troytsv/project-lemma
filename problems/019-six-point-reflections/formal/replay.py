@@ -42,6 +42,7 @@ CONTROLS = (
     ("deletion-coverage", "≤ 21", "≤ 20"),
     ("five-catalogue-size-and-distinctness", "= 144", "= 145"),
     ("sixth-point-physical-coverage", "= 6 * z", "= 5 * z"),
+    ("collision-multiplicity", "length - 26", "length - 25"),
 )
 
 
@@ -127,7 +128,7 @@ def check_contracts(lean, env, out):
         if result.returncode != 1 or expected not in result.stdout + result.stderr:
             raise ValueError(f"{ident}: altered contract did not yield the expected type rejection\n"
                              f"{result.stdout}{result.stderr}")
-        print(f"Rejected altered {ident} contract ({old} → {new}).", flush=True)
+        print(f"Rejected altered {ident} contract.", flush=True)
 
 
 def build_local(lean, env, out, graph, files, workers):

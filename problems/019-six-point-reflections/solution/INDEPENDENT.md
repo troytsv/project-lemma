@@ -40,6 +40,15 @@ declaration also checked a biconditional for affine images of catalogue
 members. This replay took 11.03 seconds and reported the same three
 standard axioms for the coverage theorem.
 
+The final numbered `Reflection019.lean` was separately compiled against
+the completed collision-multiplicity blocks. An expanded contract audit
+checked the Cartesian-square image, the progression-free hypothesis, the
+literal four representative sets and the unique index with signed
+nonzero integer scale. The audit also checked the expanded five-point
+coverage contract. All six audited declarations used only `propext`,
+`Classical.choice` and `Quot.sound`. The final umbrella compilation took
+7.62 seconds and the contract audit took 7.77 seconds on this local replay.
+
 ## Independent computations
 
 The replay `python -B checks/independent_classification.py` from the problem directory
