@@ -9,7 +9,7 @@
 \newcommand{\ab}[1]{\left|#1\right|}
 \title{Finite Bounds for Two-Row\\ Latin Rectangle Imbalance}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 3.0.0}
+\date{11 December 2026 \enspace$\cdot$\enspace Version 3.0.1}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -95,21 +95,48 @@ prescribed rank marginals.
 \paragraph{Full-square check.}
 On each mesh cell $H$ is bilinear. Where $K$ is affine, the four corner
 inequalities imply $H\le K$ by bilinear interpolation. The other cells
-have lower-left corner $(i/m,j/m)$ with $i+j=31$. Their threshold line
-connects local corners $(0,1)$ and $(1,0)$. Let $H_{ij}$ in the rest of
-this paragraph denote the four \emph{local} corner heights.
+have lower-left corner $(i/m,j/m)$ with $i+j=31$. Write a point in such
+a cell as $(a,b)=((i+s)/m,(j+t)/m)$, with $0\le s,t\le1$. Then
+$K(a,b)=(1-s-t)_+/m$, and the threshold is $t=1-s$
+(Figure~\ref{fig:threshold}). Here $H_{00},H_{01},H_{10},H_{11}$ denote
+the values at the four local corners. Corner tests alone can miss an
+interior violation because $K$ changes slope across the threshold.
 At the two threshold corners $H_{01},H_{10}\le0$. The certificate also
-verifies $H_{00}+H_{11}\le0$ in each cut cell. Along its threshold diagonal
-the value is
+verifies $H_{00}+H_{11}\le0$ in each cut cell. On the threshold diagonal,
+$H$ has value
 \[
  (1-s)^2H_{01}+s^2H_{10}+s(1-s)(H_{00}+H_{11})\le0
        \qquad(0\le s\le1).
 \]
-For each fixed $s$, interpolate vertically from the boundary to the
-diagonal, then from the diagonal to the opposite boundary. This covers
-every point, including the endpoints. The source checks the integer
-inequalities at all $49^2$ knots and all 32 cut cells, and reconstructs
-each knot correlation from the wave entries.
+For each $s\in[0,1]$, the difference $K-H$ is affine on the vertical
+segments $0\le t\le1-s$ and $1-s\le t\le1$. It is nonnegative at the
+bottom and top by interpolation along the cell edges, and at the join
+by the diagonal bound. The integer checker reconstructs knot correlations
+from the wave entries and tests all $49^2$ knots and all 32 cut cells.
+
+\enlargethispage{\baselineskip}
+\begin{figure}[!htb]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(160,88)
+  \put(42,12){\framebox(62,62){}}
+  \qbezier(42,74)(73,43)(104,12)
+  \multiput(89,12)(0,5){13}{\rule{.4pt}{2pt}}
+  \put(89,27){\makebox(0,0){$\bullet$}}
+  \put(38,12){\makebox(0,0)[r]{$H_{00}$}}
+  \put(38,74){\makebox(0,0)[r]{$H_{01}$}}
+  \put(108,12){\makebox(0,0)[l]{$H_{10}$}}
+  \put(108,74){\makebox(0,0)[l]{$H_{11}$}}
+  \put(60,28){\makebox(0,0){$K>0$}}
+  \put(72,64){\makebox(0,0){$K=0$}}
+  \put(89,3){\makebox(0,0){$(s,0)$}}
+  \put(89,83){\makebox(0,0){$(s,1)$}}
+  \put(92,27){\rule{17pt}{.4pt}}
+  \put(113,27){\makebox(0,0)[l]{$(s,1-s)$}}
+\end{picture}
+\caption{The dashed vertical segment meets the threshold at $(s,1-s)$.}
+\label{fig:threshold}
+\end{figure}
 
 \newpage
 \section{Why the products have nonnegative average}
@@ -158,7 +185,7 @@ I(L)/n^3+2(n+1)/(3n^2)$, proving Theorem~\ref{main}.
 \newpage
 \section{Verification and data}
 \paragraph{Data availability.}
-The \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v3.0.0/problems/011-two-row-latin-imbalance}{tagged sources}
+The \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v3.0.1/problems/011-two-row-latin-imbalance}{tagged sources}
 contain the waves, potential, coefficient list, integer checker and Lean
 proofs. Numerical linear programming was used to find the coefficients.
 A separate evaluator recomputes every integer correlation and checks the
@@ -170,7 +197,7 @@ Lean checks the physical rectangle model, the exact finite bound and its
 rational-tolerance consequence on the orders $48q$. The release retains
 the earlier all-order upper bounds. The real-limit corollary uses the
 convergence statement of Li and Ganesh's Proposition~10. See the
-\href{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.0}{versioned release}
+\href{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.1}{versioned release}
 for the PDF, reproducible source and checksums.
 
 \section*{Statements and Declarations}
