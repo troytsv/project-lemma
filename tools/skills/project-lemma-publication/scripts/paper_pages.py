@@ -195,6 +195,9 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         else:
             named_file = "AuditL14.lean" if folder.startswith("001-") else "theorem-contracts.json"
             statement_link = f'<a href="{PUBLIC}/blob/{revision}/problems/{folder}/formal/{named_file}">Read the release’s theorem specifications</a> and compare them with the paper.'
+    companion = ""
+    if tag == "cover-40-12-2-v2.0.0":
+        companion = ' · <a href="proof-map.pdf">Reader’s companion (PDF)</a>'
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
     prior = EDITORIAL_PREDECESSORS.get(tag)
     previous_pdf = ""
@@ -265,7 +268,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
       <h1>{escape(title)}</h1>
       <p class="byline">{escape(", ".join(authors))}</p>
       <p class="details">Preprint · <time datetime="{published}">{published}</time> · Version {version}{manuscript_date}</p>
-      <p><a href="{pdf_name}">Read the paper (PDF)</a> · <a href="{release}">GitHub release and source archive</a> · <a href="{citation_file}">Citation (CFF)</a></p>
+      <p><a href="{pdf_name}">Read the paper (PDF)</a>{companion} · <a href="{release}">GitHub release and source archive</a> · <a href="{citation_file}">Citation (CFF)</a></p>
     </header>
     <section aria-labelledby="abstract">
       <h2 id="abstract">Abstract</h2>

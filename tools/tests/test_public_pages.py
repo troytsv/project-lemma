@@ -128,6 +128,7 @@ class LandingPagesTest(unittest.TestCase):
             generated = papers.build_paper(Path("."), entry, release)
         directory = Path("docs/papers/017")
         html = generated[directory / "index.html"].decode()
+        self.assertNotIn('href="proof-map.pdf"', html)
         self.assertEqual(generated[directory / "paper.pdf"], pdf)
         self.assertIn('name="citation_title" content="A &amp; B"', html)
         self.assertIn('name="citation_publication_date" content="2026/12/02"', html)
@@ -184,6 +185,7 @@ class LandingPagesTest(unittest.TestCase):
             record=record, evidence=evidence, receipt=None, has_interface=False,
             related_records=(("Example & data", "https://example.org/data", "Dataset"),),
         )
+        self.assertIn('href="proof-map.pdf"', html)
         self.assertIn('href="Statement.lean"', html)
         self.assertIn('actions/workflows/cover-40-12-2.yml?query=branch%3Amain', html)
         self.assertIn(evidence, html)
