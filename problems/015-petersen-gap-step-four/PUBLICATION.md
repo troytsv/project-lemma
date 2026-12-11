@@ -4,6 +4,8 @@
 
 **Editorial revision.** The manuscript illustrates how the base word at order 18 extends to order 23. The scope section links the later [complete classification](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1) and notes its use of the insertion lemma for step two. The exact step-four result, constant-outer construction and five Lean contracts retain their original statements. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)
 
+All 3 [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48891964872) passed at [the tagged commit b8f26aa4d1db](https://github.com/troytsv/project-lemma/commit/b8f26aa4d1db626869a475d7628ab7e4e88b241b). The public PDF and source archive matched the manifest and tagged source. [Release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.1/petersen-gap-step-four-v1.0.1.pdf) · [Verification record](publication-actions/v1.0.1.github.release/outcome.json)
+
 ## Version 1.0.0 · 1 December 2026
 
 *The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four*, by Troy Valiyaparampil. The exact value is three at every admissible order. The paper gives a two-string construction and a general insertion lemma for cyclic words. It credits Sundarrajan and Murugan. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.0/petersen-gap-step-four-v1.0.0.pdf) · [Prior work](solution/PRIORITY.md)

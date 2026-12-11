@@ -8,4 +8,4 @@ Every such design also has an even number of blocks in common with each of two c
 
 For a family invariant under cyclic translation of all thirteen points, the least positive squared incidence error, counted once per orbit of four-sets, is six. An explicit family attains it, covers all triples exactly twenty times, and covers 637 of the 715 four-sets exactly six times. Of the remaining four-sets, 39 occur five times and 39 occur seven times. A perfect cyclic design would have error zero.
 
-[Read the paper](paper/paper.pdf) · [Download the versioned release](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.0) · [Replay the proofs](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md) · [Publication record](PUBLICATION.md) · [Cite this preprint](CITATION.cff)
+[Read the paper](paper/paper.pdf) · [Download the versioned release](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.1) · [Replay the proofs](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md) · [Publication record](PUBLICATION.md) · [Cite this preprint](CITATION.cff)

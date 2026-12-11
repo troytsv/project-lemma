@@ -4,6 +4,8 @@
 
 **Editorial revision.** The nine-row construction now includes a worked check of all three edge types at one index of the graph P(27,3). The scope section links the later [complete classification](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1). Both odd-step theorems and their Lean contracts retain the stated ranges. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)
 
+All 3 [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48891948975) passed at [the tagged commit 9f259fb04bfc](https://github.com/troytsv/project-lemma/commit/9f259fb04bfc81b4b45c830186bf7c5bcc108c0b). The public PDF and source archive matched the manifest and tagged source. [Release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-labellings-v1.0.1/petersen-gap-labellings-v1.0.1.pdf) · [Verification record](publication-actions/v1.0.1.github.release/outcome.json)
+
 ## Version 1.0.0 · 1 December 2026
 
 **Manuscript.** Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step, by Troy Valiyaparampil, independent researcher. The manuscript credits prior generalized Petersen graph labelling results. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-labellings-v1.0.0/petersen-gap-labellings-v1.0.0.pdf) · [LaTeX source](https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.0/problems/008-petersen-gap-labellings/paper/paper.tex) · [Citation metadata](https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.0/problems/008-petersen-gap-labellings/CITATION.cff)

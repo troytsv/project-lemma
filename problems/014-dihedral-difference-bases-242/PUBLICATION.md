@@ -1,8 +1,16 @@
 # Problem 014 publication record
 
+## Version 1.0.1 · 11 December 2026
+
+A circle diagram explains the gap argument for an interval enclosure. At order 242 the required deficit sums total 60, exceeding the available 46.
+
+All 3 [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48890033463) passed at [the tagged commit 05904a042886](https://github.com/troytsv/project-lemma/commit/05904a042886457793b3cf979125ef9e43eb0b40). The public PDF and source archive matched the manifest and tagged source. [Release](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.1/dihedral-difference-bases-242-v1.0.1.pdf) · [Verification record](publication-actions/v1.0.1.github.release/outcome.json)
+
+## Version 1.0.0
+
 Version 1.0.0 presents the unrestricted interval 23–24, the constrained minimum 24 and the finite and uniform unit-progression bounds. The paper identifies the earlier prime-square lower bound and the independent computational checks.
 
-[Manuscript](paper/paper.pdf) · [Citable metadata](CITATION.cff) · [Verification](formal/VERIFICATION.md) · [Priority review](solution/PRIORITY.md)
+[Manuscript](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.0/dihedral-difference-bases-242-v1.0.0.pdf) · [Citable metadata](https://github.com/troytsv/project-lemma/blob/dihedral-difference-bases-242-v1.0.0/problems/014-dihedral-difference-bases-242/CITATION.cff) · [Verification](formal/VERIFICATION.md) · [Priority review](solution/PRIORITY.md)
 
 The release includes a four-page PDF and source sufficient to rebuild the proofs using Lean 4.36.0 and the pinned Mathlib dependencies. The named Problem 014 workflow separately checks the numerical evidence, manuscript and Lean contracts.
 

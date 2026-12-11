@@ -47,6 +47,10 @@ RELEASE_CLAIMS = {
 
 # These manuscript revisions were checked against the named predecessor's proofs and contracts.
 EDITORIAL_PREDECESSORS = {
+    "petersen-gap-step-four-v1.0.1": "petersen-gap-step-four-v1.0.0",
+    "dihedral-difference-bases-242-v1.0.1": "dihedral-difference-bases-242-v1.0.0",
+    "simple-four-design-v1.0.1": "simple-four-design-v1.0.0",
+    "petersen-gap-labellings-v1.0.1": "petersen-gap-labellings-v1.0.0",
     "mills-14-extremizers-v1.0.1": "mills-14-extremizers-v1.0.0",
     "nut-graphs-order-19n-v1.0.1": "nut-graphs-order-19n-v1.0.0",
     "sparse-critical-sumsets-v2.0.2": "sparse-critical-sumsets-v2.0.1",

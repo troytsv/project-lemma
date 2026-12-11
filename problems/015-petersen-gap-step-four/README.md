@@ -4,4 +4,4 @@ The gap at a vertex is the largest label among its neighbors minus the smallest.
 
 This settles the inner-step-four case of Sundarrajan and Murugan’s Conjecture 4.1. See the [full classification in Problem 016](../016-petersen-gap-conjecture/README.md) for all other inner steps.
 
-[Paper](paper/paper.pdf) · [Release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.0) · [Independent checker](checks/check_words.py) · [Lean verification](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md) · [Publication record](PUBLICATION.md) · [Citation](CITATION.cff)
+[Paper](paper/paper.pdf) · [Release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.1) · [Independent checker](checks/check_words.py) · [Lean verification](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md) · [Publication record](PUBLICATION.md) · [Citation](CITATION.cff)

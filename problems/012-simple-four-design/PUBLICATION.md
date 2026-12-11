@@ -1,8 +1,14 @@
 # Publication record
 
+## Version 1.0.1 · 11 December 2026
+
+An eight-point example shows how the pair omitted by a block encodes the four-sets it contains. The introduction locates the symmetry, parity and cyclic incidence results.
+
+All 3 [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48890110056) passed at [the tagged commit 4e60cc082500](https://github.com/troytsv/project-lemma/commit/4e60cc082500b5cea18c610e284da748057f730e). The public PDF and source archive matched the manifest and tagged source. [Release](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.1/simple-four-design-v1.0.1.pdf) · [Verification record](publication-actions/v1.0.1.github.release/outcome.json)
+
 ## Version 1.0.0 · 1 December 2026
 
-*Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points*, by Troy Valiyaparampil. [Manuscript](paper/paper.pdf) · [Citation metadata](CITATION.cff)
+*Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points*, by Troy Valiyaparampil. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.0/simple-four-design-v1.0.0.pdf) · [Citation metadata](https://github.com/troytsv/project-lemma/blob/simple-four-design-v1.0.0/problems/012-simple-four-design/CITATION.cff)
 
 The results cover the incidence of blocks through four-sets disjoint from an arbitrary five-set, exclusion of a single five-cycle, intersection parity with two classical five-designs, and the sharp positive cyclic error. These proofs leave zero cyclic error and unrestricted existence undecided. Historical priority for the partial results is undetermined. [Prior work](solution/PRIORITY.md) · [Formal verification](formal/VERIFICATION.md)
 
