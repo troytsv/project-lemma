@@ -2,7 +2,7 @@
 \usepackage[hmargin=1in,vmargin=.92in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 6.0.0},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, 05B05, 05B20}}
+\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 6.0.1},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, 05B05, 05B20}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
@@ -10,7 +10,7 @@
 \newcommand{\DD}{\mathcal D}
 \title{Halving and Intersection Restrictions for Triple Designs on Sixteen Points}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{7 December 2026 \enspace$\cdot$\enspace Version 6.0.0}
+\date{11 December 2026 \enspace$\cdot$\enspace Version 6.0.1}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -36,7 +36,18 @@ We use \emph{half} for a subfamily that contains each triple five times. Its com
 For this fixed labelled action of $G$, there are twelve invariant simple $3$-$(16,7,10)$ designs, all isomorphic to $\HH_0$. No subfamily of any of them is a $3$-$(16,7,5)$ design. The same exclusion holds after any relabelling of the points.
 \end{theorem}
 
-\section{A parity certificate for the published design}
+\paragraph{How the arguments fit together.}
+Sections~\ref{sec:parity} and~\ref{sec:hosts} use the specified affine action.
+Sections~\ref{sec:intersections}--\ref{sec:obstruction} work with an arbitrary
+hypothetical integral design. The matching bound for six-point overlaps in
+Theorem~\ref{thm:matching} is an intermediate step in excluding all such
+overlaps in Section~\ref{sec:no-six}. Sections~\ref{sec:cuts}
+and~\ref{sec:obstruction} count useful bisections and rule out one joint
+profile for adjacent cuts. Section~\ref{sec:derived} assumes balanced
+triple counts in a derived family. Section~\ref{sec:fractional-root} gives
+a fractional completion of an unbalanced derived family.
+
+\section{A parity certificate for the published design}\label{sec:parity}
 Form a set $W$ of triples by adjoining 0 to each of the following five pairs and applying the five powers of $g$:
 \[
 (1,3),\quad(2,4),\quad(3,4),\quad(1,6),\quad(4,9).
@@ -49,12 +60,12 @@ Every count is even. If $\DD\subseteq\HH_0$ were a half, counting incidences of 
 
 The same certificate gives a local restriction. For any point $x$, translate $W$ by $x$. All 25 translated triples contain $x$; translation permutes the host blocks. Consequently some block of any index-five design through $x$ must lie outside $\HH_0$. In particular at least three blocks lie outside, since two seven-sets cannot cover all sixteen points.
 
-\section{Exhausting the invariant hosts}
+\section{Exhausting the invariant hosts}\label{sec:hosts}
 The group consists of the 80 maps $p\mapsto g^i p+t$. On the seven-sets it has 143 orbits of length 80. This can also be seen without a stabilizer search: a nonidentity translation acts in pairs, while an affine element with nontrivial linear part is conjugate to a power of $g$, with one fixed point and three cycles of length five. Neither cycle structure admits an invariant seven-set. The seven orbits of triples also have length 80 by the same reasoning.
 
 An index-ten host must therefore be the union of exactly two distinct block orbits. For a block orbit $O$, let $c(O)$ be its vector of counts through one triple from each of the seven triple orbits. A pair $O,O'$ works exactly when $c(O)+c(O')=(10,\ldots,10)$. Checking the $\binom{143}{2}=10{,}153$ pairs gives twelve. An independently implemented check uses the full vector of 560 counts. To compare the resulting designs, the vectors $1,g1,g^2 1,g^3 1$ give a binary basis. The maps taking this basis to $v,g^j v,g^{2j}v,g^{3j}v$, for $v\ne0$ and $1\le j\le4$, commute with translations up to relabelling and conjugate $g$ to $g^j$. Their images of $\HH_0$ include all twelve labelled designs. Explicit point permutations in the archive certify the equivalences. This proves Theorem~\ref{thm:main}.
 
-\section{Intersection restrictions without symmetry}
+\section{Intersection restrictions without symmetry}\label{sec:intersections}
 For the rest of the paper, let $\DD$ be a hypothetical simple $3$-$(16,7,5)$ design, and write $\lambda(S)$ for the number of blocks containing a set $S$. Each point lies in $35$ blocks and each pair lies in $14$. For a fixed set $W$, the intersection counts satisfy the classical moment equations \cite{mendelsohn}
 \begin{equation}\label{eq:moments}
  \sum_{B\in\DD}\binom{|W\cap B|}{j}=\sum_{\substack{T\subseteq W\\|T|=j}}\lambda(T) \qquad (0\le j\le3).
@@ -198,7 +209,24 @@ q\text{ only}&0&0&0&21&0&0&0&0\\
 \end{array}
 \]
 \end{theorem}
-\newpage
+\paragraph{Reading the two cut histograms.}
+Write $S_p=F\cup\{p\}$ and $S_q=F\cup\{q\}$ for the chosen sides.
+The four cells have sizes $7,1,1,7$.
+\begin{center}
+\begin{tabular}{l|cccc}
+ & $F$ & $\{p\}$ & $\{q\}$ & $V\setminus(F\cup\{p,q\})$\\ \hline
+In $S_p$ & \checkmark & \checkmark & & \\
+In $S_q$ & \checkmark & & \checkmark &
+\end{tabular}
+\end{center}
+For $S_p$, move the $p$-only and both rows one column to the right,
+then add all four rows. For example, $h_4(S_p)=3+21=24$, from the
+neither row in column four and the $p$-only row in column three.
+For $S_q$, interchange the roles of $p$ and $q$. The two single-root
+rows have the same entries, so both cuts have the same histogram.
+Each histogram records one cut. The excluded profile specifies both
+cuts on the same blocks.
+
 \begin{proof}
 For a pair $e$ in $F$ let $z_j(e)$ count blocks with neither root that contain $e$ and meet $F$ in $j$ points. If $w$ blocks through both roots contain $e$, they each meet $F$ in four points, and each single-root layer has $5-w$ blocks containing $e$, all meeting $F$ in three points. The five triples obtained by adding one point of $F$ to $e$ give $25$ incidences. The three rooted layers account for $2w+2(5-w)=10$, so
 \[
@@ -239,7 +267,7 @@ For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a s
 \section*{Verification and data availability}
 Lean~4 checks the physical point and block statements in the host, intersection, bisection and pentagon theorems, including the new block-intersection bound and injectivity after deletion, the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, the diagonal and off-diagonal equations underlying \eqref{eq:gram}, and the bounded fractional witness on actual point sets. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the four overlap profiles, the affine calculations, bisection weights, labelled path extensions, signed pentagon certificate and all 560 equations of the fractional witness. The reduction to Lee distance is checked on physical blocks. Polak's code classification and Eslami's integral extension calculation are cited results. Historical priority for the application-specific results remains unresolved. Independent human peer review is pending.
 
-\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.0}{version 6.0.0 release} provides the \href{https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.0/simple-three-design-v6.0.0.pdf}{manuscript PDF} and source archive. The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v6.0.0/problems/013-simple-three-design/formal}{tagged Lean sources} include independently stated theorem contracts and replay commands. The \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v5.0.0/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{fractional witness} is also included. Earlier releases \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{1.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{2.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0}{3.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0}{4.0.0} and \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v5.0.0}{5.0.0} remain available.
+\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1}{version 6.0.1 release} provides the \href{https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.1/simple-three-design-v6.0.1.pdf}{manuscript PDF} and source archive. The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v6.0.1/problems/013-simple-three-design/formal}{tagged Lean sources} include independently stated theorem contracts and replay commands. The \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v5.0.0/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{fractional witness} is also included. Earlier releases \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{1.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{2.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0}{3.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0}{4.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v5.0.0}{5.0.0} and \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.0}{6.0.0} remain available.
 
 \section*{Statements and Declarations}
 \paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested this investigation, formal verification and publication. OpenAI Codex systems located and interpreted the source construction, developed the host, intersection, bisection and pentagon arguments, searched for the unbalanced neighbourhood and its rational completion, implemented the certificate checks, wrote and checked the Lean proofs, and drafted and revised the paper. In version 6, Codex developed the four-profile exclusion, implemented its incidence and deletion proofs in Lean, and assembled the independent checks and manuscript. GPT-6.2 Sol subagents contributed to earlier enumerations, mathematics, certificates and formal proofs. The historical construction and prior results are credited to their published authors. The \href{https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md}{project AI disclosure} gives additional context.
