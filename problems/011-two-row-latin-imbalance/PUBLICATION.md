@@ -1,5 +1,11 @@
 # Publication record
 
+## Version 3.0.1 · 11 December 2026
+
+A worked cell shows why the diagonal that cuts the square must be checked in addition to its corners. The certificate checks 2,401 knots and 32 cut cells. The finite theorem applies at positive orders divisible by 48. Its consequence for the real limit uses Li and Ganesh’s convergence theorem.
+
+The [three hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48884444568) passed at [the tagged commit 702b1cb1406d](https://github.com/troytsv/project-lemma/commit/702b1cb1406db42d30c2bb937a21d7e601a82cc3). The public PDF and source archive matched the tagged files and their checksums. [Release](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.1/two-row-latin-imbalance-v3.0.1.pdf) · [Verification record](publication-actions/v3.0.1.github.release/outcome.json)
+
 ## Version 3.0.0 · 1 December 2026
 
 The new finite theorem bounds the physical imbalance for every positive multiple of 48. Combining that cofinal lower bound with Li and Ganesh's convergence theorem raises the real limiting lower endpoint to 1047949/9600000. The previously verified upper endpoint is 256/2187. The exact value remains open. [Version 3](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.0)
