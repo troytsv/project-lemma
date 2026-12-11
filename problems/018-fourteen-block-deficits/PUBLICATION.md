@@ -1,8 +1,12 @@
 # Publication record
 
+## Version 4.0.1 · 11 December 2026
+
+The manuscript puts the effective cutoff theorem first, works through capacity 111 and gives a map of the proof. The mathematical results, Lean proofs and certificates match v4.0.0. Independent human peer review is pending.
+
 ## Version 4.0.0 · 2 December 2026
 
-At capacity 111, the exact fourteen-block maximum is 363 and the covering number on 364 points is 15. The new stability proof lowers the sufficient cutoff from 112 to 91 and removes capacity 111 from the previous list, leaving thirteen maximal tests. The fifteen-block construction comes from the published ratio family at scale 37. [Manuscript](paper/paper.pdf) · [Guide](GUIDE.md) · [Exact theorem inventory](formal/theorem-contracts.json)
+At capacity 111, the exact fourteen-block maximum is 363 and the covering number on 364 points is 15. The new stability proof lowers the sufficient cutoff from 112 to 91 and removes capacity 111 from the previous list, leaving thirteen maximal tests. The fifteen-block construction comes from the published ratio family at scale 37. [Version 4.0.0 manuscript](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v4.0.0/fourteen-block-deficits-v4.0.0.pdf) · [Guide](GUIDE.md) · [Exact theorem inventory](formal/theorem-contracts.json)
 
 ### Verified version 4 release
 
