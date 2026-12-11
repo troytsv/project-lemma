@@ -8,7 +8,7 @@
 \newtheorem{theorem}{Theorem}
 \title{Longest Zebra Paths on Four Exceptional\\Rectangular Boards}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{11 December 2026 \enspace$\cdot$\enspace Version 1.0.1}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -57,6 +57,30 @@ The maximum path sizes in the four zebra graphs are as follows.
 \]
 \end{theorem}
 
+Figure~\ref{fig:witness} gives the construction on the smallest board.
+Read the numbers in increasing order. The first move goes two rows down
+and three columns right, and the second goes two rows down and three
+columns left. This proves that 54 squares are possible. To see why the
+last square cannot also be visited, we will turn a hypothetical full path
+into a cycle and count what that cycle must use.
+
+\begin{figure}[t]
+\centering
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{|*{11}{c|}}\hline
+-- & 1 & 6 & 11 & 28 & 51 & 16 & 33 & 38 & 43 & 24 \\ \hline
+49 & 8 & 19 & 4 & 13 & 26 & 31 & 40 & 21 & 36 & 45 \\ \hline
+10 & 29 & 54 & 17 & 2 & 47 & 42 & 23 & 52 & 15 & 34 \\ \hline
+5 & 12 & 27 & 50 & 7 & 20 & 37 & 44 & 25 & 32 & 39 \\ \hline
+18 & 3 & 48 & 9 & 30 & 53 & 14 & 35 & 46 & 41 & 22 \\ \hline
+\end{tabular}
+\caption{A path through 54 squares on the \(5\times11\) board. Each
+number is the visit at that square. The dash marks the only unvisited
+square. Rows run down and columns run right from \((0,0)\) at the top left.}
+\label{fig:witness}
+\end{figure}
+
 \section{A weighted bound for cycles}
 
 Let \(G=(V,E)\) be a finite simple graph, and suppose that a cycle
@@ -98,6 +122,14 @@ All cuts used below omit \(\ast\) and contain at least two board
 squares. When the cycle is required to visit all or all but one of
 the board squares, each cut therefore meets the cycle on both
 sides.
+
+For the board in Figure~\ref{fig:witness}, a full path would give a cycle
+through all 55 squares and \(\ast\). The certificate has vertex weights
+summing to 6, including the weight of \(\ast\), and one cut of weight 1.
+Its two sides must be joined at least twice by the cycle. The left side
+of \eqref{eq:capacity} is therefore \(2\cdot6+2=14\), while the sum of
+all positive edge scores is only 12. This rules out 55 and completes
+the first column of Theorem~\ref{thm:main}.
 
 For the boards \(5\times11\) and \(5\times12\) we rule out paths
 visiting all squares. For \(5\times13\) and \(15\times9\) we rule out
@@ -151,7 +183,7 @@ linear solver runs in the proof replay.
 The \href{https://github.com/troytsv/project-lemma/tree/zebra-paths-v1.0.0/problems/009-zebra-paths}{tagged source}
 contains the proof, finite data and replay instructions.
 The \href{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.0}{release page}
-lists the manuscript and source distribution for this version.
+preserves the original manuscript and source distribution.
 
 \section*{Statements and Declarations}
 
