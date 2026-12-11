@@ -45,6 +45,20 @@ RELEASE_CLAIMS = {
     "fourteen-block-deficits-v4.0.0": "N₁₄(k) is the largest number of points whose pairs can be covered by at most fourteen blocks of capacity k. From k = 91 it is ⌊23k/7⌋, reduced by one in nine residue classes modulo 21. At capacity 111, covering 364 points needs fifteen blocks.",
 }
 
+# These manuscript revisions were checked against the named predecessor's proofs and contracts.
+EDITORIAL_PREDECESSORS = {
+    "sparse-critical-sumsets-v2.0.2": "sparse-critical-sumsets-v2.0.1",
+    "zebra-paths-v1.0.1": "zebra-paths-v1.0.0",
+    "two-row-latin-imbalance-v3.0.1": "two-row-latin-imbalance-v3.0.0",
+    "petersen-gap-conjecture-v1.0.1": "petersen-gap-conjecture-v1.0.0",
+    "fourteen-block-deficits-v4.0.1": "fourteen-block-deficits-v4.0.0",
+}
+
+
+def release_claim(tag, summary):
+    return RELEASE_CLAIMS.get(EDITORIAL_PREDECESSORS.get(tag, tag), summary.replace("$", ""))
+
+
 STYLE = """* { box-sizing: border-box; }
 body { margin: 0; background: #faf8f2; color: #26302c; font: 1rem/1.6 system-ui, sans-serif; }
 main { width: min(100% - 2.5rem, 49rem); margin: 0 auto; padding: clamp(2rem, 7vw, 4.5rem) 0 3rem; }
@@ -171,6 +185,11 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
             named_file = "AuditL14.lean" if folder.startswith("001-") else "theorem-contracts.json"
             statement_link = f'<a href="{PUBLIC}/blob/{revision}/problems/{folder}/formal/{named_file}">Read the release’s theorem specifications</a> and compare them with the paper.'
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
+    prior = EDITORIAL_PREDECESSORS.get(tag)
+    previous_pdf = ""
+    if prior:
+        url = f"{PUBLIC}/releases/download/{prior}/{prior}.pdf"
+        previous_pdf = f'\n      <p><a href="{url}">Previous version (v{prior.rsplit("-v", 1)[1]} PDF)</a></p>'
     audit_runs = workflow_url(tag)
     if main_audit:
         audited_sha, run, audited_at = main_audit
@@ -244,7 +263,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     <details>
       <summary>Cite this version</summary>
       <p>{escape(", ".join(authors))} ({published[:4]}). <cite>{escape(title)}</cite>, version {escape(version)}.
-        Project Lemma preprint. <a href="{release}">{release}</a></p>
+        Project Lemma preprint. <a href="{release}">{release}</a></p>{previous_pdf}
     </details>
     <section aria-labelledby="verification">
       <h2 id="verification">Formal verification (Lean 4)</h2>
@@ -320,7 +339,7 @@ def build_paper(repo, entry, release):
                        and not has_audit_marker(repo, revision, f".github/workflows/{filename}"))
     html = render_paper(
         title=title, authors=authors, date=date, published=published, abstract=abstract,
-        claim=RELEASE_CLAIMS.get(tag, summary.replace("$", "")), canonical=SITE + directory, pdf_name=pdf_name,
+        claim=release_claim(tag, summary), canonical=SITE + directory, pdf_name=pdf_name,
         release=release_url, proof=proof, folder=folder, tag=tag, version=version, revision=revision,
         record=record, evidence=evidence,
         receipt=referee_receipt(repo, number, revision, filename),

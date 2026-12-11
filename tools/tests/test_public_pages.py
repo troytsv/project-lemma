@@ -14,6 +14,13 @@ import public_pages as pages
 
 
 class LandingPagesTest(unittest.TestCase):
+    def test_reviewed_editorial_releases_reuse_their_exact_claim(self):
+        for tag, previous in papers.EDITORIAL_PREDECESSORS.items():
+            with self.subTest(tag=tag):
+                self.assertEqual(papers.release_claim(tag, "Index summary"), papers.RELEASE_CLAIMS[previous])
+        self.assertIn("divisible by 48", papers.release_claim("two-row-latin-imbalance-v3.0.1", "Index summary"))
+        self.assertEqual(papers.release_claim("two-row-latin-imbalance-v3.0.2", "A new $n$ bound"), "A new n bound")
+
     def test_referee_badge_requires_complete_exact_sha_attempt(self):
         from referee_evidence import MARKER, PROJECT, required_jobs, verified_attempt
         sha = "f" * 40
