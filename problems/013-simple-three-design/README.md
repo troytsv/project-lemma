@@ -1,6 +1,6 @@
 # Halving and Intersection Restrictions for Triple Designs on Sixteen Points
 
-**Problem 013.** Can eighty distinct seven-point blocks cover each triple on sixteen points exactly five times? Any solution has at most five points in common between two different blocks. Deleting any three points from every block therefore leaves eighty distinct sets. Existence remains open. [Paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.0) · [Lean proof](formal/NoSix.lean)
+**Problem 013.** Can eighty distinct seven-point blocks cover each triple on sixteen points exactly five times? Any solution has at most five points in common between two different blocks. Deleting any three points from every block therefore leaves eighty distinct sets. Existence remains open. [Paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1) · [Lean proof](formal/NoSix.lean)
 
 ## Why one exchange is impossible
 

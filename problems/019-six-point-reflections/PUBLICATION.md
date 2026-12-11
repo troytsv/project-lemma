@@ -1,5 +1,11 @@
 # Publication record for Problem 019
 
+## Version 1.0.1 · 11 December 2026
+
+Restoring the sixth point in the first equality case shows where seven new reflections arise. A second crossing illustrates how the progression condition filters candidates.
+
+All 3 [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48891973938) passed at [the tagged commit ffc147f07a73](https://github.com/troytsv/project-lemma/commit/ffc147f07a73a940a2df61538fb2f9bd82f35f37). The public PDF and source archive matched the manifest and tagged source. [Release](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v1.0.1/six-point-reflections-v1.0.1.pdf) · [Verification record](publication-actions/v1.0.1.github.release/outcome.json)
+
 ## Version 1.0.0
 
 The paper determines the minimum of the reflection image of six progression-free integers. The minimum is 26, with four affine classes of equality cases. The research, independent calculations and bibliography review took place on 11 December 2026. Independent human peer review is pending.

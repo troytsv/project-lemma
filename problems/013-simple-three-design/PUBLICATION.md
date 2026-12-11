@@ -1,8 +1,14 @@
 # Problem 013 publication record
 
+## Version 6.0.1 · 11 December 2026
+
+A proof map explains how the matching argument leads to the block intersection bound. A worked cut partitions the sixteen points as 7, 1, 1 and 7 and reconstructs a count of 24 from the joint profile.
+
+All 3 [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48891958277) passed at [the tagged commit 4ea8de42ba45](https://github.com/troytsv/project-lemma/commit/4ea8de42ba45a26ee988b7a7d32f8b770160f944). The public PDF and source archive matched the manifest and tagged source. [Release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.1/simple-three-design-v6.0.1.pdf) · [Verification record](publication-actions/v6.0.1.github.release/outcome.json)
+
 ## Version 6.0.0
 
-The 7 December 2026 manuscript proves that two distinct blocks of a simple 3-(16,7,5) design share at most five points. Consequently, deleting any three points leaves all 80 restricted blocks distinct. This replaces the version 2 bound that permitted a matching of six-point intersections. Unrestricted existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Verification instructions](formal/VERIFICATION.md) · [Prior-work review](PRIORITY.md)
+The 7 December 2026 manuscript proves that two distinct blocks of a simple 3-(16,7,5) design share at most five points. Consequently, deleting any three points leaves all 80 restricted blocks distinct. This replaces the version 2 bound that permitted a matching of six-point intersections. Unrestricted existence and independent human peer review remain open. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.0/simple-three-design-v6.0.0.pdf) · [Verification instructions](formal/VERIFICATION.md) · [Prior-work review](PRIORITY.md)
 
 ## Verified release 6.0.0
 
@@ -20,7 +26,7 @@ The [public release](https://github.com/troytsv/project-lemma/releases/tag/simpl
 
 ## Version 5.0.0
 
-Version 5.0.0 exhibits a bounded rational completion with 35 blocks through point 15 fixed at weight one. The rooted triple histogram is 222 at one, 221 at two and twelve at three. The certificate gives 443 positive weights away from point 15, with common denominator `519813860918`. An independent integer check verifies all 560 triple equations. Unrestricted integral existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Exact weight list](checks/unbalanced/positive-13.json) · [Prior-work comparison](PRIORITY.md)
+Version 5.0.0 exhibits a bounded rational completion with 35 blocks through point 15 fixed at weight one. The rooted triple histogram is 222 at one, 221 at two and twelve at three. The certificate gives 443 positive weights away from point 15, with common denominator `519813860918`. An independent integer check verifies all 560 triple equations. Unrestricted integral existence and independent human peer review remain open. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v5.0.0/simple-three-design-v5.0.0.pdf) · [Exact weight list](checks/unbalanced/positive-13.json) · [Prior-work comparison](PRIORITY.md)
 
 ## Verified release 5.0.0
 
