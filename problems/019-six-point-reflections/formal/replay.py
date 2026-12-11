@@ -175,6 +175,9 @@ def main():
         out = Path(temp)
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out), *upstream]))
         build_local(lean, env, out, graph, files, args.workers)
+        subprocess.run([lean, "-j1", "-DwarningAsError=true", "Statement.lean"],
+                       cwd=SOURCE.parent, env=env, check=True)
+        print("Checked the reader-facing Lean statement sheet.", flush=True)
         check_contracts(lean, env, out)
     print(f"Clean kernel build of {len(files)} modules and exact theorem audits passed.", flush=True)
 
