@@ -15,6 +15,8 @@ from referee_statements import check_statement, contract_inventory
 PUBLIC = "https://github.com/" + PROJECT
 SITE = "https://troytsv.github.io/project-lemma/"
 RELATED_RECORDS = {
+    "001": (("Palomar Registry · formal proof (PALOMAR-2026-12-11-000028)",
+             "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000028&version=1", "CreativeWork"),),
     "006": (("House of Graphs · 57-vertex nut graph (Graph 58271)",
              "https://houseofgraphs.org/graphs/58271", "Dataset"),),
     "016": (("Palomar Registry · formal proof (PALOMAR-2026-12-08-000054)",
