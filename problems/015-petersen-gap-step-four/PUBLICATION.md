@@ -1,8 +1,12 @@
 # Publication record
 
+## Version 1.0.1 · 11 December 2026
+
+**Editorial revision.** The manuscript illustrates how the base word at order 18 extends to order 23. The scope section links the later [complete classification](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1) and notes its use of the insertion lemma for step two. The exact step-four result, constant-outer construction and five Lean contracts retain their original statements. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)
+
 ## Version 1.0.0 · 1 December 2026
 
-*The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four*, by Troy Valiyaparampil. The exact value is three at every admissible order. The paper gives a two-string construction and a general insertion lemma for cyclic words. It credits Sundarrajan and Murugan. [Manuscript](paper/paper.pdf) · [Prior work](solution/PRIORITY.md)
+*The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four*, by Troy Valiyaparampil. The exact value is three at every admissible order. The paper gives a two-string construction and a general insertion lemma for cyclic words. It credits Sundarrajan and Murugan. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.0/petersen-gap-step-four-v1.0.0.pdf) · [Prior work](solution/PRIORITY.md)
 
 Six Lean modules establish the physical theorem. Five independently stated contracts check the types and transitive axioms. The separate Python checker builds adjacency sets from graph edges, computes neighborhood ranges and checks both endpoints. The tagged archive includes the pinned environment and the three upstream Problem 008 modules used by the proof. [Formal replay](formal/VERIFICATION.md) · [Checker](checks/check_words.py) · [Release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.0)
 
