@@ -1,5 +1,9 @@
 # Problem 013 publication record
 
+## Candidate 6.0.0
+
+The 7 December 2026 manuscript proves that two distinct blocks of a simple 3-(16,7,5) design share at most five points. Consequently, deleting any three points leaves all 80 restricted blocks distinct. This replaces the version 2 bound that permitted a matching of six-point intersections. Unrestricted existence and independent human peer review remain open. The manuscript and metadata are staged for the release checks. [Manuscript](paper/paper.pdf) · [Verification instructions](formal/VERIFICATION.md) · [Prior-work review](PRIORITY.md)
+
 Version 5.0.0 exhibits a bounded rational completion with 35 blocks through point 15 fixed at weight one. The rooted triple histogram is 222 at one, 221 at two and twelve at three. The certificate gives 443 positive weights away from point 15, with common denominator `519813860918`. An independent integer check verifies all 560 triple equations. Unrestricted integral existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Exact weight list](checks/unbalanced/positive-13.json) · [Prior-work comparison](PRIORITY.md)
 
 ## Verified release 5.0.0

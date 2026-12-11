@@ -1,5 +1,11 @@
 # Formal verification
 
+## Universal block intersections in v6.0.0
+
+`Design16.FourthOrder.block_intersection_le_five` assumes only distinct seven-point blocks on `Fin 16` and five blocks on each triple. It proves that any two distinct blocks in the family meet in at most five points. The second contract, `Design16.FourthOrder.deleting_three_points_injective`, shows that restricting the blocks by deleting any set of at most three points preserves their distinctness. The altered-statement controls change the intersection bound to four and the allowed deletion size to four.
+
+`NoSix.lean` applies the repeated-six and saturated-five restrictions, classifies the endpoint rows using `SixProfiles.lean`, and excludes them using point and pair moments and the eight-point exterior counts. The layer arithmetic is also checked without Lean by running `python3 -I -B checks/six_profiles.py` from the problem directory. The main proof and deletion corollary use the physical block family throughout. The exact types are in [theorem-contracts.json](theorem-contracts.json). The v5 inventory and controls are retained.
+
 ## The unbalanced rational witness in v5.0.0
 
 The replay covers 118 Lean modules, 55 literal contracts and eleven altered-statement controls. It includes all 54 v4 contracts and their ten controls.

@@ -371,4 +371,17 @@ def claim_physical_rational_unbalanced_point_star : Prop :=
     (∃ T : Finset (Fin 16), T.card = 3 ∧ (15 : Fin 16) ∉ T ∧
       3 ≤ ((support.filter (fun B => (15 : Fin 16) ∈ B)).filter (fun B => T ⊆ B)).card)
 
+/-- Proof: `Design16.FourthOrder.block_intersection_le_five`. -/
+def claim_physical_intersection_at_most_five : Prop :=
+  ∀ (blocks : Finset (Finset (Fin 16))) (first second : Finset (Fin 16)), (∀ b ∈ blocks, b.card = 7)
+    → (∀ triple : Finset (Fin 16), triple.card = 3 → (blocks.filter fun b => triple ⊆ b).card = 5) →
+    first ∈ blocks → second ∈ blocks → first ≠ second → (first ∩ second).card ≤ 5
+
+/-- Proof: `Design16.FourthOrder.deleting_three_points_injective`. -/
+def claim_physical_three_point_projection_injective : Prop :=
+  ∀ (blocks : Finset (Finset (Fin 16))) (deleted first second : Finset (Fin 16)), (∀ b ∈ blocks,
+    b.card = 7) → (∀ triple : Finset (Fin 16), triple.card = 3 → (blocks.filter fun b => triple ⊆
+    b).card = 5) → deleted.card ≤ 3 → first ∈ blocks → second ∈ blocks → first \ deleted = second \
+    deleted → first = second
+
 end RefereeStatement
