@@ -17,6 +17,8 @@ Carry forward the research checkpoint notes for the main theorem and each signif
 
 **Preflight.** Inspect the staged file list and reachable public history for secrets, personal paths/contacts, unrelated data, incompatible rights, untracked dependencies and private communications; inspect PDF metadata and text too. Some earlier releases already contain abbreviated historical bylines. Preserve attribution history and qualify it in current disclosures. Retain the evidence and blockers in PUBLICATION.md. Feasible verification work belongs in Prepare even if publication is not authorized.
 
+For a manuscript-only revision, compare the Lean declarations, exact contract statements and certificate data with the previous public tag. When the same claims still apply, record the two exact version tags in the public checkout’s `paper_pages.py` so the canonical page keeps the reviewed theorem summary and a link to the earlier PDF. Verify the new manuscript and release at their own commit.
+
 ## Mandatory Lean publication gate
 
 1. Inventory every original theorem presented as established, including independently claimed auxiliary theorems and corollaries. Give each a stable ID, manuscript location, Lean theorem name and independently stated proposition. Inspect the definitions and verify that each proposition has the exact domains, hypotheses, quantifiers and conclusion of the manuscript claim. Review the specification independently of the implementation. Include a proof dependency map from the original formulation to the final result, with formal bridges for computations and imports.
