@@ -23,6 +23,8 @@ python -B replay.py
 
 The runner checks the dependency revisions and builds every local module into a fresh directory with warnings treated as errors. It checks the [theorem inventory](theorem-contracts.json) against the resulting declarations, allowing only propositional extensionality, classical choice and quotient soundness. It also runs altered specifications and requires the expected type failures. The finite certificates are reduced by the Lean kernel. The independent scripts supply no proof axiom.
 
+The referee replay also checks each declaration in all 32 compiled proof modules for the permitted axioms and compares the reader-facing statement sheet with the theorem contracts. The hosted verification attaches the module and statement audit as a downloadable receipt.
+
 ## Independent computations
 
 From the problem directory run each check using Python 3 and Node.js.

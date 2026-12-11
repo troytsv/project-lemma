@@ -99,7 +99,7 @@ def source_graph():
 
 
 def check_contracts(lean, env, out):
-    gate = SOURCE.parents[2] / "tools/skills/project-lemma-publication/scripts/formal_gate.py"
+    gate = SOURCE.parents[2] / "tools/skills/project-lemma-publication/scripts/referee_replay.py"
     inventory = SOURCE / "theorem-contracts.json"
 
     def command(path):
