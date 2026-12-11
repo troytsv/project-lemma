@@ -1,8 +1,20 @@
 # Publication record
 
+## Version 1.0.1 · 11 December 2026
+
+The manuscript adds a worked $P(29,8)$ example and a roadmap for the existing proof. The theorem, proof arguments, Lean files and certificates match v1.0.0. Independent human peer review is pending.
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/48826742639) passed at the [tagged commit 456b8f26b348](https://github.com/troytsv/project-lemma/commit/456b8f26b348783dac9dbcf77b61511c6d1fe72f). The extracted source archive reproduced the five-page PDF byte for byte. Anonymous downloads matched the tag and the public checksums. [Published release](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.1/petersen-gap-conjecture-v1.0.1.pdf)
+
+| Asset | SHA-256 |
+| --- | --- |
+| SHA256SUMS.txt | e9eaca204210813be8fb6b0e30c35289e68ef26de7e97651c4e8e45aaa06098a |
+| petersen-gap-conjecture-v1.0.1-sources.zip | 7d1888b6c0206b3ea200a2a85b84c932739d3407916ddb24896a3f93598384f2 |
+| petersen-gap-conjecture-v1.0.1.pdf | b7867d9f7c5bec05cf55ddb91828115b953cb93b1c114a254a0ed996b9dd2912 |
+
 ## Version 1.0.0 · 1 December 2026
 
-*The Gap-Vertex Number of Generalized Petersen Graphs*, by Troy Valiyaparampil, proves the formerly open three-label branch of Sundarrajan and Murugan’s Conjecture 4.1. It gives the complete piecewise classification with explicit credit for the known branches. The release includes the manuscript, Lean proof, eleven theorem contracts, and a separate program for checking the certificates. [Manuscript](paper/paper.pdf) · [Prior work](solution/PRIORITY.md) · [Verification](formal/VERIFICATION.md)
+*The Gap-Vertex Number of Generalized Petersen Graphs*, by Troy Valiyaparampil, proves the formerly open three-label branch of Sundarrajan and Murugan’s Conjecture 4.1. It gives the complete piecewise classification with explicit credit for the known branches. The release includes the manuscript, Lean proof, eleven theorem contracts, and a separate program for checking the certificates. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.0/petersen-gap-conjecture-v1.0.0.pdf) · [Prior work](solution/PRIORITY.md) · [Verification](formal/VERIFICATION.md)
 
 ## Verified public release
 
