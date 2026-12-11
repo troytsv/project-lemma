@@ -5,6 +5,7 @@ from contextlib import chdir
 from graphlib import TopologicalSorter
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -167,10 +168,27 @@ def build(args):
         return
 
     lean = args.lean or shutil.which("lean")
-    if not lean or "version 4.36.0," not in subprocess.check_output([lean, "--version"], text=True):
+    version = subprocess.check_output([lean, "--version"], text=True).strip() if lean else ""
+    if "version 4.36.0," not in version:
         raise ValueError("Lean 4.36.0 required")
     lean = Path(lean).resolve()
     libraries = dependency_libraries(args.packages)
+    linux = sys.platform.startswith("linux")
+    if args.cpu_budget_minutes is not None and not linux:
+        raise ValueError("--cpu-budget-minutes is supported on Linux only")
+    if linux:
+        from linux_replay import LinuxReplay, move_pilots_first, record, sha256
+
+        replay = LinuxReplay(args.cpu_budget_minutes)
+        if args.cpu_budget_minutes is not None:
+            sources = move_pilots_first(sources, imports_of)
+        checkout = HERE.parents[2]
+        head = subprocess.check_output(["git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip() \
+            if (checkout / ".git").exists() else None
+        record("inputs", source_sha=head, workflow_sha=os.environ.get("GITHUB_SHA"),
+               lean_version=version, lean_toolchain=TOOLCHAIN, lean_binary_sha256=sha256(lean),
+               lake_pins=lake_pins(), upstream_pins=PINS, contracts_sha256=sha256(CONTRACTS),
+               replay_sha256=sha256(Path(__file__)), linux_helper_sha256=sha256(HERE / "linux_replay.py"))
     with tempfile.TemporaryDirectory(prefix="dihedral-two-cosets-lean-") as temp:
         output = Path(temp)
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(output), *libraries]))
@@ -178,9 +196,17 @@ def build(args):
         for index, source in enumerate(sources, 1):
             start = monotonic()
             print(f"Checking {index}/{len(sources)} {source.stem}", flush=True)
-            subprocess.run([*command, "-o", output / (source.stem + ".olean"), source.name],
-                           cwd=source.parent, env=env, check=True)
+            artifact = output / (source.stem + ".olean")
+            if linux:
+                replay.admit(sources[index - 1:])
+                command, ceiling = replay.command(lean)
+                replay.build_module(command, source, artifact, env, ceiling)
+            else:
+                subprocess.run([*command, "-o", artifact, source.name], cwd=source.parent, env=env, check=True)
             print(f"Built {source.stem} in {monotonic() - start:.2f}s", flush=True)
+        if linux:
+            replay.admit([])
+            command, _ = replay.command(lean)
         subprocess.run([sys.executable, "-B", SCRIPTS / "formal_gate.py", CONTRACTS, "--", *command],
                        cwd=output, env=env, check=True)
         inventory = module_sources(HERE.parent)
@@ -189,8 +215,16 @@ def build(args):
         if built != inventory.keys():
             raise ValueError(f"compiled/source module coverage mismatch: {sorted(built ^ inventory.keys())}")
         with chdir(output):
+            if linux:
+                replay.admit([], audit_reserve=120)
+                command, _ = replay.command(lean)
             audit_modules(inventory, command, build_dir=output, env=env, batch_size=16)
+            if linux:
+                replay.admit([], audit_reserve=30)
+                command, _ = replay.command(lean)
             check_contract_file(HERE.parent, command, env=env)
+        if linux:
+            replay.admit([], audit_reserve=0)
     print(f"PASS clean Lean replay, all-module referee audit and {claims} registered theorem contracts.")
 
 
@@ -199,10 +233,18 @@ if __name__ == "__main__":
     parser.add_argument("--lean", type=Path, help="path to Lean 4.36.0")
     parser.add_argument("--packages", type=Path, default=HERE / ".lake/packages",
                         help="checkouts and compiled cache of the pinned Lake packages")
+    parser.add_argument("--cpu-budget-minutes", type=float, metavar="MINUTES",
+                        help="measure and bound a Linux clean replay in child CPU minutes")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sources-only", action="store_true", help="check inputs without executing Lean")
     mode.add_argument("--cache-modules", action="store_true", help="print modules for lake exe cache get")
     try:
-        build(parser.parse_args())
+        args = parser.parse_args()
+        if args.cpu_budget_minutes is not None and (
+            not math.isfinite(args.cpu_budget_minutes) or not args.cpu_budget_minutes > 0
+            or args.sources_only or args.cache_modules
+        ):
+            parser.error("--cpu-budget-minutes must be positive and finite and requires a clean build")
+        build(args)
     except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Problem 020 replay blocked: {error}\n")

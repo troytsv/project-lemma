@@ -121,9 +121,23 @@ jobs:
       - name: Rebuild every module and check all axioms, contracts and referee statements
         run: |
           cd "$PROBLEM_020_SOURCE/formal"
+          set -o pipefail
+          ulimit -c 0
+          cat /proc/sys/kernel/core_pattern
           /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
-            -o "$RUNNER_TEMP/lean-resources.txt" python3 -B replay.py
+            -o "$RUNNER_TEMP/lean-resources.txt" python3 -u -B replay.py --cpu-budget-minutes 65 \
+            2>&1 | tee "$RUNNER_TEMP/lean-replay.log"
           cat "$RUNNER_TEMP/lean-resources.txt"
+      - name: Preserve diagnostic measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: problem-020-runner-measurements
+          path: |
+            ${{ runner.temp }}/lean-resources.txt
+            ${{ runner.temp }}/lean-replay.log
+          if-no-files-found: warn
+          retention-days: 3
       - name: Referee proof audit passed
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"

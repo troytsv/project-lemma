@@ -45,6 +45,10 @@ In the manuscript, Theorems 1 and 2 are the original two-coset statements. Theor
 
 The publication gate requires each theorem to have the exact type of its specification. The referee then audits every local kernel declaration and the seven propositions in [Statement.lean](../Statement.lean). Both gates allow only `propext`, `Classical.choice` and `Quot.sound`. The hosted workflow builds the source ZIP from its checkout commit, verifies its contents against Git, unpacks it and performs the clean Lean build there. Its `referee-audit` artifact binds the source ZIP digest, modules, statement and contracts to that commit.
 
+## Linux replay measurements
+
+The standard Linux workflow checks available system and container memory before selecting a Lean allocation limit. It disables core dumps and records each measured certificate block's CPU time and peak resident memory. The first two measured blocks are Part00 and Part08. If their measurements project a clean verification beyond the 65 CPU minutes allocated to this run, or the first process approaches the selected memory limit, the replay stops. When the measurements fit, their compiled objects stay in the same temporary directory and the remaining modules use them. The final inventory and axiom audits cover all 64 blocks and the physical theorem. The workflow uploads its measurements even if a diagnostic stops early.
+
 ## How the 31-prime certificate covers the domain
 
 Multiplying both components by the same unit allows a largest nonzero-residue entry of the smaller profile to occur at index 1. Ties are retained. This gives 105 choices for the total antipodal weight and that entry. The resulting trees contain 3,703,964 normalized words. A word encodes a profile using base 32. Its partner must be its multiplicative inverse modulo \(32^{31}-1\), in the standard residue range. A common divisor greater than one proves that no inverse exists. For the other words, Lean verifies one inverse for a product of words and recovers the individual inverses from it. It then applies the physical rotation bound.
