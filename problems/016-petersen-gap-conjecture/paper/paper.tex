@@ -8,7 +8,7 @@
 \newcommand{\vg}{\chi_v^g}
 \title{The Gap-Vertex Number of Generalized Petersen Graphs}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \quad Version 1.0.0}
+\date{11 December 2026 \quad Version 1.0.1}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -57,8 +57,67 @@ Let $I=[n/3,2n/3]$ and $J=[4n/9,5n/9]$. If $x\in J$, then $x$ and $3x-n$ lie in 
   [q]_n\in I,\ [kq]_n\in J \quad\text{(outer zero)},\qquad
   [q]_n\in J,\ [kq]_n\in I \quad\text{(inner zero)}.
 \]
+Figure~\ref{fig:transfer-example} illustrates the inner-zero construction.
 
+\begin{figure}[!ht]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Outer index $i$ & $28$ & $0$ & $1$ & $2$ & $8$\\
+Residue $[13i]_{29}$ & $16$ & $0$ & $13$ & $26$ & $17$\\
+Outer label $c_i=\lfloor 3[13i]_{29}/29\rfloor$ & $1$ & $0$ & $1$ & $2$ & $1$\\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabular}{@{}lccccccc@{}}
+ & & \textit{outer edge} & & \textit{spoke} & & \textit{inner edge} & \\
+Vertex & $u_1$ & \rule[.45ex]{3em}{.8pt} & $u_0$ &
+  \rule[.45ex]{3em}{.8pt} & $v_0$ & \rule[.45ex]{3em}{.8pt} & $v_8$\\
+Label & $1$ && $0$ && $0$ && $0$\\
+Neighbour labels & $0,2,0$ && $1,1,0$ && $0,0,0$ && $0,0,1$\\
+Gap & $\mathbf{2}$ && $\mathbf{1}$ && $\mathbf{0}$ && $\mathbf{1}$
+\end{tabular}
+\caption{Part of $P(29,8)$ with $q=13$ and every inner label zero.
+The jumps $1,8,3$ give residues $13,17,10$, all in $I$.
+Reducing $13i$ modulo $29$ before taking thirds gives the displayed outer labels.
+Each gap is the maximum minus the minimum of the three neighbour labels.}
+\label{fig:transfer-example}
+\end{figure}
+
+\clearpage
 \section{Choosing the multiplier}
+Table~\ref{tab:proof-roadmap} lists the first applicable argument for each admissible pair.
+After the known cases and the step-two and diagonal cases, $n\ge90$ splits at
+$k=12$, and $n<90$ is the finite range.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{@{}p{.35\linewidth}p{.60\linewidth}@{}}
+\toprule
+Parameter regime & Argument\\
+\midrule
+$(3,1)$, $(6,2)$, or even $n$ with odd $k$ &
+Known four-label exceptions and bipartite two-label cases.\\
+\addlinespace[2pt]
+$k=2$ or $n=2k+1$ &
+At step two, four seeds extend by insertion; seven finite word certificates
+cover smaller orders in their residue classes. The diagonal reduces to step two.\\
+\addlinespace[2pt]
+$n\ge90$, $k\ge12$ &
+General multiplier choices for $n\ge3k$ and for even or odd $n$ with $2k<n<3k$.\\
+\addlinespace[2pt]
+$n\ge90$, $k<12$ &
+Small-step multipliers for odd steps and for $k=4,6,8,10$.\\
+\addlinespace[2pt]
+$n<90$ &
+Of the 1,324 remaining pairs, 1,282 pass a bounded multiplier search.
+The other 42 use finite word certificates.\\
+\bottomrule
+\end{tabular}
+\caption{Proof of Theorem~\ref{main} by parameter regime.}
+\label{tab:proof-roadmap}
+\end{table}
+
 Assume first $n\ge90$, $k\ge12$ and $n\ne2k+1$. We give the choices explicitly.
 
 \paragraph{Orders $n\ge3k$.}
@@ -114,7 +173,7 @@ For $3\le n<90$, remove step two, the diagonal, and the bipartite pairs. This le
 Check $U_i\ne U_{i+1}$, $U_i\ne V_i$, $V_i\ne V_{i+k}$ for every $i$. The archive includes the label strings and their packed ternary Lean encoding. Lean checks every bounded pair, including the range partition, in the kernel. This completes the proof of Theorem~\ref{main}.
 
 \section{Verification and data availability}
-Lean 4.36.0 verifies the literal three-way minimum on the physical graph. Its proof includes the formerly open branch, both exceptional lower bounds and the bipartite construction. The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-conjecture-v1.0.0/problems/016-petersen-gap-conjecture}{tagged source tree} contains the 53 words, an independent graph checker, the Lean modules, eleven theorem contracts and replay instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.0}{version 1.0.0 release} provides the PDF, source archive and checksums. Historical priority beyond the cited sources remains undetermined.
+Lean 4.36.0 verifies the literal three-way minimum on the physical graph. Its proof includes the formerly open branch, both exceptional lower bounds and the bipartite construction. The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-conjecture-v1.0.1/problems/016-petersen-gap-conjecture}{tagged source tree} contains the 53 words, an independent graph checker, the Lean modules, eleven theorem contracts and replay instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1}{version 1.0.1 release} provides the PDF, source archive and checksums. Historical priority beyond the cited sources remains undetermined.
 
 \section*{Statements and Declarations}
 \paragraph{Contributions and use of AI.}
