@@ -2,30 +2,37 @@
 \usepackage[hmargin=1in,vmargin=.8in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Two-Coset Components in Dihedral Difference Bases},
-  pdfauthor={Troy Valiyaparampil}}
+\hypersetup{pdftitle={Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases},
+  pdfauthor={Troy Valiyaparampil},
+  pdfkeywords={difference basis, dihedral group, one-overlap factorization, cyclic convolution, Lean}}
 \newtheorem{theorem}{Theorem}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\F}{\mathbb F}
 \newcommand{\card}[1]{\lvert #1\rvert}
 \newcommand{\pos}[1]{\left[#1\right]_+}
-\title{Two-Coset Components in Dihedral Difference Bases}
+\newcommand{\releasetag}{dihedral-two-coset-obstruction-v2.0.0}
+\title{Two-Coset and One-Overlap Obstructions\\ for Dihedral Difference Bases}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{December 11, 2026 \enspace$\cdot$\enspace Version 1.0.0 \enspace$\cdot$\enspace Project Lemma 020}
+\date{11 December 2026 \enspace$\cdot$\enspace Version 2.0.0
+  \enspace$\cdot$\enspace Project Lemma 020}
 \begin{document}
 \maketitle
 \begin{abstract}
-A difference basis in a finite group is a set whose quotients cover the
-group. Let $p\ge7$ be prime. In the dihedral group with $p^2$ rotations,
-we prove that a difference basis of size $2p+1$ cannot have its rotation
-exponents or its reflection exponents meeting exactly two residue classes
-modulo $p$. The mixed sums force the other component to meet each residue
-class once, with at most one additional point. In both cases its differences
-leave a gap in a prescribed residue class. At $p=5$, explicit
-bases of size $11$ realize the two-coset condition on either side.
+A difference basis in a finite group is a set whose quotients cover the group.
+In the dihedral group with $p^2$ rotations, for prime $p\ge7$, a difference
+basis of size $2p+1$ cannot have either component's exponents in exactly two
+classes modulo $p$. At $p=5$, explicit size-eleven bases realize that condition
+on each side. We also consider splits with exactly one surplus mixed
+representation. Projection modulo $p$ gives a cyclic convolution equation,
+and pairing ordered same-type representations gives a separate bound on
+each rotation fibre. These conditions exclude the splits $5+10$, $10+17$
+and $26+37$ at $p=7,13,31$, respectively, in both orientations.
+At $p=3$, both orientations of $2+5$ occur.
 \end{abstract}
+\noindent\textbf{Keywords.} Difference basis, dihedral group, one-overlap factorization, cyclic convolution, Lean.\par
+\noindent\textbf{2020 Mathematics Subject Classification.} 05B10, 20D60.
 
-\section{The two-coset question}
+\section{Two restrictions at size \texorpdfstring{$2p+1$}{2p+1}}
 Number the vertices of a regular $49$-gon from $0$ to $48$. Consider
 the rotations by $0,7,14,\ldots,42$ steps. These seven
 rotations, together with eight suitably chosen reflections, suffice to
@@ -56,14 +63,26 @@ exponents meet exactly two cosets of $5\Z/25\Z$. There is also one whose
 reflection exponents meet exactly two cosets.
 \end{theorem}
 
-Theorem~\ref{thm:main} includes $p=7$ and applies to every split of the
-$2p+1$ elements between rotations and reflections. At $p=7$, the
-mixed-pair count leaves component sizes $5,6,7,8,9,10$ before the coset
-restriction is applied. The unrestricted question of attaining $2p+1$
-at $p=11$ or $13$ remains open in this work. The proof first uses
-the reflection quotients to count the points in each residue class.
-It then identifies a residue class of rotations that the remaining
-quotients cannot fill.
+\begin{theorem}\label{thm:overlap}
+In $D_{2p^2}$ with $p=7,13,31$, there is no difference basis whose
+rotation and reflection cardinalities, in either order, are $5,10$,
+$10,17$, and $26,37$, respectively.
+\end{theorem}
+
+\begin{theorem}\label{thm:three}
+In $D_{18}$ there are seven-element difference bases with two rotations
+and five reflections, and with five rotations and two reflections.
+\end{theorem}
+
+Theorem~\ref{thm:main} applies to every split between rotations and
+reflections. The mixed-pair count at $p=7$ permits component sizes
+$5,6,7,8,9,10$ before the coset restriction is applied. At size $2p+1$,
+write the smaller component size as $p-s$. The larger is $p+s+1$ and
+their product is $p^2+p-s(s+1)$. Given mixed coverage, there is exactly
+one surplus representation if and only if $p=s(s+1)+1$, with those two
+unordered sizes. At $p=7$ this gives $5+10$.
+The known $7+8$ basis at $p=7$ remains possible. At $p=11,13,31$, the
+unrestricted attainment of $2p+1$ is unresolved in this work.
 
 \section{Reduction to cyclic covering}\label{sec:reduction}
 Use the presentation $r^n=s^2=1$, $srs=r^{-1}$, with rotations $r^x$
@@ -195,11 +214,12 @@ of Section~\ref{sec:reduction}.
 \]
 Both bases have eleven elements and their designated exponent sets have two
 occupied residues. For the first pair, $A=-P=\{0,1,5,11,15\}$ and
-$B=Q$. Table~\ref{tab:rows} shows the mixed sums in each fibre. For
-example, in residue $2$ the two mixed contributions are $\{2,12,22\}$
-and $\{7,17\}$, while the same-type differences from $B-B$ realize
-$\{2,7,12,17,22\}$ in that fibre. This is the fibre used in the general
-obstruction. At $p=5$ it has room for only five values.
+$B=Q$. Take the union of the two columns in each row of
+Table~\ref{tab:rows} to get the five mixed sums in that residue class.
+The doubled fibre $B_0=\{0,5\}$ enters the first column at $j=0$ and the
+second at $j=1$. The columns intersect in $\{5,15\}$ and $\{6,11\}$,
+respectively. At $j=2$ the columns are disjoint and their union is
+$\{2,7,12,17,22\}$.
 
 \begin{table}[ht]
 \centering
@@ -214,38 +234,226 @@ $3$ & $3,13,18$ & $8,23$ \\
 $4$ & $4,9,19$ & $14,24$ \\
 \bottomrule
 \end{tabular}
-\caption{Mixed sums modulo $25$ for the rotation-side witness. Here
-$B_j=B\cap q^{-1}(j)$.}\label{tab:rows}
+\caption{The two contributions to the mixed sums modulo $25$ for the
+rotation-side witness. Their union in each row is the full residue fibre.
+Here $B_j=B\cap q^{-1}(j)$.}\label{tab:rows}
 \end{table}
 
-For each pair in the display, applying \eqref{eq:cover} gives five
-distinct mixed sums and five distinct same-type differences in each
-residue class modulo $5$. Equivalently, the quotients include all fifty
+Rotations in residue $2$ come from $B-B$, since $A-A$ has residues only
+$0,1,-1$. The differences $6-4$, $4-22$, $0-13$, $5-13$ and $22-0$
+give $2,7,12,17,22$ modulo $25$. This is the same fibre as in
+Section~\ref{sec:differences}, and at $p=5$ all its values are attained.
+For each displayed witness, the full quotient check gives five distinct
+mixed sums and five distinct same-type differences in every residue class
+modulo $5$. Equivalently, the quotients include all fifty
 permutations of the form $z\mapsto z+x$ or $z\mapsto -z-y$ on
 $\Z/25\Z$. Both checks are reproducible from the printed exponent lists.
 The general odd-prime lower bound \cite{PL7} makes the examples sharp.
 The value $11$ for $D_{50}$ was already tabulated by Banakh and Gavrylkiv
 \cite[Table~2]{BG}.
 
+\section{One overlap and the rotation bound}\label{sec:overlap}
+
+Suppose $a=\card{A}$ and $b=\card{B}$ give $ab=p^2+1$. We may put the
+smaller set first, since \eqref{eq:cover} is symmetric in $A,B$.
+Temporarily write $A,B$ also for their indicator functions, use $*$ for
+cyclic convolution, and write $\mathbf 1$ for the all-ones function on
+the group in use. The mixed condition in \eqref{eq:cover} says one sum
+is represented twice and the others once. Translate one set to put the
+doubled sum at zero, so that $A*B=\mathbf 1+\delta_0$.
+
+The sets can also be made centrally symmetric, with the double still at
+zero. This is the one-overlap symmetry of Shinohara
+\cite{Shinohara,SS}, also a special case of
+Kreher, Li and Stinson \cite[Theorem~3.22 and Corollary~3.24]{KLS}.
+Here is the group-ring calculation used in the reduction. Write
+$A^-(x)=A(-x)$ and $F=A^-*B-\mathbf 1$. Then $F*F^-=\delta_0$
+by commutativity, $A*B=\mathbf 1+\delta_0$, and
+$\mathbf 1*T=(\sum T)\mathbf 1$. The coefficient at zero is $\sum_xF(x)^2=1$,
+and $\sum_x F(x)=1$, so $F=\delta_c$ for some $c$.
+Convolving $A^-*B=\delta_c*A*B$ with $A$ gives $A^-=\delta_c*A$,
+and inversion of the original mixed identity gives $B^-=\delta_{-c}*B$
+by the same cancellation. Translating by $c/2$ and $-c/2$ makes both sets
+symmetric. The translations preserve internal differences, and the two
+translation amounts sum to zero.
+
+Let $\alpha_i=\card{A\cap q^{-1}(i)}$ and $\beta_i=\card{B\cap q^{-1}(i)}$.
+Projection to $C_p=\Z/p\Z$ now gives
+\begin{equation}\label{eq:convolution}
+  \alpha*\beta=p\mathbf 1+\delta_0,
+  \qquad \alpha_i=\alpha_{-i},\quad \beta_i=\beta_{-i},
+  \qquad \sum_i\alpha_i=a,\quad\sum_i\beta_i=b .
+\end{equation}
+Each coefficient is in $[0,p]$. Only the origin of $\Z/p^2\Z$ is fixed by
+negation, so the center entries satisfy $\alpha_0\equiv a$ and
+$\beta_0\equiv b\pmod 2$.
+
+For the rotations, symmetry makes same-type differences equivalent to
+same-type sums. An unordered pair with repetition contributes two
+ordered pairs if its entries are distinct and one if they are equal.
+Write
+\[
+  R_j=(\alpha*\alpha)_j+(\beta*\beta)_j,
+  \qquad D_j=\alpha_{j/2}+\beta_{j/2}.
+\]
+Here $j/2$ is taken in $C_p$. The number of unordered same-type pairs
+with sum in residue $j$, counting the two components separately, is
+$(R_j+D_j)/2$. If $j\ne0$, full coverage of the fibre needs at least $p$
+such pairs. In the zero fibre there are already $(a+b+1)/2$ pairs summing
+to zero in $\Z/p^2\Z$. Indeed every nonzero element pairs with its negative
+and exactly one of the two sets contains zero, since $a+b=2p+1$ is odd.
+The other $p-1$ targets need one pair each. Consequently
+\begin{equation}\label{eq:parity}
+ R_j+D_j\ \ge\
+ \begin{cases}
+ 2p,& j\ne0,\\
+ 2(p-1)+a+b+1=4p,& j=0.
+ \end{cases}
+\end{equation}
+
+\paragraph{A worked failure at $p=7$.}
+In $C_{49}$ take $A=\{-2,-1,0,1,2\}$ and
+$B=\{2+5k:0\le k\le9\}$. Both sets are symmetric modulo $49$.
+Their integer mixed sums enumerate $0,1,\ldots,49$ once each, so every
+reflection exponent is covered. In residue order $0,1,\ldots,6$ their profiles are
+\[
+ \alpha=(1,1,1,0,0,1,1),\qquad \beta=(2,1,2,1,1,2,1),
+ \qquad \alpha*\beta=(8,7,7,7,7,7,7).
+\]
+The residue-zero ordered count is $R_0=\sum_i(\alpha_i^2+\beta_i^2)=21$.
+Subtracting the $15$ pairs summing to the physical zero leaves six
+ordered pairs for six nonzero targets, so the ordinary count passes.
+Adding $D_0=1+2=3$ to $R_0$ gives only $12$ unordered pairs. Eight sum to
+zero, leaving at most four pairs for the six nonzero multiples of seven.
+The actual same-type differences in this fibre are $\{0,14,35\}$.
+
+\section{Exhausting the quotient profiles}\label{sec:search}
+
+Write $p=2h+1$. A common unit dilation permutes residue fibres and
+preserves \eqref{eq:convolution} and \eqref{eq:parity}. If a nonzero
+residue has a largest off-center entry of $\alpha$, dilate that residue
+to $1$. This is possible because every nonzero residue lifts to a unit
+modulo $p^2$. With $t=\sum_{i=1}^h\alpha_i$, enumerate
+\[
+  \alpha_0=a-2t,\qquad \alpha_1=m,\qquad
+  0\le\alpha_i\le m\ (2\le i\le h),\qquad
+  \sum_{i=2}^h\alpha_i=t-m
+\]
+over $0\le t\le\lfloor a/2\rfloor$ and $0\le m\le t$.
+The $m=0$ branch includes profiles supported only at zero. Several
+dilations can give the same profile or different profiles with a tied
+maximum. The argument requires at least one representative of each
+possible pair.
+
+For each first profile, a modular computation forces the entire second
+profile. Set $L=p+1$, $M=L^p-1$, and
+$E(\gamma)=\sum_{i=0}^{p-1}\gamma_iL^i$. Evaluation respects cyclic
+convolution modulo $M$, because $L^p\equiv1\pmod M$. This is the
+evaluation step in cyclic Kronecker substitution \cite[\S2.6]{HHL}.
+The constant
+profile with entry $p$ evaluates to $M$. Thus \eqref{eq:convolution}
+implies $E(\alpha)E(\beta)\equiv1\pmod M$. Since the entries are
+base-$L$ digits and $0<b<p^2$, a possible $E(\beta)$ is strictly below
+$M$ and its digits must be those of the unique modular inverse.
+The implication is sufficient for rejection. A profile that can be
+realized by a basis must have this inverse with symmetric digits, mass
+$b$ and all inequalities \eqref{eq:parity}.
+
+The certificate splits the enumeration by $t,m$ and then by successive
+digits of the bounded suffix. A branch with remaining mass greater than
+the number of remaining positions times their cap is empty. For each
+remaining block the checker reconstructs the words. It may skip a word
+only when a supplied divisor greater than one divides both the word and
+$M$. It checks one modular inverse for the product of the unskipped words,
+and uses prefix and suffix products to recover each inverse individually.
+It rejects the block if a word has an inverse passing the digit, mass
+and parity tests. The checked branch and arithmetic implications give
+the rejection at the level of physical dihedral bases.
+
+Table~\ref{tab:profiles} reports the tally before normalization.
+For example the $p=31$ row begins with the weak compositions of $13$ into
+the $15$ antipodal counts and the unused pair count contributing to
+$\alpha_0$, giving $\binom{28}{13}$. Two independent conventional
+calculations give the same counts. The Lean rejection can use the
+weaker modular inverse condition directly.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$p$ & $(a,b)$ & First profiles & Exact mixed & Ordered count & Parity bound \\
+\midrule
+$3$  & $(2,5)$   & 2          & 1     & 1     & 1 \\
+$7$  & $(5,10)$  & 10         & 3     & 3     & 0 \\
+$13$ & $(10,17)$ & 462        & 39    & 30    & 0 \\
+$31$ & $(26,37)$ & 37,442,160 & 1,305 & 1,050 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Labelled centered first profiles and surviving pairs. After the
+integer mixed equation, the ordered test removes the physical zero pairs
+and requires one pair per other target. The last column applies \eqref{eq:parity}.}
+\label{tab:profiles}
+\end{table}
+
+\paragraph{The positive control at $p=3$.}
+In $C_9$ take $A=\{0,1\}$ and $B=\{0,2,4,6,8\}$.
+The mixed sums enumerate $0$ through $9$ before reduction. The differences
+in $B$ include $2k$ for $-4\le k\le4$, covering $C_9$. Under
+\eqref{eq:cover}, taking the physical exponent sets $(P,Q)=(-A,B)$ or
+$(-B,A)$ gives Theorem~\ref{thm:three}. The lower bound in
+\cite{PL7} makes the size sharp. The minimum for $D_{18}$ was already
+tabulated in \cite[Table~2]{BG}.
+
+\paragraph{Relation to the classification of one-overlap pairs.}
+The mixed condition alone is a cyclic one-overlap factorization, or a
+positive thin Lehman pair of circulant matrices \cite[\S1.3]{SS}.
+Kreher, Li and Stinson give the equivalent binary two-level
+cross-correlation condition \cite[Lemma~4.12]{KLS}. A standard
+interval-and-progression construction supplies mixed coverage for each
+split \cite[Lemma~4.1]{KLS}. Same-type rotation coverage adds a separate
+condition on the two internal difference sets.
+
+Sakuma and Shinohara classify all cyclic one-overlap pairs with smaller
+factor size at most eight as degenerate British number system (DBNS) pairs
+\cite[Theorem~4.10]{SS}. At $p=7$, the classification already implies
+the physical exclusion. In their alternating radix form, after the
+removal of radices of size one, the prime factor size $5$ gives one
+digit on each side. Each factor is then a progression. Their two
+internal difference sets together contain at most $9+19-1=27$ values,
+short of $49$. Translations, inversion of either factor, and common
+unit dilation preserve the size of the union. The $p=13,31$ exclusions
+use the quotient constraints without a DBNS assumption. The small-order
+classification of Kreher, Li and Stinson covers abelian group orders
+at most $34$ \cite[\S4]{KLSComp}, outside the underlying cyclic orders
+$49$, $169$ and $961$ in Theorem~\ref{thm:overlap}.
+
 \section{Verification and data availability}
 Lean 4.36.0 checks the two-coset exclusion for actual rotations and
-reflections, the cyclic fibre arguments, and both order-$50$ witnesses.
-The \href{https://github.com/troytsv/project-lemma/tree/dihedral-two-coset-obstruction-v1.0.0/problems/020-dihedral-two-coset-obstruction}{tagged source tree}
-includes the Lean source, theorem contracts, replay instructions and an
-independent checker that composes the polygon permutations. The
-\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v1.0.0}{version 1.0.0 release}
-provides the PDF, source archive and checksums. The classical results
-used here are cited above. Historical priority for the two-coset
-obstruction remains undetermined.
+reflections, both order-$50$ witnesses, and both orientations of the
+order-$18$ example. The one-overlap formalization connects the physical
+quotient condition to centering, projection, the parity bound, the
+normalized word domain and the modular inverse tests.
+Lean checks the physical exclusions in Theorem~\ref{thm:overlap} in both
+orientations. For $p=31$, 64 kernel-checked modules cover all $3{,}703{,}964$
+normalized first profiles. The physical exclusion uses only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The \href{https://github.com/troytsv/project-lemma/tree/\releasetag/problems/020-dihedral-two-coset-obstruction}{version 2.0.0 source tree}
+contains the Lean source, theorem contracts, replay instructions and
+independent checkers. The
+\href{https://github.com/troytsv/project-lemma/releases/tag/\releasetag}{version 2.0.0 release}
+provides the PDF, source archive and checksums. The
+\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v1.0.0}{previous release}
+preserves the original two-coset paper. Historical priority for the
+two-coset theorem remains undetermined.
 
 \section*{Statements and Declarations}
 \paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and requested a family-level
-result, formal verification and a review of priority. AI systems in OpenAI
-Codex developed the fibre-count and difference arguments, found and checked
-the finite witnesses, formalized the results in Lean, reviewed the
-literature and drafted and revised the manuscript. Lean checked the proof
-terms. Independent human peer review is pending.
+Troy Valiyaparampil directed the investigation and set its scope and
+verification requirements. AI systems working in OpenAI Codex compared
+prior work, developed the mathematical arguments, ran the computational
+checks, wrote the Lean formalization, and drafted and revised the
+manuscript. Independent human peer review is pending.
 
 \paragraph{Funding.} No external funding was received for this research.
 The author used personally funded computing resources and a commercially

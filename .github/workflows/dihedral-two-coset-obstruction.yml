@@ -2,13 +2,24 @@ name: Problem 020 verification
 on:
   push:
     branches: [main, release/dihedral-two-coset-obstruction]
-    paths: ['problems/020-dihedral-two-coset-obstruction/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', 'tools/skills/project-lemma-publication/scripts/referee*.py', '.github/workflows/dihedral-two-coset-obstruction.yml']
+    paths:
+      - 'problems/020-dihedral-two-coset-obstruction/**'
+      - '!problems/020-dihedral-two-coset-obstruction/PUBLICATION.md'
+      - '!problems/020-dihedral-two-coset-obstruction/publication-actions/**'
+      - '.gitattributes'
+      - '.github/workflows/dihedral-two-coset-obstruction.yml'
+      - 'tools/package_release.py'
+      - 'tools/skills/project-lemma-publication/scripts/audit_release.py'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
   workflow_dispatch:
 permissions:
   contents: read
 defaults:
   run:
-    working-directory: problems/020-dihedral-two-coset-obstruction
+    shell: bash
+env:
+  PROBLEM_020: problems/020-dihedral-two-coset-obstruction
 jobs:
   conventional:
     name: Physical witnesses and quotient profiles
@@ -21,13 +32,34 @@ jobs:
           persist-credentials: false
       - name: Verify checkout commit
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - run: |
+      - name: Replay conventional witnesses and independently check the quotient profiles
+        run: |
+          cd "$PROBLEM_020"
           python3 -B checks/check_witnesses.py
           python3 -B checks/check_profiles.py
+          python3 -B checks/check_one_overlap.py
+          cc -std=c11 -O3 -Wall -Wextra -Werror checks/direct31.c -o "$RUNNER_TEMP/direct31"
+          "$RUNNER_TEMP/direct31"
+      - name: Regenerate and compare the complete p=31 partition and proof sources
+        run: |
+          cd "$PROBLEM_020"
+          generated=$(mktemp -d "$RUNNER_TEMP/problem-020-generated.XXXXXX")
+          python3 -B checks/generate31.py "$generated"
+          shopt -s nullglob
+          generated_sources=("$generated"/*.lean)
+          test "${#generated_sources[@]}" -eq 66
+          for part in {00..63}; do
+            cmp "$generated/OneOverlap31Part$part.lean" "formal/OneOverlap31Part$part.lean"
+          done
+          cmp "$generated/OneOverlap31Complete.lean" formal/OneOverlap31Complete.lean
+          cmp "$generated/Table31Common.lean" formal/Table31Common.lean
+          cmp "$generated/partition31.json" checks/partition31.json
   manuscript:
     name: Compile manuscript and bibliography
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      SOURCE_DATE_EPOCH: '1796990400'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -35,10 +67,11 @@ jobs:
           persist-credentials: false
       - name: Verify checkout commit
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - run: |
+      - name: Rebuild the manuscript and check citations
+        run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended
-          cd paper
+          cd "$PROBLEM_020/paper"
           pdflatex -halt-on-error -interaction=batchmode paper
           bibtex paper
           pdflatex -halt-on-error -interaction=batchmode paper
@@ -47,10 +80,7 @@ jobs:
   lean:
     name: Clean Lean build and theorem audits
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: problems/020-dihedral-two-coset-obstruction/formal
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,6 +88,21 @@ jobs:
           persist-credentials: false
       - name: Verify checkout commit
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Package the exact commit and verify the source ZIP before extracting it
+        run: |
+          assets="$RUNNER_TEMP/problem-020-assets"
+          extraction="$RUNNER_TEMP/problem-020-extracted"
+          python3 -B tools/package_release.py "$assets" --rev "$GITHUB_SHA" --problem "${PROBLEM_020#problems/}"
+          shopt -s nullglob
+          archives=("$assets"/dihedral-two-coset-obstruction-v*-sources.zip)
+          test "${#archives[@]}" -eq 1
+          tag=$(basename "${archives[0]}" -sources.zip)
+          python3 -B "$PROBLEM_020/checks/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$tag" \
+            --assets "$assets" --extract "$extraction" --scratch "$RUNNER_TEMP" \
+            > "$RUNNER_TEMP/candidate-source.json"
+          cat "$RUNNER_TEMP/candidate-source.json"
+          printf 'PROBLEM_020_TAG=%s\nPROBLEM_020_SOURCE=%s\n' "$tag" "$extraction/$tag/$PROBLEM_020" >> "$GITHUB_ENV"
       - name: Install the pinned Lean release
         run: |
           archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
@@ -65,25 +110,46 @@ jobs:
           printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
           tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
-      - name: Retrieve pinned Lean dependencies
+      - name: Retrieve pinned Lean dependencies inside the extracted archive
         run: |
+          cd "$PROBLEM_020_SOURCE/formal"
           python3 -B replay.py --sources-only
           modules=$(python3 -B replay.py --cache-modules)
-          lake exe cache get $modules
-      - name: Rebuild every module and audit both theorem contracts
+          read -r -a module_list <<< "$modules"
+          test "${#module_list[@]}" -gt 0
+          lake exe cache get "${module_list[@]}"
+      - name: Rebuild every module and check all axioms, contracts and referee statements
         run: |
-          /usr/bin/time -f '%M' -o "$RUNNER_TEMP/peak-kib" python3 -B replay.py
-          peak=$(cat "$RUNNER_TEMP/peak-kib")
-          echo "Peak individual process RSS was $peak KiB"
+          cd "$PROBLEM_020_SOURCE/formal"
+          /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
+            -o "$RUNNER_TEMP/lean-resources.txt" python3 -B replay.py
+          cat "$RUNNER_TEMP/lean-resources.txt"
       - name: Referee proof audit passed
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          grep -Fxq "REFEREE_REVISION $GITHUB_SHA" "$RUNNER_TEMP/referee-audit.txt"
-          grep -q '^PASS module axiom audit' "$RUNNER_TEMP/referee-audit.txt"
-          grep -q '^PASS statement contracts' "$RUNNER_TEMP/referee-audit.txt"
+          receipt="$RUNNER_TEMP/referee-audit.txt"
+          test -s "$receipt"
+          source_digest=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["source_zip_sha256"])' "$RUNNER_TEMP/candidate-source.json")
+          printf 'REPLAY_SOURCE_ZIP_SHA256 %s\n' "$source_digest" >> "$receipt"
+          python3 -B "$PROBLEM_020/checks/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$PROBLEM_020_TAG" \
+            --assets "$RUNNER_TEMP/problem-020-assets" --scratch "$RUNNER_TEMP" --receipt "$receipt" \
+            > "$RUNNER_TEMP/candidate-audit.json"
+          cat "$RUNNER_TEMP/candidate-audit.json"
       - name: Upload referee audit receipt
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: referee-audit
-          path: ${{ runner.temp }}/referee-audit.txt
+          path: |
+            ${{ runner.temp }}/referee-audit.txt
+            ${{ runner.temp }}/candidate-source.json
+            ${{ runner.temp }}/candidate-audit.json
+            ${{ runner.temp }}/lean-resources.txt
           if-no-files-found: error
+      - name: Upload the exact release PDF, source ZIP and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: problem-020-candidate-assets
+          path: ${{ runner.temp }}/problem-020-assets/
+          if-no-files-found: error
+          retention-days: 3
