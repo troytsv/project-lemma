@@ -1,0 +1,33 @@
+name: Project Lemma Palomar preflight
+run-name: Palomar preflight for ${{ inputs.project_path }} at ${{ inputs.source_commit }}
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Full commit of the public proof-only snapshot
+        required: true
+        type: string
+      project_path:
+        description: Repository-relative project directory containing comparator.json and formalization.yaml
+        required: true
+        type: string
+      request_id:
+        description: Twelve lowercase letters or digits identifying the preflight
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ inputs.source_commit }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: ${{ inputs.request_id }}
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"project_path":${{ toJSON(inputs.project_path) }},
+        "comparator_config_path":${{ toJSON(format('{0}/comparator.json', inputs.project_path)) }},
+        "authorization_relationship":"I have approval from a responsible author or maintainer"}

@@ -1,5 +1,13 @@
 # Skill changelog
 
+## Standing Palomar intake authorization · 11 December 2026
+
+Apply a maintainer's standing submission instruction to finalized proofs at release closeout. Preserve its scope and revocation record, the exact-snapshot confirmation required by agent intake, and the decision on the returned review before permanent registration.
+
+## Final-form registry submissions · 11 December 2026
+
+Assess Palomar intake when the proof, attribution and license scope have settled. Keep an existing registration for editorial-only revisions and track pending GitHub and registry work in a private follow-up checklist.
+
 ## Palomar submissions from a multi-paper repository · 7 December 2026
 
 Documented how to isolate a paper when the registry checks the whole Git snapshot, linked Paper 016’s v0.4 attribution example, and added a private review receipt check before public registration.
