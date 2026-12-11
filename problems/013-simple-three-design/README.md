@@ -1,6 +1,10 @@
 # Halving and Intersection Restrictions for Triple Designs on Sixteen Points
 
-**Problem 013.** Can eighty distinct seven-point blocks cover each triple on sixteen points exactly five times? Any solution has at most five points in common between two different blocks. Deleting any three points from every block therefore leaves eighty distinct sets. Existence remains open. [Paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1) · [Lean proof](formal/NoSix.lean)
+**Problem 013.** Can eighty distinct seven-point blocks cover each triple on sixteen points exactly five times? In any solution, each group of five points belongs to at most two blocks. Two different blocks can share at most five points. Existence remains open. [Paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v7.0.0) · [Lean proof](formal/PentadCap.lean)
+
+## Why three blocks cannot share five points
+
+Suppose three blocks contain the same five points. Their six other points form three disjoint pairs. Counting the blocks through individual points and pairs then fixes how often each exterior point is missing from the seven blocks that avoid all five. Two ways to count the same sum of squares put it at most 102 and at least 104 in one crucial case. The remaining incidence counts leave just five candidate patterns, each impossible. A search for a design can therefore discard any partial family as soon as a third block contains an already twice-used five-set. [Worked explanation](GUIDE.md#why-five-points-cannot-be-used-three-times) · [Independent layout check](checks/pentad.py)
 
 ## Why one exchange is impossible
 
@@ -18,7 +22,7 @@ The rings give a code previously classified by Sven Polak. Ziba Eslami had alrea
 
 ## Halving and overlapping blocks
 
-Every index-ten design invariant under the specified affine group of order 80 belongs to one isomorphism class. None of these larger designs contains an index-five subdesign, even when the selection is completely asymmetric. In any possible index-five design, three blocks through five common points have disjoint remaining pairs. At a quartet appearing in four blocks, at most three outside points can occur in exactly two of them. Version 2 also bounded six-point overlaps to one partner per block. Version 6 rules those overlaps out altogether. [Halving result, version 1](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0) · [Overlap results, version 2](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0)
+Every index-ten design invariant under the specified affine group of order 80 belongs to one isomorphism class. None of these larger designs contains an index-five subdesign, even when the selection is completely asymmetric. Version 2 showed that three blocks through five common points would have disjoint remaining pairs. The new theorem rules out that configuration. At a quartet appearing in four blocks, at most three outside points can occur in exactly two of them. Version 2 also bounded six-point overlaps to one partner per block. Version 6 rules those overlaps out altogether. [Halving result, version 1](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0) · [Overlap results, version 2](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0)
 
 ## Useful bisections
 

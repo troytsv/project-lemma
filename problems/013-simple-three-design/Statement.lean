@@ -384,4 +384,11 @@ def claim_physical_three_point_projection_injective : Prop :=
     b).card = 5) → deleted.card ≤ 3 → first ∈ blocks → second ∈ blocks → first \ deleted = second \
     deleted → first = second
 
+/-- Proof: `Design16.PentadPilot.pentad_multiplicity_le_two`. -/
+def claim_physical_pentad_multiplicity_at_most_two : Prop :=
+  ∀ (blocks : Finset (Finset (Fin 16))),
+    (∀ b ∈ blocks, b.card = 7) →
+    (∀ triple : Finset (Fin 16), triple.card = 3 → (blocks.filter (fun b => triple ⊆ b)).card = 5) →
+    ∀ pentad : Finset (Fin 16), pentad.card = 5 → (blocks.filter (fun b => pentad ⊆ b)).card ≤ 2
+
 end RefereeStatement

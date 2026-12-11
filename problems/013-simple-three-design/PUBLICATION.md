@@ -1,5 +1,9 @@
 # Problem 013 publication record
 
+## Version 7.0.0
+
+The manuscript proves that every five-point set occurs in at most two blocks of a simple 3-(16,7,5) design. The Lean theorem takes the original block sizes and triple counts as input. The proof is independent of symmetry. A separate integer checker obtains the same exclusion by examining all 1,188 sorted incidence layouts. Unrestricted existence, historical priority and independent human peer review remain open. [Physical statement](formal/PentadCap.lean) · [Worked explanation](GUIDE.md#why-five-points-cannot-be-used-three-times)
+
 ## Version 6.0.1 · 11 December 2026
 
 A proof map explains how the matching argument leads to the block intersection bound. A worked cut partitions the sixteen points as 7, 1, 1 and 7 and reconstructs a count of 24 from the joint profile.

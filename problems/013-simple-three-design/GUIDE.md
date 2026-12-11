@@ -4,6 +4,16 @@ Imagine a test suite for sixteen features. Each test activates seven features. Y
 
 The arithmetic looks encouraging. A single seven-feature test covers 35 triples. Five appearances of each of 560 triples requires 2,800 appearances, which is exactly what 80 tests provide. Version 6 gives a restriction on any solution. Different tests must share at most five features. The choice of eighty whole tests remains open. [Version 6 paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.0)
 
+## Why five points cannot be used three times
+
+Imagine you have already chosen the tests `{0,1,2,3,4,5,6}` and `{0,1,2,3,4,7,8}`. These two tests share five features, which the pairwise intersection bound allows. Can you also choose `{0,1,2,3,4,9,10}`? Every two of the three would still share just five. The new theorem says that this choice rules out any completion to a valid suite. The same restriction holds after any relabeling.
+
+To see what goes wrong, set aside the five shared features. The six extra features of the three proposed tests form three pairs. Mark them. The other five features are unmarked. The required triple counts force exactly seven tests to avoid the five shared features entirely. Write a table with those seven tests as columns. In each column record which of the eleven exterior features are missing. Each column has four entries, each marked feature appears in three columns, and each unmarked feature in two.
+
+Suppose the two columns for an unmarked feature share no column with the row of any of four marked features. Among all tests that contain that unmarked feature and exactly two of the original five, count how many of the four test marks each contains. There are twenty such tests and the counts sum to 44. The least possible sum of their squares is 100: sixteen counts of two and four of three. A second group of ten tests contributes at least four more. Yet counting the triples containing the unmarked feature and two of the four marks gives an upper bound of 102 for the same combined square sum. This contradiction forces each unmarked row to meet at least three marked rows. Together with a second counting rule, it leaves five possible patterns for the seven columns. The paper explains why all five fail.
+
+Someone searching for a design can maintain a counter for every five-set and discard a third occurrence immediately. The theorem does not decide whether any suite satisfying all the restrictions exists. [Version 7 proof](formal/PentadCap.lean)
+
 ## Why one exchange is impossible
 
 Consider the tests `{0,1,2,3,4,5,6}` and `{0,1,2,3,4,5,7}`. These share six features and differ only in exchanging 6 and 7. If both occurred, group the other tests by how many of the six shared features each uses. The prescribed triple counts fix how often each feature and each pair can appear. Using those counts on tests containing 6, tests containing 7, and tests containing both leaves just four possible arrangements of the group totals. Counts through the eight other features contradict each arrangement.

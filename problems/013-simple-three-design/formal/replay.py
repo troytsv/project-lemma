@@ -43,7 +43,7 @@ def closure(inventory):
         for module in IMPORT.findall(raw):
             if module.startswith("Mathlib."):
                 upstream.add(module)
-            elif module not in {"Init", "Lean", "Std"}:
+            elif module.partition(".")[0] not in {"Init", "Lean", "Std"}:
                 dependencies.append(module)
         graph.add(name, *dependencies)
         for dependency in dependencies:

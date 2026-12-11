@@ -2,7 +2,7 @@
 \usepackage[hmargin=1in,vmargin=.92in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 6.0.1},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, 05B05, 05B20}}
+\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 7.0.0},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, 05B05, 05B20}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
@@ -10,11 +10,11 @@
 \newcommand{\DD}{\mathcal D}
 \title{Halving and Intersection Restrictions for Triple Designs on Sixteen Points}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \enspace$\cdot$\enspace Version 6.0.1}
+\date{11 December 2026 \enspace$\cdot$\enspace Version 7.0.0}
 \begin{document}
 \maketitle
 \begin{abstract}
-In any simple $3$-$(16,7,5)$ design, two distinct blocks meet in at most five points. Deleting any three points therefore leaves the 80 restricted blocks distinct. This follows from incidence counts through points and pairs, without a symmetry hypothesis. The twelve labelled simple $3$-$(16,7,10)$ designs invariant under the specified affine group of order $80$ form one isomorphism class and admit no $3$-$(16,7,5)$ half. We also give restrictions on quartet multiplicities, useful bisections and the block-disjointness graph of a derived design. A simple derived family with twelve triples of multiplicity three admits a bounded rational completion with its 35 blocks fixed at weight one. Lean~4 checks the physical statements. The existence of an eighty-block design remains open.
+In any simple $3$-$(16,7,5)$ design, every five-point set occurs in at most two blocks, and two distinct blocks meet in at most five points. Deleting any three points leaves the 80 restricted blocks distinct. These bounds require no symmetry. The twelve labelled simple $3$-$(16,7,10)$ designs invariant under the specified affine group of order $80$ form one isomorphism class and admit no $3$-$(16,7,5)$ half. We also give restrictions on quartet multiplicities, useful bisections and the block-disjointness graph of a derived design. A simple derived family with twelve triples of multiplicity three admits a bounded rational completion with its 35 blocks fixed at weight one. Lean~4 checks the physical statements. The existence of an eighty-block design remains open.
 \end{abstract}
 \noindent\textbf{Keywords}\quad block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups\\
 \textbf{Mathematics Subject Classification (2020)}\quad 05B05, 05B20
@@ -257,20 +257,152 @@ Write $D=519{,}813{,}860{,}918$. The file \texttt{positive-13.json} records the 
 
 Thus the exact triple equations with box constraints and a whole unit-weight unbalanced neighbourhood are jointly feasible. An integral completion of these prescribed blocks would have to choose 45 distinct blocks avoiding the root, each with weight one. Whether this neighbourhood extends integrally, or any other neighbourhood yields the sought eighty-block design, remains open.
 
+\section{At most two blocks through five points}\label{sec:pentad-cap}
+
+\begin{theorem}\label{thm:pentad-cap}
+In any simple $3$-$(16,7,5)$ design, a five-point set occurs in at most two blocks.
+\end{theorem}
+This strengthens the bound of three in Theorem~\ref{thm:five}. That bound
+and its proof remain useful in the argument for the maximum block intersection.
+The present result applies to every hypothetical design, with no symmetry
+assumption.
+
+\begin{proof}
+Suppose a five-set $K$ is in at least three blocks. A block is in layer $j$ if
+it contains $j$ points of $K$. The polynomial in the proof of
+Theorem~\ref{thm:five} gives exactly three layer-5 blocks and no blocks in
+layers 1 or 4. The binomial moments \eqref{eq:moments} give the remaining
+counts, so the six layers have sizes $(7,0,50,20,0,3)$. The three layer-5
+blocks mark three disjoint pairs among the eleven exterior points. Call their
+six points \emph{marked}, and call the other endpoint of a marked point's
+pair its \emph{mate}.
+
+Index seven columns by the layer-0 blocks. For an exterior point $p$, let
+$H_p$ be the set of columns whose blocks omit $p$. Each column belongs to
+four rows, since each block has seven points. For distinct exterior points
+$p,q$, let $c,a,b$ count their common blocks in layers 0, 2 and 3, and let $s$
+be 1 for mates and 0 otherwise. Applying the first two moments through
+the pair gives
+\[
+ c=7-|H_p\cup H_q|,\qquad b=2c-3-3s,\qquad a=17-3c+2s.
+\]
+The first three moments through one exterior point give the counts
+$(4,25,5)$ in layers $(0,2,3)$ for a mark and $(5,20,10)$ otherwise.
+Thus marked rows have three holes and unmarked rows have two. Nonnegativity
+of $b$ gives at least two common holes for mates and at least one for
+other marked pairs.
+
+\medskip\noindent\textbf{Two restrictions on unmarked rows.}
+First, an unmarked row cannot lie inside a marked row. If $H_q\subseteq H_p$
+for an unmarked $q$ and a mark $p$, then $c(p,q)=4$ and $b(p,q)=5$. All
+layer-0 and layer-3 blocks through $p$ then contain $q$. For any third point
+$r$, counting blocks through $p,q,r$ in these layers gives
+$c(p,r)+b(p,r)\le5$, or $3c(p,r)\le8+3s(p,r)$. Hence $H_p$ meets each of the
+four other unmarked rows in zero columns, each of the four nonmate marked
+rows in one, and its mate in two. Counting holes on the three columns of
+$H_p$ gives $3+2+0+4+2=11$, whereas three columns with four holes apiece
+give 12.
+
+Second, every unmarked row meets at least three marked rows. Here is the
+square-count test for the contrary case. Suppose four marks in a set $S$
+have rows disjoint from the unmarked row $H_p$. For each $q\in S$ the pair
+$p,q$ has $(c,a,b)=(2,11,1)$. For each block through $p$, write $X$ for the
+number of its points in $S$. The values of $X$ sum to 44 over the twenty
+layer-2 blocks and to 4 over the ten layer-3 blocks. For an integer $X$,
+$X^2\ge5X-6$ and $X^2\ge X$, so the combined square sum is at least
+\[
+ (5\cdot44-6\cdot20)+4=104.
+\]
+On the five layer-0 blocks through $p$, the values sum to 8, so
+$\binom X2\ge X-1$ puts at least three of the 30 pair incidences there.
+These 30 incidences count the six triples consisting of $p$ and two
+points of $S$, each in five blocks. No layer-5 block contains three
+exterior points. Using $X^2=X+2\binom X2$ in layers 2 and 3 therefore gives
+a combined square sum of at most $44+4+2(30-3)=102$, a contradiction.
+
+\medskip\noindent\textbf{Column degrees.}
+Let $m_i$ be the number of marked rows containing column $i$, and put
+$T=\sum_i\binom{m_i}{2}$. The five unmarked rows give five edges on
+the seven columns, allowing parallel edges. Column $i$ is incident with
+$4-m_i$ unmarked edges. The endpoint columns of an unmarked edge have
+disjoint sets of marked rows by the first restriction. By the second,
+their marked degrees sum to at least three. Thus
+\[
+ 18\le T,\qquad
+ 15\le\sum_i m_i(4-m_i)=54-2T .
+\]
+The first inequality counts the overlaps of the three mate pairs and
+the twelve other marked pairs. The last equality uses $\sum_i m_i=18$.
+Consequently $T=18$ or 19. If $x_j$ is the number of columns of marked
+degree $j$, then $\sum_j x_j=7$, $\sum_j jx_j=18$, and
+$\sum_j\binom j2 x_j=T$, with $0\le j\le4$. For $\delta=T-18$ these imply
+$3x_0+x_1+x_4=3+\delta$ and
+$3x_0+2x_1+x_2-x_4=3$. At $x_0=1$ they force $x_1=0$ and
+$x_2=x_4=\delta$. At $x_0=0$ they give
+$x_2=6+\delta-3x_1$ and $x_3=3x_1-2-2\delta$. Nonnegativity leaves the
+five rows in Table~\ref{tab:pentad-profiles}.
+
+If $T=18$, the mate overlaps are exactly two and the other marked overlaps
+are exactly one. Counting marked incidences on the three columns in one
+marked row therefore gives $3+2+4=9$. The three column degrees in that
+row, in increasing order, are $(1,4,4),(2,3,4)$ or $(3,3,3)$.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}ccl@{}}
+$T$ & $(x_0,x_1,x_2,x_3,x_4)$ & Obstruction \\
+\hline
+18 & $(0,1,3,1,2)$ & Too few degree-3 incidences. \\
+18 & $(0,2,0,4,1)$ & Too few degree-4 columns. \\
+19 & $(0,2,1,2,2)$ & Too few partners for the degree-1 columns. \\
+19 & $(1,0,1,4,1)$ & No partner remains for the degree-2 column. \\
+18 & $(1,0,0,6,0)$ & Complementary marked triples are impossible. \\
+\end{tabular}
+\caption{The five possible marked-degree profiles after the two local
+restrictions. Here a degree is a count of marked rows at one column.}
+\label{tab:pentad-profiles}
+\end{table}
+
+In the first profile, the three degree-2 columns supply six marked
+incidences. Each needs a degree-3 column in its row, but the only
+degree-3 column supplies just three incidences. In the second profile,
+a row through a degree-1 column needs two distinct degree-4 columns,
+and only one exists. In the third profile, each degree-1 column needs three unmarked
+incidences. These columns cannot partner one another and their eligible
+partners have only four unmarked incidences in total. In the fourth,
+the degree-0 column needs four unmarked neighbors of degree at least
+three. It exhausts the unmarked incidences at the four degree-3 columns.
+A degree-4 column has none available, and the sole degree-2 column
+cannot partner itself.
+
+In the last profile the degree-0 column uses four of the six degree-3
+columns. The two remaining columns must be joined by an unmarked edge
+and hence carry complementary triples of marks. Remove both columns
+and consider the three marks in one removed column. Their residual
+rows are two-sets on the four other positive-degree columns. If none
+of the three are mates, the residual rows would be pairwise disjoint,
+which needs six columns. If two are mates, their two residual rows
+must each be disjoint from the third row. They must both be its
+complement among the four columns, so reinstating the removed column
+makes those mates overlap in three places. This contradicts exact
+mate overlap two. All five profiles are impossible.
+\end{proof}
+
+
 \section{What the exclusion leaves open}
 Suppose $\DD$ is \emph{any} simple $3$-$(16,7,5)$ design. Under a uniformly random permutation $\pi$ of the points, a given seven-set lands on any fixed seven-set with probability $1/\binom{16}{7}$. Therefore
 \[
 \mathbb E\,|\DD\cap\pi\DD|=\frac{80^2}{11{,}440}<1.
 \]
-For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a simple index-ten design containing $\DD$. Thus unrestricted existence is equivalent to existence of a halvable simple index-ten host. Theorem~\ref{thm:main} removes one isomorphism class of hosts, and Theorems~\ref{thm:four}--\ref{thm:adjacent-obstruction} give necessary conditions on any candidate half. The adjacent bisections can be fixed by relabelling before searching for blocks, and the displayed joint profile can be omitted from that search. The existence question remains open.
+For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a simple index-ten design containing $\DD$. Thus unrestricted existence is equivalent to existence of a halvable simple index-ten host. Theorem~\ref{thm:main} removes one isomorphism class of hosts, and Theorems~\ref{thm:four}--\ref{thm:adjacent-obstruction} and~\ref{thm:pentad-cap} give necessary conditions on any candidate half. The adjacent bisections can be fixed by relabelling before searching for blocks, and the displayed joint profile can be omitted from that search. The existence question remains open.
 
 \section*{Verification and data availability}
-Lean~4 checks the physical point and block statements in the host, intersection, bisection and pentagon theorems, including the new block-intersection bound and injectivity after deletion, the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, the diagonal and off-diagonal equations underlying \eqref{eq:gram}, and the bounded fractional witness on actual point sets. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the four overlap profiles, the affine calculations, bisection weights, labelled path extensions, signed pentagon certificate and all 560 equations of the fractional witness. The reduction to Lee distance is checked on physical blocks. Polak's code classification and Eslami's integral extension calculation are cited results. Historical priority for the application-specific results remains unresolved. Independent human peer review is pending.
+Lean~4 checks the physical point and block statements in the host, intersection, bisection and pentagon theorems, including the five-set multiplicity bound of Theorem~\ref{thm:pentad-cap}, the block-intersection bound and injectivity after deletion, the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, the diagonal and off-diagonal equations underlying \eqref{eq:gram}, and the bounded fractional witness on actual point sets. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the four overlap profiles, the affine calculations, bisection weights, labelled path extensions, signed pentagon certificate and all 560 equations of the fractional witness. The reduction to Lee distance is checked on physical blocks. Polak's code classification and Eslami's integral extension calculation are cited results. The proof of Theorem~\ref{thm:pentad-cap} uses the physical layer counts, the two local restrictions and the five column-degree exclusions. The Lean endpoint is \texttt{pentad\_multiplicity\_le\_two} in \texttt{PentadCap.lean}. The earlier layout enumeration and separating prices are independent conventional checks. Earlier automorphism exclusions impose symmetry conditions and have a different scope \cite{nakic,eslami}. Historical priority for the application-specific results remains unresolved. Independent human peer review is pending.
 
-\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1}{version 6.0.1 release} provides the \href{https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.1/simple-three-design-v6.0.1.pdf}{manuscript PDF} and source archive. The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v6.0.1/problems/013-simple-three-design/formal}{tagged Lean sources} include independently stated theorem contracts and replay commands. The \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v5.0.0/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{fractional witness} is also included. Earlier releases \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{1.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{2.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0}{3.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0}{4.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v5.0.0}{5.0.0} and \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.0}{6.0.0} remain available.
+\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v7.0.0}{version 7.0.0 release} provides the \href{https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v7.0.0/simple-three-design-v7.0.0.pdf}{manuscript PDF} and source archive. The \href{https://github.com/troytsv/project-lemma/tree/simple-three-design-v7.0.0/problems/013-simple-three-design/formal}{tagged Lean sources} include independently stated theorem contracts and replay commands. The \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v5.0.0/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{fractional witness} is also included. Earlier releases \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v1.0.0}{1.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v2.0.0}{2.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v3.0.0}{3.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v4.0.0}{4.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v5.0.0}{5.0.0}, \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.0}{6.0.0} and \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1}{6.0.1} remain available.
 
 \section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested this investigation, formal verification and publication. OpenAI Codex systems located and interpreted the source construction, developed the host, intersection, bisection and pentagon arguments, searched for the unbalanced neighbourhood and its rational completion, implemented the certificate checks, wrote and checked the Lean proofs, and drafted and revised the paper. In version 6, Codex developed the four-profile exclusion, implemented its incidence and deletion proofs in Lean, and assembled the independent checks and manuscript. GPT-6.2 Sol subagents contributed to earlier enumerations, mathematics, certificates and formal proofs. The historical construction and prior results are credited to their published authors. The \href{https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md}{project AI disclosure} gives additional context.
+\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested this investigation, formal verification and publication. OpenAI Codex systems located and interpreted the source construction, developed the host, intersection, bisection and pentagon arguments, searched for the unbalanced neighbourhood and its rational completion, implemented the certificate checks, wrote and checked the Lean proofs, and drafted and revised the paper. In version 6, Codex developed the four-profile exclusion, implemented its incidence and deletion proofs in Lean, and assembled the independent checks and manuscript. In version 7, OpenAI Codex systems developed and independently checked the pentad proof, formalized the physical reductions and the final degree obstruction, and revised the manuscript. GPT-6.2 Sol subagents contributed to earlier enumerations, mathematics, certificates and formal proofs. The historical construction and prior results are credited to their published authors. The \href{https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md}{project AI disclosure} gives additional context.
 \paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
 \paragraph{Competing interests.} The author declares no competing interests.
 \paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.

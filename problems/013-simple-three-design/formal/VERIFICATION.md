@@ -1,5 +1,11 @@
 # Formal verification
 
+## Five-set multiplicity in v7.0.0
+
+`Design16.PentadPilot.pentad_multiplicity_le_two` takes a finite set of seven-point subsets of sixteen points. It assumes that every triple occurs exactly five times, and concludes that at most two blocks can contain any specified five-set. The proof includes the reduction to seven columns, the two restrictions on the unmarked rows, and all five possible degree profiles. It imports the earlier unconditional intersection bound. The changed-statement control requests an upper bound of one.
+
+The release inventory contains 138 Lean modules, 58 independently specified theorem types and 14 altered-statement controls. All 57 previous contracts are retained. A separate Python check constructs all 1,188 sorted exterior layouts and uses integer square counts to reject each one. Run `python3 -I -B checks/pentad.py` from the numbered problem directory. The Lean theorem uses the analytical five-profile proof. [Physical proof](PentadCap.lean) · [Independent checker](../checks/pentad.py)
+
 ## Universal block intersections in v6.0.0
 
 `Design16.FourthOrder.block_intersection_le_five` assumes only distinct seven-point blocks on `Fin 16` and five blocks on each triple. It proves that any two distinct blocks in the family meet in at most five points. The second contract, `Design16.FourthOrder.deleting_three_points_injective`, shows that restricting the blocks by deleting any set of at most three points preserves their distinctness. The altered-statement controls change the intersection bound to four and the allowed deletion size to four.
