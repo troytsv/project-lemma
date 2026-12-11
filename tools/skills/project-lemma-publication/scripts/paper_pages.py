@@ -47,6 +47,8 @@ RELEASE_CLAIMS = {
 
 # These manuscript revisions were checked against the named predecessor's proofs and contracts.
 EDITORIAL_PREDECESSORS = {
+    "mills-14-extremizers-v1.0.1": "mills-14-extremizers-v1.0.0",
+    "nut-graphs-order-19n-v1.0.1": "nut-graphs-order-19n-v1.0.0",
     "sparse-critical-sumsets-v2.0.2": "sparse-critical-sumsets-v2.0.1",
     "zebra-paths-v1.0.1": "zebra-paths-v1.0.0",
     "two-row-latin-imbalance-v3.0.1": "two-row-latin-imbalance-v3.0.0",

@@ -1,8 +1,14 @@
 # Publication record
 
+## Version 1.0.1 · 11 December 2026
+
+The proof map follows sparse reconstruction and then returns to the original optimal weighting. An extra edge compatible with all fourteen Barker edges shows why its price matters.
+
+All 3 [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/48890041286) passed at [the tagged commit e3bb32c37e6e](https://github.com/troytsv/project-lemma/commit/e3bb32c37e6e1e8189f0b060ead5dd2656053a14). The public PDF and source archive matched the manifest and tagged source. [Release](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.1) · [PDF](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.1/mills-14-extremizers-v1.0.1.pdf) · [Verification record](publication-actions/v1.0.1.github.release/outcome.json)
+
 ## Version 1.0.0 · 1 December 2026
 
-*Uniqueness at the First Mills Number on Fourteen Vertices*, by Troy Valiyaparampil, classifies every positive optimal real weighting and its complete support up to one permutation of the fourteen vertices. The probability and integer multiplicity conclusions identify the normalized distributions and uniform replications of Barker’s construction. The known value and historical witness are credited to their sources. The proof, independent finite checks, formal contracts, and comparison with earlier work accompany the preprint. [Manuscript](paper/paper.pdf) · [Verification](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md)
+*Uniqueness at the First Mills Number on Fourteen Vertices*, by Troy Valiyaparampil, classifies every positive optimal real weighting and its complete support up to one permutation of the fourteen vertices. The probability and integer multiplicity conclusions identify the normalized distributions and uniform replications of Barker’s construction. The known value and historical witness are credited to their sources. The proof, independent finite checks, formal contracts, and comparison with earlier work accompany the preprint. [Manuscript](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.0/mills-14-extremizers-v1.0.0.pdf) · [Verification](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md)
 
 ## Verified public release
 

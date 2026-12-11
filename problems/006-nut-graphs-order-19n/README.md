@@ -8,4 +8,4 @@ Rozman and Šparl provide the general construction and identify additional possi
 
 [Manuscript](paper/paper.pdf) · [Lean declarations](formal/Problem006.lean) · [Verification](formal/VERIFICATION.md) · [Priority review](solution/PRIORITY.md) · [Publication record](PUBLICATION.md)
 
-**Lean-verified research preprint.** [Version 1.0.0 release](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-19n-v1.0.0)
+**Lean-verified research preprint.** [Version 1.0.1 release](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-19n-v1.0.1)
