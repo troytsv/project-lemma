@@ -18,21 +18,21 @@ LEAN_MAX_MIB = 8192
 AUDIT_RESERVE_SECONDS = 240
 MODULE_WALL_LIMIT_SECONDS = 180
 GNU_TIME = Path("/usr/bin/time")
-PILOTS = ("OneOverlap31Part00", "OneOverlap31Part08")
+# Part08 has the most symmetric candidate partners. Part25 performs the most
+# trial-divisor tests. Both are complete released modules in the same build.
+PILOTS = ("OneOverlap31Part08", "OneOverlap31Part25")
+PART_NAMES = {f"OneOverlap31Part{index:02d}" for index in range(64)}
 
-# The completed Windows replay provides workload weights, not Linux timings.
-WINDOWS_PART_SECONDS = (
-    42.4, 64.6, 64.3, 63.1, 64.2, 63.6, 63.9, 62.8,
-    66.0, 64.4, 64.4, 61.1, 60.8, 61.1, 60.4, 59.4,
-    47.8, 47.6, 48.2, 48.1, 47.6, 50.8, 50.4, 50.0,
-    50.3, 50.7, 55.5, 53.6, 54.6, 53.7, 54.9, 54.7,
-    53.5, 54.0, 53.8, 53.6, 53.0, 53.3, 54.4, 54.4,
-    54.3, 62.1, 62.4, 62.4, 61.7, 62.0, 47.4, 48.3,
-    48.0, 48.9, 47.4, 47.3, 48.8, 49.1, 47.3, 48.0,
-    46.9, 47.2, 47.9, 47.0, 48.1, 46.2, 45.9, 46.4,
-)
-PART_WEIGHTS = {f"OneOverlap31Part{index:02d}": seconds
-                for index, seconds in enumerate(WINDOWS_PART_SECONDS)}
+
+def partition_sizes(path):
+    manifest = json.loads(path.read_bytes())
+    groups = manifest["groups"]
+    sizes = {name: count for name, _, count in groups}
+    if (len(groups) != len(PART_NAMES) or set(sizes) != PART_NAMES
+            or any(type(count) is not int or count <= 0 for count in sizes.values())
+            or sum(sizes.values()) != manifest["coverage"] or manifest["coverage"] != 3_703_964):
+        raise ValueError("unexpected p=31 partition for the resource estimate")
+    return sizes
 
 
 def sha256(path):
@@ -46,7 +46,7 @@ def record(event, **values):
 
 def move_pilots_first(sources, imports_of):
     by_name = {source.stem: source for source in sources}
-    first = next(index for index, source in enumerate(sources) if source.stem in PART_WEIGHTS)
+    first = next(index for index, source in enumerate(sources) if source.stem in PART_NAMES)
     pilots = [by_name[name] for name in PILOTS]
     ready = {source.stem for source in sources[:first]}
     for pilot in pilots:
@@ -157,6 +157,7 @@ class LinuxReplay:
         self.initial_cpu = child_cpu()
         self.budget_minutes = budget_minutes
         self.part_times = {}
+        self.sizes = partition_sizes(Path(__file__).resolve().parent.parent / "checks/partition31.json")
         self.last_ceiling = None
         if self.budget_minutes is not None:
             version = subprocess.check_output([GNU_TIME, "--version"], text=True)
@@ -179,11 +180,15 @@ class LinuxReplay:
     def admit(self, pending, audit_reserve=AUDIT_RESERVE_SECONDS):
         if self.budget_minutes is None:
             return
-        remaining = sum(PART_WEIGHTS.get(source.stem, 0) for source in pending)
-        reference_done = sum(PART_WEIGHTS[module] for module in self.part_times)
-        estimate = remaining * sum(self.part_times.values()) / reference_done if reference_done else 0
+        remaining = sum(self.sizes.get(source.stem, 0) for source in pending)
+        completed_words = sum(self.sizes[module] for module in self.part_times)
+        average_rate = sum(self.part_times.values()) / completed_words if completed_words else 0
+        pilot_rates = [self.part_times[name] / self.sizes[name] for name in PILOTS if name in self.part_times]
+        estimate = 1.03 * remaining * max([average_rate, *pilot_rates])
         projected = self.used_cpu() + estimate + audit_reserve
-        record("budget", measured_cpu_s=round(self.used_cpu(), 2), remaining_shard_cpu_s=round(estimate, 2),
+        record("budget", measured_cpu_s=round(self.used_cpu(), 2), measured_words=completed_words,
+               remaining_words=remaining, pilot_cpu_s_per_word=pilot_rates,
+               remaining_shard_cpu_s=round(estimate, 2),
                reserve_cpu_s=audit_reserve, projected_cpu_s=round(projected, 2), cap_cpu_min=self.budget_minutes)
         if projected / 60 > self.budget_minutes:
             raise ValueError(f"projected replay requires {projected / 60:.1f} CPU minutes, above the "
@@ -242,5 +247,5 @@ class LinuxReplay:
             raise subprocess.CalledProcessError(code, arguments)
         if user is None:
             raise ValueError(f"GNU time did not emit the successful receipt for {source.stem}")
-        if source.stem in PART_WEIGHTS:
+        if source.stem in PART_NAMES:
             self.part_times[source.stem] = cpu
