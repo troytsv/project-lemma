@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Reading the typeset paper · 11 December 2026
+
+Prepare now includes a reader’s check of the opening claim and the decisive proof step in the rendered paper. Papers 011 and 016 illustrate how to explain a cited implication and how to check a worked example.
+
 ## Standing Palomar intake authorization · 11 December 2026
 
 Apply a maintainer's standing submission instruction to finalized proofs at release closeout. Preserve its scope and revocation record, the exact-snapshot confirmation required by agent intake, and the decision on the returned review before permanent registration.
