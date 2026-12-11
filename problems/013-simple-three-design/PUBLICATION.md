@@ -1,8 +1,24 @@
 # Problem 013 publication record
 
-## Candidate 6.0.0
+## Version 6.0.0
 
-The 7 December 2026 manuscript proves that two distinct blocks of a simple 3-(16,7,5) design share at most five points. Consequently, deleting any three points leaves all 80 restricted blocks distinct. This replaces the version 2 bound that permitted a matching of six-point intersections. Unrestricted existence and independent human peer review remain open. The manuscript and metadata are staged for the release checks. [Manuscript](paper/paper.pdf) · [Verification instructions](formal/VERIFICATION.md) · [Prior-work review](PRIORITY.md)
+The 7 December 2026 manuscript proves that two distinct blocks of a simple 3-(16,7,5) design share at most five points. Consequently, deleting any three points leaves all 80 restricted blocks distinct. This replaces the version 2 bound that permitted a matching of six-point intersections. Unrestricted existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Verification instructions](formal/VERIFICATION.md) · [Prior-work review](PRIORITY.md)
+
+## Verified release 6.0.0
+
+The [named hosted workflow](https://github.com/troytsv/project-lemma/actions/runs/48879906749) passed all three jobs at tagged commit [3045c8e16964](https://github.com/troytsv/project-lemma/commit/3045c8e16964f5ee44141c6524b5d08bc58bb572). The extracted archive rebuilt 129 Lean modules, passed 57 literal contracts and transitive axiom audits, and rejected 13 altered contracts. It also reproduced the PDF and bibliography byte for byte.
+
+The independent checker verified the four admissible endpoint profiles for a six-point overlap. The two physical Lean contracts cover distinct blocks and deletion of three points. Independent human peer review and unrestricted integral existence remain open.
+
+The [public release](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.0) has three assets. Anonymous downloads matched the published hashes, and all 285 ZIP entries matched the tagged distribution. [Release receipt](publication-actions/v6.0.0.github.release/outcome.json)
+
+| Asset | SHA-256 |
+|---|---|
+| `SHA256SUMS.txt` | `20fd4043c6c4e8b6fc2d2cd1f65ccbc98a690a47d373221bc3265ed18c73c8bc` |
+| `simple-three-design-v6.0.0-sources.zip` | `6c68ff82da000379755d774a2922b444ea0fa0830c12846f9507ff69715c1a0b` |
+| `simple-three-design-v6.0.0.pdf` | `fd2b7512b0b945573d0133426f30bbb000c383658d4b5196573a6fa52bb1372c` |
+
+## Version 5.0.0
 
 Version 5.0.0 exhibits a bounded rational completion with 35 blocks through point 15 fixed at weight one. The rooted triple histogram is 222 at one, 221 at two and twelve at three. The certificate gives 443 positive weights away from point 15, with common denominator `519813860918`. An independent integer check verifies all 560 triple equations. Unrestricted integral existence and independent human peer review remain open. [Manuscript](paper/paper.pdf) · [Exact weight list](checks/unbalanced/positive-13.json) · [Prior-work comparison](PRIORITY.md)
 
