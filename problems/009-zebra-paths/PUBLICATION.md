@@ -1,8 +1,12 @@
 # Publication record
 
+## Manuscript revision 1.0.1 · 11 December 2026
+
+The new figure shows a 54-square path on the smallest board, and a worked calculation explains why a 55-square path is impossible. The numbered squares reproduce the original path. For the upper bound, the cycle would require total score at least 14 while the available edges supply only 12. The revision uses the original four formal results and certificates. [Revised manuscript](paper/paper.pdf) · [Path and certificate data](solution/certificates.json)
+
 ## Version 1.0.0 · 1 December 2026
 
-**Manuscript.** Longest Zebra Paths on Four Exceptional Rectangular Boards, by Troy Valiyaparampil, independent researcher. The manuscript credits prior impossibility results. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)
+**Manuscript.** Longest Zebra Paths on Four Exceptional Rectangular Boards, by Troy Valiyaparampil, independent researcher. The manuscript credits prior impossibility results. [Original manuscript](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.0/zebra-paths-v1.0.0.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)
 
 **Scope.** The maximum numbers of distinct squares in a single zebra path are 54 on 5×11, 59 on 5×12, 63 on 5×13 and 133 on 15×9. These dimensions were expressly excluded from the 2026 theorem of Yusof, Ong and Wong. Prior work already excludes some full tours, and historical priority of the exact maxima remains undetermined. [Priority review](solution/PRIORITY.md)
 
