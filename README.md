@@ -3,7 +3,7 @@
 I’m Troy Valiyaparampil. Project Lemma is my independent research project in combinatorics. The papers below cover questions about graphs, designs, games, and sets of numbers. Each numbered folder explains the result and includes the paper, the proof, and instructions for checking it. [Project homepage](https://troytsv.github.io/project-lemma/) · [How I use AI](AI_DISCLOSURE.md)
 
 <!-- project-lemma public releases -->
-**Latest preprint** · 011 · Finite Bounds for Two-Row Latin Rectangle Imbalance · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.1/two-row-latin-imbalance-v3.0.1.pdf) · [Version 3.0.1](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.1)
+**Latest preprint** · 019 · Reflections of Six Progression-Free Integers · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v1.0.0/six-point-reflections-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index
@@ -30,6 +30,7 @@ I’m Troy Valiyaparampil. Project Lemma is my independent research project in c
 | [016 · The Gap-Vertex Number of Generalized Petersen Graphs](problems/016-petersen-gap-conjecture/README.md) | Complete vertex-gap classification for every generalized Petersen graph, settling Sundarrajan and Murugan’s Conjecture 4.1. | [Preprint v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1) |
 | [017 · Uniqueness at the First Mills Number on Fourteen Vertices](problems/017-mills-14-extremizers/README.md) | At the optimum, the edges of positive weight and their weights agree with Barker’s fourteen-vertex construction up to relabelling. | [Preprint v1.0.0](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0) |
 | [018 · An Exact Eventual Formula for Pair Coverings with Fourteen Blocks](problems/018-fourteen-block-deficits/README.md) | The fourteen-block formula holds at every capacity of 91 or more. Thirteen smaller capacities determine the least threshold. Covering all pairs on 364 points with blocks of size 111 takes 15 blocks. | [Preprint v4.0.1](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1) |
+| [019 · Reflections of Six Progression-Free Integers](problems/019-six-point-reflections/README.md) | Six integers with no three in arithmetic progression determine at least 26 reflections. Exactly four sets attain the minimum up to translation and nonzero scaling. | [Preprint v1.0.0](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.0), independent peer review pending |
 | [020 · Two-Coset Components in Dihedral Difference Bases](problems/020-dihedral-two-coset-obstruction/README.md) | For every prime p ≥ 7, a difference basis of size 2p+1 for the regular p²-gon cannot have exactly two residue classes of rotation or reflection exponents modulo p. Both orientations occur at p=5. | [Preprint v1.0.0](https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v1.0.0), independent peer review pending |
 
 <!-- end project-lemma problem index -->
