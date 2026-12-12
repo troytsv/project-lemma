@@ -1,0 +1,91 @@
+name: Problem 022 verification
+on:
+  push:
+    branches: [main, release/fifteen-block-coverings]
+    paths: ['problems/022-fifteen-block-coverings/**', 'tools/skills/project-lemma-publication/scripts/formal_gate.py', 'tools/skills/project-lemma-publication/scripts/referee*.py', '.github/workflows/fifteen-block-coverings.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: problems/022-fifteen-block-coverings
+jobs:
+  conventional:
+    name: Covering, residue and star examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: python3 -B checks/physical.py
+  manuscript:
+    name: Compile manuscript and bibliography
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended
+          cd paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          bibtex paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          pdflatex -halt-on-error -interaction=batchmode paper
+          if grep -Ei 'undefined references|Citation .* undefined|undefined citations' paper.log; then exit 1; fi
+  lean:
+    name: Clean Lean build and theorem audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: problems/022-fifteen-block-coverings/formal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install the pinned Lean release
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Retrieve and verify pinned upstream libraries
+        run: |
+          lake exe cache get Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Basic.Real.Basic Mathlib.Data.Finset.Card Mathlib.Data.Finset.Powerset Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sigma Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.LinearAlgebra.FiniteDimensional.Basic Mathlib.Tactic Mathlib.Topology.Instances.Real.Lemmas Mathlib.Topology.Order.Compact
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          for dep in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              rev = subprocess.check_output(["git", "-C", ".lake/packages/" + dep["name"], "rev-parse", "HEAD"], text=True).strip()
+              if rev != dep["rev"]:
+                  raise SystemExit(f"upstream revision mismatch for {dep['name']}: {rev}")
+          PY
+      - run: lake env python3 -B replay.py --jobs 2
+      - name: Referee proof audit passed
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -Fxq "REFEREE_REVISION $GITHUB_SHA" "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS module axiom audit' "$RUNNER_TEMP/referee-audit.txt"
+          grep -q '^PASS statement contracts' "$RUNNER_TEMP/referee-audit.txt"
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: referee-audit
+          path: ${{ runner.temp }}/referee-audit.txt
+          if-no-files-found: error

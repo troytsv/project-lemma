@@ -1,0 +1,92 @@
+\newpage
+\section{Rounding the maximum}\label{round}
+Call a type with four labels a \emph{four}. Its advantage is that it spends only four of the \(15k\) available places. The following bound on the number of distinct fours is the main step.
+
+\begin{theorem}\label{stable}
+Let a pairwise intersecting family of nonempty subsets of fifteen labels have positive real weights. If each load is at most \(C=93/4\) and the total weight is at least 78, the family contains at most nine fours.
+\end{theorem}
+
+Only the ratio \(78/C=104/31\) matters. This scale gives \(3w_p\le4C-78=15\) on a four, by adding its four loads. Equality is possible. Use weight 5 on each grid point and \(11/4\) throughout the array. This gives mass 78, line loads \(93/4\) and extra-label loads 22.
+
+\paragraph{Why this density suffices.}
+Suppose \(k\ge27\) and a fifteen-block cover has \(v>B(k)\) points. Being strictly above \emph{both} alternatives gives
+\[
+ 5v\ge15k+9a+1,\qquad 3v\ge12k-9a-6.
+\]
+Adding cancels \(a\), so \(8v\ge27k-5\). This implies \(31v\ge104k\) for \(k\ge31\), since \(31\cdot27-8\cdot104=5\). At \(k=27,28,29,30\), rounding \((27k-5)/8\) up gives \(91,94,98,101\), respectively, each sufficient. The endpoint matters. At \(k=31\) the first order above \(B(k)\) is 104 itself.
+
+Give each occurring type of multiplicity \(x\) weight \(Cx/k\). The loads are at most \(C\) and the mass is \(Cv/k\ge78\). By Theorem~\ref{stable} there are at most nine distinct fours.
+
+\paragraph{Where the integer obstruction enters.}
+Every point belongs to at least four blocks since \(v>3k\) and its blocks together contain every point. Some point has exactly four labels, since otherwise \(5v\le15k\). In particular \(v\le4k\). If \(x\) points have the same four labels, their four blocks contain at least \(v+3x\) incidences. Thus \(x\le y=\fl{(4k-v)/3}\). At most \(9y\) points can use just four places. All others need at least five, so
+\[
+                   5v\le15k+9y .
+\]
+If \(y\le a\), this gives \(v\le3k+\fl{9a/5}\). If \(y>a\), its definition gives \(v\le4k-3(a+1)\). Both contradict \(v>B(k)\). For 91 points at capacity 27 we have \(y=5\). The impossible inequality \(455\le450\) means that even giving 45 points the cheaper type would leave five places missing.
+
+Section~\ref{construction} proves attainment. We use 27 as a sufficient starting capacity.
+
+\newpage
+\section{Why the grid persists}\label{stability}
+We prove Theorem~\ref{stable}. Call nine fours \emph{linear} if each pair meets in exactly one label. We first locate nine such fours in a smaller family, then show that the original family has no other four. Tightness of loads in the smaller family will be used only in the first step.
+
+\paragraph{Reducing the support.}
+Represent each type by a column of fifteen zeros and ones. Add an artificial singleton column for each label with spare capacity, weighted by the unused load there. Give each original column objective coefficient one and each artificial column zero. The objective is the mass of original types.
+
+If more than fifteen positive columns remain, their incidence vectors are linearly dependent. A dependence has both signs since each column is nonzero and nonnegative. Choose the direction that does not decrease the objective. Move until some weight first reaches zero and discard zero columns. Repeat. The load including artificial columns stays exactly \(C\) at every label.
+
+Delete the remaining artificial columns. The resulting family contains at most fifteen original types, with positive weights and mass at least as large as before. If fifteen types survive, every load is tight, meaning equal to \(C\).
+
+\begin{lemma}\label{sparse}
+An intersecting family as in Theorem~\ref{stable} with at most fifteen types, all loads tight if there are fifteen, contains nine linear fours.
+\end{lemma}
+
+\noindent Here is a guide to the proof. If there are \(t\) fours of total deficit \(D=\sum(5-w_p)\), counting incidences gives
+\[
+                    D\le5(t-9)+15/4 .
+\]
+This forces \(t\ge9\). Extra intersections spend part of this allowance. Appendix~\ref{counts} derives the local estimates and settles \(t=9\). Appendix~\ref{ranks} rules out \(t\ge11\). At \(t=10\), Appendix~\ref{ten} leaves five further sets of size five. Their repeated meetings form a graph with only three edges. Appendices~\ref{quints} and~\ref{void} exclude its possibilities.
+
+\paragraph{Returning to the original weights.}
+Keep nine linear fours from the lemma. All subsequent weights and loads in this section are those of the original family. Call a label \emph{active} if it occurs on one of the nine selected fours. Every type meets all nine. A label is on at most four of them, since the other three labels on each such four are disjoint. Consequently every type has at least three active labels.
+
+\newpage
+\subsection{From nine linear fours to an affine grid}\label{recovery}
+Suppose a label \(x\) is on four selected fours. Their union consists of thirteen labels and contains every active label. Indeed each of the five remaining fours must hit the four through \(x\) separately. Any triple hitting all nine contains \(x\), and likewise every other label of degree four.
+
+There is at most one such triple. It has six incidences with the fours through \(x\) and needs at least five more. Thus it includes a second label \(y\) of degree four. If there is a third such label it is forced. Otherwise the last label has degree three, and each of the five other fours meets the triple just once. The four through \(x,y\) must contain that last label. To see this, the four selected fours through \(y\) also contain all thirteen active labels in their union, so one of them contains the last label. On each selected four the sum of degrees is \(4+8=12\). The two remaining degrees on the four through \(x,y\) therefore sum to four, allowing at most one of degree three.
+
+Write \(T_3\) for the mass of types with exactly three active labels and \(W\) for total mass. Now \(4W-T_3\le13C\), so \(T_3\ge39/4\). All types contributing to \(T_3\) use the same triple. Summing the loads on any one of these types gives at least \(W+2T_3>4C\). It must therefore use both inactive labels too. Only one such type exists, and its loads sum to at least \(W+4T_3>5C\). This excludes degree four.
+
+All active labels now have degree three, by the degree sum of twelve. Regard the nine fours as points. Each of the twelve active labels is a line through three points, and two points determine one line. Of the four lines through a point off a given line, three meet it and one misses it. Thus the two lines disjoint from a given line partition the six exterior points. This gives four parallel classes. Two classes give coordinates, and the six remaining lines are distinct transversals, one per permutation of three symbols. These are exactly the lines of slopes \(1,-1\) modulo three.
+
+\paragraph{Could another four use an inactive label?}
+A type with just three active labels uses a parallel class. Now \(T_3\ge4W-12C\ge33\). Write \(A\) for total weight on all fours. Every type has size at least four since \(W>3C\), so \(A\ge5W-15C\ge165/4\). Let \(X_0\) be the weight on fours using just three active labels. In any class represented in \(T_3\), the contribution \(G\) of that class to \(T_3\) satisfies
+\[
+                  3G+A-X_0\le3C
+\]
+because every fully active four meets all the types contributing to \(G\) on the class itself.
+
+\newpage
+Two fours using different parallel classes and one inactive label apiece must share the inactive label. As \(T_3>C\), some type counted in \(T_3\) misses that label. Its class would have to equal both classes. Thus if \(X_0>0\) all such fours use one class, and there are at most three of them. A heaviest one has weight \(u\ge X_0/3\). Its inactive label must also carry all the mass counted by \(T_3\) outside the class. Therefore
+\[
+ T_3-G+u\le C,\qquad 3T_3+A\le6C .
+\]
+This is impossible since \(3T_3+A\ge561/4>558/4=6C\).
+
+\paragraph{Could another four use only lines?}
+With \(X_0=0\), each class carries at most \((3C-A)/3\le19/2\) of \(T_3\). Thus all four classes occur. A four consisting of lines must meet each class, so it has one line from each. Those lines cover the nine points with twelve incidences and six pairwise intersections. If \(m\) is the number of the four lines at a point, we have
+\[
+ \sum(m-1)=3,\qquad \sum\binom m2=6 .
+\]
+Equality in \(\binom m2\le2(m-1)\) at every point forces one point of multiplicity four. Thus the four is one of the nine selected types. This proves Theorem~\ref{stable}.\fin
+
+\subsection{The sharp bound and equality}
+Return to the weights at load at most 24. Discard zero weights. If the mass \(W\) is at least 81, multiplying all weights by \(C/24\) gives mass at least \(81C/24>78\). Hence at most nine fours occur. Summing loads, and then summing the four loads on each four, gives
+\[
+ 5W\le360+\sum_{p\text{ a four}}w_p
+       \le360+9(96-W)/3,\qquad W\le81 .
+\]
+Equality forces nine weights of 5, tight loads and size five for every larger type. Each four meets every other type exactly once. The nine fours are the grid just recovered. Each five-set covers its nine points exactly once, so uses three parallel lines and two extra labels. The loads give the margins of Theorem~\ref{main}.
+
+A pair covering with at least two points gives these weights by multiplying multiplicities by \(24/k\). At equality the multiplicity of each four is \(5k/24\), so \(24\mid k\). Conversely at \(k=24n\) take \(n\) copies of each point of the archived design. This proves the ratio and equality assertions.\fin
