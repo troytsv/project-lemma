@@ -1,8 +1,12 @@
 # Publication record for Problem 019
 
-## Version 2.0.0 · candidate of 12 December 2026
+## Version 2.0.0 · 12 December 2026
 
-This edition extends the integer classification to all prime fields and proves the uniform deletion theorem. See the [proof inventory](formal/theorem-contracts.json), [reader guide](GUIDE.md), [scope and attribution](solution/PRIORITY.md) and [reproduction instructions](formal/VERIFICATION.md). The two collision arguments have distinct module paths so neither can shadow the other. Sharpness of the deletion bounds concerns a single guarantee across all prime fields. Human peer review remains pending. Publication and hosted verification are separate steps.
+For six distinct points in a prime field with no nontrivial three-term arithmetic progression, the minimum number of distinct values of 2a−b settles at 26 from prime 53. Exactly four shapes minimize from prime 71, up to translation and nonzero scaling. For such sets over the integers or any prime field, at most 27 values guarantee a five-point subset with at most 21. The two deletion bounds are sharp uniformly over prime fields.
+
+The [release](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.0) and [paper](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.0/six-point-reflections-v2.0.0.pdf) correspond to [269168e08d99](https://github.com/troytsv/project-lemma/commit/269168e08d9992a73aa2a8709a1f97c88293e2f5). All three [verification jobs](https://github.com/troytsv/project-lemma/actions/runs/49032624056) and the [statement inventory](https://github.com/troytsv/project-lemma/actions/runs/49032624234) passed. The audit covered 166 Lean modules, 2,763 kernel declarations and 44 exact theorem types. Only propositional extensionality, classical choice and quotient soundness were permitted. The hosted audit matched the local verification on all 167 linked source hashes and the declaration and axiom reports.
+
+The [publication record](publication-actions/v2.0.0.github.release/outcome.json) confirms that the anonymous downloads matched the manifest and all 356 archive members matched the tagged tree. The [reader guide](GUIDE.md), [proof inventory](formal/theorem-contracts.json), [scope and attribution](solution/PRIORITY.md) and [reproduction instructions](formal/VERIFICATION.md) explain the result and the checks. When copying formulas use the [TeX source](paper/paper.tex) for exact signs and exponents. Some PDF readers lose these when extracting text. Independent human peer review is pending.
 
 ## Version 1.0.1 · 11 December 2026
 

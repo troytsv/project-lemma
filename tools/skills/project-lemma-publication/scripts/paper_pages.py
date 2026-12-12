@@ -187,7 +187,7 @@ READ_NEXT = {
     "001": ("017", "Why the optimal arrangement is unique"),
     "002": ("018", "What changes when the number of blocks is fixed"),
     "003": ("004", "What changes with five points"),
-    "004": ("019", "The six-point problem over the integers"),
+    "004": ("019", "Six-point minima and equality cases in prime fields"),
     "007": ("014", "How close the bound comes for a 121-gon"),
     "008": ("016", "The complete classification for all steps"),
     "010": ("011", "Sharper bounds for two rows"),
@@ -276,6 +276,9 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
     prior = EDITORIAL_PREDECESSORS.get(tag)
     previous_pdf = ""
+    if tag == "six-point-reflections-v2.0.0":
+        integer = "six-point-reflections-v1.0.1"
+        reader_links += f' · <a href="{PUBLIC}/releases/download/{integer}/{integer}.pdf">Earlier integer paper (v1.0.1 PDF)</a>'
     if prior:
         url = f"{PUBLIC}/releases/download/{prior}/{prior}.pdf"
         previous_pdf = f'\n      <p><a href="{url}">Previous version (v{prior.rsplit("-v", 1)[1]} PDF)</a></p>'
