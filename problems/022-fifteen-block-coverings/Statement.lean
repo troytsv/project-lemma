@@ -1,5 +1,5 @@
 import Applications47
-import Sharp15
+import Transport22
 
 /-!
 # Problem 022 · referee statements
@@ -181,5 +181,105 @@ def claim_arbitrary_support : Prop :=
     (∀ i : Fin 15, (∑ e ∈ A.filter (fun e => i ∈ e), W e) ≤ 93 / 4) →
     78 ≤ (∑ e ∈ A, W e) →
     (A.filter (fun e => e.card = 4)).card ≤ 9
+
+/-- Proof: `Stars15.Grid.converse`. -/
+def claim_all_real_arrays : Prop :=
+  ∀ A : Fin 4 → Fin 3 → ℝ,
+    (∀ i j, 0 ≤ A i j) →
+    (∀ i, (∑ j, A i j) = 9) →
+    (∀ j, (∑ i, A i j) = 12) →
+    let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>
+      {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),
+       Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}
+    let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>
+      {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),
+       Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),
+       Fin.ofNat 15 (12 + (ij.2 + 2).val)}
+    ∃ (S : Finset (Finset (Fin 15))) (w : Finset (Fin 15) → ℝ),
+      (∀ e, e ∈ S ↔ (∃ a, e = P a) ∨ (∃ b, 0 < A b.1 b.2 ∧ e = Q b)) ∧
+      (∀ a, w (P a) = 5) ∧ (∀ b, w (Q b) = A b.1 b.2) ∧
+      (∀ e ∉ S, w e = 0) ∧ (∀ e ∈ S, 0 < w e) ∧
+      (∀ e ∈ S, ∀ f ∈ S, (e ∩ f).Nonempty) ∧
+      (∑ e ∈ S, w e) = 81 ∧
+      (∀ x : Fin 15, (∑ e ∈ S.filter (fun e => x ∈ e), w e) = 24)
+
+/-- Proof: `Stars15.Grid.distinct`. -/
+def claim_grid_injective : Prop :=
+  let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>
+      {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),
+       Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}
+    let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>
+      {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),
+       Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),
+       Fin.ofNat 15 (12 + (ij.2 + 2).val)}
+    let E : ((Fin 3 × Fin 3) ⊕ (Fin 4 × Fin 3)) → Finset (Fin 15) := Sum.elim P Q
+    ∀ i j, E i = E j → i = j
+
+/-- Proof: `Stars15.Grid.meet`. -/
+def claim_grid_meet : Prop :=
+  let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>
+      {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),
+       Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}
+    let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>
+      {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),
+       Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),
+       Fin.ofNat 15 (12 + (ij.2 + 2).val)}
+    let E : ((Fin 3 × Fin 3) ⊕ (Fin 4 × Fin 3)) → Finset (Fin 15) := Sum.elim P Q
+    ∀ i j, (E i ∩ E j).Nonempty
+
+/-- Proof: `Stars15.Grid.point_size`. -/
+def claim_point_four : Prop :=
+  let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>
+      {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),
+       Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}
+    ∀ a, (P a).card = 4
+
+/-- Proof: `Stars15.Grid.cell_size`. -/
+def claim_omitting_five : Prop :=
+  let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>
+      {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),
+       Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),
+       Fin.ofNat 15 (12 + (ij.2 + 2).val)}
+    ∀ b, (Q b).card = 5
+
+/-- Proof: `Stars15.Grid.necessity`. -/
+def claim_grid_necessity : Prop :=
+  ∀ (A : Finset (Finset (Fin 15))) (w : Finset (Fin 15) → ℝ),
+    (∀ p ∈ A, ∀ q ∈ A, (p ∩ q).Nonempty) →
+    (∀ p ∈ A, 0 ≤ w p) →
+    (∀ x : Fin 15, (∑ p ∈ A.filter (fun p => x ∈ p), w p) ≤ 24) →
+    (∑ p ∈ A, w p) = 81 →
+    let S := A.filter (fun p => 0 < w p)
+    let W : Finset (Fin 15) → ℝ := fun p => if p ∈ A then w p else 0
+    ∃ (σ : Equiv.Perm (Fin 15)) (B : Fin 4 → Fin 3 → ℝ),
+      (∀ i j, 0 ≤ B i j) ∧ (∀ i, (∑ j, B i j) = 9) ∧
+      (∀ j, (∑ i, B i j) = 12) ∧
+      let P : Fin 3 × Fin 3 → Finset (Fin 15) := fun u =>
+        {Fin.ofNat 15 (0 + u.1.val), Fin.ofNat 15 (3 + u.2.val),
+         Fin.ofNat 15 (6 + (u.1 + u.2).val), Fin.ofNat 15 (9 + (u.1 - u.2).val)}
+      let Q : Fin 4 × Fin 3 → Finset (Fin 15) := fun b =>
+        {Fin.ofNat 15 (3*b.1.val), Fin.ofNat 15 (3*b.1.val + 1),
+         Fin.ofNat 15 (3*b.1.val + 2), Fin.ofNat 15 (12 + (b.2 + 1).val),
+         Fin.ofNat 15 (12 + (b.2 + 2).val)}
+      (∀ p, p ∈ S ↔ (∃ u, p = (P u).image σ) ∨
+        (∃ b, 0 < B b.1 b.2 ∧ p = (Q b).image σ)) ∧
+      (∀ u, W ((P u).image σ) = 5) ∧
+      (∀ b, W ((Q b).image σ) = B b.1 b.2) ∧
+      (∀ p ∉ S, W p = 0)
+
+/-- Proof: `Stars15.Grid.transport`. -/
+def claim_grid_transport : Prop :=
+  ∀ (A : Finset (Finset (Fin 15))) (w : Finset (Fin 15) → ℝ),
+    (∀ p ∈ A, ∀ q ∈ A, (p ∩ q).Nonempty) →
+    (∀ p ∈ A, 0 ≤ w p) →
+    (∀ x : Fin 15, (∑ p ∈ A.filter (fun p => x ∈ p), w p) ≤ 24) →
+    (∑ p ∈ A, w p) = 81 →
+    ∃ (σ : Equiv.Perm (Fin 15)) (B : Fin 4 → Fin 3 → ℝ),
+      (∀ i j, 0 ≤ B i j) ∧ (∀ i, (∑ j, B i j) = 9) ∧
+      (∀ j, (∑ i, B i j) = 12) ∧
+      A.filter (fun p => 0 < w p) =
+        (Stars15.Grid.support B).image (fun p => p.image σ) ∧
+      (∀ p : Finset (Fin 15),
+        (if p.image σ ∈ A then w (p.image σ) else 0) = Stars15.Grid.weight B p)
 
 end RefereeStatement

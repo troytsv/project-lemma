@@ -31,11 +31,11 @@ def read(path):
 
 def inputs():
     files = referee.module_sources(ROOT.parent)
-    if len(files) != 138 or len({n.casefold() for n in files}) != len(files):
-        raise ValueError("expected 138 distinct proof modules")
+    if len(files) != 148 or len({n.casefold() for n in files}) != len(files):
+        raise ValueError("expected 148 distinct proof modules")
     _, roots, claims = referee_statements.check_statement(ROOT.parent)
-    if len(claims) != 19:
-        raise ValueError("expected nineteen contracts")
+    if len(claims) != 26:
+        raise ValueError("expected twenty-six contracts")
     expected = read(ROOT / "provenance.json")["sha256"]
     inherited = {}
     graph = {}
@@ -60,7 +60,7 @@ def inputs():
             stack.extend(graph[name])
     if reached != files.keys():
         raise ValueError(f"unexpected proof modules: {files.keys() - reached}")
-    print("Matched all 55 inherited sources and the 138-module closure.", flush=True)
+    print("Matched all 55 inherited sources and the 148-module closure.", flush=True)
     return files, TopologicalSorter(graph)
 
 
@@ -69,7 +69,7 @@ def changed_source():
     changes = read(CHANGES)
     bad = changes["claims"]
     original = {c["theorem"]: c["type"] for c in claims}
-    if (changes["imports"] != imports or len(bad) != 28
+    if (changes["imports"] != imports or len(bad) != 43
             or len({c["id"] for c in bad}) != len(bad)
             or any(c["type"] == original[c["theorem"]] for c in bad)):
         raise ValueError("invalid negative controls")

@@ -11,6 +11,12 @@ Use the nine points of a three-by-three grid, with arithmetic modulo three. Labe
 
 Two grid points share a line. Every grid point meets each parallel class. Two pairs of the three extra labels always intersect. A line carries $3\cdot6+9=27$ points and each extra label carries 24. [Page 2](paper/paper.pdf#page=2) draws the four lines through one point.
 
+## Why the grid also describes equality
+
+The fractional bound allows real weights. At load 24 per label, the largest total weight is 81. Start with five copies at each grid point. The remaining 36 units of weight go into an array with four rows for the parallel classes and three columns for the omitted extra label. Each line already carries 15, so its row adds 9. Each extra must miss 12 of the 36, so its column sums to 12.
+
+Every nonnegative array with these margins works. A zero entry simply removes a type. Why must every optimum have this form? The proof recovers all four classes from the weighted sets. Take two classes as coordinates. Any two lines from different classes specify one point, since no two distinct points share two lines. The six remaining lines are exactly the six permutations of three symbols. This names the twelve lines, and numbering the three extras completes a single relabelling. [Theorem 2](paper/paper.pdf#page=2) shows the archived de Heer–Muir example. The [weight identity](formal/Transport22.lean) also covers missing types.
+
 ## Rule out 91
 
 Every point would need at least four labels, since three blocks cover at most 81 points. If $x$ points have the same four labels, the corresponding blocks require at least $91+3x$ places. They have only 108. Thus $x\le5$.

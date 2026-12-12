@@ -4,7 +4,7 @@ How many records can fifteen machines hold if every two records must appear toge
 
 **At capacity 27, the answer is 90.** Adding one more record requires a sixteenth machine. The fractional estimate alone allows 91. The obstruction comes from how often a point can have the same four block memberships.
 
-[Read the draft](paper/paper.pdf) · [Worked example and proof guide](GUIDE.md) · [Exact statements](Statement.lean) · [Verification](formal/VERIFICATION.md) · [Earlier work](solution/PRIORITY.md)
+[Read the preprint](paper/paper.pdf) · [Worked example and proof guide](GUIDE.md) · [Exact statements](Statement.lean) · [Verification](formal/VERIFICATION.md) · [Earlier work](solution/PRIORITY.md)
 
 ## The maximum
 
@@ -18,7 +18,7 @@ The formula is proved from 27 onward. The paper makes no claim about the earlies
 
 ## Equality and applications
 
-For pairwise intersecting nonempty subsets of fifteen labels with nonnegative real weights and load at most one per label, the greatest total weight is $27/8$. The paper describes every equality case after dropping zero weights. Jan de Heer and Steve Muir's 2011 covering already attained this ratio.
+For pairwise intersecting nonempty subsets of fifteen labels with nonnegative real weights and load at most one per label, the greatest total weight is $27/8$. After dropping zero weights, a single relabelling gives the nine grid types and a nonnegative four-by-three array. The [proof of Theorem 2](formal/Necessary22.lean) recovers the coordinates and the [converse](formal/Converse22.lean) works for every array with the stated margins. Jan de Heer and Steve Muir's 2011 covering already attained this ratio.
 
 The paper also determines where the minimum number of blocks changes from fourteen to fifteen and sixteen within a stated interval. At capacity 344 the answers are fourteen for 1,119–1,130 points, fifteen for 1,131–1,160 and sixteen for 1,161–1,180. The last endpoint is the reach of the construction.
 

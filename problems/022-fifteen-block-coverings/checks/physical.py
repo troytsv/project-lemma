@@ -168,6 +168,9 @@ def main():
     check_cover(design, 16, 344, 1180)
     print("Capacity 344: endpoints 1130, 1160, 1180. Checked covers at 1160, 1161 and 1180.")
     check_stars()
+    from grid import checks
+    checks()
+    print("Theorem 2: recovered a permutation on all 15 labels and tested all 32,768 subset weights in each of three examples.")
     reject_overload(fifteen(49, (3, 3, 3)), 15, 49, 165)
     changed = [row[:] for row in rows]
     changed[11][0], changed[11][5] = changed[11][5], changed[11][0]
