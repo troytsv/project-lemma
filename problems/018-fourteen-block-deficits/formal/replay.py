@@ -52,6 +52,7 @@ def sources():
             visit(name)
 
     visit("Mills018")
+    visit("Mills018.Completion.Transition")
     present = {
         path.relative_to(SOURCE).as_posix()
         for namespace in VENDORED
@@ -77,6 +78,12 @@ def check_contracts(lean, env, out):
         ("explicit-maximum", "364 ≤ k", "363 ≤ k", "cutoff 363 substituted for cutoff 364"),
         ("sharper-maximum", "112 ≤ k", "111 ≤ k", "cutoff 111 substituted for cutoff 112"),
         ("reduced-list", "90, 111}", "90, 110}", "capacity 110 substituted for 111"),
+        ("cutoff", "7 ≤ k", "6 ≤ k", "six without historical premises"),
+        ("first-fifteen", " + 1", " + 2", "second order substituted for the first"),
+        ("transition", "13 * k < 4", "13 * k ≤ 4", "closed lower endpoint"),
+        ("historical", "Fin 19", "Fin 18", "changed historical premise"),
+        ("real-copy", "1320 ≤", "1319 ≤", "a smaller required mass"),
+        ("minimum-295", "} 15", "} 14", "fourteen substituted at order 295"),
     ]
     for ident, before, after, label in controls:
         claim = next(claim for claim in original["claims"] if claim["id"] == ident)

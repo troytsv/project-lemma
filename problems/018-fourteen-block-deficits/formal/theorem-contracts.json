@@ -1,6 +1,7 @@
 {
   "imports": [
-    "Mills018"
+    "Mills018",
+    "Mills018.Completion.Transition"
   ],
   "claims": [
     {
@@ -142,6 +143,131 @@
       "id": "remaining-above",
       "theorem": "Mills018.Threshold.remaining_above",
       "type": "let physical : ℕ → ℕ → Prop := fun k v =>\n  ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i\nlet order : ℕ → ℕ := fun k =>\n  23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0)\n∀ {K : ℕ}, 7 ≤ K →\n  ((∀ k : ℕ, K ≤ k → IsGreatest {v : ℕ | physical k v} (order k)) ↔\n    ∀ t ∈ Mills018.Threshold.remainingTests, K ≤ t → ¬ physical t (23 * t / 7))"
+    },
+    {
+      "id": "tightness",
+      "theorem": "Mills018.Threshold.End27.tight_sparse",
+      "type": "∀ {C : ℝ} (s : Finset (Finset (Fin 14))) (w : Finset (Fin 14) → ℝ),\n  (∀ p ∈ s, ∀ q ∈ s, (p ∩ q).Nonempty) → (∀ p ∈ s, 0 < w p) →\n  C < (∑ p ∈ s, w p) → (∀ i : Fin 14, (∑ p ∈ s, if i ∈ p then w p else 0) ≤ C) →\n  ∃ (t : Finset (Finset (Fin 14))) (v : Finset (Fin 14) → ℝ), t ⊆ s ∧ t.card ≤ 14 ∧\n    (∀ p ∈ t, 0 < v p) ∧ (∑ p ∈ s, w p) ≤ (∑ p ∈ t, v p) ∧\n    (∀ i : Fin 14, (∑ p ∈ t, if i ∈ p then v p else 0) ≤ C) ∧\n    (t.card = 14 → ∀ i : Fin 14, (∑ p ∈ t, if i ∈ p then v p else 0) = C)"
+    },
+    {
+      "id": "real-copy",
+      "theorem": "Mills018.Threshold.End27.real_copy",
+      "type": "∀ (s : Finset (Finset (Fin 14))) (w : Finset (Fin 14) → ℝ),\n  (∀ p ∈ s, ∀ q ∈ s, (p ∩ q).Nonempty) → (∀ p ∈ s, 0 < w p) →\n  1320 ≤ (∑ p ∈ s, w p) → (∀ i : Fin 14, (∑ p ∈ s, if i ∈ p then w p else 0) ≤ 405) →\n  ∃ e : Equiv.Perm (Fin 14), ∀ p ∈ L14.witness, e.finsetCongr p ∈ s"
+    },
+    {
+      "id": "positive-copy",
+      "theorem": "Mills018.Threshold.End27.positive_copy",
+      "type": "∀ {k v : ℕ} (s : Finset (Finset (Fin 14))) (n : Finset (Fin 14) → ℕ), 2 ≤ v →\n  (∀ p ∈ s, ∀ q ∈ s, (p ∩ q).Nonempty) → (∑ p ∈ s, n p) = v →\n  (∀ i : Fin 14, (∑ p ∈ s, if i ∈ p then n p else 0) ≤ k) → 88 * k ≤ 27 * v →\n  ∃ e : Equiv.Perm (Fin 14), ∀ p ∈ L14.witness, e.finsetCongr p ∈ s ∧ 0 < n (e.finsetCongr p)"
+    },
+    {
+      "id": "density-ceiling",
+      "theorem": "Mills018.Threshold.End27.near_upper",
+      "type": "∀ {k v : ℕ}, 2 ≤ v →\n  (∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →\n  88 * k ≤ 27 * v → v ≤ 23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0)"
+    },
+    {
+      "id": "only-failure",
+      "theorem": "Mills018.Threshold.End27.only_failure",
+      "type": "∀ {k v : ℕ}, 6 ≤ k →\n  (∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i) →\n  23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0) < v → k = 6 ∧ v = 19"
+    },
+    {
+      "id": "cutoff",
+      "theorem": "Mills018.Threshold.End27.maximum_7",
+      "type": "∀ {k : ℕ}, 7 ≤ k →\n  IsGreatest {v : ℕ | ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i}\n    (23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0))"
+    },
+    {
+      "id": "least",
+      "theorem": "Mills018.Threshold.End27.least_cutoff",
+      "type": "let physical : ℕ → ℕ → Prop := fun k v =>\n  ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i\nlet order : ℕ → ℕ := fun k =>\n  23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0)\n(¬ physical 5 16) → (¬ physical 6 19) →\n IsLeast {K : ℕ | ∀ k : ℕ, K ≤ k → IsGreatest {v : ℕ | physical k v} (order k)} 6"
+    },
+    {
+      "id": "order-15",
+      "theorem": "Mills018.Threshold.End27.maximum_15",
+      "type": "IsGreatest {v : ℕ | ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ 15) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 48"
+    },
+    {
+      "id": "order-19",
+      "theorem": "Mills018.Threshold.End27.maximum_19",
+      "type": "IsGreatest {v : ℕ | ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ 19) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 61"
+    },
+    {
+      "id": "order-23",
+      "theorem": "Mills018.Threshold.End27.maximum_23",
+      "type": "IsGreatest {v : ℕ | ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ 23) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 74"
+    },
+    {
+      "id": "order-27",
+      "theorem": "Mills018.Threshold.End27.maximum_27",
+      "type": "IsGreatest {v : ℕ | ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ 27) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 87"
+    },
+    {
+      "id": "order-90",
+      "theorem": "Mills018.Threshold.End27.maximum_90",
+      "type": "IsGreatest {v : ℕ | ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ 90) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 294"
+    },
+    {
+      "id": "construction",
+      "theorem": "Mills018.Threshold.End27.fifteen_cover",
+      "type": "∀ {k v : ℕ}, 13 ≤ k → k ≤ v → v ≤ 10 * k / 3 - (if k = 16 ∨ k = 25 then 1 else 0) →\n ∃ B : Fin 15 → Finset (Fin v), (∀ i, (B i).card = k) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i"
+    },
+    {
+      "id": "nonempty",
+      "theorem": "Mills018.Threshold.End27.band_nonempty",
+      "type": "∀ {k : ℕ}, 26 ≤ k → 23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0) < 10 * k / 3"
+    },
+    {
+      "id": "exact-band",
+      "theorem": "Mills018.Threshold.End27.exact_band",
+      "type": "∀ {k v : ℕ}, 26 ≤ k → 23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0) < v → v ≤ 10 * k / 3 →\n IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin v), (∀ i, (B i).card = k) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15"
+    },
+    {
+      "id": "exact-strip",
+      "theorem": "Mills018.Threshold.End27.exact_strip",
+      "type": "∀ {k v : ℕ}, 13 ≤ k → 23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0) < v → v ≤ 10 * k / 3 - (if k = 16 ∨ k = 25 then 1 else 0) →\n IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin v), (∀ i, (B i).card = k) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15"
+    },
+    {
+      "id": "minimum-49",
+      "theorem": "Mills018.Threshold.End27.exact_49_15",
+      "type": "IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin 49), (∀ i, (B i).card = 15) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15"
+    },
+    {
+      "id": "minimum-62",
+      "theorem": "Mills018.Threshold.End27.exact_62_19",
+      "type": "IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin 62), (∀ i, (B i).card = 19) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15"
+    },
+    {
+      "id": "minimum-75",
+      "theorem": "Mills018.Threshold.End27.exact_75_23",
+      "type": "IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin 75), (∀ i, (B i).card = 23) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15"
+    },
+    {
+      "id": "minimum-88",
+      "theorem": "Mills018.Threshold.End27.exact_88_27",
+      "type": "IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin 88), (∀ i, (B i).card = 27) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15"
+    },
+    {
+      "id": "minimum-295",
+      "theorem": "Mills018.Threshold.End27.exact_295_90",
+      "type": "IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin 295), (∀ i, (B i).card = 90) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15"
+    },
+    {
+      "id": "padding",
+      "theorem": "Mills018.Threshold.End27.historical_exclusion",
+      "type": "∀ {v k : ℕ}, k ≤ v → IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin v), (∀ i, (B i).card = k) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15 →\n  ¬ (∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v), (∀ i, (B i).card ≤ k) ∧\n    ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i)"
+    },
+    {
+      "id": "historical",
+      "theorem": "Mills018.Threshold.End27.least_from_covering_numbers",
+      "type": "let physical : ℕ → ℕ → Prop := fun k v =>\n  ∃ b : ℕ, b ≤ 14 ∧ ∃ B : Fin b → Finset (Fin v),\n    (∀ i, (B i).card ≤ k) ∧ ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i\nlet order : ℕ → ℕ := fun k =>\n  23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0)\nIsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin 16), (∀ i, (B i).card = 5) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15 → IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin 19), (∀ i, (B i).card = 6) ∧\n  ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15 →\n IsLeast {K : ℕ | ∀ k : ℕ, K ≤ k → IsGreatest {v : ℕ | physical k v} (order k)} 6"
+    },
+    {
+      "id": "transition",
+      "theorem": "Mills018.Threshold.End27.transition",
+      "type": "∀ {k v : ℕ}, 13 ≤ k → 13 * k < 4 * v → 3 * v ≤ 10 * k →\n  IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin v), (∀ i, (B i).card = k) ∧\n    ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i}\n    (if v ≤ 23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0) then 14 else 15)"
+    },
+    {
+      "id": "first-fifteen",
+      "theorem": "Mills018.Threshold.End27.first_fifteen",
+      "type": "∀ {k : ℕ}, 13 ≤ k →\n  let m := 23 * k / 7 - (if k % 21 ∈ ({1, 2, 6, 7, 11, 14, 15, 18, 19} : Finset ℕ) then 1 else 0) + 1\n  13 * k < 4 * m ∧ 3 * m ≤ 10 * k ∧\n    IsLeast {v : ℕ | k ≤ v ∧\n      IsLeast {b : ℕ | ∃ B : Fin b → Finset (Fin v), (∀ i, (B i).card = k) ∧\n        ∀ x y, x ≠ y → ∃ i, x ∈ B i ∧ y ∈ B i} 15} m"
     }
   ]
 }

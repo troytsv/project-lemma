@@ -1,5 +1,11 @@
 # Publication record
 
+## Version 5.0.0 · 12 December 2026
+
+This edition resolves the thirteen capacities left by version 4.0.1. [Theorem 1](paper/paper.pdf) determines the fourteen-block maximum for every $k\ge7$ and the transition to fifteen blocks for $k\ge13$ with $13k<4v$ and $3v\le10k$. The first order requiring fifteen is $T(k)+1$ for $k\ge13$. The least threshold of six for the maximum uses $C(16,5,2)=C(19,6,2)=15$ from [Gordon and Stinson](https://dmgordon.org/papers/hcd.pdf#page=4). The [formal implication](formal/Mills018/Completion/Historical.lean) takes both statements as hypotheses.
+
+The [verification guide](formal/VERIFICATION.md) covers all 53 contracts and the independent construction checks. The [prior-work comparison](solution/PRIORITY.md) identifies the earlier results and designs. This preprint has not undergone independent human peer review. The previous releases below retain their original statements and artifacts.
+
 ## Version 4.0.1 · 11 December 2026
 
 The manuscript puts the effective cutoff theorem first, works through capacity 111 and gives a map of the proof. The mathematical results, Lean proofs and certificates match v4.0.0. Independent human peer review is pending.
