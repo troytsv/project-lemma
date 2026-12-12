@@ -21,3 +21,21 @@ An anonymous download verified the PDF, source ZIP and checksum manifest against
 | dihedral-two-coset-obstruction-v1.0.0.pdf | `875b1761a9ec1db9ea8b5250cf38f06e2111c41324ff390f31aa13c204064032` |
 | dihedral-two-coset-obstruction-v1.0.0-sources.zip | `e0521d292e7941fa433329658a2e0b729d1383d3d104e98af761f7c82c0f6cef` |
 | SHA256SUMS.txt | `3a97fe6877443b2ba4fbe2dc0d067695a593950d62f8f600931f7fcd8df9aae1` |
+
+## Verified public release v2.0.0
+
+*Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases*, version 2.0.0, published 2026-12-12. [Published release](https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.0) · [Tagged source](https://github.com/troytsv/project-lemma/tree/dihedral-two-coset-obstruction-v2.0.0/problems/020-dihedral-two-coset-obstruction)
+
+All three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/48895778958/attempts/1) passed at the exact tagged commit [`e86b4f303f26`](https://github.com/troytsv/project-lemma/commit/e86b4f303f268bfc8fb2e3c4f94eb97b6c928f35). The hosted source archive audit covered 97 Lean modules, 17248 kernel declarations and 7 exact contracts. Anonymous downloads matched all three release digests and all 241 source archive members matched the tagged tree.
+
+| Asset | SHA-256 |
+| --- | --- |
+| dihedral-two-coset-obstruction-v2.0.0.pdf | `874b56f824bdc2fe55465ce24fe7203d16cd533fd6be87c67048290d28e38bd1` |
+| dihedral-two-coset-obstruction-v2.0.0-sources.zip | `61a5658e7e38a1372337abd74c45183cf2e78302597fd6d6c71ce916df548193` |
+| SHA256SUMS.txt | `8b05fadc2f60b00d39d668f221e458b8c25970ac57334aa58fb8d43a6f845c39` |
+
+## Main proof audit for v2.0.0
+
+The [Problem 020 main workflow](https://github.com/troytsv/project-lemma/actions/runs/48895778958/attempts/1) and the [statement inventory](https://github.com/troytsv/project-lemma/actions/runs/48895799462/attempts/1) passed at `e86b4f303f268bfc8fb2e3c4f94eb97b6c928f35`. The release tag points to that same commit. The [manuscript](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.0/dihedral-two-coset-obstruction-v2.0.0.pdf) is dated 11 December 2026. The GitHub release followed on 12 December.
+
+An earlier Linux replay reached Lean's memory limit. A [single-module measurement](https://github.com/troytsv/project-lemma/actions/runs/48894528438) informed the revised budget. The successful run measured two representative blocks first and reused their checked outputs within that run. It verified the full archive in 59.93 CPU minutes with a peak resident size of 4,365,976 KiB. The [proof audit](https://github.com/troytsv/project-lemma/actions/runs/48895778958/job/150373790230) checked the seven exact statements and their axiom dependencies. Independent human peer review remains pending.
