@@ -1,4 +1,48 @@
-# Why six progression-free points need 26 reflections
+# When reflections wrap around
+
+Take the six residues 0, 1, 3, 4, 10 and 28 modulo 47. Reflecting 1 about 3 gives 5. Reflecting 4 about 28 gives 52, which is also 5 modulo 47. Each ordered pair (a,b) contributes the residue of 2a−b. Reflecting each point about itself counts too.
+
+These six points have no nontrivial three-term arithmetic progression. Their 36 ordered pairs give 30 different values on the integer line, but only 25 modulo 47.
+
+```python
+A = {0, 1, 3, 4, 10, 28}
+assert all((2*a-b) % 47 not in A for a in A for b in A if a != b)
+R = {2*a-b for a in A for b in A}
+assert (len(R), len({r % 47 for r in R})) == (30, 25)
+```
+
+## Two different cutoffs
+
+At 47, 25 is the minimum. At every prime from 53 onward the minimum is 26, just as it is for six progression-free integers. Yet at 67 the set {0,1,3,21,26,36} ties at 26 and has no integer minimizing shape. Only from prime 71 onward do the four integer shapes give every minimum. This distinguishes the value of an optimum from the structure of its solutions. The [exception table](checks/prime/EXCEPTIONS.md) gives every earlier minimizing class, starting at 19.
+
+## Why removing one point helps
+
+With at most 26 distinct reflections, a counting argument lets us delete a point and leave at most 21 values. At 27 the counting argument alone allows all six deletions to leave 22. The paper studies the pairs responsible for repeated values and rules out that equality case.
+
+For example, take {14,17,26,19,25,0} modulo 37. Erase 14 from **both** positions of the ordered pairs. The value 11 survives because 2·0−26 gives the same residue as 2·14−17. The value 2 disappears. Six values disappear in all, leaving 21. None of the other deletions does better. At 43 the set {0,3,12,5,11,25} gives 28 values and every deletion leaves 22. These examples set limits for a theorem required to work at every prime.
+
+## Finding the sixth point again
+
+For p≥83 the five remaining points of a potential minimum can be put into a catalogue of 144 short integer lists by translation and nonzero scaling. In these coordinates let the missing point be z. Each new reflection is one of z, 2z−b or 2b−z for a surviving b. Old reflections are constants. At least 30 distinct affine functions now give at most 26 values. Two with different slopes agree, so z solves a linear equation whose coefficient has absolute value 1, 2 or 3.
+
+Clearing that coefficient gives six integer labels within an interval of width 72. All their reflections lie within width 216. Above 216, distinct integer values in this interval stay distinct modulo the prime, so the earlier integer theorem applies. The [proof map](solution/CLAIMS.md) and [finite checks](formal/Verified.lean) explain how the smaller primes are covered. The sharp deletion theorem also makes the five-point method available one score higher. The present classification concerns minimizers.
+
+## Why the shapes survive a change of model
+
+[Lev's theorem](https://doi.org/10.1007/s00493-008-2299-8) already gives a model preserving three-term sum equalities over the integers for six points when p>243. A collision 2a−b=2c−d means a+a+d=c+c+b. Hence that model preserves the minimum question. Recovering the affine shapes takes another step.
+
+Label the points by their positions in the four integer examples below, translate the first point to zero and write the others as a,b,c,d,e in that order. Each equation in the table holds on the corresponding integer row and can be written as equality of two sums of three terms, padding with zeros. The same equations therefore hold for the field labels.
+
+| Row | Equations | Scale |
+| --- | --- | --- |
+| 1 | b=3a, c=2b+a, d=2a+c, e=2c−2a | a |
+| 2 | c=2a+b, c=2b−2a, d=a+2b, e=2c−2a | a |
+| 3 | 3a=2b, c=2a+b, d=a+2b, e=2c−2a | b−a |
+| 4 | c=3a, 2b=c+2a, d=b+2a, e=2d−b−a | c−b |
+
+For instance, in row 3 the equality 3a=2b gives a=2(b−a) and b=3(b−a). Substitution gives the other three labels as 7, 8 and 10 times this same nonzero scale. This explains the earlier large-prime implication. Our proof gives an explicit lift and determines exactly where the exceptional cases end.
+
+## The integer starting point
 
 Take six distinct integers. For every ordered pair \((a,b)\), reflect \(b\)
 through \(a\). The result is \(2a-b\). The pair \((a,a)\) contributes \(a\)
@@ -32,48 +76,4 @@ be written using integer parameters from its representative. Each
 representative contains zero and a pair a unit distance apart. Their images
 reveal the translation and the scale as integers.
 
-## Why an unbounded problem has a finite proof
-
-Suppose a six-point set has at most 26 reflections. There is some point you
-can remove so that the remaining five points have at most 21 reflections.
-To see the averaging behind this, count for each off-diagonal reflection
-value how many one-point deletions leave it present. A value made by just
-one pair survives exactly four deletions. A value made by \(m\ge2\) pairs
-survives at most six, which is at most \(2m+2\). The 30 pairs produce at most
-20 values, so the six deletions preserve at most \(2\cdot30+2\cdot20=100\)
-off-diagonal values in all. If every deletion had at least 17 off-diagonal
-values, the total would be at least 102. Some deletion therefore has at most
-16 off-diagonal values plus its five original points.
-
-For five points, the 20 off-diagonal expressions are linear forms in the
-four gaps between consecutive points. Each collision gives an equation
-among the gaps. If there are at most 16 different values, the collision
-equations force the four gaps into a fixed ratio. Checking the ratios
-produces 144 primitive five-point lists in increasing order. The largest
-diameter in that catalogue is 24. The proof gets this bound from the
-collision equations, so the search needs no initial bound on the diameter.
-
-Put the missing point back and call its normalized coordinate \(z\). Every
-reflection is an affine function of \(z\), with slope \(-1,0,1\), or \(2\).
-The five-point catalogue ensures that each base gives more than 26 distinct
-functions. For a particular \(z\) to leave at most 26 values, two of these
-functions must meet. Their slopes differ by 1, 2, or 3, so multiplying by six
-clears all possible denominators in the candidate list.
-
-For example, the base \(\{0,2,3,7,8\}\) admits the fractional candidate
-\(z=-1/2\). The reflection \(2z-7\) then equals \(2\cdot 0-8=-8\). Doubling
-all six coordinates gives the integer set \(\{-1,0,4,6,14,16\}\). It is
-progression-free and produces 27 reflections, one above the minimum.
-
-## How this connects to Problem 004
-
-Problems 004 and 019 count the same kind of reflection and distinguish
-the original points from the off-diagonal values. Problem 004's sharp
-five-point results concern prime fields, where distinct integer values
-can coincide modulo a prime. It uses reflection growth to study a critical
-restricted sumset endpoint. In the integer catalogue here,
-\(\{0,1,3,7,9\}\) has the smallest reflection count, 19. This set
-occurs inside our first six-point witness when we delete 12. Problem 019
-classifies all six-point minimizers by asking for every five-point base
-with at most 21 reflections, then checking which sixth points can be added.
-[Problem 004](https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.1)
+[Read the preprint](paper/paper.pdf) · [Run the checks](formal/VERIFICATION.md) · [Earlier integer guide](https://github.com/troytsv/project-lemma/blob/six-point-reflections-v1.0.1/problems/019-six-point-reflections/GUIDE.md) · [Contributions](https://github.com/troytsv/project-lemma/blob/six-point-reflections-v2.0.0/AI_DISCLOSURE.md)

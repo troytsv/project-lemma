@@ -1,8 +1,18 @@
-# Reflections of Six Progression-Free Integers
+# Reflections of Six Progression-Free Points in Prime Fields
 
-Choose six integers with no three distinct members in arithmetic progression. For each ordered pair, reflect the second point through the first. The 36 pairs give **at least 26 distinct integers**.
+How few different points can you get by reflecting each of six points about each of the six? Work modulo a prime p. Require six distinct points with no nontrivial three-term arithmetic progression. Count the distinct values of 2a−b for all ordered pairs, including a=b.
 
-Exactly four sets attain the minimum up to translation and nonzero scaling. Every integer equality case is a translate of a nonzero integer multiple of one of the following sets.
+**Such sets first exist at p=19. The minimum settles at 26 from p=53. Exactly four shapes attain it from p=71.** Two sets have the same shape if translation and nonzero scaling carry one to the other. At 67 a fifth shape still ties the minimum. At 47 the minimum is only 25.
+
+[Paper](paper/paper.pdf) · [Worked examples](GUIDE.md) · [Every class below 71](checks/prime/EXCEPTIONS.md) · [Theorem statements](Statement.lean) · [Proof map](solution/CLAIMS.md) · [Reproduction](formal/VERIFICATION.md)
+
+## What deletion guarantees
+
+For a progression-free set of six integers or six points in any prime field, at most 27 reflection values guarantee that some five-point subset gives at most 21. Both constants are best possible **uniformly over prime fields**. At 37 the best deletion can leave 21 values from 27. At 43 a set with 28 values leaves 22 however we delete one point. See the [endpoint proof](formal/ExactContract.lean).
+
+## The four stable shapes
+
+For every prime p≥71 there are exactly 5p(p−1)/2 minimizing subsets. They are all affine images of the four integer examples below, reduced modulo p. The [earlier integer paper](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.1) proves the integer classification without a diameter bound.
 
 | Representative | Consecutive gaps |
 | --- | --- |
@@ -11,6 +21,6 @@ Exactly four sets attain the minimum up to translation and nonzero scaling. Ever
 | {0, 2, 3, 7, 8, 10} | 2, 1, 4, 1, 2 |
 | {0, 2, 5, 6, 9, 11} | 2, 3, 1, 3, 2 |
 
-The proof covers every diameter. Deleting one point reduces any potential equality case to a member of a finite five-point catalogue. Restoring the sixth point amounts to intersecting lines of four possible slopes. A separate computation in the five gaps between all six points recovers the same four classes. Historical priority remains open to correction. Independent human peer review is pending.
+[Prime classification](formal/PrimeReflections.lean) · [Deletion theorem](formal/SharpDeletion.lean) · [Integer theorem](formal/Reflection019.lean) · [Priority and scope](solution/PRIORITY.md) · [Edition history](PUBLICATION.md)
 
-[Paper](paper/paper.pdf) · [Reader’s guide](GUIDE.md) · [Physical theorem](formal/Reflection019.lean) · [Exact contracts](formal/theorem-contracts.json) · [Reproduction](formal/VERIFICATION.md) · [Prior work](solution/PRIORITY.md) · [Publication record](PUBLICATION.md)
+This is a research preprint. Historical priority remains open to correction. Independent human peer review is pending.

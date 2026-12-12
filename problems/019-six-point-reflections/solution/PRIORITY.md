@@ -1,4 +1,18 @@
-# Priority review for the six-point integer reflection problem
+# Prior results and the scope of the six-point classification
+
+## Prime fields and single-point deletion
+
+The 12 December 2026 comparison covered sums of dilates, inverse additive problems, reflection sets, rectification, progression-free sets, single-element deletion, unique sums and restricted critical pairs. The question concerns a single six-element set with no nontrivial three-term progression. We minimize the full image of its ordered pairs under (a,b) ↦ 2a−b, including the diagonal. For deletion we remove the same point from both positions.
+
+[Lev, Theorem 1 (2008)](https://doi.org/10.1007/s00493-008-2299-8) supplies an order-three Freiman model in the integers for six points at primes above 243. Together with the [earlier integer theorem](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.1) this gives the numerical minimum there. The [guide](../GUIDE.md) explains the rigidity needed to recover the affine classes. The present contribution includes the full low-prime classification, the last failures at 47 and 67, the sharp thresholds 53 and 71 and the uniform deletion result.
+
+- [Conlon and Lim, Theorem 1.1 (2024)](https://arxiv.org/pdf/2409.17112v1#page=2) consider fixed density with dilation tending to infinity. Here the cardinality and coefficient are fixed.
+- [Zhang and Li, Theorem 1.1 and Table 1 (20 September 2026)](https://arxiv.org/pdf/2609.23343v1#page=4) require two distinct sets in a restricted sumset equality. [Li, Long and Liang, Theorem 4.8 (26 November 2026 revision)](https://arxiv.org/pdf/2609.10148v4#page=8) assume a restricted critical pair. Their necessary bound of 3|B|−1 is 17 for a six-point B and requires a partner. We assume no partner.
+- [Plagne (2001)](https://doi.org/10.1006/jnth.2000.2592) studies the order of an asymptotic additive basis after deleting one element. [Bedert (2024)](https://doi.org/10.1007/s00493-023-00069-w) studies ordinary sums with unique representations. [Bollobás, Leader and Tiba (2025)](https://doi.org/10.1007/s11856-025-2736-z) give lower bounds on the sumset retained after shrinking one summand. Our result guarantees an upper bound for the best deletion from both arguments of the same signed form.
+
+No matching full classification or synchronized deletion result was located in the sources examined. The earlier search of the Left to Solve registry was incomplete. Historical priority remains open to correction. Independent human peer review is pending.
+
+## Earlier integer review
 
 Checked 11 December 2026. The target is the minimum of
 \(R(A)=\{2a-b:a,b\in A\}\) over six-element subsets of \(\mathbb Z\)
@@ -7,9 +21,9 @@ minimizers up to translation and nonzero scaling when both sets are integral.
 The strongest numerical consequence of the published results verified here is
 \(|R(A)|\ge20\). I found no source proving the sharp value 26 or
 classifying its equality cases. Historical priority remains open. The
-[six-point paper](../paper/paper.pdf) proves its classification for every input diameter.
+[integer paper](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v1.0.1/six-point-reflections-v1.0.1.pdf) proves its classification for every input diameter.
 
-## Applicable earlier results
+### Applicable earlier results
 
 - Hamidoune and Plagne's proof partitions a primitive set into residue classes
   to show \(|A+t\cdot A|\ge3|A|-2\) for integral \(|t|\ge2\).
@@ -80,7 +94,7 @@ classifying its equality cases. Historical priority remains open. The
   in a specified interval or group. The project image uses both
   orientations and includes the diagonal. [Csajbók–Nagy, Definitions 1.5–1.8 and Theorem 1.11](https://arxiv.org/html/2401.06283v3) · [Moy–Rolnick, §2](https://arxiv.org/abs/1502.06013).
 
-## Relationship to the restricted-sumset work and catalogue evidence
+### Relationship to the restricted-sumset work and catalogue evidence
 
 Li–Long–Liang v4 Theorem 4.8 starts with a critical prime-field pair
 \((A,B)\) with ordinary sumset of size \(p-1\) and
@@ -115,7 +129,7 @@ searched. The mathematical conclusion for any later checked result should
 state the precise six-point scope and describe historical priority as
 undetermined.
 
-## Bounded cross-check
+### Bounded cross-check
 
 An independent JavaScript loop visited every sorted six-set with minimum
 0 and maximum at most 32. It tested progression-freeness by all ordered

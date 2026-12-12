@@ -1,5 +1,9 @@
 # Publication record for Problem 019
 
+## Version 2.0.0 · candidate of 12 December 2026
+
+This edition extends the integer classification to all prime fields and proves the uniform deletion theorem. See the [proof inventory](formal/theorem-contracts.json), [reader guide](GUIDE.md), [scope and attribution](solution/PRIORITY.md) and [reproduction instructions](formal/VERIFICATION.md). The two collision arguments have distinct module paths so neither can shadow the other. Sharpness of the deletion bounds concerns a single guarantee across all prime fields. Human peer review remains pending. Publication and hosted verification are separate steps.
+
 ## Version 1.0.1 · 11 December 2026
 
 Restoring the sixth point in the first equality case shows where seven new reflections arise. A second crossing illustrates how the progression condition filters candidates.
@@ -12,7 +16,7 @@ The paper determines the minimum of the reflection image of six progression-free
 
 The manuscript, exact classifiers and proof sources are distributed with the problem. The three independent calculations agree on the equality representatives. The [scope audit](solution/INDEPENDENT.md) documents the fractional boundary control and distinguishes the unbounded search from its diameter-limited checks. The [verification guide](formal/VERIFICATION.md) identifies the physical contracts and the role of each proof module.
 
-## Verified public release
+## Verified version 1.0.0 release
 
 The three [hosted verification jobs](https://github.com/troytsv/project-lemma/actions/runs/48885870645) passed at the tagged commit [ebcc2008139d](https://github.com/troytsv/project-lemma/commit/ebcc2008139d6909b587eef0a2fbdd37fb173bea). The clean Lean build checked 32 proof modules, all 14 theorem contracts and their axiom dependencies. Each of eight deliberately altered contracts failed its expected type check. The workflow includes a downloadable audit of the declarations in every compiled proof module.
 

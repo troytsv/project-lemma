@@ -1,6 +1,6 @@
 {
   "imports": [
-    "Reflection019"
+    "Edition019"
   ],
   "claims": [
     {
@@ -72,6 +72,156 @@
       "id": "collision-multiplicity",
       "theorem": "Reflection019.Extension.crossing_mass",
       "type": "∀ {b : List ℤ}, (Reflection019.Extension.laws b).Nodup → ∀ {z : ℚ} {t : ℤ}, (t : ℚ) = 6 * z →\n  let A := insert z (b.toFinset.image (fun x : ℤ => (x : ℚ)))\n  ((Finset.product A A).image (fun q : ℚ × ℚ => 2 * q.1 - q.2)).card ≤ 26 →\n    (Reflection019.Extension.laws b).length - 26 ≤ (Reflection019.Extension.rootBag (Reflection019.Extension.laws b)).count t"
+    },
+    {
+      "id": "prime-admissible-existence",
+      "theorem": "PrimeReflections.exists_iff",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  (∃ A : Finset (ZMod p), A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b)) ↔ 19 ≤ p"
+    },
+    {
+      "id": "prime-minimum-physical",
+      "theorem": "LiteralAudit019.raw_minimum",
+      "type": "∀ (p : ℕ) [Fact p.Prime] (m : ℕ),\n  ((∀ A : Finset (ZMod p), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  m ≤ ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card) ∧\n (∃ A : Finset (ZMod p), A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card = m)) ↔ 19 ≤ p ∧ m = (if p = 19 then 18 else if p = 23 ∨ p = 31 then 21\n   else if p = 29 then 23 else if p = 37 then 24\n   else if p = 41 ∨ p = 43 ∨ p = 47 then 25 else 26)"
+    },
+    {
+      "id": "prime-minimizers-all-orbits",
+      "theorem": "PrimeReflections.equality",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  ∀ A : Finset (ZMod p),\n  (A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧ ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card = Classification019.value p) ↔\n    ∃! xs : List ℕ, xs ∈ Classification019.winners p ∧ ∃ t d : ZMod p, d ≠ 0 ∧ A = ((xs.map (fun n : ℕ => (n : ZMod p))).toFinset).image (fun z : ZMod p => t + d * z)"
+    },
+    {
+      "id": "prime-exceptional-entries",
+      "theorem": "PrimeReflections.exceptional_entries",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  29 ≤ p → p ≤ 67 → ∃ n : ℕ, (p,n) ∈ ([(29,4),(31,1),(37,2),(41,6),(43,4),(47,3),(53,8),(59,6),(61,5),(67,5)] : List (ℕ × ℕ)) ∧\n    (Classification019.winners p).Nodup ∧ (Classification019.winners p).length = n ∧\n    ∀ xs ∈ Classification019.winners p, let B : Finset (ZMod p) := (xs.map (fun n : ℕ => (n : ZMod p))).toFinset\n    B.card = 6 ∧ (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, a + c = 2 * b → a = b) ∧ ((Finset.product B B).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card = Classification019.value p"
+    },
+    {
+      "id": "prime-exception-class-counts",
+      "theorem": "LiteralAudit019.exception_counts",
+      "type": "([19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71] : List ℕ).map (fun p => (Classification019.winners p).length) =\n  [1, 1, 4, 1, 2, 6, 4, 3, 8, 6, 5, 5, 4]"
+    },
+    {
+      "id": "prime-minimum-from-53",
+      "theorem": "PrimeReflections.sharp26",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  53 ≤ p → ((∀ A : Finset (ZMod p), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  26 ≤ ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card) ∧\n (∃ A : Finset (ZMod p), A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card = 26))"
+    },
+    {
+      "id": "prime-four-classes-from-71",
+      "theorem": "LiteralAudit019.raw_four",
+      "type": "∀ (p : ℕ) [Fact p.Prime],\n  71 ≤ p → ∀ A : Finset (ZMod p), (A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧ ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card = 26) ↔\n  ∃! i : Fin 4, ∃ t d : ZMod p, d ≠ 0 ∧ A = ((![({0, 1, 3, 7, 9, 12} : Finset (ZMod p)), {0, 1, 4, 6, 9, 10}, {0, 2, 3, 7, 8, 10}, {0, 2, 5, 6, 9, 11}] : Fin 4 → Finset (ZMod p)) i).image (fun z : ZMod p => t + d * z)"
+    },
+    {
+      "id": "prime-minimizer-count",
+      "theorem": "LiteralAudit019.raw_mass",
+      "type": "∀ (p : ℕ) [Fact p.Prime],\n  71 ≤ p → ∀ S : Finset (Finset (ZMod p)),\n  (∀ A, A ∈ S ↔ A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧ ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card = 26) →\n  S.card = 5 * p * (p - 1) / 2"
+    },
+    {
+      "id": "prime-minimizer-count-at-71",
+      "theorem": "LiteralAudit019.at71",
+      "type": "(@Classification019.minimizers 71 ⟨by decide⟩).card = 12425"
+    },
+    {
+      "id": "prime-score-cutoff",
+      "theorem": "PrimeReflections.minimum_threshold",
+      "type": "∀ q : ℕ, (∀ r : ℕ, r.Prime → q ≤ r → ((∀ A : Finset (ZMod r), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  26 ≤ ((Finset.product A A).image (fun q : ZMod r × ZMod r => 2 * q.1 - q.2)).card) ∧\n (∃ A : Finset (ZMod r), A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧\n  ((Finset.product A A).image (fun q : ZMod r × ZMod r => 2 * q.1 - q.2)).card = 26))) ↔ 47 < q"
+    },
+    {
+      "id": "prime-shape-cutoff",
+      "theorem": "PrimeReflections.class_threshold",
+      "type": "∀ q : ℕ, (∀ r : ℕ, ∀ [Fact r.Prime], q ≤ r → ∀ A : Finset (ZMod r), (A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧ ((Finset.product A A).image (fun q : ZMod r × ZMod r => 2 * q.1 - q.2)).card = 26) ↔\n  ∃! i : Fin 4, ∃ t d : ZMod r, d ≠ 0 ∧ A = (((![({0, 1, 3, 7, 9, 12} : Finset (ℤ)), {0, 1, 4, 6, 9, 10}, {0, 2, 3, 7, 8, 10}, {0, 2, 5, 6, 9, 11}] : Fin 4 → Finset (ℤ)) i).image (fun n : ℤ => (n : ZMod r))).image (fun z : ZMod r => t + d * z)) ↔ 67 < q"
+    },
+    {
+      "id": "prime-cutoffs-exact-on-primes",
+      "theorem": "PrimeReflections.prime_thresholds",
+      "type": "∀ {p : ℕ} [Fact p.Prime], p.Prime →\n  ((∀ r : ℕ, r.Prime → p ≤ r → ((∀ A : Finset (ZMod r), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  26 ≤ ((Finset.product A A).image (fun q : ZMod r × ZMod r => 2 * q.1 - q.2)).card) ∧\n (∃ A : Finset (ZMod r), A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧\n  ((Finset.product A A).image (fun q : ZMod r × ZMod r => 2 * q.1 - q.2)).card = 26))) ↔ 53 ≤ p) ∧\n  ((∀ r : ℕ, ∀ [Fact r.Prime], p ≤ r → ∀ A : Finset (ZMod r), (A.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧ ((Finset.product A A).image (fun q : ZMod r × ZMod r => 2 * q.1 - q.2)).card = 26) ↔\n  ∃! i : Fin 4, ∃ t d : ZMod r, d ≠ 0 ∧ A = (((![({0, 1, 3, 7, 9, 12} : Finset (ℤ)), {0, 1, 4, 6, 9, 10}, {0, 2, 3, 7, 8, 10}, {0, 2, 5, 6, 9, 11}] : Fin 4 → Finset (ℤ)) i).image (fun n : ℤ => (n : ZMod r))).image (fun z : ZMod r => t + d * z)) ↔ 71 ≤ p)"
+    },
+    {
+      "id": "prime-last-lower-counterexample",
+      "theorem": "Classification019.last_lower_failure",
+      "type": "let A : Finset (ZMod 47) := {0, 1, 3, 4, 10, 28}\nA.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧ ((Finset.product A A).image (fun q : ZMod 47 × ZMod 47 => 2 * q.1 - q.2)).card = 25"
+    },
+    {
+      "id": "prime-last-extra-orbit",
+      "theorem": "Classification019.last_orbit_failure",
+      "type": "let A : Finset (ZMod 67) := {0, 1, 3, 21, 26, 36}\nA.card = 6 ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) ∧ ((Finset.product A A).image (fun q : ZMod 67 × ZMod 67 => 2 * q.1 - q.2)).card = 26 ∧\n  ∀ i : Fin 4, ¬ (∃ t d : ZMod 67, d ≠ 0 ∧ A = (((![({0, 1, 3, 7, 9, 12} : Finset (ℤ)), {0, 1, 4, 6, 9, 10}, {0, 2, 3, 7, 8, 10}, {0, 2, 5, 6, 9, 11}] : Fin 4 → Finset (ℤ)) i).image (fun n : ℤ => (n : ZMod 67))).image (fun z : ZMod 67 => t + d * z))"
+    },
+    {
+      "id": "prime-four-shape-inequivalence",
+      "theorem": "Orbits019.distinct_of_large",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  29 ≤ p → ∀ {i j : Fin 4}, (∃ t d : ZMod p, d ≠ 0 ∧ ((Reflection019.extremalShape i).image (fun n : ℤ => (n : ZMod p))) = ((Reflection019.extremalShape j).image (fun n : ℤ => (n : ZMod p))).image (fun z : ZMod p => t + d * z)) → i = j"
+    },
+    {
+      "id": "prime-four-shape-stabilizers",
+      "theorem": "Orbits019.stabilizer",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  29 ≤ p → ∀ (i : Fin 4) (t d : ZMod p),\n  (d ≠ 0 ∧ ((Reflection019.extremalShape i).image (fun n : ℤ => (n : ZMod p))) = ((Reflection019.extremalShape i).image (fun n : ℤ => (n : ZMod p))).image (fun z : ZMod p => t + d * z)) ↔\n  (t = 0 ∧ d = 1) ∨ (i ≠ 0 ∧ t = (((![12,10,10,11] : Fin 4 → ℤ) i : ℤ) : ZMod p) ∧ d = -1)"
+    },
+    {
+      "id": "prime-five-point-model",
+      "theorem": "IntegerLift.five_model",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  27 < p → ∀ {B : Finset (ZMod p)}, B.card = 5 → (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, a + c = 2 * b → a = b) → ((Finset.product B B).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 21 →\n  ∃ M : Finset ℤ, (M.card = 5 ∧ (0 : ℤ) ∈ M ∧ (∀ n ∈ M, 0 ≤ n ∧ n ≤ 27) ∧\n    (∃ t d : ZMod p, d ≠ 0 ∧ (M.image (fun n : ℤ => (n : ZMod p))) = (B).image (fun z : ZMod p => t + d * z))) ∧ (∀ a ∈ M, ∀ b ∈ M, ∀ c ∈ M, a + c = 2 * b → a = b) ∧\n    (81 < p → ((Finset.product M M).image (fun q : ℤ × ℤ => 2 * q.1 - q.2)).card = ((Finset.product B B).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card)"
+    },
+    {
+      "id": "prime-five-point-catalogue",
+      "theorem": "IntegerLift.catalogue_iff",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  81 < p → ∀ B : Finset (ZMod p), (B.card = 5 ∧ (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, a + c = 2 * b → a = b) ∧ ((Finset.product B B).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 21) ↔\n    ∃ b ∈ Reflection019.fiveCatalogue, ∃ t d : ZMod p, d ≠ 0 ∧ B = (b.toFinset.image (fun n : ℤ => (n : ZMod p))).image (fun z : ZMod p => t + d * z)"
+    },
+    {
+      "id": "prime-five-point-floor",
+      "theorem": "SixthCross.physical_floor",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  81 < p → ∀ B : Finset (ZMod p), B.card = 5 → (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, a + c = 2 * b → a = b) → ((Finset.product B B).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 21 → 19 ≤ ((Finset.product B B).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card"
+    },
+    {
+      "id": "prime-sixth-point-root",
+      "theorem": "SixthCross.catalogue_root",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  81 < p → ∀ (B : Finset (ZMod p)) (z : ZMod p), B.card = 5 → (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, a + c = 2 * b → a = b) →\n  ((Finset.product B B).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 21 → ((Finset.product (Insert.insert z B) (Insert.insert z B)).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 26 → z ∈ SixthCross.roots B"
+    },
+    {
+      "id": "prime-sixth-point-integral-lift",
+      "theorem": "Transfer019.lift_root",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  ∀ {M : Finset ℤ} {w : ℤ} {z : ZMod p}, 0 ≤ w → (∀ a ∈ M, ∀ b ∈ M, a - b ≤ w) →\n  z ∈ SixthCross.roots (M.image (fun n : ℤ => (n : ZMod p))) →\n  ∃ n d : ℤ, (d : ZMod p) ≠ 0 ∧ 1 ≤ d.natAbs ∧ d.natAbs ≤ 3 ∧\n    (n : ZMod p) = (d : ZMod p) * z ∧\n    let N : Finset ℤ := Insert.insert n (M.image (fun x => d*x))\n    ∀ a ∈ N, ∀ b ∈ N, a - b ≤ 3*w"
+    },
+    {
+      "id": "prime-six-point-model",
+      "theorem": "Transfer019.six_model",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  81 < p → ∀ {A : Finset (ZMod p)}, A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 26 →\n    ∃ M : Finset ℤ, M.card = 6 ∧ (∀ a ∈ M, ∀ b ∈ M, a-b ≤ 72) ∧ (∀ a ∈ M, ∀ b ∈ M, ∀ c ∈ M, a + c = 2 * b → a = b) ∧\n      (∃ t d : ZMod p, d ≠ 0 ∧ A = (M.image (fun n : ℤ => (n : ZMod p))).image (fun z : ZMod p => t + d * z)) ∧ ((Finset.product (M.image (fun n : ℤ => (n : ZMod p))) (M.image (fun n : ℤ => (n : ZMod p)))).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card = ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card"
+    },
+    {
+      "id": "prime-six-point-no-wrap",
+      "theorem": "Transfer019.six_no_wrap",
+      "type": "∀ {p : ℕ} [Fact p.Prime],\n  216 < p → ∀ {A : Finset (ZMod p)}, A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 26 →\n    ∃ M : Finset ℤ, M.card = 6 ∧ (∀ a ∈ M, ∀ b ∈ M, a-b ≤ 72) ∧ (∀ a ∈ M, ∀ b ∈ M, ∀ c ∈ M, a + c = 2 * b → a = b) ∧\n      (∃ t d : ZMod p, d ≠ 0 ∧ A = (M.image (fun n : ℤ => (n : ZMod p))).image (fun z : ZMod p => t + d * z)) ∧ ((Finset.product M M).image (fun q : ℤ × ℤ => 2 * q.1 - q.2)).card = ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card"
+    },
+    {
+      "id": "sharp-deletion-integers",
+      "theorem": "SharpDeletion.integer_deletion",
+      "type": "∀ A : Finset (ℤ), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ℤ × ℤ => 2 * q.1 - q.2)).card ≤ 27 →\n  ∃ z ∈ A, ((Finset.product (A.erase z) (A.erase z)).image (fun q : ℤ × ℤ => 2 * q.1 - q.2)).card ≤ 21"
+    },
+    {
+      "id": "sharp-deletion-prime-fields",
+      "theorem": "SharpDeletion.prime_deletion",
+      "type": "∀ p : ℕ, ∀ [Fact p.Prime], ∀ A : Finset (ZMod p), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 27 →\n  ∃ z ∈ A, ((Finset.product (A.erase z) (A.erase z)).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 21"
+    },
+    {
+      "id": "sharp-deletion-input-cutoff",
+      "theorem": "SharpDeletion.sharp_input",
+      "type": "∀ m : ℕ, (∀ p : ℕ, ∀ [Fact p.Prime], ∀ A : Finset (ZMod p), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ m →\n  ∃ z ∈ A, ((Finset.product (A.erase z) (A.erase z)).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 21) ↔ m ≤ 27"
+    },
+    {
+      "id": "sharp-deletion-output-cutoff",
+      "theorem": "SharpDeletion.sharp_output",
+      "type": "∀ n : ℕ, (∀ p : ℕ, ∀ [Fact p.Prime], ∀ A : Finset (ZMod p), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 27 →\n  ∃ z ∈ A, ((Finset.product (A.erase z) (A.erase z)).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ n) ↔ 21 ≤ n"
+    },
+    {
+      "id": "sharp-deletion-no-stronger-bounds",
+      "theorem": "CheckedDeletion.sharp_limits",
+      "type": "¬ (∀ p : ℕ, ∀ [Fact p.Prime], ∀ A : Finset (ZMod p), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 28 →\n  ∃ z ∈ A, ((Finset.product (A.erase z) (A.erase z)).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 21) ∧ ¬ (∀ p : ℕ, ∀ [Fact p.Prime], ∀ A : Finset (ZMod p), A.card = 6 → (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b) →\n  ((Finset.product A A).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 27 →\n  ∃ z ∈ A, ((Finset.product (A.erase z) (A.erase z)).image (fun q : ZMod p × ZMod p => 2 * q.1 - q.2)).card ≤ 20)"
+    },
+    {
+      "id": "sharp-deletion-witnesses",
+      "theorem": "CheckedDeletion.endpoints",
+      "type": "(let B : Finset (ZMod 37) := {14, 17, 26, 19, 25, 0}\n B.card = 6 ∧ (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, a + c = 2 * b → a = b) ∧ ((Finset.product B B).image (fun q : ZMod 37 × ZMod 37 => 2 * q.1 - q.2)).card = 27 ∧\n (∀ z ∈ B, 21 ≤ ((Finset.product (B.erase z) (B.erase z)).image (fun q : ZMod 37 × ZMod 37 => 2 * q.1 - q.2)).card) ∧\n ([14, 17, 26, 19, 25, 0] : List (ZMod 37)).map (fun z => ((Finset.product (B.erase z) (B.erase z)).image (fun q : ZMod 37 × ZMod 37 => 2 * q.1 - q.2)).card) = [21,21,22,23,21,22]) ∧\n(let B : Finset (ZMod 43) := {0, 3, 12, 5, 11, 25}\n B.card = 6 ∧ (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, a + c = 2 * b → a = b) ∧ ((Finset.product B B).image (fun q : ZMod 43 × ZMod 43 => 2 * q.1 - q.2)).card = 28 ∧\n ∀ z ∈ B, ((Finset.product (B.erase z) (B.erase z)).image (fun q : ZMod 43 × ZMod 43 => 2 * q.1 - q.2)).card = 22)"
+    },
+    {
+      "id": "prime-printed-representatives",
+      "theorem": "Edition019.exceptional_winner_rows",
+      "type": "([19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67] : List ℕ).map Classification019.winners =\n    [[[0, 1, 3, 12, 14, 15]],\n     [[0, 1, 3, 4, 11, 16]],\n     [[0, 1, 3, 4, 10, 12], [0, 1, 3, 4, 10, 23], [0, 1, 3, 7, 17, 21], [0, 1, 3, 7, 19, 21]],\n     [[0, 1, 3, 8, 12, 18]],\n     [[0, 1, 3, 4, 10, 23], [0, 1, 3, 4, 12, 18]],\n     [[0, 1, 3, 4, 11, 20], [0, 1, 3, 4, 11, 25], [0, 1, 3, 4, 13, 19], [0, 1, 3, 7, 25, 39], [0, 1, 3, 9, 13, 36], [0, 1, 3, 9, 23, 39]],\n     [[0, 1, 3, 4, 10, 26], [0, 1, 3, 4, 10, 30], [0, 1, 3, 9, 13, 29], [0, 1, 3, 15, 18, 24]],\n     [[0, 1, 3, 4, 10, 28], [0, 1, 3, 8, 12, 26], [0, 1, 3, 19, 39, 41]],\n     [[0, 1, 3, 7, 9, 12], [0, 1, 4, 6, 9, 10], [0, 2, 3, 7, 8, 10], [0, 2, 5, 6, 9, 11], [0, 1, 3, 4, 11, 31], [0, 1, 3, 9, 13, 29], [0, 1, 3, 9, 13, 36], [0, 1, 3, 13, 29, 49]],\n     [[0, 1, 3, 7, 9, 12], [0, 1, 4, 6, 9, 10], [0, 2, 3, 7, 8, 10], [0, 2, 5, 6, 9, 11], [0, 1, 3, 9, 32, 44], [0, 1, 3, 17, 22, 28]],\n     [[0, 1, 3, 7, 9, 12], [0, 1, 4, 6, 9, 10], [0, 2, 3, 7, 8, 10], [0, 2, 5, 6, 9, 11], [0, 1, 3, 9, 13, 38]],\n     [[0, 1, 3, 7, 9, 12], [0, 1, 4, 6, 9, 10], [0, 2, 3, 7, 8, 10], [0, 2, 5, 6, 9, 11], [0, 1, 3, 21, 26, 36]]]"
     }
   ]
 }
