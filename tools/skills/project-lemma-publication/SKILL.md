@@ -5,6 +5,12 @@ description: Prepare, publish, audit, or disseminate a numbered Project Lemma ma
 
 # Project Lemma publication
 
+Maintain the [research companion](references/research.md#research-companion) while preparing the paper.
+
+**Separate the release from work in progress.** Apply the [edition and reader checks](references/release.md#edition-and-reader-checks) to new papers and editorial changes. Keep publication, registry intake and permanent registration distinct. Use the public checkout’s generator and tests for the site. An installed copy may contain only the two landing-page helpers.
+
+Use the [discoverability guide](references/discoverability.md) to turn the research question, checked example and precise answer into a subject entry. Check the full visible abstract, searchable PDF, citation fields and route from the homepage against the exact released edition.
+
 Use the most recent checkpoint's claim-by-claim novelty review when preparing the manuscript. Refresh material changes, new generalizations and unresolved priority questions before costly new work or a public originality claim. [Research and manuscript checks](references/research.md)
 
 Resolve the checkout of `troytsv/project-lemma`, problem directory, version and requested mode. Run bundled Python scripts using their paths relative to **this skill**. Run repository commands from the checkout. Assume no access to earlier chats. Use the problem README, verification evidence, dated policy decisions and `PUBLICATION.md` to reconstruct state. For 001, that Markdown record predates the action-receipt helper and remains authoritative for past actions.

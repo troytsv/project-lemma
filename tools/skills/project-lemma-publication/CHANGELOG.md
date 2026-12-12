@@ -1,5 +1,13 @@
 # Skill changelog
 
+## Finding papers by subject · 12 December 2026
+
+Carry a reader’s question, exact answer and search terms into the public checkout’s subject index. Check the edition, full abstract, text extraction and links, including a route from the homepage to each paper.
+
+## Edition integrity and reader checks · 12 December 2026
+
+Check hypotheses in summaries, distinguish candidates from released papers, bind verification links to the cited edition and use the complete public checkout for site generation. Include a reader route to prior work and later results.
+
 ## Reading the typeset paper · 11 December 2026
 
 Prepare now includes a reader’s check of the opening claim and the decisive proof step in the rendered paper. Papers 011 and 016 illustrate how to explain a cited implication and how to check a worked example.

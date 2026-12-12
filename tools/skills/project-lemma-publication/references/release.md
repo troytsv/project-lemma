@@ -22,7 +22,16 @@ Read the affected files as someone arriving directly from GitHub. Check the inve
 
 For an editorial update to existing releases, check the changed wording against the published papers and verify the links. Publication gates for a new or revised mathematical claim still apply when the claim itself changes. After deployment, open the public README and Pages homepage anonymously. Follow the affected guide, disclosure, paper, proof and release links, and inspect the homepage at phone and desktop widths when its presentation changes.
 
+## Edition and reader checks
+
+1. Identify the latest **published** release, commit and proof receipt. Follow each paper link as a reader would. Match the abstract, theorem hypotheses, statement sheet, proof, CFF, PDF and audit to that edition. A candidate can pass verification before its release exists. Label it separately. Pin historical links to their edition. If a legacy tag lacks a statement sheet, link its original specification or a checked rendering of that inventory and explain the source.
+2. Test the strongest sentence without context. Remove one assumption and try a small counterexample. In 017, four disjoint singleton sets with weights 1, 1, 1 and 2/7 meet the load and mass conditions. The intersecting-family hypothesis belongs in the summary. Read the rendered opening and check the decisive example from the definitions.
+3. Maintain one approved explanation for each investigation. Start with a concrete question for a software engineer. Explain the earlier result, new idea, scope, limits and sequel. Link to it, prior work, AI disclosures and relevant successors from the paper page. Keep private chapters and unpublished findings private. Avoid duplicating text just to create another guide.
+4. For a public rollout use the complete public checkout, including all numbered directories, tags, paper_pages.py, its template, evidence helpers and tests. Check the expected paper IDs against the actual directories and pages. Test a mismatched candidate and a missing historical statement. For matrix proofs compare the union of assigned cases with the full expected list, rejecting omissions and duplicates. Inspect push and pull-request path filters, especially 002, before changing shared files. Never weaken a proof gate to save a replay.
+
 ## Public landing pages
+
+Follow the [subject index and paper checks](discoverability.md) before and after generation. Update `assets/reading_paths.json` in the public checkout’s publication skill for the audited tag. Use the compatibility instructions there for older checkouts.
 
 The repository landing page is `README.md`. GitHub Pages serves `docs/index.html` from public `main`. The `index` command above maintains the two Markdown research tables. The release listing on the homepage and the latest-paper link in the root README come from `public_pages.py`.
 

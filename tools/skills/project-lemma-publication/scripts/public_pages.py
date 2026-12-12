@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 from audit_release import API, PROJECT, fetch
 from paper_pages import SITE, build_paper, paper_path
 from problem import write_changed
+from reading_paths import load_paths, render_topics
 
 PUBLIC = "https://github.com/" + PROJECT
 TAG = re.compile(r"([a-z0-9-]+)-v(\d+)\.(\d+)\.(\d+)")
@@ -65,17 +66,34 @@ def catalogue(repo, release):
     return number, title, summary, version, pdf, f"{PUBLIC}/tree/{tag}/{proof}", f"{PUBLIC}/releases/tag/{tag}"
 
 
-def blocks(entries):
+def blocks(entries, topics=(), readers=None):
     number, title, _, version, pdf, _, release = entries[0]
     markdown = (f"**Latest preprint** · {number} · {title} · "
                 f"[Paper (PDF)]({pdf}) · [Version {version}]({release})")
     articles = []
+    if topics:
+        links = "\n".join(
+            f'          <li><a href="topics/#{escape(t["slug"])}">{escape(t["title"])}</a></li>'
+            for t in topics
+        )
+        articles.append(f"""      <nav class="subjects" aria-labelledby="subjects">
+        <h2 id="subjects"><a href="topics/">Browse by subject</a></h2>
+        <ul role="list">
+{links}
+        </ul>
+      </nav>
+
+      <div class="catalogue">
+        <h2 id="preprints">All preprints</h2>
+        <p>{len(entries)} papers, ordered by latest release</p>
+      </div>""")
     for number, title, summary, version, pdf, proof, release in entries:
-        result = re.sub(r"\$([^$]+)\$", r"<code>\1</code>", escape(summary))
+        result = (f'<strong>{escape(readers[number]["question"])}</strong> {escape(readers[number]["answer"])}' if readers is not None else
+                  re.sub(r"\$([^$]+)\$", r"<code>\1</code>", escape(summary)))
         path = paper_path(number)
         articles.append(
             f'      <article id="problem-{number}">\n'
-            f'        <h3><span class="number">{number}</span> {escape(title)}</h3>\n'
+            f'        <h3><span class="number">{number}</span> <a href="{path}">{escape(title)}</a></h3>\n'
             f'        <p>{result}</p>\n'
             f'        <ul class="links" role="list">\n'
             f'          <li><a href="{path}">Paper &amp; verification</a></li>\n'
@@ -97,7 +115,7 @@ def replace_block(content, block):
 
 def sitemap(entries):
     root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    urls = [SITE] + [SITE + paper_path(entry[0]) for entry in sorted(entries)]
+    urls = [SITE, SITE + "topics/"] + [SITE + paper_path(entry[0]) for entry in sorted(entries)]
     if len(urls) != len(set(urls)):
         raise ValueError("Two releases claim the same canonical paper URL")
     for url in urls:
@@ -130,10 +148,12 @@ def main():
     records = json.loads(args.release_inventory.read_text(encoding="utf-8-sig")) if args.release_inventory else public_releases()
     releases = latest_versions(records)
     entries = [catalogue(args.repo, release) for release in releases]
-    content = blocks(entries)
-    papers = {args.repo / "docs/sitemap.xml": sitemap(entries)}
+    topics, readers = load_paths(entries, releases)
+    content = blocks(entries, topics, readers)
+    papers = {args.repo / "docs/sitemap.xml": sitemap(entries),
+              args.repo / "docs/topics/index.html": render_topics(topics)}
     for entry, release in zip(entries, releases):
-        papers.update(build_paper(args.repo, entry, release))
+        papers.update(build_paper(args.repo, entry, release, reader=readers[entry[0]]))
     stale_papers = {path: data for path, data in papers.items() if not path.is_file() or path.read_bytes() != data}
     changes = {}
     for name, block in zip(("README.md", "docs/index.html"), content):

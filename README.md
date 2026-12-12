@@ -1,6 +1,6 @@
 # Project Lemma
 
-I’m Troy Valiyaparampil. Project Lemma is my independent research project in combinatorics. The papers below cover questions about graphs, designs, games, and sets of numbers. Each numbered folder explains the result and includes the paper, the proof, and instructions for checking it. [Project homepage](https://troytsv.github.io/project-lemma/) · [How I use AI](AI_DISCLOSURE.md)
+I’m Troy Valiyaparampil. Project Lemma is my independent research project in combinatorics. The papers below cover questions about graphs, designs, games, and sets of numbers. Each numbered folder explains the result and includes the paper, the proof, and instructions for checking it. [Project homepage](https://troytsv.github.io/project-lemma/) · [Browse papers by topic](https://troytsv.github.io/project-lemma/topics/) · [How I use AI](AI_DISCLOSURE.md)
 
 <!-- project-lemma public releases -->
 **Latest preprint** · 020 · Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.0/dihedral-two-coset-obstruction-v2.0.0.pdf) · [Version 2.0.0](https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.0)

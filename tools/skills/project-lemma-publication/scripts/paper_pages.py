@@ -84,7 +84,25 @@ a:focus-visible { outline: 2px solid #175644; outline-offset: 4px; }
 section { border-top: 1px solid #c9d0c8; margin-top: 1.65rem; padding-top: 1.2rem; }
 ul { padding-left: 1.25rem; margin: 0; }
 code, details a { overflow-wrap: anywhere; }
-summary { cursor: pointer; }"""
+summary { cursor: pointer; }
+summary:focus-visible { outline: 2px solid #175644; outline-offset: 4px; }
+body { overflow-wrap: anywhere; }
+h1, h2 { text-wrap: balance; }
+.crumbs, .edition { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem 1.25rem; }
+.crumbs { font-size: .92rem; border-bottom: 1px solid #aabbb0; padding-bottom: .8rem; margin-bottom: 1.6rem; }
+.crumbs a:first-child { font-weight: 700; }
+.crumbs span { margin-left: auto; font-variant-numeric: tabular-nums; color: #43594e; }
+.edition { margin-top: 1rem; }
+.download { background: #175644; color: white; padding: .48rem 1rem; border-radius: .18rem; text-decoration: none; }
+.download:hover { background: #103e32; text-decoration: underline; }
+.explanation { border: 0; border-left: .2rem solid #997133; padding: .2rem 0 .2rem 1.15rem; margin: 1.5rem 0; }
+.explanation p { margin: 0; }
+.resources { padding-top: .25rem; }
+.resources p { font-size: .93rem; }
+details { margin: .75rem 0; }
+summary { color: #175644; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+details[open] summary { margin: 0 0 .6rem; }
+section, h2 { scroll-margin-top: 1rem; }"""
 
 
 def git(repo, *args):
@@ -164,9 +182,50 @@ def citation_fields(cff, tex, release):
     return field("title"), authors, dated, released
 
 
+# Short, directional reading paths. A related paper need not be a proof dependency.
+READ_NEXT = {
+    "001": ("017", "Why the optimal arrangement is unique"),
+    "002": ("018", "What changes when the number of blocks is fixed"),
+    "003": ("004", "What changes with five points"),
+    "004": ("019", "The six-point problem over the integers"),
+    "007": ("014", "How close the bound comes for a 121-gon"),
+    "008": ("016", "The complete classification for all steps"),
+    "010": ("011", "Sharper bounds for two rows"),
+    "011": ("010", "The argument for any fixed number of rows"),
+    "012": ("013", "A related existence problem for triples"),
+    "013": ("012", "Symmetry restrictions in a related four-design"),
+    "014": ("020", "Why two residue classes cannot suffice"),
+    "015": ("016", "How the step-four construction fits the full solution"),
+    "016": ("015", "A worked special case with inner step four"),
+    "017": ("018", "How uniqueness predicts rounding losses"),
+    "018": ("001", "Where the fourteen-machine bound comes from"),
+    "019": ("004", "Five-point bounds in prime cyclic groups"),
+    "020": ("007", "Where the lower bound of 2p+1 comes from"),
+}
+
+
+def reading_links(folder, revision, paths, current=False):
+    number = folder.split("-")[0]
+    guide = "GUIDE.md" if "GUIDE.md" in paths else "README.md"
+    prior = next((p for p in ("solution/PRIORITY.md", "PRIORITY.md", "REFERENCES.md")
+                  if p in paths), None)
+    if guide not in paths or not prior:
+        raise ValueError(f"{folder}: identify a reader guide and prior work for this edition")
+    root = f"{PUBLIC}/blob/{revision}/problems/{folder}"
+    # Keep editorial corrections visible, but avoid directing readers to a different paper.
+    guide_url = f"{PUBLIC}/blob/main/problems/{folder}/{guide}" if current else f"{root}/{guide}"
+    links = [f'<a href="{guide_url}">Reader’s guide</a>', f'<a href="{root}/{prior}">Prior work</a>',
+             f'<a href="{PUBLIC}/blob/main/AI_DISCLOSURE.md">AI contributions</a>']
+    if number in READ_NEXT:
+        other, label = READ_NEXT[number]
+        links.append(f'<a href="../{other}/">{escape(label)} (Paper {other})</a>')
+    return " · ".join(links)
+
+
 def render_paper(*, title, authors, date, published, abstract, claim, canonical, pdf_name,
                  release, proof, folder, tag, version, revision, record, evidence, receipt, has_interface,
-                 main_audit=None, related_records=(), later_audit=False):
+                 main_audit=None, related_records=(), later_audit=False, reader_links="", audit_sheet=None,
+                 reader=None):
     pdf = canonical + pdf_name
     article = {
         "@context": "https://schema.org", "@type": "ScholarlyArticle",
@@ -176,6 +235,19 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         "encoding": {"@type": "MediaObject", "contentUrl": pdf, "encodingFormat": "application/pdf"},
         "isPartOf": {"@type": "CreativeWorkSeries", "name": "Project Lemma"},
     }
+    topic_link = explanation = ""
+    description = claim
+    if reader is not None:
+        if reader["tag"] != tag or reader["id"] != folder.split("-", 1)[0]:
+            raise ValueError("Reader description belongs to a different paper or edition")
+        article["keywords"] = reader["keywords"]
+        description = reader["question"] + " " + reader["answer"]
+        topic_link = f'<a href="../../topics/#{escape(reader["slug"])}">{escape(reader["topic"])}</a>'
+        explanation = f"""
+    <section class="explanation" aria-labelledby="question">
+      <h2 id="question">{escape(reader["question"])}</h2>
+      <p>{escape(reader["answer"])}</p>
+    </section>"""
     if related_records:
         article["subjectOf"] = [{"@type": kind, "name": label, "url": url}
                                 for label, url, kind in related_records]
@@ -189,15 +261,18 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     if folder.startswith("002-"):
         statement_link = '<a href="Statement.lean">Read the Lean statements</a> from the tagged contract inventory.'
     else:
-        statement = f"{PUBLIC}/blob/main/problems/{folder}/Statement.lean"
+        statement = f"{PUBLIC}/blob/{revision}/problems/{folder}/Statement.lean"
         if has_interface:
-            statement_link = f'<a href="{statement}">Read the Lean statements and follow their definitions</a> on <code>main</code>.'
+            statement_link = f'<a href="{statement}">Read the Lean statements for this release</a>.'
         else:
             named_file = "AuditL14.lean" if folder.startswith("001-") else "theorem-contracts.json"
             statement_link = f'<a href="{PUBLIC}/blob/{revision}/problems/{folder}/formal/{named_file}">Read the release’s theorem specifications</a> and compare them with the paper.'
+            if audit_sheet:
+                url = f"{PUBLIC}/blob/{audit_sheet}/problems/{folder}/Statement.lean"
+                statement_link += f' <a href="{url}">Separate Lean statement sheet from the main audit</a>.'
     companion = ""
     if tag == "cover-40-12-2-v2.0.0":
-        companion = ' · <a href="proof-map.pdf">Reader’s companion (PDF)</a>'
+        companion = ' <a href="proof-map.pdf">Reader’s companion (PDF)</a> <a href="proof-map.tex">Companion TeX</a>'
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
     prior = EDITORIAL_PREDECESSORS.get(tag)
     previous_pdf = ""
@@ -231,6 +306,10 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
             f'seven intentional <code>sorry</code> placeholders. The proved '
             f'<a href="{palomar}/Solution.lean">solution</a> is in scope.</p>'
         )
+    if tag == "petersen-gap-conjecture-v1.0.1" and revision == "456b8f26b348783dac9dbcf77b61511c6d1fe72f":
+        status = (f'The <a href="{PUBLIC}/actions/runs/48826742639">v1.0.1 release checks</a> '
+                  'rebuilt the Lean proof and checked all eleven theorem contracts on the tagged source. '
+                  'The proof files and certificates match v1.0.0.</p>\n      <p>' + status)
     manuscript_date = f' · Manuscript dated <time datetime="{date}">{date}</time>' if date != published else ""
     release_evidence = f'<a href="{evidence}">Tagged release verification record</a>'
     if evidence != record:
@@ -256,6 +335,11 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{escape(title)} | Project Lemma</title>
+  <meta name="description" content="{escape(description)}">
+  <meta property="og:title" content="{escape(title)}">
+  <meta property="og:description" content="{escape(description)}">
+  <meta property="og:url" content="{escape(canonical)}">
+  <meta property="og:type" content="article">
 {head}
   <style>
 {STYLE}
@@ -263,21 +347,32 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
 </head>
 <body>
   <main>
-    <nav aria-label="Project navigation"><a href="../../">Project Lemma preprints</a></nav>
+    <nav class="crumbs" aria-label="Project navigation">
+      <a href="../../">Project Lemma</a>{topic_link}
+      <span>Paper {escape(folder.split("-", 1)[0])}</span>
+    </nav>
     <header>
       <h1>{escape(title)}</h1>
       <p class="byline">{escape(", ".join(authors))}</p>
       <p class="details">Preprint · <time datetime="{published}">{published}</time> · Version {version}{manuscript_date}</p>
-      <p><a href="{pdf_name}">Read the paper (PDF)</a>{companion} · <a href="{release}">GitHub release and source archive</a> · <a href="{citation_file}">Citation (CFF)</a></p>
+      <div class="edition"><a class="download" href="{pdf_name}">Read the paper (PDF)</a>{companion}
+        <a href="#verification">Check the proof</a>
+        <a href="{release}">GitHub release and source archive</a>
+      </div>
     </header>
     <section aria-labelledby="abstract">
       <h2 id="abstract">Abstract</h2>
 {paragraphs}
-    </section>
-    <details>
+    </section>{explanation}
+    <div class="resources">
+      <p>{reader_links}</p>
+      <p class="details">This preprint has not undergone independent human peer review.</p>
+    </div>
+    <details id="citation">
       <summary>Cite this version</summary>
       <p>{escape(", ".join(authors))} ({published[:4]}). <cite>{escape(title)}</cite>, version {escape(version)}.
-        Project Lemma preprint. <a href="{release}">{release}</a></p>{previous_pdf}
+        Project Lemma preprint. <a href="{release}">{release}</a></p>
+      <p><a href="{citation_file}">Citation file (CFF)</a></p>{previous_pdf}
     </details>
     <section aria-labelledby="verification">
       <h2 id="verification">Formal verification (Lean 4)</h2>
@@ -318,7 +413,7 @@ def verification_urls(repo, folder, version, revision):
     return record, record
 
 
-def build_paper(repo, entry, release):
+def build_paper(repo, entry, release, *, reader=None):
     number, _, summary, version, pdf_url, proof, release_url = entry
     folder = proof.split("/")[-2]
     tag = release["tag_name"]
@@ -334,6 +429,7 @@ def build_paper(repo, entry, release):
     if not pdf.startswith(b"%PDF-") or tagged_digest != verified_digest:
         raise ValueError(f"Tagged PDF differs from uploaded release asset for {tag}")
     revision = git(repo, "rev-parse", f"{ref}^{{commit}}").decode().strip()
+    paths = set(git(repo, "ls-tree", "-r", "--name-only", f"{revision}:problems/{folder}").decode().splitlines())
     record, evidence = verification_urls(repo, folder, version, revision)
     directory = paper_path(number)
     pdf_name = "paper.pdf"
@@ -349,6 +445,19 @@ def build_paper(repo, entry, release):
         files[statement] = statement.read_bytes()
     filename = tag.rsplit("-v", 1)[0] + ".yml"
     audit = main_receipt(repo, number, filename)
+    manuscript = problem / "paper" / "paper.pdf"
+    guide = problem / ("GUIDE.md" if "GUIDE.md" in paths else "README.md")
+    same_edition = guide.is_file() and manuscript.is_file() and manuscript.read_bytes() == pdf
+    audit_sheet = None
+    if audit and number != "002" and "Statement.lean" not in paths:
+        audited_prefix = f"{audit[0]}:problems/{folder}"
+        audited_paths = git(repo, "ls-tree", "-r", "--name-only", audited_prefix).decode().splitlines()
+        if "Statement.lean" in audited_paths:
+            inventory_path = "formal/theorem-contracts.json"
+            if number == "001" or (inventory_path in paths and
+                    git(repo, "show", f"{prefix}/{inventory_path}") ==
+                    git(repo, "show", f"{audited_prefix}/{inventory_path}")):
+                audit_sheet = audit[0]
     later_audit = bool(audit and release["published_at"] < audit[2]
                        and not has_audit_marker(repo, revision, f".github/workflows/{filename}"))
     html = render_paper(
@@ -357,7 +466,9 @@ def build_paper(repo, entry, release):
         release=release_url, proof=proof, folder=folder, tag=tag, version=version, revision=revision,
         record=record, evidence=evidence,
         receipt=referee_receipt(repo, number, revision, filename),
-        has_interface=(problem / "Statement.lean").is_file(),
+        has_interface="Statement.lean" in paths,
+        reader_links=reading_links(folder, revision, paths, current=same_edition),
+        audit_sheet=audit_sheet, reader=reader,
         main_audit=audit, related_records=RELATED_RECORDS.get(number, ()), later_audit=later_audit,
     )
     return {**files, path / "index.html": html.encode("utf-8"), path / pdf_name: pdf}

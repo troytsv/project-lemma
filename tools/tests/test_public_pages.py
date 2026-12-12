@@ -1,6 +1,7 @@
 """Offline controls for public-only version selection and scoped page replacement."""
 from hashlib import sha256
 import json
+import re
 import sys
 import unittest
 from copy import deepcopy
@@ -14,6 +15,59 @@ import public_pages as pages
 
 
 class LandingPagesTest(unittest.TestCase):
+    def test_complete_checkout_and_released_reader_routes(self):
+        repo = Path(__file__).resolve().parents[2]
+        problems = repo / "problems"
+        listed = [match[2] for match in pages.ROW.findall((problems / "README.md").read_text("utf-8"))]
+        present = [p.name for p in problems.glob("[0-9][0-9][0-9]-*") if p.is_dir()]
+        self.assertTrue(listed)
+        self.assertCountEqual(listed, present, "Use a complete checkout matching the numbered index")
+        directory = repo / "docs" / "papers"
+        live = {p.parent.name for p in directory.glob("[0-9]*/index.html")}
+        linked = set(re.findall(r'href="papers/([0-9]+)/"', (repo / "docs/index.html").read_text("utf-8")))
+        self.assertEqual(linked, live)
+        self.assertTrue(live.issubset({slug[:3] for slug in listed}))
+        for number in live:
+            html = (directory / number / "index.html").read_text("utf-8")
+            with self.subTest(number=number):
+                self.assertNotRegex(html, r'/blob/main/problems/[^"]+/Statement\.lean')
+                self.assertIn("Reader’s guide", html)
+                self.assertIn("Prior work", html)
+                self.assertIn("AI contributions", html)
+                self.assertIn("peer review", html)
+                for other in re.findall(r'href="\.\./(\d+)/"', html):
+                    self.assertIn(other, live)
+
+    def test_candidate_does_not_replace_published_statements(self):
+        repo = Path(__file__).resolve().parents[2]
+        html = (repo / "docs/papers/020/index.html").read_text("utf-8")
+        if "dihedral-two-coset-obstruction-v1.0.0" in html.split("</header>")[0]:
+            self.assertIn("/blob/786e824b814710d905eff402fd6e34b39b2479a5/problems/"
+                          "020-dihedral-two-coset-obstruction/Statement.lean", html)
+            self.assertNotIn("dihedral-two-coset-obstruction-v2.0.0", html)
+
+    def test_petersen_release_keeps_its_own_evidence(self):
+        repo = Path(__file__).resolve().parents[2]
+        html = (repo / "docs/papers/016/index.html").read_text("utf-8")
+        if "petersen-gap-conjecture-v1.0.1" in html.split("</header>")[0]:
+            self.assertIn("actions/runs/48826742639", html)
+            self.assertIn("456b8f26b348783dac9dbcf77b61511c6d1fe72f", html)
+
+    def test_chomp_matrix_covers_each_game_once(self):
+        repo = Path(__file__).resolve().parents[2]
+        workflow = (repo / ".github/workflows/interval-semigroup-chomp.yml").read_text("utf-8")
+        inventory = repo / "problems/005-interval-semigroup-chomp/formal/theorem-contracts.json"
+        groups = re.findall(r"games: '([^']+)'", workflow)
+        assigned = ["Game" + pair.replace(",", "K") for group in groups for pair in group.split()]
+        self.assertEqual(len(groups), 7)
+        self.assertEqual(len(set(assigned)), 22)
+        self.assertCountEqual(assigned, json.loads(inventory.read_bytes())["imports"])
+
+    def test_missing_guide_or_prior_work_is_reported(self):
+        for files in [{"README.md"}, {"solution/PRIORITY.md"}]:
+            with self.assertRaisesRegex(ValueError, "reader guide"):
+                papers.reading_links("021-example", "f" * 40, files)
+
     def test_reviewed_editorial_releases_reuse_their_exact_claim(self):
         for tag, previous in papers.EDITORIAL_PREDECESSORS.items():
             with self.subTest(tag=tag):
@@ -123,7 +177,9 @@ class LandingPagesTest(unittest.TestCase):
         entry = ("017", "", "A < B.", "1.0.0", url, proof, release_page)
         audit = ("a" * 40, "https://github.com/troytsv/project-lemma/actions/runs/123/attempts/1",
                  "2026-12-03T05:00:00Z")
-        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]), \
+        legacy = b"README.md\nsolution/PRIORITY.md\nformal/theorem-contracts.json\n"
+        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf,
+                                                       b"abcdef0123456789", legacy, legacy]), \
              patch.object(papers, "main_receipt", return_value=audit):
             generated = papers.build_paper(Path("."), entry, release)
         directory = Path("docs/papers/017")
@@ -153,12 +209,18 @@ class LandingPagesTest(unittest.TestCase):
         later = release_page.replace("v1.0.0", "v2.0.0")
         next_release = dict(release, tag_name="example-v2.0.0")
         next_entry = (*entry[:3], "2.0.0", url, proof, later)
-        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf, b"abcdef0123456789"]), \
+        with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf,
+                                                       b"abcdef0123456789", legacy + b"Statement.lean\n"]), \
              patch.object(papers, "main_receipt", return_value=None):
             next_pages = papers.build_paper(Path("."), next_entry, next_release)
         self.assertEqual(generated.keys(), next_pages.keys())
         self.assertIn(canonical, next_pages[directory / "index.html"].decode())
-        self.assertIn(later, next_pages[directory / "index.html"].decode())
+        updated = next_pages[directory / "index.html"].decode()
+        self.assertIn(later, updated)
+        self.assertIn('blob/abcdef0123456789/problems/017-example/Statement.lean', updated)
+        self.assertNotIn('blob/main/problems/017-example/Statement.lean', updated)
+        self.assertIn('blob/abcdef0123456789/problems/017-example/README.md', updated)
+        self.assertIn("AI contributions", updated)
         self.assertNotIn('ran later on <code>main</code>', next_pages[directory / "index.html"].decode())
         self.assertEqual(pages.sitemap([entry]), pages.sitemap([next_entry]))
         with self.assertRaisesRegex(ValueError, "same canonical"):

@@ -1,0 +1,25 @@
+# Helping readers find a paper
+
+## Subject index
+
+Start from the investigation’s reader question and the published paper. Keep proposed entries private until the corresponding release exists. Check the tag, PDF, statement, authors, date and proof receipt together. A later proof on the default branch can answer a different question.
+
+Use `tools/skills/project-lemma-publication/assets/reading_paths.json` in the **public checkout**. Follow the existing schema and reading order.
+
+- Each entry in `topics` has a unique `slug` such as `petersen-graphs`, a distinct descriptive `title`, a short `intro` explaining the subject and a nonempty, ordered `papers` list. Lead with the most useful starting paper. Link related work from each article.
+- Give each released investigation exactly one entry with its three-digit string `id`, exact release `tag`, one short `question` ending in `?`, a self-contained `answer` and a nonempty list of distinct `keywords`. Choose terms used in the literature, including relevant conjecture names or synonyms. Keep hypotheses, exceptions, attribution and the limits of a partial result visible.
+- For example, 016 at `petersen-gap-conjecture-v1.0.1` asks how many labels distinguish neighbouring gaps. Its answer defines a gap and includes the two four-label exceptions, P(3,1) and P(6,2). “Vertex-gap number” helps a specialist find it. Test a version mismatch too. An entry for 020 v1 must omit claims introduced in v2.
+
+## Paper and PDF
+
+Make the full abstract readable on the article page without a click, sign-in or script. Compare the visible text with the tagged abstract, especially negations, quantifiers, bounds and names. The short answer complements it. Match citation metadata to the paper’s title, actual authors, publication date and direct same-site PDF URL. Keep the AI contribution statement accessible. Report Lean verification, AI checks and any documented human peer review separately.
+
+Follow ordinary HTML links from the homepage through “Browse by subject” (`topics/`) to the article and PDF. Check the guide, worked example, prior work, proof and release links. Check the canonical URLs and sitemap.
+
+Check text extraction in two different PDF readers and visually inspect the same passage. Search for the title and a distinctive phrase. Check minus signs, inequalities and exponents in copied text. If a glyph drops out, record which reader failed, give a faithful plain-language rendering on the page and investigate the source for the next authorized edition. Preserve released bytes. [Google Scholar inclusion guidance](https://scholar.google.com/intl/en/scholar/inclusion.html) describes technical requirements. Record what was tested without promising indexing.
+
+## Reproduction and scope
+
+Run the [public checkout commands](release.md#public-landing-pages) for `public_pages.py` and then `--check`. To reuse the release list, append `--release-inventory <saved-public-release-response.json>` to both. The generator still queries hosted proof runs and downloads PDFs when digests are missing. An offline preview needs separately saved proof receipts, local tags and verified PDF digests. Compare expected IDs and tags with the generated pages. Treat local results separately from deployment checks.
+
+If a legacy checkout lacks the subject asset or generator support, preserve its layout and stage the entry for the current public checkout. An older installed generator can update only part of the site. Keep ordinary GitHub releases independent of optional archives. Follow the [destination policies](platforms.md) and obtain separate explicit authorization before external submission, account changes or outreach.

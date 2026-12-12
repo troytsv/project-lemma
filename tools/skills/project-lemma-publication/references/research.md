@@ -19,6 +19,10 @@ Carry forward the research checkpoint notes for the main theorem and each signif
 
 For a manuscript-only revision, compare the Lean declarations, exact contract statements and certificate data with the previous public tag. When the same claims still apply, record the two exact version tags in the public checkout’s `paper_pages.py` so the canonical page keeps the reviewed theorem summary and a link to the earlier PDF. Verify the new manuscript and release at their own commit.
 
+## Research companion
+
+Give an interested software engineer a three-to-five-minute path through the question, a worked example, earlier results, the new proof idea, a limitation and a related paper. Use the numbered GUIDE.md or an equally useful README. When there is a private guide index, maintain its entry and link to existing approved text instead of forking two explanations. Test the example on the original objects. Check each scope restriction against the formal statement. Identify any external theorem used for a corollary. Update predecessor guides when a successor resolves their outstanding question.
+
 ## Read the typeset manuscript
 
 Read the opening page of the candidate PDF as someone who knows mathematics but is new to this question. Can they say what object is being studied, what was known, and exactly what this paper settles? Introduce notation when it first earns its place. Give the hypotheses and range next to the claim. If a conclusion uses a published theorem, name it there and explain what it supplies. In Paper 011, the Lean bound applies at multiples of 48; Li and Ganesh’s convergence theorem carries it to the full limit. [Paper 011](https://troytsv.github.io/project-lemma/papers/011/)

@@ -1,5 +1,16 @@
 # Eligibility and ranking, version 1
 
+## Compute and competition
+
+Use the existing weights. Before ranking a target as actionable, record the following in its competition, budget, leverage and stop fields.
+
+- Who is working on this exact claim? Check recent papers, preprints, active repositories and formal registries by mathematical equivalence. Date the evidence. No public signal means uncertain competition. Defer a direct race unless a different proof, neglected case or stronger conclusion gives a clear independent payoff.
+- What is the smallest test that would change our decision? Measure a realistic difficult case. Estimate CPU time, peak memory, storage and wall time for discovery, independent checking and verification separately, including proof of coverage and one clean replay. Count concurrent workers together. A fast solver alone is insufficient.
+- If a credible upper estimate exceeds available no-cost resources, fail the resources gate for the full objective. Try an analytic reduction, reuse a verified lemma or define a valuable smaller milestone with its own budget. Stop when the pilot misses its limit or another group supplies the result.
+- Between credible alternatives prefer the lower-cost, less contested one when mathematical value is comparable. An inexpensive exact theorem that enables a new question can beat a crowded flagship target. State what the next researcher can do with the answer. Do not buy compute or rely on speculative future hardware.
+
+## Evidence and scores
+
 Every candidate needs a defined domain, quantifiers and target. A gate passes only with evidence for (1) precision, (2) a credible still-unresolved objective, (3) observable success, (4) an independent verifier, and (5) a plausible route on this computer within a stated budget. A candidate can have valuable partial outcomes while a full result remains difficult. State whether the gate is for the exact problem or for a separately defined milestone. Distinguish dates of original posing from dates of a database observation.
 
 For a theorem intended for publication, the verification gate requires a credible plan for end-to-end Lean verification alongside an independent check. The resources gate includes the cost of formalizing the largest reduction, checking certificates, and proving enumeration completeness, pruning and symmetry where applicable. Consider a bounded kernel-checkable probe when feasibility hinges on a computational reduction or a missing library result. Record the fallback and defer the full target if there is no plausible route. Scope a useful partial milestone separately when its claim can be verified in budget.

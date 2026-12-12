@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>An Exact Eventual Formula for Pair Coverings with Fourteen Blocks | Project Lemma</title>
+  <meta name="description" content="When does rounding the storage bound lose a whole record? Suppose fourteen machines each hold up to k records, with k ≥ 91, and every pair must share a machine. To find the maximum number of distinct records, round 23k/7 down and subtract one more if k leaves remainder 1, 2, 6, 7, 11, 14, 15, 18 or 19 on division by 21. At capacity 111, fourteen machines hold 363 records, but 364 require fifteen machines.">
+  <meta property="og:title" content="An Exact Eventual Formula for Pair Coverings with Fourteen Blocks">
+  <meta property="og:description" content="When does rounding the storage bound lose a whole record? Suppose fourteen machines each hold up to k records, with k ≥ 91, and every pair must share a machine. To find the maximum number of distinct records, round 23k/7 down and subtract one more if k leaves remainder 1, 2, 6, 7, 11, 14, 15, 18 or 19 on division by 21. At capacity 111, fourteen machines hold 363 records, but 364 require fifteen machines.">
+  <meta property="og:url" content="https://troytsv.github.io/project-lemma/papers/018/">
+  <meta property="og:type" content="article">
   <link rel="canonical" href="https://troytsv.github.io/project-lemma/papers/018/">
   <meta name="citation_title" content="An Exact Eventual Formula for Pair Coverings with Fourteen Blocks">
   <meta name="citation_author" content="Troy Valiyaparampil">
@@ -35,7 +40,13 @@
   "isPartOf": {
     "@type": "CreativeWorkSeries",
     "name": "Project Lemma"
-  }
+  },
+  "keywords": [
+    "pair coverings",
+    "covering numbers",
+    "fourteen blocks",
+    "integer rounding"
+  ]
 }
   </script>
   <style>
@@ -54,37 +65,70 @@ section { border-top: 1px solid #c9d0c8; margin-top: 1.65rem; padding-top: 1.2re
 ul { padding-left: 1.25rem; margin: 0; }
 code, details a { overflow-wrap: anywhere; }
 summary { cursor: pointer; }
+summary:focus-visible { outline: 2px solid #175644; outline-offset: 4px; }
+body { overflow-wrap: anywhere; }
+h1, h2 { text-wrap: balance; }
+.crumbs, .edition { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem 1.25rem; }
+.crumbs { font-size: .92rem; border-bottom: 1px solid #aabbb0; padding-bottom: .8rem; margin-bottom: 1.6rem; }
+.crumbs a:first-child { font-weight: 700; }
+.crumbs span { margin-left: auto; font-variant-numeric: tabular-nums; color: #43594e; }
+.edition { margin-top: 1rem; }
+.download { background: #175644; color: white; padding: .48rem 1rem; border-radius: .18rem; text-decoration: none; }
+.download:hover { background: #103e32; text-decoration: underline; }
+.explanation { border: 0; border-left: .2rem solid #997133; padding: .2rem 0 .2rem 1.15rem; margin: 1.5rem 0; }
+.explanation p { margin: 0; }
+.resources { padding-top: .25rem; }
+.resources p { font-size: .93rem; }
+details { margin: .75rem 0; }
+summary { color: #175644; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
+details[open] summary { margin: 0 0 .6rem; }
+section, h2 { scroll-margin-top: 1rem; }
   </style>
 </head>
 <body>
   <main>
-    <nav aria-label="Project navigation"><a href="../../">Project Lemma preprints</a></nav>
+    <nav class="crumbs" aria-label="Project navigation">
+      <a href="../../">Project Lemma</a><a href="../../topics/#pair-coverings">Covering pairs with limited space</a>
+      <span>Paper 018</span>
+    </nav>
     <header>
       <h1>An Exact Eventual Formula for Pair Coverings with Fourteen Blocks</h1>
       <p class="byline">Troy Valiyaparampil</p>
       <p class="details">Preprint · <time datetime="2026-12-11">2026-12-11</time> · Version 4.0.1</p>
-      <p><a href="paper.pdf">Read the paper (PDF)</a> · <a href="https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1">GitHub release and source archive</a> · <a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v4.0.1/problems/018-fourteen-block-deficits/CITATION.cff">Citation (CFF)</a></p>
+      <div class="edition"><a class="download" href="paper.pdf">Read the paper (PDF)</a>
+        <a href="#verification">Check the proof</a>
+        <a href="https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1">GitHub release and source archive</a>
+      </div>
     </header>
     <section aria-labelledby="abstract">
       <h2 id="abstract">Abstract</h2>
       <p>Let N₁₄(k) be the largest number of points on which at most fourteen blocks of size at most k cover every pair. For every k ≥ 91, the maximum is ⌊23k/7⌋-1 if k mod 21 belongs to {1,2,6,7,11,14,15,18,19}, and ⌊23k/7⌋ in the other twelve classes. The stated orders are attainable for every k ≥ 6. In particular, N₁₄(111)=363, while the covering number C(364,111,2) is exactly 15. We exclude fourteen blocks by forcing a copy of Barker&#x27;s incidence patterns at density 364/111, then applying a modular constraint on nine of those patterns. The upper construction restricts a covering from the published ratio-3/10 family. Point replication reduces the least threshold to thirteen finite covering problems, using two published small covering numbers. Lean 4 verifies the new covering number, the cutoff, and the finite reduction on labelled points and blocks.</p>
     </section>
-    <details>
+    <section class="explanation" aria-labelledby="question">
+      <h2 id="question">When does rounding the storage bound lose a whole record?</h2>
+      <p>Suppose fourteen machines each hold up to k records, with k ≥ 91, and every pair must share a machine. To find the maximum number of distinct records, round 23k/7 down and subtract one more if k leaves remainder 1, 2, 6, 7, 11, 14, 15, 18 or 19 on division by 21. At capacity 111, fourteen machines hold 363 records, but 364 require fifteen machines.</p>
+    </section>
+    <div class="resources">
+      <p><a href="https://github.com/troytsv/project-lemma/blob/main/problems/018-fourteen-block-deficits/GUIDE.md">Reader’s guide</a> · <a href="https://github.com/troytsv/project-lemma/blob/38ef123c8d5ea953059833dd44aeb2782e4ae317/problems/018-fourteen-block-deficits/solution/PRIORITY.md">Prior work</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions</a> · <a href="../001/">Where the fourteen-machine bound comes from (Paper 001)</a></p>
+      <p class="details">This preprint has not undergone independent human peer review.</p>
+    </div>
+    <details id="citation">
       <summary>Cite this version</summary>
       <p>Troy Valiyaparampil (2026). <cite>An Exact Eventual Formula for Pair Coverings with Fourteen Blocks</cite>, version 4.0.1.
         Project Lemma preprint. <a href="https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1">https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1</a></p>
+      <p><a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v4.0.1/problems/018-fourteen-block-deficits/CITATION.cff">Citation file (CFF)</a></p>
       <p><a href="https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v4.0.0/fourteen-block-deficits-v4.0.0.pdf">Previous version (v4.0.0 PDF)</a></p>
     </details>
     <section aria-labelledby="verification">
       <h2 id="verification">Formal verification (Lean 4)</h2>
       <p>N₁₄(k) is the largest number of points whose pairs can be covered by at most fourteen blocks of capacity k. From k = 91 it is ⌊23k/7⌋, reduced by one in nine residue classes modulo 21. At capacity 111, covering 364 points needs fifteen blocks.</p>
       <ul>
-        <li><a href="https://github.com/troytsv/project-lemma/blob/main/problems/018-fourteen-block-deficits/Statement.lean">Read the Lean statements and follow their definitions</a> on <code>main</code>.</li>
+        <li><a href="https://github.com/troytsv/project-lemma/blob/38ef123c8d5ea953059833dd44aeb2782e4ae317/problems/018-fourteen-block-deficits/Statement.lean">Read the Lean statements for this release</a>.</li>
         <li>Open the <a href="https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v4.0.1/problems/018-fourteen-block-deficits/formal">release proof source</a> at <a href="https://github.com/troytsv/project-lemma/commit/38ef123c8d5ea953059833dd44aeb2782e4ae317"><code>38ef123c8d5e</code></a>.</li>
         <li><a href="https://github.com/troytsv/project-lemma/blob/main/problems/018-fourteen-block-deficits/publication-actions/v4.0.1.github.release/outcome.json">Tagged release verification record</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/problems/018-fourteen-block-deficits/PUBLICATION.md">Publication record</a> · <a href="https://github.com/troytsv/project-lemma/actions/runs/48883986069/attempts/1">Tagged proof-module audit</a></li>
       </ul>
       <h3>Axiom &amp; completeness check</h3>
-      <p><a href="https://github.com/troytsv/project-lemma/actions/runs/47983628699/attempts/1">Passed on <code>main</code></a> at <a href="https://github.com/troytsv/project-lemma/commit/289e0e4540915fdb0b204f813cf97f626695fff9"><code>289e0e454091</code></a> (run started <time datetime="2026-12-08">2026-12-08</time>). Lean checked the stated theorem types and found zero <code>sorry</code> placeholders in the audited proof modules. The only permitted axioms were <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+      <p><a href="https://github.com/troytsv/project-lemma/actions/runs/48885948737/attempts/1">Passed on <code>main</code></a> at <a href="https://github.com/troytsv/project-lemma/commit/a66db2db0de96aa5bce8022cb7e84a45a98725ce"><code>a66db2db0de9</code></a> (run started <time datetime="2026-12-11">2026-12-11</time>). Lean checked the stated theorem types and found zero <code>sorry</code> placeholders in the audited proof modules. The only permitted axioms were <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
       <p><a href="https://github.com/troytsv/project-lemma/actions/workflows/fourteen-block-deficits.yml?query=branch%3Amain">Lean workflow runs on main</a></p>
     </section>
   </main>
