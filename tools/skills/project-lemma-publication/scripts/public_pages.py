@@ -150,7 +150,9 @@ def main():
     entries = [catalogue(args.repo, release) for release in releases]
     topics, readers = load_paths(entries, releases)
     content = blocks(entries, topics, readers)
-    papers = {args.repo / "docs/sitemap.xml": sitemap(entries),
+    xml = sitemap(entries)
+    papers = {args.repo / "docs/sitemap.xml": xml,
+              args.repo / "docs/sitemap-papers.xml": xml,
               args.repo / "docs/topics/index.html": render_topics(topics)}
     for entry, release in zip(entries, releases):
         papers.update(build_paper(args.repo, entry, release, reader=readers[entry[0]]))
