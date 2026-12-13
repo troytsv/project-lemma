@@ -1,0 +1,19 @@
+# Project Lemma 021 research and verification record
+
+Version 1.0.0 candidate, 12 December 2026. [Manuscript](paper/paper.pdf) · [17 exact statements](Statement.lean) · [Dependency map and replay](formal/VERIFICATION.md).
+
+Theorem 1 classifies the exact output shifts and discarded lengths of the original finite sums. Theorem 3 constructs one common base at each positive power of five for which the output has half the least period of the coefficient pair. Lemma 2 is the local-ring step. Only the unit case uses a five-row comparison. The nonunit case tests sign alternation. The example modulo 79 proves four comparisons insufficient for independent units. Its base restriction leaves the question open for the original spacing family.
+
+Theorem 4 determines when the output period is strictly shorter than the coefficient period at odd prime powers coprime to the base. Theorem 5 shows how to lift this property from a prime by varying the spacing. The rules for a given spacing or modulus and the lift are unconditional. Two further Lean statements classify the attainable shorter lengths as the modulus varies, conditional on the indicated special case of [Grechkoseeva’s Theorem 2](https://arxiv.org/pdf/2504.04729#page=2). The cited result itself is outside the formalization.
+
+The [prior work comparison](PRIORITY.md) records which earlier results give existence, upper bounds or the exact square preperiod. Historical priority remains unresolved.
+
+## Verification and review
+
+Separate AI sessions compared the mathematical statements with the original objects, evaluated finite sums and examined the typeset argument. An independent specification of Theorem 3 was written before seeing its Lean proof. The two-way bridge and checks against changed witnesses, periods and bounds are included. The full application tests are in [checks](checks). The proof does not assume the output of those programs.
+
+The release checks rebuild 27 paper modules, verify 17 exact statements and require rejection of 45 changed statements. The proof audit permits only propositional extensionality, classical choice and quotient soundness. The [workflow](../../.github/workflows/bala-row-periods.yml) checks the extracted Git revision, the paper and the examples. Hosted verification and release are pending at this candidate revision.
+
+Use the [TeX source](paper/paper.tex) when copying formulas. Some PDF text extractors lose mathematical operators or the positions of exponents.
+
+Troy Valiyaparampil directed the work. OpenAI Codex sessions developed and tested the mathematics, formalized the proofs, researched sources, checked statements and prepared the paper. The AI sessions shared a model family. No independent human peer review has taken place. Original code and Lean proofs follow the [MIT license](../../LICENSE). The manuscript and documentation follow the [project licensing record](../../LICENSING.md). The dependency sources retain their respective upstream terms.

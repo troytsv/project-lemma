@@ -1,0 +1,18 @@
+# Earlier results on the modular periods of Bala rows
+
+The [paper](paper/paper.pdf) asks which shifts work from a given row. For a positive modulus and a positive spacing the answer requires both a first row and a divisibility condition on the shift. A period for the recurrence coefficients gives an upper bound in the unit case. For the square family at base 3 modulo 65, the coefficients return in six steps and the row values return in three. This is why the converse in Lemma 2 matters.
+
+The historical questions and the exact classification are distinct. The comparison below was made on 12 December 2026.
+
+| Source | What it supplies |
+| --- | --- |
+| Peter Bala, [A340880](https://oeis.org/A340880), [A340881](https://oeis.org/A340881), [A340882](https://oeis.org/A340882), [A340883](https://oeis.org/A340883) | Finite formulas, row sums and conjectures. The triangular and square families here use the Formula and Maple entries. The two infinite-series normalization issues are documented on page 8. |
+| [NOELOO6, lines 17–80](https://github.com/NOELOO6/lean-conjecture-proofs/blob/55c942a86603086392c87d650e11d7d4fe08468b/Conjectures/BalaRows.lean#L17-L80) and [series calculation](https://github.com/lefttosolve2/open-math-agents/pull/44394/files) | Common spacing, finite sums, recurrence, eventual repetition by finite states and the first series correction. |
+| [Masquer](https://github.com/lefttosolve2/open-math-agents/blob/2779b762233bae8899f41e8cd4380ce77ee8e47c/proofs/oeis-a340880.lean), [Genbox](https://github.com/lefttosolve2/open-math-agents/blob/fca5f3cc71d685aa95eb9c0bb7160bb859413724/proofs/oeis-a340881.lean) and [umaia1234, Lemma 1.1](https://github.com/umaia1234/agentic-conjectures/blob/724761392945889c114aef4e802a5669379a4deb/problems/oeis-a340881/PROOF.md) | Existence for A340880, divisibility by $2(p-1)$ for the prime case of A340881, and an odd-modulus period of twice the order of 2 for the row sums. |
+| [Wentao Li, Solution.lean](https://github.com/VictorLiwentao/fc-palomar-proofs/blob/91184b57cd62e2c45671e19c855e112127da2991/FCPalomar/OeisA340882/Solution.lean) and [the port](https://github.com/lefttosolve2/open-math-agents/pull/58631/files) | The exact square-family preperiod, transfer across starts, period divisibility, row-sum totient period and coprime lcm law. The port and original proof concern the same result. |
+| [Mathlib, UnitsCyclic, lines 191–196](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/ZMod/UnitsCyclic.lean#L191-L196) | Standard order calculation for $1+pu$ modulo $p^{n+1}$, $p$ odd and $p\nmid u$. Theorem 3 uses the special case $p=5,u=1+5z$, proved directly. |
+| [Maria Grechkoseeva, corrected version, Theorem 2](https://arxiv.org/pdf/2504.04729#page=2) | For odd $d>5$, the special case $v=2,n=4$ supplies a prime of order $4d$ for the base 2 in each of the two signed factors. Page 7 applies this result to determine which shorter periods occur as the modulus varies. The Lean implications keep this input explicit. |
+
+The search included the four sequence identifiers, modular periods of finite products and first-order q-difference recurrences, least output periods, prime powers and lifted exceptional roots. The inspected sources did not give this all-shift converse. The two closest proof files matched their inspected revisions at the last check. Three subsequent default-branch checks on Left to Solve were rate-limited. The linked historical versions and the primary proofs were reviewed separately. There is no claim of historical priority.
+
+The [reader’s guide](README.md) works through the example. The [verification record](PUBLICATION.md) describes the formal checks and the roles of the contributors.
