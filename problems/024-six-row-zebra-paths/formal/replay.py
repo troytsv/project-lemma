@@ -134,7 +134,7 @@ def main():
     if "version 4.36.0," not in version:
         raise ValueError(f"expected Lean 4.36.0, found {version}")
     print(version, flush=True)
-    cmd = [str(lean), "-j1", "-M4000"]
+    cmd = [str(lean), "-j1", "-M8192"]
     if args.output:
         out = args.output.resolve()
         out.mkdir(parents=True, exist_ok=False)
