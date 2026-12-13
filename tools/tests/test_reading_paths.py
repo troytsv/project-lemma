@@ -83,8 +83,15 @@ class ReadingPathsTest(unittest.TestCase):
         data = deepcopy(self.data)
         papers = data["topics"][0]["papers"]
         row = papers.pop()
+        # A single-paper topic would otherwise fail schema validation first.
+        if not papers:
+            with self.assertRaisesRegex(ValueError, "nonempty topic papers list"):
+                self.read(data)
+            first = data["topics"].pop(0)
         with self.assertRaisesRegex(ValueError, f"Missing.*{row['id']}"):
             self.read(data)
+        if not papers:
+            data["topics"].insert(0, first)
         papers.append(dict(row, id="999999"))
         with self.assertRaisesRegex(ValueError, "Unknown paper"):
             self.read(data)

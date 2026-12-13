@@ -1,6 +1,6 @@
 # Project Lemma 021 research and verification record
 
-Version 1.0.0 candidate, 12 December 2026. [Manuscript](paper/paper.pdf) · [17 exact statements](Statement.lean) · [Dependency map and replay](formal/VERIFICATION.md).
+[Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.0) was published on 13 December 2026 UTC from [commit 16e53c8d1edf](https://github.com/troytsv/project-lemma/commit/16e53c8d1edf4dfff0e49b8e01ac7f5b000c4c98). The preprint is dated 12 December 2026. [Manuscript](paper/paper.pdf) · [17 exact statements](Statement.lean) · [Dependency map and replay](formal/VERIFICATION.md).
 
 Theorem 1 classifies the exact output shifts and discarded lengths of the original finite sums. Theorem 3 constructs one common base at each positive power of five for which the output has half the least period of the coefficient pair. Lemma 2 is the local-ring step. Only the unit case uses a five-row comparison. The nonunit case tests sign alternation. The example modulo 79 proves four comparisons insufficient for independent units. Its base restriction leaves the question open for the original spacing family.
 
@@ -12,7 +12,9 @@ The [prior work comparison](PRIORITY.md) records which earlier results give exis
 
 Separate AI sessions compared the mathematical statements with the original objects, evaluated finite sums and examined the typeset argument. An independent specification of Theorem 3 was written before seeing its Lean proof. The two-way bridge and checks against changed witnesses, periods and bounds are included. The full application tests are in [checks](checks). The proof does not assume the output of those programs.
 
-The release checks rebuild 27 paper modules, verify 17 exact statements and require rejection of 45 changed statements. The proof audit permits only propositional extensionality, classical choice and quotient soundness. The [workflow](../../.github/workflows/bala-row-periods.yml) checks the extracted Git revision, the paper and the examples. A clean local run on the extracted source at `fcd0d6c32aefbf18d4144b71de2a2bace5a92d29` passed all of these checks. Later edits clarified the verification notes and source comparison. The formal inputs and the paper are unchanged. Hosted verification and release are pending.
+The release checks rebuild 27 paper modules, verify 17 exact statements and require rejection of 45 changed statements. The proof audit permits only propositional extensionality, classical choice and quotient soundness. The [workflow](../../.github/workflows/bala-row-periods.yml) checks the extracted Git revision, the paper and the examples. A clean local run on the extracted source at `fcd0d6c32aefbf18d4144b71de2a2bace5a92d29` passed all of these checks. Later edits clarified the verification notes and source comparison. The formal inputs and the paper are unchanged. The [hosted build](https://github.com/troytsv/project-lemma/actions/runs/49047861714) checked all 292 declarations and the [statement inventory](https://github.com/troytsv/project-lemma/actions/runs/49047861641) passed. All 28 input hashes and 92 audit records matched the local verification.
+
+The public PDF, source ZIP and checksum file matched the approved downloads. The hosted and release ZIP files have different container hashes. All 185 member paths and contents agree, with normalized SHA-256 `43971cfb5bd97ec166a8a0456dce89474dca474db3ae497af4bdec1680ada012`. Use the [release checksums](https://github.com/troytsv/project-lemma/releases/download/bala-row-periods-v1.0.0/SHA256SUMS.txt) for the downloadable files.
 
 Use the [TeX source](paper/paper.tex) when copying formulas. Some PDF text extractors lose mathematical operators or the positions of exponents.
 
