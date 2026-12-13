@@ -6,6 +6,7 @@ on:
       - 'problems/019-six-point-reflections/**'
       - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
       - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+      - 'tools/reader_evidence.py'
       - '.github/workflows/six-point-reflections.yml'
   workflow_dispatch:
 permissions:
@@ -18,13 +19,27 @@ jobs:
     name: Independent reflection checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      reuse: ${{ steps.evidence.outputs.reuse }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - name: Verify checkout commit
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Compare the proof with the verified version for this editorial update
+        id: evidence
+        if: github.event_name == 'push'
+        working-directory: .
+        run: |
+          python3 -B tools/reader_evidence.py
+      - name: Check the release PDF and both deletion counts
+        run: |
+          echo 'pypdf==7.1.1 --hash=sha256:04c5680d4b4cfa04ab505b09393fc949860c34a4dad6565284d11a2f5c3ce8b1' > "$RUNNER_TEMP/reader.txt"
+          python3 -m pip install --only-binary=:all: --require-hashes -r "$RUNNER_TEMP/reader.txt"
+          python3 -B paper/check_paper.py --pdf paper/paper.pdf
       - name: Replay the exact enumerations and independent physical checks
         run: |
           python3 -I -B checks/five_extension.py
@@ -54,6 +69,8 @@ jobs:
           pdflatex -halt-on-error -interaction=batchmode paper
           if grep -Ei 'undefined references|Citation .* undefined|undefined citations' paper.log; then exit 1; fi
   lean:
+    needs: conventional
+    if: always() && needs.conventional.outputs.reuse != 'true'
     name: Clean Lean build and theorem audits
     runs-on: ubuntu-24.04
     timeout-minutes: 120

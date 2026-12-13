@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import io
+import json
+import posixpath
 import re
 import subprocess
 import tarfile
@@ -11,9 +13,47 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBLEM = "problems/001-mills-number-14"
+SCOPE = "tools/archive-scope.json"
 
 def git(*args):
     return subprocess.check_output(["git", "-C", str(ROOT), *args])
+
+def source_files(tree, problem):
+    """Read the scope from this Git archive, never from the packager's checkout."""
+    entries = {m.name: m for m in tree if m.isfile()}
+    compact = SCOPE in entries
+    if compact and json.load(tree.extractfile(entries[SCOPE])) != {"version": 2}:
+        raise ValueError("unknown release archive scope")
+    # Historical 002 archives predate the dependency on the Mills-number Lake project.
+    include_upstream = (problem == "problems/002-cover-40-12-2" and
+                        problem + "/formal/theorem-contracts.json" in entries)
+    extra = {"problems/README.md"}
+    if problem in (
+        "problems/003-four-point-restricted-sums", "problems/004-sparse-critical-sumsets",
+        "problems/006-nut-graphs-order-19n", "problems/007-dihedral-difference-bases",
+        "problems/008-petersen-gap-labellings", "problems/009-zebra-paths",
+        "problems/010-latin-rectangle-imbalance",
+    ):
+        extra.update(f"{PROBLEM}/formal/{name}" for name in
+                     ("lean-toolchain", "lakefile.toml", "lake-manifest.json"))
+    if compact:
+        if problem == "problems/002-cover-40-12-2":
+            extra.update("docs/papers/002/" + name for name in
+                         ("Statement.lean", "proof-map.tex", "proof-map.pdf"))
+        # Follow only direct, literal links from this paper to a sibling's README.
+        for path, entry in entries.items():
+            if path.startswith(problem + "/") and path.endswith(".md"):
+                text = tree.extractfile(entry).read().decode()
+                for link in re.findall(r"\]\((\.\./[^)\s?#]+/README\.md)(?:[?#][^)\s]*)?\)", text):
+                    target = posixpath.normpath(posixpath.join(posixpath.dirname(path), link))
+                    if re.fullmatch(r"problems/[0-9]{3,}-[a-z0-9-]+(?:/[a-z0-9-]+)*/README\.md", target):
+                        extra.add(target)
+        if missing := extra - entries.keys():
+            raise ValueError(f"missing archive inputs: {sorted(missing)}")
+    return {name: tree.extractfile(entry).read() for name, entry in entries.items()
+            if name in extra or name.startswith(problem + "/")
+            or (include_upstream and name.startswith(PROBLEM + "/formal/"))
+            or (not name.startswith("problems/") and not (compact and name.startswith("docs/papers/")))}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -40,23 +80,7 @@ def main():
     timestamp = datetime.fromtimestamp(epoch, timezone.utc).timetuple()[:6]
     args.output.mkdir(parents=True, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", commit))) as tree:
-        # Historical 002 archives predate the dependency on the Mills-number Lake project.
-        include_upstream = (args.problem == "002-cover-40-12-2" and
-                            problem + "/formal/theorem-contracts.json" in tree.getnames())
-        # These investigations use the pinned Lake environment without importing Problem 001 theorems.
-        pin_files = {f"{PROBLEM}/formal/{name}" for name in
-                     ("lean-toolchain", "lakefile.toml", "lake-manifest.json")
-                     } if args.problem in (
-                         "003-four-point-restricted-sums", "004-sparse-critical-sumsets",
-                         "006-nut-graphs-order-19n",  "007-dihedral-difference-bases",
-                         "008-petersen-gap-labellings", "009-zebra-paths",
-                         "010-latin-rectangle-imbalance"
-                     ) else set()
-        files = {m.name: tree.extractfile(m).read() for m in tree if m.isfile() and
-                 (not m.name.startswith("problems/") or m.name.startswith(problem + "/")
-                  or (include_upstream and m.name.startswith(PROBLEM + "/formal/"))
-                  or m.name in pin_files
-                  or m.name == "problems/README.md")}
+        files = source_files(tree, problem)
     archive = args.output / (stem + "-sources.zip")
     paper = args.output / (stem + ".pdf")
     with zipfile.ZipFile(archive, "w") as output:

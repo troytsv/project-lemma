@@ -208,7 +208,7 @@ class LandingPagesTest(unittest.TestCase):
                  "2026-12-03T05:00:00Z")
         legacy = b"README.md\nsolution/PRIORITY.md\nformal/theorem-contracts.json\n"
         with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf,
-                                                       b"abcdef0123456789", legacy, legacy]), \
+                                                       b"abcdef0123456789", legacy, b"", legacy]), \
              patch.object(papers, "main_receipt", return_value=audit):
             generated = papers.build_paper(Path("."), entry, release)
         directory = Path("docs/papers/017")
@@ -243,7 +243,7 @@ class LandingPagesTest(unittest.TestCase):
         next_release = dict(release, tag_name="example-v2.0.0")
         next_entry = (*entry[:3], "2.0.0", url, proof, later)
         with patch.object(papers, "git", side_effect=[tex.encode(), cff.encode(), pdf,
-                                                       b"abcdef0123456789", legacy + b"Statement.lean\n"]), \
+                                                       b"abcdef0123456789", legacy + b"Statement.lean\n", b""]), \
              patch.object(papers, "main_receipt", return_value=None):
             next_pages = papers.build_paper(Path("."), next_entry, next_release)
         self.assertEqual(generated.keys(), next_pages.keys())

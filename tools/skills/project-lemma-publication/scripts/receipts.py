@@ -25,7 +25,13 @@ def main():
         parser.error("invalid receipt key")
     if not (args.problem / "PUBLICATION.md").is_file():
         parser.error("expected the problem directory with its publication record")
-    folder = args.problem / "publication-actions" / args.key
+    problem = args.problem.resolve()
+    legacy = problem / "publication-actions" / args.key
+    current = (problem.parent.parent / "editions/receipts" / problem.name / args.key
+               if problem.parent.name == "problems" else legacy)
+    if current != legacy and current.exists() and legacy.exists():
+        parser.error("duplicate receipt locations, reconcile before proceeding")
+    folder = legacy if legacy.exists() else current
     start, end = folder / "intent.json", folder / "outcome.json"
     if args.action == "inspect":
         if not folder.exists():
@@ -38,7 +44,7 @@ def main():
     if not args.evidence or not args.evidence.strip():
         parser.error("an evidence reference is required")
     if args.action == "begin":
-        folder.parent.mkdir(exist_ok=True)
+        folder.parent.mkdir(parents=True, exist_ok=True)
         try:
             folder.mkdir()
         except FileExistsError:
@@ -47,6 +53,8 @@ def main():
         return
     if not args.outcome or not start.exists():
         parser.error("finish requires a recorded intent and known outcome")
+    if json.loads(start.read_text(encoding="utf-8"))["key"] != args.key:
+        parser.error("intent key differs from receipt path")
     if end.exists():
         recorded = json.loads(end.read_text(encoding="utf-8"))
         if recorded["outcome"] != args.outcome or recorded["evidence"] != args.evidence:

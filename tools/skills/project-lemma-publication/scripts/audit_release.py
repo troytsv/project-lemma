@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import io
 import json
+import posixpath
 import re
 import subprocess
 import tarfile
@@ -37,6 +38,22 @@ def check(ok, message):
         raise ValueError(message)
 
 
+def related_guides(tree, entries, problem):
+    """Check one hop of ordinary inline README links in the tagged paper."""
+    guides = set()
+    for path in entries:
+        if not (path.startswith(problem + "/") and path.endswith(".md")):
+            continue
+        text = tree.extractfile(entries[path]).read().decode()
+        for link in re.findall(r"\]\(([^)\s]+)\)", text):
+            target = re.split(r"[?#]", link, maxsplit=1)[0]
+            if target.startswith("../") and target.endswith("/README.md"):
+                name = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
+                if re.fullmatch(r"problems/\d{3,}-[a-z0-9-]+(?:/[a-z0-9-]+)*/README\.md", name):
+                    guides.add(name)
+    return guides
+
+
 def verify_archive(archive, git_tree, commit, problem, tag, paper):
     prefix = tag + "/"
     with zipfile.ZipFile(archive) as bundle, tarfile.open(git_tree) as tree:
@@ -52,6 +69,17 @@ def verify_archive(archive, git_tree, commit, problem, tag, paper):
                  if (not name.startswith("problems/") or name.startswith(problem + "/")
                      or name == "problems/README.md" or name in pin_files
                      or (include_upstream and name.startswith(PROBLEM_001_FORMAL)))}
+        marker = "tools/archive-scope.json"
+        if marker in entries:
+            check(json.load(tree.extractfile(entries[marker])) == {"version": 2},
+                  "unknown release archive scope")
+            files = {name: entry for name, entry in files.items() if not name.startswith("docs/papers/")}
+            required = related_guides(tree, entries, problem) | pin_files | {"problems/README.md"}
+            if problem == PROBLEM_002:
+                required.update({"docs/papers/002/Statement.lean", "docs/papers/002/proof-map.tex",
+                                 "docs/papers/002/proof-map.pdf"})
+            check(required <= entries.keys(), "missing archive inputs in tagged tree")
+            files.update((path, entries[path]) for path in required)
         names = bundle.namelist()
         check(len(names) == len(files) and set(names) == {prefix + n for n in files},
               "source ZIP file list differs from the tagged tree")

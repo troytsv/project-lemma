@@ -15,6 +15,8 @@ import tempfile
 BASE = "7b5068bec7ee6c83765f731bb6225fe8e8d3b413"
 TOOLS = "tools/skills/project-lemma-publication/scripts/"
 UPSTREAM = "problems/001-mills-number-14/formal/"
+LAKE_USERS = {"003", "004", "006", "007", "008", "009", "010"}
+LAKE_PINS = tuple(UPSTREAM + name for name in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"))
 # Historical links, revisions and inventory hashes in paper-number order.
 FIELDS = "folder predecessor proof_revision primary_url proof_url contracts inventory_sha256 inventory".split()
 HISTORY = "832c2636c2998b4064f13c4d4130723e5e1c3e333afc9ad8d862d4af8a9dd542"
@@ -55,8 +57,8 @@ def selected(files, number, paper):
     else:
         exact.update(TOOLS + f + ".py" for f in ("referee", "referee_replay", "referee_statements"))
         exact.add("tools/tests/test_referee.py")
-    if number == "004":
-        exact.update(UPSTREAM + f for f in ("lakefile.toml", "lean-toolchain", "lake-manifest.json"))
+    if number in LAKE_USERS:
+        exact.update(LAKE_PINS)
     if number in ("020", "021"):
         exact.update((".gitattributes", "tools/package_release.py", TOOLS + "audit_release.py"))
     for path in files:
@@ -67,6 +69,19 @@ def selected(files, number, paper):
         if not editorial or path.endswith(".lean"):
             exact.add(path)
     return {path: files[path] for path in exact}
+
+
+def pins(series):
+    """Check just the shared Lake files on later commits, without claiming a series replay."""
+    current = tree("HEAD")
+    for number, _, paper in series:
+        if number in LAKE_USERS:
+            revision = paper["proof_revision"]
+            prior = tree(revision)
+            for path in LAKE_PINS:
+                require(path in prior and current.get(path) == prior[path],
+                        f"{number} differs from {revision} at {path}")
+            print(number, revision, "matches all three shared Lake inputs")
 
 
 def proof(series):
@@ -134,18 +149,25 @@ def manuscripts(series):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["proof", "manuscripts"])
+    parser.add_argument("stage", choices=["proof", "manuscripts", "pins"],
+                        help="Use pins on later commits, proof or manuscripts at an edition tag")
     args = parser.parse_args()
     head = git("rev-parse", "HEAD").decode().strip()
     require(head == os.environ.get("GITHUB_SHA", head), "Wrong checkout")
     print("Series commit", head, flush=True)
     data = json.loads(git("show", "HEAD:editions/series.json"))
+    # The aggregate fingerprints describe the 22 original editorial tags only.
+    # A later edition is verified separately against its own tag by paper_pages.
+    if args.stage == "pins":
+        original = json.loads(git("show", "a4bafbd3919ef320c57fd082b71a549883fea74f:editions/series.json"))
+        require(all(data.get(k) == v for k, v in original.items()), "Historical series changed")
+        data = original
     series = sorted((str(p["number"]).zfill(3), tag, p) for tag, p in data.items())
     history = [[n, *(p[key] for key in FIELDS)] for n, _, p in series]
     require(fingerprint(history) == HISTORY, "Unexpected predecessor, evidence or inventory")
     for _, tag, p in series:
         require(tag == p["predecessor"].rsplit("-v", 1)[0] + "-v" + p["version"], f"Wrong tag {tag}")
-    (proof if args.stage == "proof" else manuscripts)(series)
+    {"proof": proof, "manuscripts": manuscripts, "pins": pins}[args.stage](series)
 
 
 if __name__ == "__main__":

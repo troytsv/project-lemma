@@ -4,7 +4,7 @@ How few different points can you get by reflecting each of six points about each
 
 **Such sets first exist at p=19. The minimum settles at 26 from p=53. Exactly four shapes attain it from p=71.** Two sets have the same shape if translation and nonzero scaling carry one to the other. At 67 a fifth shape still ties the minimum. At 47 the minimum is only 25.
 
-[Paper](paper/paper.pdf) · [Worked examples](GUIDE.md) · [Every class below 71](checks/prime/EXCEPTIONS.md) · [Theorem statements](Statement.lean) · [Proof map](solution/CLAIMS.md) · [Reproduction](formal/VERIFICATION.md)
+[Paper](paper/paper.pdf) · [Paper checks](paper/BUILD.md) · [Worked examples](GUIDE.md) · [Every class below 71](checks/prime/EXCEPTIONS.md) · [Theorem statements](Statement.lean) · [Proof map](solution/CLAIMS.md) · [Reproduction](formal/VERIFICATION.md)
 
 ## What deletion guarantees
 
@@ -23,4 +23,4 @@ For every prime p≥71 there are exactly 5p(p−1)/2 minimizing subsets. They ar
 
 [Prime classification](formal/PrimeReflections.lean) · [Deletion theorem](formal/SharpDeletion.lean) · [Integer theorem](formal/Reflection019.lean) · [Priority and scope](solution/PRIORITY.md) · [Edition history](PUBLICATION.md)
 
-This is a research preprint. Historical priority remains open to correction. Independent human peer review is pending.
+Historical priority remains open to correction.

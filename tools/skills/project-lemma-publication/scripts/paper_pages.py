@@ -23,6 +23,7 @@ READING_NOTES = {
     "fifteen-block-coverings-v1.0.0": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
     "fourteen-block-deficits-v5.0.1": ("018-v5-count.md", "Why ten patterns are impossible"),
     "six-point-reflections-v2.0.1": ("019-v2-deletion.md", "How to check the five deletion cases"),
+    "six-point-reflections-v2.0.2": ("019-v2-deletion.md", "How to check the five deletion cases"),
     "dihedral-two-coset-obstruction-v2.0.1": ("020-v2-profiles.md", "How to reproduce the small cases"),
     "fifteen-block-coverings-v1.0.1": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
 }
@@ -101,6 +102,19 @@ EDITORIAL_PREDECESSORS = {
 def series_entry(repo, tag):
     path = Path(repo) / "editions/series.json"
     return json.loads(path.read_bytes()).get(tag) if path.is_file() else None
+
+
+def validated_edition(repo, tag):
+    """Reject a changed, invented or silently removed reference to a verified proof."""
+    row = series_entry(repo, tag)
+    ref = f"refs/tags/{tag}"
+    path = "editions/series.json"
+    if row is None and not git(repo, "ls-tree", "--name-only", ref, "--", path).strip():
+        return None
+    frozen = json.loads(git(repo, "show", f"{ref}:{path}")).get(tag)
+    if row != frozen:
+        raise ValueError(f"Series record differs from the tagged evidence for {tag}")
+    return row
 
 
 def release_claim(tag, summary, repo=ROOT):
@@ -321,7 +335,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     prior = edition["predecessor"] if edition else EDITORIAL_PREDECESSORS.get(tag)
     reader_links += reading_note(tag)
     previous_pdf = ""
-    if tag in {"six-point-reflections-v2.0.0", "six-point-reflections-v2.0.1"}:
+    if tag in {"six-point-reflections-v2.0.0", "six-point-reflections-v2.0.1", "six-point-reflections-v2.0.2"}:
         integer = "six-point-reflections-v1.0.1"
         reader_links += f' · <a href="{PUBLIC}/releases/download/{integer}/{integer}.pdf">Earlier integer paper (v1.0.1 PDF)</a>'
     if prior:
@@ -469,12 +483,18 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
 def verification_urls(repo, folder, version, revision):
     record = f"{PUBLIC}/blob/main/problems/{folder}/PUBLICATION.md"
     directory = Path(repo) / "problems" / folder
-    receipt = directory / "publication-actions" / f"v{version}.github.release" / "outcome.json"
+    key = f"v{version}.github.release"
+    legacy = directory / "publication-actions" / key
+    current = Path(repo) / "editions/receipts" / folder / key
+    if legacy.exists() and current.exists():
+        raise ValueError(f"Duplicate release receipt for {folder} {version}")
+    receipt = (legacy if legacy.exists() else current) / "outcome.json"
     if folder.startswith("002-"):
         return record, f"{PUBLIC}/blob/main/problems/{folder}/hosted-exact-source-receipt.json"
     if receipt.is_file():
         document = json.loads(receipt.read_text(encoding="utf-8"))
-        if revision in document.get("evidence", "") and document.get("outcome") == "confirmed":
+        if (document.get("key") == key and revision in document.get("evidence", "")
+                and document.get("outcome") == "confirmed"):
             return record, f"{PUBLIC}/blob/main/{receipt.relative_to(repo).as_posix()}"
     publication = directory / "PUBLICATION.md"
     if publication.is_file() and not folder.startswith("001-"):
@@ -505,7 +525,7 @@ def build_paper(repo, entry, release, *, reader=None):
         raise ValueError(f"Tagged PDF differs from uploaded release asset for {tag}")
     revision = git(repo, "rev-parse", f"{ref}^{{commit}}").decode().strip()
     paths = set(git(repo, "ls-tree", "-r", "--name-only", f"{revision}:problems/{folder}").decode().splitlines())
-    edition = series_entry(repo, tag)
+    edition = validated_edition(repo, tag)
     if edition:
         if (edition["number"], edition["folder"], edition["version"], edition["title"], edition["pdf_sha256"]) != (
                 number, f"problems/{folder}", version, title, tagged_digest[7:]):

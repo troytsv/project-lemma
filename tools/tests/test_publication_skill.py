@@ -165,6 +165,16 @@ class PublicationTest(unittest.TestCase):
             action("finish", "--outcome", "confirmed", "--evidence", "verified test ID")
         action("finish", "--outcome", "rejected", "--evidence", "conflict", success=False)
         self.assertIn("verified test ID", action("inspect"))
+        if self.problem.parent.name == "problems":
+            current = self.problem.parent.parent / "editions/receipts" / self.problem.name / "v1.registry"
+            self.assertTrue((current / "outcome.json").exists())
+            prior = self.problem / "publication-actions" / "v1.registry"
+            prior.mkdir(parents=True)
+            action("begin", "--evidence", "two locations", success=False)
+            prior.rmdir()
+            current.rename(prior)
+            self.assertIn("verified test ID", action("inspect"))
+            action("begin", "--evidence", "legacy exists", success=False)
 
     def test_package_selected_problem_and_detect_tampering(self):
         (self.repo / "tools").mkdir()

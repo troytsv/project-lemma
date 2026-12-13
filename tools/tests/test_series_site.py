@@ -41,6 +41,8 @@ class SeriesTest(unittest.TestCase):
                         return b"README.md\nPRIORITY.md\nPUBLICATION.md\nStatement.lean\npaper/paper.tex\n"
                     self.assertEqual(cmd, "show")
                     self.assertTrue(args[0].startswith(f"refs/tags/{tag}:"))
+                    if args[0].endswith(":editions/series.json"):
+                        return json.dumps({tag: fixture}).encode()
                     if args[0].endswith("/paper.tex"):
                         return rb"\begin{abstract}Example.\end{abstract}"
                     if args[0].endswith("/paper.pdf"):
@@ -67,6 +69,19 @@ class SeriesTest(unittest.TestCase):
                     self.assertIn("six-point-reflections-v1.0.1.pdf", html)
                 with patch.object(papers, "git", side_effect=git), self.assertRaisesRegex(ValueError, "Series record"):
                     papers.build_paper(ROOT, entry, release)
+
+    def test_full_record_is_immutable(self):
+        frozen = (ROOT / "editions/series.json").read_bytes()
+        tag, record = next((t, r) for t, r in json.loads(frozen).items() if r["number"] == "002")
+        for field, value in (("contracts", 1), ("proof_revision", "0" * 40),
+                             ("primary_url", "https://github.com/troytsv/project-lemma/actions/runs/46578930653"),
+                             ("inventory_sha256", "1" * 64), ("predecessor", tag), (None, None)):
+            altered = dict(record, **{field: value}) if field else None
+            self.assertNotEqual(altered, record)
+            with self.subTest(field=field), patch.object(papers, "git", return_value=frozen), \
+                    patch.object(papers, "series_entry", return_value=altered), \
+                    self.assertRaisesRegex(ValueError, "Series record"):
+                papers.validated_edition(ROOT, tag)
 
     def test_source_preserves_files(self):
         prefix = "refs/tags/example-v1.0.0:problems/001-example"

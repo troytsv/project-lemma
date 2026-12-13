@@ -3,9 +3,10 @@ Requires Python 3.10 or later and pypdf 7.1.1. Does not compile or fetch anythin
 """
 import argparse
 import ast
-from collections import defaultdict
+from collections import Counter,defaultdict
 from hashlib import sha256
-from itertools import permutations,product
+from itertools import combinations,permutations,product
+from math import gcd,isqrt
 from pathlib import Path
 import json
 import logging
@@ -18,7 +19,15 @@ if not __debug__:
     raise SystemExit("Assertions required")
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--pdf",type=Path,required=True)
+editions={
+    # Printed date and the proof release cited by this specific manuscript.
+    "2.0.1": ("12 December 2026", "2.0.0"),
+    "2.0.2": ("13 December 2026", "2.0.2"),
+}
+parser.add_argument("--edition",choices=editions,default="2.0.2",
+                    help="Expected manuscript edition (default: 2.0.2)")
 args=parser.parse_args()
+date,proof_version=editions[args.edition]
 assert pypdf.__version__=="7.1.1", "Use the pinned PDF parser"
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -95,9 +104,9 @@ pdf=PdfReader(args.pdf)
 assert len(pdf.pages)==7
 assert pdf.metadata.title=="Reflections of Six Progression-Free Points in Prime Fields"
 assert pdf.metadata.author=="Troy Valiyaparampil"
-assert pdf.metadata.subject=="Project Lemma 019, preprint version 2.0.0, 12 December 2026"
+assert pdf.metadata.subject==f"Project Lemma 019, preprint version {args.edition}, {date}", "Wrong edition or date"
 pages=[unicodedata.normalize("NFKC",p.extract_text()) for p in pdf.pages]
-assert all("12 December 2026" in p and "Version 2.0.0" in p and "??" not in p for p in pages)
+assert all(date in p and f"Version {args.edition}" in p and "??" not in p for p in pages), "Running heads or references"
 first_page=" ".join(pages[0].split())
 assert "Troy Valiyaparampil Independent researcher" in first_page
 assert "first exist at the prime 19" in first_page and "the prime 53 onward" in first_page
@@ -107,10 +116,15 @@ assert "optimal uniformly over prime fields" in first_page
 assert all(not re.search(r"private review draft|provisional|separate review note",p,re.I)
            for p in pages)
 last_page=" ".join(pages[6].split())
-for phrase in ("Contributions and use of AI", "OpenAI Codex systems", "No external funding was received",
-               "commercially available AI subscription", "no competing interests", "Independent human peer review is pending"):
+for phrase in ("Historical priority remains open.", "The proofs of Theorems 1 and 3 use Lean 4.36.0.",
+               f"version {proof_version} release provides the proof archive.",
+               "Contributions and use of AI", "Troy Valiyaparampil initiated and directed Project Lemma",
+               "OpenAI Codex systems developed the arguments", "GPT-6.2 Sol workers contributed",
+               "No external funding was received", "commercially available AI subscription",
+               "The author declares no competing interests.", "Corrections and inquiries are welcome"):
     assert phrase in last_page, phrase
 links=set()
+internal=Counter()
 for p in pdf.pages:
     for font in p["/Resources"]["/Font"].values():
         font=font.get_object()
@@ -126,8 +140,14 @@ for p in pdf.pages:
             links.add(str(action["/URI"]))
         else:
             assert action["/D"] in pdf.named_destinations
+            internal[action["/D"]]+=1
+assert internal=={
+    "cite.integer":4, "cite.lev":1, "cite.lll":1, "cite.zhangli":1,
+    "section.2":1, "section.3":1, "section.4":2,
+    "equation.2.1":2, "equation.2.2":1, "theorem.1":4, "theorem.2":1, "theorem.3":2,
+}, internal
 github="https://github.com/troytsv/project-lemma"
-tag="six-point-reflections-v2.0.0"
+tag=f"six-point-reflections-v{proof_version}"
 problem="problems/019-six-point-reflections"
 assert links=={
     f"{github}/tree/{tag}/{problem}", f"{github}/releases/tag/{tag}",
@@ -189,7 +209,7 @@ for p in (37,43):
     assert witness and rec[1:7]==nums(witness[1])
     assert measure(rec[1:7],p)==(rec[7],rec[8:])
 A=(14,17,26,19,25,0)
-matrix=[nums(x) for x in pages[4].splitlines() if re.fullmatch(r"[\d ]+",x)]
+matrix=[nums(x) for x in pages[4].splitlines() if re.fullmatch(r"\s*\d+(?:\s+\d+)+\s*",x)]
 assert matrix==[A]+[(x,*((2*x-y)%37 for y in A)) for x in A]
 assert reflections(A,37)-reflections(A[1:],37)=={2,3,14,23,28,36}
 assert (2*0-26)%37==11
@@ -204,9 +224,120 @@ data=json.loads(sources["checks/deletion/comparison/D-replay/comparison.json"])
 charts["D"]=(data["line_pair_count"],len(data["lists"]),max(max(row)-min(row) for row in data["lists"]))
 candidates=lean_list("Worst133","candidates")
 charts["E"]=(sum(map(len,lean_list("CoverE","keys"))),len(candidates),max(max(row)-min(row) for row in candidates))
+# The proof uses selected comparisons. These ordered lists are separate from
+# the normalized all-lines enumeration printed on page 6.
+assert charts=={"A":(68,34,22), "B":(64,28,23), "C":(446,361,46),
+                "D":(110,109,41), "E":(138,133,47)}, charts
 assert sum(v[1] for v in charts.values())==665
-for k,v in charts.items():
-    assert nums(next(x for x in pages[5].splitlines() if x.startswith(k+" 0,")))[-3:]==v
+page6=" ".join(pages[5].split())
+assert "The Lean proof uses a separate selection of 665 ordered lists." in page6
+assert "two equal entries together use fewer than four distinct indices" in page6
+
+def labels(form,x,y,d=1):
+    """d times the labels at (x/d,y/d), without rounding or division."""
+    if form=="A": return (0,d,x,x+d,y,y+2*d)
+    if form=="B": return (0,d,x,x+2*d,y,y+2*d)
+    if form=="C": return (0,d,x,x+2*d,y,y+4*d)
+    if form=="D": return (0,d,4*d,x,x+2*d,y)
+    assert form=="E"
+    return (0,d,-4*d,x,x+2*d,y)
+
+def outputs(points):
+    return [2*a-b for a,b in product(points,repeat=2)]
+
+indices=[{i,j} for i,j in product(range(6),repeat=2)]
+
+def retain(values,strict=True):
+    used={}
+    for pair,value in zip(indices,values,strict=True):
+        seen=used.setdefault(value,set())
+        if seen and (seen & pair or strict and (len(pair)==1 or len(seen)==1)):
+            return False
+        seen.update(pair)
+    if len(used)<27:
+        return False
+    return all(len({v for v,pair in zip(values,indices) if j not in pair})>=22 for j in range(6))
+
+def lines(form,strict=True):
+    base=outputs(labels(form,0,0))
+    dx=outputs(labels(form,1,0))
+    dy=outputs(labels(form,0,1))
+    assert len(set(zip(base,dx,dy)))>27
+    equations=set()
+    for a,b,c,d in permutations(range(6),4):
+        i,j=6*a+b,6*c+d
+        h=base[j]-base[i]
+        u,v=dx[i]-dx[j]+h,dy[i]-dy[j]+h
+        assert abs(h)<=24 and max(abs(u),abs(v))<=3
+        if u or v:
+            g=gcd(u,v,h)*(1 if (u or v)>0 else -1)
+            equations.add((u//g,v//g,h//g))
+    for u,v,h in sorted(equations):
+        # Two evaluations on the same line with the same nonzero denominator.
+        def at(t):
+            return outputs(labels(form,h-v*t,t*u,u) if u else labels(form,t*v,h,v))
+        pairs=list(zip(at(0),at(1)))
+        if retain(pairs,strict):
+            assert len(set(pairs))>27 or any(
+                len({p for p,ij in zip(pairs,indices) if j not in ij})>22 for j in range(6))
+            yield u,v,h
+
+def test_points(points,p=0):
+    A={a%p if p else a for a in points}
+    if len(A)!=6 or len(reflections(A,p))!=27:
+        return
+    if any(((2*a-b)%p if p else 2*a-b) in A for a,b in permutations(A,2)):
+        return
+    assert min(len(reflections(A-{z},p)) for z in A)<=21, (points,p)
+
+def all_lines(form):
+    for p in (29,31,37,41):
+        for x,y in product(range(p),repeat=2):
+            test_points(labels(form,x,y),p)
+    kept=list(lines(form))
+    models=set()
+    for (a,b,h),(c,d,k) in combinations(kept,2):
+        D,X,Y=a*d-b*c,h*d-b*k,a*k-h*c
+        assert 0<gcd(D,X,Y)<=41 and abs(D)<29
+        if D==0:
+            continue
+        if D<0:
+            D,X,Y=-D,-X,-Y
+        points=labels(form,X,Y,D)
+        if not retain(outputs(points)):
+            continue
+        lo=min(points)
+        g=gcd(*(t-lo for t in points))
+        assert D%g==0
+        models.add(tuple(sorted((t-lo)//g for t in points)))
+    for model in models:
+        test_points(model)
+        for p in range(43,3*max(model)+1):
+            if all(p%q for q in range(2,isqrt(p)+1)):
+                test_points(model,p)
+    return len(kept),len(models),max(map(max,models))
+
+printed_forms={
+    "A": ("0,1,x,x+1,y,y+2",(27,22,23)),
+    "B": ("0,1,x,x+2,y,y+2",(28,59,27)),
+    "C": ("0,1,x,x+2,y,y+4",(65,526,46)),
+    "D": ("0,1,4,x,x+2,y",(65,486,42)),
+    "E": ("0,1,-4,x,x+2,y",(74,630,50)),
+}
+# pypdf 7.1.1 can return CMSY's code zero for the minus sign.
+rows=[line.replace("\x00","-").replace("−","-") for line in pages[5].splitlines()
+      if re.match(r"^[A-E]\s+0,",line)]
+assert len(rows)==5, rows
+for row,(form,(formula,counts)) in zip(rows,printed_forms.items(),strict=True):
+    lhs,*rhs=row.rsplit(maxsplit=3)
+    assert "".join(lhs.split())==form+formula and tuple(map(int,rhs))==counts, row
+    got=all_lines(form)
+    assert got==counts, (form,got,counts)
+    print(f"{form}: {got[0]} lines, {got[1]} lists, maximum width {got[2]}.")
+assert sum(v[1] for _,v in printed_forms.values())==1723
+assert len(list(lines("B",strict=False)))==32, "Shared-index-only control"
+print("Page 6: 1,723 normalized lists. Formal evidence: 665 ordered lists.")
+print("Dropping the diagonal test gives 32 lines in B instead of 28.")
 
 def minus(a,b):
     return tuple(x-y for x,y in zip(a,b))
