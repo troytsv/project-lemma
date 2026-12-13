@@ -3,7 +3,7 @@
 Combinatorics by Troy Valiyaparampil · [Papers](https://troytsv.github.io/project-lemma/) · [Topics](https://troytsv.github.io/project-lemma/topics/)
 
 <!-- project-lemma public releases -->
-**Latest paper** · 024 · Longest Zebra Paths on Six-Row Boards · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/six-row-zebra-paths-v1.0.0/six-row-zebra-paths-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0)
+**Latest paper** · 025 · Longest Zebra Paths on Seven and Eight Rows · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/seven-eight-zebra-paths-v1.0.0/seven-eight-zebra-paths-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.0)
 <!-- end project-lemma public releases -->
 
 ## Research index
@@ -35,7 +35,7 @@ Combinatorics by Troy Valiyaparampil · [Papers](https://troytsv.github.io/proje
 | [021 · Exact Periods and Starting Rows for Bala Polynomials](https://github.com/troytsv/project-lemma/blob/bala-row-periods-v1.0.1/problems/021-bala-row-periods/README.md) | For every integer base, positive spacing and positive modulus, the first repeating row and least period determine all valid shifts. At odd prime powers coprime to the base, a divisibility test and a single residue determine exactly when the values repeat twice as fast as the recurrence coefficients. | [v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.1) |
 | [022 · Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels](https://github.com/troytsv/project-lemma/blob/fifteen-block-coverings-v1.0.1/problems/022-fifteen-block-coverings/README.md) | For every k ≥ 27 the paper determines how many points fifteen blocks of capacity k can cover in pairs. At capacity 27, fifteen blocks cover 90 points and a sixteenth is necessary for 91. The bound 27k/8 is attained exactly when 24 divides k. | [v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.1) |
 | [024 · Longest Zebra Paths on Six-Row Boards](https://github.com/troytsv/project-lemma/blob/six-row-zebra-paths-v1.0.0/problems/024-six-row-zebra-paths/README.md) | A zebra can visit 117 of the 120 squares on a 6 × 20 board. From width 14 onward, a longest path misses four squares if the width is 2 modulo 4 and three otherwise. | [v1.0.0](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0) |
-| [025 · Longest Zebra Paths on Seven and Eight Rows](problems/025-seven-eight-zebra-paths/README.md) | From width 8 onward a longest zebra path on seven rows visits six times the width. On eight rows the minimum number of holes repeats every six columns from width 9, settling Kumar’s 8 × 15 question. | v1.0.0 candidate |
+| [025 · Longest Zebra Paths on Seven and Eight Rows](https://github.com/troytsv/project-lemma/blob/seven-eight-zebra-paths-v1.0.0/problems/025-seven-eight-zebra-paths/README.md) | From width 8 onward a longest zebra path on seven rows visits six times the width. On eight rows the minimum number of holes repeats every six columns from width 9, settling Kumar’s 8 × 15 question. | [v1.0.0](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.0) |
 
 <!-- end project-lemma problem index -->
 

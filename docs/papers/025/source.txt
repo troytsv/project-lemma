@@ -1,0 +1,913 @@
+===== paper.tex =====
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{025}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{amsmath,amssymb}
+% Native XeTeX colour specials keep the grids independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLwhite{1 1 1}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\def\PLsky{0.8314 0.8980 0.9608}
+\def\PLmint{0.8039 0.9098 0.8706}
+\def\PLcream{0.9765 0.9098 0.7216}
+\def\PLrose{0.9804 0.8627 0.8275}
+\def\PLlilac{0.8902 0.8745 0.9686}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\definecolor{sky}{HTML}{D4E5F5}
+\definecolor{mint}{HTML}{CDE8DE}
+\definecolor{cream}{HTML}{F9E8B8}
+\definecolor{rose}{HTML}{FADCD3}
+\definecolor{lilac}{HTML}{E3DFF7}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Longest Zebra Paths on Seven and Eight Rows},pdfauthor={Troy Valiyaparampil}}
+\newcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.7pt}\PLbox{#1}{\makebox[.82em]{\strut #2}}\endgroup}
+\newcommand{\stripcell}[2]{\begingroup\setlength{\fboxsep}{1.4pt}\PLbox{#1}{\makebox[1.9em]{\strut #2}}\endgroup}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}\fi
+\newtheorem{theorem}{Theorem}
+\newcommand{\run}[1]{\textup{#1}}
+\newcommand{\sq}{\hfill\(\square\)}
+\title{Longest Zebra Paths on Seven and Eight Rows}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{13 December 2026}
+
+\newcommand{\captionline}[2]{\par\smallskip{\small\noindent\textbf{Figure #1.} #2\par}\medskip}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the maximum number of squares visited by a zebra path on every rectangular board of height seven or eight. On seven rows of width at least eight, the maximum is six times the width. On eight rows the minimum number of missed squares is periodic from width nine, taking the values 7, 7, 8, 9, 8, 7 in residue order modulo six. A six-column insertion gives matching constructions at both heights. On seven rows each inserted column gives an independent choice of which square to omit, with both endpoints fixed.
+\end{abstract}
+\PLsubjects{zebra leaper, longest path, vertex cover, rectangular board}{05C38, 05C45, 00A08}
+
+\section{Two laws for the number of holes}
+Kumar \cite[Fig.~14]{kumar120} gives a zebra path through 111 of the 120 squares of an \(8\times15\) board and asks whether a longer path exists. The nine holes are unavoidable. Widening the board by six columns adds exactly 48 visits, but widening it by just one adds nine. With seven rows the number of holes instead grows linearly with the width.
+
+A zebra jumps two units in one coordinate and three in the other. Segments may cross. A path visits distinct squares and has free endpoints. Write \(L_h(n)\) for the greatest number of visits on an \(h\times n\) board, counting the initial square. Allow the empty path.
+
+\begin{theorem}
+For \(n\ge8\), \(L_7(n)=6n\). For \(n\ge9\), the number of holes on eight rows is given by
+\[
+ \begin{array}{c|rrrrrr}
+ n\bmod6 &0&1&2&3&4&5\\ \hline
+ 8n-L_8(n)&7&7&8&9&8&7
+ \end{array}
+\]
+The small widths give
+\[
+ \begin{array}{c|rrrrrrrrr}
+ n&0&1&2&3&4&5&6&7&8\\ \hline
+ L_7(n)&0&1&1&3&12&29&36&39&48\\
+ L_8(n)&0&1&1&3&12&34&41&48&55 .
+ \end{array}
+\]
+Both starting widths are least possible. Transposition preserves the answer, and every smaller nonnegative number of visits is possible.
+\end{theorem}
+
+\begin{theorem}
+Let \(n\ge10\) and \(q=\lfloor(n-10)/6\rfloor\). On \(7\times n\) there are at least \(2^{6q}\) longest paths with the same ordered endpoints and pairwise different sets of visited squares.
+\end{theorem}
+
+On \(7\times40\), for instance, more than a billion optimal sets have the same endpoints. The freedom comes from changing individual visits after the path has been extended. Sections~2--4 prove the upper bounds. Section~5 constructs the paths and proves Theorem~2.
+
+\newpage
+\section{Two counts and the seven-row bound}
+Label the rows A, B, C, \(\ldots\) from the top and the columns \(0,\ldots,n-1\). Square A0 has even colour. Each jump changes the parity of the sum of the coordinates, taking A as row zero.
+
+\paragraph{Deletion.}
+If deleting \(s\) squares leaves \(c\) connected components of the jump graph, a path misses at least \(c-s-1\) squares. Removing its visits to the deleted squares breaks the path into at most \(s+1\) runs, each within one component. At equality with \(c>s+1\), each omitted component is a singleton and every other component is traversed intact. Indeed, every unused component costs at least one hole. There is no slack for an unused deleted square, a repeated component, a deleted endpoint or consecutive deleted visits.
+
+\paragraph{Marking.}
+Suppose \(t\) marked squares meet every jump. There are at most \(2t+1\) visits. At equality, visits \(2,4,\ldots,2t\) exhaust the marks, so they all have one colour. Marks of both colours therefore bound the length by \(2t\) \cite{six}.
+
+At \(2t\) visits each successive pair \(1,2\), then \(3,4\), and so on, uses exactly one mark. A pair marked first cannot be followed by one marked second, since two unmarked visits would be adjacent. The pattern is thus
+\[
+  (\circ\bullet)^k(\bullet\circ)^{t-k},
+\]
+where \(\bullet\) denotes a mark and \(k\) counts the marks of the second visit's colour. If the marks are equally split between the colours, \(k=t/2\). In particular \emph{two distinct balanced covers of the same size \(t\) rule out \(2t\) visits}. The same visits would exhaust both covers, forcing the two sets of marked squares to coincide.
+
+\paragraph{Seven rows.}
+Mark C, D and E, the rows deleted in \cite[Theorem~6(i)]{yow}. The remaining rows form two pairs too far apart to communicate, and there are no jumps within either pair. The \(3n\) marks have both colours, giving \(6n\) in place of the deletion bound \(6n+1\). At equality the only jump with both ends marked is between C and E. It starts at visit \(2k\), hence at \(3n\) for even \(n\). Read C from left to right, D from right to left and E from left to right. This list alternates colours from even, so at odd widths there is one extra even mark. The jump then starts at \(3n-1\) from an even start and \(3n+1\) from an odd start. For example the \(7\times9\) path on page~6 begins at F0 and jumps from E0 to C3 at visits 28 and 29. Reversing it moves that jump to visits 26 and 27.
+
+\paragraph{The corner obstruction.}
+At widths 5 and 7 take the eight odd squares in the four corner \(2\times2\) blocks. Each has degree two. One neighbour is D1 or D3 at width 5, and D3 at width 7. Each central square can serve at most two of the eight as internal visits, allowing four at width 5 and two at width 7. There are 9 and 16 other odd squares, respectively. A path of 30 or 40 visits has just one odd endpoint. It could use at most
+\[
+   9+4+1=14<15 \qquad\text{or}\qquad 16+2+1=19<20
+\]
+odd squares. Longer paths are excluded by truncation. On \(7\times7\), a 39-visit path starting even would need 19 odd squares and have at most 18. It must therefore start odd. Dropping its first visit gives the sharp 38 from even, agreeing with \cite[Figs.~8--9]{square}.
+
+\newpage
+\section{Seven or nine holes on eight rows}
+
+\paragraph{The basic deletion.}
+For \(n\ge6\), delete D and E and all of C and F except columns \(0,1,n-2,n-1\). This removes \(4n-8\) squares. The only possible remaining row pairs are AC, CF and FH, with column differences 3, 2 and 3 respectively. No two of the retained columns differ by two. Each remaining C or F square attaches to exactly one outer square. There are \(4n\) components, one for each square in A, B, G and H. Thus there are at least seven holes.
+
+\paragraph{The case \(n=6k+3\), \(k\ge1\).}
+Restore the squares in C and F with column residue 0 or 2 modulo 6. The retained columns in each of these two rows are now
+\[
+ 0,2,\;6,8,\;\ldots,\;6k,6k+2\qquad\text{and}\qquad 1,n-2 .
+\]
+We have deleted \(s=4n-4k-8\) squares. The benefit of restoring vertices is that their edges close cycles, so they merge fewer components than a forest with the same number of edges would.
+
+\input{ladders}
+\captionline{1}{The remaining graph for \(8\times15\). Grey squares are deleted. Two ten-square ladders, four single edges and 48 isolated squares give 54 components after 44 deletions. The path misses at least \(54-44-1=9\) squares. Crossings of line segments are not vertices.}
+
+For \(0\le i\le k\), join C at column \(6i\) to F at \(6i+2\). Between two consecutive such rungs the upper rail runs through A at \(6i+3\) and the lower rail through H at \(6i+5\), for \(0\le i<k\). This gives a ladder with \(4k+2\) vertices. Reflection in the horizontal axis gives a disjoint second ladder. The list of possible row pairs and column differences shows that these components have no other neighbours.
+
+The four remaining C and F squares attach singly to outer squares at columns \(4\) and \(n-5\). When \(k=1\) those columns coincide, giving two paths of order three. In every case the attachments reduce the count by four from the count of isolated vertices. Each ladder reduces it by \(4k+1\). Thus
+\[
+ c=(8n-s)-2(4k+1)-4=4n-4k+2=s+10 .
+\]
+Deletion forces nine holes. The starting paths on page~6 attain this bound at widths 9 and 15. The insertion on page~5 then gives all larger widths in this class.
+
+\newpage
+\section{Eight holes and the short boards}
+For \(n\ge8\) with \(n\equiv2,4\pmod6\), mark D and E and the following residues of the column number. Leave B and G unmarked.
+\[
+\begin{array}{c|cc}
+ n\bmod6 & \mathrm{C},\mathrm{F} & \mathrm{A},\mathrm{H}\\ \hline
+ 2&2,3,4,5&3,4\\
+ 4&0,3,4,5&4,5
+\end{array}
+\]
+In C and F the two unmarked residues are consecutive, so no CF jump avoids the marks. A jump from either residue to A or H changes column by three and ends at a mark. Each full six columns contributes 24 marks. The final two or four columns add 4 or 12, giving \(4n-4\) in total, equally divided between the colours by row reflection. Hence at least eight holes are necessary.
+
+\input{covers}
+\captionline{2}{Two covers on \(8\times8\). Each has 28 marks and 14 of each colour. D1, outlined in both diagrams, belongs only to the first cover. A path of 56 visits would have to use both covers in exactly the same positions. This proves the upper bound 55.}
+
+\paragraph{Widths 1 to 4.}
+For both heights no jump fits at width 1 or 2. At width 3 a nontrivial path alternates columns 0 and 2 with row step three of constant sign, so has at most three visits. At width 4 on eight rows, row parity toggled in columns 1 and 2 is invariant. Each class of 16 has six degree-one squares in columns 1 and 2 in rows A, B, C, F, G, H. At most two can occur, giving 12 visits. This also bounds the embedded seven-row board.
+
+\paragraph{The remaining eight-row cases.}
+At width 6 the basic deletion gives 41. At width 7 mark the middle three columns to get 48. At width 5 delete D and E. Besides twelve isolated squares there remain exactly the four paths
+\[
+ \begin{array}{cc}
+ \text{A0 C3 F1 H4} & \text{A4 C1 F3 H0}\\
+ \text{A1 C4 F2 C0 A3}&\text{H1 F4 C2 F0 H3}.
+ \end{array}
+\]
+Deletion gives at most 35. Equality omits five isolated squares. Each of the four paths is intact, and each deleted square is flanked by undeleted visits. By row reflection take both endpoints even. The odd H0 and H4 must both join E2. Thus neither odd B0 nor odd B4 can occur, since each needs both its neighbours, including E2.
+
+The odd ends A1 and A3 force D3 and D1. Since the interiors of the four paths are full, D3 and D1 must continue to G1 and G3 respectively. These odd squares force E4 and E0. The other neighbour of E4 is B2 or H2. Either is odd and must continue to E0, closing a cycle through the path from A1 to A3. This proves the bound 34.
+
+\newpage
+\section{A six-column insertion}
+Section~6 lists paths through width 15 on seven rows and 17 on eight. The last six at each height share a pattern. Cut just before column \(b\), where
+\[
+\begin{array}{c|rrrrrr}
+ 7\text{ rows, width}&10&11&12&13&14&15\\
+ b&5&5&6&6&7&7\\ \hline
+ 8\text{ rows, width}&12&13&14&15&16&17\\
+ b&7&8&6&7&7&6
+\end{array}
+\]
+Pair the rows by \(\pi=(\mathrm{A}\,\mathrm{C})(\mathrm{B}\,\mathrm{D})(\mathrm{E}\,\mathrm{G})\), adding \((\mathrm{F}\,\mathrm{H})\) on eight rows. For each path, the \emph{entire} set of jumps crossing the cut, ignoring direction, is
+\[
+ (r,j)\longleftrightarrow(\pi(r),j+3),\qquad b-3\le j<b,
+\]
+for \(r\) in the paired rows only. There are 18 or 24 such jumps.
+
+Insert six columns at \(b\), shifting the right side by \(u=(0,6)\). For a crossing with left and right ends \(L,R\), join \(L\) to \(R+u\) by \(L,R,L+u,R+u\), reversing the list if necessary. All three jumps change column by three and row by two.
+\input{insert}
+\captionline{3}{On \(8\times12\) the path jumps from D7 to B4. After shifting the right side, this becomes D13, B10, D7, B4. Only the last jump crosses the original cut.}
+
+The old right ends fill the first three new columns of the paired rows, the shifted left ends the next three, each exactly once. The same crossings remain at \(b\). Each repetition adds 36 or 48 visits, matching the bounds. Widths 7 and 8 show the respective thresholds are sharp. Prefixes give the shorter paths. This proves Theorem~1.\sq
+
+\paragraph{Independent choices.}
+On seven rows start at width \(n-6q\). Each inserted column has a B visit and an unused F square. Both neighbours of each new B are in D, and further insertions preserve this property because BD crossings only acquire alternating B and D visits. The old endpoints stay outside the inserted columns.
+\input{switch}
+\captionline{4}{Visits 127--129 on \(7\times40\). Between D22 and D16, B19 can be replaced by F19.}
+
+Switch B to F in any subset of the \(6q\) new columns. All jumps remain legal and the chosen subset can be read from the visited set. This proves Theorem~2. At width 40 the width-10 path gives \(2^{30}=1\,073\,741\,824\) such sets, all from B0 to F1.\sq
+
+\newpage
+\section{Starting paths}
+Each line gives a width, a starting square and a word of jumps. Continue on indented lines. A dash means no jumps. Positive row changes point down.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{digit}&0&1&2&3&4&5&6&7\\ \hline
+\Delta\text{row}&2&3&3&2&-2&-3&-3&-2\\
+\Delta\text{column}&3&2&-2&-3&-3&-2&2&3
+\end{array}
+\]
+For example, \(12\) from A0 gives A0, D2, G0. Accumulate the jumps from each start and check the bounds, distinctness and count. For each cut in Section~5 record every jump with one column below \(b\) and the other at least \(b\), writing the left square first. Compare this list up to order with the displayed crossings.
+
+\medskip\noindent\textbf{Seven rows}
+\begingroup\fontsize{8.15}{9.6}\selectfont
+\input{seven}
+\endgroup
+\noindent\textbf{Eight rows}
+\begingroup\fontsize{8.15}{9.6}\selectfont
+\input{eight}
+\endgroup
+
+\newpage
+\section{Earlier work and verification}
+Mohd Yusof, Ong and Wong \cite[Theorem~6(i)]{yow} exclude full tours on seven and eight rows. In the range where the width is at least the height, their component counts already force at least \(n-1\) and five holes, respectively. On seven rows the two-colour argument recovers the last hole. On eight rows the deletion depends on which columns are retained, and two residue classes use balanced covers instead.
+
+Jelliss \cite{jelliss} records an open path of 54 moves on \(8\times8\), hence 55 squares. Kumar \cite[Figs.~8, 9 and 12]{square} reports the two starting-colour values on \(7\times7\) and 55 on \(8\times8\). The two-cover argument in Figure~2 certifies the latter value. The ladder count in Figure~1 settles the \(8\times15\) question of \cite[Fig.~14]{kumar120} and gives 159 visits at width 21. Earlier studies of five and nine rows listed in \cite{square} may also cover some transposed short boards.
+
+The definition of a path follows \cite{four}. The marking argument and insertion method build on \cite{six}. There the different constructions can share a fixed set of holes. Here it is the set itself that varies.
+
+\paragraph{Verification.}
+Section~6 contains all the finite data for the starting paths. In the accompanying \texttt{paths} directory, \texttt{python seven.py} and \texttt{python verify.py} check the coordinate lists and test the constructions without a search solver. Run \texttt{python construct.py 7 40 --mask 16384} for the single switch in Figure~4. The Lean~4.36.0 proof gives the maxima, least starting widths, both orientations, the marked positions on seven rows and the family of distinct sets. Its statements in \texttt{Statement.lean} use injective paths with consecutive squared distance 13.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex contributed to the literature search, proofs, computation, formalization, writing and checks.
+\paragraph{Data availability.}
+The manuscript sources, path data and proof files accompany this paper in Project Lemma, Problem 025. The project accepts corrections via its \href{https://github.com/troytsv/project-lemma/issues}{issue tracker}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== covers.tex =====
+\par\smallskip\begingroup\setlength{\unitlength}{1bp}\centering
+\def\plot{%
+q 1 J 1 j
+.80 .91 .89 rg 65 110 15 13 re f
+.80 .91 .89 rg 80 110 15 13 re f
+.80 .91 .89 rg 50 84 15 13 re f
+.80 .91 .89 rg 65 84 15 13 re f
+.80 .91 .89 rg 80 84 15 13 re f
+.80 .91 .89 rg 95 84 15 13 re f
+.80 .91 .89 rg 20 71 15 13 re f
+.80 .91 .89 rg 35 71 15 13 re f
+.80 .91 .89 rg 50 71 15 13 re f
+.80 .91 .89 rg 65 71 15 13 re f
+.80 .91 .89 rg 80 71 15 13 re f
+.80 .91 .89 rg 95 71 15 13 re f
+.80 .91 .89 rg 110 71 15 13 re f
+.80 .91 .89 rg 125 71 15 13 re f
+.80 .91 .89 rg 20 58 15 13 re f
+.80 .91 .89 rg 35 58 15 13 re f
+.80 .91 .89 rg 50 58 15 13 re f
+.80 .91 .89 rg 65 58 15 13 re f
+.80 .91 .89 rg 80 58 15 13 re f
+.80 .91 .89 rg 95 58 15 13 re f
+.80 .91 .89 rg 110 58 15 13 re f
+.80 .91 .89 rg 125 58 15 13 re f
+.80 .91 .89 rg 50 45 15 13 re f
+.80 .91 .89 rg 65 45 15 13 re f
+.80 .91 .89 rg 80 45 15 13 re f
+.80 .91 .89 rg 95 45 15 13 re f
+.80 .91 .89 rg 65 19 15 13 re f
+.80 .91 .89 rg 80 19 15 13 re f
+[] 0 d 0.36 w .69 .76 .79 RG 20 19 m 140 19 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 32 m 140 32 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 45 m 140 45 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 58 m 140 58 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 71 m 140 71 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 84 m 140 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 97 m 140 97 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 110 m 140 110 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 123 m 140 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 19 m 20 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 35 19 m 35 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 50 19 m 50 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 65 19 m 65 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 80 19 m 80 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 95 19 m 95 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 110 19 m 110 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 125 19 m 125 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 140 19 m 140 123 l S
+.06 .32 .38 rg 72.5 114.55 m 73.577 114.55 74.45 115.423 74.45 116.5 c 74.45 117.577 73.577 118.45 72.5 118.45 c 71.423 118.45 70.55 117.577 70.55 116.5 c 70.55 115.423 71.423 114.55 72.5 114.55 c f
+.06 .32 .38 rg 87.5 114.55 m 88.577 114.55 89.45 115.423 89.45 116.5 c 89.45 117.577 88.577 118.45 87.5 118.45 c 86.423 118.45 85.55 117.577 85.55 116.5 c 85.55 115.423 86.423 114.55 87.5 114.55 c f
+.06 .32 .38 rg 57.5 88.55 m 58.577 88.55 59.45 89.423 59.45 90.5 c 59.45 91.577 58.577 92.45 57.5 92.45 c 56.423 92.45 55.55 91.577 55.55 90.5 c 55.55 89.423 56.423 88.55 57.5 88.55 c f
+.06 .32 .38 rg 72.5 88.55 m 73.577 88.55 74.45 89.423 74.45 90.5 c 74.45 91.577 73.577 92.45 72.5 92.45 c 71.423 92.45 70.55 91.577 70.55 90.5 c 70.55 89.423 71.423 88.55 72.5 88.55 c f
+.06 .32 .38 rg 87.5 88.55 m 88.577 88.55 89.45 89.423 89.45 90.5 c 89.45 91.577 88.577 92.45 87.5 92.45 c 86.423 92.45 85.55 91.577 85.55 90.5 c 85.55 89.423 86.423 88.55 87.5 88.55 c f
+.06 .32 .38 rg 102.5 88.55 m 103.577 88.55 104.45 89.423 104.45 90.5 c 104.45 91.577 103.577 92.45 102.5 92.45 c 101.423 92.45 100.55 91.577 100.55 90.5 c 100.55 89.423 101.423 88.55 102.5 88.55 c f
+.06 .32 .38 rg 27.5 75.55 m 28.577 75.55 29.45 76.423 29.45 77.5 c 29.45 78.577 28.577 79.45 27.5 79.45 c 26.423 79.45 25.55 78.577 25.55 77.5 c 25.55 76.423 26.423 75.55 27.5 75.55 c f
+.06 .32 .38 rg 42.5 75.55 m 43.577 75.55 44.45 76.423 44.45 77.5 c 44.45 78.577 43.577 79.45 42.5 79.45 c 41.423 79.45 40.55 78.577 40.55 77.5 c 40.55 76.423 41.423 75.55 42.5 75.55 c f
+.06 .32 .38 rg 57.5 75.55 m 58.577 75.55 59.45 76.423 59.45 77.5 c 59.45 78.577 58.577 79.45 57.5 79.45 c 56.423 79.45 55.55 78.577 55.55 77.5 c 55.55 76.423 56.423 75.55 57.5 75.55 c f
+.06 .32 .38 rg 72.5 75.55 m 73.577 75.55 74.45 76.423 74.45 77.5 c 74.45 78.577 73.577 79.45 72.5 79.45 c 71.423 79.45 70.55 78.577 70.55 77.5 c 70.55 76.423 71.423 75.55 72.5 75.55 c f
+.06 .32 .38 rg 87.5 75.55 m 88.577 75.55 89.45 76.423 89.45 77.5 c 89.45 78.577 88.577 79.45 87.5 79.45 c 86.423 79.45 85.55 78.577 85.55 77.5 c 85.55 76.423 86.423 75.55 87.5 75.55 c f
+.06 .32 .38 rg 102.5 75.55 m 103.577 75.55 104.45 76.423 104.45 77.5 c 104.45 78.577 103.577 79.45 102.5 79.45 c 101.423 79.45 100.55 78.577 100.55 77.5 c 100.55 76.423 101.423 75.55 102.5 75.55 c f
+.06 .32 .38 rg 117.5 75.55 m 118.577 75.55 119.45 76.423 119.45 77.5 c 119.45 78.577 118.577 79.45 117.5 79.45 c 116.423 79.45 115.55 78.577 115.55 77.5 c 115.55 76.423 116.423 75.55 117.5 75.55 c f
+.06 .32 .38 rg 132.5 75.55 m 133.577 75.55 134.45 76.423 134.45 77.5 c 134.45 78.577 133.577 79.45 132.5 79.45 c 131.423 79.45 130.55 78.577 130.55 77.5 c 130.55 76.423 131.423 75.55 132.5 75.55 c f
+.06 .32 .38 rg 27.5 62.55 m 28.577 62.55 29.45 63.423 29.45 64.5 c 29.45 65.577 28.577 66.45 27.5 66.45 c 26.423 66.45 25.55 65.577 25.55 64.5 c 25.55 63.423 26.423 62.55 27.5 62.55 c f
+.06 .32 .38 rg 42.5 62.55 m 43.577 62.55 44.45 63.423 44.45 64.5 c 44.45 65.577 43.577 66.45 42.5 66.45 c 41.423 66.45 40.55 65.577 40.55 64.5 c 40.55 63.423 41.423 62.55 42.5 62.55 c f
+.06 .32 .38 rg 57.5 62.55 m 58.577 62.55 59.45 63.423 59.45 64.5 c 59.45 65.577 58.577 66.45 57.5 66.45 c 56.423 66.45 55.55 65.577 55.55 64.5 c 55.55 63.423 56.423 62.55 57.5 62.55 c f
+.06 .32 .38 rg 72.5 62.55 m 73.577 62.55 74.45 63.423 74.45 64.5 c 74.45 65.577 73.577 66.45 72.5 66.45 c 71.423 66.45 70.55 65.577 70.55 64.5 c 70.55 63.423 71.423 62.55 72.5 62.55 c f
+.06 .32 .38 rg 87.5 62.55 m 88.577 62.55 89.45 63.423 89.45 64.5 c 89.45 65.577 88.577 66.45 87.5 66.45 c 86.423 66.45 85.55 65.577 85.55 64.5 c 85.55 63.423 86.423 62.55 87.5 62.55 c f
+.06 .32 .38 rg 102.5 62.55 m 103.577 62.55 104.45 63.423 104.45 64.5 c 104.45 65.577 103.577 66.45 102.5 66.45 c 101.423 66.45 100.55 65.577 100.55 64.5 c 100.55 63.423 101.423 62.55 102.5 62.55 c f
+.06 .32 .38 rg 117.5 62.55 m 118.577 62.55 119.45 63.423 119.45 64.5 c 119.45 65.577 118.577 66.45 117.5 66.45 c 116.423 66.45 115.55 65.577 115.55 64.5 c 115.55 63.423 116.423 62.55 117.5 62.55 c f
+.06 .32 .38 rg 132.5 62.55 m 133.577 62.55 134.45 63.423 134.45 64.5 c 134.45 65.577 133.577 66.45 132.5 66.45 c 131.423 66.45 130.55 65.577 130.55 64.5 c 130.55 63.423 131.423 62.55 132.5 62.55 c f
+.06 .32 .38 rg 57.5 49.55 m 58.577 49.55 59.45 50.423 59.45 51.5 c 59.45 52.577 58.577 53.45 57.5 53.45 c 56.423 53.45 55.55 52.577 55.55 51.5 c 55.55 50.423 56.423 49.55 57.5 49.55 c f
+.06 .32 .38 rg 72.5 49.55 m 73.577 49.55 74.45 50.423 74.45 51.5 c 74.45 52.577 73.577 53.45 72.5 53.45 c 71.423 53.45 70.55 52.577 70.55 51.5 c 70.55 50.423 71.423 49.55 72.5 49.55 c f
+.06 .32 .38 rg 87.5 49.55 m 88.577 49.55 89.45 50.423 89.45 51.5 c 89.45 52.577 88.577 53.45 87.5 53.45 c 86.423 53.45 85.55 52.577 85.55 51.5 c 85.55 50.423 86.423 49.55 87.5 49.55 c f
+.06 .32 .38 rg 102.5 49.55 m 103.577 49.55 104.45 50.423 104.45 51.5 c 104.45 52.577 103.577 53.45 102.5 53.45 c 101.423 53.45 100.55 52.577 100.55 51.5 c 100.55 50.423 101.423 49.55 102.5 49.55 c f
+.06 .32 .38 rg 72.5 23.55 m 73.577 23.55 74.45 24.423 74.45 25.5 c 74.45 26.577 73.577 27.45 72.5 27.45 c 71.423 27.45 70.55 26.577 70.55 25.5 c 70.55 24.423 71.423 23.55 72.5 23.55 c f
+.06 .32 .38 rg 87.5 23.55 m 88.577 23.55 89.45 24.423 89.45 25.5 c 89.45 26.577 88.577 27.45 87.5 27.45 c 86.423 27.45 85.55 26.577 85.55 25.5 c 85.55 24.423 86.423 23.55 87.5 23.55 c f
+[] 0 d 1.6 w .71 .24 .12 RG 35.5 71.5 m 49.5 71.5 l S
+[] 0 d 1.6 w .71 .24 .12 RG 49.5 71.5 m 49.5 83.5 l S
+[] 0 d 1.6 w .71 .24 .12 RG 49.5 83.5 m 35.5 83.5 l S
+[] 0 d 1.6 w .71 .24 .12 RG 35.5 83.5 m 35.5 71.5 l S
+.80 .91 .89 rg 248 110 15 13 re f
+.80 .91 .89 rg 263 110 15 13 re f
+.80 .91 .89 rg 248 97 15 13 re f
+.80 .91 .89 rg 263 97 15 13 re f
+.80 .91 .89 rg 233 84 15 13 re f
+.80 .91 .89 rg 248 84 15 13 re f
+.80 .91 .89 rg 263 84 15 13 re f
+.80 .91 .89 rg 278 84 15 13 re f
+.80 .91 .89 rg 203 71 15 13 re f
+.80 .91 .89 rg 233 71 15 13 re f
+.80 .91 .89 rg 248 71 15 13 re f
+.80 .91 .89 rg 263 71 15 13 re f
+.80 .91 .89 rg 278 71 15 13 re f
+.80 .91 .89 rg 308 71 15 13 re f
+.80 .91 .89 rg 203 58 15 13 re f
+.80 .91 .89 rg 233 58 15 13 re f
+.80 .91 .89 rg 248 58 15 13 re f
+.80 .91 .89 rg 263 58 15 13 re f
+.80 .91 .89 rg 278 58 15 13 re f
+.80 .91 .89 rg 308 58 15 13 re f
+.80 .91 .89 rg 233 45 15 13 re f
+.80 .91 .89 rg 248 45 15 13 re f
+.80 .91 .89 rg 263 45 15 13 re f
+.80 .91 .89 rg 278 45 15 13 re f
+.80 .91 .89 rg 248 32 15 13 re f
+.80 .91 .89 rg 263 32 15 13 re f
+.80 .91 .89 rg 248 19 15 13 re f
+.80 .91 .89 rg 263 19 15 13 re f
+[] 0 d 0.36 w .69 .76 .79 RG 203 19 m 323 19 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 32 m 323 32 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 45 m 323 45 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 58 m 323 58 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 71 m 323 71 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 84 m 323 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 97 m 323 97 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 110 m 323 110 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 123 m 323 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 203 19 m 203 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 218 19 m 218 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 233 19 m 233 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 248 19 m 248 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 263 19 m 263 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 278 19 m 278 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 293 19 m 293 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 308 19 m 308 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 323 19 m 323 123 l S
+.06 .32 .38 rg 255.5 114.55 m 256.577 114.55 257.45 115.423 257.45 116.5 c 257.45 117.577 256.577 118.45 255.5 118.45 c 254.423 118.45 253.55 117.577 253.55 116.5 c 253.55 115.423 254.423 114.55 255.5 114.55 c f
+.06 .32 .38 rg 270.5 114.55 m 271.577 114.55 272.45 115.423 272.45 116.5 c 272.45 117.577 271.577 118.45 270.5 118.45 c 269.423 118.45 268.55 117.577 268.55 116.5 c 268.55 115.423 269.423 114.55 270.5 114.55 c f
+.06 .32 .38 rg 255.5 101.55 m 256.577 101.55 257.45 102.423 257.45 103.5 c 257.45 104.577 256.577 105.45 255.5 105.45 c 254.423 105.45 253.55 104.577 253.55 103.5 c 253.55 102.423 254.423 101.55 255.5 101.55 c f
+.06 .32 .38 rg 270.5 101.55 m 271.577 101.55 272.45 102.423 272.45 103.5 c 272.45 104.577 271.577 105.45 270.5 105.45 c 269.423 105.45 268.55 104.577 268.55 103.5 c 268.55 102.423 269.423 101.55 270.5 101.55 c f
+.06 .32 .38 rg 240.5 88.55 m 241.577 88.55 242.45 89.423 242.45 90.5 c 242.45 91.577 241.577 92.45 240.5 92.45 c 239.423 92.45 238.55 91.577 238.55 90.5 c 238.55 89.423 239.423 88.55 240.5 88.55 c f
+.06 .32 .38 rg 255.5 88.55 m 256.577 88.55 257.45 89.423 257.45 90.5 c 257.45 91.577 256.577 92.45 255.5 92.45 c 254.423 92.45 253.55 91.577 253.55 90.5 c 253.55 89.423 254.423 88.55 255.5 88.55 c f
+.06 .32 .38 rg 270.5 88.55 m 271.577 88.55 272.45 89.423 272.45 90.5 c 272.45 91.577 271.577 92.45 270.5 92.45 c 269.423 92.45 268.55 91.577 268.55 90.5 c 268.55 89.423 269.423 88.55 270.5 88.55 c f
+.06 .32 .38 rg 285.5 88.55 m 286.577 88.55 287.45 89.423 287.45 90.5 c 287.45 91.577 286.577 92.45 285.5 92.45 c 284.423 92.45 283.55 91.577 283.55 90.5 c 283.55 89.423 284.423 88.55 285.5 88.55 c f
+.06 .32 .38 rg 210.5 75.55 m 211.577 75.55 212.45 76.423 212.45 77.5 c 212.45 78.577 211.577 79.45 210.5 79.45 c 209.423 79.45 208.55 78.577 208.55 77.5 c 208.55 76.423 209.423 75.55 210.5 75.55 c f
+.06 .32 .38 rg 240.5 75.55 m 241.577 75.55 242.45 76.423 242.45 77.5 c 242.45 78.577 241.577 79.45 240.5 79.45 c 239.423 79.45 238.55 78.577 238.55 77.5 c 238.55 76.423 239.423 75.55 240.5 75.55 c f
+.06 .32 .38 rg 255.5 75.55 m 256.577 75.55 257.45 76.423 257.45 77.5 c 257.45 78.577 256.577 79.45 255.5 79.45 c 254.423 79.45 253.55 78.577 253.55 77.5 c 253.55 76.423 254.423 75.55 255.5 75.55 c f
+.06 .32 .38 rg 270.5 75.55 m 271.577 75.55 272.45 76.423 272.45 77.5 c 272.45 78.577 271.577 79.45 270.5 79.45 c 269.423 79.45 268.55 78.577 268.55 77.5 c 268.55 76.423 269.423 75.55 270.5 75.55 c f
+.06 .32 .38 rg 285.5 75.55 m 286.577 75.55 287.45 76.423 287.45 77.5 c 287.45 78.577 286.577 79.45 285.5 79.45 c 284.423 79.45 283.55 78.577 283.55 77.5 c 283.55 76.423 284.423 75.55 285.5 75.55 c f
+.06 .32 .38 rg 315.5 75.55 m 316.577 75.55 317.45 76.423 317.45 77.5 c 317.45 78.577 316.577 79.45 315.5 79.45 c 314.423 79.45 313.55 78.577 313.55 77.5 c 313.55 76.423 314.423 75.55 315.5 75.55 c f
+.06 .32 .38 rg 210.5 62.55 m 211.577 62.55 212.45 63.423 212.45 64.5 c 212.45 65.577 211.577 66.45 210.5 66.45 c 209.423 66.45 208.55 65.577 208.55 64.5 c 208.55 63.423 209.423 62.55 210.5 62.55 c f
+.06 .32 .38 rg 240.5 62.55 m 241.577 62.55 242.45 63.423 242.45 64.5 c 242.45 65.577 241.577 66.45 240.5 66.45 c 239.423 66.45 238.55 65.577 238.55 64.5 c 238.55 63.423 239.423 62.55 240.5 62.55 c f
+.06 .32 .38 rg 255.5 62.55 m 256.577 62.55 257.45 63.423 257.45 64.5 c 257.45 65.577 256.577 66.45 255.5 66.45 c 254.423 66.45 253.55 65.577 253.55 64.5 c 253.55 63.423 254.423 62.55 255.5 62.55 c f
+.06 .32 .38 rg 270.5 62.55 m 271.577 62.55 272.45 63.423 272.45 64.5 c 272.45 65.577 271.577 66.45 270.5 66.45 c 269.423 66.45 268.55 65.577 268.55 64.5 c 268.55 63.423 269.423 62.55 270.5 62.55 c f
+.06 .32 .38 rg 285.5 62.55 m 286.577 62.55 287.45 63.423 287.45 64.5 c 287.45 65.577 286.577 66.45 285.5 66.45 c 284.423 66.45 283.55 65.577 283.55 64.5 c 283.55 63.423 284.423 62.55 285.5 62.55 c f
+.06 .32 .38 rg 315.5 62.55 m 316.577 62.55 317.45 63.423 317.45 64.5 c 317.45 65.577 316.577 66.45 315.5 66.45 c 314.423 66.45 313.55 65.577 313.55 64.5 c 313.55 63.423 314.423 62.55 315.5 62.55 c f
+.06 .32 .38 rg 240.5 49.55 m 241.577 49.55 242.45 50.423 242.45 51.5 c 242.45 52.577 241.577 53.45 240.5 53.45 c 239.423 53.45 238.55 52.577 238.55 51.5 c 238.55 50.423 239.423 49.55 240.5 49.55 c f
+.06 .32 .38 rg 255.5 49.55 m 256.577 49.55 257.45 50.423 257.45 51.5 c 257.45 52.577 256.577 53.45 255.5 53.45 c 254.423 53.45 253.55 52.577 253.55 51.5 c 253.55 50.423 254.423 49.55 255.5 49.55 c f
+.06 .32 .38 rg 270.5 49.55 m 271.577 49.55 272.45 50.423 272.45 51.5 c 272.45 52.577 271.577 53.45 270.5 53.45 c 269.423 53.45 268.55 52.577 268.55 51.5 c 268.55 50.423 269.423 49.55 270.5 49.55 c f
+.06 .32 .38 rg 285.5 49.55 m 286.577 49.55 287.45 50.423 287.45 51.5 c 287.45 52.577 286.577 53.45 285.5 53.45 c 284.423 53.45 283.55 52.577 283.55 51.5 c 283.55 50.423 284.423 49.55 285.5 49.55 c f
+.06 .32 .38 rg 255.5 36.55 m 256.577 36.55 257.45 37.423 257.45 38.5 c 257.45 39.577 256.577 40.45 255.5 40.45 c 254.423 40.45 253.55 39.577 253.55 38.5 c 253.55 37.423 254.423 36.55 255.5 36.55 c f
+.06 .32 .38 rg 270.5 36.55 m 271.577 36.55 272.45 37.423 272.45 38.5 c 272.45 39.577 271.577 40.45 270.5 40.45 c 269.423 40.45 268.55 39.577 268.55 38.5 c 268.55 37.423 269.423 36.55 270.5 36.55 c f
+.06 .32 .38 rg 255.5 23.55 m 256.577 23.55 257.45 24.423 257.45 25.5 c 257.45 26.577 256.577 27.45 255.5 27.45 c 254.423 27.45 253.55 26.577 253.55 25.5 c 253.55 24.423 254.423 23.55 255.5 23.55 c f
+.06 .32 .38 rg 270.5 23.55 m 271.577 23.55 272.45 24.423 272.45 25.5 c 272.45 26.577 271.577 27.45 270.5 27.45 c 269.423 27.45 268.55 26.577 268.55 25.5 c 268.55 24.423 269.423 23.55 270.5 23.55 c f
+[] 0 d 1.6 w .71 .24 .12 RG 218.5 71.5 m 232.5 71.5 l S
+[] 0 d 1.6 w .71 .24 .12 RG 232.5 71.5 m 232.5 83.5 l S
+[] 0 d 1.6 w .71 .24 .12 RG 232.5 83.5 m 218.5 83.5 l S
+[] 0 d 1.6 w .71 .24 .12 RG 218.5 83.5 m 218.5 71.5 l S
+Q}
+\begin{picture}(340,143)
+\put(0,0){\ifdefined\XeTeXversion\special{pdf:content \plot}\else\pdfliteral{\plot}\fi}
+\put(12,116.5){\makebox(0,0){\scriptsize A}}
+\put(12,103.5){\makebox(0,0){\scriptsize B}}
+\put(12,90.5){\makebox(0,0){\scriptsize C}}
+\put(12,77.5){\makebox(0,0){\scriptsize D}}
+\put(12,64.5){\makebox(0,0){\scriptsize E}}
+\put(12,51.5){\makebox(0,0){\scriptsize F}}
+\put(12,38.5){\makebox(0,0){\scriptsize G}}
+\put(12,25.5){\makebox(0,0){\scriptsize H}}
+\put(27.5,130){\makebox(0,0){\scriptsize 0}}
+\put(42.5,130){\makebox(0,0){\scriptsize 1}}
+\put(57.5,130){\makebox(0,0){\scriptsize 2}}
+\put(72.5,130){\makebox(0,0){\scriptsize 3}}
+\put(87.5,130){\makebox(0,0){\scriptsize 4}}
+\put(102.5,130){\makebox(0,0){\scriptsize 5}}
+\put(117.5,130){\makebox(0,0){\scriptsize 6}}
+\put(132.5,130){\makebox(0,0){\scriptsize 7}}
+\put(80,7){\makebox(0,0){\scriptsize Row cover}}
+\put(195,116.5){\makebox(0,0){\scriptsize A}}
+\put(195,103.5){\makebox(0,0){\scriptsize B}}
+\put(195,90.5){\makebox(0,0){\scriptsize C}}
+\put(195,77.5){\makebox(0,0){\scriptsize D}}
+\put(195,64.5){\makebox(0,0){\scriptsize E}}
+\put(195,51.5){\makebox(0,0){\scriptsize F}}
+\put(195,38.5){\makebox(0,0){\scriptsize G}}
+\put(195,25.5){\makebox(0,0){\scriptsize H}}
+\put(210.5,130){\makebox(0,0){\scriptsize 0}}
+\put(225.5,130){\makebox(0,0){\scriptsize 1}}
+\put(240.5,130){\makebox(0,0){\scriptsize 2}}
+\put(255.5,130){\makebox(0,0){\scriptsize 3}}
+\put(270.5,130){\makebox(0,0){\scriptsize 4}}
+\put(285.5,130){\makebox(0,0){\scriptsize 5}}
+\put(300.5,130){\makebox(0,0){\scriptsize 6}}
+\put(315.5,130){\makebox(0,0){\scriptsize 7}}
+\put(263,7){\makebox(0,0){\scriptsize Transposed cover}}
+\end{picture}\par\endgroup
+
+
+===== eight.tex =====
+\begin{verbatim}
+ 1 A0  -
+ 2 A0  -
+ 3 A0  12
+ 4 A1  14127472146
+ 5 G2  561412752050550205275036502572141
+ 6 A1  0305630361414613560256310527520653165023
+ 7 G0  60356025712467214276431613467272471246135602360
+ 8 G7  563412714570235057124641712457023605054217502414671242
+ 9 F6  64320506411436365020754216164127543167242176431065236410643171
+10 G9  56343107442057227570136505341272705246702542170572502571243636141467020
+11 A9  34310764341271746341175024357205272707543207050563431360750272435602570142467020
+12 B10 34317065343107053570243560702343607143467013
+       43560713447072432727075432070653420774341701
+13 B11 341065343060634320707543414127070535702453141707
+       543207065327743421617054207534205272707643431070
+14 A7  3417134270705056313434670722447070234356072357017503
+       056343307075434217054207602724345707032436064350707
+15 G1  7077434313607064343170714343560700543431070635435070712
+       5243560701343477134270705054342071434670702543417071243
+16 B2  217070552342757070134350643507071413663434310707414532570142
+       70764343412760702435702435607072721464343207053460716124343
+17 A1  0707023434570707214354317634217070653164234367017146434341707234
+       2707075434320707050563134345707124346014356070712461354330705342
+\end{verbatim}
+
+
+===== insert.tex =====
+\par\smallskip\begingroup\setlength{\unitlength}{1bp}\centering
+\def\plot{%
+q 1 J 1 j
+.87 .9 .93 rg 20 67 32 17 re f
+.87 .9 .93 rg 52 67 32 17 re f
+.87 .9 .93 rg 84 67 32 17 re f
+.87 .9 .93 rg 308 67 32 17 re f
+.87 .9 .93 rg 20 50 32 17 re f
+.87 .9 .93 rg 52 50 32 17 re f
+.87 .9 .93 rg 84 50 32 17 re f
+.87 .9 .93 rg 308 50 32 17 re f
+.87 .9 .93 rg 20 33 32 17 re f
+.87 .9 .93 rg 52 33 32 17 re f
+.87 .9 .93 rg 84 33 32 17 re f
+.87 .9 .93 rg 308 33 32 17 re f
+.87 .9 .93 rg 20 16 32 17 re f
+.87 .9 .93 rg 52 16 32 17 re f
+.87 .9 .93 rg 84 16 32 17 re f
+.87 .9 .93 rg 308 16 32 17 re f
+[] 0 d 0.36 w .69 .76 .79 RG 20 16 m 340 16 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 33 m 340 33 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 50 m 340 50 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 67 m 340 67 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 84 m 340 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 20 16 m 20 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 52 16 m 52 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 84 16 m 84 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 116 16 m 116 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 148 16 m 148 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 180 16 m 180 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 212 16 m 212 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 244 16 m 244 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 276 16 m 276 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 308 16 m 308 84 l S
+[] 0 d 0.36 w .69 .76 .79 RG 340 16 m 340 84 l S
+[2 2] 0 d 0.95 w .22 .27 .33 RG 116 14 m 116 85 l S
+[2 2] 0 d 0.95 w .22 .27 .33 RG 308 14 m 308 85 l S
+[] 0 d 1.8 w .71 .24 .12 RG 324 24.5 m 228 58.5 l S
+[] 0 d 1.8 w .06 .32 .38 RG 228 58.5 m 132 24.5 l S
+[] 0 d 1.8 w .71 .24 .12 RG 132 24.5 m 36 58.5 l S
+.71 .24 .12 rg 324.0 20.9 m 325.988 20.9 327.6 22.5118 327.6 24.5 c 327.6 26.4882 325.988 28.1 324 28.1 c 322.012 28.1 320.4 26.4882 320.4 24.5 c 320.4 22.5118 322.012 20.9 324 20.9 c f
+.06 .32 .38 rg 228.0 54.9 m 229.988 54.9 231.6 56.5118 231.6 58.5 c 231.6 60.4882 229.988 62.1 228 62.1 c 226.012 62.1 224.4 60.4882 224.4 58.5 c 224.4 56.5118 226.012 54.9 228 54.9 c f
+.06 .32 .38 rg 132.0 20.9 m 133.988 20.9 135.6 22.5118 135.6 24.5 c 135.6 26.4882 133.988 28.1 132 28.1 c 130.012 28.1 128.4 26.4882 128.4 24.5 c 128.4 22.5118 130.012 20.9 132 20.9 c f
+.71 .24 .12 rg 36.0 54.9 m 37.9882 54.9 39.6 56.5118 39.6 58.5 c 39.6 60.4882 37.9882 62.1 36 62.1 c 34.0118 62.1 32.4 60.4882 32.4 58.5 c 32.4 56.5118 34.0118 54.9 36 54.9 c f
+Q}
+\begin{picture}(360,114)
+\put(0,0){\ifdefined\XeTeXversion\special{pdf:content \plot}\else\pdfliteral{\plot}\fi}
+\put(12,75.5){\makebox(0,0){\scriptsize A}}
+\put(12,58.5){\makebox(0,0){\scriptsize B}}
+\put(12,41.5){\makebox(0,0){\scriptsize C}}
+\put(12,24.5){\makebox(0,0){\scriptsize D}}
+\put(36,91){\makebox(0,0){\scriptsize 4}}
+\put(68,91){\makebox(0,0){\scriptsize 5}}
+\put(100,91){\makebox(0,0){\scriptsize 6}}
+\put(132,91){\makebox(0,0){\scriptsize 7}}
+\put(164,91){\makebox(0,0){\scriptsize 8}}
+\put(196,91){\makebox(0,0){\scriptsize 9}}
+\put(228,91){\makebox(0,0){\scriptsize 10}}
+\put(260,91){\makebox(0,0){\scriptsize 11}}
+\put(292,91){\makebox(0,0){\scriptsize 12}}
+\put(324,91){\makebox(0,0){\scriptsize 13}}
+\put(212,105){\makebox(0,0){\scriptsize \textit{six inserted columns}}}
+\put(324,9.5){\makebox(0,0){\scriptsize D13}}
+\put(228,71.5){\makebox(0,0){\scriptsize B10}}
+\put(132,9.5){\makebox(0,0){\scriptsize D7}}
+\put(36,71.5){\makebox(0,0){\scriptsize B4}}
+\end{picture}\par\endgroup
+
+
+===== ladders.tex =====
+\par\smallskip\begingroup\setlength{\unitlength}{1bp}\centering
+\def\plot{%
+q 1 J 1 j
+.87 .9 .93 rg 86 89 24 17 re f
+.87 .9 .93 rg 110 89 24 17 re f
+.87 .9 .93 rg 134 89 24 17 re f
+.87 .9 .93 rg 182 89 24 17 re f
+.87 .9 .93 rg 230 89 24 17 re f
+.87 .9 .93 rg 254 89 24 17 re f
+.87 .9 .93 rg 278 89 24 17 re f
+.87 .9 .93 rg 14 72 24 17 re f
+.87 .9 .93 rg 38 72 24 17 re f
+.87 .9 .93 rg 62 72 24 17 re f
+.87 .9 .93 rg 86 72 24 17 re f
+.87 .9 .93 rg 110 72 24 17 re f
+.87 .9 .93 rg 134 72 24 17 re f
+.87 .9 .93 rg 158 72 24 17 re f
+.87 .9 .93 rg 182 72 24 17 re f
+.87 .9 .93 rg 206 72 24 17 re f
+.87 .9 .93 rg 230 72 24 17 re f
+.87 .9 .93 rg 254 72 24 17 re f
+.87 .9 .93 rg 278 72 24 17 re f
+.87 .9 .93 rg 302 72 24 17 re f
+.87 .9 .93 rg 326 72 24 17 re f
+.87 .9 .93 rg 350 72 24 17 re f
+.87 .9 .93 rg 14 55 24 17 re f
+.87 .9 .93 rg 38 55 24 17 re f
+.87 .9 .93 rg 62 55 24 17 re f
+.87 .9 .93 rg 86 55 24 17 re f
+.87 .9 .93 rg 110 55 24 17 re f
+.87 .9 .93 rg 134 55 24 17 re f
+.87 .9 .93 rg 158 55 24 17 re f
+.87 .9 .93 rg 182 55 24 17 re f
+.87 .9 .93 rg 206 55 24 17 re f
+.87 .9 .93 rg 230 55 24 17 re f
+.87 .9 .93 rg 254 55 24 17 re f
+.87 .9 .93 rg 278 55 24 17 re f
+.87 .9 .93 rg 302 55 24 17 re f
+.87 .9 .93 rg 326 55 24 17 re f
+.87 .9 .93 rg 350 55 24 17 re f
+.87 .9 .93 rg 86 38 24 17 re f
+.87 .9 .93 rg 110 38 24 17 re f
+.87 .9 .93 rg 134 38 24 17 re f
+.87 .9 .93 rg 182 38 24 17 re f
+.87 .9 .93 rg 230 38 24 17 re f
+.87 .9 .93 rg 254 38 24 17 re f
+.87 .9 .93 rg 278 38 24 17 re f
+[] 0 d 0.36 w .69 .76 .79 RG 14 4 m 374 4 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 21 m 374 21 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 38 m 374 38 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 55 m 374 55 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 72 m 374 72 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 89 m 374 89 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 106 m 374 106 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 123 m 374 123 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 140 m 374 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 14 4 m 14 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 38 4 m 38 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 62 4 m 62 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 86 4 m 86 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 110 4 m 110 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 134 4 m 134 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 158 4 m 158 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 182 4 m 182 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 206 4 m 206 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 230 4 m 230 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 254 4 m 254 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 278 4 m 278 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 302 4 m 302 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 326 4 m 326 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 350 4 m 350 140 l S
+[] 0 d 0.36 w .69 .76 .79 RG 374 4 m 374 140 l S
+[] 0 d 3.6 w 1 1 1 RG 98 131.5 m 26 97.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 98 131.5 m 26 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 98 131.5 m 170 97.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 98 131.5 m 170 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 122 131.5 m 50 97.5 l S
+[] 0 d 1.65 w .22 .27 .33 RG 122 131.5 m 50 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 146 131.5 m 74 97.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 146 131.5 m 74 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 146 131.5 m 218 97.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 146 131.5 m 218 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 242 131.5 m 170 97.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 242 131.5 m 170 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 242 131.5 m 314 97.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 242 131.5 m 314 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 266 131.5 m 338 97.5 l S
+[] 0 d 1.65 w .22 .27 .33 RG 266 131.5 m 338 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 290 131.5 m 218 97.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 290 131.5 m 218 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 290 131.5 m 362 97.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 290 131.5 m 362 97.5 l S
+[] 0 d 3.6 w 1 1 1 RG 26 97.5 m 74 46.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 26 97.5 m 74 46.5 l S
+[] 0 d 3.6 w 1 1 1 RG 74 97.5 m 26 46.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 74 97.5 m 26 46.5 l S
+[] 0 d 3.6 w 1 1 1 RG 170 97.5 m 218 46.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 170 97.5 m 218 46.5 l S
+[] 0 d 3.6 w 1 1 1 RG 218 97.5 m 170 46.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 218 97.5 m 170 46.5 l S
+[] 0 d 3.6 w 1 1 1 RG 314 97.5 m 362 46.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 314 97.5 m 362 46.5 l S
+[] 0 d 3.6 w 1 1 1 RG 362 97.5 m 314 46.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 362 97.5 m 314 46.5 l S
+[] 0 d 3.6 w 1 1 1 RG 26 46.5 m 98 12.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 26 46.5 m 98 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 50 46.5 m 122 12.5 l S
+[] 0 d 1.65 w .22 .27 .33 RG 50 46.5 m 122 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 74 46.5 m 146 12.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 74 46.5 m 146 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 170 46.5 m 98 12.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 170 46.5 m 98 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 170 46.5 m 242 12.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 170 46.5 m 242 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 218 46.5 m 146 12.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 218 46.5 m 146 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 218 46.5 m 290 12.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 218 46.5 m 290 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 314 46.5 m 242 12.5 l S
+[] 0 d 1.65 w .71 .24 .12 RG 314 46.5 m 242 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 338 46.5 m 266 12.5 l S
+[] 0 d 1.65 w .22 .27 .33 RG 338 46.5 m 266 12.5 l S
+[] 0 d 3.6 w 1 1 1 RG 362 46.5 m 290 12.5 l S
+[] 0 d 1.65 w .06 .32 .38 RG 362 46.5 m 290 12.5 l S
+.22 .27 .33 rg 26.0 130.4 m 26.6075 130.4 27.1 130.892 27.1 131.5 c 27.1 132.108 26.6075 132.6 26 132.6 c 25.3925 132.6 24.9 132.108 24.9 131.5 c 24.9 130.892 25.3925 130.4 26 130.4 c f
+.22 .27 .33 rg 50.0 130.4 m 50.6075 130.4 51.1 130.892 51.1 131.5 c 51.1 132.108 50.6075 132.6 50 132.6 c 49.3925 132.6 48.9 132.108 48.9 131.5 c 48.9 130.892 49.3925 130.4 50 130.4 c f
+.22 .27 .33 rg 74.0 130.4 m 74.6075 130.4 75.1 130.892 75.1 131.5 c 75.1 132.108 74.6075 132.6 74 132.6 c 73.3925 132.6 72.9 132.108 72.9 131.5 c 72.9 130.892 73.3925 130.4 74 130.4 c f
+.06 .32 .38 rg 98.0 128.15 m 99.8502 128.15 101.35 129.65 101.35 131.5 c 101.35 133.35 99.8502 134.85 98 134.85 c 96.1498 134.85 94.65 133.35 94.65 131.5 c 94.65 129.65 96.1498 128.15 98 128.15 c f
+.22 .27 .33 rg 122.0 128.15 m 123.85 128.15 125.35 129.65 125.35 131.5 c 125.35 133.35 123.85 134.85 122 134.85 c 120.15 134.85 118.65 133.35 118.65 131.5 c 118.65 129.65 120.15 128.15 122 128.15 c f
+.71 .24 .12 rg 146.0 128.15 m 147.85 128.15 149.35 129.65 149.35 131.5 c 149.35 133.35 147.85 134.85 146 134.85 c 144.15 134.85 142.65 133.35 142.65 131.5 c 142.65 129.65 144.15 128.15 146 128.15 c f
+.22 .27 .33 rg 170.0 130.4 m 170.608 130.4 171.1 130.892 171.1 131.5 c 171.1 132.108 170.608 132.6 170 132.6 c 169.392 132.6 168.9 132.108 168.9 131.5 c 168.9 130.892 169.392 130.4 170 130.4 c f
+.22 .27 .33 rg 194.0 130.4 m 194.608 130.4 195.1 130.892 195.1 131.5 c 195.1 132.108 194.608 132.6 194 132.6 c 193.392 132.6 192.9 132.108 192.9 131.5 c 192.9 130.892 193.392 130.4 194 130.4 c f
+.22 .27 .33 rg 218.0 130.4 m 218.608 130.4 219.1 130.892 219.1 131.5 c 219.1 132.108 218.608 132.6 218 132.6 c 217.392 132.6 216.9 132.108 216.9 131.5 c 216.9 130.892 217.392 130.4 218 130.4 c f
+.06 .32 .38 rg 242.0 128.15 m 243.85 128.15 245.35 129.65 245.35 131.5 c 245.35 133.35 243.85 134.85 242 134.85 c 240.15 134.85 238.65 133.35 238.65 131.5 c 238.65 129.65 240.15 128.15 242 128.15 c f
+.22 .27 .33 rg 266.0 128.15 m 267.85 128.15 269.35 129.65 269.35 131.5 c 269.35 133.35 267.85 134.85 266 134.85 c 264.15 134.85 262.65 133.35 262.65 131.5 c 262.65 129.65 264.15 128.15 266 128.15 c f
+.71 .24 .12 rg 290.0 128.15 m 291.85 128.15 293.35 129.65 293.35 131.5 c 293.35 133.35 291.85 134.85 290 134.85 c 288.15 134.85 286.65 133.35 286.65 131.5 c 286.65 129.65 288.15 128.15 290 128.15 c f
+.22 .27 .33 rg 314.0 130.4 m 314.608 130.4 315.1 130.892 315.1 131.5 c 315.1 132.108 314.608 132.6 314 132.6 c 313.392 132.6 312.9 132.108 312.9 131.5 c 312.9 130.892 313.392 130.4 314 130.4 c f
+.22 .27 .33 rg 338.0 130.4 m 338.608 130.4 339.1 130.892 339.1 131.5 c 339.1 132.108 338.608 132.6 338 132.6 c 337.392 132.6 336.9 132.108 336.9 131.5 c 336.9 130.892 337.392 130.4 338 130.4 c f
+.22 .27 .33 rg 362.0 130.4 m 362.608 130.4 363.1 130.892 363.1 131.5 c 363.1 132.108 362.608 132.6 362 132.6 c 361.392 132.6 360.9 132.108 360.9 131.5 c 360.9 130.892 361.392 130.4 362 130.4 c f
+.22 .27 .33 rg 26.0 113.4 m 26.6075 113.4 27.1 113.892 27.1 114.5 c 27.1 115.108 26.6075 115.6 26 115.6 c 25.3925 115.6 24.9 115.108 24.9 114.5 c 24.9 113.892 25.3925 113.4 26 113.4 c f
+.22 .27 .33 rg 50.0 113.4 m 50.6075 113.4 51.1 113.892 51.1 114.5 c 51.1 115.108 50.6075 115.6 50 115.6 c 49.3925 115.6 48.9 115.108 48.9 114.5 c 48.9 113.892 49.3925 113.4 50 113.4 c f
+.22 .27 .33 rg 74.0 113.4 m 74.6075 113.4 75.1 113.892 75.1 114.5 c 75.1 115.108 74.6075 115.6 74 115.6 c 73.3925 115.6 72.9 115.108 72.9 114.5 c 72.9 113.892 73.3925 113.4 74 113.4 c f
+.22 .27 .33 rg 98.0 113.4 m 98.6075 113.4 99.1 113.892 99.1 114.5 c 99.1 115.108 98.6075 115.6 98 115.6 c 97.3925 115.6 96.9 115.108 96.9 114.5 c 96.9 113.892 97.3925 113.4 98 113.4 c f
+.22 .27 .33 rg 122.0 113.4 m 122.608 113.4 123.1 113.892 123.1 114.5 c 123.1 115.108 122.608 115.6 122 115.6 c 121.392 115.6 120.9 115.108 120.9 114.5 c 120.9 113.892 121.392 113.4 122 113.4 c f
+.22 .27 .33 rg 146.0 113.4 m 146.608 113.4 147.1 113.892 147.1 114.5 c 147.1 115.108 146.608 115.6 146 115.6 c 145.392 115.6 144.9 115.108 144.9 114.5 c 144.9 113.892 145.392 113.4 146 113.4 c f
+.22 .27 .33 rg 170.0 113.4 m 170.608 113.4 171.1 113.892 171.1 114.5 c 171.1 115.108 170.608 115.6 170 115.6 c 169.392 115.6 168.9 115.108 168.9 114.5 c 168.9 113.892 169.392 113.4 170 113.4 c f
+.22 .27 .33 rg 194.0 113.4 m 194.608 113.4 195.1 113.892 195.1 114.5 c 195.1 115.108 194.608 115.6 194 115.6 c 193.392 115.6 192.9 115.108 192.9 114.5 c 192.9 113.892 193.392 113.4 194 113.4 c f
+.22 .27 .33 rg 218.0 113.4 m 218.608 113.4 219.1 113.892 219.1 114.5 c 219.1 115.108 218.608 115.6 218 115.6 c 217.392 115.6 216.9 115.108 216.9 114.5 c 216.9 113.892 217.392 113.4 218 113.4 c f
+.22 .27 .33 rg 242.0 113.4 m 242.608 113.4 243.1 113.892 243.1 114.5 c 243.1 115.108 242.608 115.6 242 115.6 c 241.392 115.6 240.9 115.108 240.9 114.5 c 240.9 113.892 241.392 113.4 242 113.4 c f
+.22 .27 .33 rg 266.0 113.4 m 266.608 113.4 267.1 113.892 267.1 114.5 c 267.1 115.108 266.608 115.6 266 115.6 c 265.392 115.6 264.9 115.108 264.9 114.5 c 264.9 113.892 265.392 113.4 266 113.4 c f
+.22 .27 .33 rg 290.0 113.4 m 290.608 113.4 291.1 113.892 291.1 114.5 c 291.1 115.108 290.608 115.6 290 115.6 c 289.392 115.6 288.9 115.108 288.9 114.5 c 288.9 113.892 289.392 113.4 290 113.4 c f
+.22 .27 .33 rg 314.0 113.4 m 314.608 113.4 315.1 113.892 315.1 114.5 c 315.1 115.108 314.608 115.6 314 115.6 c 313.392 115.6 312.9 115.108 312.9 114.5 c 312.9 113.892 313.392 113.4 314 113.4 c f
+.22 .27 .33 rg 338.0 113.4 m 338.608 113.4 339.1 113.892 339.1 114.5 c 339.1 115.108 338.608 115.6 338 115.6 c 337.392 115.6 336.9 115.108 336.9 114.5 c 336.9 113.892 337.392 113.4 338 113.4 c f
+.22 .27 .33 rg 362.0 113.4 m 362.608 113.4 363.1 113.892 363.1 114.5 c 363.1 115.108 362.608 115.6 362 115.6 c 361.392 115.6 360.9 115.108 360.9 114.5 c 360.9 113.892 361.392 113.4 362 113.4 c f
+.06 .32 .38 rg 26.0 94.15 m 27.8502 94.15 29.35 95.6498 29.35 97.5 c 29.35 99.3502 27.8502 100.85 26 100.85 c 24.1498 100.85 22.65 99.3502 22.65 97.5 c 22.65 95.6498 24.1498 94.15 26 94.15 c f
+.22 .27 .33 rg 50.0 94.15 m 51.8502 94.15 53.35 95.6498 53.35 97.5 c 53.35 99.3502 51.8502 100.85 50 100.85 c 48.1498 100.85 46.65 99.3502 46.65 97.5 c 46.65 95.6498 48.1498 94.15 50 94.15 c f
+.71 .24 .12 rg 74.0 94.15 m 75.8502 94.15 77.35 95.6498 77.35 97.5 c 77.35 99.3502 75.8502 100.85 74 100.85 c 72.1498 100.85 70.65 99.3502 70.65 97.5 c 70.65 95.6498 72.1498 94.15 74 94.15 c f
+.06 .32 .38 rg 170.0 94.15 m 171.85 94.15 173.35 95.6498 173.35 97.5 c 173.35 99.3502 171.85 100.85 170 100.85 c 168.15 100.85 166.65 99.3502 166.65 97.5 c 166.65 95.6498 168.15 94.15 170 94.15 c f
+.71 .24 .12 rg 218.0 94.15 m 219.85 94.15 221.35 95.6498 221.35 97.5 c 221.35 99.3502 219.85 100.85 218 100.85 c 216.15 100.85 214.65 99.3502 214.65 97.5 c 214.65 95.6498 216.15 94.15 218 94.15 c f
+.06 .32 .38 rg 314.0 94.15 m 315.85 94.15 317.35 95.6498 317.35 97.5 c 317.35 99.3502 315.85 100.85 314 100.85 c 312.15 100.85 310.65 99.3502 310.65 97.5 c 310.65 95.6498 312.15 94.15 314 94.15 c f
+.22 .27 .33 rg 338.0 94.15 m 339.85 94.15 341.35 95.6498 341.35 97.5 c 341.35 99.3502 339.85 100.85 338 100.85 c 336.15 100.85 334.65 99.3502 334.65 97.5 c 334.65 95.6498 336.15 94.15 338 94.15 c f
+.71 .24 .12 rg 362.0 94.15 m 363.85 94.15 365.35 95.6498 365.35 97.5 c 365.35 99.3502 363.85 100.85 362 100.85 c 360.15 100.85 358.65 99.3502 358.65 97.5 c 358.65 95.6498 360.15 94.15 362 94.15 c f
+.71 .24 .12 rg 26.0 43.15 m 27.8502 43.15 29.35 44.6498 29.35 46.5 c 29.35 48.3502 27.8502 49.85 26 49.85 c 24.1498 49.85 22.65 48.3502 22.65 46.5 c 22.65 44.6498 24.1498 43.15 26 43.15 c f
+.22 .27 .33 rg 50.0 43.15 m 51.8502 43.15 53.35 44.6498 53.35 46.5 c 53.35 48.3502 51.8502 49.85 50 49.85 c 48.1498 49.85 46.65 48.3502 46.65 46.5 c 46.65 44.6498 48.1498 43.15 50 43.15 c f
+.06 .32 .38 rg 74.0 43.15 m 75.8502 43.15 77.35 44.6498 77.35 46.5 c 77.35 48.3502 75.8502 49.85 74 49.85 c 72.1498 49.85 70.65 48.3502 70.65 46.5 c 70.65 44.6498 72.1498 43.15 74 43.15 c f
+.71 .24 .12 rg 170.0 43.15 m 171.85 43.15 173.35 44.6498 173.35 46.5 c 173.35 48.3502 171.85 49.85 170 49.85 c 168.15 49.85 166.65 48.3502 166.65 46.5 c 166.65 44.6498 168.15 43.15 170 43.15 c f
+.06 .32 .38 rg 218.0 43.15 m 219.85 43.15 221.35 44.6498 221.35 46.5 c 221.35 48.3502 219.85 49.85 218 49.85 c 216.15 49.85 214.65 48.3502 214.65 46.5 c 214.65 44.6498 216.15 43.15 218 43.15 c f
+.71 .24 .12 rg 314.0 43.15 m 315.85 43.15 317.35 44.6498 317.35 46.5 c 317.35 48.3502 315.85 49.85 314 49.85 c 312.15 49.85 310.65 48.3502 310.65 46.5 c 310.65 44.6498 312.15 43.15 314 43.15 c f
+.22 .27 .33 rg 338.0 43.15 m 339.85 43.15 341.35 44.6498 341.35 46.5 c 341.35 48.3502 339.85 49.85 338 49.85 c 336.15 49.85 334.65 48.3502 334.65 46.5 c 334.65 44.6498 336.15 43.15 338 43.15 c f
+.06 .32 .38 rg 362.0 43.15 m 363.85 43.15 365.35 44.6498 365.35 46.5 c 365.35 48.3502 363.85 49.85 362 49.85 c 360.15 49.85 358.65 48.3502 358.65 46.5 c 358.65 44.6498 360.15 43.15 362 43.15 c f
+.22 .27 .33 rg 26.0 28.4 m 26.6075 28.4 27.1 28.8925 27.1 29.5 c 27.1 30.1075 26.6075 30.6 26 30.6 c 25.3925 30.6 24.9 30.1075 24.9 29.5 c 24.9 28.8925 25.3925 28.4 26 28.4 c f
+.22 .27 .33 rg 50.0 28.4 m 50.6075 28.4 51.1 28.8925 51.1 29.5 c 51.1 30.1075 50.6075 30.6 50 30.6 c 49.3925 30.6 48.9 30.1075 48.9 29.5 c 48.9 28.8925 49.3925 28.4 50 28.4 c f
+.22 .27 .33 rg 74.0 28.4 m 74.6075 28.4 75.1 28.8925 75.1 29.5 c 75.1 30.1075 74.6075 30.6 74 30.6 c 73.3925 30.6 72.9 30.1075 72.9 29.5 c 72.9 28.8925 73.3925 28.4 74 28.4 c f
+.22 .27 .33 rg 98.0 28.4 m 98.6075 28.4 99.1 28.8925 99.1 29.5 c 99.1 30.1075 98.6075 30.6 98 30.6 c 97.3925 30.6 96.9 30.1075 96.9 29.5 c 96.9 28.8925 97.3925 28.4 98 28.4 c f
+.22 .27 .33 rg 122.0 28.4 m 122.608 28.4 123.1 28.8925 123.1 29.5 c 123.1 30.1075 122.608 30.6 122 30.6 c 121.392 30.6 120.9 30.1075 120.9 29.5 c 120.9 28.8925 121.392 28.4 122 28.4 c f
+.22 .27 .33 rg 146.0 28.4 m 146.608 28.4 147.1 28.8925 147.1 29.5 c 147.1 30.1075 146.608 30.6 146 30.6 c 145.392 30.6 144.9 30.1075 144.9 29.5 c 144.9 28.8925 145.392 28.4 146 28.4 c f
+.22 .27 .33 rg 170.0 28.4 m 170.608 28.4 171.1 28.8925 171.1 29.5 c 171.1 30.1075 170.608 30.6 170 30.6 c 169.392 30.6 168.9 30.1075 168.9 29.5 c 168.9 28.8925 169.392 28.4 170 28.4 c f
+.22 .27 .33 rg 194.0 28.4 m 194.608 28.4 195.1 28.8925 195.1 29.5 c 195.1 30.1075 194.608 30.6 194 30.6 c 193.392 30.6 192.9 30.1075 192.9 29.5 c 192.9 28.8925 193.392 28.4 194 28.4 c f
+.22 .27 .33 rg 218.0 28.4 m 218.608 28.4 219.1 28.8925 219.1 29.5 c 219.1 30.1075 218.608 30.6 218 30.6 c 217.392 30.6 216.9 30.1075 216.9 29.5 c 216.9 28.8925 217.392 28.4 218 28.4 c f
+.22 .27 .33 rg 242.0 28.4 m 242.608 28.4 243.1 28.8925 243.1 29.5 c 243.1 30.1075 242.608 30.6 242 30.6 c 241.392 30.6 240.9 30.1075 240.9 29.5 c 240.9 28.8925 241.392 28.4 242 28.4 c f
+.22 .27 .33 rg 266.0 28.4 m 266.608 28.4 267.1 28.8925 267.1 29.5 c 267.1 30.1075 266.608 30.6 266 30.6 c 265.392 30.6 264.9 30.1075 264.9 29.5 c 264.9 28.8925 265.392 28.4 266 28.4 c f
+.22 .27 .33 rg 290.0 28.4 m 290.608 28.4 291.1 28.8925 291.1 29.5 c 291.1 30.1075 290.608 30.6 290 30.6 c 289.392 30.6 288.9 30.1075 288.9 29.5 c 288.9 28.8925 289.392 28.4 290 28.4 c f
+.22 .27 .33 rg 314.0 28.4 m 314.608 28.4 315.1 28.8925 315.1 29.5 c 315.1 30.1075 314.608 30.6 314 30.6 c 313.392 30.6 312.9 30.1075 312.9 29.5 c 312.9 28.8925 313.392 28.4 314 28.4 c f
+.22 .27 .33 rg 338.0 28.4 m 338.608 28.4 339.1 28.8925 339.1 29.5 c 339.1 30.1075 338.608 30.6 338 30.6 c 337.392 30.6 336.9 30.1075 336.9 29.5 c 336.9 28.8925 337.392 28.4 338 28.4 c f
+.22 .27 .33 rg 362.0 28.4 m 362.608 28.4 363.1 28.8925 363.1 29.5 c 363.1 30.1075 362.608 30.6 362 30.6 c 361.392 30.6 360.9 30.1075 360.9 29.5 c 360.9 28.8925 361.392 28.4 362 28.4 c f
+.22 .27 .33 rg 26.0 11.4 m 26.6075 11.4 27.1 11.8925 27.1 12.5 c 27.1 13.1075 26.6075 13.6 26 13.6 c 25.3925 13.6 24.9 13.1075 24.9 12.5 c 24.9 11.8925 25.3925 11.4 26 11.4 c f
+.22 .27 .33 rg 50.0 11.4 m 50.6075 11.4 51.1 11.8925 51.1 12.5 c 51.1 13.1075 50.6075 13.6 50 13.6 c 49.3925 13.6 48.9 13.1075 48.9 12.5 c 48.9 11.8925 49.3925 11.4 50 11.4 c f
+.22 .27 .33 rg 74.0 11.4 m 74.6075 11.4 75.1 11.8925 75.1 12.5 c 75.1 13.1075 74.6075 13.6 74 13.6 c 73.3925 13.6 72.9 13.1075 72.9 12.5 c 72.9 11.8925 73.3925 11.4 74 11.4 c f
+.71 .24 .12 rg 98.0 9.15 m 99.8502 9.15 101.35 10.6498 101.35 12.5 c 101.35 14.3502 99.8502 15.85 98 15.85 c 96.1498 15.85 94.65 14.3502 94.65 12.5 c 94.65 10.6498 96.1498 9.15 98 9.15 c f
+.22 .27 .33 rg 122.0 9.15 m 123.85 9.15 125.35 10.6498 125.35 12.5 c 125.35 14.3502 123.85 15.85 122 15.85 c 120.15 15.85 118.65 14.3502 118.65 12.5 c 118.65 10.6498 120.15 9.15 122 9.15 c f
+.06 .32 .38 rg 146.0 9.15 m 147.85 9.15 149.35 10.6498 149.35 12.5 c 149.35 14.3502 147.85 15.85 146 15.85 c 144.15 15.85 142.65 14.3502 142.65 12.5 c 142.65 10.6498 144.15 9.15 146 9.15 c f
+.22 .27 .33 rg 170.0 11.4 m 170.608 11.4 171.1 11.8925 171.1 12.5 c 171.1 13.1075 170.608 13.6 170 13.6 c 169.392 13.6 168.9 13.1075 168.9 12.5 c 168.9 11.8925 169.392 11.4 170 11.4 c f
+.22 .27 .33 rg 194.0 11.4 m 194.608 11.4 195.1 11.8925 195.1 12.5 c 195.1 13.1075 194.608 13.6 194 13.6 c 193.392 13.6 192.9 13.1075 192.9 12.5 c 192.9 11.8925 193.392 11.4 194 11.4 c f
+.22 .27 .33 rg 218.0 11.4 m 218.608 11.4 219.1 11.8925 219.1 12.5 c 219.1 13.1075 218.608 13.6 218 13.6 c 217.392 13.6 216.9 13.1075 216.9 12.5 c 216.9 11.8925 217.392 11.4 218 11.4 c f
+.71 .24 .12 rg 242.0 9.15 m 243.85 9.15 245.35 10.6498 245.35 12.5 c 245.35 14.3502 243.85 15.85 242 15.85 c 240.15 15.85 238.65 14.3502 238.65 12.5 c 238.65 10.6498 240.15 9.15 242 9.15 c f
+.22 .27 .33 rg 266.0 9.15 m 267.85 9.15 269.35 10.6498 269.35 12.5 c 269.35 14.3502 267.85 15.85 266 15.85 c 264.15 15.85 262.65 14.3502 262.65 12.5 c 262.65 10.6498 264.15 9.15 266 9.15 c f
+.06 .32 .38 rg 290.0 9.15 m 291.85 9.15 293.35 10.6498 293.35 12.5 c 293.35 14.3502 291.85 15.85 290 15.85 c 288.15 15.85 286.65 14.3502 286.65 12.5 c 286.65 10.6498 288.15 9.15 290 9.15 c f
+.22 .27 .33 rg 314.0 11.4 m 314.608 11.4 315.1 11.8925 315.1 12.5 c 315.1 13.1075 314.608 13.6 314 13.6 c 313.392 13.6 312.9 13.1075 312.9 12.5 c 312.9 11.8925 313.392 11.4 314 11.4 c f
+.22 .27 .33 rg 338.0 11.4 m 338.608 11.4 339.1 11.8925 339.1 12.5 c 339.1 13.1075 338.608 13.6 338 13.6 c 337.392 13.6 336.9 13.1075 336.9 12.5 c 336.9 11.8925 337.392 11.4 338 11.4 c f
+.22 .27 .33 rg 362.0 11.4 m 362.608 11.4 363.1 11.8925 363.1 12.5 c 363.1 13.1075 362.608 13.6 362 13.6 c 361.392 13.6 360.9 13.1075 360.9 12.5 c 360.9 11.8925 361.392 11.4 362 11.4 c f
+Q}
+\begin{picture}(374,154)
+\put(0,0){\ifdefined\XeTeXversion\special{pdf:content \plot}\else\pdfliteral{\plot}\fi}
+\put(6,131.5){\makebox(0,0){\scriptsize A}}
+\put(6,114.5){\makebox(0,0){\scriptsize B}}
+\put(6,97.5){\makebox(0,0){\scriptsize C}}
+\put(6,80.5){\makebox(0,0){\scriptsize D}}
+\put(6,63.5){\makebox(0,0){\scriptsize E}}
+\put(6,46.5){\makebox(0,0){\scriptsize F}}
+\put(6,29.5){\makebox(0,0){\scriptsize G}}
+\put(6,12.5){\makebox(0,0){\scriptsize H}}
+\put(26,147){\makebox(0,0){\scriptsize 0}}
+\put(50,147){\makebox(0,0){\scriptsize 1}}
+\put(74,147){\makebox(0,0){\scriptsize 2}}
+\put(98,147){\makebox(0,0){\scriptsize 3}}
+\put(122,147){\makebox(0,0){\scriptsize 4}}
+\put(146,147){\makebox(0,0){\scriptsize 5}}
+\put(170,147){\makebox(0,0){\scriptsize 6}}
+\put(194,147){\makebox(0,0){\scriptsize 7}}
+\put(218,147){\makebox(0,0){\scriptsize 8}}
+\put(242,147){\makebox(0,0){\scriptsize 9}}
+\put(266,147){\makebox(0,0){\scriptsize 10}}
+\put(290,147){\makebox(0,0){\scriptsize 11}}
+\put(314,147){\makebox(0,0){\scriptsize 12}}
+\put(338,147){\makebox(0,0){\scriptsize 13}}
+\put(362,147){\makebox(0,0){\scriptsize 14}}
+\end{picture}\par\endgroup
+
+
+===== references.bib =====
+@article{kumar120,
+  author={Kumar, Awani},
+  title={Knight and leaper tours on 120-cell boards},
+  journal={Best Problems, no.~120},
+
+  year={2026},
+  month=oct,
+  note={\href{https://www.bestproblems.it/bppdf/BP120.pdf\#page=25}{Fig.~14, PDF p.~25}}
+}
+@article{square,
+  author={Kumar, Awani},
+  title={Studies in tour of {Zebra} $\{2,3\}$ on square board},
+  journal={The Chess Journalist},
+  volume={48},
+  number={163},
+  pages={61--67},
+  year={2025},
+  month=oct,
+  note={\href{https://chessjournalism.org/wp-content/uploads/2025/11/The-Chess-Jounalist-XLVIII-163.pdf\#page=63}{Figs.~8, 9 and 12, p.~63}}
+}
+@article{yow,
+  author={Mohd Yusof, Nur Narimah and Ong, Siew Hui and Wong, Kok Bin},
+  title={On {$(2,3)$}-Knight's Tours on Rectangular Chessboards},
+  journal={Mathematics},
+  volume={14},
+  number={14},
+  pages={2601},
+  year={2026},
+  note={\href{https://doi.org/10.3390/math14142601}{doi:10.3390/math14142601}}
+}
+@misc{four,
+  author={Valiyaparampil, Troy},
+  title={Longest Zebra Paths on Four Exceptional Rectangular Boards},
+  year={2026},
+  howpublished={Project Lemma 009, version 1.0.2},
+  note={\href{https://github.com/troytsv/project-lemma/blob/zebra-paths-v1.0.2/problems/009-zebra-paths/formal/Path.lean}{Path definitions}}
+}
+
+@misc{six,
+  author={Valiyaparampil, Troy},
+  title={Longest Zebra Paths on Six-Row Boards},
+  year={2026},
+  howpublished={\href{https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0}{Project Lemma 024, version 1.0.0}}
+}
+@misc{jelliss,
+  author={Jelliss, George P.},
+  title={Leapers at Large},
+  howpublished={\href{https://www.mayhematics.com/t/pl.htm}{Knight's Tour Notes}},
+  note={Zebra, eight ranks. Accessed 13 December 2026}
+}
+
+
+===== seven.tex =====
+\begin{verbatim}
+ 1 A0  -
+ 2 A0  -
+ 3 A0  12
+ 4 F2  57214741275
+ 5 F4  5274163631636305722750363613
+ 6 F0  61472055025712461416421752052750361
+ 7 G1  74714205057241724713460531641630350630
+ 8 F1  61643174207532705054217471245005257024713460143
+ 9 F0  61643161641275236416317634277125521752075236064316721
+10 B0  10753270636431470143460632570053270542075327063643146016432
+11 B10 23460143460713436703643146016432500753501643417063431417065242070
+12 B0  10705432707534207063643257072430570053420705435070272435057016434171343
+13 F11 54327701434367016534314170752346006433075327075342070753430570164135431670141
+14 F10 643257071243460713435631670144327070543427
+       70164135431417075342070753432707054350701
+15 B12 136502543257070254314707234507024507105723434
+       77072723452076335701750274135432707532560701
+\end{verbatim}
+
+
+===== switch.tex =====
+\par\smallskip\begingroup\setlength{\unitlength}{1bp}\centering
+\def\plot{%
+q 1 J 1 j
+[] 0 d 0.5 w .87 .9 .93 RG 15 62 m 184 62 l S
+[] 0 d 0.5 w .87 .9 .93 RG 15 40 m 184 40 l S
+[] 0 d 0.5 w .87 .9 .93 RG 15 18 m 184 18 l S
+[] 0 d 1.7 w .06 .32 .38 RG 24 40 m 99 62 l S
+.22 .27 .33 rg 24 37 m 25.6569 37 27 38.3431 27 40 c 27 41.6569 25.6569 43 24 43 c 22.3431 43 21 41.6569 21 40 c 21 38.3431 22.3431 37 24 37 c f
+[] 0 d 1.7 w .06 .32 .38 RG 174 40 m 99 62 l S
+.22 .27 .33 rg 174 37 m 175.657 37 177 38.3431 177 40 c 177 41.6569 175.657 43 174 43 c 172.343 43 171 41.6569 171 40 c 171 38.3431 172.343 37 174 37 c f
+.06 .32 .38 rg 99 58.5 m 100.933 58.5 102.5 60.067 102.5 62 c 102.5 63.933 100.933 65.5 99 65.5 c 97.067 65.5 95.5 63.933 95.5 62 c 95.5 60.067 97.067 58.5 99 58.5 c f
+.87 .9 .93 rg 99 15 m 100.657 15 102 16.3431 102 18 c 102 19.6569 100.657 21 99 21 c 97.3431 21 96 19.6569 96 18 c 96 16.3431 97.3431 15 99 15 c f
+[] 0 d 0.5 w .87 .9 .93 RG 218 62 m 387 62 l S
+[] 0 d 0.5 w .87 .9 .93 RG 218 40 m 387 40 l S
+[] 0 d 0.5 w .87 .9 .93 RG 218 18 m 387 18 l S
+[] 0 d 1.7 w .71 .24 .12 RG 227 40 m 302 18 l S
+.22 .27 .33 rg 227 37 m 228.657 37 230 38.3431 230 40 c 230 41.6569 228.657 43 227 43 c 225.343 43 224 41.6569 224 40 c 224 38.3431 225.343 37 227 37 c f
+[] 0 d 1.7 w .71 .24 .12 RG 377 40 m 302 18 l S
+.22 .27 .33 rg 377 37 m 378.657 37 380 38.3431 380 40 c 380 41.6569 378.657 43 377 43 c 375.343 43 374 41.6569 374 40 c 374 38.3431 375.343 37 377 37 c f
+.71 .24 .12 rg 302 14.5 m 303.933 14.5 305.5 16.067 305.5 18 c 305.5 19.933 303.933 21.5 302 21.5 c 300.067 21.5 298.5 19.933 298.5 18 c 298.5 16.067 300.067 14.5 302 14.5 c f
+.87 .9 .93 rg 302 59 m 303.657 59 305 60.3431 305 62 c 305 63.6569 303.657 65 302 65 c 300.343 65 299 63.6569 299 62 c 299 60.3431 300.343 59 302 59 c f
+Q}
+\begin{picture}(405,92)
+\put(0,0){\ifdefined\XeTeXversion\special{pdf:content \plot}\else\pdfliteral{\plot}\fi}
+\put(99,83){\makebox(0,0){\scriptsize \textit{Before the switch}}}
+\put(5,62){\makebox(0,0){\scriptsize B}}
+\put(5,40){\makebox(0,0){\scriptsize D}}
+\put(5,18){\makebox(0,0){\scriptsize F}}
+\put(24,5){\makebox(0,0){\scriptsize 16}}
+\put(49,5){\makebox(0,0){\scriptsize 17}}
+\put(74,5){\makebox(0,0){\scriptsize 18}}
+\put(99,5){\makebox(0,0){\scriptsize 19}}
+\put(124,5){\makebox(0,0){\scriptsize 20}}
+\put(149,5){\makebox(0,0){\scriptsize 21}}
+\put(174,5){\makebox(0,0){\scriptsize 22}}
+\put(302,83){\makebox(0,0){\scriptsize \textit{After the switch}}}
+\put(208,62){\makebox(0,0){\scriptsize B}}
+\put(208,40){\makebox(0,0){\scriptsize D}}
+\put(208,18){\makebox(0,0){\scriptsize F}}
+\put(227,5){\makebox(0,0){\scriptsize 16}}
+\put(252,5){\makebox(0,0){\scriptsize 17}}
+\put(277,5){\makebox(0,0){\scriptsize 18}}
+\put(302,5){\makebox(0,0){\scriptsize 19}}
+\put(327,5){\makebox(0,0){\scriptsize 20}}
+\put(352,5){\makebox(0,0){\scriptsize 21}}
+\put(377,5){\makebox(0,0){\scriptsize 22}}
+\end{picture}\par\endgroup
+
+
+===== End of source =====
