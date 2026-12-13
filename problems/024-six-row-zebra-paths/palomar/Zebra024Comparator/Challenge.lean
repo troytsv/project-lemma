@@ -98,8 +98,8 @@ theorem many :
         (paths u).head? = some (1, 0) ∧ (paths u).Nodup ∧
         (∀ cell ∈ paths u, cell.1 < 6 ∧ cell.2 < n) ∧
         ∀ i : ℕ, ∀ h : i+1 < (paths u).length,
-          ((paths u)[i].1 - ((paths u)[i+1].1 : ℤ))^2 +
-          ((paths u)[i].2 - ((paths u)[i+1].2 : ℤ))^2 = 13) ∧
+          (((paths u)[i]'(Nat.lt_trans (Nat.lt_succ_self i) h)).1 - (((paths u)[i+1]'h).1 : ℤ))^2 +
+          (((paths u)[i]'(Nat.lt_trans (Nat.lt_succ_self i) h)).2 - (((paths u)[i+1]'h).2 : ℤ))^2 = 13) ∧
       ∀ u v, (paths u).getLast? = (paths v).getLast? ∧
         ∀ cell, cell ∈ paths u ↔ cell ∈ paths v :=
   by sorry
