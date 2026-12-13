@@ -1,0 +1,100 @@
+version: "v0.4"
+project:
+  name: "Longest Zebra Paths on Six-Row Boards"
+  description: >-
+    A zebra jumps two squares along one axis and three along the other.
+    We determine the maximum number of distinct squares in a simple path on
+    every six-row board, with free endpoints. From width 14 onward the
+    minimum number of omissions is four for widths congruent to two modulo
+    four and three otherwise. In the four-omission class a unique jump
+    between marked squares occurs halfway through every optimum. At widths
+    n ≥ 20 the construction gives at least 136^floor((n−20)/12) longest
+    paths with common endpoints and the same set of visited squares.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C38, 05C45, 00A08]
+sources:
+  - title: "Longest Zebra Paths on Six-Row Boards"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0
+    location: https://github.com/troytsv/project-lemma/tree/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths
+    note: >-
+      The paper and the underlying Lean proofs were developed together.
+      This self-contained snapshot ports all 39 proof modules to the Lean
+      module system. The prior-work review found no earlier equivalent
+      combined result. Historical priority is open.
+  - title: "Knight and leaper tours on 120-cell boards"
+    authors: ["Awani Kumar"]
+    type: article
+    relationship: background
+    id: https://www.bestproblems.it/bppdf/BP120.pdf
+    location: "Best Problems 120 (October 2026), Figure 9"
+    note: "Kumar exhibits 116 visits on a six-by-twenty board and asks for an improvement. The maximum is 117."
+  - title: "On (2,3)-Knight's Tours on Rectangular Chessboards"
+    authors: ["Nur Narimah Mohd Yusof", "Siew Hui Ong", "Kok Bin Wong"]
+    type: article
+    relationship: background
+    id: https://doi.org/10.3390/math14142601
+    note: "The middle-row separator in Theorem 6(i) implies that at least three squares must be omitted."
+  - title: "Studies in tour of Zebra {2,3} on square board"
+    authors: ["Awani Kumar"]
+    type: article
+    relationship: background
+    id: https://chessjournalism.org/wp-content/uploads/2025/11/The-Chess-Jounalist-XLVIII-163.pdf
+    note: "Kumar gives a path on 31 squares at width six. Paper 024 proves optimality."
+  - title: "Longest Zebra Paths on Four Exceptional Rectangular Boards"
+    authors: ["Troy Valiyaparampil"]
+    type: preprint
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.2
+    note: "Paper 009 supplies the original path definitions in Path.lean."
+status:
+  scope: >-
+    Seven statements cover the exact length spectrum, its sharp onset, the
+    marked visit schedule and central jump, and independent strip choices.
+    The Solution and its dependencies have no proof holes. The separate
+    Challenge contains seven exercises.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, pinned Mathlib, finite path searches and independent Python witness checks."
+  notes: >-
+    Troy Valiyaparampil directed the investigation, requested extensions
+    and set the verification requirements. OpenAI Codex sessions developed
+    the constructions, upper bounds and formal proofs, checked the path
+    data and theorem statements, surveyed the literature, prepared the paper
+    and packaged the Comparator project. Lean checked proof terms.
+fidelity:
+  divergences: >-
+    The seven theorem types are the literal contracts of Paper 024.
+    The Challenge imports only Mathlib. The port adds module headers,
+    public imports and exposed sections, and gives the coordinate-distance
+    helper a public name. No theorem assumes a search result. The separate
+    eight-by-fifteen calculation in the dependencies is outside these targets.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    Separate AI reviews and physical checks tested the path constructions
+    against the manuscript. The seven proof types were checked locally.
+    Independent human mathematical review remains open.
+alignment:
+  namespace: Zebra024Comparator
+  statements:
+    - {source: "Theorem 1", lean: Zebra024Comparator.sizes, module: Zebra024Comparator.Solution, status: proved}
+    - {source: "Theorem 1, sharp threshold", lean: Zebra024Comparator.onset, module: Zebra024Comparator.Solution, status: proved}
+    - {source: "Theorem 2, attainment", lean: Zebra024Comparator.realized, module: Zebra024Comparator.Solution, status: proved}
+    - {source: "Theorem 2, mark schedule", lean: Zebra024Comparator.schedule, module: Zebra024Comparator.Solution, status: proved}
+    - {source: "Theorem 2, central jump", lean: Zebra024Comparator.middle, module: Zebra024Comparator.Solution, status: proved}
+    - {source: "Theorem 2, rows", lean: Zebra024Comparator.joinRows, module: Zebra024Comparator.Solution, status: proved}
+    - {source: "Theorem 3", lean: Zebra024Comparator.many, module: Zebra024Comparator.Solution, status: proved}
+acknowledgements: "Awani Kumar for the question and examples, Mohd Yusof, Ong and Wong for the separator, and the Lean and Mathlib communities."
