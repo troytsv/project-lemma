@@ -1,0 +1,256 @@
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{025}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{amsmath,amssymb}
+% Native XeTeX colour specials keep the grids independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLwhite{1 1 1}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\def\PLsky{0.8314 0.8980 0.9608}
+\def\PLmint{0.8039 0.9098 0.8706}
+\def\PLcream{0.9765 0.9098 0.7216}
+\def\PLrose{0.9804 0.8627 0.8275}
+\def\PLlilac{0.8902 0.8745 0.9686}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\definecolor{sky}{HTML}{D4E5F5}
+\definecolor{mint}{HTML}{CDE8DE}
+\definecolor{cream}{HTML}{F9E8B8}
+\definecolor{rose}{HTML}{FADCD3}
+\definecolor{lilac}{HTML}{E3DFF7}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Longest Zebra Paths on Seven and Eight Rows},pdfauthor={Troy Valiyaparampil}}
+\newcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.7pt}\PLbox{#1}{\makebox[.82em]{\strut #2}}\endgroup}
+\newcommand{\stripcell}[2]{\begingroup\setlength{\fboxsep}{1.4pt}\PLbox{#1}{\makebox[1.9em]{\strut #2}}\endgroup}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}\fi
+\newtheorem{theorem}{Theorem}
+\newcommand{\run}[1]{\textup{#1}}
+\newcommand{\sq}{\hfill\(\square\)}
+\title{Longest Zebra Paths on Seven and Eight Rows}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{13 December 2026}
+
+\newcommand{\captionline}[2]{\par\smallskip{\small\noindent\textbf{Figure #1.} #2\par}\medskip}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the maximum number of squares visited by a zebra path on every rectangular board of height seven or eight. On seven rows of width at least eight, the maximum is six times the width. On eight rows the minimum number of missed squares is periodic from width nine, taking the values 7, 7, 8, 9, 8, 7 in residue order modulo six. A six-column insertion gives matching constructions at both heights. On seven rows each inserted column gives an independent choice of which square to omit, with both endpoints fixed.
+\end{abstract}
+\PLsubjects{zebra leaper, longest path, vertex cover, rectangular board}{05C38, 05C45, 00A08}
+
+\section{Two laws for the number of holes}
+Kumar \cite[Fig.~14]{kumar120} gives a zebra path through 111 of the 120 squares of an \(8\times15\) board and asks whether a longer path exists. The nine holes are unavoidable. Widening the board by six columns adds exactly 48 visits, but widening it by just one adds nine. With seven rows the number of holes instead grows linearly with the width.
+
+A zebra jumps two units in one coordinate and three in the other. Segments may cross. A path visits distinct squares and has free endpoints. Write \(L_h(n)\) for the greatest number of visits on an \(h\times n\) board, counting the initial square. Allow the empty path.
+
+\begin{theorem}
+For \(n\ge8\), \(L_7(n)=6n\). For \(n\ge9\), the number of holes on eight rows is given by
+\[
+ \begin{array}{c|rrrrrr}
+ n\bmod6 &0&1&2&3&4&5\\ \hline
+ 8n-L_8(n)&7&7&8&9&8&7
+ \end{array}
+\]
+The small widths give
+\[
+ \begin{array}{c|rrrrrrrrr}
+ n&0&1&2&3&4&5&6&7&8\\ \hline
+ L_7(n)&0&1&1&3&12&29&36&39&48\\
+ L_8(n)&0&1&1&3&12&34&41&48&55 .
+ \end{array}
+\]
+Both starting widths are least possible. Transposition preserves the answer, and every smaller nonnegative number of visits is possible.
+\end{theorem}
+
+\begin{theorem}
+Let \(n\ge10\) and \(q=\lfloor(n-10)/6\rfloor\). On \(7\times n\) there are at least \(2^{6q}\) longest paths with the same ordered endpoints and pairwise different sets of visited squares.
+\end{theorem}
+
+On \(7\times40\), for instance, more than a billion optimal sets have the same endpoints. The freedom comes from changing individual visits after the path has been extended. Sections~2--4 prove the upper bounds. Section~5 constructs the paths and proves Theorem~2.
+
+\newpage
+\section{Two counts and the seven-row bound}
+Label the rows A, B, C, \(\ldots\) from the top and the columns \(0,\ldots,n-1\). Square A0 has even colour. Each jump changes the parity of the sum of the coordinates, taking A as row zero.
+
+\paragraph{Deletion.}
+If deleting \(s\) squares leaves \(c\) connected components of the jump graph, a path misses at least \(c-s-1\) squares. Removing its visits to the deleted squares breaks the path into at most \(s+1\) runs, each within one component. At equality with \(c>s+1\), each omitted component is a singleton and every other component is traversed intact. Indeed, every unused component costs at least one hole. There is no slack for an unused deleted square, a repeated component, a deleted endpoint or consecutive deleted visits.
+
+\paragraph{Marking.}
+Suppose \(t\) marked squares meet every jump. There are at most \(2t+1\) visits. At equality, visits \(2,4,\ldots,2t\) exhaust the marks, so they all have one colour. Marks of both colours therefore bound the length by \(2t\) \cite{six}.
+
+At \(2t\) visits each successive pair \(1,2\), then \(3,4\), and so on, uses exactly one mark. A pair marked first cannot be followed by one marked second, since two unmarked visits would be adjacent. The pattern is thus
+\[
+  (\circ\bullet)^k(\bullet\circ)^{t-k},
+\]
+where \(\bullet\) denotes a mark and \(k\) counts the marks of the second visit's colour. If the marks are equally split between the colours, \(k=t/2\). In particular \emph{two distinct balanced covers of the same size \(t\) rule out \(2t\) visits}. The same visits would exhaust both covers, forcing the two sets of marked squares to coincide.
+
+\paragraph{Seven rows.}
+Mark C, D and E, the rows deleted in \cite[Theorem~6(i)]{yow}. The remaining rows form two pairs too far apart to communicate, and there are no jumps within either pair. The \(3n\) marks have both colours, giving \(6n\) in place of the deletion bound \(6n+1\). At equality the only jump with both ends marked is between C and E. It starts at visit \(2k\), hence at \(3n\) for even \(n\). Read C from left to right, D from right to left and E from left to right. This list alternates colours from even, so at odd widths there is one extra even mark. The jump then starts at \(3n-1\) from an even start and \(3n+1\) from an odd start. For example the \(7\times9\) path on page~6 begins at F0 and jumps from E0 to C3 at visits 28 and 29. Reversing it moves that jump to visits 26 and 27.
+
+\paragraph{The corner obstruction.}
+At widths 5 and 7 take the eight odd squares in the four corner \(2\times2\) blocks. Each has degree two. One neighbour is D1 or D3 at width 5, and D3 at width 7. Each central square can serve at most two of the eight as internal visits, allowing four at width 5 and two at width 7. There are 9 and 16 other odd squares, respectively. A path of 30 or 40 visits has just one odd endpoint. It could use at most
+\[
+   9+4+1=14<15 \qquad\text{or}\qquad 16+2+1=19<20
+\]
+odd squares. Longer paths are excluded by truncation. On \(7\times7\), a 39-visit path starting even would need 19 odd squares and have at most 18. It must therefore start odd. Dropping its first visit gives the sharp 38 from even, agreeing with \cite[Figs.~8--9]{square}.
+
+\newpage
+\section{Seven or nine holes on eight rows}
+
+\paragraph{The basic deletion.}
+For \(n\ge6\), delete D and E and all of C and F except columns \(0,1,n-2,n-1\). This removes \(4n-8\) squares. The only possible remaining row pairs are AC, CF and FH, with column differences 3, 2 and 3 respectively. No two of the retained columns differ by two. Each remaining C or F square attaches to exactly one outer square. There are \(4n\) components, one for each square in A, B, G and H. Thus there are at least seven holes.
+
+\paragraph{The case \(n=6k+3\), \(k\ge1\).}
+Restore the squares in C and F with column residue 0 or 2 modulo 6. The retained columns in each of these two rows are now
+\[
+ 0,2,\;6,8,\;\ldots,\;6k,6k+2\qquad\text{and}\qquad 1,n-2 .
+\]
+We have deleted \(s=4n-4k-8\) squares. The benefit of restoring vertices is that their edges close cycles, so they merge fewer components than a forest with the same number of edges would.
+
+\input{ladders}
+\captionline{1}{The remaining graph for \(8\times15\). Grey squares are deleted. Two ten-square ladders, four single edges and 48 isolated squares give 54 components after 44 deletions. The path misses at least \(54-44-1=9\) squares. Crossings of line segments are not vertices.}
+
+For \(0\le i\le k\), join C at column \(6i\) to F at \(6i+2\). Between two consecutive such rungs the upper rail runs through A at \(6i+3\) and the lower rail through H at \(6i+5\), for \(0\le i<k\). This gives a ladder with \(4k+2\) vertices. Reflection in the horizontal axis gives a disjoint second ladder. The list of possible row pairs and column differences shows that these components have no other neighbours.
+
+The four remaining C and F squares attach singly to outer squares at columns \(4\) and \(n-5\). When \(k=1\) those columns coincide, giving two paths of order three. In every case the attachments reduce the count by four from the count of isolated vertices. Each ladder reduces it by \(4k+1\). Thus
+\[
+ c=(8n-s)-2(4k+1)-4=4n-4k+2=s+10 .
+\]
+Deletion forces nine holes. The starting paths on page~6 attain this bound at widths 9 and 15. The insertion on page~5 then gives all larger widths in this class.
+
+\newpage
+\section{Eight holes and the short boards}
+For \(n\ge8\) with \(n\equiv2,4\pmod6\), mark D and E and the following residues of the column number. Leave B and G unmarked.
+\[
+\begin{array}{c|cc}
+ n\bmod6 & \mathrm{C},\mathrm{F} & \mathrm{A},\mathrm{H}\\ \hline
+ 2&2,3,4,5&3,4\\
+ 4&0,3,4,5&4,5
+\end{array}
+\]
+In C and F the two unmarked residues are consecutive, so no CF jump avoids the marks. A jump from either residue to A or H changes column by three and ends at a mark. Each full six columns contributes 24 marks. The final two or four columns add 4 or 12, giving \(4n-4\) in total, equally divided between the colours by row reflection. Hence at least eight holes are necessary.
+
+\input{covers}
+\captionline{2}{Two covers on \(8\times8\). Each has 28 marks and 14 of each colour. D1, outlined in both diagrams, belongs only to the first cover. A path of 56 visits would have to use both covers in exactly the same positions. This proves the upper bound 55.}
+
+\paragraph{Widths 1 to 4.}
+For both heights no jump fits at width 1 or 2. At width 3 a nontrivial path alternates columns 0 and 2 with row step three of constant sign, so has at most three visits. At width 4 on eight rows, row parity toggled in columns 1 and 2 is invariant. Each class of 16 has six degree-one squares in columns 1 and 2 in rows A, B, C, F, G, H. At most two can occur, giving 12 visits. This also bounds the embedded seven-row board.
+
+\paragraph{The remaining eight-row cases.}
+At width 6 the basic deletion gives 41. At width 7 mark the middle three columns to get 48. At width 5 delete D and E. Besides twelve isolated squares there remain exactly the four paths
+\[
+ \begin{array}{cc}
+ \text{A0 C3 F1 H4} & \text{A4 C1 F3 H0}\\
+ \text{A1 C4 F2 C0 A3}&\text{H1 F4 C2 F0 H3}.
+ \end{array}
+\]
+Deletion gives at most 35. Equality omits five isolated squares. Each of the four paths is intact, and each deleted square is flanked by undeleted visits. By row reflection take both endpoints even. The odd H0 and H4 must both join E2. Thus neither odd B0 nor odd B4 can occur, since each needs both its neighbours, including E2.
+
+The odd ends A1 and A3 force D3 and D1. Since the interiors of the four paths are full, D3 and D1 must continue to G1 and G3 respectively. These odd squares force E4 and E0. The other neighbour of E4 is B2 or H2. Either is odd and must continue to E0, closing a cycle through the path from A1 to A3. This proves the bound 34.
+
+\newpage
+\section{A six-column insertion}
+Section~6 lists paths through width 15 on seven rows and 17 on eight. The last six at each height share a pattern. Cut just before column \(b\), where
+\[
+\begin{array}{c|rrrrrr}
+ 7\text{ rows, width}&10&11&12&13&14&15\\
+ b&5&5&6&6&7&7\\ \hline
+ 8\text{ rows, width}&12&13&14&15&16&17\\
+ b&7&8&6&7&7&6
+\end{array}
+\]
+Pair the rows by \(\pi=(\mathrm{A}\,\mathrm{C})(\mathrm{B}\,\mathrm{D})(\mathrm{E}\,\mathrm{G})\), adding \((\mathrm{F}\,\mathrm{H})\) on eight rows. For each path, the \emph{entire} set of jumps crossing the cut, ignoring direction, is
+\[
+ (r,j)\longleftrightarrow(\pi(r),j+3),\qquad b-3\le j<b,
+\]
+for \(r\) in the paired rows only. There are 18 or 24 such jumps.
+
+Insert six columns at \(b\), shifting the right side by \(u=(0,6)\). For a crossing with left and right ends \(L,R\), join \(L\) to \(R+u\) by \(L,R,L+u,R+u\), reversing the list if necessary. All three jumps change column by three and row by two.
+\input{insert}
+\captionline{3}{On \(8\times12\) the path jumps from D7 to B4. After shifting the right side, this becomes D13, B10, D7, B4. Only the last jump crosses the original cut.}
+
+The old right ends fill the first three new columns of the paired rows, the shifted left ends the next three, each exactly once. The same crossings remain at \(b\). Each repetition adds 36 or 48 visits, matching the bounds. Widths 7 and 8 show the respective thresholds are sharp. Prefixes give the shorter paths. This proves Theorem~1.\sq
+
+\paragraph{Independent choices.}
+On seven rows start at width \(n-6q\). Each inserted column has a B visit and an unused F square. Both neighbours of each new B are in D, and further insertions preserve this property because BD crossings only acquire alternating B and D visits. The old endpoints stay outside the inserted columns.
+\input{switch}
+\captionline{4}{Visits 127--129 on \(7\times40\). Between D22 and D16, B19 can be replaced by F19.}
+
+Switch B to F in any subset of the \(6q\) new columns. All jumps remain legal and the chosen subset can be read from the visited set. This proves Theorem~2. At width 40 the width-10 path gives \(2^{30}=1\,073\,741\,824\) such sets, all from B0 to F1.\sq
+
+\newpage
+\section{Starting paths}
+Each line gives a width, a starting square and a word of jumps. Continue on indented lines. A dash means no jumps. Positive row changes point down.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{digit}&0&1&2&3&4&5&6&7\\ \hline
+\Delta\text{row}&2&3&3&2&-2&-3&-3&-2\\
+\Delta\text{column}&3&2&-2&-3&-3&-2&2&3
+\end{array}
+\]
+For example, \(12\) from A0 gives A0, D2, G0. Accumulate the jumps from each start and check the bounds, distinctness and count. For each cut in Section~5 record every jump with one column below \(b\) and the other at least \(b\), writing the left square first. Compare this list up to order with the displayed crossings.
+
+\medskip\noindent\textbf{Seven rows}
+\begingroup\fontsize{8.15}{9.6}\selectfont
+\input{seven}
+\endgroup
+\noindent\textbf{Eight rows}
+\begingroup\fontsize{8.15}{9.6}\selectfont
+\input{eight}
+\endgroup
+
+\newpage
+\section{Earlier work and verification}
+Mohd Yusof, Ong and Wong \cite[Theorem~6(i)]{yow} exclude full tours on seven and eight rows. In the range where the width is at least the height, their component counts already force at least \(n-1\) and five holes, respectively. On seven rows the two-colour argument recovers the last hole. On eight rows the deletion depends on which columns are retained, and two residue classes use balanced covers instead.
+
+Jelliss \cite{jelliss} records an open path of 54 moves on \(8\times8\), hence 55 squares. Kumar \cite[Figs.~8, 9 and 12]{square} reports the two starting-colour values on \(7\times7\) and 55 on \(8\times8\). The two-cover argument in Figure~2 certifies the latter value. The ladder count in Figure~1 settles the \(8\times15\) question of \cite[Fig.~14]{kumar120} and gives 159 visits at width 21. Earlier studies of five and nine rows listed in \cite{square} may also cover some transposed short boards.
+
+The definition of a path follows \cite{four}. The marking argument and insertion method build on \cite{six}. There the different constructions can share a fixed set of holes. Here it is the set itself that varies.
+
+\paragraph{Verification.}
+Section~6 contains all the finite data for the starting paths. In the accompanying \texttt{paths} directory, \texttt{python seven.py} and \texttt{python verify.py} check the coordinate lists and test the constructions without a search solver. Run \texttt{python construct.py 7 40 --mask 16384} for the single switch in Figure~4. The Lean~4.36.0 proof gives the maxima, least starting widths, both orientations, the marked positions on seven rows and the family of distinct sets. Its statements in \texttt{Statement.lean} use injective paths with consecutive squared distance 13.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex contributed to the literature search, proofs, computation, formalization, writing and checks.
+\paragraph{Data availability.}
+The manuscript sources, path data and proof files accompany this paper in Project Lemma, Problem 025. The project accepts corrections via its \href{https://github.com/troytsv/project-lemma/issues}{issue tracker}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
