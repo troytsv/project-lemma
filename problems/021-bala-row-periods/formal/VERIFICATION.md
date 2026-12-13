@@ -16,9 +16,9 @@ python3 -I -B checks/shortening.py
 
 * `examples.py` checks ten printed integer examples, including the failure of a coefficient inference modulo 4, the length 8 modulo 5, the triangular geometric example modulo 5 and two different periods modulo 65.
 * `literal.py` evaluates 10,304 rows over 312 inputs and compares 4,490 shifts. It rejects nine wrong predictions and covers residues through modulus 16 plus signed, mixed, prime-power and zero cases.
-* `cycles.py` independently computes 3,335 sums over 486 inputs. It finds a full cycle of coefficient triples, takes the shortest output rotation and extends the output period backwards. The cases include 78 inputs mixing unit and nonunit components. Six output starts precede the state start and seven output periods are shorter than the state period.
+* `cycles.py` independently computes 3,335 sums over 486 inputs. It finds a full cycle of state triples (the output and its two recurrence coefficients), takes the shortest output rotation and extends the output period backwards. The cases include 78 inputs mixing unit and nonunit components. Six output starts precede the state start and seven output periods are shorter than the state period.
 * `powers.py` checks 652 finite sums and coefficient pairs for the displayed family at powers of five with exponents 1 through 8. It compares complete periods through exponent 4 and selected later rows at higher exponents. It also distinguishes the square family modulo 25.
-* `shortening.py` checks the two-base example modulo 79, the examples at moduli 29, 5, 25, 1321 and 841, and three prime-power lift towers. It checks direct finite sums against a separate recurrence, output and coefficient periods, the multiplier and added term for powers of five through exponent 8, and all base lifts modulo 29. These are finite regression checks and are not premises of the formal proofs.
+* `shortening.py` checks the two-base example modulo 79, the examples at moduli 29, 5, 25, 1321 and 841, and three prime-power lift towers. It checks direct finite sums against a separate recurrence, output and coefficient periods, the multiplier and added term for powers of five through exponent 5, and all 29 lifts of the example base from modulus 29 to modulus 841. These are finite regression checks and are not premises of the formal proofs.
 
 ## Build and audit
 
