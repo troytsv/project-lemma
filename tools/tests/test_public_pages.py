@@ -15,6 +15,30 @@ import public_pages as pages
 
 
 class LandingPagesTest(unittest.TestCase):
+    def test_reading_notes_are_tied_to_exact_releases(self):
+        root = Path(__file__).resolve().parents[2]
+        for tag, (filename, label) in papers.READING_NOTES.items():
+            with self.subTest(tag=tag):
+                note = (root / "reading" / filename).read_text(encoding="utf-8")
+                self.assertIn(f"/releases/download/{tag}/{tag}.pdf#page=", note)
+                self.assertIn("OpenAI Codex", note)
+                link = papers.reading_note(tag)
+                self.assertIn(f"/blob/main/reading/{filename}", link)
+                self.assertIn(label, link)
+                self.assertEqual(papers.reading_note(tag + "-revised"), "")
+
+    def test_house_of_graphs_dataset_description(self):
+        page = Path(__file__).resolve().parents[2] / "docs/papers/006/index.html"
+        source = page.read_text("utf-8")
+        article = json.loads(source.split('<script type="application/ld+json">')[1].split('</script>')[0])
+        record, = (r for r in article["subjectOf"] if r["@type"] == "Dataset")
+        self.assertEqual(record["url"], "https://houseofgraphs.org/graphs/58271")
+        self.assertTrue(record["name"])
+        description = record.get("description", "").strip()
+        self.assertGreaterEqual(len(description), 50)
+        self.assertLessEqual(len(description), 5000)
+        self.assertIn(description, source.split('<section aria-labelledby="related-records">')[1].split('</section>')[0])
+
     def test_complete_checkout_and_released_reader_routes(self):
         repo = Path(__file__).resolve().parents[2]
         problems = repo / "problems"
@@ -245,7 +269,7 @@ class LandingPagesTest(unittest.TestCase):
             pdf_name="paper.pdf", release="release", proof="proof", folder=folder,
             tag="cover-40-12-2-v2.0.0", version="2.0.0", revision="f" * 40,
             record=record, evidence=evidence, receipt=None, has_interface=False,
-            related_records=(("Example & data", "https://example.org/data", "Dataset"),),
+            related_records=[{"@type": "CreativeWork", "name": "Example & data", "url": "https://example.org/data"}],
         )
         self.assertIn('href="proof-map.pdf"', html)
         self.assertIn('href="Statement.lean"', html)

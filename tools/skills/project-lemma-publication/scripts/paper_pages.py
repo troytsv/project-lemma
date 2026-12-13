@@ -14,13 +14,40 @@ from referee_statements import check_statement, contract_inventory
 
 PUBLIC = "https://github.com/" + PROJECT
 SITE = "https://troytsv.github.io/project-lemma/"
+# A note follows one specific argument and its page numbers, even if a later
+# edition has the same title. Never attach it by paper number alone.
+READING_NOTES = {
+    "fourteen-block-deficits-v5.0.0": ("018-v5-count.md", "Why ten patterns are impossible"),
+    "six-point-reflections-v2.0.0": ("019-v2-deletion.md", "How to check the five deletion cases"),
+    "dihedral-two-coset-obstruction-v2.0.0": ("020-v2-profiles.md", "How to reproduce the small cases"),
+    "fifteen-block-coverings-v1.0.0": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
+}
+
+
+def reading_note(tag):
+    if tag not in READING_NOTES:
+        return ""
+    path, label = READING_NOTES[tag]
+    return f' · <a href="{PUBLIC}/blob/main/reading/{path}">{escape(label)}</a>'
+
+
 RELATED_RECORDS = {
-    "001": (("Palomar Registry · formal proof (PALOMAR-2026-12-11-000028)",
-             "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000028&version=1", "CreativeWork"),),
-    "006": (("House of Graphs · 57-vertex nut graph (Graph 58271)",
-             "https://houseofgraphs.org/graphs/58271", "Dataset"),),
-    "016": (("Palomar Registry · formal proof (PALOMAR-2026-12-08-000054)",
-             "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1", "CreativeWork"),),
+    "001": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-11-000028)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000028&version=1",
+    }],
+    "006": [{
+        "@type": "Dataset",
+        "name": "House of Graphs · 57-vertex nut graph (Graph 58271)",
+        "url": "https://houseofgraphs.org/graphs/58271",
+        "description": "The 57-vertex nut graph for n = 3 has 450 edges, two vertex orbits and three edge orbits.",
+    }],
+    "016": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-08-000054)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1",
+    }],
 }
 HEAD = Template((Path(__file__).resolve().parents[1] / "templates/citation-head.html").read_text(encoding="utf-8").rstrip())
 # These texts describe the named releases and stay fixed when a paper is revised.
@@ -249,8 +276,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
       <p>{escape(reader["answer"])}</p>
     </section>"""
     if related_records:
-        article["subjectOf"] = [{"@type": kind, "name": label, "url": url}
-                                for label, url, kind in related_records]
+        article["subjectOf"] = related_records
     structured = json.dumps(article, ensure_ascii=False, indent=2).replace("<", "\\u003c")
     head = HEAD.substitute(
         canonical=escape(canonical), title=escape(title), publication_date=escape(published.replace("-", "/")),
@@ -275,6 +301,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         companion = ' <a href="proof-map.pdf">Reader’s companion (PDF)</a> <a href="proof-map.tex">Companion TeX</a>'
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
     prior = EDITORIAL_PREDECESSORS.get(tag)
+    reader_links += reading_note(tag)
     previous_pdf = ""
     if tag == "six-point-reflections-v2.0.0":
         integer = "six-point-reflections-v1.0.1"
@@ -323,8 +350,13 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
                'The proof-module audit shown here ran later on <code>main</code>.</p>' if later_audit else '')
     related = ""
     if related_records:
-        links = "\n".join(f'        <li><a href="{escape(url)}">{escape(label)}</a></li>'
-                          for label, url, _ in related_records)
+        items = []
+        for item in related_records:
+            link = f'<a href="{escape(item["url"])}">{escape(item["name"])}</a>'
+            if item.get("description"):
+                link += f'<p>{escape(item["description"])}</p>'
+            items.append(f"        <li>{link}</li>")
+        links = "\n".join(items)
         related = f"""
     <section aria-labelledby="related-records">
       <h2 id="related-records">Related records</h2>
