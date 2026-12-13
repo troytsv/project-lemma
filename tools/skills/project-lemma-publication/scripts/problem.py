@@ -26,6 +26,15 @@ def field(value):
     return value.strip()
 
 
+def edition_link(problem, status):
+    """Point versioned editions to their immutable manuscript. Keep working copies local."""
+    result = re.fullmatch(r"\[v(\d+\.\d+\.\d+)\]\(https://github\.com/troytsv/project-lemma/releases/tag/([a-z0-9-]+)-v\1\)", status)
+    slug = "mills-14" if problem == "001-mills-number-14" else problem.split("-", 1)[1]
+    if result and result[2] == slug:
+        return f"https://github.com/troytsv/project-lemma/blob/{slug}-v{result[1]}/problems/{problem}/README.md"
+    return problem + "/README.md"
+
+
 def update_index(root, problem, title, summary, status):
     path = root / "problems/README.md"
     rows = path.read_text(encoding="utf-8").splitlines()
@@ -34,17 +43,18 @@ def update_index(root, problem, title, summary, status):
     end = pos
     while end < len(rows) and rows[end].startswith("|"):
         end += 1
-    table = [r for r in rows[pos:end] if f"]({problem}/README.md)" not in r]
+    path_pattern = rf"\]\((?:https://github\.com/troytsv/project-lemma/blob/[\w.-]+/problems/)?{re.escape(problem)}/README\.md\)"
+    table = [r for r in rows[pos:end] if not re.search(path_pattern, r.split(" | ", 1)[0])]
     number = problem.split("-", 1)[0]
     if any(f"[{number} · " in r for r in table):
         raise ValueError("identifier already belongs to another problem")
-    table.append(f"| [{number} · {title}]({problem}/README.md) | {summary} | {status} |")
+    table.append(f"| [{number} · {title}]({edition_link(problem, status)}) | {summary} | {status} |")
     table.sort(key=lambda r: int(re.search(r"\[(\d+) · ", r)[1]))
     catalog = "\n".join([*rows[:pos], *table, *rows[end:]]) + "\n"
     home = root / "README.md"
     contents = home.read_text(encoding="utf-8")
     block = "\n".join([START, "", heading, "| --- | --- | --- |",
-                       *[r.replace("](", "](problems/", 1) for r in table], "", END])
+                       *[re.sub(r"\]\((?=\d+-)", "](problems/", r, count=1) for r in table], "", END])
     if START in contents or END in contents:
         if contents.count(START) != 1 or contents.count(END) != 1 or contents.index(START) > contents.index(END):
             raise ValueError("repair ambiguous root index markers first")
@@ -106,7 +116,10 @@ def main():
                 ("references.bib", "paper/references.bib"),
                 ("publication.md", "PUBLICATION.md"),
             ]:
-                (draft / target).write_bytes((ASSETS / template).read_bytes())
+                data = (ASSETS / template).read_bytes()
+                if template == "manuscript.tex":
+                    data = data.replace(b"PAPER_NUMBER", f"{number:03d}".encode())
+                (draft / target).write_bytes(data)
             draft.rename(dest)
         print(dest)
     finally:

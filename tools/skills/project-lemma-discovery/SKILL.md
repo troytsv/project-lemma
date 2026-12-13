@@ -13,6 +13,10 @@ Every established original theorem intended for publication needs end-to-end Lea
 
 Work from the Project Lemma repository. Keep the campaign under `discovery/private/` (local and ignored by Git). Use the bundled `scripts/discover.py` and [operating guide](references/operations.md). Reuse the existing SQLite ledger across campaigns. Begin by reading earlier outcomes, deferred items and the latest completed research. The [evaluation rubric](references/rubric.md) sets the gates, score, effort allocation and stopping rules. The [source guide](references/sources.md) gives starting points.
 
+Flag earlier project results the candidate uses, improves or could settle. Check their exact statements before treating a question as open.
+
+At each investigation closeout, reconcile current claims and dependencies. Record the investigation ID, retained inputs, storage use, owners and tested recovery route. Preserve unique evidence, paused work and pinned paths. Cleanup needs separate authorization. Flag a broader project audit after two distinct completed investigations since the last audit or immediately on a shared failure. Count each investigation once across revisions and retries.
+
 | Mode | Deliverable |
 | --- | --- |
 | Survey | Source snapshot, dated candidate batch, retained exclusions and deduplicated ledger. Record a parameter family once when a single argument would resolve it. |

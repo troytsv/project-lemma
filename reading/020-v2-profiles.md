@@ -1,6 +1,6 @@
 # Checking the one-overlap count one profile at a time
 
-[Problem 020, version 2.0.0, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.0/dihedral-two-coset-obstruction-v2.0.0.pdf#page=4) separates two demands on a dihedral difference basis. Mixed pairs must supply every reflection. Pairs from the same component must supply every rotation. Satisfying the first can still leave rotations missing.
+[Problem 020, version 2.0.1, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.1/dihedral-two-coset-obstruction-v2.0.1.pdf#page=4) separates two demands on a dihedral difference basis. Mixed pairs must supply every reflection. Pairs from the same component must supply every rotation. Satisfying the first can still leave rotations missing.
 
 ## Why the example at seven fails
 
@@ -46,3 +46,5 @@ Brackets mean 1 when true and 0 otherwise. The mixed equality guards against car
 Direct pairing reproduces the first two rows and single-word inversion reproduces the third. At 31, distributing thirteen pairs among fifteen off-centre positions and the centre gives $\binom{28}{13}=37{,}442{,}160$. The proof may put a largest off-centre count $m$ first by dilation. For each $0\le m\le13$, count fourteen entries between 0 and $m$ of sum at most $13-m$. Summing gives 3,703,964 normalized profiles, including ties. Only those two domain sizes were recomputed here. The complete exclusion at 31 uses the paper’s certified computation across 64 modules on p. 6.
 
 OpenAI Codex prepared this conventional explanation and its numerical checks. It adds no Lean theorem or human review.
+
+Earlier edition · [Problem 020, version 2.0.0, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.0/dihedral-two-coset-obstruction-v2.0.0.pdf#page=4)

@@ -1,8 +1,8 @@
 # Reconstructing the five cases in the deletion proof
 
-[Problem 019, version 2.0.0, pp. 5–6](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.0/six-point-reflections-v2.0.0.pdf#page=5) asks whether six progression-free points with at most 27 reflections can leave more than 21 after **every** deletion. Page 5 shows that a failure must have exactly 27 outputs, exactly 22 after each deletion, and four distinct indices in every collision. This rules out primes below 29.
+[Problem 019, version 2.0.1, pp. 5–6](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.1/six-point-reflections-v2.0.1.pdf#page=5) asks whether six progression-free points with at most 27 reflections can leave more than 21 after **every** deletion. Page 5 shows that a failure must have exactly 27 outputs, exactly 22 after each deletion, and four distinct indices in every collision. This rules out primes below 29.
 
-Page 6 derives five forms by translating and scaling the labels. For integer inputs the normalized coordinates may be rational. Here is one way to finish Theorem 3 using all possible collision lines. The paper counts 665 ordered lists. Here we sort the labels and count each resulting list once per form.
+Page 6 derives five forms by translating and scaling the labels. For integer inputs the normalized coordinates may be rational. Here is one way to finish Theorem 3 using all possible collision lines. The Lean proof uses a separate selection of 665 ordered lists. Here we reproduce the revised paper’s counts by sorting the labels and counting each resulting list once per form.
 
 ## A worked intersection
 
@@ -56,3 +56,5 @@ On that line, equal cross products $f_{ij}\times r=f_{kl}\times r$ force the two
 For primes at least 43 the gcd check ensures that the cross product stays nonzero. Every common solution vector $(1,x,y)$ must be proportional to it. When $D=0$ this is impossible. Otherwise $0<|D|<29$, so the integer labels obtained by dot product are the normalized labels scaled by an invertible $D$. They include $0,D$, so the gcd after translation divides $D$. Translation and division by that gcd preserve scores and deletions. The same argument works over the rationals. For a sorted list of width $w$, all reflections lie in $[-w,2w]$. Beyond $3w$, reduction preserves every equality and inequality of values relevant to the test.
 
 This conventional check concerns Theorem 3. Theorem 1 on pp. 2–4 separately uses the 144 five-point lists from reference [3]. Readers can try all 144 in place of the 72 representatives, but still need that catalogue and the smaller-prime checks. OpenAI Codex prepared and tested this explanation. It adds no Lean theorem or human review.
+
+Earlier edition · [Problem 019, version 2.0.0, pp. 5–6](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.0/six-point-reflections-v2.0.0.pdf#page=5)

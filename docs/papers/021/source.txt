@@ -1,0 +1,641 @@
+===== paper.tex =====
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{021}
+\newcommand{\PLversion}{1.0.1}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact Periods and Starting Rows for Bala Polynomials},
+ pdfsubject={Project Lemma 021, preprint version 1.0.1, 12 December 2026},
+ pdfauthor={Troy Valiyaparampil},pdfkeywords={modular periodicity, Bala row polynomials, preperiod, OEIS A340880, A340881, A340882, A340883, multiplicative order, 11B50, 11A07}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\emergencystretch}{1.2em}
+\newcommand{\edition}{bala-row-periods-v1.0.0}
+\newcommand{\tree}{https://github.com/troytsv/project-lemma/tree/\edition/problems/021-bala-row-periods}
+\newcommand{\files}{https://github.com/troytsv/project-lemma/blob/\edition/problems/021-bala-row-periods}
+\title{Exact Periods and Starting Rows\\for Bala Polynomials}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+When do the values of Peter Bala's row polynomials A340880 and A340882
+repeat? For every integer base, positive spacing and positive modulus,
+we determine the least eventual period, the exact preperiod and all valid
+shifts. At odd prime powers coprime to the base, we characterize exactly
+when the output period is half the coefficient period. This property
+lifts from primes by changing the spacing. Lean verifies these results
+from finite sums.
+\end{abstract}
+\PLsubjects{modular periodicity, preperiod, multiplicative order}{11B50, 11A07}
+
+\medskip
+
+\noindent
+Read a row as the coefficients of a polynomial in \(q\), constant term
+first. At \(q=2\), the square rows of A340882 all give \(1\) modulo \(5\).
+Modulo \(25\), the same rows repeat with least period \(10\),
+\[
+ 1,\ 11,\ 11,\ 16,\ 6,\ 6,\ 11,\ 6,\ 1,\ 16.
+\]
+Why the difference? With base \(c=1+q=3\) and spacing \(t=2\), the steps
+modulo \(5\) alternate between \(x\mapsto-2x+3\) and \(x\mapsto1\).
+Both fix \(1\). Modulo \(25\) the first step gives \(8\cdot1+3=11\).
+Stay modulo \(25\) and change to \(c=8,\ t=10\). The rows now repeat
+as \(1,6,11,16,21\), while the coefficients still need ten steps.
+
+\section{The output period and the first repeating row}
+Let \(t\ge1\) be an integer spacing, let \(c\in\Z\), and put \(b=c^t\). Write
+\[
+ w_k=c^k b^{\binom{k}{2}},\qquad
+ a_n=\sum_{k=0}^{n-1}w_k\prod_{j=k+1}^{n-1}(b^j-1)
+ \qquad(n\ge1).
+\]
+Empty products and zeroth powers are \(1\). With \(c=1+q\), the exponent of
+\(c\) in \(w_k\) is \(k(k+1)/2\) for \(t=1\), and \(k^2\) for \(t=2\).
+These are the finite formulas for A340880 and A340882 \cite{bala}.
+At \(c=2\) we obtain the row sums A340881 and A340883.
+
+For each prime \(p\mid N\), \(N\ge1\), take the largest power
+\(P=p^a\) dividing \(N\). Combine the pairs from page~\pageref{rules} by
+\[
+ S=\max_{p\mid N} S_P,\qquad D=\lcm_{p\mid N} D_P.
+\]
+For \(N=1\) the empty maximum is \(0\) and the empty lcm is \(1\).
+
+\begin{theorem}\label{main}
+For every integer \(m\ge0\) and every integer \(e>0\),
+\[
+ \bigl(\forall n>m,\quad a_{n+e}\equiv a_n\pmod N\bigr)
+ \quad\Longleftrightarrow\quad S\le m\quad\text{and}\quad D\mid e.
+\]
+The least eventual period is \(D>0\). Its first possible row is \(S+1\).
+No longer period can begin earlier.
+\end{theorem}
+
+Earlier work gives eventual repetition for all spacings \cite{spacing}
+and the exact start for squares \cite{li}. For \(P=p^a\) with \(p\nmid c\),
+if rows 1 through 5 match their shifts then both coefficients return,
+except possibly in the geometric case of (1). For \(p\mid c\) we use a
+different test.
+
+\page{How to compute the two numbers}\label{rules}
+Reduce bases, weights and row values modulo \(P=p^a\). Exponents, starts,
+periods and multiplicative orders \(\ord_P(u)\) are ordinary integers.
+
+\head{If \(p\nmid c\), start at row 1.}
+Set \(S_P=0\) and \(j=\ord_P(b)\). Then
+\[
+ D_P=
+ \begin{cases}
+ \ord_P(c-2), & b=-1\ \text{and}\ c^2-2c+2=0,\\
+ j\ord_P(w_j), & \text{otherwise}.
+ \end{cases}                                                    \tag{1}
+\]
+In the first case \((c-2)^2=-c^2\), so the order exists.
+The geometric case need not shorten the period. At \(t=1,c=4,P=5\)
+both conditions hold, yet \(\ord_5(2)=4\) and \(2\ord_5(-1)=4\).
+For the second rule take \(t=1,c=2,P=5\). Then
+\(j=4,\ w_4=2^{10}=-1\), hence \(D_P=8\), larger than the modulus.
+
+\head{If \(p\mid c\), count failures of sign alternation.}
+Set \(D_P=1\) for \(P=2\) and \(D_P=2\) otherwise. For \(1\le n\le a\) form
+\[
+ T_n=
+ \begin{cases}
+ 2c,& (t,n)=(1,1),\\
+ c^5,& (t,n)=(2,2),\\
+ c^{\min\{tn,\,n+t\binom n2\}},&\text{otherwise}.
+ \end{cases}                                                    \tag{2}
+\]
+Take \(S_P\) to be the last index where \(T_n\ne0\), or \(0\) if there
+is none. The number of tests is at most the exponent \(a\). This rule
+uses only powers of \(c\), with one possible factor \(2\).
+
+\head{A quick way to use the start rule.}
+Let \(h\) be the first positive exponent with \(c^h=0\) modulo \(P\).
+Each ordinary test asks whether its exponent has reached \(h\).
+For instance, at spacing \(2\) the test exponents are
+\(1,5,6,8,10,\ldots\). Thus only one term is discarded when
+\(2\le h\le5\). At \(h=6\) two are discarded.
+
+\head{Three examples.}
+The table lists actual row values. A vertical bar separates discarded
+entries from a single shortest repeating block.
+\begin{center}
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+\(t\)&\(c\)&\(N\)&\(S\)&\(D\)& Rows\\
+\midrule
+1&2&24&2&4& \(1,3\mid17,15,1,15\)\\
+2&2&64&2&2& \(1,5\mid27,37\)\\
+2&3&65&0&3& \(1,11,51\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Modulo \(24\), the component \(8\) contributes \((2,2)\) and the
+component \(3\) contributes \((0,4)\). Modulo \(64\), the second test
+is \(2^5\), which survives, and every subsequent test vanishes.
+Modulo \(65=5\cdot13\), the component \(5\) contributes period \(1\).
+At \(13\) the order of \(9\) is \(3\) and \(w_3=3^9=1\), giving period \(3\).
+Modulo \(65\), the third step sends \(51\) to \(13\cdot51+53=716\equiv1\).
+The fourth step uses \((60,16)\), different from the first pair \((8,3)\).
+The coefficients return after six steps.
+
+\head{The two special tests matter.}
+At \(t=1,c=2\) modulo \(4\) the factor \(2\) in \(T_1\) lets \(1,3\) repeat
+immediately. But \((b^n-1,w_n)\) changes from \((1,2)\) at \(n=1\)
+to \((3,0)\) at \(n=3\). The unit hypothesis on page 1 matters.
+At \(t=2,c=2\) modulo \(32\), \(T_2\) vanishes thanks to the exponent \(5\).
+
+\page{Recovering a period from five rows}
+Factor the last product term from the sum. For every \(n\ge1\),
+\[
+ a_1=1,\qquad a_{n+1}=(b^n-1)a_n+w_n,\qquad
+ w_{n+1}=cb^nw_n.                                             \tag{3}
+\]
+The multiplier and added term are \((b^n-1,w_n)\). For \(e>0\) put
+\(X=b^e\) and \(Y=w_e\), so \(w_{n+e}=w_nYX^n\).
+For this section \(b,c\) can be arbitrary units in a finite commutative
+local ring. In particular they can be units modulo a prime power.
+
+If \(X=Y=1\), equation (3) gives \(a_{e+1}=1\), and induction gives a
+period from row 1. With \(j=\ord(b)\), the least coefficient return is
+\(j\ord(w_j)\), since \(b^e=1\) means \(e=kj\), and \(w_{kj}=w_j^k\).
+This supplies a pure period. Consequently any eventual period holds
+from row 1, by advancing both compared rows by enough whole pure periods.
+
+\begin{lemma}\label{five}
+If \(a_{n+e}=a_n\) for \(1\le n\le5\), then either \(X=Y=1\), or
+\[
+ X=b=-1,\qquad c^2-2c+2=0,\qquad c(1+Y)=2.
+\]
+\end{lemma}
+
+\begin{proof}
+Put \(A=X-1\). Subtract the two recurrences at distance \(e\) to obtain
+\[
+ A b^n a_n=w_n(1-YX^n)\qquad(1\le n\le4).
+\]
+Write \(H_i=1-YX^i\). Substitute (3) into the left side at \(n=i+1\).
+Using the equation at \(i\) and dividing by the unit \(w_i\) gives
+\[
+ cb^iH_{i+1}=b(b^i-1)H_i+b^{i+1}A\qquad(1\le i\le3).
+\]
+This also holds at \(i=0\), since \(a_1=1\) gives \(Ab=cH_1\).
+We therefore have \(F_0=F_1=F_2=F_3=0\), with
+\[
+ F_i=cb^i(1-YX^{i+1})-b(b^i-1)(1-YX^i)-b^{i+1}A.
+\]
+If \(A=0\), \(F_0=0\) gives \(Y=1\). Suppose \(A\ne0\). Expansion gives
+\[
+ -cF_1+b(c-b+1)F_0=bA\bigl[b(b-1)+c^2YX\bigr].
+\]
+The bracket annihilates \(A\), so it is a nonunit. The nonunits of a
+local ring form an ideal. Since \(c^2YX\) is a unit, \(b-1\) is a unit.
+
+As \(i\) varies, \(F_i\) is a linear combination of powers of \(1,b,bX,X\).
+Taking successive differences with multipliers \(1,b,bX\) leaves
+\[
+ F_3-(1+b+bX)F_2+(b+bX+b^2X)F_1-b^2XF_0=bYX(b-1)A(X-b).
+\]
+Hence \(A(X-b)=0\). Then \(X-b\) is a nonunit, so \(A=(X-b)+(b-1)\)
+is a unit. Only now can we cancel \(A\), giving \(X=b\). Substitution gives
+\[
+ F_2-(b+b^2)F_1+b^3F_0=b(b-1)^2(b+1).
+\]
+Thus \(b=-1\). The bracket vanishes and \(F_0=0\). They give
+\(c^2Y=2\) and \(c(1+Y)=2\), hence \(c^2-2c+2=0\).
+\end{proof}
+
+\page{The exceptional output and the earliest start}
+
+\head{When the coefficients keep changing.}
+If \(b=-1\) and \(c^2-2c+2=0\), write \(r=c-2\). The weights
+\(w_{2k}=(-c^2)^k\) and \(w_{2k+1}=c(-c^2)^k\) give
+\[
+ a_{2k+1}=(-c^2)^k,\qquad a_{2k+2}=r(-c^2)^k.
+\]
+As \(r^2=-c^2\), the output is \(a_n=r^{n-1}\). A return at row 1
+already implies \(r^e=1\). Together with Lemma~\ref{five}, this proves
+(1) and the sufficiency of five paired comparisons for units.
+
+For square rows, \(b=c^2=-1\) makes the quadratic reduce to \(2c=1\).
+Squaring gives \(5=0\). Thus \(P=5\) and \(c=3\), and then \(r=1\).
+At \(c=3\) modulo \(25\), \(9^5=-1\) and \(9^2\ne1\), so \(j=10\).
+Moreover \(w_{10}=3^{100}=1\), giving period \(10\).
+
+Triangular rows can satisfy the geometric condition in (1), as at
+\(c=4\) modulo \(5\) on page~\pageref{rules}. But a shift that shortens the
+coefficient period would have to meet the additional constraints in
+Lemma~\ref{five}. Those force \(c=b=-1\), \(5=0\) and \(Y=-3\).
+Then \(Y^2=1\) also gives \(8=0\), which is impossible.
+
+\head{Why the second square test has exponent five.}
+For \(t=2\), the second row is \(a_2=c^2+c-1\). The next row gives
+\[
+ a_3+a_2=c^4(a_2+1)=c^4(c^2+c-1+1)=c^5(c+1).
+\]
+The two constant terms inside the parentheses cancel. This gives the
+extra factor of \(c\) even at the prime \(2\).
+
+\head{When \(p\mid c\).}
+Every \(a_n\) is a unit modulo \(P\), since (3) gives
+\(a_n\equiv(-1)^{n-1}\pmod p\). The sum of consecutive rows is
+\[
+ B_n=a_{n+1}+a_n=c^{tn}a_n+c^{n+t\binom n2}.                    \tag{4}
+\]
+When the exponents differ, remove the smaller power of \(c\). The
+remaining factor reduces to \(1\) or \(a_n\) modulo \(p\), so is a unit.
+The exponents agree only at \((1,1)\) and \((2,2)\), since
+\(\binom n2\ge n\) for \(n\ge3\). Direct substitution gives \(2c\)
+and \(c^5(c+1)\), respectively. This proves \(B_n=0\) exactly when
+\(T_n=0\), extending (2) to all positive \(n\). Both exponents in (4)
+are at least \(n\), so \(B_n=0\) for \(n\ge a\).
+
+Once \(B_n\) vanishes permanently, the output alternates signs. Its
+terms are units, so an odd shift is possible exactly when \(P=2\).
+If any period works for \(n>m\), then \(B_n=B_{n+ke}\) for every
+\(k\ge0\) there. The right side eventually vanishes, proving that
+even a longer period must discard at least \(S_P\) terms.
+
+\head{Combining the components.}
+Equality modulo \(N\) is equality modulo each full prime power. A
+starting row must meet every lower bound, and a shift must be a
+multiple of every local period. Taking the maximum and lcm gives
+both directions of Theorem~\ref{main}, including simultaneous attainment.
+
+\page{What changes when the spacing varies?}\label{lifts}
+
+For \(t=2\), the only exceptional prime-power component is \(5\). Varying \(t\)
+makes the same cancellation possible at every positive power of \(5\).
+The last two columns compare the least periods of the coefficient
+pair \((b^n-1,w_n)\) and the rows.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(P\)&\(c\)&\(t\)&\(j\ord_P(w_j)\)&\(D_P\)\\
+\midrule
+5&3&2&2&1\\
+25&8&10&10&5\\
+125&58&50&50&25\\
+\bottomrule
+\end{tabular}
+\end{center}
+At \(25\) the second line has \(8^{10}=-1\) and
+\(8^2-2\cdot8+2=50\equiv0\). The rows are powers of \(6\).
+After five steps the rows return but \(b^n\) changes sign.
+
+\begin{theorem}\label{liftclaim}
+For every \(a\ge1\) put \(P=5^a,\ d=5^{a-1},\ t=2d\). There is an
+integer \(c\equiv3\pmod5\) with \(c^2-2c+2\equiv0\pmod P\) and
+\(c^t\equiv-1\pmod P\) such that for every \(m,e\ge0\), modulo \(P\),
+\[
+\begin{aligned}
+ (\forall n>m,\ a_{n+e}=a_n)&\iff d\mid e,\\
+ (\forall n>m,\ (b^{n+e}-1,w_{n+e})=(b^n-1,w_n))&\iff 2d\mid e .
+\end{aligned}
+\]
+\end{theorem}
+
+\begin{proof}
+Write \(f(c)=c^2-2c+2\). Start at \(8\), representing \(3\) modulo \(5\).
+One polynomial update gains a factor of five because
+\[
+ c'=c+f(c),\qquad f(c')=f(c)(c^2+1).
+\]
+Indeed \(c\equiv8\pmod{25}\) implies \(25\mid f(c)\) and
+\(5\mid c^2+1\). The update preserves this residue. After \(a-1\)
+updates we have \(P\mid f(c)\).
+
+Set \(r=c-2\equiv6\pmod{25}\). For every \(k\ge0\) there is an integer
+\(u\) with \(r^{5^k}=1+5^{k+1}(1+5u)\). For the induction step take
+\(x=5^k(1+5u)\) and use
+\[
+ (1+5x)^5=1+25x\bigl(1+5(2x+10x^2+25x^3+25x^4)\bigr).
+\]
+Thus \(r^d=1\) modulo \(P\), and \(r^{d/5}\ne1\) if \(a>1\).
+The order is exactly \(d\). This is the usual prime-power order
+calculation \cite{order}.
+
+Since \(r^2=-c^2\) and \(d\) is odd, \(c^{2d}=-1\). The rows are
+powers of \(r\), proving the first equivalence. For the second,
+equality of both coefficients at any one index forces \(b^e=w_e=1\).
+Cancel the unit \(b^n\) first, then \(w_n\) in \(w_{n+e}=w_n w_e(b^e)^n\).
+These conditions also suffice at every index. Now \(b=-1\) has order
+\(2\) and \(w_2=r^2\) has order \(d\) since \(d\) is odd. Hence the
+least coefficient return is \(2d\).
+\end{proof}
+
+\input{shortening}
+
+\page{Earlier results and verification}
+
+\head{Which problem did Bala pose?}
+Bala asked about eventual periodicity for A340880 and an initial
+segment of length at most one for A340882 \cite{bala}. We use the finite
+formulas and Maple code. The displayed series headings have different
+exponents. For A340880 the normalization uses \(n(n+1)/2\) in place of
+\(k(k+1)/2\). For A340882 the term \(nk\) becomes \(2nk\)
+\cite{normal,li}. These corrections concern only the infinite series in
+the headings. The finite weights in Section 1 remain unchanged.
+
+\head{What had already been proved?}
+NOELOO6 gives the common spacing family, the recurrence and eventual
+periodicity \cite{spacing}. Masquer also proves existence for A340880
+\cite{masquer}. For A340881 the proof in \cite{august} gives
+\(2\ord_N(2)\) as a period at odd \(N>1\). Genbox proves the prime
+bound by showing that the least period divides \(2(p-1)\)
+\cite{genbox}. An upper period need not give the least one.
+
+Wentao Li determines the exact square-family preperiod for every
+parameter and modulus. He also proves the row-sum totient period and
+the coprime lcm law \cite{li}. In particular the modulo \(64\) example
+on page~\pageref{rules} is already in that work. Li also shows that the least period divides every eventual shift of the square row sums. We compute the period by multiplicative orders for every spacing and base, including returns before the coefficients repeat. Historical
+priority remains uncertain.
+
+\head{Are five comparisons needed?}
+Yes for the two arbitrary units of Lemma~\ref{five}.
+Modulo \(79\) take \(b=39,\ c=58,\ e=109\). The initial five values
+are \(1,17,63,40,40\), while rows \(110\) through \(114\) give
+\(1,17,63,40,0\). Four matches therefore fail to certify a period.
+Here \(39\) is not a power of \(58\) modulo \(79\). Whether four suffice
+under \(b=c^t\) remains open here.
+
+\head{Formal statements.}
+Lean 4.36.0 checks Theorems~\ref{main}, \ref{liftclaim}, \ref{half}
+and~\ref{tower} from finite sums. The \href{\files/Statement.lean}{statement
+file} lists seventeen contracts, including the four-match example.
+For Theorem~\ref{tower}, the lifting proof gives existence and the
+converse. The fixed-modulus rule gives uniqueness, since the modulus determines $d$ and hence the residue $C(d)$.
+The two statements on possible shorter lengths take the primitive
+divisor theorem as an explicit input. The proof of that cited theorem
+is outside this verification.
+
+The \href{\files/formal/Expected.lean}{independent definitions} import
+only mathlib. A kernel proof equates two formulations of
+Theorem~\ref{liftclaim}. The proof audit permits only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. It does not decide
+the interpretation of the OEIS headings or historical priority.
+
+\head{How to check a result.}
+Start with the \href{\tree/checks}{direct evaluations} to reproduce
+the numerical examples. Separate programs compare the literal sums
+with cycles of the recurrence and with the prime-power rules. They
+also test changes of period and start that should fail. The universal
+proofs do not rely on a search. The
+\href{\files/formal/VERIFICATION.md}{replay instructions} describe the
+pinned dependencies, the
+\href{\files/formal/theorem-contracts.json}{contract inventory} and
+the altered-statement tests. The \href{\tree}{versioned source tree}
+and \href{https://github.com/troytsv/project-lemma/releases/tag/\edition}{version 1.0.0 release}
+preserve the proof, earlier PDF and checksums.
+
+\clearpage
+\section*{Statements and Declarations}
+Troy Valiyaparampil directed the investigation and set its scope and
+verification requirements. AI systems working in OpenAI Codex
+developed and tested the conjectured period formulas, proved the
+results, implemented the Lean proofs, checked prior sources and
+drafted and revised the manuscript. Separate sessions specified the
+integer sums and coefficient pair, checked the examples and read
+the mathematical argument. The checks used AI models from the same family.
+
+
+\head{Computing resources.}
+Development used a local Windows workstation, a single Lean worker and
+cached copies of the pinned mathlib dependencies. The arithmetic checks
+use integer operations in Python. The proof build and independent
+examples can be run without access to an AI service.
+
+\head{Corrections and reuse.}
+Readers can report errors or earlier results through the
+\href{https://github.com/troytsv/project-lemma/issues}{Project Lemma issue tracker}.
+The original manuscript and documentation are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The original software and Lean sources use the
+\href{https://github.com/troytsv/project-lemma/blob/\edition/LICENSE}{MIT license}.
+Upstream libraries retain their own licenses.
+
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
+
+
+===== references.bib =====
+@misc{bala,
+  author = {Bala, Peter},
+  title = {Row polynomials and row sums in the {On-Line Encyclopedia of Integer Sequences}},
+  year = {2021},
+  note = {16 February. \href{https://oeis.org/A340880}{A340880}, \href{https://oeis.org/A340881}{A340881}, \href{https://oeis.org/A340882}{A340882} and \href{https://oeis.org/A340883}{A340883}. Finite formulas, comments and Maple code}
+}
+@misc{spacing,
+  author = {{NOELOO6}},
+  title = {{BalaRows.lean}},
+  year = {2026},
+  note = {\href{https://github.com/NOELOO6/lean-conjecture-proofs/blob/55c942a86603086392c87d650e11d7d4fe08468b/Conjectures/BalaRows.lean}{Finite sums and eventual periodicity}, lines 17--80}
+}
+@misc{normal,
+  author = {{NOELOO6}},
+  title = {Normalization of the series for {A340880}},
+  year = {2026},
+  note = {\href{https://github.com/lefttosolve2/open-math-agents/pull/44394/files}{Left to Solve, proposed proof 44394}, series identity and first row}
+}
+@misc{masquer,
+  author = {{Masquer}},
+  title = {Eventual periodicity of {A340880}},
+  year = {2026},
+  note = {\href{https://github.com/lefttosolve2/open-math-agents/pull/42712}{Left to Solve, proof 42712}, 28 November}
+}
+@misc{genbox,
+  author = {{Genbox}},
+  title = {Prime period bound for {A340881}},
+  year = {2026},
+  note = {\href{https://github.com/lefttosolve2/open-math-agents/pull/25306}{Left to Solve, proof 25306}, 28 November}
+}
+@misc{august,
+  author = {{umaia1234}},
+  title = {Modular periodicity of {A340881}},
+  year = {2026},
+  note = {\href{https://github.com/umaia1234/agentic-conjectures/blob/724761392945889c114aef4e802a5669379a4deb/problems/oeis-a340881/PROOF.md}{Agentic conjectures}, Lemma 1.1, August}
+}
+@misc{li,
+  author = {Li, Wentao},
+  title = {Bala's pre-period conjectures, refuted, with the exact pre-period},
+  year = {2026},
+  note = {\href{https://github.com/VictorLiwentao/fc-palomar-proofs/blob/91184b57cd62e2c45671e19c855e112127da2991/FCPalomar/OeisA340882/Solution.lean}{Solution for A340882 and A340883}, 17 November. Palomar 2026-11-17-000003}
+}
+@misc{order,
+  author = {{The mathlib Community}},
+  title = {Cyclicity of the units of {ZMod}},
+  year = {2026},
+  note = {\href{https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/ZMod/UnitsCyclic.lean#L191-L196}{\texttt{ZMod.orderOf\_one\_add\_mul\_prime}}, lines 191--196, mathlib 4.36.0. The proof here derives the required special case directly}
+}
+@misc{grech,
+  author = {Grechkoseeva, Maria},
+  title = {On primitive prime divisors of the orders of {Suzuki--Ree} groups (corrected version)},
+  year = {2025},
+  note = {\href{https://arxiv.org/pdf/2504.04729\#page=2}{arXiv:2504.04729}, Theorem 2}
+}
+
+
+===== shortening.tex =====
+\page{Exactly when the output period is shorter}\label{short}
+For this section and the next, \(P=p^a\) for an odd prime \(p\) and
+\(a\ge1\), with \(p\nmid c\). We compare the rows with the ordered pair
+\((b^n-1,w_n)\). Both sequences are periodic from the first row.
+
+\begin{theorem}\label{half}
+The rows have shorter period exactly in the following circumstances.
+Write \(t=2u\) with \(u\) odd. Put \(z=(-4)^{\lfloor u/4\rfloor}\).
+Both tests \(c\equiv C(u)\pmod P\) and \(P\mid K(u)\) must hold.
+\[
+\begin{array}{c|cc}
+ u\bmod 4 & C(u) & K(u)\\ \hline
+ 1 & -2z & 2z^2+2z+1 \\
+ 3 & 2-4z & 8z^2-4z+1
+\end{array}
+\]
+Whenever they hold, the output period is \(d=\ord_P(-4)\), which
+is odd, and the pair period is \(2d\).
+\end{theorem}
+
+\head{Try it at 29.}
+For \(t=14\), take \(u=7\), so \(z=-4,\ C=18,\ K=145=5\cdot29\).
+At \(c=18\) modulo \(29\) the rows repeat
+\(1,16,24,7,25,23,20\). Since \(b^{n+7}=-b^n\),
+the pair needs fourteen steps.
+At the other quadratic root \(c=13\) the rows need fourteen steps too.
+
+\begin{proof}
+If a row shift \(e>0\) fails for the pair, Lemma~\ref{five} gives
+\(b=b^e=-1\), so \(e\) is odd. We have \(f(c)=c^2-2c+2=0\) and
+\(a_n=r^{n-1}\) for \(r=c-2\), hence \(r^e=1\). In particular
+\[
+ cr=-2,\qquad c^2=-r^2,\qquad r^3=2c,\qquad r^4=-4 .
+\]
+Since \(c^{2e}=-1\), raising both sides to \(t\) gives \((-1)^t=1\).
+Write \(t=2u\). Now \(-1=(-1)^u r^{2u}\). Raising to \(e\) gives
+\((-1)^u=-1\), so \(u\) is odd and \(r^{2u}=1\). The order of \(r\)
+divides the odd number \(e\), hence \(r^u=1\).
+Conversely \(f(c)=0\), odd \(u\) and \(r^u=1\) imply \(c^{2u}=-1\).
+The rows then return after \(u\) steps and the pair does not.
+
+For \(u=4k+1\) the equation \(r^u=1\) reads \(zr=1\), giving \(c=-2z\).
+For \(u=4k+3\) it reads \(2zc=1\), giving \(r=-4z\).
+In each row of the table \(f(C(u))=2K(u)\). Substitution with
+\(K(u)=0\) gives back \(zr=1\) or \(2zc=1\), respectively.
+Finally \(r,r^2,r^4\) have the same odd order \(d\).
+The pair period is \(2\ord_P(w_2)=2\ord_P(r^2)=2d\).
+\end{proof}
+
+\head{Fix the modulus first.}
+Compute \(d=\ord_P(-4)\). A solution exists precisely if \(d\) is odd and
+\(P\mid K(d)\). In that case all solutions are
+\[
+ c\equiv C(d)\pmod P,\qquad t=2dq\quad(q\text{ positive and odd}).
+\]
+Indeed \(r^u=1\) holds exactly for multiples of \(d\). Taking \(u=d\)
+forces the stated residue, which in turn works at every odd multiple.
+
+\page{Lifting the cancellation and choosing its length}
+
+\begin{theorem}\label{tower}
+At an odd prime \(p\), suppose the row period is shorter for base \(c\)
+and spacing \(t\). For every \(j\ge0\) there is a unique residue
+\(c'\pmod{p^{j+1}}\) above \(c\pmod p\) that gives a shorter period
+at spacing \(tp^j\). Conversely, shortening for any such lift implies
+shortening at \(p,c,t\).
+\end{theorem}
+
+\begin{proof}
+Suppose \(p^a\mid f(c)\) and \((c-2)^u\equiv1\pmod{p^a}\), for odd
+\(u=t/2\). Set \(y=(p-1)(c-1)/2\) and replace \(c\) by \(v=c-yf(c)\).
+Expansion gives
+\[
+ f(v)=p f(c)+f(c)^2\bigl(y^2-(p-1)\bigr).
+\]
+Thus \(v\equiv c\pmod{p^a}\) and \(f(v)\equiv0\pmod{p^{a+1}}\).
+Raising \((v-2)^u=1+p^a x\) to the power \(p\) gives \(1\) modulo
+\(p^{a+1}\). Theorem~\ref{half} applies with \(pu\).
+Iterating gives existence, and the fixed-modulus rule gives uniqueness.
+Conversely reduce the two tests of Theorem~\ref{half} to \(p\).
+Fermat's theorem gives \(c^{tp^j}=c^t\) there, so both sequences
+coincide with the ones at spacing \(t\).
+\end{proof}
+
+For instance, \(18\pmod{29}\) lifts to \(801\pmod{841}\). At spacing
+\(14\cdot29=406\) the periods become \(203\) and \(406\). Holding the
+spacing at \(14\) gives \(406\) for both.
+
+\head{Which shorter periods can occur at a given spacing?}
+Let the base and modulus vary while the spacing stays fixed.
+When shortening occurs at an odd prime, the possible output periods
+are exactly the odd
+\(d\) for which \(t/(2d)\) is an odd integer, with \(3,5\) excluded.
+Over odd prime powers only \(3\) is excluded.
+For instance, spacing \(30\) gives \(1,15\) at primes and adds \(5\)
+at prime powers. This conclusion uses a primitive divisor theorem.
+
+The restriction on \(t\) follows from the fixed-modulus rule.
+The values \(K(1),K(3),K(5)\) are \(5,5,25\). Modulo \(5\) the order of
+\(-4\) is \(1\), while modulo \(25\) it is \(5\). This handles all
+three small lengths and explains the difference between the lists.
+
+For every odd \(d>5\), the two rows of the table give
+\[
+ K(d)=2^d+1\pm2^{(d+1)/2}.
+\]
+By Grechkoseeva's theorem \cite[Theorem 2, \(v=2,n=4\)]{grech},
+\emph{each sign} has a prime divisor \(p\) with
+\(\ord_p(2)=4d\). Take one for the sign selected by \(K(d)\).
+Then \(c=C(d)\), \(t=2d\) give shortening, with output order
+\(h=\ord_p(-4)\) dividing \(d\). But \(2^{4h}=(-4)^{2h}=1\)
+forces \(4d\mid4h\). Hence \(h=d\). The same base works whenever
+\(t/(2d)\) is odd. A prime divisor of the product with the required
+order would not by itself identify the correct sign.
+
+\head{Check the list at spacing \(30\).}
+These three examples realize every allowed length.
+\[
+\begin{array}{rrrr}
+\text{Modulus} & \text{Base} & \text{Row period} & \text{Pair period}\\ \hline
+5&3&1&2\\
+25&8&5&10\\
+1321&258&15&30
+\end{array}
+\]
+
+
+===== End of source =====

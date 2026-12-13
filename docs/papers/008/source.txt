@@ -1,0 +1,339 @@
+===== paper.tex =====
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{008}
+\newcommand{\PLversion}{1.0.2}
+\usepackage{amsmath,amssymb,amsthm}
+\DeclareMathSizes{10}{10}{8}{7}
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step},pdfauthor={Troy Valiyaparampil}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\vg}{\chi_v^g}
+\title{Gap-Vertex Labellings of Generalized Petersen Graphs\\with Odd Inner Step}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove that the generalized Petersen graph \(P(n,k)\) has
+vertex-gap number \(3\) for odd \(k\ge3\) and odd \(n\ge9k\).
+For \(k\in\{3,5,7\}\) the same value holds for every odd \(n>2k\).
+A nine-row pattern gives labellings at \(n=9k\). The edge checks
+reduce to the local checks of the pattern at \(k=7\).
+Inserting two columns in a period-two prefix extends a labelling
+to the next odd order with the same inner step. Both results are
+formalized in Lean.
+\end{abstract}
+\PLsubjects{generalized Petersen graphs, vertex-gap number, graph labelling, cyclic words}{05C78, 05C15}
+
+\section{Graph and gap conventions}
+
+For \(1\le k<n/2\), the generalized Petersen graph \(P(n,k)\) has
+vertices \(v_i,u_i\), indexed by \(i\in\Z/n\Z\), and edges
+\(v_iv_{i+1}\), \(v_iu_i\), and \(u_iu_{i+k}\) \cite{watkins}.
+A gap-\([q]\)-vertex labelling assigns labels in \(\{1,\dots,q\}\)
+to vertices so that the largest minus the smallest label in each
+vertex's neighbourhood gives a proper vertex colouring.
+The vertex-gap number \(\vg(G)\) is the smallest such \(q\).
+The vertex variant was introduced by Dehghan, Sadeghi and Ahadi
+\cite{dehghan}. For generalized Petersen graphs, Sundarrajan and
+Murugan give several exact families and conjecture a classification
+\cite[Conjecture~4.1]{sm}. Their bipartite case gives
+\(\vg(P(n,k))=2\) whenever \(n\) is even and \(k\) is odd
+\cite[Theorem~3.1]{sm}.
+
+\begin{theorem}\label{thm:range}
+If \(k\ge3\) is odd and \(n\ge9k\) is odd, then \(\vg(P(n,k))=3\).
+\end{theorem}
+
+\begin{theorem}\label{thm:small}
+If \(k\in\{3,5,7\}\) and \(n>2k\) is odd, then \(\vg(P(n,k))=3\).
+\end{theorem}
+
+For both theorems the lower bound is the chromatic lower bound
+of Sundarrajan and Murugan \cite[Lemma~2.2]{sm}.
+Here the outer vertices form an odd cycle, whereas a gap labelling
+using at most two labels induces at most two gap colours.
+
+\section{Local checks and insertion}
+
+Write the labels as a cyclic word of columns \(w_i=(a_i,b_i)\),
+where \(a_i\) labels \(v_i\) and \(b_i\) labels \(u_i\).
+For three numbers let \(\gap(x,y,z)=\max(x,y,z)-\min(x,y,z)\).
+The induced colours are
+\[
+ A_i=\gap(a_{i-1},a_{i+1},b_i),\qquad
+ B_i=\gap(b_{i-k},b_{i+k},a_i).
+\]
+The three edge types give the comparisons
+\begin{equation}\label{eq:checks}
+ A_i\ne A_{i+1},\qquad A_i\ne B_i,\qquad B_i\ne B_{i+k}.
+\end{equation}
+With the window starting at \(i-k\), these comparisons read its
+columns at offsets \(0,k-1,k,k+1,k+2,2k,3k\). Thus the three
+tests at any \(i\) are determined by a forward window with offsets
+\(0,\ldots,3k\).
+
+For \(j\ge0\) let \(\alpha_j=(1+(j\bmod2),2)\), the columns of the
+published labelling for the bipartite case \cite[Theorem~3.1]{sm}.
+Suppose that a length-\(n\) word agrees with \(\alpha\) at indices
+\(0,\ldots,W+1\), where \(n\ge W+2\). Insert \(\alpha_0,\alpha_1\)
+at the beginning and shift the old word two positions to the right.
+The enlarged word still agrees with \(\alpha\) through \(W+1\).
+
+Every cyclic forward window with offsets \(0,\ldots,W\) in the
+enlarged word occurs in the old word. For an enlarged start
+\(i=0,1\), its window lies in the common prefix and agrees with the
+old window at \(i\). For \(i\ge2\), compare with the old start \(i-2\).
+Before wrapping, the two positions refer to the same old column.
+If the enlarged position wraps, then the old position wraps at the
+same offset. The wrapped indices coincide and are less than \(W\),
+so both words have the same column there. This proves the window
+claim. Taking \(W=3k\) preserves all comparisons
+\eqref{eq:checks}. Repeating the insertion raises \(n\) by any
+nonnegative even integer.
+
+\section{A pattern of nine rows}
+
+Write each column index as \(jk+r\), with \(0\le j<9\) and \(0\le r<k\).
+Use the following pairs of labels, selected by whether the column
+\(r\) within the row is even or odd.
+\[
+\begin{array}{c|ccccccccc}
+j&0&1&2&3&4&5&6&7&8\\ \hline
+r\ \mathrm{even}&(1,2)&(2,2)&(1,2)&(2,2)&(3,2)&(2,1)&(1,3)&(3,3)&(2,3)\\
+r\ \mathrm{odd}&(2,2)&(1,2)&(2,2)&(1,2)&(3,3)&(1,3)&(3,3)&(2,3)&(1,2)
+\end{array}
+\]
+Since \(k\) is odd, \(jk+r\) has the parity of \(j+r\).
+Consequently the first four rows agree with \(\alpha\), which
+supplies the required prefix of length \(3k+2\).
+
+At \(k=3\), the table gives a word of length \(27\). At index zero
+it gives \(A_0=0\), \(A_1=1\), \(B_0=2\), and \(B_3=0\), so all
+three comparisons in~\eqref{eq:checks} hold there. For \(B_0\), the
+subscript \(-3\) wraps to \(24\), giving
+\(B_0=\gap(b_{24},b_3,a_0)=\gap(3,2,1)=2\).
+
+To verify the labelling at arbitrary odd \(k\), start a window
+at \(jk+r\). Replace its start by \(7j+c\) in the \(k=7\) pattern,
+choosing \(c\) as follows.
+\[
+\begin{array}{c|ccccc}
+r &0&k-2&k-1&\mathrm{other\ odd}&\mathrm{other\ even}\\ \hline
+c&0&5&6&1&2
+\end{array}
+\]
+The replacement preserves the three indicated boundary positions
+and the parity of the column. For offsets \(0,k,2k,3k\), the
+column is unchanged and the row increases by \(0,1,2,3\),
+respectively. All row indices in this calculation are reduced
+modulo \(9\). The offset \(k-1\) gives row \(j\), column \(k-1\)
+if \(r=0\), and row \(j+1\), column \(r-1\) otherwise.
+For \(d=1,2\), the offset \(k+d\) gives row \(j+1\), column \(r+d\)
+if \(r+d<k\), and row \(j+2\), column \(r+d-k\) otherwise.
+The same row decisions hold in the seven-column pattern.
+The column parities agree after the shifts, including a crossing
+to the next row since both \(k\) and \(7\) are odd.
+
+Thus every set of seven entries used in \eqref{eq:checks} is
+identical to a set of entries in the pattern at \(k=7\).
+Substituting the table into \eqref{eq:checks} at its \(63\) cyclic
+starts verifies all three inequalities at each start.
+Lean checks the \(63\) starts by kernel reduction and proves
+the reduction for arbitrary odd \(k\ge3\). This establishes the
+upper bound at \(n=9k\). Since \(9k\) is odd, the insertion
+argument gives the upper bound at every odd \(n\ge9k\) and
+completes Theorem~\ref{thm:range}.
+
+\section{The three fixed inner steps}
+
+The appendix lists \(9\), \(13\), and \(17\)
+words at the odd orders \(7\) through \(23\), \(11\) through \(35\),
+and \(15\) through \(47\) for \(k=3,5,7\), respectively.
+A SAT search found these words using variables for the vertex labels
+and induced gap colours. At the largest order for each step, the
+search fixed the first \(3k+2\) columns to \(\alpha\).
+Lean checks all \(39\) words and the three required prefixes.
+The finite lists cover the admissible odd orders up to \(23,35,47\).
+Inserting at these three orders covers all larger odd orders at the
+corresponding steps and completes Theorem~\ref{thm:small}.
+
+\section{Scope and verification}
+
+Sundarrajan and Murugan already cover non-bipartite \(P(n,k)\) with
+\(5\mid n\) and \(5\nmid k\), and they cover \(n=3k\) for
+\(k\ge3\) \cite[Theorems~3.3 and~3.8]{sm}. The general
+vertex-gap result for cycles in \cite{weffort} concerns the cycle
+itself. The two theorems here concern the odd-order ranges stated
+above. The later \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1}{complete classification}
+proves Sundarrajan and Murugan's conjecture for every admissible
+pair \((n,k)\). Historical priority for those ranges remains
+undetermined.
+
+Lean~4.36.0 checks both results on the finite simple graph,
+including the neighbour-range rule, the upper bound and the odd-cycle
+lower bound. Label values \(0,1,2\) in the finite Lean words
+correspond to \(1,2,3\) above by adding one, which leaves every
+gap unchanged. The solver generated candidate words, and the
+finite checks in Lean verify them directly.
+The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.1/problems/008-petersen-gap-labellings}{tagged source}
+contains the formal declarations, theorem contracts and replay
+instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.1}{release page}
+preserves the manuscript and source distribution of version 1.0.1.
+
+\section*{Statements and Declarations}
+
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil directed the investigation and set the verification
+requirements. AI systems working in OpenAI Codex contributed to
+problem selection, comparison with prior work, computational search,
+the proof, Lean formalization and manuscript drafting. Lean checked
+the proof terms. The bipartite labelling and the earlier cases are
+credited to Sundarrajan and Murugan.
+
+\paragraph{Funding and competing interests.}
+This work received no external funding. It used personally funded
+computing resources and a commercial AI subscription. The author
+declares no competing interests.
+
+\paragraph{Correspondence.}
+Corrections and inquiries may be posted on the
+\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\clearpage
+\section*{Appendix. Witnesses for steps three, five and seven}
+
+Read the digits from index zero. A digit \(x\) gives the outer and inner labels
+\((1+\lfloor x/3\rfloor,1+(x\bmod 3))\), respectively.
+For instance \(6765887\) gives the rows \(3332333\) and \(1213332\).
+Compute the two neighbour ranges at each index modulo \(n\), then compare
+the ranges across the rim, spoke and inner edges.
+In the last row for each \(k\), the first \(3k+2\) digits alternate \(1,4\).
+These three words start the insertions.
+
+\begin{center}
+\small
+\begin{tabular}{rrl}
+\(k\)&\(n\)&Word\\ \hline
+3&7&\texttt{6765887}\\
+3&9&\texttt{815238562}\\
+3&11&\texttt{10036365610}\\
+3&13&\texttt{0232101325001}\\
+3&15&\texttt{010101010120202}\\
+3&17&\texttt{01010101010120202}\\
+3&19&\texttt{0101010101010120202}\\
+3&21&\texttt{010101010101010120202}\\
+3&23&\texttt{14141414141574687231875}\\
+\hline
+5&11&\texttt{65686585787}\\
+5&13&\texttt{0320037452600}\\
+5&15&\texttt{858387251528272}\\
+5&17&\texttt{46114831476751351}\\
+5&19&\texttt{4582736263726878715}\\
+5&21&\texttt{316032013737505230230}\\
+5&23&\texttt{10601062306152600101170}\\
+5&25&\texttt{0101010101010101202020202}\\
+5&27&\texttt{010101010101010101202020202}\\
+5&29&\texttt{01010101010101010101202020202}\\
+5&31&\texttt{0101010101010101010101202020202}\\
+5&33&\texttt{010101010101010101010101202020202}\\
+5&35&\texttt{14141414141414141345137263728271015}\\
+\hline
+7&15&\texttt{232020230310101}\\
+7&17&\texttt{06112120200700101}\\
+7&19&\texttt{5828563281858567688}\\
+7&21&\texttt{256065257030478236315}\\
+7&23&\texttt{13363237445101758160633}\\
+7&25&\texttt{5057414606331557314518474}\\
+7&27&\texttt{232388858685858727323281815}\\
+7&29&\texttt{65386252476584057515704133837}\\
+7&31&\texttt{6012318560700101636202630300031}\\
+7&33&\texttt{238562857885628468658277686151015}\\
+7&35&\texttt{01010101010101010101012020202020202}\\
+7&37&\texttt{0101010101010101010101012020202020202}\\
+7&39&\texttt{010101010101010101010101012020202020202}\\
+7&41&\texttt{01010101010101010101010101012020202020202}\\
+7&43&\texttt{0101010101010101010101010101012020202020202}\\
+7&45&\texttt{010101010101010101010101010101012020202020202}\\
+7&47&\texttt{14141414141414141414141516114755002036265151575}\\
+\end{tabular}
+\end{center}
+\end{document}
+
+
+===== references.bib =====
+@article{sm,
+  author = {{Sundarrajan R.} and {Murugan V.}},
+  title = {Gap-vertex labellings of generalized {Petersen} graphs},
+  journal = {Ars Combinatoria},
+  volume = {168},
+  pages = {123--137},
+  year = {2026},
+  doi = {10.61091/ars168-08},
+  note = {\href{https://doi.org/10.61091/ars168-08}{doi:10.61091/ars168-08}}
+}
+
+@article{dehghan,
+  author = {Dehghan, A. and Sadeghi, M.-R. and Ahadi, A.},
+  title = {Algorithmic complexity of proper labeling problems},
+  journal = {Theoretical Computer Science},
+  volume = {495},
+  pages = {25--36},
+  year = {2013},
+  doi = {10.1016/j.tcs.2013.05.027},
+  note = {\href{https://doi.org/10.1016/j.tcs.2013.05.027}{doi:10.1016/j.tcs.2013.05.027}}
+}
+
+@article{watkins,
+  author = {Watkins, M. E.},
+  title = {A theorem on {Tait} colorings with an application to the generalized {Petersen} graphs},
+  journal = {Journal of Combinatorial Theory},
+  volume = {6},
+  number = {2},
+  pages = {152--164},
+  year = {1969},
+  doi = {10.1016/S0021-9800(69)80116-X},
+  note = {\href{https://doi.org/10.1016/S0021-9800(69)80116-X}{doi:10.1016/S0021-9800(69)80116-X}}
+}
+
+@article{weffort,
+  author = {Weffort-Santos, C. A. and Campos, C. N. and Schouery, R. C. S.},
+  title = {On gap-labellings of some families of graphs},
+  journal = {Discrete Applied Mathematics},
+  volume = {340},
+  pages = {296--314},
+  year = {2023},
+  doi = {10.1016/j.dam.2023.07.020},
+  note = {\href{https://doi.org/10.1016/j.dam.2023.07.020}{doi:10.1016/j.dam.2023.07.020}}
+}
+
+
+===== End of source =====

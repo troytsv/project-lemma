@@ -9,13 +9,13 @@ import subprocess
 from xml.etree import ElementTree as ET
 
 from audit_release import API, PROJECT, fetch
-from paper_pages import SITE, build_paper, paper_path
+from paper_pages import SITE, build_paper, paper_path, release_claim
 from problem import write_changed
 from reading_paths import load_paths, render_topics
 
 PUBLIC = "https://github.com/" + PROJECT
 TAG = re.compile(r"([a-z0-9-]+)-v(\d+)\.(\d+)\.(\d+)")
-ROW = re.compile(r"^\| \[(\d+) · (.+?)\]\(([\w-]+)/README\.md\) \| (.+?) \| .+? \|$", re.M)
+ROW = re.compile(r"^\| \[(\d+) · (.+?)\]\((?:https://github\.com/troytsv/project-lemma/blob/[\w.-]+/problems/)?([\w-]+)/README\.md\) \| (.+?) \| .+? \|$", re.M)
 START = "<!-- project-lemma public releases -->"
 END = "<!-- end project-lemma public releases -->"
 
@@ -66,9 +66,9 @@ def catalogue(repo, release):
     return number, title, summary, version, pdf, f"{PUBLIC}/tree/{tag}/{proof}", f"{PUBLIC}/releases/tag/{tag}"
 
 
-def blocks(entries, topics=(), readers=None):
+def blocks(entries, topics=(), *, repo=None):
     number, title, _, version, pdf, _, release = entries[0]
-    markdown = (f"**Latest preprint** · {number} · {title} · "
+    markdown = (f"**Latest paper** · {number} · {title} · "
                 f"[Paper (PDF)]({pdf}) · [Version {version}]({release})")
     articles = []
     if topics:
@@ -84,19 +84,19 @@ def blocks(entries, topics=(), readers=None):
       </nav>
 
       <div class="catalogue">
-        <h2 id="preprints">All preprints</h2>
+        <h2 id="preprints">All papers</h2>
         <p>{len(entries)} papers, ordered by latest release</p>
       </div>""")
     for number, title, summary, version, pdf, proof, release in entries:
-        result = (f'<strong>{escape(readers[number]["question"])}</strong> {escape(readers[number]["answer"])}' if readers is not None else
-                  re.sub(r"\$([^$]+)\$", r"<code>\1</code>", escape(summary)))
+        tag = release.rsplit("/", 1)[-1]
+        result = escape(release_claim(tag, summary, repo) if repo else release_claim(tag, summary))
         path = paper_path(number)
         articles.append(
             f'      <article id="problem-{number}">\n'
             f'        <h3><span class="number">{number}</span> <a href="{path}">{escape(title)}</a></h3>\n'
             f'        <p>{result}</p>\n'
             f'        <ul class="links" role="list">\n'
-            f'          <li><a href="{path}">Paper &amp; verification</a></li>\n'
+            f'          <li><a href="{path}#verification">Verification</a></li>\n'
             f'          <li><a href="{path}paper.pdf">PDF</a></li>\n'
             f'          <li><a href="{proof}">Lean 4 source</a></li>\n'
             f'          <li><a href="{release}">Release v{version}</a></li>\n'
@@ -149,7 +149,7 @@ def main():
     releases = latest_versions(records)
     entries = [catalogue(args.repo, release) for release in releases]
     topics, readers = load_paths(entries, releases)
-    content = blocks(entries, topics, readers)
+    content = blocks(entries, topics, repo=args.repo)
     xml = sitemap(entries)
     papers = {args.repo / "docs/sitemap.xml": xml,
               args.repo / "docs/sitemap-papers.xml": xml,

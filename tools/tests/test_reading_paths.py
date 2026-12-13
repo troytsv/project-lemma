@@ -45,9 +45,13 @@ class ReadingPathsTest(unittest.TestCase):
             with self.subTest(number=number):
                 paper = (docs / f"papers/{number}/index.html").read_text("utf-8")
                 block = home.split(f'<article id="problem-{number}">')[1].split("</article>")[0]
-                for field in ("question", "answer"):
-                    self.assertIn(escape(row[field]), block)
-                    self.assertIn(escape(row[field]), paper.split("</head>")[1])
+                self.assertNotIn(escape(row["question"]), block)
+                self.assertNotIn(escape(row["question"]), paper.split("</head>")[1])
+                self.assertIn(f'href="../../topics/#paper-{number}"', paper)
+                self.assertIn(f'href="papers/{number}/#verification"', block)
+                self.assertIn(f'id="paper-{number}"', render_topics(topics).decode())
+                summary = re.search(r'<meta name="description" content="([^"]+)"', paper)[1]
+                self.assertIn(f"<p>{summary}</p>", block)
                 self.assertIn(f'href="topics/#{row["slug"]}"', home)
                 self.assertIn(f'href="../../topics/#{row["slug"]}"', paper)
                 self.assertIn(f'<loc>{SITE}papers/{number}/</loc>', sitemap)
@@ -65,12 +69,12 @@ class ReadingPathsTest(unittest.TestCase):
         self.assertEqual(page, render_topics(load_paths(self.entries[::-1], self.releases[::-1])[0]))
         html = page.decode("utf-8")
         self.assertIn(f'<link rel="canonical" href="{SITE}topics/">', html)
-        self.assertIn(f"{len(papers)} preprints · {len(topics)} topics", html)
+        self.assertIn(f"{len(papers)} papers · {len(topics)} topics", html)
         self.assertIn('href="../"', html)
         self.assertEqual(re.findall(r'href="\.\./papers/(\d+)/"', html), list(papers))
         ids = re.findall(r'\bid="([^"]+)"', html)
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(set(re.findall(r'href="#([^"]+)"', html)), set(ids))
+        self.assertEqual(set(re.findall(r'href="#([^"]+)"', html)) | {f"paper-{n}" for n in papers}, set(ids))
         for topic in topics:
             self.assertIn(f'id="{topic["slug"]}"', html)
             self.assertIn(escape(topic["intro"]), html)

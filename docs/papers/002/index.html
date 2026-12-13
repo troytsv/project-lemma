@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2) | Project Lemma</title>
-  <meta name="description" content="How many groups of twelve can bring every pair of forty people together? It takes exactly sixteen groups of twelve to bring every pair of forty people together at least once. More generally, for 10s people in groups of 3s, the minimum is 17 at s = 1, 16 at s = 2 or 4, and 15 at every other positive integer s.">
+  <meta name="description" content="C(v,k,2) counts the fewest blocks of capacity k covering every pair of v points. C(40,12,2) is 16, and the paper gives the exact values for C(10s,3s,2) at every positive integer s.">
   <meta property="og:title" content="Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)">
-  <meta property="og:description" content="How many groups of twelve can bring every pair of forty people together? It takes exactly sixteen groups of twelve to bring every pair of forty people together at least once. More generally, for 10s people in groups of 3s, the minimum is 17 at s = 1, 16 at s = 2 or 4, and 15 at every other positive integer s.">
+  <meta property="og:description" content="C(v,k,2) counts the fewest blocks of capacity k covering every pair of v points. C(40,12,2) is 16, and the paper gives the exact values for C(10s,3s,2) at every positive integer s.">
   <meta property="og:url" content="https://troytsv.github.io/project-lemma/papers/002/">
   <meta property="og:type" content="article">
+  <link rel="alternate" type="text/plain" href="source.txt" title="LaTeX">
   <link rel="canonical" href="https://troytsv.github.io/project-lemma/papers/002/">
   <meta name="citation_title" content="Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)">
   <meta name="citation_author" content="Troy Valiyaparampil">
   <meta name="citation_technical_report_institution" content="Project Lemma">
   <meta name="citation_technical_report_number" content="002">
-  <meta name="citation_publication_date" content="2026/12/02">
+  <meta name="citation_publication_date" content="2026/12/13">
   <meta name="citation_pdf_url" content="https://troytsv.github.io/project-lemma/papers/002/paper.pdf">
   <script type="application/ld+json">
 {
@@ -29,8 +30,8 @@
       "name": "Troy Valiyaparampil"
     }
   ],
-  "datePublished": "2026-12-02",
-  "version": "2.0.0",
+  "datePublished": "2026-12-13",
+  "version": "2.0.1",
   "abstract": "The covering number C(40,12,2) is sixteen. Doubling a known covering gives the upper bound. For the lower bound, an incidence argument reduces a hypothetical fifteen-block cover to twenty rank-four points in one of sixteen marked layouts. Lean checks the reduction, the finite certificates that exclude every layout, and the final implication for arbitrary covers. We obtain the exact family C(10s,3s,2) for every positive integer s. A separate theorem gives the minimum number of capacity-12s blocks covering all cross pairs between sets of sizes 16s and 20s. The minimum is nine if 3 divides s and ten otherwise, with uniform block occupancies and unique cross-pair coverage in the nine-block case. Both the family and the bipartite theorem are verified in Lean.",
   "encoding": {
     "@type": "MediaObject",
@@ -75,61 +76,61 @@ h1, h2 { text-wrap: balance; }
 .edition { margin-top: 1rem; }
 .download { background: #175644; color: white; padding: .48rem 1rem; border-radius: .18rem; text-decoration: none; }
 .download:hover { background: #103e32; text-decoration: underline; }
-.explanation { border: 0; border-left: .2rem solid #997133; padding: .2rem 0 .2rem 1.15rem; margin: 1.5rem 0; }
-.explanation p { margin: 0; }
 .resources { padding-top: .25rem; }
 .resources p { font-size: .93rem; }
 details { margin: .75rem 0; }
 summary { color: #175644; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
 details[open] summary { margin: 0 0 .6rem; }
-section, h2 { scroll-margin-top: 1rem; }
+section, h2, article { scroll-margin-top: 1rem; }
+footer { border-top: 1px solid #c9d0c8; margin-top: 2rem; padding-top: 1rem; font-size: .93rem; }
   </style>
 </head>
 <body>
   <main>
     <nav class="crumbs" aria-label="Project navigation">
-      <a href="../../">Project Lemma</a><a href="../../topics/#pair-coverings">Covering pairs with limited space</a>
+      <a href="../../">Project Lemma</a><a href="../../topics/#pair-coverings">Pair coverings and Mills numbers</a>
       <span>Paper 002</span>
     </nav>
     <header>
       <h1>Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)</h1>
       <p class="byline">Troy Valiyaparampil</p>
-      <p class="details">Preprint · <time datetime="2026-12-02">2026-12-02</time> · Version 2.0.0 · Manuscript dated <time datetime="2026-11-30">2026-11-30</time></p>
-      <div class="edition"><a class="download" href="paper.pdf">Read the paper (PDF)</a> <a href="proof-map.pdf">Reader’s companion (PDF)</a> <a href="proof-map.tex">Companion TeX</a>
-        <a href="#verification">Check the proof</a>
-        <a href="https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0">GitHub release and source archive</a>
+      <p class="details"><time datetime="2026-12-12">2026-12-12</time> · Version 2.0.1</p>
+      <div class="edition"><a class="download" href="paper.pdf">PDF</a> <a href="proof-map.pdf">Companion to v2.0.0 (PDF)</a> <a href="proof-map.tex">Companion TeX</a>
+        <a href="source.txt">LaTeX</a>
+        <a href="#verification">Lean proof</a>
+        <a href="https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.1">Release and source</a>
       </div>
     </header>
     <section aria-labelledby="abstract">
       <h2 id="abstract">Abstract</h2>
       <p>The covering number C(40,12,2) is sixteen. Doubling a known covering gives the upper bound. For the lower bound, an incidence argument reduces a hypothetical fifteen-block cover to twenty rank-four points in one of sixteen marked layouts. Lean checks the reduction, the finite certificates that exclude every layout, and the final implication for arbitrary covers. We obtain the exact family C(10s,3s,2) for every positive integer s. A separate theorem gives the minimum number of capacity-12s blocks covering all cross pairs between sets of sizes 16s and 20s. The minimum is nine if 3 divides s and ten otherwise, with uniform block occupancies and unique cross-pair coverage in the nine-block case. Both the family and the bipartite theorem are verified in Lean.</p>
     </section>
-    <section class="explanation" aria-labelledby="question">
-      <h2 id="question">How many groups of twelve can bring every pair of forty people together?</h2>
-      <p>It takes exactly sixteen groups of twelve to bring every pair of forty people together at least once. More generally, for 10s people in groups of 3s, the minimum is 17 at s = 1, 16 at s = 2 or 4, and 15 at every other positive integer s.</p>
-    </section>
     <div class="resources">
-      <p><a href="https://github.com/troytsv/project-lemma/blob/main/problems/002-cover-40-12-2/README.md">Reader’s guide</a> · <a href="https://github.com/troytsv/project-lemma/blob/b2a7095513f6a0a539264e7745b04f254dc306a2/problems/002-cover-40-12-2/solution/PRIORITY.md">Prior work</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions</a> · <a href="../018/">What changes when the number of blocks is fixed (Paper 018)</a></p>
-      <p class="details">This preprint has not undergone independent human peer review.</p>
+      <p><a id="question" href="../../topics/#paper-002">Short explanation</a> · <a href="https://github.com/troytsv/project-lemma/blob/cover-40-12-2-v2.0.1/problems/002-cover-40-12-2/README.md">Reader’s guide</a> · <a href="https://github.com/troytsv/project-lemma/blob/cover-40-12-2-v2.0.1/problems/002-cover-40-12-2/solution/PRIORITY.md">Prior work</a> · <a href="../018/">What changes when the number of blocks is fixed (Paper 018)</a></p>
     </div>
     <details id="citation">
       <summary>Cite this version</summary>
-      <p>Troy Valiyaparampil (2026). <cite>Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)</cite>, version 2.0.0.
-        Project Lemma preprint. <a href="https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0">https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0</a></p>
-      <p><a href="https://github.com/troytsv/project-lemma/blob/cover-40-12-2-v2.0.0/problems/002-cover-40-12-2/CITATION.cff">Citation file (CFF)</a></p>
+      <p>Troy Valiyaparampil (2026). <cite>Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)</cite>, version 2.0.1.
+        Project Lemma. <a href="https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.1">https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.1</a></p>
+      <p><a href="https://github.com/troytsv/project-lemma/blob/cover-40-12-2-v2.0.1/problems/002-cover-40-12-2/CITATION.cff">Citation file (CFF)</a></p>
+      <p><a href="https://github.com/troytsv/project-lemma/releases/download/cover-40-12-2-v2.0.0/cover-40-12-2-v2.0.0.pdf">Previous version (v2.0.0 PDF)</a></p>
     </details>
     <section aria-labelledby="verification">
       <h2 id="verification">Formal verification (Lean 4)</h2>
       <p>C(v,k,2) counts the fewest blocks of capacity k covering every pair of v points. C(40,12,2) is 16, and the paper gives the exact values for C(10s,3s,2) at every positive integer s.</p>
       <ul>
         <li><a href="Statement.lean">Read the Lean statements</a> from the tagged contract inventory.</li>
-        <li>Open the <a href="https://github.com/troytsv/project-lemma/tree/cover-40-12-2-v2.0.0/problems/002-cover-40-12-2/formal">release proof source</a> at <a href="https://github.com/troytsv/project-lemma/commit/b2a7095513f6a0a539264e7745b04f254dc306a2"><code>b2a7095513f6</code></a>.</li>
-        <li><a href="https://github.com/troytsv/project-lemma/blob/main/problems/002-cover-40-12-2/hosted-exact-source-receipt.json">Tagged release verification record</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/problems/002-cover-40-12-2/PUBLICATION.md">Publication record</a></li>
+        <li><a href="https://github.com/troytsv/project-lemma/tree/b2a7095513f6a0a539264e7745b04f254dc306a2/problems/002-cover-40-12-2/formal">Proof source</a> · <a href="https://github.com/troytsv/project-lemma/commit/b2a7095513f6a0a539264e7745b04f254dc306a2"><code>b2a7095513f6</code></a></li>
+        <li><a href="https://github.com/troytsv/project-lemma/actions/runs/46665682010">v2.0.0 supplemental replay</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/editions/README.md">Editorial checks</a> · <a href="https://github.com/troytsv/project-lemma/blob/cover-40-12-2-v2.0.1/problems/002-cover-40-12-2/PUBLICATION.md">Publication record</a></li>
       </ul>
-      <h3>Axiom &amp; completeness check</h3>
-      <p>The <a href="https://github.com/troytsv/project-lemma/blob/main/problems/002-cover-40-12-2/hosted-exact-source-receipt.json">hosted release replay</a> checked all 42 theorem contracts at the tagged source revision. It checked the exact types and allowed only <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code> in their dependencies. This verification covers the named theorems. A complete proof-module audit on <code>main</code> has yet to pass.</p>
-      <p><a href="https://github.com/troytsv/project-lemma/actions/workflows/cover-40-12-2.yml?query=branch%3Amain">Lean workflow runs on main</a></p>
+      <details>
+        <summary>Verification history and axioms</summary>
+        <p>The earlier Lean check covered 42 theorem contracts. This edition reuses that evidence without a new Lean run. The permitted axioms were <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+      <p>The <a href="https://github.com/troytsv/project-lemma/blob/cover-40-12-2-v2.0.1/problems/002-cover-40-12-2/hosted-exact-source-receipt.json">v2.0.0 supplemental receipt</a> covers the named theorems and their dependencies.</p>
+        <p><a href="https://github.com/troytsv/project-lemma/actions/workflows/cover-40-12-2.yml?query=branch%3Amain">Lean workflow runs on main</a></p>
+      </details>
     </section>
+    <footer><a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions and review</a></footer>
   </main>
 </body>
 </html>

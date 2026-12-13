@@ -58,7 +58,12 @@ class LandingPagesTest(unittest.TestCase):
                 self.assertIn("Reader’s guide", html)
                 self.assertIn("Prior work", html)
                 self.assertIn("AI contributions", html)
-                self.assertIn("peer review", html)
+                self.assertEqual(html.count("AI_DISCLOSURE.md"), 1)
+                self.assertNotIn("This preprint has not undergone", html)
+                self.assertIn("<summary>Verification history and axioms</summary>", html)
+                if number == "017":
+                    self.assertIn("nonnegative edge weights", html)
+                    self.assertIn("zero-weight edges", html)
                 for other in re.findall(r'href="\.\./(\d+)/"', html):
                     self.assertIn(other, live)
 
@@ -97,7 +102,7 @@ class LandingPagesTest(unittest.TestCase):
             with self.subTest(tag=tag):
                 self.assertEqual(papers.release_claim(tag, "Index summary"), papers.RELEASE_CLAIMS[previous])
         self.assertIn("divisible by 48", papers.release_claim("two-row-latin-imbalance-v3.0.1", "Index summary"))
-        self.assertEqual(papers.release_claim("two-row-latin-imbalance-v3.0.2", "A new $n$ bound"), "A new n bound")
+        self.assertEqual(papers.release_claim("two-row-latin-imbalance-v3.0.3", "A new $n$ bound"), "A new n bound")
 
     def test_referee_badge_requires_complete_exact_sha_attempt(self):
         from referee_evidence import MARKER, PROJECT, required_jobs, verified_attempt
@@ -173,7 +178,7 @@ class LandingPagesTest(unittest.TestCase):
             self.assertIn(pdf, markdown)
             self.assertIn("A &amp; B", html)
             self.assertIn('href="papers/017/"', html)
-            self.assertIn('>Paper &amp; verification</a>', html)
+            self.assertIn('>Verification</a>', html)
             self.assertIn('>PDF</a>', html)
             self.assertIn('>Lean 4 source</a>', html)
             self.assertIn('>Release v1.0.0</a>', html)
@@ -210,6 +215,9 @@ class LandingPagesTest(unittest.TestCase):
         html = generated[directory / "index.html"].decode()
         self.assertNotIn('href="proof-map.pdf"', html)
         self.assertEqual(generated[directory / "paper.pdf"], pdf)
+        self.assertEqual(generated[directory / "source.txt"], b"===== paper.tex =====\n" + tex.encode()
+                         + b"\n\n===== End of source =====\n")
+        self.assertIn('href="source.txt">LaTeX</a>', html)
         self.assertIn('name="citation_title" content="A &amp; B"', html)
         self.assertIn('name="citation_publication_date" content="2026/12/02"', html)
         self.assertIn('"datePublished": "2026-12-02"', html)
@@ -218,7 +226,8 @@ class LandingPagesTest(unittest.TestCase):
         self.assertIn('A &lt; B.', html)
         self.assertIn('actions/workflows/example.yml?query=branch%3Amain', html)
         self.assertIn('Formal verification (Lean 4)', html)
-        self.assertIn('Axiom &amp; completeness check', html)
+        self.assertIn('<summary>Verification history and axioms</summary>', html)
+        self.assertIn('Classical.choice', html)
         self.assertIn('Passed on <code>main</code>', html)
         self.assertIn(audit[1], html)
         self.assertIn('ran later on <code>main</code>', html)

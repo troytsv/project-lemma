@@ -110,7 +110,7 @@ def _count(n, noun):
 
 def _article(paper):
     number = paper["id"]
-    return f"""      <article>
+    return f"""      <article id="paper-{number}">
         <span class="details">Paper {number}</span>
         <div>
           <h3><a href="../{paper_path(number)}">{escape(paper["question"])}</a></h3>
@@ -151,11 +151,10 @@ def render_topics(topics):
 </head>
 <body>
   <main class="paths">
-    <nav aria-label="Project navigation"><a href="../">Project Lemma</a> · <a href="../#preprints">All preprints</a></nav>
+    <nav aria-label="Project navigation"><a href="../">Project Lemma</a> · <a href="../#preprints">All papers</a></nav>
     <header>
       <h1>Papers by topic</h1>
-      <p class="details">{_count(total, "preprint")} · {_count(len(topics), "topic")}</p>
-      <p>Choose a question to open the paper, its Lean proof and its verification record.</p>
+      <p class="details">{_count(total, "paper")} · {_count(len(topics), "topic")}</p>
     </header>
     <nav id="topic_index" aria-label="Topics">
       <ol class="index" role="list">
@@ -164,6 +163,7 @@ def render_topics(topics):
     </nav>
 
 {body}
+    <footer><a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions and review</a></footer>
   </main>
 </body>
 </html>

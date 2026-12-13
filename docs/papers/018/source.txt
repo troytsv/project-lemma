@@ -1,0 +1,470 @@
+===== paper.tex =====
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{018}
+\newcommand{\PLversion}{5.0.1}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 018, version 5.0.1},pdfkeywords={covering designs, fractional matchings, Mills numbers, 05B40, 05C65}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\B}{\mathcal B}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\finish}{\hfill\(\square\)}
+\newcommand{\proof}{\noindent\textit{Proof.}\ }
+\title{Pair Coverings with Fourteen Blocks\\and the First Order Requiring Fifteen}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many points can fourteen blocks of capacity \(k\) cover if every two points must occur together? The fractional upper bound is \(23k/7\). Rounding down gives the answer in twelve residue classes modulo 21. In the other nine classes one must subtract one more point. We prove the formula for every \(k\ge7\), settling the thirteen capacities left open by the earlier reduction. Two published small covering numbers make six the least valid starting capacity. We also determine exactly where the covering number changes from fourteen to fifteen throughout \(13k/4<v\le10k/3\) for \(k\ge13\). The key is to force Barker's incidence patterns already at density \(88/27\).
+\end{abstract}
+\PLsubjects{covering designs, fractional matchings, Mills numbers}{05B40, 05C65}
+
+\section{The two boundaries}
+A pair covering on \(v\) points is a family of blocks in which each pair of distinct points lies in a common block. Let \(N_{14}(k)\) be the largest \(v\) attainable with at most fourteen blocks, each of size at most \(k\). Let \(C(v,k,2)\) be the least number of blocks of size exactly \(k\) covering all pairs. When \(2\le k\le v\), smaller blocks can be enlarged to size \(k\).
+
+Write \(\1_A\) for the indicator of a condition \(A\). Put
+\[
+ \cE=\{1,2,6,7,11,14,15,18,19\},\qquad
+ T(k)=\lfloor23k/7\rfloor-\1_{\{k\bmod21\in\cE\}}.
+\]
+\begin{theorem}\label{thm:main}
+For every integer \(k\ge7\), we have \(N_{14}(k)=T(k)\).
+For \(k\ge13\) and every integer \(v\) in the range \(13k/4<v\le10k/3\), we have
+\[
+ C(v,k,2)=
+ \begin{cases}
+ 14 &\text{if }v\le T(k),\\
+ 15 &\text{if }v>T(k).
+ \end{cases}
+\]
+\end{theorem}
+\noindent Lean verifies both assertions. Among orders \(v\ge k\), the first requiring fifteen blocks is \(T(k)+1\) for every \(k\ge13\), as we check in Section~\ref{sec:15}. Two published covering numbers let us extend the formula to six and show that no earlier start works.
+
+\newpage
+\section{What happens at capacity 90?}
+The interval runs from just above \(292.5\) through 300. The fractional bound gives \(23k/7=295+5/7\). Since \(90\bmod21=6\in\cE\), the answer is 294. The covering numbers are
+\[
+\begin{array}{c|cc|rrrrrr}
+v&293&294&295&296&297&298&299&300\\ \hline
+C(v,90,2)&14&14&15&15&15&15&15&15
+\end{array}
+\]
+The real issue is the missing point at 295. The fractional bound allows it. The modular inequality in Section~\ref{sec:price} rules it out by just three units. At 300 there is a fifteen-block cover obtained by replacing each point of a 30-point cover of capacity nine by ten copies. Restricting this cover to any 295 points and padding the blocks gives the required upper bound at 295.
+
+\paragraph{Where the formula starts.}
+The two classical values
+\[
+ C(16,5,2)=15,\qquad C(19,6,2)=15
+\]
+are recorded by Gordon and Stinson \cite[Theorem 1.31(11)(d,e)]{handbook} and Greig, Li and van Rees \cite[Theorem 8.1]{glv}. Bate, Li and van Rees proved the second \cite{blv}. Since \(T(5)=16\), the first shows the formula fails at five. Since \(T(6)=18\) is attained \cite{v4}, the second proves equality at six. Indeed any larger cover could be restricted to 19 points and padded. Together with Theorem~\ref{thm:main}, this proves that \textbf{six is the least threshold}. Lean verifies this implication with both classical values as hypotheses.
+
+\paragraph{Earlier work.}
+Mills studied coverings with few blocks \cite{mills}. F\"uredi considered the inverse problem and remainders for \(q^2+q+1\) blocks \cite{furedi}. Greig, Li and van Rees determined fourteen-block covering numbers in the families \((13r+3,4r+1)\) and \((13r+6,4r+2)\) for \(r\ge2\) \cite[Theorems 7.2 and 7.4]{glv}. Barker's 69-point design \cite{barker} attains the fractional ratio \(23/7\), subsequently proved optimal \cite{prior001}. The equality classification \cite{prior017} identifies the incidence patterns of every extremal positive weighting.
+
+The previous version \cite{v4} proved the formula from 91 and gave matching constructions from six. It left thirteen possible counterexamples at capacities
+\[
+ 15,\ 19,\ 23,\ 27,\ 36,\ 40,\ 44,\ 48,\ 61,\ 65,\ 69,\ 86,\ 90.
+\]
+The smallest density \(v/k\) among these proposed covers is \(88/27\). We give one argument including that endpoint. Some cases were known, including the upper endpoint for \(k=3n,\ n\ge5\) \cite{prior002}.
+
+\paragraph{Proof plan.}
+First we explain why the presence of the Barker patterns is enough. We then force them at density \(88/27\) by replacing the point counts with real weights. We return to the original integer counts before applying the modular inequality. The final step supplies the fifteen-block covers.
+
+\newpage
+\section{What the extra point would cost}\label{sec:price}
+For the upper bound suppose at most fourteen blocks of size at most \(k\) cover all pairs on \(v\ge2\) points. Number the blocks \(0,\ldots,13\), padding with empty blocks if necessary. Encode each point by the set of its block labels, called its \emph{pattern}. Assign each label a value, starting at one and doubling with each step. A pattern's \emph{mask} is the sum of its values. Thus labels \(9,10,11,12\) give \(512+1024+2048+4096=7680\). Every used pattern is nonempty and any two meet. Conversely, assigning a set of distinct points to each such pattern gives a pair covering. Two copies of the same pattern share every block in it.
+
+Write \(n_p\) for the multiplicity of pattern \(p\), \(\ell_i=\sum_{p\ni i}n_p\) for the load at label \(i\), and \([a]_3\) for the least nonnegative residue of \(a\) modulo three. In one labelling, Barker's fourteen patterns \(\B\) have masks
+\[
+\begin{gathered}
+ 7680,\ 2209,\ 4152,\ 4544,\ 804,\ 2132,\ 1122,\\
+ 1164,\ 9489,\ 658,\ 2314,\ 8777,\ 12295,\ 10400 .
+\end{gathered}
+\]
+Let \(B_4\) consist of the nine patterns in positions \(1,3,4,5,6,7,8,10,11\) of this list, counting from one. These are the four-element patterns of multiplicity five in Barker's construction. Two other four-element patterns have multiplicity three.
+
+\begin{lemma}[Modular bound \cite{v4}]\label{lem:price}
+In such a covering, if every used pattern meets every member of \(\B\), then
+\[
+ 21v+9[4k-v]_3\le69k.
+\]
+\end{lemma}
+\proof
+Give the labels, in order, prices \(y=(3,5,5,5,5,6,5,6,5,5,5,6,5,3)\). Write \(c(p)=\sum_{i\in p}y_i\) and \(z_i=k-\ell_i\). For any \(f\in B_4\), summing the four loads counts each point at least once. Hence
+\[
+ 4k-v=\sum_{i\in f}z_i+\sum_p(|p\cap f|-1)n_p.
+\]
+Replace each coefficient \(|p\cap f|-1\) by its residue modulo three. The right side stays nonnegative and has the same residue, so it is at least \([4k-v]_3\).
+
+Two finite checks from \cite{v4} give \(|\{f\in B_4:i\in f\}|\le y_i\) for each \(i\) and
+\[
+ \sum_{f\in B_4}[|p\cap f|-1]_3\le c(p)-21
+\]
+for every \(p\) meeting \(\B\). The latter check retains 9,002 of the 16,384 masks by requiring a common bit with each listed mask. Sum the nine bounds. The result is at most \(\sum_i y_i z_i+\sum_p(c(p)-21)n_p=69k-21v\).\finish
+
+\paragraph{One mask by hand.}
+The pattern \(617\) has price 24. It meets the masks at positions 3, 5 and 7 twice each and the other six members of \(B_4\) once each. Its total contribution to the nine residue sums is \(3=24-21\). This pattern occurs in the construction on page~\pageref{tab:seeds}.
+
+\paragraph{The obstruction at 295.}
+Here \(4k-v=65\), with residue two. Thus \(21\cdot295+18=6213>6210=69\cdot90\). We must still show that a hypothetical cover can be relabelled so that the lemma applies.
+
+\newpage
+\section{Forcing the Barker patterns}\label{sec:force}
+We now call patterns \emph{edges} and block labels \emph{sites}. The support consists of the distinct edges of positive weight. A copy of \(\B\) means all fourteen patterns under one permutation of the sites.
+
+\begin{theorem}\label{thm:force}
+Suppose an intersecting family of nonempty edges on fourteen sites has positive real weights with total at least 1320 and site loads at most 405. Its support contains a copy of \(\B\).
+\end{theorem}
+
+The normalization is chosen because \(1320/405=88/27\). For a covering as in Section~\ref{sec:price} with \(27v\ge88k\), give each point weight \(1320/v\) and add weights within each pattern. This gives the required load bounds. Once a copy is found, it is the \emph{original} support that contains it. Every original edge meets each of its members.
+
+\paragraph{Reducing the support while retaining tight loads.}
+View an edge as its column of zeros and ones. For each site with spare capacity, add a singleton column carrying that much weight. All site loads now equal 405. In maximizing the weight retained, count only original columns. An original singleton is impossible, since every edge would have to contain its site.
+
+If more than fourteen positive columns remain, take a nonzero linear dependence. Its coefficients have both signs, since the columns are nonzero and nonnegative. Choose its sign so that subtracting a positive multiple does not decrease the total weight on original columns. Subtract the largest multiple keeping all weights nonnegative. At least one column disappears and no load changes. Repeat, then discard the auxiliary columns. At most fourteen original edges remain. \emph{If fourteen remain, all loads still equal 405}, since no auxiliary column survived. This fact is essential when eleven of the surviving edges have size four.
+
+Let \(W\ge1320\) be the retained mass, with \(w_p\) the weight of edge \(p\). If \(7W\ge9315=405\cdot23\), scale it to total \(23/7\). Its loads are at most one, so the equality theorem of \cite{prior017} gives the required copy. We will contradict \(7W<9315\).
+
+\paragraph{The cost of an extra intersection.}
+For any surviving edge \(p\), sum its site loads. Each edge is counted once, with further copies for extra meetings. Thus
+\begin{equation}\label{eq:cost}
+ W+(|p|-1)w_p+\sum_{q\ne p}(|p\cap q|-1)w_q\le405|p|.
+\end{equation}
+All edges have size at least four. A four-element edge, or \emph{four}, weighs at most 100. A five-element edge, or \emph{quint}, weighs at most \(705/4\). Write \(F\) for the fours, \(t=|F|\), \(H\) for the total weight of larger edges and \(E=\sum_p(|p|-4)w_p\). Then
+\[
+ H\le E\le5670-4W\le390,\qquad 100t\ge W-H\ge930.
+\]
+So at least ten fours survive. We will exclude ten, then twelve or more, leaving eleven.
+
+\newpage
+\section{Counting the fours}
+Put \(d_p=100-w_p\) on each four and \(D=\sum_{p\in F}d_p=100t-W+H\). By~\eqref{eq:cost} the extra meetings of \(p\) cost at most \(3d_p\) in weight. Write \(f_i\) for the number of fours at site \(i\), its four-degree. Each site has positive four-degree, since the total unused capacity is \(5670-4W-E\le390-E\), so even the smallest load is at least \(15+E>H\).
+
+Call a site on no larger edge an \emph{outsider}. Let \(L\) be its load. For an incident four \(p\), sum loads at its other three sites. Every edge missing the outsider meets those sites, so \(W-L+3w_p\le1215\). If at most four fours passed through it, then \(3L\le4(L-105)\), contradicting \(L\le405\). Each outsider therefore has degree at least five and sees deficit at least \(500-405=95\). When there is a larger edge, every four meets it, so each four contains at most three outsiders. If there are \(u\) outsiders, then \(95u\le3D\).
+
+\paragraph{A common lower bound.}
+For \(t\ge11\) we have \(D\ge95\). Otherwise all degrees are at most four. Each four has degree sum at least \(t+3\), since it meets every other four. At every site on it, \(f_i\ge t+3-12=t-9\). Thus
+\[
+ (t-9)(56-4t)\le\sum_i f_i(4-f_i)\le t(13-t).
+\]
+The upper bound sums \(4-f_i\) along the fours. The two bounds conflict for every \(11\le t\le14\).
+
+\paragraph{Ten fours.}
+Here \(D\le70\) and each \(f_i\le4\). If distinct fours \(p,q\) share two sites, then \(3d_p\ge100-d_q\) and conversely, costing at least 50 combined deficit. Three common sites would cost at least 80, by adding \(3d_p\ge2(100-d_q)\) to the reverse inequality. Two such double intersections using four distinct edges cost at least 100. If two pairs share a four of deficit \(d\), the other two each cost at least \((100-d)/3\), forcing \(d\le10\). Yet even one pair forces \(3d\ge100-(70-d)\), or \(d\ge15\).
+
+There is thus at most one double intersection. Let \(a,h\) count sites of degrees one and four. We have \(\sum_i f_i=40\). Summing the lower bound 13 for the degree sum of each four gives \(\sum_i f_i^2\ge130\). Summing \((f_i-2)(f_i-3)\) gives \(2(a+h)\ge14\). On each four write \(q,l\) for its numbers of degree-four and degree-one sites. Its degree sum lies between 13 and \(12+q-2l\), so \(q\ge1+2l\). For \(1\le q\le4\) this implies
+\[
+ q+l\le\tbinom q2+1,\qquad 2q\le\tbinom q2+3.
+\]
+Each pair of degree-four sites is counted at most once apart from the possible double. Summing gives \(4h+a\le\binom h2+11\) and \(8h\le\binom h2+31\). We have \(3\le h\le10\) since \(10\le4h\le40\). The first inequality fails for \(3\le h\le5\), using \(a+h\ge7\), and the second fails for \(6\le h\le10\).
+
+\newpage
+\section{Why only three quints remain}
+\paragraph{Twelve or more fours.}
+If there are no larger edges, \(D\le80\). A lone larger edge must weigh at least \(1320-1300+95=115\), so its size is at most seven by \(E\le390\). It weighs at most 195, using the quint bound or \(2H\le E\). Thus \(3D\le525<7\cdot95\), impossible with at least seven outsiders.
+
+There remain twelve fours and two larger edges. We count incidences of fours, of which there are \(12\cdot4=48\). All loads are tight and \(D\le H-120\), so \(H\ge215\). At least one edge \(a\) is a quint since \(2H>390\). If both are quints,~\eqref{eq:cost} gives \(5670-4W=H\le(2025-W)/2\), contradicting \(7W<9315\).
+
+Let the other edge \(b\) have size \(r\ge6\). Since \(H+(r-5)w_b\le390\) and \(w_a\le705/4\), we have \(w_b\ge155/4\), \(r\le9\), \(w_b\le195\) and \(2H\le390+705/4<610\). Write \(j=|a\cap b|\). Sites on just one edge need at least three fours, common sites two and outsiders five. For \(r=6\) this requires at least
+\[
+ 3(5-j)+3(6-j)+2j+5(3+j)=48+j>48
+\]
+incidences. For \(r\ge7\), \(2w_b\le390-H\le175\). Sites on \(b\) alone now need four fours, giving \(3(5-j)+4(r-j)+2j+5(9-r+j)=60-r>48\).
+
+\paragraph{Eleven fours.}
+Now \(95\le D=1100-W+H\le170\), so \(H\ge315\). There must be two quints, since otherwise \(2H\le E+705/4\). Two quints alone miss at least five sites while \(3D\le3(705/2-220)<475\). Hence there is a third larger edge and every load is tight.
+
+Write \(a,b\) for the quints with \(w_a\ge w_b\), and \(c\) for the remaining edge, of weight \(z\) and size \(r\). Suppose \(r\ge6\). Then
+\[
+ (r-5)z=E-H\le75,\qquad 2(w_b+z)\le E\le390.
+\]
+The second bound uses \(w_b\le w_a\) and \(r-4\ge2\). A quint can replace at most two fours in the lower bound on the number required at its sites. Give site \(i\) the score \(f_i+2\cdot\1_{i\in a}+2\cdot\1_{i\in b}+\1_{i\in c}\). It is at least five. Indeed an edge of weight below 205 needs three fours at a site it alone occupies, and \(c\) alone needs four. A site on both quints needs a four even if it also lies on \(c\). A site on one quint and \(c\) needs two, since \(705/4+75<305\).
+
+The total score is \(44+20+r=64+r\). Every site on \(b\cap c\) scores at least six, since \(w_b+z\le195\) and a triple site also needs a four. This excludes \(r=6\), for which only 70 units are available.
+
+\newpage
+\paragraph{An edge of size at least seven.}
+First suppose \(z<115/4\). Then \(4w_a+w_b\ge5(H-z)/2>705\), so~\eqref{eq:cost} forces \(|a\cap b|=1\). The eight sites on just one quint require at least three fours each even if also on \(c\), since \(705/4+z<205\). The five sites outside the quints require four each, and the common site one. This takes \(24+20+1=45\) incidences against 44.
+
+Otherwise \((r-5)z\le75\) gives \(r=7\) and \(115/4\le z\le75/2\). The total score is 71. Since all fourteen sites score at least five, just one unit is left. Now \(w_a+w_b\le390-3z<305\). Each site of \(a\cap b\) scores at least six. We can afford only one such site. Since \(|a\cup b|=9\), \(c\) meets this union at least twice. A site in \(b\cap c\) outside \(a\) supplies the second score of six, as does a site in \(a\cap c\) outside \(b\) if \(w_a+z<205\). In the remaining case, \(4w_a+z\ge820-3z>705\) implies \(|a\cap c|=1\), so \(c\) must meet \(b\) outside \(a\). This is impossible in every case. All three larger edges are quints.
+
+\section{The last three quints}
+Here \(H=5670-4W\). Each quint weighs at least 105. Otherwise, with \(c\) a lighter quint and \(n_i\) the number of quints at \(i\), the load bounds give
+\(f_i+2n_i\ge5+\1_{i\in c}\). In fact a site on \(c\) alone needs four fours and one on \(c\) and one other quint needs two. Summing gives \(44+30\ge70+5\), impossible.
+
+The lower bounds for \(f_i\) are therefore as follows. Two quints weigh at most \(H-105\le285\). All three together weigh at most 390.
+\[
+\begin{array}{c|rrrr}
+ n_i&0&1&2&3\\ \hline
+ \text{minimum }f_i&5&3&2&1
+\end{array}
+\]
+No four-degree exceeds five since six fours would cost at least 195 in deficit. Write \(u,r\) for the numbers of outsiders and triple sites. On a four \(p\) put \(h_p=\sum_{i\in p}n_i\), the number of its meetings with quints counted with multiplicity. Let \(I=\sum_{p\in F}h_p=\sum_i n_i f_i\). We claim
+\[
+ u\le3,\qquad 2r\le1+u,\qquad I+3u+2r\ge46.
+\]
+There are fifteen quint incidences on \(14-u\) sites. Hence there are \(1+u-2r\) double sites and \(13-2u+r\) single sites. The degree floors sum to \(5u+3(13-2u+r)+2(1+u-2r)+r=41+u\le44\). For the third inequality sum
+\[
+ f_i+2n_i\le n_i f_i+2+3\cdot\1_{n_i=0}+2\cdot\1_{n_i=3}
+\]
+over all sites. By~\eqref{eq:cost}, each meeting beyond three on \(p\) costs at least \(105/3=35\) deficit. Thus \(35(I-33)\le170\), so \(I\le37\). If \(u\le2\), then \(r\le1\) and \(I+3u+2r\le45\). Thus \(u=3\). Every site now attains its degree floor.
+
+\newpage
+\paragraph{Count the same extra meeting twice.}
+Recall \(I+2r\ge37\) now that \(u=3\). For each outsider, the five fours through it form a \emph{star} whose deficits sum to \(500-405=95\). If \(o_p\) counts outsiders on a four, the sum of the degrees along it is \(16-h_p+o_p\). This sum is at least fourteen, since the four meets the other ten. Thus \(3\le h_p\le2+o_p\).
+
+In particular, a four that meets the three quints a total of four times must lie in at least two outsider stars. A fifth meeting would put it in all three. Every star can pay for at most two extra meetings, since \(3\cdot35>95\). Counting charges gives \(2(I-33)\le3\cdot2\). Hence \(I\le36\), forcing a triple site.
+
+\paragraph{One triple forces another.}
+The unique four at a triple site has weight \(405-H\) and deficit \(H-305\). The remaining deficit is
+\(D-(H-305)=1405-W\le85\), too little to fill even one outsider star. The four therefore contains all three outsiders and meets each quint just once. Its deficit exceeds 42 since \(H=5670-4W\) and \(7W<9315\). In each star at most \(95-42=53\) deficit remains, enough for only one extra meeting. Now \(2(I-33)\le3\), so \(I\le34\) and there must be two triple sites.
+
+The two corresponding fours are distinct, as each contains three outsiders. At any outsider the other three fours weigh at most \((1620-W)/3\) each by~\eqref{eq:cost}. Substitution of \(H=5670-4W\) into
+\[
+ 405\le 2(405-H)+1620-W
+\]
+gives \(7W\ge9315\), our final contradiction. This proves Theorem~\ref{thm:force}.\finish
+
+\section{Returning to integer multiplicities}
+Suppose at most fourteen blocks of capacity \(k\ge6\) cover all pairs on \(v>T(k)\) points. By the fractional bound \cite{prior001}, \(v=\lfloor23k/7\rfloor\) and \(k\bmod21\in\cE\). At this floor the following table compares the slack with the modular term of Lemma~\ref{lem:price}. The column \(j\) denotes \(k\bmod7\).
+\[
+\begin{array}{c|rrrrrrr}
+j&0&1&2&3&4&5&6\\ \hline
+69k-21v&0&6&12&18&3&9&15\\
+9[4k-v]_3,\ k\equiv j\pmod{21}&0&9&18&0&0&9&18\\
+9[4k-v]_3,\ k\equiv j+7\pmod{21}&18&0&9&18&18&0&9\\
+9[4k-v]_3,\ k\equiv j+14\pmod{21}&9&18&0&9&9&18&0
+\end{array}
+\]
+The modular term exceeds the slack exactly in the nine classes of \(\cE\). Thus Theorem~\ref{thm:force} rules out the cover whenever \(27v\ge88k\).
+
+\newpage
+\paragraph{Checking the endpoint.}
+Set \(s=23k-7v\), so \(0\le s\le6\). We have
+\[
+ 7(27v-88k)=5k-27s.
+\]
+This is positive for \(k\ge33\). For \(6\le k\le32\) only the following capacities have residues in \(\cE\).
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+ k&6&7&11&14&15&18&19&22&23&27&28&32\\ \hline
+ 5k-27s&-105&35&28&70&21&63&14&56&7&0&140&133
+\end{array}
+\]
+Only six escapes. Equality at 27 matters. There \(v=88\) would require \(21\cdot88+18=1866\le1863\), an impossibility. The bound \(T(27)=87\) is attained below. The argument proves the upper bound for every \(k\ge7\).
+
+\paragraph{How to build the fourteen blocks.}
+We include the seeds from \cite{v4} to make the lower bound explicit. Append the masks \(617,713,2633\) to the fourteen Barker masks in Section~\ref{sec:price}. All seventeen meet pairwise. In Table~\ref{tab:seeds}, each entry specifies a number of distinct points with that pattern. Summing a row gives \(T(21+r)\). The entries with bit \(i\) set sum to at most \(21+r\). For instance, block zero uses the odd masks. Rows zero and six give \(3+6+6+6=21\) and \(3+8+8+8=27\), with zero contributions from all three additional masks.
+
+\begin{table}[!ht]\centering
+\caption{Seed multiplicities at capacity \(21+r\). Columns follow the displayed mask order.}
+\label{tab:seeds}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r|r|rrrrrrrrrrrrrr|rrr}
+&&\multicolumn{14}{c|}{Barker patterns}&\multicolumn{3}{c}{additional}\\
+\(r\)&points&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16&17\\ \hline
+0&69&5&3&5&5&5&5&5&5&6&5&5&6&6&3&0&0&0\\
+1&71&5&2&5&5&5&5&5&5&6&5&5&5&7&4&1&1&0\\
+2&74&4&3&5&5&6&5&6&6&7&6&5&7&6&3&0&0&0\\
+3&78&5&3&6&6&6&5&6&6&7&6&5&7&7&3&0&0&0\\
+4&82&6&3&6&6&6&6&6&6&7&6&6&7&7&4&0&0&0\\
+5&85&6&2&6&6&6&6&6&6&8&6&6&5&8&5&1&1&1\\
+6&87&6&3&6&7&6&6&6&7&8&7&6&8&8&3&0&0&0\\
+7&91&6&3&7&7&7&6&7&7&8&7&6&8&8&4&0&0&0\\
+8&95&7&3&7&7&7&7&7&7&8&7&7&8&8&5&0&0&0\\
+9&98&7&3&7&7&7&7&7&7&9&7&7&7&9&5&1&1&0\\
+10&101&7&1&7&7&7&7&7&7&10&7&7&4&10&7&2&2&2\\
+11&104&7&3&8&8&8&7&8&8&9&8&7&9&9&5&0&0&0\\
+12&108&8&3&8&8&8&8&8&8&9&8&8&9&9&6&0&0&0\\
+13&111&8&5&8&8&8&8&8&8&10&8&8&10&9&5&0&0&0\\
+14&114&8&1&8&8&8&8&8&8&11&8&8&5&11&8&2&2&2\\
+15&117&8&3&9&9&9&8&9&9&10&9&8&10&10&6&0&0&0\\
+16&121&9&3&9&9&9&9&9&9&10&9&9&10&10&7&0&0&0\\
+17&124&9&5&9&9&9&9&9&9&11&9&9&11&11&5&0&0&0\\
+18&127&9&4&9&9&9&9&9&9&11&9&9&9&12&7&1&1&1\\
+19&130&9&3&10&10&10&9&10&10&11&10&9&11&11&7&0&0&0\\
+20&134&9&6&9&9&10&10&10&10&12&10&10&12&11&6&0&0&0\\
+\end{tabular}
+\end{table}
+
+Row zero adds 69 points and exactly 21 to every load. At \(k=21+r+21q\) with \(0\le r<21\) and \(q\ge0\), add \(q\) copies of row zero to row \(r\). This works because \(T(k+21)=T(k)+69\). In particular \(90=27+3\cdot21\), so row six and three copies of row zero give \(87+3\cdot69=294\) points.
+
+For \(6\le k<21\), subtract row zero from row \(k\). The entries stay nonnegative except at 10 and 14. There we use the 32-point cover by Rade Belic and Jan de Heer (2001) and the 45-point cover by Michael Dambmann (2008) \cite{archive,v4}. This proves the first part of Theorem~\ref{thm:main}.
+
+\newpage
+\section{When a fifteenth block is necessary}\label{sec:15}
+Take \(k\ge13\) and \(13k<4v,\ 3v\le10k\). Each point must meet \(v-1>3(k-1)\) partners, so it lies in at least four blocks. Thirteen blocks cannot supply \(4v\) memberships. For \(v\le T(k)\), restrict the fourteen-block construction to \(v\) points and enlarge each block to size \(k\). For \(v>T(k)\), fourteen blocks are impossible. We need a construction with fifteen.
+
+\paragraph{A common set of patterns.}
+We use the twenty patterns of Arhan Canli's 70-point construction \cite{canli}, with the replication step of \cite{prior002}. Starting afresh with bits \(0,\ldots,14\), their masks in column order are
+\[
+\begin{gathered}
+ 401,\ 1110,\ 1334,\ 2188,\ 3585,\ 4632,\ 6434,\\
+ 6465,\ 6472,\ 6496,\ 8235,\ 8964,\ 13440,\ 14656,\\
+ 17120,\ 17672,\ 19074,\ 20485,\ 21122,\ 26640.
+\end{gathered}
+\]
+Again every two masks share a bit. Each row of Table~\ref{tab:band} gives a load of at most \(k\) at each bit. The nine initial rows cover \(\lfloor10k/3\rfloor\) points except at \(k=16\), which falls one short.
+
+\begin{table}[!ht]\centering
+\caption{Multiplicities for fifteen blocks, in the mask order above.}
+\label{tab:band}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{r|r|*{20}{r}}
+ \(k\)&points&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16&17&18&19&20\\ \hline
+13&43&3&4&0&3&3&3&3&0&0&1&4&3&3&0&4&3&0&3&0&3\\
+14&46&3&5&0&3&3&3&2&0&1&1&4&3&3&1&5&3&0&3&0&3\\
+15&50&3&6&0&3&3&3&3&0&1&1&5&3&3&1&6&3&0&3&0&3\\
+16&52&3&5&0&4&4&4&1&0&0&3&5&3&4&0&5&3&0&4&0&4\\
+17&56&4&5&0&4&4&4&1&0&0&4&5&4&4&0&5&4&0&4&0&4\\
+18&60&4&6&0&4&4&4&2&0&0&4&6&4&4&0&6&4&0&4&0&4\\
+19&63&4&7&0&4&4&4&2&0&1&3&6&4&4&1&7&4&0&4&0&4\\
+20&66&4&7&1&4&4&4&1&1&1&3&7&4&4&1&6&4&1&4&1&4\\
+21&70&4&8&1&4&4&4&2&1&1&3&8&4&4&1&7&4&1&4&1&4\\ \hline
+9&30&2&3&0&2&2&2&1&0&0&2&3&2&2&0&3&2&0&2&0&2\\
+34&113&7&13&0&7&7&7&5&0&2&4&11&7&7&2&13&7&0&7&0&7\\
+\end{tabular}
+\end{table}
+
+Adding the row for nine raises capacity by nine and order by 30, preserving the required floor. The short row at 16 gives only \(52+30=82\) points at 25. Restart this class at 34 with 113 points. That leaves only 16 and 25. Jan de Heer and Steve Muir supplied fifteen-block covers of 53 points at capacity 16 (2010) and 83 points at capacity 25 (2011) \cite{archive,prior001}. We use each separately. We now have \(\lfloor10k/3\rfloor\) points in all cases. Restriction and padding complete the proof of Theorem~\ref{thm:main}.\finish
+
+\paragraph{The first order.}
+For \(k\ge13\), \(T(k)+1\) always lies in the interval. Indeed, for \(13\le k\le33\) the minima of
+\[
+ 4(T(k)+1)-13k,\qquad 10k-3(T(k)+1)
+\]
+are respectively 1 and 0 by substitution. Both increase by three when \(k\) increases by 21. All smaller orders down to \(k\) can be covered by at most fourteen blocks by restriction and padding. Thus \(T(k)+1\) is the first order requiring fifteen blocks.
+
+\paragraph{Limits of the interval.}
+At \(k=27\), all orders 88 through 90 require fifteen blocks. The attainable order 87 lies below the interval. The upper endpoint gives a guaranteed range. For example, the \href{https://github.com/troytsv/project-lemma/blob/mills-14-v1.0.0/problems/001-mills-number-14/results/pair-coverings.csv}{archived table} records a cover by de Heer and Muir of 81 points with fifteen blocks of size 24 \cite{archive,prior001}, one beyond that range. At \(k=12\) the proposed interval would include 40, where \(C(40,12,2)=16\) by the separate result of \cite{prior002}. Thus the starting capacity 13 cannot be lowered.
+
+\newpage
+\section{Verification and data}
+The Lean statements quantify over labelled points, blocks, sizes and every pair of distinct points. In \texttt{Mills018.Threshold.End27}, the declarations \texttt{maximum\_7} and \texttt{transition} give Theorem~\ref{thm:main}, and \texttt{real\_copy} gives Theorem~\ref{thm:force}. The first order is checked in \texttt{first\_fifteen}. The declaration \texttt{least\_from\_covering\_numbers} takes the two small covering numbers on page 2 as hypotheses.
+
+The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v5.0.0/problems/018-fourteen-block-deficits}{versioned source} and \href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0}{release archive} include the Lean 4.36.0 proofs, their 53 exact statement checks and the design data. The axiom audit allows only propositional extensionality, classical choice and quotient soundness. A separate program reconstructs the blocks and checks every pair using the same designs.
+
+\section*{Statements and Declarations}
+\begingroup\small
+\renewcommand{\paragraph}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed the project. OpenAI Codex systems derived the arguments, constructed and checked examples, formalized the proofs, compared prior work and drafted and revised the text. GPT-6.2 Sol assisted with earlier incidence proofs. Lean checked the proof terms.
+\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
+\paragraph{Competing interests.} The author declares no competing interests.
+\paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\par\endgroup
+\begingroup\small
+\let\lemmaorigbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}%
+  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
+
+
+===== references.bib =====
+@article{mills,
+  author={Mills, W. H.}, title={Covering designs {I}: Coverings by a small number of subsets},
+  journal={Ars Combinatoria}, volume={8}, pages={199--315}, year={1979}
+}
+
+@article{furedi,
+  author={F{\"u}redi, Zolt{\'a}n}, title={Covering pairs by {$q^2+q+1$} sets},
+  journal={Journal of Combinatorial Theory, Series A}, volume={54}, pages={248--271}, year={1990},
+  note={\href{https://doi.org/10.1016/0097-3165(90)90034-T}{doi:10.1016/0097-3165(90)90034-T}}
+}
+
+@article{glv,
+  author={Greig, M. and Li, P. C. and van Rees, G. H. J.},
+  title={Covering designs on 13 blocks revisited}, journal={Utilitas Mathematica},
+  volume={70}, pages={221--261}, year={2006},
+  note={\href{https://combinatorialpress.com/um/vol70/}{Publisher's volume index}}
+}
+
+@misc{barker,
+  author={Barker, Colin}, title={A fourteen-block covering of 69 points by 21-subsets},
+  year={2008}, howpublished={Entry {$C(69,21,2)$} dated 28 December 2008 in D. M. Gordon's
+    \emph{La Jolla Coverings Repository}, version 1.2.1},
+  note={\href{https://doi.org/10.5281/zenodo.24119701}{Versioned construction archive}}
+}
+
+@misc{prior001,
+  author={Valiyaparampil, Troy}, title={The First {Mills} Number on Fourteen Vertices: The {$q=3$} Case of {F\"uredi}'s Conjecture},
+  year={2026}, howpublished={Project Lemma, Problem 001, version 1.0.0},
+  note={\href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0}{Preprint and proof}}
+}
+
+@misc{prior017,
+  author={Valiyaparampil, Troy}, title={Uniqueness at the First {Mills} Number on Fourteen Vertices},
+  year={2026}, howpublished={Project Lemma, Problem 017, version 1.0.0},
+  note={\href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0}{Preprint and proof}}
+}
+
+@article{blv,
+  author={Bate, J. A. and Li, P. C. and van Rees, G. H. J.},
+  title={Finally {$C(19,6,2)=15$}}, journal={Congressus Numerantium},
+  volume={157}, pages={95--102}, year={2002}
+}
+
+@misc{prior002,
+  author={Valiyaparampil, Troy}, title={Pair Coverings at Ratio {$3/10$}: The Exact Value of {$C(40,12,2)$}},
+  year={2026}, howpublished={Project Lemma, Problem 002, version 2.0.0},
+  note={\href{https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0}{Theorem 1 and the ratio-family construction}}
+}
+
+@misc{v4,
+  author={Valiyaparampil, Troy},
+  title={An Exact Eventual Formula for Pair Coverings with Fourteen Blocks},
+  year={2026}, howpublished={Project Lemma, Problem 018, version 4.0.1},
+  note={\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1}{Preprint, formal proofs and seed data}}
+}
+
+@misc{handbook,
+  author={Gordon, Daniel M. and Stinson, Douglas R.},
+  title={Coverings},
+  howpublished={Handbook of Combinatorial Designs, second edition},
+  year={2007},
+  note={\href{https://dmgordon.org/papers/hcd.pdf\#page=4}{Author's copy, Theorem 1.31(11)(d,e)}}
+}
+
+@misc{archive,
+  author={Gordon, Daniel M.}, title={The {La Jolla} Coverings Repository},
+  howpublished={Version 1.2.1, entries for $(32,10,2)$, $(45,14,2)$, $(53,16,2)$, $(81,24,2)$ and $(83,25,2)$},
+  year={2026}, note={\href{https://doi.org/10.5281/zenodo.24119701}{Construction archive}, CC BY 4.0}
+}
+
+@misc{canli,
+  author={Canli, Arhan}, title={A fifteen-block covering for {$C(70,21,2)$}},
+  year={2026}, howpublished={Quantavane},
+  note={\href{https://quantavane.com/results/coverings/c-70-21-2/}{Construction and certificate}}
+}
+
+
+===== End of source =====

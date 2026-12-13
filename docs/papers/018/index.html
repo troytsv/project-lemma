@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen | Project Lemma</title>
-  <meta name="description" content="When does covering every pair take a fifteenth block? Fourteen blocks of 90 points can cover every pair among 294 points. A 295th point requires a fifteenth block. For any block size of at least 13, the formula gives the first number of points that requires fifteen blocks. Lean verifies the fourteen-block formula from capacity seven onward. Two published small cases establish that six is the earliest starting capacity.">
+  <meta name="description" content="The maximum number of points whose pairs fit in fourteen blocks of capacity k is determined for every k ≥ 7. Two published small cases give the least threshold of six. For every k ≥ 13 the first order requiring fifteen blocks is one more than this maximum. At capacity 90 the change is from 294 to 295 points.">
   <meta property="og:title" content="Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen">
-  <meta property="og:description" content="When does covering every pair take a fifteenth block? Fourteen blocks of 90 points can cover every pair among 294 points. A 295th point requires a fifteenth block. For any block size of at least 13, the formula gives the first number of points that requires fifteen blocks. Lean verifies the fourteen-block formula from capacity seven onward. Two published small cases establish that six is the earliest starting capacity.">
+  <meta property="og:description" content="The maximum number of points whose pairs fit in fourteen blocks of capacity k is determined for every k ≥ 7. Two published small cases give the least threshold of six. For every k ≥ 13 the first order requiring fifteen blocks is one more than this maximum. At capacity 90 the change is from 294 to 295 points.">
   <meta property="og:url" content="https://troytsv.github.io/project-lemma/papers/018/">
   <meta property="og:type" content="article">
+  <link rel="alternate" type="text/plain" href="source.txt" title="LaTeX">
   <link rel="canonical" href="https://troytsv.github.io/project-lemma/papers/018/">
   <meta name="citation_title" content="Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen">
   <meta name="citation_author" content="Troy Valiyaparampil">
   <meta name="citation_technical_report_institution" content="Project Lemma">
   <meta name="citation_technical_report_number" content="018">
-  <meta name="citation_publication_date" content="2026/12/12">
+  <meta name="citation_publication_date" content="2026/12/13">
   <meta name="citation_pdf_url" content="https://troytsv.github.io/project-lemma/papers/018/paper.pdf">
   <script type="application/ld+json">
 {
@@ -29,8 +30,8 @@
       "name": "Troy Valiyaparampil"
     }
   ],
-  "datePublished": "2026-12-12",
-  "version": "5.0.0",
+  "datePublished": "2026-12-13",
+  "version": "5.0.1",
   "abstract": "How many points can fourteen blocks of capacity k cover if every two points must occur together? The fractional upper bound is 23k/7. Rounding down gives the answer in twelve residue classes modulo 21. In the other nine classes one must subtract one more point. We prove the formula for every k ≥ 7, settling the thirteen capacities left open by the earlier reduction. Two published small covering numbers make six the least valid starting capacity. We also determine exactly where the covering number changes from fourteen to fifteen throughout 13k/4\u003cv ≤ 10k/3 for k ≥ 13. The key is to force Barker's incidence patterns already at density 88/27.",
   "encoding": {
     "@type": "MediaObject",
@@ -76,61 +77,60 @@ h1, h2 { text-wrap: balance; }
 .edition { margin-top: 1rem; }
 .download { background: #175644; color: white; padding: .48rem 1rem; border-radius: .18rem; text-decoration: none; }
 .download:hover { background: #103e32; text-decoration: underline; }
-.explanation { border: 0; border-left: .2rem solid #997133; padding: .2rem 0 .2rem 1.15rem; margin: 1.5rem 0; }
-.explanation p { margin: 0; }
 .resources { padding-top: .25rem; }
 .resources p { font-size: .93rem; }
 details { margin: .75rem 0; }
 summary { color: #175644; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
 details[open] summary { margin: 0 0 .6rem; }
-section, h2 { scroll-margin-top: 1rem; }
+section, h2, article { scroll-margin-top: 1rem; }
+footer { border-top: 1px solid #c9d0c8; margin-top: 2rem; padding-top: 1rem; font-size: .93rem; }
   </style>
 </head>
 <body>
   <main>
     <nav class="crumbs" aria-label="Project navigation">
-      <a href="../../">Project Lemma</a><a href="../../topics/#pair-coverings">Covering pairs with limited space</a>
+      <a href="../../">Project Lemma</a><a href="../../topics/#pair-coverings">Pair coverings and Mills numbers</a>
       <span>Paper 018</span>
     </nav>
     <header>
       <h1>Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen</h1>
       <p class="byline">Troy Valiyaparampil</p>
-      <p class="details">Preprint · <time datetime="2026-12-12">2026-12-12</time> · Version 5.0.0</p>
-      <div class="edition"><a class="download" href="paper.pdf">Read the paper (PDF)</a>
-        <a href="#verification">Check the proof</a>
-        <a href="https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0">GitHub release and source archive</a>
+      <p class="details"><time datetime="2026-12-12">2026-12-12</time> · Version 5.0.1</p>
+      <div class="edition"><a class="download" href="paper.pdf">PDF</a>
+        <a href="source.txt">LaTeX</a>
+        <a href="#verification">Lean proof</a>
+        <a href="https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.1">Release and source</a>
       </div>
     </header>
     <section aria-labelledby="abstract">
       <h2 id="abstract">Abstract</h2>
       <p>How many points can fourteen blocks of capacity k cover if every two points must occur together? The fractional upper bound is 23k/7. Rounding down gives the answer in twelve residue classes modulo 21. In the other nine classes one must subtract one more point. We prove the formula for every k ≥ 7, settling the thirteen capacities left open by the earlier reduction. Two published small covering numbers make six the least valid starting capacity. We also determine exactly where the covering number changes from fourteen to fifteen throughout 13k/4&lt;v ≤ 10k/3 for k ≥ 13. The key is to force Barker&#x27;s incidence patterns already at density 88/27.</p>
     </section>
-    <section class="explanation" aria-labelledby="question">
-      <h2 id="question">When does covering every pair take a fifteenth block?</h2>
-      <p>Fourteen blocks of 90 points can cover every pair among 294 points. A 295th point requires a fifteenth block. For any block size of at least 13, the formula gives the first number of points that requires fifteen blocks. Lean verifies the fourteen-block formula from capacity seven onward. Two published small cases establish that six is the earliest starting capacity.</p>
-    </section>
     <div class="resources">
-      <p><a href="https://github.com/troytsv/project-lemma/blob/main/problems/018-fourteen-block-deficits/GUIDE.md">Reader’s guide</a> · <a href="https://github.com/troytsv/project-lemma/blob/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5/problems/018-fourteen-block-deficits/solution/PRIORITY.md">Prior work</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions</a> · <a href="../001/">Where the fourteen-machine bound comes from (Paper 001)</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/reading/018-v5-count.md">Why ten patterns are impossible</a></p>
-      <p class="details">This preprint has not undergone independent human peer review.</p>
+      <p><a id="question" href="../../topics/#paper-018">Short explanation</a> · <a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v5.0.1/problems/018-fourteen-block-deficits/GUIDE.md">Reader’s guide</a> · <a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v5.0.1/problems/018-fourteen-block-deficits/solution/PRIORITY.md">Prior work</a> · <a href="../001/">Where the fourteen-machine bound comes from (Paper 001)</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/reading/018-v5-count.md">Why ten patterns are impossible</a></p>
     </div>
     <details id="citation">
       <summary>Cite this version</summary>
-      <p>Troy Valiyaparampil (2026). <cite>Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen</cite>, version 5.0.0.
-        Project Lemma preprint. <a href="https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0">https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0</a></p>
-      <p><a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v5.0.0/problems/018-fourteen-block-deficits/CITATION.cff">Citation file (CFF)</a></p>
+      <p>Troy Valiyaparampil (2026). <cite>Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen</cite>, version 5.0.1.
+        Project Lemma. <a href="https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.1">https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.1</a></p>
+      <p><a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v5.0.1/problems/018-fourteen-block-deficits/CITATION.cff">Citation file (CFF)</a></p>
+      <p><a href="https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.0/fourteen-block-deficits-v5.0.0.pdf">Previous version (v5.0.0 PDF)</a></p>
     </details>
     <section aria-labelledby="verification">
       <h2 id="verification">Formal verification (Lean 4)</h2>
       <p>The maximum number of points whose pairs fit in fourteen blocks of capacity k is determined for every k ≥ 7. Two published small cases give the least threshold of six. For every k ≥ 13 the first order requiring fifteen blocks is one more than this maximum. At capacity 90 the change is from 294 to 295 points.</p>
       <ul>
-        <li><a href="https://github.com/troytsv/project-lemma/blob/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5/problems/018-fourteen-block-deficits/Statement.lean">Read the Lean statements for this release</a>.</li>
-        <li>Open the <a href="https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v5.0.0/problems/018-fourteen-block-deficits/formal">release proof source</a> at <a href="https://github.com/troytsv/project-lemma/commit/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5"><code>4a8fc64e5a10</code></a>.</li>
-        <li><a href="https://github.com/troytsv/project-lemma/blob/main/problems/018-fourteen-block-deficits/publication-actions/v5.0.0.github.release/outcome.json">Tagged release verification record</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/problems/018-fourteen-block-deficits/PUBLICATION.md">Publication record</a> · <a href="https://github.com/troytsv/project-lemma/actions/runs/49027731840/attempts/1">Tagged proof-module audit</a></li>
+        <li><a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v5.0.1/problems/018-fourteen-block-deficits/Statement.lean">Lean statements</a></li>
+        <li><a href="https://github.com/troytsv/project-lemma/tree/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5/problems/018-fourteen-block-deficits/formal">Proof source</a> · <a href="https://github.com/troytsv/project-lemma/commit/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5"><code>4a8fc64e5a10</code></a></li>
+        <li><a href="https://github.com/troytsv/project-lemma/actions/runs/49027731840/attempts/1">Earlier Lean verification</a> · <a href="https://github.com/troytsv/project-lemma/blob/main/editions/README.md">Editorial checks</a> · <a href="https://github.com/troytsv/project-lemma/blob/fourteen-block-deficits-v5.0.1/problems/018-fourteen-block-deficits/PUBLICATION.md">Publication record</a></li>
       </ul>
-      <h3>Axiom &amp; completeness check</h3>
-      <p><a href="https://github.com/troytsv/project-lemma/actions/runs/49027731840/attempts/1">Passed on <code>main</code></a> at <a href="https://github.com/troytsv/project-lemma/commit/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5"><code>4a8fc64e5a10</code></a> (run started <time datetime="2026-12-12">2026-12-12</time>). Lean checked the stated theorem types and found zero <code>sorry</code> placeholders in the audited proof modules. The only permitted axioms were <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
-      <p><a href="https://github.com/troytsv/project-lemma/actions/workflows/fourteen-block-deficits.yml?query=branch%3Amain">Lean workflow runs on main</a></p>
+      <details>
+        <summary>Verification history and axioms</summary>
+        <p>The earlier Lean check covered 53 theorem contracts. This edition reuses that evidence without a new Lean run. The permitted axioms were <code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.</p>
+        <p><a href="https://github.com/troytsv/project-lemma/actions/workflows/fourteen-block-deficits.yml?query=branch%3Amain">Lean workflow runs on main</a></p>
+      </details>
     </section>
+    <footer><a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions and review</a></footer>
   </main>
 </body>
 </html>

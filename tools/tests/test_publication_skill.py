@@ -116,7 +116,9 @@ class PublicationTest(unittest.TestCase):
     def test_scaffold_and_index_replay(self):
         paper = self.problem / "paper"
         for target, asset in [("paper.tex", "manuscript.tex"), ("references.bib", "references.bib")]:
-            self.assertEqual((paper / target).read_bytes(), (SKILL / "assets" / asset).read_bytes())
+            expected = (SKILL / "assets" / asset).read_bytes().replace(b"PAPER_NUMBER", b"002")
+            self.assertEqual((paper / target).read_bytes(), expected)
+        self.assertIn(r"\newcommand{\PLnumber}{002}", (paper / "paper.tex").read_text(encoding="utf-8"))
         with (paper / "references.bib").open("a", encoding="utf-8") as bibliography:
             bibliography.write("\n@book{fixture, title={Fixture}}\n")
         before = (paper / "references.bib").read_bytes()
@@ -136,6 +138,19 @@ class PublicationTest(unittest.TestCase):
             self.assertEqual(contents.count(b"002-second/README.md"), 1)
             self.assertIn(b"001-first/README.md", contents)
         self.assertIn(b"Original narrative.", before[0])
+
+    def test_issued_index_links_are_pinned_and_reversible(self):
+        args = [SKILL / "scripts/problem.py", "--repo", self.repo, "index", self.name,
+                "--title", "Second", "--summary", "A result", "--status"]
+        url = "https://github.com/troytsv/project-lemma"
+        for version in ("1.0.0", "1.0.1", "1.0.1"):
+            self.run_script(*args, f"[v{version}]({url}/releases/tag/second-v{version})")
+            for name in ("README.md", "problems/README.md"):
+                text = (self.repo / name).read_text(encoding="utf-8")
+                self.assertEqual(text.count("002-second/README.md"), 1)
+                self.assertIn(f"]({url}/blob/second-v{version}/problems/002-second/README.md)", text)
+        self.run_script(*args, "Draft")
+        self.assertIn("](problems/002-second/README.md)", (self.repo / "README.md").read_text(encoding="utf-8"))
 
     def test_recover_uncertain_action(self):
         script = SKILL / "scripts/receipts.py"
