@@ -1,5 +1,15 @@
 # Problem 002 publication record
 
+## Version 2.0.1 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/cover-40-12-2-v2.0.1/cover-40-12-2-v2.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/cover-40-12-2-v2.0.1/cover-40-12-2-v2.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision b2a70955](https://github.com/troytsv/project-lemma/tree/b2a7095513f6a0a539264e7745b04f254dc306a2/problems/002-cover-40-12-2/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/46665682010). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+The [original run](https://github.com/troytsv/project-lemma/actions/runs/46578930653) failed. The linked supplemental run verified 42 named statements and their dependencies at b2a70955. Its scope did not extend to a whole-module audit.
+
+## Earlier record
+
 **Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)**
 
 ## GitHub release v2.0.0 · 1 December 2026

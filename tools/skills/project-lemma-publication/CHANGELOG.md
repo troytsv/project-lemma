@@ -1,5 +1,17 @@
 # Skill changelog
 
+## Related papers · 12 December 2026
+
+Check direct dependencies and current summaries at each release, trace errors immediately and consider a synthesis every five new papers. Compare the accessible article abstract with tagged TeX and the issued PDF. Distinguish earlier proof audits from new editorial builds.
+
+## Results and supporting material · 12 December 2026
+
+Keep results and proof links prominent across the website, repository and release notes. Keep explanations, contribution statements and review records accessible without repeating them in each listing.
+
+## Consistent preprint layout · 12 December 2026
+
+New manuscripts include the assigned number, shared title block, running header, subject fields and centered page number. The series check compares the TeX layout and each PDF page with the expected identity. Existing archive checks remain available.
+
 ## Finding papers by subject · 12 December 2026
 
 Carry a reader’s question, exact answer and search terms into the public checkout’s subject index. Check the edition, full abstract, text extraction and links, including a route from the homepage to each paper.

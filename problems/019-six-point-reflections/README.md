@@ -23,4 +23,4 @@ For every prime p≥71 there are exactly 5p(p−1)/2 minimizing subsets. They ar
 
 [Prime classification](formal/PrimeReflections.lean) · [Deletion theorem](formal/SharpDeletion.lean) · [Integer theorem](formal/Reflection019.lean) · [Priority and scope](solution/PRIORITY.md) · [Edition history](PUBLICATION.md)
 
-This is a research preprint. Historical priority remains open to correction. Independent human peer review is pending.
+Historical priority remains open to correction.

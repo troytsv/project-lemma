@@ -1,0 +1,352 @@
+===== paper.tex =====
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{014}
+\newcommand{\PLversion}{1.0.2}
+\usepackage{amsmath,amssymb,amsthm}
+\DeclareMathSizes{10}{10}{8}{7}
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Progression Bounds for Dihedral Difference Bases and the Case of Order 242},
+pdfauthor={Troy Valiyaparampil},
+pdfkeywords={difference bases, dihedral groups, cyclic gaps, arithmetic progressions}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\D}{\Delta}
+\title{Progression Bounds for Dihedral Difference Bases\\and the Case of Order 242}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A difference basis is a subset of a finite group whose quotients cover
+the group. In the dihedral group of order 242, the minimum size is 23
+or 24. It is 24 when the rotation exponents form a coset of the
+order-eleven subgroup. At square rotation order $p^2$ for integers
+$p\ge11$, a basis of size $2p+1$ with either part enclosed by a
+unit-step progression must leave at least
+$(p-3\lfloor\sqrt p\rfloor-7)/4$ positions in that progression unused.
+The mixed-sum count forces certain rotation differences to span
+two consecutive gaps. At order 242 this gives six explicit
+progression-length bounds for putative bases of size 23.
+\end{abstract}
+\PLsubjects{difference bases, dihedral groups, cyclic gaps, arithmetic progressions}{05B10, 11B13, 20D60}
+
+\section{The size question}
+
+Write $D_{2n}$ for the dihedral group with $n$ rotations and $\D(G)$
+for the least size of a set $S\subseteq G$ with $SS^{-1}=G$.
+Banakh and Gavrylkiv proved
+$2\sqrt n\le\D(D_{2n})\le2\D(\Z/n\Z)$ and computed exact values
+through group order 80 \cite[Corollary~3 and Table~2]{BG}. For odd
+primes $p$, Project Lemma Problem 007 raised the lower bound at
+$n=p^2$ to $2p+1$ and exhibited equality at $p=7$ \cite{PL7}.
+Its equality obstruction builds on cyclic factorization and Hoffman's
+transversal argument \cite{Hoffman}.
+
+\begin{theorem}\label{order}
+For the dihedral group of order 242,
+\[
+                  23\le\D(D_{242})\le24.
+\]
+Among difference bases whose rotation exponents form an entire coset
+of $11\Z/121\Z$, the least size is 24.
+\end{theorem}
+
+An explicit basis attaining the upper bound has the eleven rotations
+with exponents in $11\Z/121\Z$ and thirteen reflections with exponents
+\[
+              4,22,23,28,31,35,43,57,63,73,79,80,82 .
+\]
+The finite exclusion for the second assertion occupies Section~\ref{sec:finite}.
+Section~\ref{sec:gaps} treats both parts of an arbitrary basis without
+a coset hypothesis.
+
+\section{Exponents in a short progression}\label{sec:gaps}
+
+In $\Z/n\Z$ a progression of unit step has the form
+$c+u\{0,1,\ldots,m-1\}$ with $u$ invertible. We take $1\le m\le n$
+when counting unoccupied positions. Let $a$ be the size of the
+rotation or reflection component contained in the progression, and
+write $h=m-a$. A progression can enclose either component.
+
+\begin{theorem}\label{span}
+Let $p\ge11$ be an integer and let $S$ be a difference basis of
+size $2p+1$ in $D_{2p^2}$. Every unit-step progression enclosing either
+component satisfies
+\[
+                   p\le 4h+3\lfloor\sqrt p\rfloor+7.
+\]
+More explicitly, if $t$ is a positive integer and $p\ge36t^2$, then
+$tp\le4th+p$. In particular $\liminf h/p\ge1/4$ along any such
+sequence with $p\to\infty$.
+\end{theorem}
+
+\begin{theorem}\label{finite}
+For a difference basis of size 23 in $D_{242}$, the cardinality $a$
+of either component and the length $m$ of any enclosing unit-step
+progression satisfy the following bounds.
+\[
+\begin{array}{c|rrrrrr}
+   a & 9 & 10 & 11 & 12 & 13 & 14 \\
+   \hbox{lower bound on }m & 11 & 12 & 13 & 15 & 18 & 25
+\end{array}
+\]
+These are all possible component sizes allowed by the mixed-sum count.
+\end{theorem}
+
+\subsection*{Covering sums and differences}
+Put $R=\Z/n\Z$. With one exponent set negated if required by the
+choice of group generators, the reflection and rotation conditions are
+\[
+                 A+B=R,\qquad (A-A)\cup(B-B)=R.
+\]
+These conditions are symmetric in $A,B$. Translating either set or
+applying the same unit multiplier to both preserves them. We can
+therefore take the enclosed component as $A\subseteq[0,m-1]$.
+Write $a=|A|$, $b=|B|$ and $e=ab-n$. Every residue occurs among
+the mixed sums, so $e\ge0$.
+
+List $B$ in cyclic order, with positive clockwise gaps $g_i$ including
+the gap across zero. The intervals $y+[0,m-1]$ with $y\in B$ cover $R$,
+so $g_i\le m$. On the unwrapped arc, consecutive length-$m$ intervals
+share $d_i=m-g_i$ positions (Figure~\ref{fig:gaps}). Hence
+\[
+            \sum_i d_i=bm-n=bh+e,\qquad
+            \sum_i(d_i+d_{i+1})=2(bh+e).                 \tag{1}
+\]
+Consider four distinct consecutive centers on a clockwise arc of length
+at most $k<n$. Starting at the first center, their translates of $A$
+lie in positions $0$ through $k+m-1$. They occupy at most $k+m$
+residues. The other $b-4$ translates contribute at most $(b-4)a$,
+giving $n\le k+m+(b-4)a$ and hence $4a\le k+m+e$.
+
+Now take an integer $k$ satisfying
+\[
+               m<k\le n-m,\qquad k+m+e<4a.             \tag{2}
+\]
+The first condition puts $k$ outside $A-A$, whose residues come from
+$[-(m-1),m-1]$. Hence two centers of $B$ have clockwise difference $k$.
+One gap is too short. An arc of at least three gaps would contain the
+four centers excluded by the second condition. The arc therefore
+comprises exactly two consecutive gaps, so $2m-k=d_i+d_{i+1}$ for
+some $i$.
+Counting differences according to their order in a sequence also
+appears in classical Sidon-set bounds \cite[\S2]{BFR}. Here the
+coverage of the mixed sums forces the order to equal two.
+
+\begin{figure}[!htb]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(360,66)
+  \put(79,54){\makebox(0,0)[l]{\small Clockwise arc in $B$}}
+  \qbezier(45,55)(23,55)(23,33)
+  \qbezier(23,33)(23,11)(45,11)
+  \qbezier(45,55)(67,55)(67,33)
+  \qbezier(67,33)(67,11)(45,11)
+  \put(45,55){\makebox(0,0){$\bullet$}}
+  \put(67,33){\makebox(0,0){$\bullet$}}
+  \put(45,11){\makebox(0,0){$\bullet$}}
+  \put(45,33){\makebox(0,0){$\circlearrowright$}}
+  \put(44,63){\makebox(0,0){$y_i$}}
+  \put(73,33){\makebox(0,0)[l]{$y_{i+1}$}}
+  \put(42,2){\makebox(0,0){$y_{i+2}$}}
+  \put(68,47){\makebox(0,0)[l]{$g_i$}}
+  \put(68,20){\makebox(0,0)[l]{$g_{i+1}$}}
+  \put(109,7){\makebox(0,0)[l]{$k=g_i+g_{i+1}$}}
+  \put(267,54){\makebox(0,0){\small Enclosing progression for $A$}}
+  \put(184,33){\rule{71pt}{.35pt}}
+  \put(263,33){\rule{86pt}{.35pt}}
+  \multiput(184,33)(15,0){5}{\makebox(0,0){$\bullet$}}
+  \multiput(274,33)(15,0){6}{\makebox(0,0){$\bullet$}}
+  \put(259,33){\makebox(0,0){$\circ$}}
+  \put(184,23){\makebox(0,0){$0$}}
+  \put(349,23){\makebox(0,0){$11$}}
+  \put(267,7){\makebox(0,0){$m=12,\ a=11,\ h=1$}}
+\end{picture}
+\caption{Two consecutive clockwise gaps and an example enclosing
+progression. The open mark shows an unused position.}
+\label{fig:gaps}
+\end{figure}
+
+\subsection*{Summing the forced deficits}
+Assume first that $3m\le n$ and put $u=\max(0,3m+e-4a)$.
+For each integer $u<j<m$, the choice $k=2m-j$ satisfies (2).
+The entries $d_i+d_{i+1}$ therefore include every such $j$. Summing
+$0,\ldots,m-1$ and using (1) gives
+\[
+                 m^2\le u(u+1)+m+4(bh+e).               \tag{3}
+\]
+When $u\ge m-1$ the same inequality follows from the empty requirement.
+For any $m$ the internal differences of $A$ realize at most $2m-1$
+values, and the nonzero differences of $B$ have at most $b(b-1)$
+ordered representations. Consequently
+\[
+                      n\le 2m-1+b(b-1).                 \tag{4}
+\]
+
+At $n=121$, the integers $a+b=23$ and $ab\ge121$ give precisely
+$9\le a\le14$. Substituting $e=ab-121$ in (3)--(4) and checking
+$a\le m<25$ proves Theorem~\ref{finite}; every tested length satisfies
+$3m\le121$. For instance $a=14$ gives $b=9$, so (4) already
+requires $121\le2m-1+72$, or $m\ge25$. For $a=11,m=12$ one has
+$b=12$, $h=1$ and $e=11$. Condition (2) forces the clockwise
+differences $13\le k\le20$ to come from two gaps. Their deficit sums
+$2m-k$ are the eight distinct values $4,\ldots,11$. These values total
+60, but (1) gives a total of only $2(12\cdot1+11)=46$ over all
+consecutive gap pairs. Thus $m=12$ is impossible in this case.
+
+For general $p$ the two sizes are $p-r$ and $p+1+r$ in some order,
+where $r\ge0$ and $r(r+1)\le p$. In particular
+$e=p-r(r+1)\le a$ and $u\le3h$. When $3m\le p^2$, (3) implies
+\[
+                  m^2\le4(bh+e)+m+3h(3h+1).            \tag{5}
+\]
+Let $d=\max(b-a,0)$. We claim that $a\le4h+d+6$. Otherwise
+$4h<a$ and $8h^2\le2ah$. Expanding (5) with $m=a+h$ then gives
+$a^2\le4bh+6a$. But $4h+d+6<a$ implies
+$(a+d)(4h+d+6)<a(a+d)$, whence $4bh+6a<a^2$. This contradiction
+yields $p\le4h+3r+7$ for either choice of the enclosed component.
+If $3m>p^2$, the same bound follows directly from $a\le2p+1$ and
+$p\ge11$. Finally $r\le\lfloor\sqrt p\rfloor$. If $36t^2\le p$,
+then $6tr\le p$ and $14t\le p$, so $3tr+7t\le p$. Multiplication
+by $t$ proves the remaining assertion of Theorem~\ref{span}.
+
+\section{The order-eleven subgroup}\label{sec:finite}
+
+Translate the rotation exponents to $H=11\Z/121\Z$. For a basis
+of size 23 the twelve reflection exponents must meet all eleven
+$H$-cosets. Exactly one residue class occurs twice. Translate it to
+residue zero and send one of its two entries to zero. Their difference
+is $11v$ with $v$ a unit modulo eleven. Scaling by a unit sends the
+second entry to 11. A further unit congruent to one modulo eleven
+sends the representative in residue one to 1 and fixes 0 and 11.
+Thus it suffices to consider
+\[
+   B=\{0,11,1\}\ \cup\ \{i+11x_i:2\le i\le10\},
+          \qquad x_i\in\{0,\ldots,10\}.                 \tag{6}
+\]
+A basis would need every residue outside $H$ in $B-B$. For each
+of the five residue differences $1,\ldots,5$ modulo eleven, all eleven
+lifts must occur. The opposite five differences follow by negation.
+This is a covering condition with repeated differences allowed.
+Hoffman's obstruction for a perfect transversal and the eleven-mark
+modular Golomb ruler exclusions impose different multiplicities
+\cite{Hoffman,BS}.
+
+The finite proof partitions (6) by the first four digits. For each
+of the $11^4$ prefixes, a bit position represents one of the $11^5$
+suffixes. Each required lift gives a mask of suffixes that realize it
+as an ordered difference. A normalized basis must have its bit in every
+one of the 55 masks. Lean checks that the final intersection is empty
+for every prefix and proves that every physical candidate has the
+normalized form. An independent program prunes a prefix only after it
+has spent more repetitions in a residue class than full coverage permits.
+A second check enumerates first-difference sequences. Both exclude
+coverage at eleven and recover solutions at seven.
+
+For the 24-element construction in Theorem~\ref{order}, the checked
+quotients give all 242 elements directly. The lower bound 23 follows
+from Problem 007. The argument above excludes this last size in the
+coset class, proving its exact minimum. The lower bound for the
+unrestricted class could still be attained using a different rotation set.
+
+\section*{Sources and verification}
+Haanp\"a\"a computed minimum difference covers in abelian groups up
+to order 127 and reports agreement with Wiedemann's cyclic computations
+\cite[\S5]{Haanpaa}. An ordinary cyclic difference cover requires one
+set to cover the internal differences. The two sets in the dihedral
+problem can supply different rotations and must also cover the mixed
+sums. The literature search did not locate Theorems~\ref{span}
+or~\ref{finite}, or the constrained minimum in Theorem~\ref{order}.
+Historical priority remains uncertain.
+
+\paragraph{Data availability.}
+The \href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-242-v1.0.1/problems/014-dihedral-difference-bases-242}{tagged source}
+contains the explicit basis, two independent finite searches, the Lean
+sources and theorem contracts, the pinned library manifest and the
+instructions for a clean replay. A separate checker interprets the
+group elements as permutations of the regular polygon. The
+\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.1}{version 1.0.1 release}
+includes the earlier manuscript, the source archive and checksums.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil directed the investigation and requested
+formal verification and a review of priority.
+AI systems in OpenAI Codex selected the order-242 case, developed
+the gap argument, found the 24-element bases, wrote and cross-checked
+the finite searches, formalized the results in Lean, reviewed the
+literature and drafted and revised the manuscript. Lean checked the
+proof terms.
+\paragraph{Funding.} No external funding was received for this research.
+The author used personally funded computing resources and a commercially
+available AI subscription.
+\paragraph{Competing interests.} The author declares no competing interests.
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
+
+
+===== references.bib =====
+@article{BG,
+  author = {Banakh, Taras and Gavrylkiv, Volodymyr},
+  title = {Difference bases in dihedral groups},
+  journal = {International Journal of Group Theory},
+  volume = {8}, number = {1}, pages = {43--50}, year = {2019},
+  note = {\href{https://doi.org/10.22108/ijgt.2017.21612}{doi:10.22108/ijgt.2017.21612}}
+}
+@misc{PL7,
+  author = {Valiyaparampil, Troy},
+  title = {Difference Bases in Dihedral Groups of Prime-Square Rotation Order},
+  year = {2026},
+  note = {Project Lemma 007, v1.0.0. \href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.0}{Preprint and formal proofs}}
+}
+@article{Hoffman,
+  author = {Hoffman, Alan J.}, title = {Cyclic affine planes},
+  journal = {Canadian Journal of Mathematics}, volume = {4},
+  pages = {295--301}, year = {1952},
+  note = {\href{https://doi.org/10.4153/CJM-1952-026-8}{doi:10.4153/CJM-1952-026-8}}
+}
+@article{Haanpaa,
+  author = {Haanp{\"a}{\"a}, Harri},
+  title = {Minimum sum and difference covers of abelian groups},
+  journal = {Journal of Integer Sequences}, volume = {7},
+  year = {2004}, note = {\href{https://cs.uwaterloo.ca/journals/JIS/VOL7/Haanpaa/haanpaa.pdf}{Article 04.2.6}}
+}
+@misc{BFR,
+  author = {Balogh, J{\'o}zsef and F{\"u}redi, Zolt{\'a}n and Roy, Souktik},
+  title = {An upper bound on the size of {Sidon} sets},
+  year = {2021}, note = {\href{https://arxiv.org/abs/2103.15850v1}{arXiv:2103.15850v1}}
+}
+@misc{BS,
+  author = {Buratti, Marco and Stinson, Douglas R.},
+  title = {New results on modular {Golomb} rulers, optical orthogonal codes and related structures},
+  year = {2020}, note = {\href{https://arxiv.org/abs/2007.01908v2}{arXiv:2007.01908v2}, Table~1}
+}
+
+
+===== End of source =====

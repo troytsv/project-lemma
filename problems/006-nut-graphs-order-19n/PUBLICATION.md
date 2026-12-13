@@ -1,5 +1,13 @@
 # Publication record
 
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/nut-graphs-order-19n-v1.0.2/nut-graphs-order-19n-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/nut-graphs-order-19n-v1.0.2/nut-graphs-order-19n-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-19n-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 35e8778b](https://github.com/troytsv/project-lemma/tree/35e8778b4b24f46c6707424d4b0b7e792771118c/problems/006-nut-graphs-order-19n/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48891685658/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 The neighbour counts at a triangle label and a rook label explain the full-support kernel vector and the two vertex degrees.

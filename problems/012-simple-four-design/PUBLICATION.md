@@ -1,5 +1,13 @@
 # Publication record
 
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.2/simple-four-design-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.2/simple-four-design-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision debb65bd](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/012-simple-four-design/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 An eight-point example shows how the pair omitted by a block encodes the four-sets it contains. The introduction locates the symmetry, parity and cyclic incidence results.

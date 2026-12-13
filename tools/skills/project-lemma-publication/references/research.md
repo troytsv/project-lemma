@@ -1,6 +1,18 @@
 # Research and manuscript checks
 
-For a new investigation run `python <skill>/scripts/problem.py --repo <checkout> new <slug> --title "<title>"`. It copies the installed [manuscript](../assets/manuscript.tex), [bibliography starter](../assets/references.bib) and [publication record](../assets/publication.md). The manuscript defaults to the published Problem 001 style from `mills-14-v1.0.0:problems/001-mills-number-14/paper/paper.tex`. Adapt the mathematical sections to the argument. Repeating the same slug returns its existing directory. Reconcile the title and next number with current main before publishing. Keep formal/, certificates/, verification/, results/ and research/ with the investigation when they have content. Reuse existing files for an ongoing investigation.
+For a new investigation run `python <skill>/scripts/problem.py --repo <checkout> new <slug> --title "<title>"`. It copies the installed [manuscript](../assets/manuscript.tex), [bibliography starter](../assets/references.bib) and [publication record](../assets/publication.md). The new file includes its assigned number and the series layout inline. Adapt the mathematical sections to the argument. Repeating the same slug returns its existing directory. Reconcile the title and next number with current main before publishing. Keep formal/, certificates/, verification/, results/ and research/ with the investigation when they have content. Reuse existing files for an ongoing investigation.
+
+## Series layout
+
+The [manuscript](../assets/manuscript.tex) is the single layout source for Project Lemma preprints. For an existing paper, copy its header block through the line “% End Project Lemma series layout” into the start of paper.tex. Remove superseded class, geometry and page-style definitions. Preserve proof packages, title metadata, labels, links and mathematical inputs. Keep the complete block inline so archives build without an installed skill or external style file.
+
+Follow the template for \PLnumber, \PLversion, title, author, affiliation, date, \maketitle and \PLsubjects. Use the three-digit paper number and a bare three-part version. Keep the literal abstract in paper.tex for the website. Balance the title across semantic phrases. Set each paper’s keywords and MSC entries from its subject. Use “Statements and Declarations” with the actual applicable disclosures. Confirm personal statements for the investigation. Adapt proof organization and table sizes to the argument. Keep margins, type sizes, section styling and folios uniform.
+
+Use only the project name, paper number, manuscript date and version in the running header. Identify the document type in the article citation and the review status in the publication record. Never imply submission, acceptance or review from a release, Lean verification or registry entry. Avoid routine “review pending” notices in the paper. State who did what, including AI contributions, and keep proof limits, attribution and applicable disclosures precise. Give each fact once where it matters. Follow any venue requirements in its separate export.
+
+Keep internal status in the working directory or review record. Typeset the intended edition from the start, with its actual date and version. Check the opening, headers, footers and metadata for internal labels and placeholders. Run `python <skill>/scripts/check_edition.py paper.pdf --version X.Y.Z --series NNN` on the proposed upload alongside paper.tex with pypdfium2. The historical version-only screen accepts pypdf too. Inspect the rendered title, page turns, tables, references and final page. Recheck page citations after layout changes. Repeat on corrected bytes and bind the reviewed digest to the package.
+
+## Mathematical review
 
 | Question | Evidence to obtain |
 | --- | --- |

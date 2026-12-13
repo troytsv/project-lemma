@@ -1,5 +1,13 @@
 # Publication record
 
+## Version 1.0.1 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/latin-rectangle-imbalance-v1.0.1/latin-rectangle-imbalance-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/latin-rectangle-imbalance-v1.0.1/latin-rectangle-imbalance-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-imbalance-v1.0.0)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 289e0e45](https://github.com/troytsv/project-lemma/tree/289e0e4540915fdb0b204f813cf97f626695fff9/problems/010-latin-rectangle-imbalance/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/47983628916/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.0 · 1 December 2026
 
 **Manuscript.** A Uniform Cubic Lower Bound for Latin Rectangle Imbalance, by Troy Valiyaparampil, independent researcher. The manuscript credits Li and Ganesh for the prior asymptotic bounds and TrureTuring for the cut-energy method. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)

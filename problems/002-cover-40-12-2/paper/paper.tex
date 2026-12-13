@@ -1,27 +1,48 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.87in]{geometry}
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{002}
+\newcommand{\PLversion}{2.0.1}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
   pdftitle={Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)},
   pdfauthor={Troy Valiyaparampil},
-  pdfsubject={Project Lemma Problem 002, version 2.0.0},
+  pdfsubject={Project Lemma Problem 002, version 2.0.1},
   pdfkeywords={covering designs, pair coverings, extremal set theory, computer-assisted proofs}
 }
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\title{Pair Coverings at Ratio 3/10:\\
-The Exact Value of \(C(40, 12, 2)\)}
+\title{Pair Coverings at Ratio 3/10:\\The Exact Value of \(C(40, 12, 2)\)}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{30 November 2026 \enspace$\cdot$\enspace Version 2.0.0}
+\date{12 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 The covering number \(C(40,12,2)\) is sixteen. Doubling a known covering gives the upper bound. For the lower bound, an incidence argument reduces a hypothetical fifteen-block cover to twenty rank-four points in one of sixteen marked layouts. Lean checks the reduction, the finite certificates that exclude every layout, and the final implication for arbitrary covers. We obtain the exact family \(C(10s,3s,2)\) for every positive integer \(s\). A separate theorem gives the minimum number of capacity-\(12s\) blocks covering all cross pairs between sets of sizes \(16s\) and \(20s\). The minimum is nine if \(3\mid s\) and ten otherwise, with uniform block occupancies and unique cross-pair coverage in the nine-block case. Both the family and the bipartite theorem are verified in Lean.
 \end{abstract}
-\noindent\textbf{Keywords}\quad covering designs, pair coverings, extremal set theory, computer-assisted proofs\\
-\textbf{Mathematics Subject Classification (2020)}\quad Primary 05B40, Secondary 05-08, 68V20
+\PLsubjects{covering designs, pair coverings, extremal set theory, computer-assisted proofs}{Primary 05B40, Secondary 05-08, 68V20}
 
 \section{Statement and setting}
 A pair covering consists of \(k\)-element subsets of a \(v\)-element point set such that every pair of distinct points lies in a common subset. Let \(C(v,k,2)\) denote the minimum number of blocks. For fifteen hypothetical blocks label their coordinates \(1,\ldots,15\). The \emph{type} of a point is the set of coordinates containing it, and its \emph{rank} is its replication number.
@@ -46,7 +67,7 @@ Any two first sides have total size at most \(12+\sqrt8<16\). Every second-side 
 
 Eleven pairwise linearly intersecting four-types would occupy thirteen coordinates. Indeed, no coordinate has degree above four, and the deficit sum on each line relative to degree four is two. Counting incidences and deficits gives one coordinate of degree two, six of degree three and six of degree four. Each degree-four coordinate is collinear with all twelve others. Any three coordinates then hit at most ten of the eleven lines. All forty points would need four memberships on those thirteen coordinates, exceeding their 156 slots. Thus \(d\le10\).
 
-For the five- through ten-line catalogues, four lines through one coordinate leave four disjoint triples. Each other line is a word in four ternary symbols, and two words must agree in one position. Enumerating cliques and identifying relabelings gives the pencil classes. Without a pencil, coordinates of degree three are edge-disjoint triangles on the line indices. Remaining pairs are degree-two coordinates, and private coordinates complete the lines to size four. These enumerations and their independent isomorphism checks are in \texttt{checkpoint2/enumeration}. For ten doubled types, Lean checks more: after two transversal words are normalized, thirteen words can extend them, and exactly seventy four-word completions form a clique. For each completion the kernel checks a relabeling to one of the two representatives and applies its integer prices. These prices exclude ten doubled types. Lean also checks the complete eight- and nine-line catalogues, including their relabeling to arbitrary doubled types. Each catalogue has three representatives. Two of the nine-line representatives and one of the eight-line representatives are excluded by integer prices. The second eight-line representative is excluded by a tree of complementary cuts with 27 price leaves. The remaining representative at each size is excluded by affine incidence bounds. These exclusions give an upper bound of seven doubled types. Lean then excludes all five normalized seven-line cores under the exact-seven hypothesis. In that case, each additional rank-four type has multiplicity one, and higher-rank points jointly use at most twenty incidences above rank four. The kernel checks state transitions and the price, capacity, and cardinality bounds at the leaves. Thus any cover by fifteen blocks of capacity twelve has at most six doubled types. Full blocks allow a stronger bound. Lean normalizes all six doubled types and eliminates the four six-line cores. For the first three, the verified packing searches either rule out the required singleton low rows or reach a complete set of twenty low points. The remaining twenty points then have rank five. The terminal tests rule out that rank-five population by its allowable masks, excess budgets or coordinate capacity. At the final leaf of the third core, every eligible rank-five mask uses one block with only four places left. The fourth core is excluded by the graded price checker. Therefore a full cover would have at most five doubled types and, by the earlier lower bound, at least two.
+For the five- through ten-line catalogues, four lines through one coordinate leave four disjoint triples. Each other line is a word in four ternary symbols, and two words must agree in one position. Enumerating cliques and identifying relabelings gives the pencil classes. Without a pencil, coordinates of degree three are edge-disjoint triangles on the line indices. Remaining pairs are degree-two coordinates, and private coordinates complete the lines to size four. These enumerations and their independent isomorphism checks are in \texttt{checkpoint2/enumeration}. For ten doubled types, Lean checks more: after two transversal words are normalized, thirteen words can extend them, and exactly seventy four-word completions form a clique. For each completion the kernel checks a relabeling to one of the two representatives and applies its integer prices. These prices exclude ten doubled types. Lean also checks the complete eight- and nine-line catalogues, including their relabeling to arbitrary doubled types. Each catalogue has three representatives. Two of the nine-line representatives and one of the eight-line representatives are excluded by integer prices. The second eight-line representative is excluded by a tree of complementary cuts with 27 price leaves. The remaining representative at each size is excluded by affine incidence bounds. These exclusions give an upper bound of seven doubled types. Lean then excludes all five normalized seven-line cores under the exact-seven hypothesis. In that case, each additional rank-four type has multiplicity one, and higher-rank points jointly use at most twenty incidences above rank four. The kernel checks state transitions and the price, capacity, and cardinality bounds at the leaves. Thus any cover by fifteen blocks of capacity twelve has at most six doubled types. Full blocks allow a stronger bound. Lean normalizes all six doubled types and eliminates the four six-line cores. For the first three, the verified packing searches either rule out the required singleton low rows or reach a complete set of twenty low points. The remaining twenty points then have rank five. The terminal tests rule out that rank-five population by its allowable masks, excess budgets or coordinate capacity. At the final leaf of the third core, every eligible rank-five mask uses one block with only four places left. The fourth core is excluded by the graded price checker. Therefore a full cover would have at most five doubled types and, by the matching and trace arguments summarized at the end of Section~\ref{weighted}, at least two.
 
 For small cores the search enumerates four-subsets meeting every fixed type and remaining inside every point's excess budget. Lean proves that triple intersections form a matching on distinct low types. If two partners miss the same pivot block, their rows coincide. Otherwise their forced exclusive groups have total size \(18\le s\le19\). Each of the other two exclusive groups \(G\) satisfies \(7|G|\le54+3t_G\), where \(t_G\) counts its memberships in the two forced residual blocks. These two groups contain at least \(36-s\) points and have at most \(22-s\) such memberships together. Thus \(7(36-s)\le108+3(22-s)\), forcing \(s\ge20\). The supplement proves the group inequality by counting low-point meetings on the nine ordinary residual blocks. Together with the strict mean overlap bound below, matching forces a doubled low type in every full cover. Each matched pair has types \(S+a,S+b\), where \(|S|=3\). Blocks \(a,b\) share at least eight higher-rank points, or ten if one type is doubled. For example, the other type uses two of the pivot's five excess units and misses \(a\), so at least eight partners in \(a\) meet the pivot only there. They must belong to \(b\). A rank-four point cannot belong to two blocks with at least seven common points, since its other six partners in their intersection would already consume six excess units. For a doubled partner the corresponding count gives ten. These tests constrain the selected low points even if further low points are omitted.
 
@@ -132,6 +153,8 @@ Doubled types & Catalogue entries & Positions of the doubled types\\\midrule
 For exactly two or three doubles, the two marked lines have the minority multiplicity, and the line permutations preserve this distinction. Each eight-entry catalogue loses its two pencil layouts, one by the distinct-exterior argument and one by the transverse argument. For exactly four doubles, the fifth line is the unique singleton. Of the six catalogue entries, Theorem~\ref{pencil} rules out the one with four doubled rays, and the transverse argument rules out the one with three doubled rays and a doubled transverse type. The resulting 16 marked layouts come from two five-row geometries up to relabeling when the marks are ignored. Section~\ref{certified-exclusion} excludes all sixteen layouts.
 
 \subsection{The certified finite exclusion}\label{certified-exclusion}
+The eight residual designs fix seven points, including both copies of two doubled types. Twins of the other three points, if present, lie among the 33 remaining points. Here the sixteen layouts mark \emph{all} doubled types among the five fixed types. We need only a sample of rank-four points.
+
 Pad the hypothetical cover to full blocks and retain all \(5+d\) physical copies of the five fixed types. At least twenty points have rank four, so extend the protected set to a sample of exactly twenty. The \(15-d\) extra points have distinct singleton types, since the marking contains every doubled type. A four-subset of the fifteen block coordinates is stored as an integer mask. The checker keeps the fixed rows with their physical multiplicities and uses a set of masks for the extras.
 
 Every subsample has pairwise-intersecting rows, column loads at most twelve, and self-inclusive excess at most eight per row. Distinct types with triple intersections form a matching. If two types \(S+a,S+b\) share a triple \(S\), no low point can occupy both \(a\) and \(b\), and each differing column's low load plus twice the number of sampled points through \(S\) is at most eight. Lean proves that the corresponding tests accept every prefix of an actual sample.
@@ -224,12 +247,12 @@ A complementary reduction describes four residual covering problems. Remove the 
 Each graph admits a twelve-block cover. The equal-pair example comes from removing four blocks of the historical doubled construction. Point exchanges give covers of the other three graphs. Conversely, lifting any residual cover with \(b\) blocks gives \(4+b\) blocks on forty points, so the verified fourteen-block lower bound gives \(b\ge11\). The separate residual bounds give eleven or twelve. With the forty-point exclusion, the minimum is twelve in each case.
 
 \section{Verification, provenance and priority}
-The top-level module \texttt{Problem002.lean} proves the fifteen-block exclusion, the forty-point equality and the full ratio classification. The independent statement contracts check the capacity-twelve indexed model, its agreement with the usual covering number, and every positive scale in the family. The module \texttt{OriginalFrameFinal.lean} proves the exclusion again by combining the exchange-forest bounds with the \(13/70\) weighted inequality. The scaled cross-pair optimum and its equality conditions have a separate proof in \texttt{BipartiteExact.lean}. Lean 4.36.0 checks the proof terms. The axiom audit permits \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separately implemented conventional search cross-checks the finite exclusion. The manuscript has not undergone independent human peer review.
+The top-level module \texttt{Problem002.lean} proves the fifteen-block exclusion, the forty-point equality and the full ratio classification. The independent statement contracts check the capacity-twelve indexed model, its agreement with the usual covering number, and every positive scale in the family. The module \texttt{OriginalFrameFinal.lean} proves the exclusion again by combining the exchange-forest bounds with the \(13/70\) weighted inequality. The scaled cross-pair optimum and its equality conditions have a separate proof in \texttt{BipartiteExact.lean}. Lean 4.36.0 checks the proof terms. The axiom audit permits \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separately implemented conventional search cross-checks the finite exclusion.
 
 Replication and excess-matrix methods have established precedents \cite{horsley,greig}; Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. We found no earlier exact result at \((40,12,2)\) or classification in this form. The full texts of Todorov's 1986 proceedings paper and 1989 article \cite{todorov86,todorov89} and of Mills's 1979 paper \cite{mills79} were unavailable for this review. Historical priority remains open. The area argument and grid model have precedents. We located no earlier exact divisibility classification for arbitrary subsets with these parameters.
 
 \paragraph{Data and code availability.}
-The archive \nolinkurl{cover-40-12-2-v2.0.0-sources.zip} contains the Lean
+The proof archive \nolinkurl{cover-40-12-2-v2.0.0-sources.zip} contains the Lean
 proofs, dependency manifest, certificates, independent replay programs,
 source audit and build instructions. The public
 \href{https://github.com/troytsv/project-lemma}{Project Lemma repository}

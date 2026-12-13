@@ -1,5 +1,13 @@
 # Publication record
 
+## Version 3.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.2/two-row-latin-imbalance-v3.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.2/two-row-latin-imbalance-v3.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision a66db2db](https://github.com/troytsv/project-lemma/tree/a66db2db0de96aa5bce8022cb7e84a45a98725ce/problems/011-two-row-latin-imbalance/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48885948830/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 3.0.1 · 11 December 2026
 
 A worked cell shows why the diagonal that cuts the square must be checked in addition to its corners. The certificate checks 2,401 knots and 32 cut cells. The finite theorem applies at positive orders divisible by 48. Its consequence for the real limit uses Li and Ganesh’s convergence theorem.

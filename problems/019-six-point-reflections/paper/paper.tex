@@ -1,10 +1,31 @@
+% Project Lemma series layout 1
 \documentclass[11pt,letterpaper]{article}
-\usepackage[hmargin=1in,top=.92in,bottom=.91in,headheight=14pt,headsep=12pt]{geometry}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{019}
+\newcommand{\PLversion}{2.0.1}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Reflections of Six Progression-Free Points in Prime Fields},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma 019, preprint version 2.0.0, 12 December 2026},pdfkeywords={sums of dilates, inverse additive problems, progression-free sets, prime fields, affine equivalence, reflection images, deletion, 11B75, 11B25}}
-\newcommand{\paperversion}{2.0.0}
-\newcommand{\paperdate}{12 December 2026}
+\hypersetup{pdftitle={Reflections of Six Progression-Free Points in Prime Fields},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma 019, preprint version 2.0.1, 12 December 2026},pdfkeywords={sums of dilates, inverse additive problems, progression-free sets, prime fields, affine equivalence, reflection images, deletion, 11B75, 11B25}}
 \newcommand{\taggedtree}{https://github.com/troytsv/project-lemma/tree/six-point-reflections-v2.0.0/problems/019-six-point-reflections}
 \newcommand{\taggedfiles}{https://github.com/troytsv/project-lemma/blob/six-point-reflections-v2.0.0/problems/019-six-point-reflections}
 \newcommand{\versionedrelease}{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.0}
@@ -17,31 +38,17 @@
 \newcommand{\D}{D}
 \newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\enspace}
 \newcommand{\folio}[1]{\newpage\markboth{}{#1}}
-\makeatletter
-\def\ps@review{\def\@oddhead{\small\bfseries Project Lemma 019\hfil\normalfont\small\itshape\rightmark}%
-  \def\@oddfoot{\small Preprint\quad$\cdot$\quad Version \paperversion\quad$\cdot$\quad \paperdate\hfil\thepage}%
-  \let\@evenfoot\@oddfoot\let\@evenhead\@oddhead}
-\makeatother
-\pagestyle{review}
-\setlength{\parindent}{1.3em}
 \setlength{\emergencystretch}{1em}
 \DeclareMathSizes{10}{10}{8}{6}
-\raggedbottom
+\title{Reflections of Six Progression-Free Points\\in Prime Fields}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{12 December 2026}
 \begin{document}
-\markboth{}{Prime-field classification}
-\begin{center}
-{\LARGE Reflections of Six Progression-Free Points\\[3pt] in Prime Fields\par}
-\medskip
-{\large Troy Valiyaparampil}\\[2pt]
-Independent researcher\par
-\smallskip
-{\small \paperdate\enspace$\cdot$\enspace Version \paperversion}
-\end{center}
+\maketitle
 \begin{abstract}
 Reflect each of six points about each of the six, working modulo a prime. If the points contain no nontrivial three-term arithmetic progression, how few different residues can occur? Such sets first exist at the prime 19. We determine the minimum and all minimizing sets at every prime where they exist. The minimum settles at 26 from the prime 53 onward. Extra minimizing shapes persist through 67, and exactly the four integer shapes remain from 71 onward. We also prove a sharp deletion theorem. For six progression-free integers or residues in any prime field, at most 27 reflections guarantee a five-point subset with at most 21. Both bounds are optimal uniformly over prime fields.
 \end{abstract}
-\noindent{\small\textbf{Keywords}\quad sums of dilates, progression-free sets, inverse additive problems\\
-\textbf{Mathematics Subject Classification (2020)}\quad 11B75, 11B25}
+\PLsubjects{sums of dilates, progression-free sets, inverse additive problems}{11B75, 11B25}
 
 \section{Two sharp thresholds}\label{sec:main}
 Reflecting \(b\) about \(a\) gives \(2a-b\). Write \(R(A)=\{2a-b\mid a,b\in A\}\) and call \(s(A)=|R(A)|\) the \emph{score}. All ordered pairs count, including \(a=b\). Call a six-element set \emph{admissible} if \(a+c=2b\) among its members implies \(a=b=c\). Two sets have the same shape over a field if one is the image of the other under \(x\mapsto t+dx\) with \(d\ne0\). This map also carries every reflection to its corresponding reflection.
@@ -202,22 +209,25 @@ If the pair changes roles, orient the three steps as \(t,2t,4t\) with \(t\ne0\).
 \begin{center}
 \renewcommand{\arraystretch}{1.12}
 \begin{tabular}{clrrr}
-Form&Six labels&Crossings&Ordered lists&Max.\ width\\ \hline
-A&\(0,1,x,x+1,y,y+2\)&68&34&22\\
-B&\(0,1,x,x+2,y,y+2\)&64&28&23\\
-C&\(0,1,x,x+2,y,y+4\)&446&361&46\\
-D&\(0,1,4,x,x+2,y\)&110&109&41\\
-E&\(0,1,-4,x,x+2,y\)&138&133&47
+Form&Six labels&Lines&Lists&Max.\ width\\ \hline
+A&\(0,1,x,x+1,y,y+2\)&27&22&23\\
+B&\(0,1,x,x+2,y,y+2\)&28&59&27\\
+C&\(0,1,x,x+2,y,y+4\)&65&526&46\\
+D&\(0,1,4,x,x+2,y\)&65&486&42\\
+E&\(0,1,-4,x,x+2,y\)&74&630&50
 \end{tabular}
 \end{center}
 
-\topic{Forcing an intersection.}
-Each deletion has 25 ordered inputs but only 22 values. Keep at least 23 inputs. Two must agree at the parameters \(x,y\). For every comparison the proof checks that equality either gives a listed nonzero equation or leads to a contradiction. For each first equation, a second selection of inputs, possibly omitting a different vertex, forces an independent equation. A nonzero constant, a double with a shared label, a triple, or a forced deletion with at most 21 values rules a comparison out. The checked choices prevent identities or parallel comparisons from leaving an uncovered case.
+\topic{A reproducible intersection test.}
+Keep the indices of all 36 outputs \(2a_i-a_j\). Reject a table if two equal entries together use fewer than four distinct indices, if fewer than 27 values occur, or if a deletion leaves fewer than 22. This catches a diagonal equal to an off-diagonal even when their index sets are disjoint. These failures persist under further identifications. For \(p=29,31,37,41\), simply test all \(x,y\).
 
-For example, number the labels in D from 0 to 5 and encode an ordered pair by \(6i+j\). Delete index 5 and discard codes 10 and 26. They duplicate codes 3 and 18 respectively, giving \(-x\) and \(2x\). This leaves 23 inputs. Deleting index 1 instead with the same discarded codes leaves 24, since code 10 is already absent. The respective tests leave five and 22 equations, giving the 110 crossings in the table.
+In each form there are more than 27 distinct affine outputs. Equate outputs on four different indices to obtain all lines \(ux+vy=h\). Constant differences have magnitude at most 24 and variable coefficients at most 3. Divide out the gcd and orient the first nonzero variable coefficient positively. A counterexample must lie on a line.
 
-\topic{Testing the original scores.}
-The intersection checks verify the equations, invertible affine map and six labels. The 665 ordered lists counted by form have entries in \([0,47]\) after translation. Thus \(2a+47-b\) lies in \([0,141]\). It suffices to check characteristic zero and the 25 primes from 29 through 141. Each candidate fails the required score 27 with all six deletion scores 22. This excludes every possible failure and completes the proof of Theorem~\ref{thm:sharp}.
+On each line set a free coordinate to 0 and 1 over the rationals. Apply the rejection test to the table of paired values. Equal pairs agree on the entire line, also modulo \(p\ge43\), since the substitution divides by a unit. On every retained line either more than 27 pairs remain or a deletion leaves more than 22. Thus another equality between different pairs is needed, forcing a second retained line.
+
+For each pair of retained lines take the cross product \((D,X,Y)\) of their rows \((-h,u,v)\). Check \(0<\gcd(D,X,Y)\le41\) and \(|D|<29\). Thus the vector stays nonzero. Discard \(D=0\), which gives no affine intersection. Otherwise take \(D>0\) by changing all signs if needed. Multiply the six labels at \((X/D,Y/D)\) by \(D\) and reject as above. Translate to minimum zero, divide by the gcd (a divisor of \(D\)), sort and deduplicate. The table gives retained line and list counts.
+
+For a list of width \(w\), test the integers and primes from 43 to \(3w\). Larger primes preserve all comparisons in \([-w,2w]\). No direct test gives six distinct progression-free points of score 27 with every deletion scoring 22. This proves Theorem~\ref{thm:sharp}. The Lean proof uses a separate selection of 665 ordered lists.
 
 \folio{Context and verification}
 \section{Comparison and verification}\label{sec:context}
@@ -230,11 +240,11 @@ Lev's rectification theorem \cite[Theorem 1]{lev} already gives an integer model
 The restricted critical pairs in \cite[Theorem 4.8]{lll} require a second set with specified sumset and size conditions. The hypotheses of \cite[Theorem 1.1]{zhangli} likewise concern two distinct sets. Here the optimization is over a single progression-free set. Historical priority remains open.
 
 \topic{What was checked.}
-The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The formal inputs are finite sets, with scores defined by images of Cartesian squares. The packed counting tests record a residue \(r\) at bit \(6r\) of a natural number and combine the bits by union. Since \(2^6\equiv1\pmod{63}\), reduction modulo 63 recovers the number of marked residues whenever it is below 63. A six-set has at most 36 outputs. Coverage and the passage from these checks to the stated sets are proved in Lean. The \href{\taggedtree}{tagged source tree} contains the \href{\taggedfiles/Statement.lean}{literal statements} and the \href{\taggedfiles/formal/Edition019.lean}{proof entry point}. The \href{\versionedrelease}{versioned release} provides the artifacts. Independent human peer review is pending.
+The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The formal inputs are finite sets, with scores defined by images of Cartesian squares. The packed counting tests record a residue \(r\) at bit \(6r\) of a natural number and combine the bits by union. Since \(2^6\equiv1\pmod{63}\), reduction modulo 63 recovers the number of marked residues whenever it is below 63. A six-set has at most 36 outputs. Coverage and the passage from these checks to the stated sets are proved in Lean. The \href{\taggedtree}{tagged source tree} contains the \href{\taggedfiles/Statement.lean}{literal statements} and the \href{\taggedfiles/formal/Edition019.lean}{proof entry point}. The \href{\versionedrelease}{version 2.0.0 release} provides the proof archive.
 
-\section*{Statements and declarations}
+\section*{Statements and Declarations}
 {\small
-\noindent\textbf{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested the investigation and independent checks. OpenAI Codex systems developed the arguments, implemented the searches, formalized and checked the proofs, compared prior work, and drafted the text. GPT-6.2 Sol workers contributed to the earlier integer deletion and catalogue proofs, physical contracts and independent checks. Separate AI checks do not constitute human peer review.\\
+\noindent\textbf{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested the investigation and independent checks. OpenAI Codex systems developed the arguments, implemented the searches, formalized and checked the proofs, compared prior work, and drafted the text. GPT-6.2 Sol workers contributed to the earlier integer deletion and catalogue proofs, physical contracts and independent checks.\\
 \textbf{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.\\
 \textbf{Competing interests.} The author declares no competing interests.\\
 \textbf{Correspondence.} Corrections and inquiries are welcome through the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.

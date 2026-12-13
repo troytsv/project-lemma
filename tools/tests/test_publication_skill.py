@@ -116,7 +116,9 @@ class PublicationTest(unittest.TestCase):
     def test_scaffold_and_index_replay(self):
         paper = self.problem / "paper"
         for target, asset in [("paper.tex", "manuscript.tex"), ("references.bib", "references.bib")]:
-            self.assertEqual((paper / target).read_bytes(), (SKILL / "assets" / asset).read_bytes())
+            expected = (SKILL / "assets" / asset).read_bytes().replace(b"PAPER_NUMBER", b"002")
+            self.assertEqual((paper / target).read_bytes(), expected)
+        self.assertIn(r"\newcommand{\PLnumber}{002}", (paper / "paper.tex").read_text(encoding="utf-8"))
         with (paper / "references.bib").open("a", encoding="utf-8") as bibliography:
             bibliography.write("\n@book{fixture, title={Fixture}}\n")
         before = (paper / "references.bib").read_bytes()

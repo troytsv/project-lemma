@@ -1,5 +1,13 @@
 # Publication record
 
+## Version 1.0.1 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.1/fifteen-block-coverings-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.1/fifteen-block-coverings-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.0)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 575ba75e](https://github.com/troytsv/project-lemma/tree/575ba75e43916d36d8351cdd93d3e0b84949c671/problems/022-fifteen-block-coverings/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49042114951/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.0 · 13 December 2026
 
 GitHub published [Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.0) at 00:01:52 UTC from [`575ba75e4391`](https://github.com/troytsv/project-lemma/commit/575ba75e43916d36d8351cdd93d3e0b84949c671). The [preprint](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.0/fifteen-block-coverings-v1.0.0.pdf) is dated 12 December 2026. It has not undergone independent human peer review.

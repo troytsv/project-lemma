@@ -1,5 +1,13 @@
 # Publication record for Problem 019
 
+## Version 2.0.1 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.1/six-point-reflections-v2.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.1/six-point-reflections-v2.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.0)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 269168e0](https://github.com/troytsv/project-lemma/tree/269168e08d9992a73aa2a8709a1f97c88293e2f5/problems/019-six-point-reflections/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49032624056/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 2.0.0 · 12 December 2026
 
 For six distinct points in a prime field with no nontrivial three-term arithmetic progression, the minimum number of distinct values of 2a−b settles at 26 from prime 53. Exactly four shapes minimize from prime 71, up to translation and nonzero scaling. For such sets over the integers or any prime field, at most 27 values guarantee a five-point subset with at most 21. The two deletion bounds are sharp uniformly over prime fields.

@@ -5,6 +5,8 @@ description: Prepare, publish, audit, or disseminate a numbered Project Lemma ma
 
 # Project Lemma publication
 
+Use the [series layout](references/research.md#series-layout) for every new or revised Project Lemma preprint. Keep the checked title, page header and footer together in the manuscript. Historical releases retain their own formatting.
+
 Maintain the [research companion](references/research.md#research-companion) while preparing the paper.
 
 **Separate the release from work in progress.** Apply the [edition and reader checks](references/release.md#edition-and-reader-checks) to new papers and editorial changes. Keep publication, registry intake and permanent registration distinct. Use the public checkout’s generator and tests for the site. An installed copy may contain only the two landing-page helpers.
@@ -30,7 +32,7 @@ Resolve the checkout of `troytsv/project-lemma`, problem directory, version and 
 
 For public guides, indexes and release histories, follow [Writing for public readers](references/release.md#writing-for-public-readers).
 
-After an authorized release or revision, refresh the repository landing page and GitHub Pages homepage from verified public releases. Check both live pages after deployment. [Public landing pages](references/release.md#public-landing-pages)
+For every release or revision [check related papers](references/release.md#related-papers) before freezing and verify the affected links after deployment. Refresh the [public landing pages](references/release.md#public-landing-pages) from verified public releases and check both live pages. For an authorized editorial series release, follow the [proof reuse rules](references/release.md#editorial-editions-with-unchanged-proofs).
 
 After a completed publication, record operational lessons in the problem history. Apply reusable fixes to the portable source under `tools/skills/project-lemma-publication/`, test in a disposable checkout, update its [changelog](CHANGELOG.md), and synchronize the installed copy. Journal or arXiv submissions, paid options, affiliations and broad outreach are outside ordinary GitHub publication.
 

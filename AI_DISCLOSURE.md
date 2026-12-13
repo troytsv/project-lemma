@@ -4,6 +4,8 @@ I’m Troy Valiyaparampil. I started Project Lemma, and I use OpenAI Codex to do
 
 The AI systems have helped choose questions, proposed and tested mathematical ideas, developed proofs, written code, and drafted and revised the papers. The division of work varies by investigation. Each paper’s contribution statement gives the details for that result.
 
-When an argument looks promising, I ask for it to be checked. That can mean having another Codex session look for a gap, running a separate program to check a construction, or using Lean to verify a formal statement of the theorem. Separate AI sessions can share assumptions and miss the same mistake. Each investigation records what was checked and whether the work has received independent human peer review. [Browse the investigations](problems/README.md)
+## Verification and review
 
-If you find a mistake, an unclear attribution, or an earlier result we missed, I’d appreciate hearing about it. [Project issues](https://github.com/troytsv/project-lemma/issues)
+The papers are preprints. Each publication record identifies the checks performed on that edition and any independent human peer review. Lean checks the formal statements. Separate AI readers can share assumptions and miss the same error.
+
+[Research index](problems/README.md) · [Corrections and prior work](https://github.com/troytsv/project-lemma/issues)

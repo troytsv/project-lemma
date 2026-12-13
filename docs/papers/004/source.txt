@@ -1,0 +1,534 @@
+===== paper.tex =====
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{004}
+\newcommand{\PLversion}{2.0.3}
+\usepackage{amsmath,amssymb,amsthm}
+\DeclareMathSizes{10}{10}{8}{7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Five-Point Reflection Growth and a Uniform Prime Cutoff for Critical Restricted Sumsets},pdfauthor={Troy Valiyaparampil},pdfkeywords={11B13, 11B30, restricted sumsets, critical pairs, sums of dilates, rectification}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rsum}{\mathbin{\widehat{+}}}
+\newcommand{\R}{\mathcal R}
+\title{Five-Point Reflection Growth and a Uniform\\Prime Cutoff for Critical Restricted Sumsets}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a five-element subset \(B\) of a prime cyclic group with no
+nontrivial three-term arithmetic progression, the set of values \(2b-c\)
+has at least \(16\) elements, and at least \(17\) when the prime is
+at least \(19\). Both bounds are sharp over their respective ranges.
+The reflection bound gives an independent exclusion of ordinary sumset
+size \(p-1\) for critical pairs with \(|B|=5\) under the size condition
+of Li, Long and Liang. Zhang and Li's earlier classification implies
+the endpoint exclusion for distinct pairs in the stated size range.
+For \(|B|\ge5\) we obtain a prime cutoff independent of \(|B|\)
+by combining triangle removal with an integer reflection bound.
+The proofs include a finite check and an affine collision certificate
+for the five-point case. The accompanying Lean development verifies
+the results.
+\end{abstract}
+\PLsubjects{restricted sumsets, critical pairs, sums of dilates, rectification}{11B13, 11B30}
+
+\section{The upper endpoint and the five-point bound}
+
+The restricted sumset \(A\rsum B\) consists of the sums \(a+b\) with
+\(a\in A\), \(b\in B\), and \(a\ne b\). Write \(k=|A|\) and
+\(\ell=|B|\). For nonempty sets of unequal sizes,
+Alon, Nathanson and Ruzsa proved the lower bound
+\(\min\{p,|A|+|B|-2\}\) \cite{anr}. Li, Long and Liang ask when a pair
+attaining this bound must be arithmetic \cite{lll}.
+An earlier preprint by Zhang and Li classifies
+distinct critical pairs \cite[Theorem~1.1 and Table~1]{zhangli}.
+When \(\ell\ge3\), \(k\ge\ell+3\) and \(k+2\ell\le p+1\),
+the classification gives common-endpoint progressions. Its one
+exception at \((p,k,\ell)=(13,7,4)\) fails the last inequality.
+Thus \(|A+B|=k+\ell-1\) throughout the range of
+\cite[Conjecture~4.1]{lll}.
+The endpoint theorems below also allow \(A=B\), a case outside
+Zhang and Li's classification.
+
+Write \(\R(B)=\{2b-c:b,c\in B\}\), including the diagonal \(b=c\).
+A set is progression-free if \(a+c=2b\) within the set always
+implies \(a=b\).
+
+Under the size and restricted-sumset hypotheses below,
+\(|A+B|=p-1\) forces \(B\) to be progression-free with
+\(|\R(B)|\le 3\ell-1\) by Li, Long and Liang's defect argument
+\cite[Theorem~4.8]{lll}.
+Three arguments exceed this ceiling. For five points the ceiling is \(14\),
+and the finite check and collision argument in Section~\ref{sec:five}
+give at least \(16\) reflections. For \(\ell\ge5\), Sections~\ref{sec:integer}
+and~\ref{sec:transfer} transfer the bound \(3\ell\) from the integers
+when \(p>6^{\ell-1}\) or an order-three integer model is available.
+Section~\ref{sec:uniform}
+uses triangle removal to prove the same bound for every \(\ell\ge5\)
+once \(p\) exceeds one absolute threshold.
+
+\begin{theorem}\label{thm:five}
+Let \(p\) be prime, and let \(B\subseteq\Fp\) be progression-free with
+\(|B|=5\). Then \(|\R(B)|\ge16\). If \(p\ge19\), then
+\(|\R(B)|\ge17\). Equality is attained in the first bound at \(p=17\)
+and in the second at \(p=19\).
+\end{theorem}
+
+\begin{theorem}\label{thm:fiveendpoint}
+Let \(p\) be prime and \(A,B\subseteq\Fp\), with \(|A|=k\) and
+\(|B|=5\). If \(k+10\le p+1\) and \(|A\rsum B|=k+3\), then
+\(|A+B|\ne p-1\).
+\end{theorem}
+
+\begin{theorem}\label{thm:endpoint}
+Let \(p\) be prime, \(A,B\subseteq\Fp\), \(k=|A|\), and \(\ell=|B|\).
+Suppose that \(\ell\ge5\), \(p>6^{\ell-1}\), \(k+2\ell\le p+1\), and
+\(|A\rsum B|=k+\ell-2\). Then \(|A+B|\ne p-1\).
+\end{theorem}
+
+\paragraph{Endpoint reduction.}
+Suppose \(|A+B|=p-1\), \(|A\rsum B|=k+\ell-2\), and
+\(k+2\ell\le p+1\), with \(\ell\ge5\). In particular \(p\) is odd.
+Each element of \(D=(A+B)\setminus(A\rsum B)\) has only diagonal
+representations, so
+\[
+\ell\le p-1-(k+\ell-2)=|D|\le |A\cap B|\le\ell.
+\]
+Thus \(k+2\ell=p+1\), \(B\subseteq A\), and \(D=2\cdot B\).
+If \(b,c\in B\) are distinct, then \(2b-c\notin A\), since otherwise
+\((2b-c)+c\) gives an unequal-summand representation of \(2b\).
+Consequently \(B\) is progression-free and
+\[
+|\R(B)|\le |B|+|\Fp\setminus A|=3\ell-1.
+\]
+This is the reduction of Li, Long and Liang \cite[Theorem~4.8]{lll}.
+Theorem~\ref{thm:five} contradicts this upper bound when \(\ell=5\).
+For the prime range of Theorem~\ref{thm:endpoint}, the contradiction
+follows from Theorem~\ref{thm:prime} below.
+
+\section{The five-point certificate}
+\label{sec:five}
+
+The off-diagonal set is \(\R^\circ(B)=\{2b-c:b,c\in B,\ b\ne c\}\).
+Progression-freeness makes it disjoint from the diagonal \(B\), so
+\(|\R(B)|=5+|\R^\circ(B)|\). An affine bijection
+\(f(z)=uz+v\) preserves both progression-freeness and reflection
+cardinality because \(f(2b-c)=2f(b)-f(c)\).
+
+\paragraph{The primes below \(29\).}
+Normalize any two distinct points to \(0,1\). Enumerate the sorted triples
+\(2\le x<y<z<p\) and form \(B=\{0,1,x,y,z\}\). For each such set,
+either \(\R^\circ(B)\) meets \(B\), or the direct count gives the
+bounds in the table. The field of order two or three has fewer than
+five elements, and the check finds no progression-free five-point set
+at the remaining primes below \(17\).
+\begin{center}
+\begin{tabular}{crcl}
+\(p\) & Progression-free triples & \(\min|\R(B)|\) & Witness \\
+\hline
+17 & 20 & 16 & \(\{0,1,3,7,8\}\) \\
+19 & 60 & 17 & \(\{0,1,3,4,9\}\) \\
+23 & 220 & 17 & \(\{0,1,3,4,11\}\)
+\end{tabular}
+\end{center}
+The Lean enumeration proves the lower bounds and checks all three
+witnesses. The independent Python replay reproduces the counts.
+
+\paragraph{The primes at least \(29\).}
+Suppose \(|\R^\circ(B)|<12\). The twenty ordered off-diagonal pairs
+then give a collision \(2a-b=2c-d\) between distinct pairs.
+Necessarily \(a\ne c\) and \(b\ne d\). If \(b=c\), normalizing
+\((a,b)\) to \((0,1)\) sends \(d\) to \(3\). If \(d=a\), swap the
+two pairs to get the same case. Both identifications simultaneously
+would give \(3(a-b)=0\), which is impossible. In the remaining case
+all four entries are distinct. Normalize \((c,a)\) to \((0,1)\).
+The images of \(d,b\) then have the form \(x,x+2\).
+It suffices to check the two ordered templates
+\[
+(0,1,3,x,y)\qquad\hbox{and}\qquad(0,1,x,x+2,y).
+\]
+
+In each template all twenty expressions \(2b-c\), \(b\ne c\), have
+integer coefficient rows acting on \((1,x,y)\). The constant \(1\),
+each difference of two points, and each midpoint equation on three
+distinct points give rows whose evaluations must be nonzero. At a
+branch of the certificate, select twelve off-diagonal expressions.
+The assumed upper bound forces a collision between two of them.
+The \(66\) children correspond to all such pairs, with the difference
+row of the colliding pair added to the rows already known to vanish.
+At a leaf, an integer linear combination of the accumulated rows equals
+a positive integer multiple of a row required to be nonzero. The
+multiplier divides \((28!)^3\), so it is nonzero in \(\Fp\). The
+combination gives a contradiction.
+
+The two certificate trees have \(454\) branches and \(29{,}512\) leaves
+in total, counted before sharing identical subtrees. The search for
+rows and multipliers is external to Lean. The checker verifies all row
+identities and the coverage of each branch. Its soundness proof connects
+the two trees to \(|\R^\circ(B)|\ge12\). This completes the proof of
+Theorem~\ref{thm:five}.
+
+\section{The integer expansion}
+\label{sec:integer}
+
+\paragraph{Ordered translates.} Let \(X\subseteq\Z\) be finite and progression-free, with \(|X|\ge5\).
+For every finite \(Y\subseteq\Z\) with \(|Y|\ge2\),
+\[
+|X+Y|\ge |X|+|Y|+1.
+\]
+List \(Y\) as \(y_1<\cdots<y_m\) and put \(d=y_2-y_1\).
+Pairs \(\{x,x+d\}\subseteq X\) are disjoint. An intersection of two
+distinct pairs would give \(x,x+d,x+2d\) in \(X\). Thus the intersection
+of \(X+y_1\) and \(X+y_2\) has at most \(\lfloor|X|/2\rfloor\) elements.
+Their union has at least \(|X|+\lceil|X|/2\rceil\ge |X|+3\) elements.
+For each \(i\ge3\), the point \(\max X+y_i\) exceeds every earlier
+translate, so it adds at least one element.
+
+\begin{theorem}\label{thm:integer}
+If \(B\subseteq\Z\) is finite and progression-free and \(|B|\ge5\),
+then \(|\R(B)|\ge3|B|\).
+\end{theorem}
+
+\begin{proof}
+A translation or a nonzero integer dilation preserves the sizes at
+issue and progression-freeness. Translate a point of \(B\) to zero
+and divide by the greatest common divisor of the nonzero elements.
+The resulting set meets both parity classes. For \(r=0,1\) put
+\(B_r=\{c\in B:c\equiv r\pmod2\}\) and
+\(Y_r=\{-(c-r)/2:c\in B_r\}\).
+
+The reflections with \(c\in B_r\) form \(2\cdot(B+Y_r)-r\), where
+\(2\cdot S=\{2s:s\in S\}\). The two sets have different parities,
+so their sizes add. If \(|B_r|=1\), its contribution is
+\(|B|=|B|+|B_r|-1\). If \(|B_r|\ge2\), the ordered-translate bound
+gives at least \(|B|+|B_r|+1\). Both classes are nonempty and at least
+one has size at least two. The combined contribution is at least
+\(2|B|+|B_0|+|B_1|=3|B|\).
+\end{proof}
+
+\section{Transfer to the prime field}
+\label{sec:transfer}
+
+\paragraph{Small integer representatives.} Let \(B\subseteq\Fp\) be nonempty, with \(|B|=\ell\), and let
+\(p>6^{\ell-1}\). An affine image of \(B\) has integer representatives
+\(X\subseteq\Z\) satisfying \(|x|<p/6\) for every \(x\in X\). The reduction
+map is a bijection on the corresponding reflection sets. If \(B\)
+is progression-free, then \(X\) is progression-free.
+To choose the representatives, translate \(B\) so it contains zero and enumerate its nonzero
+elements as \(b_1,\dots,b_{\ell-1}\). For \(j=0,\dots,6^{\ell-1}\),
+take the vector of least nonnegative representatives of \(jb_i\).
+Divide \([0,p)\) into six half-open intervals of length \(p/6\).
+There are \(6^{\ell-1}\) possible boxes for these vectors, so two
+vectors with indices \(j<j'\) lie in the same box. Their coordinate
+differences represent \((j'-j)b_i\) and have absolute value less
+than \(p/6\). The difference \(j'-j\) is nonzero in \(\Fp\), so this
+dilation is invertible. Include zero as its own representative.
+
+Every \(2x-y\) for \(x,y\in X\) lies strictly between \(-p/2\) and
+\(p/2\). Two distinct integers in this interval cannot reduce to
+the same residue. Reduction therefore identifies the integer and
+modular reflection sets bijectively. Any nontrivial three-term
+progression in \(X\) would reduce to one in the affine image of \(B\)
+because reduction is injective on \(X\).
+
+\begin{theorem}\label{thm:prime}
+If \(p\) is prime and \(B\subseteq\Fp\) is progression-free with
+\(\ell=|B|\ge5\) and \(p>6^{\ell-1}\), then \(|\R(B)|\ge3\ell\).
+\end{theorem}
+
+\begin{proof}
+The integer representatives give
+\(|\R(B)|=|\R(X)|\ge3|X|=3\ell\) by Theorem~\ref{thm:integer}.
+\end{proof}
+
+\paragraph{The order of a Freiman model.}
+An integer Freiman model of order \(s\) is a bijection onto an integer
+set that preserves and reflects every equality between two sums of
+\(s\) terms, with repetitions allowed. A model of order three preserves
+reflection cardinality since
+\[
+2a-b=2c-d\quad\Longleftrightarrow\quad a+a+d=c+c+b.
+\]
+Padding by the same term on both sides shows it also preserves
+progression-freeness. Hence a progression-free set of at least five
+points admitting such a model satisfies \(|\R(B)|\ge3|B|\) by
+Theorem~\ref{thm:integer}. The endpoint reduction gives the corresponding
+exclusion whenever \(B\) admits this model.
+
+To see how order two can lose reflection information, send the ordered
+residues \((0,1,3,10,24)\) in \(\mathbb F_{53}\) to
+\((0,1,4,10,24)\) in \(\Z\). The fifteen unordered sums with
+repetitions are distinct in both lists, so this is an order-two
+isomorphism. But \(2\cdot0-1=2\cdot1-3\) in the first list and
+\(2\cdot0-1\ne2\cdot1-4\) in the second.
+
+\section{A uniform prime cutoff}
+\label{sec:uniform}
+
+\begin{theorem}\label{thm:uniform}
+There is an absolute integer \(P\) such that for every prime \(p>P\)
+and every progression-free \(B\subseteq\Fp\) with \(|B|\ge5\), one has
+\(|\R(B)|\ge3|B|\).
+\end{theorem}
+
+\begin{proof}
+Suppose \(p\) is odd, \(n=|B|>0\), and \(|\R(B)|\le3n\).
+The Ruzsa triangle inequality with middle set \(2\cdot B\) gives
+\[
+|B-B|\,n\le|B-2\cdot B|\,|2\cdot B-B|=|\R(B)|^2\le9n^2.
+\]
+Use disjoint vertex classes \(-B\), \(B-B\), and \(\R(B)\). For
+every \(t,b\in B\), put in the edges of the triangle
+\[
+(-t,\ b-t,\ 2b-t).
+\]
+Each edge determines \((t,b)\). For the edge between the first and
+third classes this uses the invertibility of \(2\). Hence there are
+\(n^2\) edge-disjoint triangles of this form. In any triangle with
+vertices \((u,v,w)\) from the three classes, the edge labels
+\(v-u\), \(w-v\), and \((w-u)/2\) belong to \(B\). The sum of the
+first two is twice the third. Progression-freeness makes the labels
+equal, so every triangle is one of those inserted.
+
+Let \(N\) denote the number of vertices. Then \(n\le N\le13n\).
+To destroy every triangle requires deletion of at least \(n^2\ge
+N^2/169\) edges. In the triangle removal lemma, take \(\delta>0\)
+such that being this far from triangle-free forces at least
+\(\delta N^3\) triangles \cite{ruzzaszem,fox}. Consequently
+\(\delta n^3\le n^2\). Put \(M=\lceil\delta^{-1}\rceil\), so
+\(n\le M\). If \(p>6^M+2\) and the bound in
+Theorem~\ref{thm:uniform} failed, this argument would yield
+\(5\le n\le M\). Since \(p>6^{n-1}\), Theorem~\ref{thm:prime}
+would supply the required contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:uniformendpoint}
+There is an absolute integer \(P\) such that for every prime \(p>P\)
+and \(A,B\subseteq\Fp\), with \(|A|=k\) and \(|B|=\ell\ge5\),
+the conditions \(k+2\ell\le p+1\) and
+\(|A\rsum B|=k+\ell-2\) imply \(|A+B|\ne p-1\).
+\end{theorem}
+
+\begin{proof}
+The endpoint reduction gives \(|\R(B)|\le3\ell-1\), contrary to
+Theorem~\ref{thm:uniform}.
+\end{proof}
+
+\section{Related results and verification}
+
+The cardinality cutoff used in Theorem~\ref{thm:uniform} also follows
+from earlier small-doubling theory. If \(|2\cdot B-B|\le3|B|\),
+Pl\"unnecke's inequality applied with base set \(2\cdot B\) and
+increment \(-B\) gives \(|B+B|\le9|B|\) \cite[Theorem~1.5]{petridis}.
+Henriot's theorem then
+bounds the size of a progression-free \(B\) absolutely
+\cite[Theorem~3 of the preprint]{henriot}. Combining that cutoff
+with the six-box transfer also gives a uniform prime threshold.
+The triangle argument above gives a direct proof on vertex classes of
+size \(O(|B|)\) and uses the available formal triangle removal lemma.
+
+For general integer sets the classical bound for \(B+(-2)\cdot B\)
+is \(3|B|-2\), which an arithmetic progression attains
+\cite{plagne}. An alternative parity argument using Lev and Smeliansky's two-set estimate also gives the integer bound \cite[Theorem~6]{levsmeliansky}.
+Fiz Pontiveros uses integer rectification for related prime-field dilate
+bounds with an asymptotic error term \cite[Section~2]{pontiveros}.
+Lev's rectification theorem gives order-three integer models for
+five-point sets whenever \(p>3^4\) \cite[Theorem~1]{lev}.
+The certificate gives the five-point lower bound directly for every
+prime \(p\ge29\).
+
+\paragraph{Attribution and scope.}
+Versions 1.0.0 and 2.0.0 omitted Zhang and Li's preprint of
+20 September 2026. Their classification also implies the broader
+dichotomy in \cite[Conjecture~4.5]{lll}. In its interior range, the
+progressions give \(|A+B|=k+\ell-1\). The exceptional orbit has
+\(A+B=\mathbb F_{13}\), as direct addition shows. At \(k+\ell=p\),
+Cauchy--Davenport gives \(|A+B|\in\{p-1,p\}\).
+
+For this paper's gap-free endpoint, the defect argument forces
+\(B\subseteq A\) and progression-freeness. Every applicable
+distinct-set row of Table~1 contains a three-term progression in \(B\)
+when \(\ell\ge5\). Equal sets fall outside the classification.
+There \(p=3\ell-1\) excludes the five-point and explicit large-prime
+cases. The reflection bounds cover the uniform-cutoff and model cases.
+Priority for the sharp five-point reflection bounds remains undetermined.
+
+The accompanying Lean sources implement the affine normalization,
+small-prime enumeration, certificate checker and soundness proof,
+defect reduction, integer expansion, six-box transfer, and
+tripartite-graph argument.
+The paper uses greatest-common-divisor normalization for the parity
+split. The Lean proof instead divides a single-parity set by two
+and inducts on the radius of an integer interval containing it.
+Both arguments preserve the required reflection cardinality.
+The \href{https://github.com/troytsv/project-lemma/tree/sparse-critical-sumsets-v2.0.2/problems/004-sparse-critical-sumsets}{tagged source}
+contains the theorem contracts, toolchain and replay instructions,
+certificate generator, and independent Python checks. The
+\href{https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.2}{version 2.0.2 assets}
+include the PDF, source archive, and checksums.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions and use of AI.}
+Troy Valiyaparampil directed the investigation and set the verification
+requirements. OpenAI Codex contributed to screening, comparison with
+prior work, proof development, certificate generation, Lean
+formalization, and manuscript drafting.
+
+\paragraph{Funding and competing interests.}
+This work received no external funding. It used personal computing
+resources and a commercial AI subscription. The author declares no
+known competing interests.
+
+\clearpage
+\begingroup\small
+\let\lemmaorigbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}%
+  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
+
+
+===== references.bib =====
+@article{anr,
+  author = {Alon, Noga and Nathanson, Melvyn B. and Ruzsa, Imre Z.},
+  title = {The Polynomial Method and Restricted Sums of Congruence Classes},
+  journal = {Journal of Number Theory},
+  volume = {56},
+  number = {2},
+  pages = {404--417},
+  year = {1996},
+  note = {\href{https://doi.org/10.1006/jnth.1996.0029}{DOI}}
+}
+@misc{lll,
+  author = {Li, Jiantao and Long, Haobo and Liang, Xinyi},
+  title = {Inverse Theorems and Non-Arithmetic Critical Pairs for Restricted Sumsets in {$\mathbb{Z}_p$}},
+  year = {2026},
+  note = {\href{https://arxiv.org/abs/2609.10148v4}{arXiv:2609.10148v4},
+    revised 26 November 2026}
+}
+
+@article{plagne,
+  author = {Plagne, Alain},
+  title = {Sums of Dilates in Groups of Prime Order},
+  journal = {Combinatorics, Probability and Computing},
+  volume = {20},
+  number = {6},
+  pages = {867--873},
+  year = {2011},
+  note = {\href{https://arxiv.org/abs/1104.1997}{arXiv:1104.1997}}
+}
+@article{pontiveros,
+  author = {Fiz Pontiveros, Gonzalo},
+  title = {Sums of Dilates in {$\mathbb{Z}_p$}},
+  journal = {Combinatorics, Probability and Computing},
+  volume = {22},
+  number = {2},
+  pages = {282--293},
+  year = {2013},
+  note = {\href{https://doi.org/10.1017/S0963548312000466}{DOI}.
+    \href{https://arxiv.org/abs/1203.2659v2}{arXiv:1203.2659v2}}
+}
+@article{levsmeliansky,
+  author = {Lev, Vsevolod F. and Smeliansky, Pavel Y.},
+  title = {On Addition of Two Distinct Sets of Integers},
+  journal = {Acta Arithmetica},
+  volume = {70},
+  number = {1},
+  pages = {85--91},
+  year = {1995},
+  note = {\href{https://doi.org/10.4064/AA-70-1-85-91}{DOI}}
+}
+
+@article{fox,
+  author = {Fox, Jacob},
+  title = {A New Proof of the Graph Removal Lemma},
+  journal = {Annals of Mathematics},
+  volume = {174},
+  number = {1},
+  pages = {561--579},
+  year = {2011},
+  note = {\href{https://doi.org/10.4007/annals.2011.174.1.17}{DOI}}
+}
+
+@article{henriot,
+  author = {Henriot, Kevin},
+  title = {Arithmetic Progressions in Sets of Small Doubling},
+  journal = {Mathematika},
+  volume = {62},
+  number = {2},
+  pages = {587--613},
+  year = {2016},
+  note = {\href{https://doi.org/10.1112/S002557931500039X}{DOI}.
+    \href{https://arxiv.org/abs/1308.5248}{arXiv:1308.5248}}
+}
+
+@article{lev,
+  author = {Lev, Vsevolod F.},
+  title = {The Rectifiability Threshold in Abelian Groups},
+  journal = {Combinatorica},
+  volume = {28},
+  number = {4},
+  pages = {491--497},
+  year = {2008},
+  note = {\href{https://doi.org/10.1007/s00493-008-2299-8}{DOI}}
+}
+
+@article{petridis,
+  author = {Petridis, Giorgis},
+  title = {New Proofs of {Pl{\"u}nnecke}-Type Estimates for Product Sets in Groups},
+  journal = {Combinatorica},
+  volume = {32},
+  number = {6},
+  pages = {721--733},
+  year = {2012},
+  note = {\href{https://doi.org/10.1007/s00493-012-2818-5}{DOI}}
+}
+
+@incollection{ruzzaszem,
+  author = {Ruzsa, Imre Z. and Szemer{\'e}di, Endre},
+  title = {Triple Systems with No Six Points Carrying Three Triangles},
+  booktitle = {Combinatorics, Proceedings of the Fifth Hungarian Colloquium,
+    Keszthely, 1976},
+  series = {Colloquia Mathematica Societatis J{\'a}nos Bolyai},
+  volume = {18},
+  pages = {939--945},
+  publisher = {North-Holland},
+  address = {Amsterdam},
+  year = {1978}
+}
+
+@misc{zhangli,
+  author = {Zhang, Weilin and Li, Hongjian},
+  title = {Critical Pairs for Mixed Restricted Sumsets in Prime Fields},
+  year = {2026},
+  note = {\href{https://arxiv.org/pdf/2609.23343v1#page=4}{arXiv:2609.23343v1},
+    posted 20 September 2026}
+}
+
+
+===== End of source =====

@@ -106,7 +106,10 @@ def main():
                 ("references.bib", "paper/references.bib"),
                 ("publication.md", "PUBLICATION.md"),
             ]:
-                (draft / target).write_bytes((ASSETS / template).read_bytes())
+                data = (ASSETS / template).read_bytes()
+                if template == "manuscript.tex":
+                    data = data.replace(b"PAPER_NUMBER", f"{number:03d}".encode())
+                (draft / target).write_bytes(data)
             draft.rename(dest)
         print(dest)
     finally:

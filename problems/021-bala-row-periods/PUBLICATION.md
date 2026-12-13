@@ -1,5 +1,13 @@
 # Project Lemma 021 research and verification record
 
+## Version 1.0.1 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/bala-row-periods-v1.0.1/bala-row-periods-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/bala-row-periods-v1.0.1/bala-row-periods-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.0)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 16e53c8d](https://github.com/troytsv/project-lemma/tree/16e53c8d1edf4dfff0e49b8e01ac7f5b000c4c98/problems/021-bala-row-periods/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49047861714/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.0) was published on 13 December 2026 UTC from [commit 16e53c8d1edf](https://github.com/troytsv/project-lemma/commit/16e53c8d1edf4dfff0e49b8e01ac7f5b000c4c98). The preprint is dated 12 December 2026. [Manuscript](paper/paper.pdf) · [17 exact statements](Statement.lean) · [Dependency map and replay](formal/VERIFICATION.md).
 
 Theorem 1 classifies the exact output shifts and discarded lengths of the original finite sums. Theorem 3 constructs one common base at each positive power of five for which the output has half the least period of the coefficient pair. Lemma 2 is the local-ring step. Only the unit case uses a five-row comparison. The nonunit case tests sign alternation. The example modulo 79 proves four comparisons insufficient for independent units. Its base restriction leaves the question open for the original spacing family.

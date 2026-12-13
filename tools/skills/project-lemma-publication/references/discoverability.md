@@ -12,7 +12,9 @@ Use `tools/skills/project-lemma-publication/assets/reading_paths.json` in the **
 
 ## Paper and PDF
 
-Make the full abstract readable on the article page without a click, sign-in or script. Compare the visible text with the tagged abstract, especially negations, quantifiers, bounds and names. The short answer complements it. Match citation metadata to the paper’s title, actual authors, publication date and direct same-site PDF URL. Keep the AI contribution statement accessible. Report Lean verification, AI checks and any documented human peer review separately.
+Keep display mathematics in LaTeX. Link the machine-readable tagged TeX source from the canonical article and show its full abstract as accessible HTML without a click, sign-in or script. Compare negations, quantifiers, bounds and names directly with the TeX and rendered PDF, without relying on OCR.
+
+Link the article to its short explanation in Topics. Keep the question and answer there once. Check the catalogue result on its own for missing hypotheses. Match citation metadata to the paper’s title, actual authors, publication date and direct same-site PDF URL. Keep the AI contribution statement accessible. Report Lean verification, AI checks and any documented human peer review separately.
 
 Follow ordinary HTML links from the homepage through “Browse by subject” (`topics/`) to the article and PDF. Check the guide, worked example, prior work, proof and release links. Check the canonical URLs and sitemap.
 

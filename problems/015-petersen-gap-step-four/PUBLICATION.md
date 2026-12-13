@@ -1,5 +1,13 @@
 # Publication record
 
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.2/petersen-gap-step-four-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.2/petersen-gap-step-four-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision debb65bd](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 **Editorial revision.** The manuscript illustrates how the base word at order 18 extends to order 23. The scope section links the later [complete classification](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1) and notes its use of the insertion lemma for step two. The exact step-four result, constant-outer construction and five Lean contracts retain their original statements. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)
