@@ -1,0 +1,303 @@
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{024}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{amsmath,amssymb}
+% Native XeTeX colour specials keep the grids independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLwhite{1 1 1}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\def\PLsky{0.8314 0.8980 0.9608}
+\def\PLmint{0.8039 0.9098 0.8706}
+\def\PLcream{0.9765 0.9098 0.7216}
+\def\PLrose{0.9804 0.8627 0.8275}
+\def\PLlilac{0.8902 0.8745 0.9686}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\definecolor{sky}{HTML}{D4E5F5}
+\definecolor{mint}{HTML}{CDE8DE}
+\definecolor{cream}{HTML}{F9E8B8}
+\definecolor{rose}{HTML}{FADCD3}
+\definecolor{lilac}{HTML}{E3DFF7}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Longest Zebra Paths on Six-Row Boards},pdfauthor={Troy Valiyaparampil}}
+\newcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.7pt}\PLbox{#1}{\makebox[.82em]{\strut #2}}\endgroup}
+\newcommand{\stripcell}[2]{\begingroup\setlength{\fboxsep}{1.4pt}\PLbox{#1}{\makebox[1.9em]{\strut #2}}\endgroup}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}\fi
+\newtheorem{theorem}{Theorem}
+\newcommand{\run}[1]{\textup{#1}}
+\newcommand{\sq}{\hfill\(\square\)}
+\title{Longest Zebra Paths on Six-Row Boards}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the maximum number of distinct squares visited by a zebra on every six-row board. From width 14 onward the minimum number of missed squares is four at widths congruent to two modulo four and three otherwise. In the former class the only jump between two marked squares occurs exactly halfway through every longest path. We give a twelve-column insertion with 136 interchangeable patterns. At width 56 this produces over two million longest paths with the same endpoints and the same three omitted squares.
+\end{abstract}
+\PLsubjects{zebra leaper, longest path, vertex cover, rectangular board}{05C38, 05C45, 00A08}
+
+\section{The six-row problem}
+Can a zebra visit more than 116 squares on a \(6\times20\) board? Kumar asked this question with a path of that length \cite[Fig.~9]{kumar120}. The answer is 117. On a longer board the number of omissions need not stay at three. At width 22 a fourth omission becomes unavoidable.
+
+A \emph{zebra} changes one coordinate by 2 and the other by 3 in absolute value. A path has free endpoints and no repeated square. Drawn jumps may cross. We count squares, including the first, and write \(L(n)\) for the maximum on \(6\times n\).
+
+\begin{theorem}\label{t:length}
+For \(n\ge14\),
+\[
+ L(n)=\begin{cases}6n-4& n\equiv2\pmod4,\\6n-3&\text{otherwise}.\end{cases}
+\]
+For smaller widths the values are
+\[
+\begin{array}{c|rrrrrrrrrrrrrr}
+ n &0&1&2&3&4&5&6&7&8&9&10&11&12&13\\ \hline
+ L(n)&0&1&1&2&5&26&31&36&41&48&56&62&68&74 .
+\end{array}
+\]
+In either orientation every length from zero to the maximum occurs.
+\end{theorem}
+
+The formula would give 75 at width 13, so the threshold is sharp. Sections~2--4 prove the upper bounds. Sections~5--6 give paths, including a family whose size grows exponentially with the width. Taking initial segments and transposing the board give the final assertion.
+
+Mohd Yusof, Ong and Wong \cite[Theorem~6(i)]{yow} exclude full tours on six rows. Their middle-row cut gives the three-omission bound. We use the same rows to study equality. The earlier paper \cite{four} treats four individual rectangles and supplies the path definition used here. The present problem asks for a whole family of boards.
+
+\newpage
+\section{A jump forced at the halfway point}
+Label the rows A through F from top to bottom and the columns from 0. Give a square the parity of its coordinate sum, numbering A as 0. Every jump changes colour. Call C and D the middle rows.
+
+For a set \(S\) of squares write \(e(S)\) for the number of legal undirected edges with neither end in \(S\). An \(m\)-square path uses at most two incidences per square in \(S\), so
+\begin{equation}\label{inc}
+ m-1\le 2|S|+e(S).
+\end{equation}
+For the two middle rows, the only edges outside join B to E two columns apart. There are \(2(n-2)\) of them when \(n\ge2\). Thus \(m\le6n-3\).
+
+Now put \(n=4k+2\). Mark the middle rows and also the squares of B and E in columns congruent to 2 or 3 modulo 4. This set \(T\) meets every jump. Its \(t=2n+4k=3n-2\) squares are equally divided between the two colours by row reflection. At \(2t+1\) visits the path would have to alternate unmarked and marked squares, using all marks in a single colour. This proves the stronger bound \(m\le2t=6n-4\).
+
+\begin{theorem}\label{t:middle}
+For \(n\ge10\) with \(n\equiv2\pmod4\), every longest path makes exactly one jump with both ends marked. It joins visits \(3n-2\) and \(3n-1\), counted from one, and runs between a middle row and a marked square of B or E.
+\end{theorem}
+
+\noindent\textit{Proof.}
+We prove the assertion for any path of \(2t\) visits. Attainment follows from Section~5. Group consecutive visits into pairs \((1,2),(3,4),\ldots,(2t-1,2t)\). Each pair contains a mark, so each contains exactly one and all marks occur.
+
+Once a pair starts with a mark, the next pair must also start with a mark, since consecutive unmarked squares are forbidden. Colour balance gives exactly \(t/2\) pairs of each kind. The change therefore occurs at visits \(t,t+1\). Two middle squares cannot be neighbours, and two marks of B and E cannot be two columns apart.\sq
+
+\begingroup\small
+\renewcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.1pt}\PLbox{#1}{\makebox[2.34em]{\strut #2}}\endgroup}
+\input{jump}
+\noindent\textbf{Figure 1.} An 80-square path on \(6\times14\). The dark and red squares carry even visit numbers through 40 and odd numbers thereafter. The jump between the red squares \run{C5--E2} is the only one between marks. Dots denote the four omissions.
+\endgroup
+
+\medskip
+The pairing argument uses only that the graph is bipartite and the marks form a vertex cover equally split between its parts. The exceptional widths 2 and 6 have no path of \(2t\) visits.
+\newpage
+\section{Short boards and equality in the incidence bound}
+At widths 1 and 2 there is no jump. At 3 every nontrivial component is a single edge. At 4 the four components are trees with degree sequence \(1,1,1,2,2,3\). A path uses at most two leaves, hence at most five squares. At 7 the middle three columns form an 18-square vertex cover containing both colours. Alternation at 37 visits is impossible. Width 10 is covered by Section~2.
+
+Deleting \(s\) squares from the board divides a path into at most \(s+1\) pieces. Each lies in one component of the remaining graph. The following cuts prove the upper bounds 31 and 41. The first proves the maximum reported by Kumar \cite[Fig.~6]{square}.
+\begin{center}\small
+\begin{tabular}{c l l c}
+\(n\)&Deleted squares&Components left&Missed at least\\\hline
+6&B2, B3, E2, E3 and&16 singletons and&\(18-13=5\)\\
+ &C, D in columns 1--4&two 4-cycles&\\[2pt]
+8&Columns 3, 4 and also&16 singletons and&\(24-17=7\)\\
+ &C, D in columns 2, 5&eight single edges&
+\end{tabular}
+\end{center}
+
+At the next four widths we rule out equality in~\eqref{inc}. Equality forces every outside edge to be used and every square of \(S\) to have path degree two. In each case the hypothetical number of visits is odd. Reflect the rows if necessary to make both endpoints even \emph{before} choosing \(S\). Every used odd square must then have degree two. Once two edges at a square are forced, call it full and discard its remaining edges.
+
+\begin{center}
+\begin{tabular}{c|rrrr}
+Width \(n\)&5&9&11&12\\\hline
+\(|S|\)&10&20&22&24\\
+\(e(S)\)&6&8&18&20\\
+Visits at equality&27&49&63&69
+\end{tabular}
+\end{center}
+Use the middle rows for \(S\) except at 9. There take the columns in each row listed below, with one digit per column.
+\[
+\begin{array}{c|cccccc}
+ &\mathrm{A}&\mathrm{B}&\mathrm{C}&\mathrm{D}&\mathrm{E}&\mathrm{F}\\ \hline
+ &35&246&13457&0234568&35&4
+\end{array}
+\]
+
+\paragraph{Width 5.} The outside edges through E2 force the use of B0 and B4. These odd squares require D3 and D1 respectively. C2 needs F0 and F4, which in turn need D3 and D1. This closes the cycle
+\run{B0 E2 B4 D1 F4 C2 F0 D3 B0}.
+
+\paragraph{Width 9.} The outside edges touch B8, F8, E1 and E7. All four are odd, each with just two neighbours. They force
+\run{E6 B8 D5 F8 C6} and \run{B3 E1 C4 E7 B5}. The required edge \run{C0--F2} strands the odd square F2, since its other neighbours C4 and D5 are full.
+
+\paragraph{Width 12.} B and E are full in columns 2 through 9. This leaves two neighbours each at C1, C11, D0 and D10. The resulting edges fill A8 and F3, leaving just two choices each at C5 and D6. We obtain the cycle
+\run{A2 D0 F3 C1 A4 D6 F9 C11 A8 D10 F7 C5 A2}.
+
+\newpage
+\section{The two remaining obstructions}
+
+\paragraph{Width 11.}
+Suppose there are 63 visits. As in Section~3, B and E are full in columns 2 through 8. The odd squares B0, B10, E1 and E9 require D3, D7, C4 and C6 respectively. At C0, C10, D1 and D9 only two neighbours apiece remain. Their edges fill A3 and A7, so D5 must use F2 and F8. The forced segment is
+\[
+ \run{F4 D1 A3 C0 F2 D5 F8 C10 A7 D9 F6}.
+\]
+C4 needs A1 or F6. By column reflection C6 needs A9 or F4.
+
+If C4 takes A1, then A1 must also use D3. This fills D3 and leaves F0 with only C2 available. Being odd, F0 cannot occur. C2 must now use A5 and F4, filling F4 and forcing C6 to take A9. Reflection gives the converse implication and forces C8 to use A5 and F6 in this case. The segment closes through
+\[
+ \run{F6 C8 A5 C2 F4}.
+\]
+Otherwise neither outside choice A1 nor A9 is taken. The segment closes through
+\[
+ \run{F6 C4 E1 B3 E5 B7 E9 C6 F4}.
+\]
+Both alternatives force a cycle of used edges.
+
+\paragraph{Width 13.}
+At 75 visits all 22 outside edges and all 52 middle-row incidences must be used. This fills B and E in columns 2 through 10. In each stage of the table include both row and column reflections and their composition. The middle square listed has only the indicated pair left after the preceding stages.
+\begin{center}
+\begin{tabular}{ccll}
+Stage & Square & Required neighbours & Already full neighbours\\\hline
+1 & C0 & A3, F2 & E3\\
+1 & C1 & A4, F3 & E4\\
+2 & C6 & F4, F8 & A3, A9, E3, E9\\
+3 & C2 & F0, A5 & E5, F4\\
+3 & C5 & A2, F7 & E2, E8, F3, A8
+\end{tabular}
+\end{center}
+For instance, C0 and D1 both require A3. Trace the resulting edges from A0 to D6 along
+\[
+ \run{A0 D2 F5 C7 A10 D12 F9 C11 A8 D6}.
+\]
+Continue along the reversed column reflection to A12. A second chain runs from E0 to E12 in steps of two columns, alternating rows E and B. The left ends A0 and E0 each have only C3 as an additional neighbour. Both right ends similarly have only C9. If all four ends were internal, these links would close a 28-cycle. Thus an even endpoint is forced. Reflecting the deduction in the rows forces an odd endpoint as well. After 74 jumps the endpoint colours must agree, a contradiction.\sq
+\newpage
+\section{Inserting twelve columns}
+The appendix gives a path at every width through 31. Here is the path at width 20, starting at B0. The last move ends at E19. Exactly F1, F18 and F19 are missed.
+
+\begingroup\scriptsize
+\renewcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{.65pt}\PLbox{#1}{\makebox[1.92em]{\strut #2}}\endgroup}
+\input{record}
+\noindent\small\textbf{Figure 2.} A path of 117 visits, improving the 116 in \cite[Fig.~9]{kumar120}. Cut between columns 9 and 10.
+\endgroup
+
+\medskip
+Each starting path of width \(b=20,\ldots,31\) crosses this cut on exactly the nine edges in the following table. Order the endpoints \(L,R\) by column, independently of the direction of traversal.
+\begin{center}\small
+\begin{tabular}{c|ccccccccc}
+Route &a&b&c&d&e&f&g&h&i\\\hline
+\(L\)&A9&C8&F8&C9&A8&E8&E9&B8&B9\\
+\(R\)&C12&F10&D11&F11&C11&B10&B11&E10&E11
+\end{tabular}
+\end{center}
+Translate the right part twelve columns to the right, denoting translation by a prime. Between \(L\) and \(R'\) insert the corresponding route in Figure~3, reversing it for a right-to-left crossing.
+\begingroup\small
+\input{route}
+\input{strip}
+\noindent\textbf{Figure 3.} Route a replaces \run{A9--C12} by a path from A9 to C24. The two end jumps join the original board to the strip. Below the drawing, read each letter in numerical order.
+\endgroup
+
+\medskip
+Every route begins at \(R\) and ends at \(L'\), so the two joining edges are the original jump and its translate. The nine routes partition the 72 new squares. Their internal jumps can be checked directly in the diagram. Across the original cut the same nine crossing edges remain. Thus insertion can be repeated.
+
+For \(n\ge20\) write \(n=b+12q\), \(20\le b\le31\). Starting at width \(b\) and inserting \(q\) times adds \(72q\) visits while preserving the residue of the width modulo four. This attains the bounds of Section~2 and completes the proofs of Theorems~\ref{t:length} and~\ref{t:middle}.\sq
+
+\newpage
+\section{Many longest paths with the same omissions}
+\begin{theorem}\label{t:many}
+Let \(n\ge20\) and \(q=\lfloor(n-20)/12\rfloor\). There are at least \(136^q\) distinct longest paths on the labelled \(6\times n\) board with the same endpoints and the same set of visited squares.
+\end{theorem}
+
+\noindent\textit{Proof.}
+Keep the four routes f through i fixed. The other five routes partition the 48 squares of A, C, D and F in Figure~3. Keep their ordered pairs of ends, but allow their interiors to change. The accompanying list gives 136 distinct partitions into ordered paths. Each is checked for the prescribed ends, legal jumps and disjoint coverage of all 48 squares.
+
+For a change visible in Figure~3, keep all routes except c. Either line below traverses the same twelve squares with the same ends.
+\begin{center}\small
+\begin{tabular}{r@{\quad}l}
+Pattern 79 & D11 \PLpaint{sea}{\textbf{F14 C16}} A13 C10 F12 D15 F18 D21 A19 D17 F20\\
+Pattern 41 & D11 A13 C10 F12 D15 F18 D21 A19 \PLpaint{sea}{\textbf{C16 F14}} D17 F20
+\end{tabular}
+\end{center}
+These two patterns alone give a binary choice at each insertion.
+
+Here is a way to reproduce the larger list. On those 48 squares take all zebra edges. Prescribe degree one at the ten ends and two elsewhere. For a partial selection, subtract the degrees already used from the prescribed degrees to obtain the residual demands.
+\begin{enumerate}
+\item If a demand is negative or exceeds the number of undecided incident edges, abandon the branch. At demand zero reject the remaining incident edges. At demand equal to their number accept them all. Repeat until stable.
+\item If undecided edges remain, choose an incident vertex with the smallest positive number of such edges. Branch over the subsets of them of size equal to its demand, accepting the subset and rejecting the rest.
+\item At a leaf trace from the five starts. Keep only the cases reaching their assigned ends and exhausting the 48 squares. Stop after 136 different ordered lists have been retained.
+\end{enumerate}
+The argument needs only a lower bound on the number of partitions. Each retained choice preserves the crossing edges and visits the entire strip. Thus every sequence of \(q\) choices has the same endpoints and omissions.
+
+To recover the last insertion, first record the maximal runs in columns 10 through 21. Each run belongs to one old crossing. Orient it from left to right using its two neighbours outside the strip. Its first square identifies the letter. This recovers all nine routes, hence the choice. Now delete those runs and shift the right part back. Repeating recovers the whole sequence. The common starting square B0 distinguishes each path from its reversal.\sq
+
+\paragraph{An example.}
+At width 32 the 136 paths visit 189 squares from B0 to E31, omitting F1, F30 and F31. In the accompanying order, choices 1 and 136 agree through visit 46 at C18, then go to A21 and F16 respectively. At width 56 the same starting board gives at least \(136^3=2{,}515{,}456\) paths of 333 visits.
+
+We count paths on labelled squares, without identifying rotations or reflections.
+
+\newpage
+\appendix
+\section{Starting paths}\label{app:paths}
+Each entry begins with the width and starting square. Read the digits as jumps in order, continuing on indented lines. A dash denotes no jumps. Positive row increments point down.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{digit}&0&1&2&3&4&5&6&7\\ \hline
+\Delta\text{row}&2&3&3&2&-2&-3&-3&-2\\
+\Delta\text{column}&3&2&-2&-3&-3&-2&2&3
+\end{array}
+\]
+For instance, \(1472\) at width 4 gives \run{C1 F3 D0 B3 E1}. To check a row, accumulate the displacements from the start, checking membership in the board and absence of repeats. For widths 20 through 31 also record jumps crossing the cut of Section~5.
+\begingroup\fontsize{8.15}{9.6}\selectfont
+\input{codes}
+\endgroup
+
+\newpage
+\section{Sources and reproducibility}
+The source package contains the coordinate lists, the 136 alternatives, a path constructor and an independent checker. In the \texttt{paths} directory, \texttt{python zebra.py 32 --choices 136} prints a numbered board. The default pattern is number 79, shown in Figure~3. Run \texttt{python check.py} to verify the finite data and \texttt{python patterns.py} to regenerate the 136 choices from the five endpoint pairs. The general result follows by insertion and recovery.
+
+The proof uses the path definition from \cite{four} and establishes its equivalence to squared jump distance 13. The formal statements are in \texttt{Statement.lean}. The length and midpoint results are in \mbox{\texttt{ReadSix.lean}}, the least threshold in \texttt{Threshold.lean}, the row constraint in \texttt{Central.lean} and the injective family in \texttt{Count.lean}. The development uses Lean 4.36.0 with pinned Mathlib dependencies. The axiom audit allows propositional extensionality, classical choice and quotient soundness. Search supplied candidate paths and patterns. Checking the witnesses requires no search solver.
+
+Kumar also studied five-row and nine-row boards \cite[references 3--5]{square}. These may overlap the transposed short cases. We have not established historical priority for the individual values.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex contributed to the literature search, proofs, computation, formalization, writing and checks.
+\paragraph{Data availability.}
+The manuscript sources, path data and proof files accompany this paper in Project Lemma, Problem 024. The project accepts corrections via its \href{https://github.com/troytsv/project-lemma/issues}{issue tracker}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

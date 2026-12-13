@@ -1,0 +1,155 @@
+name: Problem 024 verification
+on:
+  push:
+    branches: [main, release/six-row-zebra-paths]
+    paths:
+      - 'problems/024-six-row-zebra-paths/**'
+      - '!problems/024-six-row-zebra-paths/PUBLICATION.md'
+      - '!problems/024-six-row-zebra-paths/publication-actions/**'
+      - '.gitattributes'
+      - '.github/workflows/six-row-zebra-paths.yml'
+      - 'tools/package_release.py'
+      - 'tools/archive-scope.json'
+      - 'tools/skills/project-lemma-publication/scripts/audit_release.py'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  PROBLEM_024: problems/024-six-row-zebra-paths
+jobs:
+  conventional:
+    name: Path witnesses and strip choices
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check the constructor and reconstruct every strip choice
+        run: |
+          cd "$PROBLEM_024/paths"
+          python3 -B check.py
+          python3 -B patterns.py
+      - name: Recover the printed paths from the release PDF with both readers
+        run: |
+          python3 -m venv "$RUNNER_TEMP/readers"
+          "$RUNNER_TEMP/readers/bin/python" -m pip install --only-binary=:all: --no-deps pypdf==7.1.1 pypdfium2==5.15.2
+          "$RUNNER_TEMP/readers/bin/python" -B "$PROBLEM_024/paper/readback.py"
+  manuscript:
+    name: Compile manuscript and bibliography
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_DATE_EPOCH: '1797120000'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Rebuild the manuscript and check citations
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-fonts-recommended
+          cd "$PROBLEM_024/paper"
+          xelatex -halt-on-error -interaction=batchmode paper
+          bibtex paper
+          xelatex -halt-on-error -interaction=batchmode paper
+          xelatex -halt-on-error -interaction=batchmode paper
+          test -s paper.bbl
+          if grep -Ei 'undefined references|Citation .* undefined|undefined citations|Overfull|Missing character' paper.log; then exit 1; fi
+          if grep -Ei 'Warning--|error message' paper.blg; then exit 1; fi
+  lean:
+    name: Clean Lean build and theorem audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Package the exact commit and verify the source ZIP before extracting it
+        run: |
+          assets="$RUNNER_TEMP/problem-024-assets"
+          extraction="$RUNNER_TEMP/problem-024-extracted"
+          python3 -B tools/package_release.py "$assets" --rev "$GITHUB_SHA" --problem "${PROBLEM_024#problems/}"
+          shopt -s nullglob
+          archives=("$assets"/six-row-zebra-paths-v*-sources.zip)
+          test "${#archives[@]}" -eq 1
+          tag=$(basename "${archives[0]}" -sources.zip)
+          python3 -B "$PROBLEM_024/checks/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$tag" \
+            --assets "$assets" --extract "$extraction" --scratch "$RUNNER_TEMP" \
+            > "$RUNNER_TEMP/candidate-source.json"
+          cat "$RUNNER_TEMP/candidate-source.json"
+          printf 'PROBLEM_024_TAG=%s\nPROBLEM_024_SOURCE=%s\n' "$tag" "$extraction/$tag/$PROBLEM_024" >> "$GITHUB_ENV"
+      - name: Install the pinned Lean release
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Retrieve pinned Lean dependencies inside the extracted archive
+        run: |
+          cd "$PROBLEM_024_SOURCE/formal"
+          lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.Tactic
+      - name: Rebuild every module and check all axioms, contracts and referee statements
+        run: |
+          cd "$PROBLEM_024_SOURCE/formal"
+          set -o pipefail
+          ulimit -c 0
+          /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
+            -o "$RUNNER_TEMP/lean-resources.txt" lake env python3 -u -B replay.py \
+            2>&1 | tee "$RUNNER_TEMP/lean-replay.log"
+          cat "$RUNNER_TEMP/lean-resources.txt"
+      - name: Preserve diagnostic measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: problem-024-runner-measurements
+          path: |
+            ${{ runner.temp }}/lean-resources.txt
+            ${{ runner.temp }}/lean-replay.log
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Referee proof audit passed
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          receipt="$RUNNER_TEMP/referee-audit.txt"
+          test -s "$receipt"
+          source_digest=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["source_zip_sha256"])' "$RUNNER_TEMP/candidate-source.json")
+          printf 'REPLAY_SOURCE_ZIP_SHA256 %s\n' "$source_digest" >> "$receipt"
+          python3 -B "$PROBLEM_024/checks/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$PROBLEM_024_TAG" \
+            --assets "$RUNNER_TEMP/problem-024-assets" --scratch "$RUNNER_TEMP" --receipt "$receipt" \
+            > "$RUNNER_TEMP/candidate-audit.json"
+          cat "$RUNNER_TEMP/candidate-audit.json"
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: referee-audit
+          path: |
+            ${{ runner.temp }}/referee-audit.txt
+            ${{ runner.temp }}/candidate-source.json
+            ${{ runner.temp }}/candidate-audit.json
+            ${{ runner.temp }}/lean-resources.txt
+          if-no-files-found: error
+      - name: Upload the exact release PDF, source ZIP and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: problem-024-candidate-assets
+          path: ${{ runner.temp }}/problem-024-assets/
+          if-no-files-found: error
+          retention-days: 3

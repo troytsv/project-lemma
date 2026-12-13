@@ -1,0 +1,14 @@
+# Problem 024 · Publication record
+
+13 December 2026. Version 1.0.0. [Paper](paper/paper.pdf) · [Reproduction instructions](formal/VERIFICATION.md) · [Citation](CITATION.cff)
+
+| Claim | Evidence |
+| --- | --- |
+| Exact six-row maximum, both orientations, all widths, sharp threshold | Theorem 1, [formal contracts](Statement.lean), [path data](paths/README.md) |
+| Forced pair of visits and row classes | Theorem 2, Figure 1, [proof](formal/Central.lean) |
+| At least 136 choices per twelve new columns | Theorem 3, [literal injective family](formal/Count.lean), [reconstruction](paths/patterns.py) |
+| Lean review | The 34 inherited modules were compiled from source with nine pinned dependencies. Five new modules were then compiled against them. Combined checks matched 39 modules, 1,223 local kernel declarations and seven specified theorem types. All 29 altered propositions failed as expected. [Procedure](formal/VERIFICATION.md) |
+| Reader checks | Two PDF readers recovered 2,822 visits across 31 paths, both numbered grids, nine strip routes and two route substitutions. A separate check compares the seven drawn jumps with route a. [Reproduction](paper/readback.py) |
+| Attribution | [Prior work](PRIORITY.md) and AI contributions on page 8. Independent human peer review has not been established. |
+
+The tests used Lean 4.36.0 with standard axioms only. Independent checks here refer to separate computations or AI readings. The MIT license covers original software, CC BY 4.0 the original manuscript and documentation.

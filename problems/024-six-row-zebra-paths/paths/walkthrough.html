@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest zebra paths · Project Lemma 024</title>
+<link rel="canonical" href="https://troytsv.github.io/project-lemma/papers/024/walkthrough.html">
+<style>
+  :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #172c33; background: #f5f7f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1050px; padding: clamp(18px, 5vw, 48px); margin: auto; }
+  nav { font-size: .92rem; margin-bottom: 1em; }
+  a { color: #185b61; text-underline-offset: .18em; }
+  h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.06; letter-spacing: -.045em; margin: 0 0 .55rem; }
+  p { margin: .35rem 0; }
+  .intro { margin-bottom: 1.25rem; }
+  select, button { font: inherit; color: inherit; min-height: 44px; border-radius: 7px; padding: 5px 12px; background: white; border: 1px solid #788b8d; }
+  select { max-width: 100%; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .49; cursor: default; }
+  :focus-visible { outline: 3px solid #25649a; outline-offset: 3px; }
+  .controls, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .controls { margin: 14px 0 7px; }
+  .slider-label { flex: 1 0 145px; display: flex; align-items: center; gap: 8px; }
+  input { width: 100%; min-width: 80px; accent-color: #006760; }
+  .board-frame { margin-top: 12px; overflow: auto; background: white; border: 1px solid #c9d5d2; border-radius: 10px; }
+  svg { display: block; margin: auto; max-width: none; }
+  .axis { fill: #31474c; font-weight: 650; font-size: 13px; }
+  .number { fill: #20383d; font-weight: 650; font-size: 13px; }
+  .square { fill: #eaf1f2; stroke: #fff; stroke-width: 1; }
+  .mark { fill: #1a5654; }
+  .mark + .number, .red + .number { fill: white; }
+  .red { fill: #a82032; }
+  .omitted { fill: #dedfe0; }
+  .later { fill: #8ba5a6; }
+  .current, .next { stroke: #132e35; stroke-width: 3; }
+  .next { stroke-dasharray: 4 3; }
+  .legend { font-size: .87rem; margin-top: 10px; }
+  .legend span { white-space: nowrap; }
+  .swatch { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; vertical-align: middle; margin-right: 4px; font-style: normal; }
+  .marked-key { background: #1a5654; }
+  .future-key { background: #eaf1f2; }
+  .red-key { background: #a82032; color: white; }
+  .omitted-key { background: #dedfe0; }
+  .readout { border-left: 4px solid #1a5654; margin-top: 18px; padding: 4px 0 4px 15px; }
+  .readout.featured { border-color: #a82032; }
+  h2 { font-size: 1.25rem; line-height: 1.15; margin: 0 0 .4rem; }
+  #focus-step { border-color: #b1c1c0; font-size: .91rem; }
+  @media (max-width: 640px) { #focus-step { margin-top: 8px; } .slider-label { order: 2; flex-basis: 100%; } }
+  .context { margin-top: 16px; }
+</style>
+<main>
+  <nav><a href="https://troytsv.github.io/project-lemma/papers/024/">Project Lemma 024</a> · <a href="https://troytsv.github.io/project-lemma/papers/024/paper.pdf">Paper (PDF)</a></nav>
+  <h1>Longest zebra paths on six rows</h1>
+  <p class="intro">A zebra jumps two rows and three columns, or three rows and two columns. Each path visits as many squares as possible without revisiting any square.</p>
+  <label for="board-option">Board</label>
+  <select id="board-option">
+    <option value="jump">6 × 14 · The red jump in Figure 1</option>
+    <option value="seed">6 × 20 · Original board before insertion</option>
+    <option value="first">6 × 32 · Insertion pattern 1</option>
+    <option value="last">6 × 32 · Insertion pattern 136</option>
+  </select>
+  <button id="focus-step" type="button">Jump to visit 40</button>
+  <div class="controls">
+    <button type="button" id="previous">Previous</button>
+    <button type="button" id="next">Next</button>
+    <label class="slider-label" for="step">Visit <input type="range" id="step" min="1" value="40"></label>
+    <output id="counter" for="step"></output>
+  </div>
+  <div id="board-frame" class="board-frame" tabindex="0" role="region" aria-label="Scrollable zebra board">
+    <svg xmlns="http://www.w3.org/2000/svg" id="grid" role="img" aria-labelledby="board-title"></svg>
+  </div>
+  <div class="legend" aria-label="Board legend">
+    <span><i class="swatch marked-key"></i>Marked square</span>
+    <span><i class="swatch red-key"></i>Midpoint pair</span>
+    <span><i class="swatch future-key">·</i>Still ahead</span>
+    <span><i class="swatch omitted-key">×</i>Omitted</span>
+  </div>
+  <section id="readout" class="readout" aria-live="polite" aria-atomic="true">
+    <h2 id="move-title"></h2>
+    <p id="move-text"></p>
+    <p id="progress"></p>
+  </section>
+  <p class="context" id="context"></p>
+  <noscript>Turn on JavaScript to step through the board.</noscript>
+</main>
+<script id="board-data" type="application/json">{"jump":{"width":14,"step":40,"path":[[0,0],[3,2],[5,5],[2,7],[5,9],[3,12],[0,10],[2,13],[5,11],[3,8],[0,6],[2,9],[4,12],[1,10],[4,8],[1,6],[4,4],[1,2],[4,0],[2,3],[5,1],[3,4],[1,1],[4,3],[1,5],[4,7],[1,9],[4,11],[1,13],[3,10],[5,13],[2,11],[0,8],[3,6],[0,4],[2,1],[5,3],[3,0],[0,2],[2,5],[4,2],[1,4],[4,6],[1,8],[4,10],[1,12],[3,9],[0,7],[3,5],[5,2],[2,0],[0,3],[3,1],[5,4],[2,6],[5,8],[3,11],[0,13],[2,10],[4,13],[1,11],[4,9],[1,7],[4,5],[1,3],[4,1],[2,4],[5,6],[2,8],[0,11],[3,13],[5,10],[2,12],[0,9],[3,7],[0,5],[2,2],[5,0],[3,3],[0,1]]},"seed":{"width":20,"step":5,"path":[[1,0],[4,2],[1,4],[4,6],[1,8],[4,10],[1,12],[4,14],[1,16],[4,18],[2,15],[0,18],[3,16],[1,19],[4,17],[1,15],[4,13],[1,11],[4,9],[1,7],[4,5],[1,3],[4,1],[2,4],[0,1],[3,3],[5,0],[2,2],[0,5],[3,7],[0,9],[2,12],[0,15],[2,18],[5,16],[3,19],[0,17],[2,14],[0,11],[3,13],[5,10],[2,8],[5,6],[3,9],[0,7],[3,5],[5,2],[2,0],[0,3],[3,1],[5,4],[2,6],[5,8],[3,11],[5,14],[3,17],[0,19],[2,16],[0,13],[2,10],[5,12],[3,15],[1,18],[4,16],[1,14],[4,12],[1,10],[4,8],[1,6],[4,4],[1,2],[4,0],[2,3],[0,0],[3,2],[5,5],[3,8],[0,6],[2,9],[5,11],[2,13],[0,10],[3,12],[0,14],[2,17],[5,15],[3,18],[0,16],[2,19],[5,17],[3,14],[0,12],[3,10],[5,13],[2,11],[0,8],[3,6],[5,9],[2,7],[0,4],[2,1],[5,3],[3,0],[0,2],[2,5],[5,7],[3,4],[1,1],[4,3],[1,5],[4,7],[1,9],[4,11],[1,13],[4,15],[1,17],[4,19]]},"first":{"width":32,"step":46,"path":[[1,0],[4,2],[1,4],[4,6],[1,8],[4,10],[1,12],[4,14],[1,16],[4,18],[1,20],[4,22],[1,24],[4,26],[1,28],[4,30],[2,27],[0,30],[3,28],[1,31],[4,29],[1,27],[4,25],[1,23],[4,21],[1,19],[4,17],[1,15],[4,13],[1,11],[4,9],[1,7],[4,5],[1,3],[4,1],[2,4],[0,1],[3,3],[5,0],[2,2],[0,5],[3,7],[0,9],[2,12],[0,15],[2,18],[0,21],[2,24],[0,27],[2,30],[5,28],[3,31],[0,29],[2,26],[0,23],[3,25],[5,22],[2,20],[0,17],[3,19],[5,16],[2,14],[0,11],[3,13],[5,10],[2,8],[5,6],[3,9],[0,7],[3,5],[5,2],[2,0],[0,3],[3,1],[5,4],[2,6],[5,8],[3,11],[0,13],[2,10],[5,12],[3,15],[5,18],[3,21],[0,19],[2,16],[5,14],[3,17],[5,20],[3,23],[5,26],[3,29],[0,31],[2,28],[0,25],[2,22],[5,24],[3,27],[1,30],[4,28],[1,26],[4,24],[1,22],[4,20],[1,18],[4,16],[1,14],[4,12],[1,10],[4,8],[1,6],[4,4],[1,2],[4,0],[2,3],[0,0],[3,2],[5,5],[3,8],[0,6],[2,9],[5,11],[3,14],[5,17],[3,20],[0,18],[2,15],[0,12],[3,10],[5,13],[3,16],[5,19],[2,21],[5,23],[2,25],[0,22],[3,24],[0,26],[2,29],[5,27],[3,30],[0,28],[2,31],[5,29],[3,26],[0,24],[3,22],[5,25],[2,23],[0,20],[2,17],[5,15],[3,18],[5,21],[2,19],[0,16],[2,13],[0,10],[3,12],[0,14],[2,11],[0,8],[3,6],[5,9],[2,7],[0,4],[2,1],[5,3],[3,0],[0,2],[2,5],[5,7],[3,4],[1,1],[4,3],[1,5],[4,7],[1,9],[4,11],[1,13],[4,15],[1,17],[4,19],[1,21],[4,23],[1,25],[4,27],[1,29],[4,31]]},"last":{"width":32,"step":46,"path":[[1,0],[4,2],[1,4],[4,6],[1,8],[4,10],[1,12],[4,14],[1,16],[4,18],[1,20],[4,22],[1,24],[4,26],[1,28],[4,30],[2,27],[0,30],[3,28],[1,31],[4,29],[1,27],[4,25],[1,23],[4,21],[1,19],[4,17],[1,15],[4,13],[1,11],[4,9],[1,7],[4,5],[1,3],[4,1],[2,4],[0,1],[3,3],[5,0],[2,2],[0,5],[3,7],[0,9],[2,12],[0,15],[2,18],[5,16],[3,19],[0,21],[2,24],[0,27],[2,30],[5,28],[3,31],[0,29],[2,26],[0,23],[3,25],[5,22],[2,20],[0,17],[3,15],[0,13],[2,10],[5,12],[2,14],[0,11],[3,13],[5,10],[2,8],[5,6],[3,9],[0,7],[3,5],[5,2],[2,0],[0,3],[3,1],[5,4],[2,6],[5,8],[3,11],[5,14],[2,16],[5,18],[3,21],[0,19],[3,17],[5,20],[3,23],[5,26],[3,29],[0,31],[2,28],[0,25],[2,22],[5,24],[3,27],[1,30],[4,28],[1,26],[4,24],[1,22],[4,20],[1,18],[4,16],[1,14],[4,12],[1,10],[4,8],[1,6],[4,4],[1,2],[4,0],[2,3],[0,0],[3,2],[5,5],[3,8],[0,6],[2,9],[5,11],[2,13],[0,10],[3,12],[5,15],[2,17],[5,19],[2,21],[5,23],[2,25],[0,22],[3,24],[0,26],[2,29],[5,27],[3,30],[0,28],[2,31],[5,29],[3,26],[0,24],[3,22],[5,25],[2,23],[0,20],[3,18],[5,21],[2,19],[0,16],[3,14],[0,12],[3,10],[5,13],[2,15],[5,17],[3,20],[0,18],[3,16],[0,14],[2,11],[0,8],[3,6],[5,9],[2,7],[0,4],[2,1],[5,3],[3,0],[0,2],[2,5],[5,7],[3,4],[1,1],[4,3],[1,5],[4,7],[1,9],[4,11],[1,13],[4,15],[1,17],[4,19],[1,21],[4,23],[1,25],[4,27],[1,29],[4,31]]}}</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const boards = JSON.parse(get("board-data").textContent);
+const grid = get("grid");
+const frame = get("board-frame");
+const selector = get("board-option");
+const slider = get("step");
+const letters = "ABCDEF";
+const cellName = ([row, col]) => letters[row] + col;
+const cell = 38;
+const margin = 28;
+let board = boards.jump;
+
+function isMarked(row, col) {
+  return board.width === 14 &&
+    (row === 2 || row === 3 || ((row === 1 || row === 4) && (col % 4 === 2 || col % 4 === 3)));
+}
+
+function render() {
+  const step = Number(slider.value);
+  const start = board.path[step - 1];
+  const end = board.path[step];
+  const isRedJump = board.width === 14 && step === 40;
+  const visits = new Map(board.path.map((point, i) => [cellName(point), i + 1]));
+  const omissions = [];
+  const numberLabels = [];
+  const squares = [];
+  const width = margin + cell * board.width + 9;
+  const height = margin + cell * 6 + 9;
+  const center = i => margin + cell * i + cell / 2;
+  const text = (x, y, cls, value) =>
+    '<text text-anchor="middle" dominant-baseline="central" x="' + x + '" y="' + y +
+    '" class="' + cls + '">' + value + '</text>';
+
+  for (let col = 0; col < board.width; col++) numberLabels.push(text(center(col), 15, "axis", col));
+  for (let row = 0; row < 6; row++) {
+    numberLabels.push(text(14, center(row), "axis", letters[row]));
+    for (let col = 0; col < board.width; col++) {
+      const name = cellName([row, col]);
+      const visit = visits.get(name);
+      const marked = isMarked(row, col);
+      const featured = board.width === 14 && (visit === 40 || visit === 41);
+      const classes = ["square", marked ? "mark" : "", featured ? "red" : "",
+        !visit ? "omitted" : "", visit === step ? "current" : "",
+        end && visit === step + 1 ? "next" : ""].join(" ");
+      if (!visit) omissions.push(name);
+      const label = !visit ? "×" : visit <= step + (end ? 1 : 0) ? visit : "·";
+      const description = name + (marked ? ", marked" : "") +
+        (!visit ? ", omitted from this solution" : ", visit " + visit);
+      squares.push('<rect class="' + classes + '" rx="4" x="' + (margin + col * cell + 1) +
+        '" y="' + (margin + row * cell + 1) + '" width="36" height="36"><title>' +
+        description + '</title></rect>' + text(center(col), center(row),
+          "number" + (label === "·" ? " later" : ""), label));
+    }
+  }
+
+  if (board.width === 20) {
+    const x = margin + 10 * cell;
+    squares.push('<line x1="' + x + '" x2="' + x + '" y1="6" y2="260" stroke="#ad462a" stroke-width="2.5" stroke-dasharray="5 3"/>');
+  }
+  let arrow = "";
+  if (end) {
+    const from = [center(start[1]), center(start[0])];
+    const to = [center(end[1]), center(end[0])];
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const vector = to.map((point, i) => (point - from[i]) / length);
+    const a = from.map((point, i) => point + 26 * vector[i]);
+    const b = to.map((point, i) => point - 25 * vector[i]);
+    const color = isRedJump ? "#a82032" : "#096258";
+    const line = (stroke, weight, tip) => '<line x1="' + a[0] + '" y1="' + a[1] +
+      '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + stroke + '" stroke-width="' +
+      weight + '" stroke-linecap="round" ' + tip + '/>';
+    arrow = '<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" ' +
+      'markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="' + color +
+      '"/></marker></defs>' + line("white", 8, "") + line(color, 4, 'marker-end="url(#tip)"');
+  }
+
+  grid.setAttribute("width", width);
+  grid.setAttribute("height", height);
+  grid.innerHTML = '<title id="board-title">' + "Six rows and " + board.width +
+    " columns. Current square " + cellName(start) + (end ? ". Next square " + cellName(end) : "") +
+    '.</title>' + squares.join("") + numberLabels.join("") + arrow;
+  get("previous").disabled = step === 1;
+  get("next").disabled = !end;
+  get("counter").textContent = step + " / " + board.path.length;
+  get("readout").classList.toggle("featured", isRedJump);
+  get("move-title").textContent = end
+    ? step + " → " + (step + 1) + " · " + cellName(start) + " → " + cellName(end)
+    : "Visit " + step + " · Finish at " + cellName(start);
+  if (end) {
+    const rows = end[0] - start[0];
+    const cols = end[1] - start[1];
+    get("move-text").textContent = "Jump " + Math.abs(rows) + " rows " + (rows > 0 ? "down" : "up") +
+      " and " + Math.abs(cols) + " columns " + (cols > 0 ? "right" : "left") + "." +
+      (isRedJump ? " This is the only jump joining two marks." : "");
+  } else {
+    get("move-text").textContent = "The path ends here.";
+  }
+  get("progress").textContent = step + " of " + board.path.length + " squares visited." +
+    (end ? " The dashed outline shows the next square." : "") + " The unused squares are " + omissions.join(", ") + ".";
+  const far = margin + (Math.max(start[1], end ? end[1] : start[1]) + 1) * cell;
+  const near = margin + Math.min(start[1], end ? end[1] : start[1]) * cell;
+  if (far > frame.scrollLeft + frame.clientWidth) frame.scrollLeft = far - frame.clientWidth + 12;
+  if (near < frame.scrollLeft + 5) frame.scrollLeft = Math.max(0, near - 10);
+}
+
+function setBoard() {
+  board = boards[selector.value];
+  slider.max = board.path.length;
+  slider.value = board.step;
+  get("focus-step").textContent = "Jump to visit " + board.step;
+  frame.scrollLeft = 0;
+  document.querySelector(".marked-key").parentElement.hidden = board.width !== 14;
+  document.querySelector(".red-key").parentElement.hidden = board.width !== 14;
+  get("context").textContent = board.width === 14
+    ? "Every jump touches a marked square. Group the visits into pairs starting with (1, 2) and (3, 4). The marked square comes second through visit 40 and first thereafter. Theorem 2 shows that every longest path on this board makes the switch at the same point."
+    : board.width === 32
+      ? "Patterns 1 and 136 agree through visit 46 at C18. Next, pattern 1 goes to A21 and pattern 136 goes to F16. Both start at B0, finish at E31 and omit the same three squares."
+      : "The jump from 5 to 6 crosses the cut between columns 9 and 10. The two 6 × 32 paths each insert twelve columns at this cut, extending 117 visits to 189.";
+  render();
+}
+
+get("previous").addEventListener("click", () => { slider.stepDown(); render(); });
+get("next").addEventListener("click", () => { slider.stepUp(); render(); });
+slider.addEventListener("input", render);
+get("focus-step").addEventListener("click", setBoard);
+window.addEventListener("resize",render);
+selector.addEventListener("change", setBoard);
+setBoard();
+</script>
+</html>
