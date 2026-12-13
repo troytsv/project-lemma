@@ -1,0 +1,524 @@
+===== paper.tex =====
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{024}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{amsmath,amssymb}
+% Native XeTeX colour specials keep the grids independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLwhite{1 1 1}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\def\PLsky{0.8314 0.8980 0.9608}
+\def\PLmint{0.8039 0.9098 0.8706}
+\def\PLcream{0.9765 0.9098 0.7216}
+\def\PLrose{0.9804 0.8627 0.8275}
+\def\PLlilac{0.8902 0.8745 0.9686}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\definecolor{sky}{HTML}{D4E5F5}
+\definecolor{mint}{HTML}{CDE8DE}
+\definecolor{cream}{HTML}{F9E8B8}
+\definecolor{rose}{HTML}{FADCD3}
+\definecolor{lilac}{HTML}{E3DFF7}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Longest Zebra Paths on Six-Row Boards},pdfauthor={Troy Valiyaparampil}}
+\newcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.7pt}\PLbox{#1}{\makebox[.82em]{\strut #2}}\endgroup}
+\newcommand{\stripcell}[2]{\begingroup\setlength{\fboxsep}{1.4pt}\PLbox{#1}{\makebox[1.9em]{\strut #2}}\endgroup}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}\fi
+\newtheorem{theorem}{Theorem}
+\newcommand{\run}[1]{\textup{#1}}
+\newcommand{\sq}{\hfill\(\square\)}
+\title{Longest Zebra Paths on Six-Row Boards}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the maximum number of distinct squares visited by a zebra on every six-row board. From width 14 onward the minimum number of missed squares is four at widths congruent to two modulo four and three otherwise. In the former class the only jump between two marked squares occurs exactly halfway through every longest path. We give a twelve-column insertion with 136 interchangeable patterns. At width 56 this produces over two million longest paths with the same endpoints and the same three omitted squares.
+\end{abstract}
+\PLsubjects{zebra leaper, longest path, vertex cover, rectangular board}{05C38, 05C45, 00A08}
+
+\section{The six-row problem}
+Can a zebra visit more than 116 squares on a \(6\times20\) board? Kumar asked this question with a path of that length \cite[Fig.~9]{kumar120}. The answer is 117. On a longer board the number of omissions need not stay at three. At width 22 a fourth omission becomes unavoidable.
+
+A \emph{zebra} changes one coordinate by 2 and the other by 3 in absolute value. A path has free endpoints and no repeated square. Drawn jumps may cross. We count squares, including the first, and write \(L(n)\) for the maximum on \(6\times n\).
+
+\begin{theorem}\label{t:length}
+For \(n\ge14\),
+\[
+ L(n)=\begin{cases}6n-4& n\equiv2\pmod4,\\6n-3&\text{otherwise}.\end{cases}
+\]
+For smaller widths the values are
+\[
+\begin{array}{c|rrrrrrrrrrrrrr}
+ n &0&1&2&3&4&5&6&7&8&9&10&11&12&13\\ \hline
+ L(n)&0&1&1&2&5&26&31&36&41&48&56&62&68&74 .
+\end{array}
+\]
+In either orientation every length from zero to the maximum occurs.
+\end{theorem}
+
+The formula would give 75 at width 13, so the threshold is sharp. Sections~2--4 prove the upper bounds. Sections~5--6 give paths, including a family whose size grows exponentially with the width. Taking initial segments and transposing the board give the final assertion.
+
+Mohd Yusof, Ong and Wong \cite[Theorem~6(i)]{yow} exclude full tours on six rows. Their middle-row cut gives the three-omission bound. We use the same rows to study equality. The earlier paper \cite{four} treats four individual rectangles and supplies the path definition used here. The present problem asks for a whole family of boards.
+
+\newpage
+\section{A jump forced at the halfway point}
+Label the rows A through F from top to bottom and the columns from 0. Give a square the parity of its coordinate sum, numbering A as 0. Every jump changes colour. Call C and D the middle rows.
+
+For a set \(S\) of squares write \(e(S)\) for the number of legal undirected edges with neither end in \(S\). An \(m\)-square path uses at most two incidences per square in \(S\), so
+\begin{equation}\label{inc}
+ m-1\le 2|S|+e(S).
+\end{equation}
+For the two middle rows, the only edges outside join B to E two columns apart. There are \(2(n-2)\) of them when \(n\ge2\). Thus \(m\le6n-3\).
+
+Now put \(n=4k+2\). Mark the middle rows and also the squares of B and E in columns congruent to 2 or 3 modulo 4. This set \(T\) meets every jump. Its \(t=2n+4k=3n-2\) squares are equally divided between the two colours by row reflection. At \(2t+1\) visits the path would have to alternate unmarked and marked squares, using all marks in a single colour. This proves the stronger bound \(m\le2t=6n-4\).
+
+\begin{theorem}\label{t:middle}
+For \(n\ge10\) with \(n\equiv2\pmod4\), every longest path makes exactly one jump with both ends marked. It joins visits \(3n-2\) and \(3n-1\), counted from one, and runs between a middle row and a marked square of B or E.
+\end{theorem}
+
+\noindent\textit{Proof.}
+We prove the assertion for any path of \(2t\) visits. Attainment follows from Section~5. Group consecutive visits into pairs \((1,2),(3,4),\ldots,(2t-1,2t)\). Each pair contains a mark, so each contains exactly one and all marks occur.
+
+Once a pair starts with a mark, the next pair must also start with a mark, since consecutive unmarked squares are forbidden. Colour balance gives exactly \(t/2\) pairs of each kind. The change therefore occurs at visits \(t,t+1\). Two middle squares cannot be neighbours, and two marks of B and E cannot be two columns apart.\sq
+
+\begingroup\small
+\renewcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.1pt}\PLbox{#1}{\makebox[2.34em]{\strut #2}}\endgroup}
+\input{jump}
+\noindent\textbf{Figure 1.} An 80-square path on \(6\times14\). The dark and red squares carry even visit numbers through 40 and odd numbers thereafter. The jump between the red squares \run{C5--E2} is the only one between marks. Dots denote the four omissions.
+\endgroup
+
+\medskip
+The pairing argument uses only that the graph is bipartite and the marks form a vertex cover equally split between its parts. The exceptional widths 2 and 6 have no path of \(2t\) visits.
+\newpage
+\section{Short boards and equality in the incidence bound}
+At widths 1 and 2 there is no jump. At 3 every nontrivial component is a single edge. At 4 the four components are trees with degree sequence \(1,1,1,2,2,3\). A path uses at most two leaves, hence at most five squares. At 7 the middle three columns form an 18-square vertex cover containing both colours. Alternation at 37 visits is impossible. Width 10 is covered by Section~2.
+
+Deleting \(s\) squares from the board divides a path into at most \(s+1\) pieces. Each lies in one component of the remaining graph. The following cuts prove the upper bounds 31 and 41. The first proves the maximum reported by Kumar \cite[Fig.~6]{square}.
+\begin{center}\small
+\begin{tabular}{c l l c}
+\(n\)&Deleted squares&Components left&Missed at least\\\hline
+6&B2, B3, E2, E3 and&16 singletons and&\(18-13=5\)\\
+ &C, D in columns 1--4&two 4-cycles&\\[2pt]
+8&Columns 3, 4 and also&16 singletons and&\(24-17=7\)\\
+ &C, D in columns 2, 5&eight single edges&
+\end{tabular}
+\end{center}
+
+At the next four widths we rule out equality in~\eqref{inc}. Equality forces every outside edge to be used and every square of \(S\) to have path degree two. In each case the hypothetical number of visits is odd. Reflect the rows if necessary to make both endpoints even \emph{before} choosing \(S\). Every used odd square must then have degree two. Once two edges at a square are forced, call it full and discard its remaining edges.
+
+\begin{center}
+\begin{tabular}{c|rrrr}
+Width \(n\)&5&9&11&12\\\hline
+\(|S|\)&10&20&22&24\\
+\(e(S)\)&6&8&18&20\\
+Visits at equality&27&49&63&69
+\end{tabular}
+\end{center}
+Use the middle rows for \(S\) except at 9. There take the columns in each row listed below, with one digit per column.
+\[
+\begin{array}{c|cccccc}
+ &\mathrm{A}&\mathrm{B}&\mathrm{C}&\mathrm{D}&\mathrm{E}&\mathrm{F}\\ \hline
+ &35&246&13457&0234568&35&4
+\end{array}
+\]
+
+\paragraph{Width 5.} The outside edges through E2 force the use of B0 and B4. These odd squares require D3 and D1 respectively. C2 needs F0 and F4, which in turn need D3 and D1. This closes the cycle
+\run{B0 E2 B4 D1 F4 C2 F0 D3 B0}.
+
+\paragraph{Width 9.} The outside edges touch B8, F8, E1 and E7. All four are odd, each with just two neighbours. They force
+\run{E6 B8 D5 F8 C6} and \run{B3 E1 C4 E7 B5}. The required edge \run{C0--F2} strands the odd square F2, since its other neighbours C4 and D5 are full.
+
+\paragraph{Width 12.} B and E are full in columns 2 through 9. This leaves two neighbours each at C1, C11, D0 and D10. The resulting edges fill A8 and F3, leaving just two choices each at C5 and D6. We obtain the cycle
+\run{A2 D0 F3 C1 A4 D6 F9 C11 A8 D10 F7 C5 A2}.
+
+\newpage
+\section{The two remaining obstructions}
+
+\paragraph{Width 11.}
+Suppose there are 63 visits. As in Section~3, B and E are full in columns 2 through 8. The odd squares B0, B10, E1 and E9 require D3, D7, C4 and C6 respectively. At C0, C10, D1 and D9 only two neighbours apiece remain. Their edges fill A3 and A7, so D5 must use F2 and F8. The forced segment is
+\[
+ \run{F4 D1 A3 C0 F2 D5 F8 C10 A7 D9 F6}.
+\]
+C4 needs A1 or F6. By column reflection C6 needs A9 or F4.
+
+If C4 takes A1, then A1 must also use D3. This fills D3 and leaves F0 with only C2 available. Being odd, F0 cannot occur. C2 must now use A5 and F4, filling F4 and forcing C6 to take A9. Reflection gives the converse implication and forces C8 to use A5 and F6 in this case. The segment closes through
+\[
+ \run{F6 C8 A5 C2 F4}.
+\]
+Otherwise neither outside choice A1 nor A9 is taken. The segment closes through
+\[
+ \run{F6 C4 E1 B3 E5 B7 E9 C6 F4}.
+\]
+Both alternatives force a cycle of used edges.
+
+\paragraph{Width 13.}
+At 75 visits all 22 outside edges and all 52 middle-row incidences must be used. This fills B and E in columns 2 through 10. In each stage of the table include both row and column reflections and their composition. The middle square listed has only the indicated pair left after the preceding stages.
+\begin{center}
+\begin{tabular}{ccll}
+Stage & Square & Required neighbours & Already full neighbours\\\hline
+1 & C0 & A3, F2 & E3\\
+1 & C1 & A4, F3 & E4\\
+2 & C6 & F4, F8 & A3, A9, E3, E9\\
+3 & C2 & F0, A5 & E5, F4\\
+3 & C5 & A2, F7 & E2, E8, F3, A8
+\end{tabular}
+\end{center}
+For instance, C0 and D1 both require A3. Trace the resulting edges from A0 to D6 along
+\[
+ \run{A0 D2 F5 C7 A10 D12 F9 C11 A8 D6}.
+\]
+Continue along the reversed column reflection to A12. A second chain runs from E0 to E12 in steps of two columns, alternating rows E and B. The left ends A0 and E0 each have only C3 as an additional neighbour. Both right ends similarly have only C9. If all four ends were internal, these links would close a 28-cycle. Thus an even endpoint is forced. Reflecting the deduction in the rows forces an odd endpoint as well. After 74 jumps the endpoint colours must agree, a contradiction.\sq
+\newpage
+\section{Inserting twelve columns}
+The appendix gives a path at every width through 31. Here is the path at width 20, starting at B0. The last move ends at E19. Exactly F1, F18 and F19 are missed.
+
+\begingroup\scriptsize
+\renewcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{.65pt}\PLbox{#1}{\makebox[1.92em]{\strut #2}}\endgroup}
+\input{record}
+\noindent\small\textbf{Figure 2.} A path of 117 visits, improving the 116 in \cite[Fig.~9]{kumar120}. Cut between columns 9 and 10.
+\endgroup
+
+\medskip
+Each starting path of width \(b=20,\ldots,31\) crosses this cut on exactly the nine edges in the following table. Order the endpoints \(L,R\) by column, independently of the direction of traversal.
+\begin{center}\small
+\begin{tabular}{c|ccccccccc}
+Route &a&b&c&d&e&f&g&h&i\\\hline
+\(L\)&A9&C8&F8&C9&A8&E8&E9&B8&B9\\
+\(R\)&C12&F10&D11&F11&C11&B10&B11&E10&E11
+\end{tabular}
+\end{center}
+Translate the right part twelve columns to the right, denoting translation by a prime. Between \(L\) and \(R'\) insert the corresponding route in Figure~3, reversing it for a right-to-left crossing.
+\begingroup\small
+\input{route}
+\input{strip}
+\noindent\textbf{Figure 3.} Route a replaces \run{A9--C12} by a path from A9 to C24. The two end jumps join the original board to the strip. Below the drawing, read each letter in numerical order.
+\endgroup
+
+\medskip
+Every route begins at \(R\) and ends at \(L'\), so the two joining edges are the original jump and its translate. The nine routes partition the 72 new squares. Their internal jumps can be checked directly in the diagram. Across the original cut the same nine crossing edges remain. Thus insertion can be repeated.
+
+For \(n\ge20\) write \(n=b+12q\), \(20\le b\le31\). Starting at width \(b\) and inserting \(q\) times adds \(72q\) visits while preserving the residue of the width modulo four. This attains the bounds of Section~2 and completes the proofs of Theorems~\ref{t:length} and~\ref{t:middle}.\sq
+
+\newpage
+\section{Many longest paths with the same omissions}
+\begin{theorem}\label{t:many}
+Let \(n\ge20\) and \(q=\lfloor(n-20)/12\rfloor\). There are at least \(136^q\) distinct longest paths on the labelled \(6\times n\) board with the same endpoints and the same set of visited squares.
+\end{theorem}
+
+\noindent\textit{Proof.}
+Keep the four routes f through i fixed. The other five routes partition the 48 squares of A, C, D and F in Figure~3. Keep their ordered pairs of ends, but allow their interiors to change. The accompanying list gives 136 distinct partitions into ordered paths. Each is checked for the prescribed ends, legal jumps and disjoint coverage of all 48 squares.
+
+For a change visible in Figure~3, keep all routes except c. Either line below traverses the same twelve squares with the same ends.
+\begin{center}\small
+\begin{tabular}{r@{\quad}l}
+Pattern 79 & D11 \PLpaint{sea}{\textbf{F14 C16}} A13 C10 F12 D15 F18 D21 A19 D17 F20\\
+Pattern 41 & D11 A13 C10 F12 D15 F18 D21 A19 \PLpaint{sea}{\textbf{C16 F14}} D17 F20
+\end{tabular}
+\end{center}
+These two patterns alone give a binary choice at each insertion.
+
+Here is a way to reproduce the larger list. On those 48 squares take all zebra edges. Prescribe degree one at the ten ends and two elsewhere. For a partial selection, subtract the degrees already used from the prescribed degrees to obtain the residual demands.
+\begin{enumerate}
+\item If a demand is negative or exceeds the number of undecided incident edges, abandon the branch. At demand zero reject the remaining incident edges. At demand equal to their number accept them all. Repeat until stable.
+\item If undecided edges remain, choose an incident vertex with the smallest positive number of such edges. Branch over the subsets of them of size equal to its demand, accepting the subset and rejecting the rest.
+\item At a leaf trace from the five starts. Keep only the cases reaching their assigned ends and exhausting the 48 squares. Stop after 136 different ordered lists have been retained.
+\end{enumerate}
+The argument needs only a lower bound on the number of partitions. Each retained choice preserves the crossing edges and visits the entire strip. Thus every sequence of \(q\) choices has the same endpoints and omissions.
+
+To recover the last insertion, first record the maximal runs in columns 10 through 21. Each run belongs to one old crossing. Orient it from left to right using its two neighbours outside the strip. Its first square identifies the letter. This recovers all nine routes, hence the choice. Now delete those runs and shift the right part back. Repeating recovers the whole sequence. The common starting square B0 distinguishes each path from its reversal.\sq
+
+\paragraph{An example.}
+At width 32 the 136 paths visit 189 squares from B0 to E31, omitting F1, F30 and F31. In the accompanying order, choices 1 and 136 agree through visit 46 at C18, then go to A21 and F16 respectively. At width 56 the same starting board gives at least \(136^3=2{,}515{,}456\) paths of 333 visits.
+
+We count paths on labelled squares, without identifying rotations or reflections.
+
+\newpage
+\appendix
+\section{Starting paths}\label{app:paths}
+Each entry begins with the width and starting square. Read the digits as jumps in order, continuing on indented lines. A dash denotes no jumps. Positive row increments point down.
+\[
+\begin{array}{c|rrrrrrrr}
+\text{digit}&0&1&2&3&4&5&6&7\\ \hline
+\Delta\text{row}&2&3&3&2&-2&-3&-3&-2\\
+\Delta\text{column}&3&2&-2&-3&-3&-2&2&3
+\end{array}
+\]
+For instance, \(1472\) at width 4 gives \run{C1 F3 D0 B3 E1}. To check a row, accumulate the displacements from the start, checking membership in the board and absence of repeats. For widths 20 through 31 also record jumps crossing the cut of Section~5.
+\begingroup\fontsize{8.15}{9.6}\selectfont
+\input{codes}
+\endgroup
+
+\newpage
+\section{Sources and reproducibility}
+The source package contains the coordinate lists, the 136 alternatives, a path constructor and an independent checker. In the \texttt{paths} directory, \texttt{python zebra.py 32 --choices 136} prints a numbered board. The default pattern is number 79, shown in Figure~3. Run \texttt{python check.py} to verify the finite data and \texttt{python patterns.py} to regenerate the 136 choices from the five endpoint pairs. The general result follows by insertion and recovery.
+
+The proof uses the path definition from \cite{four} and establishes its equivalence to squared jump distance 13. The formal statements are in \texttt{Statement.lean}. The length and midpoint results are in \mbox{\texttt{ReadSix.lean}}, the least threshold in \texttt{Threshold.lean}, the row constraint in \texttt{Central.lean} and the injective family in \texttt{Count.lean}. The development uses Lean 4.36.0 with pinned Mathlib dependencies. The axiom audit allows propositional extensionality, classical choice and quotient soundness. Search supplied candidate paths and patterns. Checking the witnesses requires no search solver.
+
+Kumar also studied five-row and nine-row boards \cite[references 3--5]{square}. These may overlap the transposed short cases. We have not established historical priority for the individual values.
+
+\section*{Statements and Declarations}
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex contributed to the literature search, proofs, computation, formalization, writing and checks.
+\paragraph{Data availability.}
+The manuscript sources, path data and proof files accompany this paper in Project Lemma, Problem 024. The project accepts corrections via its \href{https://github.com/troytsv/project-lemma/issues}{issue tracker}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== codes.tex =====
+\begin{verbatim}
+ 1 A0  -
+ 2 A0  -
+ 3 A0  1
+ 4 C1  1472
+ 5 A4  2503614146141416413614725
+ 6 E0  614727247136414163050530641361
+ 7 F0  60527144174207530503570247141472503
+ 8 A7  2357024705306341614414174270357024503616
+ 9 A8  24142706413463160535036161442057027524171472525
+10 A9  2346316361614147252503670274144205052727416163054207502
+11 A9  3052527257205274161727534205720763053064136147252527274161630
+12 A0  1060525363176027532527417420571064136147252527176305252503636161630
+13 A0  1067136425314603616163054235720617502453270605252500763052525277172525274
+14 A0  1061750245005252527274161616305425314603616163523572061763052525271671364253275
+15 A0  10750257207630525252503670253616161425246317610641346014725252527274161616361364343146
+16 A1  03616161636305252525036713463176071364236176305252525006416027502453420571052450361616163357
+17 A0  1075070275341354205710571725252527701750243435720672532741616161630542361605252525036361616161
+       4723
+18 A0  1067005252525272741616161633450276027502436425314603616161635327052753246317633616161614725027
+       532453275
+19 A0  1061460176305252525250367106432463170760275024532705433616161614727252525252727416161616336713
+       6425250723542057
+20 B0  1616161614727252525252741367160702753413527523572061707634317725252525274107501641602750245205
+       4205431460144161616161
+21 B0  1616161616363052525252500542057014607250176305252525252741075017602753420772525252527413671607
+       0275024531641352752357206170
+22 B0  1616161616361364235702542532750361616161614723541352752357206177252525274107501760361472725252
+       525250054205701460146017502452054
+23 B0  1616161616141472525252525005420570146071346017502753245072354134503616161616163054253161461064
+       1352435246317613616425327503616161616147
+24 B0  1616161616142524616106413524502541345036161616161630505252525252500542057014607160147252525252
+       5274136716025275235720617631672052752067136416
+25 B0  1616161616163630525252525250054205701460725070713642361763052525252525274107501752076317725252
+       5252527413671607027534135275235720617631705276027502
+26 B0  1616161616063052525252525274136716014352463176136175025716025725027602752727413642345070270505
+       252525252527410750175206720543420543146014416161616161636
+27 B0  1616161616161472354341076343420543146014416161616161633434607071364234354134503616161616161636
+       3052525252525274136716070143671364235723524631761361750176027502
+28 B0  1616161616161425252461616106413525245025413450361616161616163050525252525252500542057014607161
+       6014725252525252527413671602527523572061706175252052571601463167136416
+29 B0  1616161616161636305252525252525005420570146070707136423434607017630525252525252527410750170763
+       4341070772525252525252741367160713435246317613617507014367136434317076027502
+30 B0  1616161616160343670052525252525252741367160252752357206176317613541613670257160275327727413525
+       710505252525252525274107501705420753420543146014416161616161616334502524507161601
+31 B0  1616161616161614723543270760275343434163420543146014416161616161616334357072343461354134503616
+       1616161616163630525252525252527413671607027602753434135275235720617631707054327076027502
+\end{verbatim}
+
+
+===== jump.tex =====
+\begin{center}\setlength{\tabcolsep}{1.7pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{rcccccccccccccc}
+&\scriptsize 0&\scriptsize 1&\scriptsize 2&\scriptsize 3&\scriptsize 4&\scriptsize 5&\scriptsize 6&\scriptsize 7&\scriptsize 8&\scriptsize 9&\scriptsize 10&\scriptsize 11&\scriptsize 12&\scriptsize 13\\\hline
+A&\ccell{ice}{1}&\ccell{ice}{80}&\ccell{ice}{39}&\ccell{ice}{52}&\ccell{ice}{35}&\ccell{ice}{76}&\ccell{ice}{11}&\ccell{ice}{48}&\ccell{ice}{33}&\ccell{ice}{74}&\ccell{ice}{7}&\ccell{ice}{70}&\ccell{ice}{\textperiodcentered}&\ccell{ice}{58}\\
+B&\ccell{ice}{\textperiodcentered}&\ccell{ice}{23}&\ccell{sea}{\textbf{\PLpaint{white}{18}}}&\ccell{sea}{\textbf{\PLpaint{white}{65}}}&\ccell{ice}{42}&\ccell{ice}{25}&\ccell{sea}{\textbf{\PLpaint{white}{16}}}&\ccell{sea}{\textbf{\PLpaint{white}{63}}}&\ccell{ice}{44}&\ccell{ice}{27}&\ccell{sea}{\textbf{\PLpaint{white}{14}}}&\ccell{sea}{\textbf{\PLpaint{white}{61}}}&\ccell{ice}{46}&\ccell{ice}{29}\\
+C&\ccell{sea}{\textbf{\PLpaint{white}{51}}}&\ccell{sea}{\textbf{\PLpaint{white}{36}}}&\ccell{sea}{\textbf{\PLpaint{white}{77}}}&\ccell{sea}{\textbf{\PLpaint{white}{20}}}&\ccell{sea}{\textbf{\PLpaint{white}{67}}}&\ccell{hot}{\textbf{\PLpaint{white}{40}}}&\ccell{sea}{\textbf{\PLpaint{white}{55}}}&\ccell{sea}{\textbf{\PLpaint{white}{4}}}&\ccell{sea}{\textbf{\PLpaint{white}{69}}}&\ccell{sea}{\textbf{\PLpaint{white}{12}}}&\ccell{sea}{\textbf{\PLpaint{white}{59}}}&\ccell{sea}{\textbf{\PLpaint{white}{32}}}&\ccell{sea}{\textbf{\PLpaint{white}{73}}}&\ccell{sea}{\textbf{\PLpaint{white}{8}}}\\
+D&\ccell{sea}{\textbf{\PLpaint{white}{38}}}&\ccell{sea}{\textbf{\PLpaint{white}{53}}}&\ccell{sea}{\textbf{\PLpaint{white}{2}}}&\ccell{sea}{\textbf{\PLpaint{white}{79}}}&\ccell{sea}{\textbf{\PLpaint{white}{22}}}&\ccell{sea}{\textbf{\PLpaint{white}{49}}}&\ccell{sea}{\textbf{\PLpaint{white}{34}}}&\ccell{sea}{\textbf{\PLpaint{white}{75}}}&\ccell{sea}{\textbf{\PLpaint{white}{10}}}&\ccell{sea}{\textbf{\PLpaint{white}{47}}}&\ccell{sea}{\textbf{\PLpaint{white}{30}}}&\ccell{sea}{\textbf{\PLpaint{white}{57}}}&\ccell{sea}{\textbf{\PLpaint{white}{6}}}&\ccell{sea}{\textbf{\PLpaint{white}{71}}}\\
+E&\ccell{ice}{19}&\ccell{ice}{66}&\ccell{hot}{\textbf{\PLpaint{white}{41}}}&\ccell{sea}{\textbf{\PLpaint{white}{24}}}&\ccell{ice}{17}&\ccell{ice}{64}&\ccell{sea}{\textbf{\PLpaint{white}{43}}}&\ccell{sea}{\textbf{\PLpaint{white}{26}}}&\ccell{ice}{15}&\ccell{ice}{62}&\ccell{sea}{\textbf{\PLpaint{white}{45}}}&\ccell{sea}{\textbf{\PLpaint{white}{28}}}&\ccell{ice}{13}&\ccell{ice}{60}\\
+F&\ccell{ice}{78}&\ccell{ice}{21}&\ccell{ice}{50}&\ccell{ice}{37}&\ccell{ice}{54}&\ccell{ice}{3}&\ccell{ice}{68}&\ccell{ice}{\textperiodcentered}&\ccell{ice}{56}&\ccell{ice}{5}&\ccell{ice}{72}&\ccell{ice}{9}&\ccell{ice}{\textperiodcentered}&\ccell{ice}{31}\\
+\end{tabular}\end{center}
+
+
+===== record.tex =====
+\begin{center}\setlength{\tabcolsep}{1.7pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{rcccccccccccccccccccc}
+&\scriptsize 0&\scriptsize 1&\scriptsize 2&\scriptsize 3&\scriptsize 4&\scriptsize 5&\scriptsize 6&\scriptsize 7&\scriptsize 8&\scriptsize 9&\scriptsize 10&\scriptsize 11&\scriptsize 12&\scriptsize 13&\scriptsize 14&\scriptsize 15&\scriptsize 16&\scriptsize 17&\scriptsize 18&\scriptsize 19\\\hline
+A&\ccell{ice}{74}&\ccell{ice}{25}&\ccell{ice}{104}&\ccell{ice}{49}&\ccell{ice}{100}&\ccell{ice}{29}&\ccell{ice}{78}&\ccell{ice}{45}&\ccell{ice}{96}&\ccell{ice}{31}&\ccell{ice}{82}&\ccell{ice}{39}&\ccell{ice}{92}&\ccell{ice}{59}&\ccell{ice}{84}&\ccell{ice}{33}&\ccell{ice}{88}&\ccell{ice}{37}&\ccell{ice}{12}&\ccell{ice}{57}\\
+B&\ccell{ice}{1}&\ccell{ice}{108}&\ccell{ice}{71}&\ccell{ice}{22}&\ccell{ice}{3}&\ccell{ice}{110}&\ccell{ice}{69}&\ccell{ice}{20}&\ccell{ice}{5}&\ccell{ice}{112}&\ccell{ice}{67}&\ccell{ice}{18}&\ccell{ice}{7}&\ccell{ice}{114}&\ccell{ice}{65}&\ccell{ice}{16}&\ccell{ice}{9}&\ccell{ice}{116}&\ccell{ice}{63}&\ccell{ice}{14}\\
+C&\ccell{ice}{48}&\ccell{ice}{101}&\ccell{ice}{28}&\ccell{ice}{73}&\ccell{ice}{24}&\ccell{ice}{105}&\ccell{ice}{52}&\ccell{ice}{99}&\ccell{ice}{42}&\ccell{ice}{79}&\ccell{ice}{60}&\ccell{ice}{95}&\ccell{ice}{32}&\ccell{ice}{81}&\ccell{ice}{38}&\ccell{ice}{11}&\ccell{ice}{58}&\ccell{ice}{85}&\ccell{ice}{34}&\ccell{ice}{89}\\
+D&\ccell{ice}{103}&\ccell{ice}{50}&\ccell{ice}{75}&\ccell{ice}{26}&\ccell{ice}{107}&\ccell{ice}{46}&\ccell{ice}{97}&\ccell{ice}{30}&\ccell{ice}{77}&\ccell{ice}{44}&\ccell{ice}{93}&\ccell{ice}{54}&\ccell{ice}{83}&\ccell{ice}{40}&\ccell{ice}{91}&\ccell{ice}{62}&\ccell{ice}{13}&\ccell{ice}{56}&\ccell{ice}{87}&\ccell{ice}{36}\\
+E&\ccell{ice}{72}&\ccell{ice}{23}&\ccell{ice}{2}&\ccell{ice}{109}&\ccell{ice}{70}&\ccell{ice}{21}&\ccell{ice}{4}&\ccell{ice}{111}&\ccell{ice}{68}&\ccell{ice}{19}&\ccell{ice}{6}&\ccell{ice}{113}&\ccell{ice}{66}&\ccell{ice}{17}&\ccell{ice}{8}&\ccell{ice}{115}&\ccell{ice}{64}&\ccell{ice}{15}&\ccell{ice}{10}&\ccell{ice}{117}\\
+F&\ccell{ice}{27}&\ccell{ice}{\textperiodcentered}&\ccell{ice}{47}&\ccell{ice}{102}&\ccell{ice}{51}&\ccell{ice}{76}&\ccell{ice}{43}&\ccell{ice}{106}&\ccell{ice}{53}&\ccell{ice}{98}&\ccell{ice}{41}&\ccell{ice}{80}&\ccell{ice}{61}&\ccell{ice}{94}&\ccell{ice}{55}&\ccell{ice}{86}&\ccell{ice}{35}&\ccell{ice}{90}&\ccell{ice}{\textperiodcentered}&\ccell{ice}{\textperiodcentered}\\
+\end{tabular}\end{center}
+
+
+===== references.bib =====
+@article{kumar120,
+  author={Kumar, Awani},
+  title={Knight and leaper tours on 120-cell boards},
+  journal={Best Problems, no.~120},
+
+  year={2026},
+  month=oct,
+  note={\href{https://www.bestproblems.it/bppdf/BP120.pdf\#page=23}{Question and Fig.~9, PDF pp.~23--24}}
+}
+@article{square,
+  author={Kumar, Awani},
+  title={Studies in tour of {Zebra} $\{2,3\}$ on square board},
+  journal={The Chess Journalist},
+  volume={48},
+  number={163},
+  pages={61--67},
+  year={2025},
+  month=oct,
+  note={\href{https://chessjournalism.org/wp-content/uploads/2025/11/The-Chess-Jounalist-XLVIII-163.pdf\#page=63}{Fig.~6, p.~62}}
+}
+@article{yow,
+  author={Mohd Yusof, Nur Narimah and Ong, Siew Hui and Wong, Kok Bin},
+  title={On {$(2,3)$}-Knight's Tours on Rectangular Chessboards},
+  journal={Mathematics},
+  volume={14},
+  number={14},
+  pages={2601},
+  year={2026},
+  note={\href{https://doi.org/10.3390/math14142601}{doi:10.3390/math14142601}}
+}
+@misc{four,
+  author={Valiyaparampil, Troy},
+  title={Longest Zebra Paths on Four Exceptional Rectangular Boards},
+  year={2026},
+  howpublished={Project Lemma 009, version 1.0.2},
+  note={\href{https://github.com/troytsv/project-lemma/blob/zebra-paths-v1.0.2/problems/009-zebra-paths/formal/Path.lean}{Path definitions}}
+}
+
+
+===== route.tex =====
+% Grid pitch 22 by 12 bp. Grey flanks are the two parts of the original board.
+\par\smallskip\begingroup\setlength{\unitlength}{1bp}\centering
+\def\routeDrawing{%
+q 0.945 0.957 0.965 rg 0 0 352 72 re f
+0.975 0.989 0.992 rg 22 0 264 72 re f
+0.78 0.83 0.85 RG 0.35 w 0 0 m 0 72 l S
+22 0 m 22 72 l S
+44 0 m 44 72 l S
+66 0 m 66 72 l S
+88 0 m 88 72 l S
+110 0 m 110 72 l S
+132 0 m 132 72 l S
+154 0 m 154 72 l S
+176 0 m 176 72 l S
+198 0 m 198 72 l S
+220 0 m 220 72 l S
+242 0 m 242 72 l S
+264 0 m 264 72 l S
+286 0 m 286 72 l S
+308 0 m 308 72 l S
+330 0 m 330 72 l S
+352 0 m 352 72 l S
+0 0 m 352 0 l S
+0 12 m 352 12 l S
+0 24 m 352 24 l S
+0 36 m 352 36 l S
+0 48 m 352 48 l S
+0 60 m 352 60 l S
+0 72 m 352 72 l S
+0.34 0.4 0.44 RG 0.75 w [2 2] 0 d 22 0 m 22 72 l S
+286 0 m 286 72 l S
+[] 0 d 1 J 1 j 1.8 w 0.66 0.20 0.12 RG 11 66 m 77 42 l S
+0.06 0.33 0.38 RG 77 42 m 143 66 l S
+0.06 0.33 0.38 RG 143 66 m 209 42 l S
+0.06 0.33 0.38 RG 209 42 m 165 6 l S
+0.06 0.33 0.38 RG 165 6 m 231 30 l S
+0.06 0.33 0.38 RG 231 30 m 275 66 l S
+0.66 0.20 0.12 RG 275 66 m 341 42 l S
+0.66 0.20 0.12 rg 4 61 14 10 re f
+0.06 0.33 0.38 rg 70 37 14 10 re f
+0.06 0.33 0.38 rg 136 61 14 10 re f
+0.06 0.33 0.38 rg 202 37 14 10 re f
+0.06 0.33 0.38 rg 158 1 14 10 re f
+0.06 0.33 0.38 rg 224 25 14 10 re f
+0.06 0.33 0.38 rg 268 61 14 10 re f
+0.66 0.20 0.12 rg 334 37 14 10 re f
+Q}
+\begin{picture}(368,98)(-16,0)
+\put(22,87){\line(1,0){89}}\put(22,84){\line(0,1){3}}
+\put(154,88){\makebox(0,0){\scriptsize 12 inserted columns}}
+\put(197,87){\line(1,0){89}}\put(286,84){\line(0,1){3}}
+\put(0,0){\ifdefined\XeTeXversion\special{pdf:content \routeDrawing}\else\pdfliteral{\routeDrawing}\fi}
+\put(11,79){\makebox(0,0){\scriptsize 9}}
+\put(33,79){\makebox(0,0){\scriptsize 10}}
+\put(55,79){\makebox(0,0){\scriptsize 11}}
+\put(77,79){\makebox(0,0){\scriptsize 12}}
+\put(99,79){\makebox(0,0){\scriptsize 13}}
+\put(121,79){\makebox(0,0){\scriptsize 14}}
+\put(143,79){\makebox(0,0){\scriptsize 15}}
+\put(165,79){\makebox(0,0){\scriptsize 16}}
+\put(187,79){\makebox(0,0){\scriptsize 17}}
+\put(209,79){\makebox(0,0){\scriptsize 18}}
+\put(231,79){\makebox(0,0){\scriptsize 19}}
+\put(253,79){\makebox(0,0){\scriptsize 20}}
+\put(275,79){\makebox(0,0){\scriptsize 21}}
+\put(297,79){\makebox(0,0){\scriptsize 22}}
+\put(319,79){\makebox(0,0){\scriptsize 23}}
+\put(341,79){\makebox(0,0){\scriptsize 24}}
+\put(-9,66){\makebox(0,0){\scriptsize A}}
+\put(-9,54){\makebox(0,0){\scriptsize B}}
+\put(-9,42){\makebox(0,0){\scriptsize C}}
+\put(-9,30){\makebox(0,0){\scriptsize D}}
+\put(-9,18){\makebox(0,0){\scriptsize E}}
+\put(-9,6){\makebox(0,0){\scriptsize F}}
+\put(11,66){\makebox(0,0){\PLpaint{white}{\scriptsize A9}}}
+\put(77,42){\makebox(0,0){\PLpaint{white}{\scriptsize a1}}}
+\put(143,66){\makebox(0,0){\PLpaint{white}{\scriptsize a2}}}
+\put(209,42){\makebox(0,0){\PLpaint{white}{\scriptsize a3}}}
+\put(165,6){\makebox(0,0){\PLpaint{white}{\scriptsize a4}}}
+\put(231,30){\makebox(0,0){\PLpaint{white}{\scriptsize a5}}}
+\put(275,66){\makebox(0,0){\PLpaint{white}{\scriptsize a6}}}
+\put(341,42){\makebox(0,0){\PLpaint{white}{\scriptsize C24}}}
+\end{picture}\par\endgroup
+\vspace{-.5em}
+
+
+===== strip.tex =====
+\begin{center}\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{rcccccccccccc}
+&\scriptsize 10&\scriptsize 11&\scriptsize 12&\scriptsize 13&\scriptsize 14&\scriptsize 15&\scriptsize 16&\scriptsize 17&\scriptsize 18&\scriptsize 19&\scriptsize 20&\scriptsize 21\\\hline
+A&\stripcell{lilac}{e6}&\stripcell{cream}{b3}&\stripcell{rose}{d7}&\stripcell{mint}{c4}&\stripcell{lilac}{e2}&\stripcell{sky}{a2}&\stripcell{lilac}{e8}&\stripcell{cream}{b5}&\stripcell{rose}{d5}&\stripcell{mint}{c10}&\stripcell{lilac}{e12}&\stripcell{sky}{a6}\\
+B&\stripcell{ice}{f1}&\stripcell{ice}{g1}&\stripcell{ice}{h2}&\stripcell{ice}{i2}&\stripcell{ice}{f3}&\stripcell{ice}{g3}&\stripcell{ice}{h4}&\stripcell{ice}{i4}&\stripcell{ice}{f5}&\stripcell{ice}{g5}&\stripcell{ice}{h6}&\stripcell{ice}{i6}\\
+C&\stripcell{mint}{c5}&\stripcell{lilac}{e1}&\stripcell{sky}{a1}&\stripcell{lilac}{e7}&\stripcell{cream}{b4}&\stripcell{rose}{d6}&\stripcell{mint}{c3}&\stripcell{lilac}{e3}&\stripcell{sky}{a3}&\stripcell{lilac}{e9}&\stripcell{cream}{b6}&\stripcell{rose}{d12}\\
+D&\stripcell{rose}{d8}&\stripcell{mint}{c1}&\stripcell{lilac}{e5}&\stripcell{cream}{b2}&\stripcell{rose}{d2}&\stripcell{mint}{c7}&\stripcell{rose}{d10}&\stripcell{mint}{c11}&\stripcell{lilac}{e11}&\stripcell{sky}{a5}&\stripcell{rose}{d4}&\stripcell{mint}{c9}\\
+E&\stripcell{ice}{h1}&\stripcell{ice}{i1}&\stripcell{ice}{f2}&\stripcell{ice}{g2}&\stripcell{ice}{h3}&\stripcell{ice}{i3}&\stripcell{ice}{f4}&\stripcell{ice}{g4}&\stripcell{ice}{h5}&\stripcell{ice}{i5}&\stripcell{ice}{f6}&\stripcell{ice}{g6}\\
+F&\stripcell{cream}{b1}&\stripcell{rose}{d1}&\stripcell{mint}{c6}&\stripcell{rose}{d9}&\stripcell{mint}{c2}&\stripcell{lilac}{e4}&\stripcell{sky}{a4}&\stripcell{rose}{d3}&\stripcell{mint}{c8}&\stripcell{rose}{d11}&\stripcell{mint}{c12}&\stripcell{lilac}{e10}\\
+\end{tabular}\end{center}
+
+
+===== End of source =====

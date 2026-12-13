@@ -269,6 +269,7 @@ READ_NEXT = {
     "019": ("004", "Five-point bounds in prime cyclic groups"),
     "020": ("007", "Where the lower bound of 2p+1 comes from"),
     "022": ("018", "The transition from fourteen to fifteen blocks"),
+    "024": ("009", "Longest zebra paths on four other boards"),
 }
 
 
@@ -336,6 +337,8 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         companion = ' <a href="proof-map.pdf">Companion to v2.0.0 (PDF)</a> <a href="proof-map.tex">Companion TeX</a>'
     elif tag == "cover-40-12-2-v2.0.0":
         companion = ' <a href="proof-map.pdf">Reader’s companion (PDF)</a> <a href="proof-map.tex">Companion TeX</a>'
+    elif folder.startswith("024-"):
+        companion = ' <a href="walkthrough.html">Walk through a path</a>'
     citation_file = f"{PUBLIC}/blob/{tag}/problems/{folder}/CITATION.cff"
     prior = edition["predecessor"] if edition else EDITORIAL_PREDECESSORS.get(tag)
     reader_links += reading_note(tag)
@@ -546,6 +549,8 @@ def build_paper(repo, entry, release, *, reader=None):
     path = Path(repo) / "docs" / directory
     problem = Path(repo) / "problems" / folder
     files = {path / "source.txt": manuscript_source(repo, prefix, paths, main_tex)}
+    if number == "024":
+        files[path / "walkthrough.html"] = git(repo, "show", f"{revision}:problems/{folder}/paths/walkthrough.html")
     if number == "002":
         inventory = contract_inventory(problem)
         tagged_inventory = git(repo, "show", f"{prefix}/formal/theorem-contracts.json")

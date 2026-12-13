@@ -201,6 +201,30 @@ class LandingPagesTest(unittest.TestCase):
             self.assertNotIn('actions/workflows/', html)
             self.assertIn("/tree/example-v1.0.0/problems/017-example/formal", html)
 
+    def test_zebra_walkthrough_uses_the_paper_revision(self):
+        tag, folder = "six-row-zebra-paths-v1.0.0", "024-six-row-zebra-paths"
+        revision = "b" * 40
+        pdf, walkthrough = b"%PDF-example", b"<!doctype html>\n<title>Tagged path</title>\n"
+        url = f"{pages.PUBLIC}/releases/download/{tag}/{tag}.pdf"
+        release = dict(tag_name=tag, published_at="2026-12-13T20:00:00Z", assets=[
+            dict(browser_download_url=url, state="uploaded", digest="sha256:" + sha256(pdf).hexdigest())])
+        entry = ("024", "", "Six rows.", "1.0.0", url, f"{pages.PUBLIC}/tree/{tag}/problems/{folder}/formal",
+                 f"{pages.PUBLIC}/releases/tag/{tag}")
+        tex = br"\date{13 December 2026}\begin{abstract}Six rows.\end{abstract}"
+        cff = b'title: "Zebra paths"\nauthors:\n  - family-names: Example\n    given-names: Alice\n'
+        paths = b"GUIDE.md\nPRIORITY.md\nStatement.lean\npaths/walkthrough.html\n"
+        with patch.object(papers, "git", side_effect=[tex, cff, pdf, revision.encode(), paths, walkthrough]) as git, \
+             patch.object(papers, "validated_edition", return_value=None), \
+             patch.object(papers, "main_receipt", return_value=None), \
+             patch.object(papers, "referee_receipt", return_value=None):
+            generated = papers.build_paper(Path("."), entry, release)
+        git.assert_any_call(Path("."), "show", f"{revision}:problems/{folder}/paths/walkthrough.html")
+        directory = Path("docs/papers/024")
+        self.assertEqual(generated[directory / "walkthrough.html"], walkthrough)
+        html = generated[directory / "index.html"].decode()
+        self.assertIn('href="walkthrough.html">Walk through a path</a>', html.split("</header>")[0])
+        self.assertIn('href="../009/"', html)
+
     def test_paper_landing_and_immutable_pdf_are_checked_together(self):
         tag = "example-v1.0.0"
         pdf = b"%PDF-example"
@@ -229,6 +253,8 @@ class LandingPagesTest(unittest.TestCase):
         directory = Path("docs/papers/017")
         html = generated[directory / "index.html"].decode()
         self.assertNotIn('href="proof-map.pdf"', html)
+        self.assertNotIn('href="walkthrough.html"', html)
+        self.assertNotIn(directory / "walkthrough.html", generated)
         self.assertEqual(generated[directory / "paper.pdf"], pdf)
         self.assertEqual(generated[directory / "source.txt"], b"===== paper.tex =====\n" + tex.encode()
                          + b"\n\n===== End of source =====\n")

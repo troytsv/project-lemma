@@ -2,6 +2,10 @@
 
 13 December 2026. Version 1.0.0. [Paper](paper/paper.pdf) · [Reproduction instructions](formal/VERIFICATION.md) · [Citation](CITATION.cff)
 
+[Release](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0) · [Article](https://troytsv.github.io/project-lemma/papers/024/) · [Interactive paths](https://troytsv.github.io/project-lemma/papers/024/walkthrough.html) · [Tagged source](https://github.com/troytsv/project-lemma/tree/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths) · [Verification](https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1)
+
+The clean Linux build checked all seven statements. The public archive matched the 178 files selected from the release commit. [SHA-256 checksums](https://github.com/troytsv/project-lemma/releases/download/six-row-zebra-paths-v1.0.0/SHA256SUMS.txt) cover the paper and source archive.
+
 | Claim | Evidence |
 | --- | --- |
 | Exact six-row maximum, both orientations, all widths, sharp threshold | Theorem 1, [formal contracts](Statement.lean), [path data](paths/README.md) |

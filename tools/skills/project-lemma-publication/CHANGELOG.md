@@ -1,5 +1,9 @@
 # Skill changelog
 
+## A worked construction · 13 December 2026
+
+Show where one route joins the original path. Serve the 024 walkthrough from the same revision as its paper and check both in site generation.
+
 ## Related papers · 12 December 2026
 
 Check direct dependencies and current summaries at each release, trace errors immediately and consider a synthesis every five new papers. Compare the accessible article abstract with tagged TeX and the issued PDF. Distinguish earlier proof audits from new editorial builds.
