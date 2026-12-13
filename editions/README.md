@@ -19,6 +19,18 @@ python3 -B tools/verify_series.py manuscripts
 
 The hosted build uses pdfLaTeX to check portability. The published PDFs use Tectonic with `SOURCE_DATE_EPOCH=1797033600`. Their hashes identify the published files.
 
+## Subsequent corrections
+
+[Paper 019 v2.0.2](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.2) corrects the reader check for the 1,723 lists in the printed argument and separately checks the 665 ordered lists in the formal calculation. [GitHub](https://github.com/troytsv/project-lemma/actions/runs/49077983836) rebuilt the paper and checked the proof inputs against the earlier verification. The [release receipt](receipts/019-six-point-reflections/v2.0.2.github.release/delivery.json) records the three public file hashes.
+
+To audit this release from a full clone with tags, run the command below. Omit `--live` for an offline comparison. Supply `--assets DIRECTORY` to check downloaded files.
+
+```sh
+python3 -B tools/check_delivery.py editions/receipts/019-six-point-reflections/v2.0.2.github.release/delivery.json --live
+```
+
+The original 22 editions below retain their original tags. Run the two aggregate checks at the linked December 12 series commit. On later commits, `python3 -B tools/verify_series.py pins` compares the seven dependent investigations with the shared Lake inputs used in their verified proofs.
+
 ## Editions and proof evidence
 
 | Paper | Edition | Statements | Earlier Lean run |

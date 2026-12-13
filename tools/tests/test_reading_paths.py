@@ -61,6 +61,18 @@ class ReadingPathsTest(unittest.TestCase):
                 self.assertEqual(metadata["version"], row["tag"].rsplit("-v", 1)[1])
                 self.assertLess(paper.index('id="abstract"'), paper.index('id="question"'))
 
+    def test_graph_application_keeps_the_finite_hypothesis(self):
+        topics, _ = load_paths(self.entries, self.releases)
+        text = render_topics(topics).decode().split('class="edge-colouring">')[1].split("</p>")[0]
+        for key in ("ν(14) = 23/7", "ν(15) = 27/8", "o(Δ)", "common centre", "344",
+                    "1,160", "001/paper.pdf#page=2", "022/paper.pdf#page=2", "022/paper.pdf#page=10", "2411.04071#page=2"):
+            self.assertIn(key, text)
+        for row in next(t for t in topics if t["slug"] == "pair-coverings")["papers"]:
+            if row["id"] == "022":
+                row["tag"] += "-new"
+        with self.assertRaisesRegex(ValueError, "edge-colouring"):
+            render_topics(topics)
+
     def test_all_published_papers_once_in_reading_order(self):
         topics, papers = load_paths(self.entries, self.releases)
         self.assertEqual(topics, self.data["topics"])

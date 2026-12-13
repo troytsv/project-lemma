@@ -119,6 +119,23 @@ def _article(paper):
       </article>"""
 
 
+def colouring_link(topic):
+    """The page reference and finite example are specific to these reviewed editions."""
+    if topic["slug"] != "pair-coverings":
+        return ""
+    tags = {p["id"]: p["tag"] for p in topic["papers"]}
+    if (tags.get("001"), tags.get("022")) != ("mills-14-v1.0.1", "fifteen-block-coverings-v1.0.1"):
+        raise ValueError("Check the edge-colouring constants and section link against the new editions")
+    return """
+      <p class="edge-colouring">For simultaneous edge colouring of graphs of maximum degree Δ,
+      <a href="https://arxiv.org/pdf/2411.04071#page=2">Boyadzhiyska, Lang, Lo and Molloy, Theorem 1.1</a>
+      gives the worst-case simultaneous chromatic index ν(k)Δ + o(Δ) for a fixed number k of graphs as Δ grows.
+      The fractional matching constants are <a href="../papers/001/paper.pdf#page=2">ν(14) = 23/7</a> and
+      <a href="../papers/022/paper.pdf#page=2">ν(15) = 27/8</a>. For fifteen stars with a common centre and
+      maximum degree at most 344, the worst case is exactly
+      <a href="../papers/022/paper.pdf#page=10">1,160 colours (Paper 022, §7)</a>.</p>"""
+
+
 def render_topics(topics):
     links, sections = [], []
     total = sum(len(topic["papers"]) for topic in topics)
@@ -130,7 +147,7 @@ def render_topics(topics):
         articles = "\n".join(map(_article, topic["papers"]))
         sections.append(f"""    <section aria-labelledby="{slug}">
       <h2 id="{slug}">{title}</h2>
-      <p>{escape(topic["intro"])}</p>
+      <p>{escape(topic["intro"])}</p>{colouring_link(topic)}
 {articles}
       <a class="return" href="#topic_index">Back to topics</a>
     </section>""")
