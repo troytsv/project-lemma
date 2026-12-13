@@ -27,6 +27,21 @@ class LandingPagesTest(unittest.TestCase):
                 self.assertIn(label, link)
                 self.assertEqual(papers.reading_note(tag + "-revised"), "")
 
+    def test_registry_links_match_the_registered_paper_and_version(self):
+        from html import escape
+        root = Path(__file__).resolve().parents[2] / "docs/papers"
+        expected = {"001": "2026-12-11-000028", "016": "2026-12-08-000054",
+                    "017": "2026-12-13-000025"}
+        for paper, entry in expected.items():
+            with self.subTest(paper=paper):
+                url = f"https://palomar-registry.org/entry.html?id=PALOMAR-{entry}&version=1"
+                source = (root / paper / "index.html").read_text(encoding="utf-8")
+                article = json.loads(source.split('<script type="application/ld+json">')[1].split('</script>')[0])
+                self.assertIn(url, [r["url"] for r in article["subjectOf"]])
+                self.assertEqual(source.count(f'href="{escape(url)}"'), 1)
+                self.assertEqual([n for n, rows in papers.RELATED_RECORDS.items()
+                                  for row in rows if row["url"] == url], [paper])
+
     def test_house_of_graphs_dataset_description(self):
         page = Path(__file__).resolve().parents[2] / "docs/papers/006/index.html"
         source = page.read_text("utf-8")

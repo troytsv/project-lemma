@@ -53,6 +53,11 @@ RELATED_RECORDS = {
         "name": "Palomar Registry · formal proof (PALOMAR-2026-12-08-000054)",
         "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1",
     }],
+    "017": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-13-000025)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-13-000025&version=1",
+    }],
 }
 HEAD = Template((Path(__file__).resolve().parents[1] / "templates/citation-head.html").read_text(encoding="utf-8").rstrip())
 # These texts describe the named releases and stay fixed when a paper is revised.
