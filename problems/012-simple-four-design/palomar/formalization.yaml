@@ -1,0 +1,94 @@
+version: "v0.4"
+project:
+  name: "A five-cycle obstruction for simple 4-(13,6,6) designs"
+  description: >-
+    In a family of distinct six-element blocks on thirteen points, suppose
+    every four-set belongs to exactly six blocks. No permutation cycling
+    five points and fixing the other eight can preserve this family.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [05B05]
+sources:
+  - title: "Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.4
+    location: https://troytsv.github.io/project-lemma/papers/012/paper.pdf
+    note: >-
+      Theorem 1 of Project Lemma 012 gives the single-cycle exclusion.
+      The paper and its Lean development were released together.
+      The prior work review does not establish priority.
+  - title: "The nonexistence of 4-(12,6,6) designs"
+    authors: ["Brendan D. McKay", "Stanisław P. Radziszowski"]
+    type: paper
+    relationship: background
+    id: https://users.cecs.anu.edu.au/~bdm/papers/McKayRadziszowski12_6_6_designs.pdf
+    location: https://users.cecs.anu.edu.au/~bdm/papers/McKayRadziszowski12_6_6_designs.pdf#page=11
+    note: "Section 6 records the thirteen-point existence problem."
+  - title: "The parameters 4-(12,6,6) and related t-designs"
+    authors: ["D. L. Kreher", "D. de Caen", "S. A. Hobart", "E. S. Kramer", "S. P. Radziszowski"]
+    type: paper
+    relationship: background
+    id: https://www.cs.rit.edu/~spr/PUBL/paper21.pdf
+    note: >-
+      Theorem A5 excludes automorphisms of order five for the twelve-point
+      parameters. The replication numbers differ on thirteen points.
+  - title: "Designing and Combining Designs"
+    authors: ["Mario Osvin Pavčević", "Kristijan Tabak"]
+    type: other
+    relationship: background
+    id: https://web.math.pmf.unizg.hr/acco/conf/MTNS-Designing.pdf
+    note: "The 2022 presentation lists the thirteen-point question on PDF page 7."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/012-simple-four-design/formal
+    relationship: adapts
+    note: >-
+      The nine proof modules needed for the single-cycle theorem are
+      repackaged with public imports and a standalone comparison statement.
+status:
+  scope: >-
+    The compared theorem excludes one five-cycle fixing eight points.
+    It leaves two disjoint five-cycles and unrestricted existence open.
+    The Challenge contains one intentional exercise. The Solution and
+    the proof modules it imports have no proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Mathlib, Lake and Python."
+  notes: >-
+    Troy Valiyaparampil directed the investigation. OpenAI Codex developed
+    the mathematical arguments, checked the finite cases, wrote the Lean
+    formalization and manuscript and prepared this package.
+fidelity:
+  divergences: >-
+    The statement quantifies over arbitrary finite point types of size
+    thirteen. A finite set of blocks rules out repeated blocks.
+    The paper counts edges on the eight fixed points. The Lean proof
+    instead relabels the cycle and checks the resulting incidence equations
+    on representatives of block orbits. The port splits the same
+    rotation table into sixteen kernel checks of 512 masks each and
+    proves full coverage to bound memory use.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The original release included separate theorem and axiom checks.
+    No human referee report is claimed.
+alignment:
+  namespace: Design012Comparator
+  statements:
+    - source: "Theorem 1, single five-cycle exclusion"
+      lean: Design012Comparator.no_single_five_cycle
+      module: Design012Comparator.Solution
+      status: proved
+acknowledgements: >-
+  McKay and Radziszowski recorded the existence question. Kreher, de Caen,
+  Hobart, Kramer and Radziszowski gave the earlier twelve-point restriction.
