@@ -1,0 +1,129 @@
+version: "v0.4"
+project:
+  name: "Longest Zebra Paths on Seven and Eight Rows"
+  description: >-
+    A zebra jumps two squares along one axis and three along the other. We determine
+    the maximum number of distinct squares on a simple path with free endpoints
+    on all boards of height seven or eight. On seven rows the maximum is six
+    times the width from width eight. On eight rows the minimum number missed
+    repeats every six columns from width nine, taking the values 7, 7, 8, 9, 8, 7
+    in residue order modulo six. On seven rows the construction
+    also gives exponentially many different sets of visited squares with the
+    same ordered pair of endpoints.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C38, 05C45, 00A08]
+sources:
+  - title: "Longest Zebra Paths on Seven and Eight Rows"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: adapts
+    id: https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.2
+    location: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/025-seven-eight-zebra-paths
+    note: >-
+      Theorems 1 and 2 of Project Lemma 025. The paper and Lean proofs
+      first appeared together in v1.0.0. This submission adapts the complete
+      proof from v1.0.2, which has the same proof sources. The earlier
+      examples below are credited separately. Historical priority remains open.
+  - title: "Knight and leaper tours on 120-cell boards"
+    authors: ["Awani Kumar"]
+    type: paper
+    relationship: background
+    id: https://www.bestproblems.it/bppdf/BP120.pdf
+    location: "Best Problems 120 (October 2026), Figure 14"
+    note: "Kumar supplies the 111-square path on eight by fifteen. We prove optimality."
+  - title: "On (2,3)-Knight's Tours on Rectangular Chessboards"
+    authors: ["Nur Narimah Mohd Yusof", "Siew Hui Ong", "Kok Bin Wong"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.3390/math14142601
+    note: "The middle-row separator in Theorem 6(i) is used in the seven-row argument."
+  - title: "Studies in tour of Zebra {2,3} on square board"
+    authors: ["Awani Kumar"]
+    type: paper
+    relationship: background
+    id: https://chessjournalism.org/wp-content/uploads/2025/11/The-Chess-Jounalist-XLVIII-163.pdf
+    note: "Figures 8, 9 and 12 report 38 and 39 by start colour on seven by seven, and 55 on eight by eight."
+  - title: "Leapers at Large"
+    authors: ["George P. Jelliss"]
+    type: other
+    relationship: background
+    id: https://www.mayhematics.com/t/pl.htm
+    note: "The eight-rank zebra example reports 54 moves, hence 55 squares."
+  - title: "Longest Zebra Paths on Four Exceptional Rectangular Boards"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.2
+    note: "Paper 009 supplies the path model."
+  - title: "Longest Zebra Paths on Six-Row Boards"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: adapts
+    id: https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0
+    note: "Paper 024 provides earlier formal arguments and includes the particular eight-by-fifteen bound in its dependencies."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/025-seven-eight-zebra-paths/formal
+    relationship: adapts
+    note: "This snapshot includes all 55 modules and all ten statements of the released 025 proof."
+  - id: https://github.com/troytsv/project-lemma/tree/six-row-zebra-paths-v1.0.0/problems/024-six-row-zebra-paths/formal
+    relationship: builds-on
+    note: >-
+      The 32 inherited modules include the transposed width-six results,
+      the separator and pairing arguments and the earlier individual 8 by 15
+      proof. Here the 111-square maximum follows from the general width formula.
+  - id: https://github.com/troytsv/project-lemma/blob/zebra-paths-v1.0.2/problems/009-zebra-paths/formal/Path.lean
+    relationship: builds-on
+    note: "The original finite path definition is included through the 024 development."
+status:
+  scope: >-
+    Ten statements cover the attainable lengths in either orientation, sharp
+    thresholds, examples at widths 15 and 21, the visit schedule, and
+    distinct optimal visited sets. Only Challenge uses deliberate proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0 with pinned Mathlib, finite path searches and independent Python checks."
+  notes: >-
+    Troy Valiyaparampil directed the research and set the verification standards.
+    OpenAI Codex sessions developed the arguments, found the starting paths,
+    wrote the proofs and manuscript, reviewed the prior literature, checked the
+    coordinates and prepared the submission files.
+fidelity:
+  divergences: >-
+    The ten types reproduce the released statement contracts. The port adds
+    module headers, public imports and exposed sections and renames a private
+    distance helper. Lengths count squares, including
+    the first. Visit indices start at zero in Lean and one in print. A Boolean
+    choice for each inserted column indexes the family in Theorem 2. The
+    billion-set example specifies both endpoints. No upper bound on the
+    number of optimal sets or historical priority is asserted.
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex sessions reviewing the released work"]
+  notes: >-
+    Separate same-family AI reviews checked the original upper bounds,
+    32 starting paths, repeated insertions and paper. The original release
+    included a clean Lean replay, 10 theorem checks and 38 changed-type
+    controls. No independent human review or priority claim is made.
+alignment:
+  namespace: Zebra025Comparator
+  statements:
+    - {source: "Theorem 1, seven rows", lean: Zebra025Comparator.sizes7, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Theorem 1, eight rows", lean: Zebra025Comparator.sizes8, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Theorem 1, maxima", lean: Zebra025Comparator.maxima, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Theorem 1, sharp onsets", lean: Zebra025Comparator.onset, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Section 2, seven by seven", lean: Zebra025Comparator.minority, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Figure 1, eight by fifteen", lean: Zebra025Comparator.original, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Theorem 1 at width 21 and Related work", lean: Zebra025Comparator.nextCase, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Section 5 and Figure 4, seven by forty", lean: Zebra025Comparator.billion, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Section 2, seven-row schedule", lean: Zebra025Comparator.schedule, module: Zebra025Comparator.Solution, status: proved}
+    - {source: "Theorem 2", lean: Zebra025Comparator.family, module: Zebra025Comparator.Solution, status: proved}
+acknowledgements: "Awani Kumar for the motivating question and examples, the authors of the separator argument, and the Lean and Mathlib communities."
