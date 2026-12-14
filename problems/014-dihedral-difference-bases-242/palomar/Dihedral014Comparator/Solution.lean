@@ -48,5 +48,9 @@ theorem Dihedral014Comparator.physical_coset_exclusion : Spec014.subgroupConclus
   Dihedral014.no_coset_basis
 
 /-- Theorem 1, exact minimum in the rotation-coset class. -/
-theorem Dihedral014Comparator.exact_coset_minimum : CosetSpec014.minimum :=
+theorem Dihedral014Comparator.exact_coset_minimum :
+    IsLeast {k : ℕ | ∃ S : Finset (DihedralGroup 121),
+      S.card = k ∧ (∀ g : DihedralGroup 121, ∃ a ∈ S, ∃ b ∈ S, a*b⁻¹=g) ∧
+        ∃ q : ZMod 11, ∀ i : ZMod 121, DihedralGroup.r i ∈ S ↔
+          (i.val : ZMod 11) = q} 24 :=
   Dihedral014.coset_minimum

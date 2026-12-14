@@ -41,16 +41,6 @@ def subgroupBridge := normalizedFailure → subgroupConclusion
 
 end Spec014
 
-namespace CosetSpec014
-
-/-- The least size among bases with precisely one full rotation coset is 24. -/
-def minimum : Prop := IsLeast {k : ℕ | ∃ S : Finset (DihedralGroup 121),
-  S.card = k ∧ (∀ g : DihedralGroup 121, ∃ a ∈ S, ∃ b ∈ S, a*b⁻¹=g) ∧
-    ∃ q : ZMod 11, ∀ i : ZMod 121, DihedralGroup.r i ∈ S ↔
-      ZMod.castHom (by decide : 11 ∣ 121) (ZMod 11) i = q} 24
-
-end CosetSpec014
-
 namespace SpanSpec014
 
 open DihedralGroup
@@ -134,5 +124,9 @@ theorem Dihedral014Comparator.physical_coset_exclusion : Spec014.subgroupConclus
   by sorry
 
 /-- Theorem 1, exact minimum in the rotation-coset class. -/
-theorem Dihedral014Comparator.exact_coset_minimum : CosetSpec014.minimum :=
+theorem Dihedral014Comparator.exact_coset_minimum :
+    IsLeast {k : ℕ | ∃ S : Finset (DihedralGroup 121),
+      S.card = k ∧ (∀ g : DihedralGroup 121, ∃ a ∈ S, ∃ b ∈ S, a*b⁻¹=g) ∧
+        ∃ q : ZMod 11, ∀ i : ZMod 121, DihedralGroup.r i ∈ S ↔
+          (i.val : ZMod 11) = q} 24 :=
   by sorry
