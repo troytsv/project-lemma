@@ -75,7 +75,7 @@ theorem billion :
   ∃ family : Fin 1073741824 → Fin 240 → Fin 7 × Fin 40,
     (∀ u, (Function.Injective (family u) ∧ ∀ i j : Fin 240, i.val + 1 = j.val →
       (((family u) i).1.val - (((family u) j).1.val : ℤ)) ^ 2 + (((family u) i).2.val - (((family u) j).2.val : ℤ)) ^ 2 = 13) ∧ family u 0 = (1,0) ∧ family u 239 = (5,1)) ∧
-    Function.Injective (fun u => Set.range (family u)) ∧ ¬ (∃ f : Fin 241 → Fin 7 × Fin 40, Function.Injective f ∧ ∀ i j : Fin 241, i.val + 1 = j.val →
+    Function.Injective (fun j => Set.range (family j)) ∧ ¬ (∃ f : Fin 241 → Fin 7 × Fin 40, Function.Injective f ∧ ∀ i j : Fin 241, i.val + 1 = j.val →
       ((f i).1.val - ((f j).1.val : ℤ)) ^ 2 + ((f i).2.val - ((f j).2.val : ℤ)) ^ 2 = 13) :=
   Choices.billion
 
@@ -84,7 +84,12 @@ theorem schedule :
   ∀ (n : ℕ) (_hn : 8 ≤ n) (f : Fin (6*n) → Fin 7 × Fin n), (Function.Injective f ∧ ∀ i j : Fin (6*n), i.val + 1 = j.val →
       ((f i).1.val - ((f j).1.val : ℤ)) ^ 2 + ((f i).2.val - ((f j).2.val : ℤ)) ^ 2 = 13) →
     ∀ i : Fin (6*n), (2 ≤ (f i).1.val ∧ (f i).1.val ≤ 4) ↔
-    (i.val < 2*((3*n + ((f ⟨0,by omega⟩).1.val + (f ⟨0,by omega⟩).2.val) % 2)/2) ∧ i.val%2=1) ∨ (2*((3*n + ((f ⟨0,by omega⟩).1.val + (f ⟨0,by omega⟩).2.val) % 2)/2) ≤ i.val ∧ i.val%2=0) :=
+    (i.val < 2*((3*n +
+      ((f ⟨0, Nat.mul_pos (Nat.succ_pos 5) (Nat.lt_of_lt_of_le (Nat.succ_pos 7) _hn)⟩).1.val +
+       (f ⟨0, Nat.mul_pos (Nat.succ_pos 5) (Nat.lt_of_lt_of_le (Nat.succ_pos 7) _hn)⟩).2.val) % 2)/2) ∧ i.val%2=1) ∨
+    (2*((3*n +
+      ((f ⟨0, Nat.mul_pos (Nat.succ_pos 5) (Nat.lt_of_lt_of_le (Nat.succ_pos 7) _hn)⟩).1.val +
+       (f ⟨0, Nat.mul_pos (Nat.succ_pos 5) (Nat.lt_of_lt_of_le (Nat.succ_pos 7) _hn)⟩).2.val) % 2)/2) ≤ i.val ∧ i.val%2=0) :=
   ZebraWidths.schedule
 
 /-- Independent switches yield distinct visited sets with common endpoints. -/
@@ -92,7 +97,9 @@ theorem family :
   ∀ (n : ℕ) (_hn : 10 ≤ n),
     ∃ (f : (Fin (6 * ((n-10)/6)) → Bool) → Fin (6*n) → Fin 7 × Fin n) (x y : Fin 7 × Fin n),
       (∀ s, (Function.Injective (f s) ∧ ∀ i j : Fin (6*n), i.val + 1 = j.val →
-      (((f s) i).1.val - (((f s) j).1.val : ℤ)) ^ 2 + (((f s) i).2.val - (((f s) j).2.val : ℤ)) ^ 2 = 13) ∧ f s ⟨0,by omega⟩ = x ∧ f s ⟨6*n-1,by omega⟩ = y) ∧
+      (((f s) i).1.val - (((f s) j).1.val : ℤ)) ^ 2 + (((f s) i).2.val - (((f s) j).2.val : ℤ)) ^ 2 = 13) ∧
+         f s ⟨0, Nat.mul_pos (Nat.succ_pos 5) (Nat.lt_of_lt_of_le (Nat.succ_pos 9) _hn)⟩ = x ∧
+         f s ⟨6*n-1, Nat.sub_lt (Nat.mul_pos (Nat.succ_pos 5) (Nat.lt_of_lt_of_le (Nat.succ_pos 9) _hn)) (Nat.succ_pos 0)⟩ = y) ∧
       Function.Injective (fun s => Set.range (f s)) :=
   Splice.Windows.family
 
