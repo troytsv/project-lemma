@@ -1,0 +1,59 @@
+import Lean
+import LinkSix
+
+open Lean
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+run_cmd do
+  let env ← getEnv
+  let mods := (← IO.FS.readFile "modules.txt").trimAscii.toString.splitOn "\n"
+  let mut localNames : NameSet := {}
+  let mut n := 0
+  for raw in mods do
+    let m := raw.trimAscii.toString.toName
+    let some idx := env.header.moduleNames.idxOf? m | throwError "missing module {m}"
+    let data := env.header.moduleData[idx]!
+    let mut cnt := 0
+    for c in data.constants do
+      let nm := c.name
+      localNames := localNames.insert nm
+      if let .axiomInfo _ := c then throwError "local axiom {nm}"
+      let axs ← collectAxioms nm
+      for ax in axs do
+        unless [`propext, `Classical.choice, `Quot.sound].contains ax do
+          throwError "unapproved axiom {ax} in {nm}"
+      cnt := cnt+1
+    IO.println s!"module {m} {cnt}"
+    n := n+cnt
+  let mut todo := #[`JournalSix.verified]
+  let mut seen : NameSet := {}
+  let mut hits := 0
+  while !todo.isEmpty do
+    let nm := todo.back!
+    todo := todo.pop
+    if seen.contains nm || !localNames.contains nm then continue
+    seen := seen.insert nm
+    hits := hits+1
+    let info ← getConstInfo nm
+    for dep in info.getUsedConstantsAsSet do
+      todo := todo.push dep
+  let mut nodes := 0
+  let mut domains := 0
+  let mut rows := 0
+  let pad := fun (k : Nat) => if k < 10 then "0" ++ toString k else toString k
+  for k in [1:11] do
+    let test := ("Six.domainCheck" ++ pad k).toName
+    unless seen.contains test do throwError "missing {test}"
+    domains := domains+1
+    for q in [1:k+3] do
+      let pref := "Six.Verify.V" ++ pad k ++ pad q ++ "."
+      unless seen.contains (pref ++ "done").toName do throwError "missing {pref}done"
+      rows := rows+1
+      for j in [:41] do
+        let test := (pref ++ "ok" ++ toString j).toName
+        unless seen.contains test do throwError "missing {test}"
+        nodes := nodes+1
+  IO.println s!"total {n}, reachable project declarations {hits}, nodes {nodes}, rows {rows}, domains {domains}"
+  unless nodes == 3075 && rows == 75 && domains == 10 do throwError "incomplete certificate dependency closure"

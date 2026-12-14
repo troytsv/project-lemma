@@ -1,0 +1,77 @@
+{
+  "imports": [
+    "LinkSix"
+  ],
+  "claims": [
+    {
+      "id": "journal",
+      "theorem": "JournalSix.verified",
+      "type": "(∀ a : Nat, 39 ≤ a → a % 2 = 1 → JournalSix.opening a 6 (11 * a - 8)) ∧ ¬ (∀ c : Nat, 0 < c → ∃ N : Nat, ∀ a : Nat, N ≤ a → (JournalSix.Wins a c .A (JournalSix.S a c) ↔ a % 2 = 1 ∧ c % 2 = 1))"
+    },
+    {
+      "id": "play",
+      "theorem": "JournalSix.strategy",
+      "type": "∀ a : Nat, 39 ≤ a → a % 2 = 1 → let x := 11*a-8; JournalSix.S a 6 x ∧ x ≠ 0 ∧ JournalSix.Wins a 6 .B (JournalSix.remaining a 6 (JournalSix.S a 6) x)"
+    },
+    {
+      "id": "same-opening",
+      "theorem": "JournalSix.sameOpening",
+      "type": "∀ {a c : Nat}, c < a → ∀ x : Nat, JournalSix.opening a c x ↔ Six.wins a c x"
+    },
+    {
+      "id": "same-winner",
+      "theorem": "JournalSix.sameWinner",
+      "type": "∀ {a c : Nat}, c < a → (JournalSix.Wins a c .A (JournalSix.S a c) ↔ ∃ x, Six.wins a c x)"
+    },
+    {
+      "id": "same-target",
+      "theorem": "JournalSix.sameConjecture",
+      "type": "JournalSix.conjecture81 ↔ Six.conjecture"
+    },
+    {
+      "id": "interval",
+      "theorem": "Six.intervals",
+      "type": "∀ a : Nat, 11 ≤ a → ∀ n : Nat, Six.generated a 6 n ↔ n = 0 ∨ (a ≤ n ∧ n ≤ 2*a-6) ∨ 2*a ≤ n"
+    },
+    {
+      "id": "deletions",
+      "theorem": "Six.physical",
+      "type": "∀ a i j q t : Nat, 11 ≤ a → i < a → j < a → (Six.cuts a 6 (q*a+i) (t*a+j) ↔ q + (if j=i then 0 else if j<i then (if i-j≤5 then 3 else 2) else (if a+i≤j+5 then 2 else 1)) ≤ t)"
+    },
+    {
+      "id": "opening-cycle",
+      "theorem": "Six.openingOK",
+      "type": "Six.openingBlock Six.B10 0 15 1 = 171 ∧ Six.openingBlock Six.B10 15 2 171 = 171 ∧ Six.openingBlock Six.B10 17 24 171 = 1"
+    },
+    {
+      "id": "sweep",
+      "theorem": "Six.sweep",
+      "type": "∀ {a k q p : Nat} {H : Nat → Nat}, 39 ≤ a → a%2=1 → Six.Good a k H → Six.eval (Six.dfa (Six.family k) a) k H a 2 = 1 → Six.Sweep k q p → q ≤ k+2 → (Six.eval (Six.dfa (Six.family k) a) k H a p = 1 ↔ ¬ ∃ r i, 1 ≤ r ∧ r ≤ q ∧ i < a ∧ (r=1 → i+6≤a) ∧ r < H i ∧ Six.predicts a (min k r) (Six.clipped a r i H))"
+    },
+    {
+      "id": "rows",
+      "theorem": "Six.all_attacks",
+      "type": "∀ k : Nat, 1 ≤ k → k ≤ 10 → Six.Sweep k (k+2) 1"
+    },
+    {
+      "id": "classifier",
+      "theorem": "Six.certified",
+      "type": "∀ a : Nat, 39 ≤ a → a%2=1 → ∃ L : (Nat → Prop) → Prop, L (Six.move a 6 (11*a-8) (Six.initial a 6)) ∧ ∀ s, Six.Reach a s → (L s ↔ ∀ x, s x → ¬L (Six.move a 6 x s))"
+    },
+    {
+      "id": "opening",
+      "theorem": "Six.offset_six",
+      "type": "∀ a : Nat, 39 ≤ a → a % 2 = 1 → Six.wins a 6 (11 * a - 8)"
+    },
+    {
+      "id": "arbitrary-cutoff",
+      "theorem": "Six.unbounded",
+      "type": "∀ N : Nat, ∃ a : Nat, N < a ∧ a % 2 = 1 ∧ Six.wins a 6 (11*a-8)"
+    },
+    {
+      "id": "refutation",
+      "theorem": "Six.counterexample",
+      "type": "¬ (∀ c : Nat, 1 ≤ c → ∃ N : Nat, ∀ a : Nat, N < a → ((∃ x, Six.wins a c x) ↔ a % 2 = 1 ∧ c % 2 = 1))"
+    }
+  ]
+}

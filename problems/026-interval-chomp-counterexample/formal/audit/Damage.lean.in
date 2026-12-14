@@ -1,0 +1,35 @@
+import Finish
+set_option maxRecDepth 500000
+set_option maxHeartbeats 0
+
+namespace Six
+open Verify
+open Verify.V1009
+
+-- Flip one bit of the pointer for the first main state in the two-letter loop.
+def brokenHop (j : Nat) : Hop :=
+  if j = 15 then { J j with mm := (J j).mm ^^^ 1 } else J j
+
+theorem healthy : node 10 9 B10 B09 R J 15 := ok15
+
+theorem detectsHop : ¬ node 10 9 B10 B09 R brokenHop 15 := by
+  unfold node
+  decide +kernel
+
+-- Redirect the state following the 15-letter prefix on the prescribed input.
+def brokenLoop (j : Nat) : Nat :=
+  if j = 15 then (B10 j) ^^^ (1 <<< (16 * (4*171+2))) else B10 j
+
+theorem detectsLoop : ¬ Approves brokenLoop := by decide +kernel
+
+theorem detectsDomain : DomainCheck 10 1 B10 D10 = false := by decide +kernel
+
+theorem detectsEnd : DomainCheck 10 2 (fun j => if j = 40 then 0 else B10 j) D10 = false := by
+  decide +kernel
+
+#print axioms healthy
+#print axioms detectsHop
+#print axioms detectsLoop
+#print axioms detectsDomain
+#print axioms detectsEnd
+end Six
