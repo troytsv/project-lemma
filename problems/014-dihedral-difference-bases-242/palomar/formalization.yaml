@@ -1,0 +1,159 @@
+version: "v0.4"
+project:
+  name: "Progression Bounds for Dihedral Difference Bases and the Case of Order 242"
+  description: >-
+    A difference basis is a subset of a group whose quotients cover the group.
+    The minimum size for the dihedral group of order 242 is 23 or 24, and is
+    exactly 24 if the rotation exponents form a full coset of the subgroup of
+    order eleven. For each integer p at least 11, in a basis of size 2p + 1 at
+    rotation order p², any arithmetic progression of invertible step enclosing
+    either component has at least (p − 3⌊√p⌋ − 7)/4 unused positions.
+    At order 242 the proof gives six stronger necessary length bounds.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO, math.GR]
+  msc2020: [05B10, 11B13, 20D60]
+sources:
+  - title: "Progression Bounds for Dihedral Difference Bases and the Case of Order 242"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.4
+    location: https://troytsv.github.io/project-lemma/papers/014/
+    note: >-
+      Paper 014, Theorems 1–3. The formal development includes the
+      coset normalization, the finite exclusion and the progression bounds.
+      The prior-work review leaves historical priority uncertain.
+  - title: "Difference Bases in Dihedral Groups of Prime-Square Rotation Order"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.0
+    note: >-
+      Theorem 1 of Paper 007 gives the lower bound 23 by specialization
+      at eleven. The six proof modules are included in this snapshot.
+  - title: "Difference bases in dihedral groups"
+    authors: ["Taras Banakh", "Volodymyr Gavrylkiv"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.22108/ijgt.2017.21612
+    note: "Corollary 3 gives the counting bound. Table 2 ends at order 80."
+  - title: "Minimum sum and difference covers of abelian groups"
+    authors: ["Harri Haanpää"]
+    type: paper
+    relationship: background
+    id: https://cs.uwaterloo.ca/journals/JIS/VOL7/Haanpaa/haanpaa.pdf
+    note: >-
+      Section 5 discusses older ordinary cyclic covers, including
+      Wiedemann's tables. The paper's source review could not verify the
+      individual entry at 121. An ordinary cover of size twelve would yield
+      the unrestricted upper bound via Banakh and Gavrylkiv.
+  - title: "Cyclic affine planes"
+    authors: ["Alan J. Hoffman"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.4153/CJM-1952-026-8
+    note: "Section 5 treats the perfect transversal. Here an extra exponent is allowed."
+  - title: "An upper bound on the size of Sidon sets"
+    authors: ["József Balogh", "Zoltán Füredi", "Souktik Roy"]
+    type: paper
+    relationship: background
+    id: https://arxiv.org/abs/2103.15850v1
+    note: "Section 2 discusses Lindström’s method of summing differences according to their order."
+  - title: "New results on modular Golomb rulers, optical orthogonal codes and related structures"
+    authors: ["Marco Buratti", "Douglas R. Stinson"]
+    type: paper
+    relationship: background
+    id: https://arxiv.org/abs/2007.01908v2
+    note: "Table 1 treats distinct nonzero differences. The present test permits repeated differences."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/014-dihedral-difference-bases-242/formal
+    relationship: adapts
+    note: "All 144 proof modules are bundled with public imports and exposed definitions."
+  - id: https://github.com/troytsv/project-lemma/tree/d8658ab87d5426876d933b09ef80f96ba5881d30/problems/007-dihedral-difference-bases/formal
+    relationship: adapts
+    note: "Six upstream modules provide the odd-prime lower bound and its dependencies."
+status:
+  scope: >-
+    The ten published theorem contracts include all three main theorems
+    and their reduction steps. Unrestricted existence at size 23 remains
+    open here. Exactness at 24 assumes the rotation component is precisely
+    one full subgroup coset. All six progression bounds are necessary
+    conditions. The proof has no holes. The standalone Challenge contains
+    ten intentional exercises.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Mathlib, Lake, C11 and Python."
+  notes: >-
+    Troy Valiyaparampil directed the investigation. AI systems in OpenAI
+    Codex selected the case, found the witnesses, proved the gap bound,
+    implemented the searches, formalized the proofs and drafted the paper.
+    Codex prepared the port. Lean verifies every grid block by kernel
+    reduction. The proof does not depend on the separate C searches.
+fidelity:
+  divergences: >-
+    Mathlib indexes DihedralGroup by rotation order. In the progression
+    statements false selects rotations and true selects reflections.
+    The asymptotic result is stated as an explicit inequality for every
+    positive integer t and p at least 36t². Division and letting t grow
+    give the paper's limit inferior of at least one quarter. The normalized
+    computation ranges over all nine digits and is linked to actual group
+    quotients by the subgroup reduction.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The released archive includes a theorem audit, a separate permutation
+    test and two independent conventional searches. No human referee
+    report is claimed.
+alignment:
+  namespace: Dihedral014Comparator
+  statements:
+    - source: "The order-242 lower bound, inherited from the prime-square theorem."
+      lean: Dihedral014Comparator.physical_lower
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "An explicit upper bound at order 242."
+      lean: Dihedral014Comparator.physical_upper
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "Theorem 1, unrestricted interval."
+      lean: Dihedral014Comparator.physical_interval
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "The reduction from a physical rotation coset to a normalized list of reflection exponents."
+      lean: Dihedral014Comparator.physical_subgroup_normalization
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "Theorem 2, uniform finite bound on progression holes."
+      lean: Dihedral014Comparator.uniform_physical_progression_span
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "Theorem 2, explicit threshold for the asymptotic bound."
+      lean: Dihedral014Comparator.asymptotic_physical_progression_span
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "Theorem 3, all six order-242 component bounds."
+      lean: Dihedral014Comparator.order_242_physical_progression_spans
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "The finite difference obstruction for every choice of nine digits."
+      lean: Dihedral014Comparator.normalized_grid_exclusion
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "A physical basis of size 23 cannot have a full rotation coset as its rotation component."
+      lean: Dihedral014Comparator.physical_coset_exclusion
+      module: Dihedral014Comparator.Solution
+      status: proved
+    - source: "Theorem 1, exact minimum in the rotation-coset class."
+      lean: Dihedral014Comparator.exact_coset_minimum
+      module: Dihedral014Comparator.Solution
+      status: proved
+acknowledgements: "Banakh and Gavrylkiv for the dihedral counting bound, and the earlier authors cited in the paper for the comparison results."
