@@ -5,6 +5,8 @@ from pathlib import Path
 from hashlib import sha256
 from pypdf import PdfReader
 import pypdfium2 as pdfium
+
+RELEASE = "https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.2"
 def check(ok,msg):
  if not ok:raise ValueError(msg)
 def size(h,n):
@@ -72,8 +74,16 @@ def decode(page5,page6):
  print('Recovered',count,'paths,',nvis,'visits,',nvis-count,'jumps,',ext,'insertions')
  return data
 def evaluate(pgs):
- check(len(pgs)==7 and all('Project Lemma 025' in x and 'Version 1.0.0' in x for x in pgs),'series')
- p5,p6=pgs[4],pgs[5].strip().removesuffix('\n6')
+ check(all('Project Lemma 025' in x and '13 December 2026' in x
+           and 'Version 1.0.2' in x for x in pgs),'series')
+ body='\n'.join(pgs)
+ check(re.search(r'(?ms)^\s*Verification\b.*?^\s*Contributions\.\s+'
+                 r'Troy Valiyaparampil.*?^\s*References\s*$',body),'closing sections')
+ check('AI systems in OpenAI Codex' in ' '.join(body.split())
+       and 'Statements and Declarations' not in ' '.join(body.split()),'contributions')
+ p5,=[p for p in pgs if re.search(r'(?m)^b +(?:[0-9] +){5}[0-9] *$',p)]
+ (index,p6),=[(i,p) for i,p in enumerate(pgs,1) if re.search(r'(?m)^Seven rows$',p)]
+ p6=p6.strip().removesuffix(f'\n{index}')
  paths=decode(p5,p6)
  for a,b,c,d in [('b 5 5','b 4 5','',''),('b 7 8','b 6 8','',''),('','','1 A0 -','1 A0 2'),('','','3 A0 12','3 A0 15'),('','','4 F2','4 F3'),('','','−2 −3 −3 −2','−2 −2 −3 −2')]:
   try:decode(p5.replace(a,b,1),p6.replace(c,d,1))
@@ -89,6 +99,7 @@ def main(path):
  b=evaluate([p.get_textpage().get_text_bounded().replace('\r','') for p in doc])
  check(a==b,'reader disagreement')
  links=[a.get_object()['/A']['/URI'] for p in rd.pages for a in p.get('/Annots',[]) if '/URI' in a.get_object().get('/A',{})]
+ check(RELEASE in links,'missing exact release link')
  print('Links',links)
  print('SHA256',sha256(path.read_bytes()).hexdigest())
  return a

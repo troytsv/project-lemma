@@ -4,7 +4,7 @@ How many records can fifteen machines hold if every two records must appear toge
 
 **At capacity 27, the answer is 90.** Adding one more record requires a sixteenth machine. The fractional estimate alone allows 91. The obstruction comes from how often a point can have the same four block memberships.
 
-[Read the preprint](paper/paper.pdf) · [Worked example and proof guide](GUIDE.md) · [Exact statements](Statement.lean) · [Verification](formal/VERIFICATION.md) · [Earlier work](solution/PRIORITY.md)
+[Paper](paper/paper.pdf) · [Worked example and proof guide](GUIDE.md) · [Exact statements](Statement.lean) · [Verification](formal/VERIFICATION.md) · [Earlier work](solution/PRIORITY.md)
 
 ## The maximum
 

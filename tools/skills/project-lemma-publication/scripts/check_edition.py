@@ -58,12 +58,15 @@ LAYOUT_END = "% End Project Lemma series layout\n"
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets/manuscript.tex"
 RELEASES = "https://github.com/troytsv/project-lemma/releases/tag/"
 TEX_HEADING = re.compile(r"\\((?:sub)*section|(?:sub)?paragraph)\*?\s*\{([^{}]+)\}")
+TEX_VERIFICATION = re.compile(r"\\(?:section\*\s*\{\s*Verification\s*\}|paragraph\s*\{\s*Verification\.\s*\})")
 TEX_REFERENCES = re.compile(r"\\(?:bibliography\s*\{|begin\s*\{thebibliography\})")
+TEX_INPUT = re.compile(r"\\(?:input|include)\s*\{([^{}]+)\}")
 ROUTINE = (
     r"Statements and Declarations|Funding(?: and competing interests)?|"
     r"Competing interests|Conflicts? of interest|Correspondence"
 )
 AI_NAME = re.compile(r"\b(?:Codex|ChatGPT|GPT-[\w.]+|Claude|Gemini|Copilot|Grok|DeepSeek|Qwen)\b", re.I)
+PDF_VERIFICATION = re.compile(r"(?m)^[ \t]*Verification(?:[ \t]*$|\.(?=[ \t]|$))")
 PDF_CONTRIBUTIONS = re.compile(r"(?im)^[ \t]*Contributions\b")
 PDF_REFERENCES = re.compile(r"(?im)^[ \t]*(?:References|Bibliography)[ \t]*$")
 PDF_ROUTINE = re.compile(rf"(?im)^[ \t]*(?:\d+(?:\.\d+)*[ \t]+)?(?:{ROUTINE})(?:[.:]|[ \t]*$)")
@@ -75,8 +78,30 @@ def release_url(tag, version):
     return RELEASES + tag
 
 
-def compact_source(tex):
+def manuscript_body(tex, paper_dir=None, inputs=()):
     tex = re.sub(r"(?<!\\)%[^\n]*", "", tex)
+    _, document, body = tex.partition(r"\begin{document}")
+    if document:
+        tex = body.split(r"\end{document}", 1)[0]
+    if paper_dir is None:
+        return tex
+
+    def expand(match):
+        path = paper_dir / match[1].strip()
+        if path.suffix != ".tex":
+            path = path.with_name(path.name + ".tex")
+        path = path.resolve()
+        if not path.is_relative_to(paper_dir) or not path.is_file():
+            return match[0]
+        if path in inputs:
+            raise ValueError(f"Recursive TeX input: {path.name}")
+        return manuscript_body(path.read_text(encoding="utf-8"), paper_dir, (*inputs, path))
+
+    return TEX_INPUT.sub(expand, tex)
+
+
+def compact_source(tex, paper_dir=None):
+    tex = manuscript_body(tex, paper_dir.resolve() if paper_dir is not None else None)
     headings = list(TEX_HEADING.finditer(tex))
     if any(re.fullmatch(ROUTINE, h[2].strip().rstrip(".:"), re.I) for h in headings):
         raise ValueError("Remove routine declaration headings from the house edition")
@@ -86,6 +111,11 @@ def compact_source(tex):
     reference = TEX_REFERENCES.search(tex)
     if reference is None or credits[0].end() >= reference.start():
         raise ValueError("Put Contributions before the bibliography")
+    verification = list(TEX_VERIFICATION.finditer(tex))
+    if len(verification) != 1 or verification[0].end() >= credits[0].start():
+        raise ValueError(r"Use exactly one \section*{Verification} or \paragraph{Verification.} before Contributions")
+    if re.search(r"\\(?:appendix\b|section\s*\{)", tex[verification[0].end():reference.start()]):
+        raise ValueError("Finish the numbered sections and appendices before Verification")
     body = tex[credits[0].end():reference.start()]
     body = re.split(r"\n[ \t]*\n|\\par\b|" + TEX_HEADING.pattern, body, maxsplit=1)[0]
     if not AI_NAME.search(body):
@@ -104,6 +134,9 @@ def compact_pdf(pages, uris, expected_url):
     elif reference is None or credits[0].end() >= reference.start():
         issues.append("Put rendered Contributions before the references")
     else:
+        verification = list(PDF_VERIFICATION.finditer(rendered))
+        if len(verification) != 1 or verification[0].end() >= credits[0].start():
+            issues.append("Put exactly one unnumbered Verification heading before rendered Contributions")
         body = rendered[credits[0].end():reference.start()]
         if not re.match(r"\.[ \t]+\S", body) or not AI_NAME.search(body):
             issues.append("Use a rendered run-in Contributions. paragraph naming the AI contributor")
@@ -133,7 +166,7 @@ def pdf_uris(raw):
     return uris
 
 
-def series_source(tex, number, version, release_tag=None):
+def series_source(tex, number, version, release_tag=None, paper_dir=None):
     layout, end, _ = TEMPLATE.read_text(encoding="utf-8").partition(LAYOUT_END)
     if not end or not tex.startswith(layout + end):
         raise ValueError("Restore the series layout from assets/manuscript.tex")
@@ -150,7 +183,11 @@ def series_source(tex, number, version, release_tag=None):
             raise ValueError(f"Expected exactly one {field} after the series layout")
     if release_tag is not None:
         release_url(release_tag, version)
-        compact_source(tex)
+        compact_source(tex, paper_dir)
+        body = manuscript_body(tex, paper_dir.resolve() if paper_dir is not None else None)
+        if len(re.findall(r"\\PLreferences\b", body)) != 1 or not re.search(
+                r"\\PLreferences\s*(?:\\bibliographystyle\s*\{[^{}]+\}\s*)?" + TEX_REFERENCES.pattern, body):
+            raise ValueError(r"Use \PLreferences before the bibliography")
     return f"Project Lemma {number} {dates[0]} · Version {version}"
 
 
@@ -188,8 +225,10 @@ def main():
     issues = inspect(pages, metadata, args.version)
     if args.series is not None:
         try:
-            source = args.pdf.with_name("paper.tex").read_text(encoding="utf-8")
-            expected = series_source(source, args.series, args.version, args.release_tag)
+            source = args.pdf.with_name("paper.tex")
+            expected = series_source(
+                source.read_text(encoding="utf-8"), args.series, args.version, args.release_tag, source.parent
+            )
             issues.extend(series_pdf(raw, expected))
             issues.extend(compact_pdf(pages, pdf_uris(raw), release_url(args.release_tag, args.version)))
         except (ValueError, OSError, ImportError) as exc:

@@ -1,8 +1,10 @@
 # Problem 018 · Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen
 
-Fourteen blocks of 90 points can cover every pair on **294 points**. Adding just one point makes a fifteenth block necessary. The same question has an exact answer for every capacity from six onward.
+Fourteen blocks of 90 points can cover every pair on **294 points**. Adding just one point makes a fifteenth block necessary. The paper gives the maximum order for every capacity k ≥ 7. Two published small cases establish six as the least threshold.
 
 [Paper](paper/paper.pdf) · [Worked example](GUIDE.md) · [Lean statements](Statement.lean) · [Reproduce the checks](formal/VERIFICATION.md) · [Sources and prior results](solution/PRIORITY.md) · [Version history](PUBLICATION.md) · [Citation](CITATION.cff)
+
+For the next block count, see [Pair Coverings with Fifteen Blocks](../022-fifteen-block-coverings/README.md).
 
 ## How many points fit?
 
@@ -19,4 +21,4 @@ Write $C(v,k,2)$ for the minimum number of blocks of size **exactly** $k$ coveri
 
 [Problem 001](https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0) gives the fractional ceiling. [Problem 017](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0) identifies the patterns at equality. This paper shows that the same fourteen patterns already occur whenever $27v\ge88k$ in a covering with at least two points and at most fourteen blocks of capacity $k$. They let us count extra intersections modulo three and rule out the extra point in exactly nine classes.
 
-The [independent checker](checks/transition.py) reconstructs the blocks and the two exceptional constructions at capacities 16 and 25. It uses the same designs as the proof. This preprint has not undergone independent human peer review.
+The [independent checker](checks/transition.py) reconstructs the blocks and the two exceptional constructions at capacities 16 and 25. It uses the same designs as the proof.

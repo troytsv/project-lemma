@@ -1,5 +1,29 @@
 # Problem 020 publication record
 
+## Version 2.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.3/dihedral-two-coset-obstruction-v2.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.3/dihedral-two-coset-obstruction-v2.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.2)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 7 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/e86b4f303f268bfc8fb2e3c4f94eb97b6c928f35/problems/020-dihedral-two-coset-obstruction/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48895778958/attempts/1).
+
+## Previous publication record
+
+## Version 2.0.2 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.2/dihedral-two-coset-obstruction-v2.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.2/dihedral-two-coset-obstruction-v2.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.1)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 7 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/e86b4f303f268bfc8fb2e3c4f94eb97b6c928f35/problems/020-dihedral-two-coset-obstruction/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48895778958/attempts/1).
+
+## Previous publication record
+
+## Version 2.0.1 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.1/dihedral-two-coset-obstruction-v2.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.1/dihedral-two-coset-obstruction-v2.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.0)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision e86b4f30](https://github.com/troytsv/project-lemma/tree/e86b4f303f268bfc8fb2e3c4f94eb97b6c928f35/problems/020-dihedral-two-coset-obstruction/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48895778958/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 2.0.0
 
 *Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases*, by Troy Valiyaparampil. At the lower bound of \(2p+1\) selected motions, the new results exclude exactly one repeated mixed representation for \(p=7,13,31\). The corresponding splits are \(5+10\), \(10+17\), and \(26+37\), in either orientation. Both orientations of \(2+5\) occur at three. Sakuma and Shinohara's earlier classification implies the exclusion at seven. The proofs at thirteen and thirty-one cover arbitrary exponent sets of the stated sizes. The unrestricted minima at thirteen and thirty-one remain open here. [Manuscript](paper/paper.pdf) · [Exact statements](Statement.lean) · [Verification](formal/VERIFICATION.md) · [Priority review](solution/PRIORITY.md)

@@ -1,4 +1,4 @@
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -20,17 +20,26 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
-% End Project Lemma series layout
-\newcommand{\PLnumber}{019}
-\newcommand{\PLversion}{2.0.2}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Reflections of Six Progression-Free Points in Prime Fields},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma 019, preprint version 2.0.2, 13 December 2026},pdfkeywords={sums of dilates, inverse additive problems, progression-free sets, prime fields, affine equivalence, reflection images, deletion, 11B75, 11B25}}
-\newcommand{\taggedtree}{https://github.com/troytsv/project-lemma/tree/six-point-reflections-v2.0.2/problems/019-six-point-reflections}
-\newcommand{\taggedfiles}{https://github.com/troytsv/project-lemma/blob/six-point-reflections-v2.0.2/problems/019-six-point-reflections}
-\newcommand{\versionedrelease}{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.2}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{019}
+\newcommand{\PLversion}{2.0.4}
+\hypersetup{pdftitle={Reflections of Six Progression-Free Points in Prime Fields},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma 019, version 2.0.4, 13 December 2026},pdfkeywords={sums of dilates, inverse additive problems, progression-free sets, prime fields, affine equivalence, reflection images, deletion, 11B75, 11B25}}
+\newcommand{\taggedtree}{https://github.com/troytsv/project-lemma/tree/six-point-reflections-v2.0.4/problems/019-six-point-reflections}
+\newcommand{\taggedfiles}{https://github.com/troytsv/project-lemma/blob/six-point-reflections-v2.0.4/problems/019-six-point-reflections}
+\newcommand{\versionedrelease}{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.4}
 \newcommand{\Fp}{\mathbb F_p}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\Q}{\mathbb Q}
@@ -230,7 +239,8 @@ For each pair of retained lines take the cross product \((D,X,Y)\) of their rows
 For a list of width \(w\), test the integers and primes from 43 to \(3w\). Larger primes preserve all comparisons in \([-w,2w]\). No direct test gives six distinct progression-free points of score 27 with every deletion scoring 22. This proves Theorem~\ref{thm:sharp}. The Lean proof uses a separate selection of 665 ordered lists.
 
 \folio{Context and verification}
-\section{Comparison and verification}\label{sec:context}
+
+\section{Comparison}\label{sec:context}
 \topic{Why the two thresholds differ.}
 Take \(A=\{0,1,3,4,10,28\}\) at 47. It has 30 integer reflections. Five pairs merge modulo 47, including \(2\cdot3-1=5\) and \(2\cdot28-4=52\). The resulting 25 values beat the integer minimum. At 67 the set \(\{0,1,3,21,26,36\}\) has 32 integer reflections. Six pairs merge, including 2 and 69. The resulting 26 tie the minimum, yet this set has a fifth shape. This is why one needs to test equality as well as the lower bound.
 
@@ -239,16 +249,13 @@ Lev's rectification theorem \cite[Theorem 1]{lev} already gives an integer model
 
 The restricted critical pairs in \cite[Theorem 4.8]{lll} require a second set with specified sumset and size conditions. The hypotheses of \cite[Theorem 1.1]{zhangli} likewise concern two distinct sets. Here the optimization is over a single progression-free set. Historical priority remains open.
 
-\topic{What was checked.}
-The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The formal inputs are finite sets, with scores defined by images of Cartesian squares. The packed counting tests record a residue \(r\) at bit \(6r\) of a natural number and combine the bits by union. Since \(2^6\equiv1\pmod{63}\), reduction modulo 63 recovers the number of marked residues whenever it is below 63. A six-set has at most 36 outputs. Coverage and the passage from these checks to the stated sets are proved in Lean. The \href{\taggedtree}{tagged source tree} contains the \href{\taggedfiles/Statement.lean}{literal statements} and the \href{\taggedfiles/formal/Edition019.lean}{proof entry point}. The \href{\versionedrelease}{version 2.0.2 release} provides the proof archive.
+\section*{Verification}
 
-\section*{Statements and Declarations}
-{\small
-\noindent\textbf{Contributions and use of AI.} Troy Valiyaparampil initiated and directed Project Lemma and requested the investigation and independent checks. OpenAI Codex systems developed the arguments, implemented the searches, formalized and checked the proofs, compared prior work, and drafted the text. GPT-6.2 Sol workers contributed to the earlier integer deletion and catalogue proofs, physical contracts and independent checks.\\
-\textbf{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.\\
-\textbf{Competing interests.} The author declares no competing interests.\\
-\textbf{Correspondence.} Corrections and inquiries are welcome through the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
-\par}
-{\small\bibliographystyle{plain}\bibliography{references}}
+The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The formal inputs are finite sets, with scores defined by images of Cartesian squares. The packed counting tests record a residue \(r\) at bit \(6r\) of a natural number and combine the bits by union. Since \(2^6\equiv1\pmod{63}\), reduction modulo 63 recovers the number of marked residues whenever it is below 63. A six-set has at most 36 outputs. Coverage and the passage from these checks to the stated sets are proved in Lean. The \href{\taggedtree}{tagged source tree} contains the \href{\taggedfiles/Statement.lean}{literal statements} and the \href{\taggedfiles/formal/Edition019.lean}{proof entry point}. The \href{\versionedrelease}{version 2.0.4 release} provides the proof archive.
 
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and requested independent checks. AI systems in OpenAI Codex developed the arguments, implemented the searches, wrote the Lean proofs and drafted the paper. GPT-6.2 Sol contributed to the earlier integer deletion and catalogue proofs and their checks.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

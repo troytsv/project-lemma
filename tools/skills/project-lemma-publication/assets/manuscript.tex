@@ -1,4 +1,4 @@
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -20,17 +20,24 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
-% End Project Lemma series layout
-\newcommand{\PLnumber}{PAPER_NUMBER}
-\newcommand{\PLversion}{1.0.0}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-% Replace the PDF title with plain text matching the final manuscript title.
-\hypersetup{pdftitle={Draft manuscript title},pdfauthor={Troy Valiyaparampil}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{PAPER_NUMBER}
+\newcommand{\PLversion}{1.0.0}
+% Replace the PDF title with plain text matching the final manuscript title.
+\hypersetup{pdftitle={Draft manuscript title},pdfauthor={Troy Valiyaparampil}}
 % Replace every invocation of DraftField and remove this macro before release.
 \newcommand{\DraftField}[1]{\textit{[#1]}}
 \title{\DraftField{Title}}
@@ -58,16 +65,18 @@
 \section{Consequences}
 \DraftField{Proved corollaries and provenance of constructions}
 
-% Adapt verification to the argument. Keep essential computational reasoning in the proof.
-\paragraph{Verification.}
+% Finish all proofs and appendices first. Keep essential computations in the argument.
+% For a single short paragraph use \paragraph{Verification.} instead.
+\section*{Verification}
 \DraftField{Identify what Lean checks and what relies on other arguments. Explain how to reproduce any computation.}
 The \href{https://github.com/troytsv/project-lemma/releases/tag/RELEASE-TAG}{source archive}
 \DraftField{Identify the available proof files, data and replay instructions.}
 
-% Finish the argument and any appendices first. Retain material disclosures and acknowledgments where applicable.
+% Retain relevant disclosures and acknowledgments where applicable.
 \paragraph{Contributions.}
 \DraftField{In two or three sentences identify the human and AI roles in discovery, proofs, code, formalization, drafting and any separate checks. Name the systems and credit only work actually done.}
 
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

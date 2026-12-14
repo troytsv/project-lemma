@@ -1,27 +1,54 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.87in]{geometry}
-\usepackage{amsmath,amssymb}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 018, version 5.0.0},pdfkeywords={covering designs, fractional matchings, Mills numbers, 05B40, 05C65}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{018}
+\newcommand{\PLversion}{5.0.3}
+\hypersetup{pdftitle={Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 018, version 5.0.3},pdfkeywords={covering designs, fractional matchings, Mills numbers, 05B40, 05C65}}
 \newcommand{\B}{\mathcal B}
 \newcommand{\cE}{\mathcal E}
 \newcommand{\1}{\mathbf 1}
-\newcommand{\finish}{\hfill\(\square\)}
-\newcommand{\proof}{\noindent\textit{Proof.}\ }
-\setlength{\parindent}{1.2em}
-\raggedbottom
 \title{Pair Coverings with Fourteen Blocks\\and the First Order Requiring Fifteen}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{12 December 2026 \enspace$\cdot$\enspace Version 5.0.0}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 How many points can fourteen blocks of capacity \(k\) cover if every two points must occur together? The fractional upper bound is \(23k/7\). Rounding down gives the answer in twelve residue classes modulo 21. In the other nine classes one must subtract one more point. We prove the formula for every \(k\ge7\), settling the thirteen capacities left open by the earlier reduction. Two published small covering numbers make six the least valid starting capacity. We also determine exactly where the covering number changes from fourteen to fifteen throughout \(13k/4<v\le10k/3\) for \(k\ge13\). The key is to force Barker's incidence patterns already at density \(88/27\).
 \end{abstract}
-\noindent\textbf{Keywords}\quad covering designs, fractional matchings, Mills numbers\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B40, 05C65
+\PLsubjects{covering designs, fractional matchings, Mills numbers}{05B40, 05C65}
 
 \section{The two boundaries}
 A pair covering on \(v\) points is a family of blocks in which each pair of distinct points lies in a common block. Let \(N_{14}(k)\) be the largest \(v\) attainable with at most fourteen blocks, each of size at most \(k\). Let \(C(v,k,2)\) be the least number of blocks of size exactly \(k\) covering all pairs. When \(2\le k\le v\), smaller blocks can be enlarged to size \(k\).
@@ -93,7 +120,7 @@ In such a covering, if every used pattern meets every member of \(\B\), then
  21v+9[4k-v]_3\le69k.
 \]
 \end{lemma}
-\proof
+\begin{proof}
 Give the labels, in order, prices \(y=(3,5,5,5,5,6,5,6,5,5,5,6,5,3)\). Write \(c(p)=\sum_{i\in p}y_i\) and \(z_i=k-\ell_i\). For any \(f\in B_4\), summing the four loads counts each point at least once. Hence
 \[
  4k-v=\sum_{i\in f}z_i+\sum_p(|p\cap f|-1)n_p.
@@ -104,7 +131,8 @@ Two finite checks from \cite{v4} give \(|\{f\in B_4:i\in f\}|\le y_i\) for each 
 \[
  \sum_{f\in B_4}[|p\cap f|-1]_3\le c(p)-21
 \]
-for every \(p\) meeting \(\B\). The latter check retains 9,002 of the 16,384 masks by requiring a common bit with each listed mask. Sum the nine bounds. The result is at most \(\sum_i y_i z_i+\sum_p(c(p)-21)n_p=69k-21v\).\finish
+for every \(p\) meeting \(\B\). The latter check retains 9,002 of the 16,384 masks by requiring a common bit with each listed mask. Sum the nine bounds. The result is at most \(\sum_i y_i z_i+\sum_p(c(p)-21)n_p=69k-21v\).
+\end{proof}
 
 \paragraph{One mask by hand.}
 The pattern \(617\) has price 24. It meets the masks at positions 3, 5 and 7 twice each and the other six members of \(B_4\) once each. Its total contribution to the nine residue sums is \(3=24-21\). This pattern occurs in the construction on page~\pageref{tab:seeds}.
@@ -227,7 +255,7 @@ The two corresponding fours are distinct, as each contains three outsiders. At a
 \[
  405\le 2(405-H)+1620-W
 \]
-gives \(7W\ge9315\), our final contradiction. This proves Theorem~\ref{thm:force}.\finish
+gives \(7W\ge9315\), our final contradiction. This proves Theorem~\ref{thm:force}.\qed
 
 \section{Returning to integer multiplicities}
 Suppose at most fourteen blocks of capacity \(k\ge6\) cover all pairs on \(v>T(k)\) points. By the fractional bound \cite{prior001}, \(v=\lfloor23k/7\rfloor\) and \(k\bmod21\in\cE\). At this floor the following table compares the slack with the modular term of Lemma~\ref{lem:price}. The column \(j\) denotes \(k\bmod7\).
@@ -332,7 +360,7 @@ Again every two masks share a bit. Each row of Table~\ref{tab:band} gives a load
 \end{tabular}
 \end{table}
 
-Adding the row for nine raises capacity by nine and order by 30, preserving the required floor. The short row at 16 gives only \(52+30=82\) points at 25. Restart this class at 34 with 113 points. That leaves only 16 and 25. Jan de Heer and Steve Muir supplied fifteen-block covers of 53 points at capacity 16 (2010) and 83 points at capacity 25 (2011) \cite{archive,prior001}. We use each separately. We now have \(\lfloor10k/3\rfloor\) points in all cases. Restriction and padding complete the proof of Theorem~\ref{thm:main}.\finish
+Adding the row for nine raises capacity by nine and order by 30, preserving the required floor. The short row at 16 gives only \(52+30=82\) points at 25. Restart this class at 34 with 113 points. That leaves only 16 and 25. Jan de Heer and Steve Muir supplied fifteen-block covers of 53 points at capacity 16 (2010) and 83 points at capacity 25 (2011) \cite{archive,prior001}. We use each separately. We now have \(\lfloor10k/3\rfloor\) points in all cases. Restriction and padding complete the proof of Theorem~\ref{thm:main}.\qed
 
 \paragraph{The first order.}
 For \(k\ge13\), \(T(k)+1\) always lies in the interval. Indeed, for \(13\le k\le33\) the minima of
@@ -345,24 +373,16 @@ are respectively 1 and 0 by substitution. Both increase by three when \(k\) incr
 At \(k=27\), all orders 88 through 90 require fifteen blocks. The attainable order 87 lies below the interval. The upper endpoint gives a guaranteed range. For example, the \href{https://github.com/troytsv/project-lemma/blob/mills-14-v1.0.0/problems/001-mills-number-14/results/pair-coverings.csv}{archived table} records a cover by de Heer and Muir of 81 points with fifteen blocks of size 24 \cite{archive,prior001}, one beyond that range. At \(k=12\) the proposed interval would include 40, where \(C(40,12,2)=16\) by the separate result of \cite{prior002}. Thus the starting capacity 13 cannot be lowered.
 
 \newpage
-\section{Verification and data}
+
+\section*{Verification}
+
 The Lean statements quantify over labelled points, blocks, sizes and every pair of distinct points. In \texttt{Mills018.Threshold.End27}, the declarations \texttt{maximum\_7} and \texttt{transition} give Theorem~\ref{thm:main}, and \texttt{real\_copy} gives Theorem~\ref{thm:force}. The first order is checked in \texttt{first\_fifteen}. The declaration \texttt{least\_from\_covering\_numbers} takes the two small covering numbers on page 2 as hypotheses.
 
-The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v5.0.0/problems/018-fourteen-block-deficits}{versioned source} and \href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0}{release archive} include the Lean 4.36.0 proofs, their 53 exact statement checks and the design data. The axiom audit allows only propositional extensionality, classical choice and quotient soundness. A separate program reconstructs the blocks and checks every pair using the same designs. This preprint has not undergone independent human peer review.
+The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v5.0.0/problems/018-fourteen-block-deficits}{versioned source} and \href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.3}{release} include the Lean 4.36.0 proofs, their 53 exact statement checks and the design data. The axiom audit allows only propositional extensionality, classical choice and quotient soundness. A separate program reconstructs the blocks and checks every pair using the same designs.
 
-\section*{Statements and Declarations}
-\begingroup\small
-\renewcommand{\paragraph}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
-\paragraph{Contributions and use of AI.} Troy Valiyaparampil initiated and directed the project. OpenAI Codex systems derived the arguments, constructed and checked examples, formalized the proofs, compared prior work and drafted and revised the text. GPT-6.2 Sol assisted with earlier incidence proofs. Lean checked the proof terms.
-\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
-\par\endgroup
-\begingroup\small
-\let\lemmaorigbibliography\thebibliography
-\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}%
-  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
+\paragraph{Contributions.} Troy Valiyaparampil directed the project. AI systems in OpenAI Codex developed the proofs, constructed and checked examples, formalized the results and drafted the paper. GPT-6.2 Sol contributed to the earlier incidence proofs.
+
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}

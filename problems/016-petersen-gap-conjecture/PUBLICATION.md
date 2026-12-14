@@ -1,5 +1,29 @@
 # Publication record
 
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.4/petersen-gap-conjecture-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.4/petersen-gap-conjecture-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 11 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.3/petersen-gap-conjecture-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.3/petersen-gap-conjecture-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 11 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.2/petersen-gap-conjecture-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.2/petersen-gap-conjecture-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 4077ac51](https://github.com/troytsv/project-lemma/tree/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 The manuscript adds a worked $P(29,8)$ example and a roadmap for the existing proof. The theorem, proof arguments, Lean files and certificates match v1.0.0. Independent human peer review is pending.

@@ -1,6 +1,6 @@
 # Offline manuscript build
 
-This is the source for *Reflections of Six Progression-Free Points in Prime Fields*, version 2.0.2, dated 13 December 2026.
+This is the source for *Reflections of Six Progression-Free Points in Prime Fields*, version 2.0.4, dated 13 December 2026.
 
 ## PDF and page renders
 
@@ -21,16 +21,18 @@ python -B check_paper.py --pdf paper.pdf
 python -B check_paper.py --pdf /new/output-directory/paper.pdf
 ```
 
-The default check expects version 2.0.2. It checks the PDF metadata, running heads, declarations, embedded fonts and link annotations offline. It checks 16 formal and numerical source hashes after normalizing text newlines to LF, reads the proof entry points and compares all 46 representatives against the recorded data. It recomputes the worked examples and finite projection bounds.
+The default check expects version 2.0.4. It checks the PDF metadata, running heads, closing headings, embedded fonts and link annotations offline. It checks 16 formal and numerical source hashes after normalizing text newlines to LF, reads the proof entry points and compares all 46 representatives against the recorded data. It recomputes the worked examples and finite projection bounds.
 
-Page 6 uses two different counts. The checker reconstructs the printed calculation from all eligible lines and finds 22, 59, 526, 486 and 630 normalized lists in forms A–E, a total of 1,723. It tests these lists over the integers and relevant primes. As a control, omitting the diagonal test leaves 32 lines in B instead of 28. The checker separately verifies the formal calculation’s count of 665 ordered lists against the pinned evidence. See the tagged problem guide and proof entry point for the separate Lean replay.
+The deletion argument uses two different counts. The checker reconstructs the printed calculation from all eligible lines and finds 22, 59, 526, 486 and 630 normalized lists in forms A–E, a total of 1,723. It tests these lists over the integers and relevant primes. As a control, omitting the diagonal test leaves 32 lines in B instead of 28. The checker separately verifies the formal calculation’s count of 665 ordered lists against the pinned evidence. See the tagged problem guide and proof entry point for the separate Lean replay.
 
 PDF extraction can flatten superscripts and return control characters for mathematical symbols. The checker handles the minus sign in form E explicitly. Inspect the page renders for typography.
 
-### Checking the earlier PDF
+### Checking earlier PDFs
 
-The checker shipped with version 2.0.1 expected older metadata and compared the printed calculation with the formal selection. To check the [version 2.0.1 PDF](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.1), use this version 2.0.2 directory with the earlier PDF as input. Its printed date is 12 December 2026 and it cites the version 2.0.0 proof release.
+The version 2.0.1 PDF is dated 12 December 2026 and cites the version 2.0.0 proof release. Versions 2.0.2 and 2.0.3 are dated 13 December 2026 and each cites its own release. Select the matching edition when supplying an earlier PDF. [Version 2.0.1](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.1) · [Version 2.0.2](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.2) · [Version 2.0.3](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.3)
 
 ```text
-python -B check_paper.py --edition 2.0.1 --pdf /path/to/earlier/paper.pdf
+python -B check_paper.py --edition 2.0.1 --pdf /path/to/v2.0.1/paper.pdf
+python -B check_paper.py --edition 2.0.2 --pdf /path/to/v2.0.2/paper.pdf
+python -B check_paper.py --edition 2.0.3 --pdf /path/to/v2.0.3/paper.pdf
 ```

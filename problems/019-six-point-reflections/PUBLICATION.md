@@ -1,5 +1,21 @@
 # Publication record for Problem 019
 
+## Version 2.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.4/six-point-reflections-v2.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.4/six-point-reflections-v2.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 44 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/269168e08d9992a73aa2a8709a1f97c88293e2f5/problems/019-six-point-reflections/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49032624056/attempts/1).
+
+## Previous publication record
+
+## Version 2.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.3/six-point-reflections-v2.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.3/six-point-reflections-v2.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 44 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/269168e08d9992a73aa2a8709a1f97c88293e2f5/problems/019-six-point-reflections/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49032624056/attempts/1).
+
+## Previous publication record
+
 ## Version 2.0.2 · 13 December 2026
 
 [Paper](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.2/six-point-reflections-v2.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.2/six-point-reflections-v2.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.1)

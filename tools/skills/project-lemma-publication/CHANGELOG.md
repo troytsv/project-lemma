@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Proof and section style · 13 December 2026
+
+Share theorem, proof and bibliography typography in the manuscript template. Keep mathematical organization flexible. Require one unnumbered verification note after the argument and any appendices. Test the source, including local TeX inputs, and the rendered order. Keep established proof checks and prior editions intact.
+
 ## Compact editions · 13 December 2026
 
 Require one short contribution credit before References and a clickable link to this edition. Check the rendered page, manuscript and release tag together. Preserve necessary disclosures, citations and venue-specific requirements.

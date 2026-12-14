@@ -1,6 +1,6 @@
 # How many blocks of size twelve cover all pairs on forty points?
 
-The answer is **sixteen**. A block is a set of twelve points, and a pair is covered when both points belong to the same block. A known construction covers all 780 pairs with sixteen blocks. Problem 002 proves that every choice of fifteen blocks misses a pair. [Paper](paper/paper.pdf) · [Published version 2.0.0](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0)
+The answer is **sixteen**. A block is a set of twelve points, and a pair is covered when both points belong to the same block. A known construction covers all 780 pairs with sixteen blocks. Problem 002 proves that every choice of fifteen blocks misses a pair. [Paper](paper/paper.pdf) · [Published version 2.0.3](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.3)
 
 ## What happens at other scales?
 

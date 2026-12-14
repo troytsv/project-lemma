@@ -1,4 +1,4 @@
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -20,10 +20,22 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{026}
-\newcommand{\PLversion}{1.0.0}
-\usepackage{amsmath,amssymb}
+\newcommand{\PLversion}{1.0.2}
 % Native XeTeX colour specials keep the figures independent of graphics packages.
 \ifdefined\XeTeXversion
 \newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
@@ -51,14 +63,11 @@
 \definecolor{rose}{HTML}{FADCD3}
 \definecolor{lilac}{HTML}{E3DFF7}
 \fi
-\usepackage[hidelinks]{hyperref}
 \ifdefined\XeTeXversion
 \DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
 \renewcommand{\ttdefault}{plcode}\fi
 \hypersetup{pdftitle={A Counterexample to the Interval Chomp Conjecture},pdfauthor={Troy Valiyaparampil},pdfsubject={Chomp on numerical semigroups}}
-\newtheorem{theorem}{Theorem}
 \newcommand{\N}{\mathbb N}
-\newcommand{\sq}{\hfill\(\square\)}
 \newcommand{\tile}[3]{\begingroup\setlength{\fboxsep}{2.1pt}\PLbox{#1}{\makebox[2.45em]{\strut\PLpaint{#2}{#3}}}\endgroup}
 \newcommand{\gone}[1]{\tile{ice}{gray}{#1}}
 \newcommand{\live}[1]{\tile{mint}{sea}{#1}}
@@ -66,8 +75,8 @@
 \newcommand{\hit}[1]{\tile{hot}{white}{\textbf{#1}}}
 \ifdefined\XeTeXversion\def\PLgray{0.315 0.34 0.36}\else\definecolor{gray}{HTML}{50575C}\fi
 \newcommand{\captionline}[2]{\par\smallskip{\small\noindent\textbf{Figure #1.} #2\par}\medskip}
-\newcommand{\paperurl}{https://github.com/troytsv/project-lemma/tree/interval-chomp-counterexample-v1.0.0/problems/026-interval-chomp-counterexample}
-\newcommand{\fileurl}{https://github.com/troytsv/project-lemma/blob/interval-chomp-counterexample-v1.0.0/problems/026-interval-chomp-counterexample}
+\newcommand{\paperurl}{https://github.com/troytsv/project-lemma/tree/interval-chomp-counterexample-v1.0.2/problems/026-interval-chomp-counterexample}
+\newcommand{\fileurl}{https://github.com/troytsv/project-lemma/blob/interval-chomp-counterexample-v1.0.2/problems/026-interval-chomp-counterexample}
 \title{A Counterexample to the Interval Chomp Conjecture}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
 \date{13 December 2026}
@@ -276,8 +285,9 @@ Table~1 gives the complete saturation counts. The last two columns split the fin
 \paragraph{Reproduction.}
 In the \href{\paperurl/checks}{\texttt{checks}} directory run \texttt{python -B reverse.py} with Python~3.10 or later and assertions enabled. Line \(k\) of the decompressed certificate is a JSON array indexed by stage, then by state and then by letter. State sets are stored as integers, with bit \(u\) representing state \(u\). For example the initial mask for \(\{1\}\) is 2. The routine \texttt{prepend} carries out one \(L_j\). The program compares the computed counts with Table~1.
 
-\paragraph{Proof of Theorem~\ref{main}.}
-The checks in Table~1 give~\eqref{final} for every final record. The saturation argument and the inverse-image updates prove~\eqref{equation} on the domain of Section~3. The opening leaves an accepted word by Figure~2, hence a losing position for the second player.\sq
+\begin{proof}[Proof of Theorem~\ref{main}]
+The checks in Table~1 give~\eqref{final} for every final record. The saturation argument and the inverse-image updates prove~\eqref{equation} on the domain of Section~3. The opening leaves an accepted word by Figure~2, hence a losing position for the second player.
+\end{proof}
 
 \paragraph{Playing the strategy.}
 After the opponent moves, try the remaining positive elements in increasing order, stopping when the resulting word is accepted. Equation~\eqref{equation} guarantees such a reply whenever the opponent has made a positive move from an accepted board. For \(a=39\), \href{\fileurl/checks/replies39.txt}{\texttt{replies39.txt}} lists one answer to each of the 420 possible positive replies to 421.
@@ -285,7 +295,8 @@ After the opponent moves, try the remaining positive elements in increasing orde
 For instance, after 421 and 389 there are 382 legal choices. Exactly fourteen return to an accepted position, namely \(356,358,\ldots,380\) and \(383\). They all use the same entry at the last column, in table 40 for \(k=9\), state 1, letter 0. Changing this entry from 1 to 0 leaves Figure~2 intact but removes every accepted answer to 389.
 
 \newpage
-\section{Related work and verification}
+
+\section*{Related work}
 
 Garc\'{i}a-Marco and Knauer \cite[\S6]{gmk} encode a position by its first missing element and a subset of the gaps. Their recurrence bounds the search for a winning opening for a \emph{fixed} semigroup. Here the number of gaps grows with \(a\). Subtracting the minimum height gives a fixed alphabet, and~\eqref{stages} lets a single calculation handle words of unbounded length.
 
@@ -293,16 +304,15 @@ The deleted set is a semigroup ideal. Its least representatives modulo \(a\) are
 
 Galv\'an Mart\'in \cite[p.~43]{galvan} mentions work on generalized arithmetic sequences omitted from her thesis. Its scope is unknown.
 
-\paragraph{Formal proof.}
+\section*{Verification}
+
 A separate Lean~4 proof verifies the same result by subtracting languages. For a fixed minimum \(k\), begin with a language containing \(D_k\). For each \(q=1,\ldots,k+2\), remove the words admitting an accepted child by a move in row \(q\). The final language agrees with the proposed accepting language on \(D_k\). The 75 row checks use local identities for both successors at the repeated pair. Induction on the unread suffix proves their soundness.
 
-The \href{\fileurl/formal/SpecSix.lean}{formal statement} retains zero and describes a winning strategy by a tree covering every nonzero reply. The theorem \texttt{JournalSix.verified} proves both the winning opening and the negation of the conjecture. The \href{\fileurl/formal/VERIFICATION.md}{verification instructions} use Lean~4.36.0 with its core library.
+The \href{\fileurl/formal/SpecSix.lean}{formal statement} retains zero and describes a winning strategy by a tree covering every nonzero reply. The theorem \texttt{JournalSix.verified} proves both the winning opening and the negation of the conjecture. The \href{\fileurl/formal/VERIFICATION.md}{verification instructions} use Lean~4.36.0 with its core library. The \href{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.2}{release} includes the certificate, checkers and proof sources.
 
-\section*{Statements and Declarations}
-\noindent Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex developed the proof, computations, formalization and manuscript. Google Gemini independently examined the argument and reported a fresh Lean build. The \href{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0}{release} includes the certificate, checkers and proof sources.
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex found the counterexample, developed the proof, wrote the programs and Lean formalization, and drafted the paper. Google Gemini examined the argument and reported a successful Lean rebuild.
 
-\begingroup\small
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}

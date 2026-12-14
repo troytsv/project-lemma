@@ -1,4 +1,4 @@
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -20,10 +20,22 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{025}
-\newcommand{\PLversion}{1.0.0}
-\usepackage{amsmath,amssymb}
+\newcommand{\PLversion}{1.0.2}
 % Native XeTeX colour specials keep the grids independent of graphics packages.
 \ifdefined\XeTeXversion
 \newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
@@ -51,16 +63,13 @@
 \definecolor{rose}{HTML}{FADCD3}
 \definecolor{lilac}{HTML}{E3DFF7}
 \fi
-\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Longest Zebra Paths on Seven and Eight Rows},pdfauthor={Troy Valiyaparampil}}
 \newcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.7pt}\PLbox{#1}{\makebox[.82em]{\strut #2}}\endgroup}
 \newcommand{\stripcell}[2]{\begingroup\setlength{\fboxsep}{1.4pt}\PLbox{#1}{\makebox[1.9em]{\strut #2}}\endgroup}
 \ifdefined\XeTeXversion
 \DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
 \renewcommand{\ttdefault}{plcode}\fi
-\newtheorem{theorem}{Theorem}
 \newcommand{\run}[1]{\textup{#1}}
-\newcommand{\sq}{\hfill\(\square\)}
 \title{Longest Zebra Paths on Seven and Eight Rows}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
 \date{13 December 2026}
@@ -204,14 +213,14 @@ Insert six columns at \(b\), shifting the right side by \(u=(0,6)\). For a cross
 \input{insert}
 \captionline{3}{On \(8\times12\) the path jumps from D7 to B4. After shifting the right side, this becomes D13, B10, D7, B4. Only the last jump crosses the original cut.}
 
-The old right ends fill the first three new columns of the paired rows, the shifted left ends the next three, each exactly once. The same crossings remain at \(b\). Each repetition adds 36 or 48 visits, matching the bounds. Widths 7 and 8 show the respective thresholds are sharp. Prefixes give the shorter paths. This proves Theorem~1.\sq
+The old right ends fill the first three new columns of the paired rows, the shifted left ends the next three, each exactly once. The same crossings remain at \(b\). Each repetition adds 36 or 48 visits, matching the bounds. Widths 7 and 8 show the respective thresholds are sharp. Prefixes give the shorter paths. This proves Theorem~1.\qed
 
 \paragraph{Independent choices.}
 On seven rows start at width \(n-6q\). Each inserted column has a B visit and an unused F square. Both neighbours of each new B are in D, and further insertions preserve this property because BD crossings only acquire alternating B and D visits. The old endpoints stay outside the inserted columns.
 \input{switch}
 \captionline{4}{Visits 127--129 on \(7\times40\). Between D22 and D16, B19 can be replaced by F19.}
 
-Switch B to F in any subset of the \(6q\) new columns. All jumps remain legal and the chosen subset can be read from the visited set. This proves Theorem~2. At width 40 the width-10 path gives \(2^{30}=1\,073\,741\,824\) such sets, all from B0 to F1.\sq
+Switch B to F in any subset of the \(6q\) new columns. All jumps remain legal and the chosen subset can be read from the visited set. This proves Theorem~2. At width 40 the width-10 path gives \(2^{30}=1\,073\,741\,824\) such sets, all from B0 to F1.\qed
 
 \newpage
 \section{Starting paths}
@@ -235,22 +244,22 @@ For example, \(12\) from A0 gives A0, D2, G0. Accumulate the jumps from each sta
 \endgroup
 
 \newpage
-\section{Earlier work and verification}
+
+\section*{Related work}
+
 Mohd Yusof, Ong and Wong \cite[Theorem~6(i)]{yow} exclude full tours on seven and eight rows. In the range where the width is at least the height, their component counts already force at least \(n-1\) and five holes, respectively. On seven rows the two-colour argument recovers the last hole. On eight rows the deletion depends on which columns are retained, and two residue classes use balanced covers instead.
 
 Jelliss \cite{jelliss} records an open path of 54 moves on \(8\times8\), hence 55 squares. Kumar \cite[Figs.~8, 9 and 12]{square} reports the two starting-colour values on \(7\times7\) and 55 on \(8\times8\). The two-cover argument in Figure~2 certifies the latter value. The ladder count in Figure~1 settles the \(8\times15\) question of \cite[Fig.~14]{kumar120} and gives 159 visits at width 21. Earlier studies of five and nine rows listed in \cite{square} may also cover some transposed short boards.
 
 The definition of a path follows \cite{four}. The marking argument and insertion method build on \cite{six}. There the different constructions can share a fixed set of holes. Here it is the set itself that varies.
 
-\paragraph{Verification.}
-Section~6 contains all the finite data for the starting paths. In the accompanying \texttt{paths} directory, \texttt{python seven.py} and \texttt{python verify.py} check the coordinate lists and test the constructions without a search solver. Run \texttt{python construct.py 7 40 --mask 16384} for the single switch in Figure~4. The Lean~4.36.0 proof gives the maxima, least starting widths, both orientations, the marked positions on seven rows and the family of distinct sets. Its statements in \texttt{Statement.lean} use injective paths with consecutive squared distance 13.
+\section*{Verification}
 
-\section*{Statements and Declarations}
-\paragraph{Contributions.}
-Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex contributed to the literature search, proofs, computation, formalization, writing and checks.
-\paragraph{Data availability.}
-The manuscript sources, path data and proof files accompany this paper in Project Lemma, Problem 025. The project accepts corrections via its \href{https://github.com/troytsv/project-lemma/issues}{issue tracker}.
+Section~6 contains all the finite data for the starting paths. In the accompanying \texttt{paths} directory, \texttt{python seven.py} and \texttt{python verify.py} check the coordinate lists and test the constructions without a search solver. Run \texttt{python construct.py 7 40 --mask 16384} for the single switch in Figure~4. The Lean~4.36.0 proof gives the maxima, least starting widths, both orientations, the marked positions on seven rows and the family of distinct sets. Its statements in \texttt{Statement.lean} use injective paths with consecutive squared distance 13. The \href{https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.2}{source archive} includes the path data, programs and Lean proofs.
 
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex reviewed prior work, developed the proofs, performed the computations, wrote the formalization and drafted the paper.
+
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

@@ -1,6 +1,7 @@
 """Reader-facing version and internal markers, independent of a PDF engine."""
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -10,7 +11,10 @@ from check_edition import TEMPLATE, compact_pdf, compact_source, inspect, main, 
 
 CREDIT = r"\paragraph{Contributions.} OpenAI Codex wrote the proof."
 BIB = r"\bibliography{references}"
-VISIBLE = "Contributions. OpenAI Codex wrote the proof.\nReferences\n[1] A source."
+VERIFY = r"\section*{Verification}" + "\nLean checked the proof.\n"
+VISIBLE_VERIFY = "Verification\nLean checked the proof.\n"
+VISIBLE_END = "Contributions. OpenAI Codex wrote the proof.\nReferences\n[1] A source."
+VISIBLE = VISIBLE_VERIFY + VISIBLE_END
 TAG = "example-v1.0.0"
 
 
@@ -21,10 +25,21 @@ class EditionTest(unittest.TestCase):
         self.assertEqual(series_source(tex, "016", "1.0.0"),
                          "Project Lemma 016 12 December 2026 · Version 1.0.0")
         for sample in (tex.replace("hmargin=1in", "hmargin=.9in"),
+                       tex.replace(r"\newtheorem{lemma}[theorem]", r"\newtheorem{lemma}"),
                        tex.replace("016", "017"), tex.replace("1.0.0", "1.0.1"),
                        tex.replace(r"\maketitle", r"\manualtitle"), tex.replace("2026", "today")):
             with self.assertRaises(ValueError):
                 series_source(sample, "016", "1.0.0")
+
+    def test_series_bibliography(self):
+        tex = TEMPLATE.read_text(encoding="utf-8").replace("PAPER_NUMBER", "016")
+        tex = tex.replace(r"\DraftField{Day Month Year}", "13 December 2026")
+        tex = tex.split(r"\begin{document}")[0] + r"\begin{document}\maketitle\begin{abstract}" + (
+            r"A bound.\end{abstract}\PLsubjects{Keywords}{MSC}" + "\n" + VERIFY + CREDIT + "\n")
+        series_source(tex + r"\PLreferences" + BIB, "016", "1.0.0", TAG)
+        for refs in (BIB, BIB + r"\PLreferences", r"\PLreferences\PLreferences" + BIB):
+            with self.assertRaisesRegex(ValueError, "PLreferences"):
+                series_source(tex + refs, "016", "1.0.0", TAG)
 
     def test_unrelated_citation_and_ai_credit(self):
         for heading in ("Version 1.0.2", "PROJECT LEMMA 021 PREPRINT 1.0.2"):
@@ -48,7 +63,7 @@ class EditionTest(unittest.TestCase):
     def test_compact_source(self):
         for refs in (BIB, r"\begin{thebibliography}{1}"):
             compact_source(
-                "% " + CREDIT + "\n" + CREDIT + "\n\n"
+                VERIFY + "% " + CREDIT + "\n" + CREDIT + "\n\n"
                 r"\paragraph{Acknowledgments.} Research was supported by Grant 123. "
                 "The author holds shares in a company that licenses the software.\n" + refs
             )
@@ -63,7 +78,37 @@ class EditionTest(unittest.TestCase):
             CREDIT + "\n" + r"\paragraph{Funding.} No funding was received." + "\n" + BIB,
         ):
             with self.subTest(source=damaged), self.assertRaises(ValueError):
-                compact_source(damaged)
+                compact_source(VERIFY + damaged)
+
+    def test_verification_source(self):
+        ending = CREDIT + "\n" + BIB
+        brief = r"\paragraph{Verification.} Lean checked the proof."
+        compact_source(brief + "\n" + ending)
+        for damaged in (
+            VERIFY + brief,
+            VERIFY + r"\appendix\section{Data}",
+            VERIFY + r"\section{Another result}",
+            r"\section{Verification}",
+            r"\appendix\section{Verification}",
+            r"\paragraph{Verification details.}",
+            r"\section*{Proof and Verification}",
+            "% " + VERIFY,
+            VERIFY + r"\begin{document}",
+            "Verification appears in this sentence.",
+        ):
+            with self.subTest(source=damaged), self.assertRaisesRegex(ValueError, "Verification"):
+                compact_source(damaged + "\n" + ending)
+        with self.assertRaisesRegex(ValueError, "Verification"):
+            compact_source(CREDIT + "\n\n" + VERIFY + BIB)
+
+        with TemporaryDirectory() as directory:
+            paper_dir = Path(directory)
+            (paper_dir / "record.tex").write_text(brief + "\n", encoding="utf-8")
+            compact_source(r"\input{record}" + "\n" + ending, paper_dir)
+            with self.assertRaisesRegex(ValueError, "Verification"):
+                compact_source("% " + r"\input{record}" + "\n" + ending, paper_dir)
+            with self.assertRaisesRegex(ValueError, "Verification"):
+                compact_source(CREDIT + "\n\n" + r"\input{record.tex}" + "\n" + BIB, paper_dir)
 
     def test_compact_pdf(self):
         url = release_url(TAG, "1.0.0")
@@ -82,6 +127,20 @@ class EditionTest(unittest.TestCase):
         ):
             with self.subTest(page=damaged):
                 self.assertTrue(compact_pdf([damaged], {url}, url))
+
+    def test_verification_pdf(self):
+        url = release_url(TAG, "1.0.0")
+        self.assertEqual(compact_pdf(["Verification. Lean checked it.", VISIBLE_END], {url}, url), [])
+        self.assertEqual(compact_pdf(["Verification\r\n", "Lean checked it.\r\n" + VISIBLE_END],
+                                     {url}, url), [])
+        for leading in ("", VISIBLE_VERIFY + "Verification", "9 Verification", "A Verification", "A.1 Verification",
+                        "The Verification section follows.", "Verification happened earlier."):
+            with self.subTest(heading=leading):
+                issues = compact_pdf([leading + "\n" + VISIBLE_END], {url}, url)
+                self.assertTrue(any("Verification" in issue for issue in issues))
+        wrong_order = VISIBLE_END.replace("References", "Verification\nReferences")
+        issues = compact_pdf([wrong_order], {url}, url)
+        self.assertTrue(any("Verification" in issue for issue in issues))
 
     def test_tag_must_match_version(self):
         for tag in ("example-v1.0.1", TAG + "-rc1", TAG + "#anchor", "../" + TAG):

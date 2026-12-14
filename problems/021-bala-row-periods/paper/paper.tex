@@ -1,33 +1,61 @@
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
-\usepackage[hmargin=1in,vmargin=.79in,footskip=.4in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Exact periods and starting rows for Bala polynomials},
- pdfsubject={Project Lemma 021, preprint version 1.0.0, 12 December 2026},
- pdfauthor={Troy Valiyaparampil},pdfkeywords={modular periodicity, Bala row polynomials, preperiod, OEIS A340880, A340881, A340882, A340883, multiplicative order, 11B50, 11A07}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{021}
+\newcommand{\PLversion}{1.0.3}
+\usepackage{booktabs}
+\hypersetup{pdftitle={Exact Periods and Starting Rows for Bala Polynomials},
+ pdfsubject={Project Lemma 021, version 1.0.3, 13 December 2026},
+ pdfauthor={Troy Valiyaparampil},pdfkeywords={modular periodicity, Bala row polynomials, preperiod, OEIS A340880, A340881, A340882, A340883, multiplicative order, 11B50, 11A07}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\lcm}{\operatorname{lcm}}
 \newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad}
 \newcommand{\page}[1]{\clearpage\section{#1}}
-\setlength{\parskip}{2.2pt}
-\setlength{\parindent}{1.2em}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\raggedbottom
 \setlength{\emergencystretch}{1.2em}
 \newcommand{\edition}{bala-row-periods-v1.0.0}
 \newcommand{\tree}{https://github.com/troytsv/project-lemma/tree/\edition/problems/021-bala-row-periods}
 \newcommand{\files}{https://github.com/troytsv/project-lemma/blob/\edition/problems/021-bala-row-periods}
+\title{Exact Periods and Starting Rows\\for Bala Polynomials}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{13 December 2026}
 \begin{document}
-\begin{center}
-{\small PROJECT LEMMA \quad 021 \qquad PREPRINT 1.0.0 \qquad 12 DECEMBER 2026}\\[8pt]
-{\LARGE\bfseries Exact periods and starting rows for Bala polynomials}\\[6pt]
-Troy Valiyaparampil \qquad {\small Independent researcher}
-\end{center}
-
+\maketitle
 \begin{abstract}
 When do the values of Peter Bala's row polynomials A340880 and A340882
 repeat? For every integer base, positive spacing and positive modulus,
@@ -37,8 +65,8 @@ when the output period is half the coefficient period. This property
 lifts from primes by changing the spacing. Lean verifies these results
 from finite sums.
 \end{abstract}
-{\small\noindent\textbf{Keywords.} Modular periodicity, preperiod, multiplicative order.
-\hfill\textbf{MSC 2020.} 11B50, 11A07.\par}
+\PLsubjects{modular periodicity, preperiod, multiplicative order}{11B50, 11A07}
+
 \medskip
 
 \noindent
@@ -339,7 +367,7 @@ least coefficient return is \(2d\).
 
 \input{shortening}
 
-\page{Earlier results and verification}
+\page{Earlier results}
 
 \head{Which problem did Bala pose?}
 Bala asked about eventual periodicity for A340880 and an initial
@@ -361,9 +389,7 @@ bound by showing that the least period divides \(2(p-1)\)
 Wentao Li determines the exact square-family preperiod for every
 parameter and modulus. He also proves the row-sum totient period and
 the coprime lcm law \cite{li}. In particular the modulo \(64\) example
-on page~\pageref{rules} is already in that work. Our question asks which
-shifts work, even when the coefficients have a longer period.
-The proofs we inspected did not supply that converse. Historical
+on page~\pageref{rules} is already in that work. Li also shows that the least period divides every eventual shift of the square row sums. We compute the period by multiplicative orders for every spacing and base, including returns before the coefficients repeat. Historical
 priority remains uncertain.
 
 \head{Are five comparisons needed?}
@@ -374,12 +400,13 @@ are \(1,17,63,40,40\), while rows \(110\) through \(114\) give
 Here \(39\) is not a power of \(58\) modulo \(79\). Whether four suffice
 under \(b=c^t\) remains open here.
 
-\head{Formal statements.}
+\section*{Verification}
+
 Lean 4.36.0 checks Theorems~\ref{main}, \ref{liftclaim}, \ref{half}
 and~\ref{tower} from finite sums. The \href{\files/Statement.lean}{statement
 file} lists seventeen contracts, including the four-match example.
 For Theorem~\ref{tower}, the lifting proof gives existence and the
-converse. The fixed-modulus rule gives uniqueness.
+converse. The fixed-modulus rule gives uniqueness, since the modulus determines $d$ and hence the residue $C(d)$.
 The two statements on possible shorter lengths take the primitive
 divisor theorem as an explicit input. The proof of that cited theorem
 is outside this verification.
@@ -400,37 +427,13 @@ proofs do not rely on a search. The
 pinned dependencies, the
 \href{\files/formal/theorem-contracts.json}{contract inventory} and
 the altered-statement tests. The \href{\tree}{versioned source tree}
-and \href{https://github.com/troytsv/project-lemma/releases/tag/\edition}{version 1.0.0 release}
-identify the sources, PDF and checksums.
+and \href{https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.3}{release}
+provide the proof, PDF and checksums.
+
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed and proved the period formulas, implemented the Lean proofs and drafted the paper. Separate sessions using models from the same family specified the sums and coefficient pair and checked the examples and argument.
 
 \clearpage
-\section*{Contributions and review}
-Troy Valiyaparampil directed the investigation and set its scope and
-verification requirements. AI systems working in OpenAI Codex
-developed and tested the conjectured period formulas, proved the
-results, implemented the Lean proofs, checked prior sources and
-drafted and revised the manuscript. Separate sessions specified the
-integer sums and coefficient pair, checked the examples and read
-the mathematical argument. The checks used AI models from the same family.
-This preprint has received no independent human peer review.
-
-\head{Computing resources.}
-Development used a local Windows workstation, a single Lean worker and
-cached copies of the pinned mathlib dependencies. The arithmetic checks
-use integer operations in Python. The proof build and independent
-examples can be run without access to an AI service.
-
-\head{Corrections and reuse.}
-Readers can report errors or earlier results through the
-\href{https://github.com/troytsv/project-lemma/issues}{Project Lemma issue tracker}.
-The original manuscript and documentation are licensed under
-\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
-The original software and Lean sources use the
-\href{https://github.com/troytsv/project-lemma/blob/\edition/LICENSE}{MIT license}.
-Upstream libraries retain their own licenses.
-
-\begingroup\small
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}
