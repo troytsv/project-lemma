@@ -1,0 +1,111 @@
+version: "v0.4"
+project:
+  name: "Difference Bases in Dihedral Groups of Prime-Square Rotation Order"
+  description: >-
+    A difference basis of a group is a subset whose quotients cover the
+    group. For every odd prime p, any difference basis for the symmetries
+    of a regular p²-gon has at least 2p + 1 elements. For the group of
+    order 98 the minimum is 15. The proof rules out equality in the
+    reflection count by a cyclic factorization and a telescoping sum.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO, math.GR]
+  msc2020: [05B10, 20D60]
+sources:
+  - title: "Difference Bases in Dihedral Groups of Prime-Square Rotation Order"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.3
+    location: https://troytsv.github.io/project-lemma/papers/007/
+    note: >-
+      Paper 007, Theorem 1 and Corollary 2. The paper and Lean development
+      give the dihedral application and an explicit witness at order 98.
+      Historical priority of these two claims remains uncertain.
+  - title: "Difference bases in dihedral groups"
+    authors: ["Taras Banakh", "Volodymyr Gavrylkiv"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.22108/ijgt.2017.21612
+    location: https://arxiv.org/abs/1704.02472v2
+    note: >-
+      Corollary 3 gives the counting bound of 2p at rotation order p².
+      Table 2 gives exact values through group order 80, including 18 and 50.
+  - title: "Die neue Theorie der endlichen abelschen Gruppen und Verallgemeinerung des Hauptsatzes von Hajós"
+    authors: ["László Rédei"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.1007/BF01904843
+    note: "The proof derives the requisite prime-square case of the factorization theorem directly."
+  - title: "A new proof of Rédei's theorem"
+    authors: ["Keresztély Corrádi", "Sándor Szabó"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.2140/pjm.1989.140.53
+    note: "Theorem 1 states the general prime-cardinality factorization result."
+  - title: "Cyclic affine planes"
+    authors: ["Alan J. Hoffman"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.4153/CJM-1952-026-8
+    note: "Section 5 gives the telescoping argument that excludes the required cyclic transversal."
+  - title: "On the structure of abelian groups admitting divisible difference sets"
+    authors: ["Alexander Pott"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.1016/0097-3165(94)90020-5
+    note: "The exponent bound gives another obstruction for the relative difference set."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/007-dihedral-difference-bases/formal
+    relationship: adapts
+    note: >-
+      This snapshot contains all six proof modules of Paper 007, converted
+      to the Lean module system. The independent Challenge expands the
+      definition of a difference basis in each of the two statements.
+status:
+  scope: >-
+    Both the odd-prime lower bound and the exact minimum at order 98 are
+    proved. The Solution and its imports have no proof holes. The Challenge
+    contains two intentional exercises. The later progression and order 242
+    results of Paper 014 and the two-coset and one-overlap results of Paper
+    020 are separate developments. Attainment for every odd prime is not claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Mathlib, Lake and Python."
+  notes: >-
+    Troy Valiyaparampil directed the investigation and set verification
+    requirements. AI systems in OpenAI Codex helped select the problem,
+    reviewed prior work, developed and formalized the proof, ran computational
+    checks, drafted the paper and prepared this port. Lean checks the order
+    98 witness by kernel reduction.
+fidelity:
+  divergences: >-
+    Mathlib indexes DihedralGroup by rotation order. The paper indexes
+    the group by its total order. The lower bound quantifies over individual
+    finite subsets, and the exact value uses IsLeast on the set of
+    attainable cardinalities. Both use the quotient a times the inverse of b.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The released proof has independent statement and axiom checks and a
+    permutation-based witness check. No human referee report is claimed.
+alignment:
+  namespace: Dihedral007Comparator
+  statements:
+    - source: "Theorem 1"
+      lean: Dihedral007Comparator.prime_square_bound
+      module: Dihedral007Comparator.Solution
+      status: proved
+    - source: "Corollary 2"
+      lean: Dihedral007Comparator.order_98
+      module: Dihedral007Comparator.Solution
+      status: proved
+acknowledgements: "Banakh and Gavrylkiv for the counting bound, Rédei for the factorization theorem and Hoffman for the telescoping obstruction."
