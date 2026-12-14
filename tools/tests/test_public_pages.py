@@ -117,7 +117,7 @@ class LandingPagesTest(unittest.TestCase):
             with self.subTest(tag=tag):
                 self.assertEqual(papers.release_claim(tag, "Index summary"), papers.RELEASE_CLAIMS[previous])
         self.assertIn("divisible by 48", papers.release_claim("two-row-latin-imbalance-v3.0.1", "Index summary"))
-        self.assertEqual(papers.release_claim("two-row-latin-imbalance-v3.0.3", "A new $n$ bound"), "A new n bound")
+        self.assertEqual(papers.release_claim("two-row-latin-imbalance-v999.0.0", "A new $n$ bound"), "A new n bound")
 
     def test_referee_badge_requires_complete_exact_sha_attempt(self):
         from referee_evidence import MARKER, PROJECT, required_jobs, verified_attempt

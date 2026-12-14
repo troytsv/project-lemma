@@ -1,5 +1,6 @@
 """Screen the exact publication PDF. A clean result still requires visual review."""
 import argparse
+import ctypes
 import hashlib
 import io
 import re
@@ -55,9 +56,84 @@ def extract(raw):
 
 LAYOUT_END = "% End Project Lemma series layout\n"
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets/manuscript.tex"
+RELEASES = "https://github.com/troytsv/project-lemma/releases/tag/"
+TEX_HEADING = re.compile(r"\\((?:sub)*section|(?:sub)?paragraph)\*?\s*\{([^{}]+)\}")
+TEX_REFERENCES = re.compile(r"\\(?:bibliography\s*\{|begin\s*\{thebibliography\})")
+ROUTINE = (
+    r"Statements and Declarations|Funding(?: and competing interests)?|"
+    r"Competing interests|Conflicts? of interest|Correspondence"
+)
+AI_NAME = re.compile(r"\b(?:Codex|ChatGPT|GPT-[\w.]+|Claude|Gemini|Copilot|Grok|DeepSeek|Qwen)\b", re.I)
+PDF_CONTRIBUTIONS = re.compile(r"(?im)^[ \t]*Contributions\b")
+PDF_REFERENCES = re.compile(r"(?im)^[ \t]*(?:References|Bibliography)[ \t]*$")
+PDF_ROUTINE = re.compile(rf"(?im)^[ \t]*(?:\d+(?:\.\d+)*[ \t]+)?(?:{ROUTINE})(?:[.:]|[ \t]*$)")
 
 
-def series_source(tex, number, version):
+def release_url(tag, version):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*-v" + re.escape(version), tag):
+        raise ValueError(f"Expected a release tag ending in -v{version}")
+    return RELEASES + tag
+
+
+def compact_source(tex):
+    tex = re.sub(r"(?<!\\)%[^\n]*", "", tex)
+    headings = list(TEX_HEADING.finditer(tex))
+    if any(re.fullmatch(ROUTINE, h[2].strip().rstrip(".:"), re.I) for h in headings):
+        raise ValueError("Remove routine declaration headings from the house edition")
+    credits = [h for h in headings if re.match(r"Contributions\b", h[2], re.I)]
+    if len(credits) != 1 or credits[0][0] != r"\paragraph{Contributions.}":
+        raise ValueError(r"Expected exactly one \paragraph{Contributions.}")
+    reference = TEX_REFERENCES.search(tex)
+    if reference is None or credits[0].end() >= reference.start():
+        raise ValueError("Put Contributions before the bibliography")
+    body = tex[credits[0].end():reference.start()]
+    body = re.split(r"\n[ \t]*\n|\\par\b|" + TEX_HEADING.pattern, body, maxsplit=1)[0]
+    if not AI_NAME.search(body):
+        raise ValueError("Name the AI contributor in the Contributions paragraph")
+
+
+def compact_pdf(pages, uris, expected_url):
+    issues = []
+    rendered = "\n".join(unicodedata.normalize("NFKC", p).replace("\r\n", "\n") for p in pages)
+    if PDF_ROUTINE.search(rendered):
+        issues.append("Remove routine declaration headings from the rendered house edition")
+    credits = list(PDF_CONTRIBUTIONS.finditer(rendered))
+    reference = PDF_REFERENCES.search(rendered)
+    if len(credits) != 1:
+        issues.append("Expected exactly one rendered Contributions. paragraph")
+    elif reference is None or credits[0].end() >= reference.start():
+        issues.append("Put rendered Contributions before the references")
+    else:
+        body = rendered[credits[0].end():reference.start()]
+        if not re.match(r"\.[ \t]+\S", body) or not AI_NAME.search(body):
+            issues.append("Use a rendered run-in Contributions. paragraph naming the AI contributor")
+    if expected_url not in uris:
+        issues.append(f"Missing clickable PDF annotation for {expected_url}")
+    return issues
+
+
+def pdf_uris(raw):
+    import pypdfium2 as pdf
+    from pypdfium2 import raw as api
+
+    uris = set()
+    with pdf.PdfDocument(raw) as doc:
+        for page in doc:
+            position = ctypes.c_int()
+            link = api.FPDF_LINK()
+            while api.FPDFLink_Enumerate(page.raw, ctypes.byref(position), ctypes.byref(link)):
+                action = api.FPDFLink_GetAction(link)
+                if not action or api.FPDFAction_GetType(action) != api.PDFACTION_URI:
+                    continue
+                size = api.FPDFAction_GetURIPath(doc.raw, action, None, 0)
+                if size:
+                    buffer = ctypes.create_string_buffer(size)
+                    api.FPDFAction_GetURIPath(doc.raw, action, buffer, size)
+                    uris.add(buffer.value.decode("utf-8", errors="replace"))
+    return uris
+
+
+def series_source(tex, number, version, release_tag=None):
     layout, end, _ = TEMPLATE.read_text(encoding="utf-8").partition(LAYOUT_END)
     if not end or not tex.startswith(layout + end):
         raise ValueError("Restore the series layout from assets/manuscript.tex")
@@ -72,6 +148,9 @@ def series_source(tex, number, version):
     for field in (r"\title{", r"\author{", r"\maketitle", r"\begin{abstract}", r"\PLsubjects{"):
         if tex.split(LAYOUT_END, 1)[1].count(field) != 1:
             raise ValueError(f"Expected exactly one {field} after the series layout")
+    if release_tag is not None:
+        release_url(release_tag, version)
+        compact_source(tex)
     return f"Project Lemma {number} {dates[0]} · Version {version}"
 
 
@@ -100,15 +179,19 @@ def main():
     parser.add_argument("pdf", type=Path)
     parser.add_argument("--version", required=True)
     parser.add_argument("--series", metavar="NNN", help="check Project Lemma layout and adjacent paper.tex")
+    parser.add_argument("--release-tag", metavar="TAG", help="exact GitHub release tag for the series edition")
     args = parser.parse_args()
+    if (args.series is None) != (args.release_tag is None):
+        parser.error("--series and --release-tag must be supplied together")
     raw = args.pdf.read_bytes()
     pages, metadata = extract(raw)
     issues = inspect(pages, metadata, args.version)
     if args.series is not None:
         try:
             source = args.pdf.with_name("paper.tex").read_text(encoding="utf-8")
-            expected = series_source(source, args.series, args.version)
+            expected = series_source(source, args.series, args.version, args.release_tag)
             issues.extend(series_pdf(raw, expected))
+            issues.extend(compact_pdf(pages, pdf_uris(raw), release_url(args.release_tag, args.version)))
         except (ValueError, OSError, ImportError) as exc:
             raise SystemExit(f"Series check failed: {exc}") from exc
     print(hashlib.sha256(raw).hexdigest(), len(pages), "pages", args.pdf)

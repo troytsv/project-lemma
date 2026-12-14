@@ -5,7 +5,7 @@ description: Prepare, publish, audit, or disseminate a numbered Project Lemma ma
 
 # Project Lemma publication
 
-Use the [series layout](references/research.md#series-layout) for every new or revised Project Lemma preprint. Keep the checked title, page header and footer together in the manuscript. Historical releases retain their own formatting.
+Use the [series layout](references/research.md#series-layout) for every new or revised Project Lemma preprint. Require the series title block, header and folio, the exact archive link, one compact Contributions paragraph and final References. Check the source and the rendered PDF against the release tag. Historical releases retain their own formatting.
 
 Maintain the [research companion](references/research.md#research-companion) while preparing the paper.
 
