@@ -1,0 +1,112 @@
+version: "v0.4"
+project:
+  name: "Sharp Uniform Deletion for Reflections of Six Progression-Free Points"
+  description: >-
+    For a set A of six integers or six elements of any prime field, suppose
+    A has no nontrivial three-term arithmetic progression. Count the distinct
+    values of 2a − b over all ordered pairs from A, including equal pairs.
+    If there are at most 27 values, one can remove a point from A so that
+    at most 21 remain when both arguments range over the other five points.
+    Uniformly over prime fields, 27 is the largest possible input bound for
+    output 21, and 21 is the smallest possible output bound for input 27.
+    Explicit sets modulo 43 and 37 establish the two limits.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.NT, math.CO]
+  msc2020: [11B75, 11B25]
+sources:
+  - title: "Reflections of Six Progression-Free Points in Prime Fields"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: adapts
+    id: https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.4
+    location: "https://github.com/troytsv/project-lemma/releases/download/six-point-reflections-v2.0.4/six-point-reflections-v2.0.4.pdf#page=5"
+    note: >-
+      Theorem 3 and its witnesses in Section 4, with the counting argument
+      from Section 2 and the exclusion of equality in Section 5. The paper
+      and Lean proof appeared together in Project Lemma 019 v2.0.0.
+      Version 2.0.4 retains those proof inputs. The prime-field minimum
+      and orbit classification are outside this submission.
+  - title: "Reflections of Six Progression-Free Integers"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.1
+    note: >-
+      The earlier integer analysis uses a 26 to 21 deletion step. Here the
+      count is extended to the limiting case of 27 and to arbitrary primes.
+  - title: "Critical Pairs for Mixed Restricted Sumsets in Prime Fields"
+    authors: ["Weilin Zhang", "Hongjian Li"]
+    type: paper
+    relationship: background
+    id: https://arxiv.org/abs/2609.23343v1
+    note: "Theorem 1.1 concerns two distinct sets in a restricted sumset problem."
+  - title: "Inverse Theorems and Non-Arithmetic Critical Pairs for Restricted Sumsets in Z_p"
+    authors: ["Jiantao Li", "Haobo Long", "Xinyi Liang"]
+    type: paper
+    relationship: background
+    id: https://arxiv.org/abs/2609.10148v4
+    note: "Theorem 4.8 assumes a critical pair. The deletion theorem uses one set in both positions."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/019-six-point-reflections/formal
+    relationship: adapts
+    note: >-
+      This snapshot contains the 37 modules in the import closure of
+      ExactContract.lean, plus separate comparison statements and proofs.
+      Its six targets are the sharp-deletion entries in the published inventory.
+  - id: https://github.com/troytsv/project-lemma/blob/six-point-reflections-v1.0.1/problems/019-six-point-reflections/formal/Deletion.lean
+    relationship: builds-on
+    note: "The earlier 26 to 21 counting argument is developed in a more general form here."
+status:
+  scope: >-
+    Six statements cover the complete deletion theorem. The integer and
+    prime-field conclusions are separate. Both sharpness equivalences quantify
+    over all primes together. The remaining two statements explicitly reject
+    the next bounds and exhibit the modular examples with their deletion scores.
+    No sharpness claim is made for integers alone or for each prime separately.
+    No minimum or classification theorem is submitted.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0 with pinned Mathlib, finite comparison tables and Python checks."
+  notes: >-
+    Troy Valiyaparampil directed the investigation and requested independent
+    checks. AI systems in OpenAI Codex developed the mathematical arguments,
+    implemented the searches, wrote the Lean proofs, drafted the paper and
+    prepared this submission. GPT-6.2 Sol contributed to the earlier integer
+    deletion and catalogue arguments and checks. Lean verifies the finite
+    certificates and their coverage as part of the proof.
+fidelity:
+  divergences: >-
+    The six types reproduce the published contracts with the prime instance
+    binder named explicitly in each interface. Erasing
+    z removes it from both coordinates of the Cartesian square. The paper's
+    direct line enumeration checks 1,723 lists. Lean uses a different
+    selection of 665 ordered lists. Both rule out the same equality case.
+    The port adds module headers and exposed public sections, qualifies
+    project imports and makes the two reflectPair helpers public. No
+    mathematical hypothesis, proof or certificate is replaced.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The published development passed a clean Lean build, exact statement
+    checks, transitive axiom checks and deliberate type changes. Separate
+    calculations check the paper's lists and the Lean data. The released
+    prior-work survey was incomplete. Historical priority remains open and
+    no independent human peer review is claimed.
+alignment:
+  namespace: Deletion019Comparator
+  statements:
+    - {source: "Theorem 3, integer deletion", lean: Deletion019Comparator.integer_deletion, module: Deletion019Comparator.Solution, status: proved}
+    - {source: "Theorem 3, prime-field deletion", lean: Deletion019Comparator.prime_deletion, module: Deletion019Comparator.Solution, status: proved}
+    - {source: "Theorem 3, largest uniform input bound", lean: Deletion019Comparator.sharp_input, module: Deletion019Comparator.Solution, status: proved}
+    - {source: "Theorem 3, smallest uniform output bound", lean: Deletion019Comparator.sharp_output, module: Deletion019Comparator.Solution, status: proved}
+    - {source: "Section 4, failure of the next two bounds", lean: Deletion019Comparator.sharp_limits, module: Deletion019Comparator.Solution, status: proved}
+    - {source: "Section 4, deletion scores modulo 37 and 43", lean: Deletion019Comparator.endpoints, module: Deletion019Comparator.Solution, status: proved}
