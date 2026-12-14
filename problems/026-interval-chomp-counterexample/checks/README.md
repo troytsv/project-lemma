@@ -2,6 +2,8 @@
 
 Read the [proof](PROOF.md) and run `python -B reverse.py` here with Python 3.10 or later and assertions enabled. This check uses only the standard library and [certificate.gz](certificate.gz). It verifies the opening cycle, closes the set of suffix records under every number of inserted column pairs, checks the losing-position recurrence on every final record in the domain and compares all ten rows of the printed table. The final zero in each list of increments means that no new record appeared.
 
+Before reading a word, `reverse.py` checks the ten arrays of 41 tables and their 28,523 rows. State 1 must exist at the start, and stages 15 and 17 must have the same number of input states. Each row has four integer entries. Each entry must index a state of the next table, or be 0 or 1 at the last table.
+
 ## Additional checks
 
 Run each script the same way. All inputs are read relative to the script.

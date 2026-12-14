@@ -1,5 +1,27 @@
 # Verification record for Problem 026
 
+## Version 1.0.3 · 14 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.3/interval-chomp-counterexample-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.3/interval-chomp-counterexample-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.2)
+
+Sections 6 and 7 explain how to evaluate the column tests at a repeated stage, how the first zero enters the suffix record and how the verifier checks each record before reporting totals. The [verification guide](checks/README.md) describes the input checks. The statements, certificate, algorithms and Lean proofs are unchanged.
+
+## Version 1.0.2 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.2/interval-chomp-counterexample-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.2/interval-chomp-counterexample-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.1)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 14 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/131f1b010a92255e9d0ff1c8777bd8f4b6be4275/problems/026-interval-chomp-counterexample/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49206250947/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.1 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.1/interval-chomp-counterexample-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.1/interval-chomp-counterexample-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 14 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/131f1b010a92255e9d0ff1c8777bd8f4b6be4275/problems/026-interval-chomp-counterexample/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49206250947/attempts/1).
+
+## Previous publication record
+
 **Version 1.0.0, 13 December 2026.** [Paper](paper/paper.pdf) · [Earlier work](PRIORITY.md) · [Formal verification](formal/VERIFICATION.md)
 
 Theorem 1 gives a winning opening for every odd $a\ge39$ at offset six and disproves Conjecture 8.1. Neither a least threshold nor a classification of all offsets is asserted.
