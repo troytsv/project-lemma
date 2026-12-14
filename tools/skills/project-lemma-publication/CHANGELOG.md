@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Edition citations and discovery · 14 December 2026
+
+Check embedded PDF fields on new editions. Separate the citation, upload and page-change dates. Generate BibTeX from tagged editions, link both GitHub indexes to the articles and check the live files. Maintain the site with the public checkout.
+
 ## Proof and section style · 13 December 2026
 
 Share theorem, proof and bibliography typography in the manuscript template. Keep mathematical organization flexible. Require one unnumbered verification note after the argument and any appendices. Test the source, including local TeX inputs, and the rendered order. Keep established proof checks and prior editions intact.

@@ -191,6 +191,40 @@ def series_source(tex, number, version, release_tag=None, paper_dir=None):
     return f"Project Lemma {number} {dates[0]} · Version {version}"
 
 
+def series_metadata(metadata, cover):
+    """Check embedded PDF fields against the rendered opening, excluding the header."""
+    issues = []
+    fields = {}
+    for key in ("Title", "Author", "Subject", "Keywords"):
+        value = text(metadata.get(key) or "")
+        if (not any(c.isalnum() for c in value) or "\ufffd" in value
+                or value.casefold() == f"draft {key.lower()}"):
+            issues.append(f"Missing or unreadable PDF metadata {key}")
+        fields[key] = value
+
+    def comparable(s):
+        # Allow typeset apostrophes, dashes, ligatures and line wrapping.
+        return text(s).translate(str.maketrans("’–‐", "'--")).replace("- ", "-")
+
+    opening = cover.replace("\r\n", "\n").split("\nAbstract", 1)[0]
+    lines = [comparable(line) for line in opening.splitlines() if line.strip()]
+    author = comparable(fields["Author"])
+    if author not in lines:
+        issues.append("PDF metadata Author must match the opening byline")
+    elif comparable(" ".join(lines[:lines.index(author)])) != comparable(fields["Title"]):
+        issues.append("PDF metadata Title must match the opening title")
+    printed = re.search(r"\bKeywords\s+(.+?)\s+Mathematics Subject Classification \(2020\)", text(cover))
+    if printed:
+        def terms(s):
+            return {comparable(t).casefold() for t in re.split("[,;]", s) if t.strip()}
+        if not terms(printed[1]) <= terms(fields["Keywords"]):
+            issues.append("PDF metadata Keywords must include the printed keywords")
+        for code in re.findall(r"\b\d\d(?:[A-Z]|-)\d\d\b", fields["Keywords"]):
+            if code not in text(cover)[printed.end():]:
+                issues.append(f"PDF metadata Keywords include unprinted MSC code {code}")
+    return issues
+
+
 def series_pdf(raw, header):
     import pypdfium2 as pdf
     issues = []
@@ -205,8 +239,9 @@ def series_pdf(raw, header):
                     text(view.get_text_bounded(290, 25, 322, 40)) != str(i):
                 issues.append(f"page {i} needs a centered folio")
             if i == 1:
-                cover = text(view.get_text_bounded(0, 0, 612, 735))
-                if not re.search(r".+ Abstract .+ Keywords .+ Mathematics Subject Classification \(2020\)", cover):
+                cover = view.get_text_bounded(0, 0, 612, 735)
+                issues.extend(series_metadata(doc.get_metadata_dict(), cover))
+                if not re.search(r".+ Abstract .+ Keywords .+ Mathematics Subject Classification \(2020\)", text(cover)):
                     issues.append("check title, abstract, keywords and MSC on the opening page")
     return issues
 

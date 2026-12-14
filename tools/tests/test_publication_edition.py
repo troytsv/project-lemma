@@ -1,4 +1,5 @@
-"""Reader-facing version and internal markers, independent of a PDF engine."""
+"""Reader-facing edition checks, with an optional PDF integration test."""
+import io
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -6,7 +7,10 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/project-lemma-publication/scripts"))
-from check_edition import TEMPLATE, compact_pdf, compact_source, inspect, main, release_url, series_source
+from check_edition import (
+    TEMPLATE, compact_pdf, compact_source, inspect, main, release_url, series_metadata, series_pdf,
+    series_source,
+)
 
 
 CREDIT = r"\paragraph{Contributions.} OpenAI Codex wrote the proof."
@@ -19,6 +23,45 @@ TAG = "example-v1.0.0"
 
 
 class EditionTest(unittest.TestCase):
+    def test_series_metadata(self):
+        cover = ("A Four-\nPoint Bound\nTroy Valiyaparampil\nIndependent researcher\nAbstract\n"
+                 "A bound.\nKeywords finite sets, graphs\nMathematics Subject Classification (2020) 05C38")
+        fields = dict(Title="A Four-Point Bound", Author="Troy Valiyaparampil",
+                      Subject="Bounds for finite graphs", Keywords="finite sets, graphs")
+        self.assertEqual(series_metadata(fields, cover), [])
+        self.assertEqual(series_metadata(dict(fields, Title="A Four‑Point Bound",
+                                              Keywords="graphs, finite sets, walks, MSC 05C38"), cover), [])
+        for variant in (dict(fields, Subject="Draft subject"),
+                        dict(fields, Keywords="graphs, finite sets, MSC 05C39"),
+                        dict(fields, Keywords="graphs")):
+            self.assertTrue(series_metadata(variant, cover))
+        for key, value in (("Title", "A Four-Point"), ("Author", "Troy"), ("Subject", " \t"),
+                           ("Keywords", "other paper"), ("Title", "A Four-Po\ufffdnt Bound")):
+            with self.subTest(key=key):
+                issues = series_metadata({**fields, key: value}, cover)
+                self.assertTrue(any(key in issue for issue in issues))
+
+    def test_embedded_metadata(self):
+        try:
+            import pypdf
+            import pypdfium2
+        except ImportError:
+            self.skipTest("PDF integration needs pypdf and pypdfium2")
+        # Exercise the actual PDFium reader on in-memory copies only.
+        fixture = Path(__file__).resolve().parents[2] / "docs/papers/026/paper.pdf"
+        with pypdfium2.PdfDocument(fixture) as doc:
+            header = doc[0].get_textpage().get_text_bounded().splitlines()[0]
+        writer = pypdf.PdfWriter(clone_from=fixture)
+        for keywords in ("Chomp, numerical semigroups, poset games, finite automata", ""):
+            writer.add_metadata({"/Keywords": keywords})
+            buf = io.BytesIO()
+            writer.write(buf)
+            issues = series_pdf(buf.getvalue(), header)
+            if keywords:
+                self.assertEqual(issues, [])
+            else:
+                self.assertTrue(any("Keywords" in issue for issue in issues))
+
     def test_layout_and_paper_identity(self):
         tex = TEMPLATE.read_text(encoding="utf-8").replace("PAPER_NUMBER", "016")
         tex = tex.replace(r"\DraftField{Day Month Year}", "12 December 2026")

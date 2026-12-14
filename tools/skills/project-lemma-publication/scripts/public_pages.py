@@ -10,7 +10,8 @@ from xml.etree import ElementTree as ET
 
 from audit_release import API, PROJECT, fetch
 from paper_pages import SITE, build_paper, paper_path, release_claim
-from problem import write_changed
+import page_dates
+from problem import add_article_links, write_changed
 from reading_paths import load_paths, render_topics
 
 PUBLIC = "https://github.com/" + PROJECT
@@ -68,7 +69,7 @@ def catalogue(repo, release):
 
 def blocks(entries, topics=(), *, repo=None):
     number, title, _, version, pdf, _, release = entries[0]
-    markdown = (f"**Latest paper** · {number} · {title} · "
+    markdown = (f"**Latest paper** · {number} · [{title}]({SITE}{paper_path(number)}) · "
                 f"[Paper (PDF)]({pdf}) · [Version {version}]({release})")
     articles = []
     if topics:
@@ -76,12 +77,24 @@ def blocks(entries, topics=(), *, repo=None):
             f'          <li><a href="topics/#{escape(t["slug"])}">{escape(t["title"])}</a></li>'
             for t in topics
         )
-        articles.append(f"""      <nav class="subjects" aria-labelledby="subjects">
-        <h2 id="subjects"><a href="topics/">Browse by subject</a></h2>
-        <ul role="list">
+        articles.append(f"""      <div class="overview">
+        <section class="selected" aria-labelledby="results">
+          <h2 id="results">Selected results</h2>
+          <ul role="list">
+            <li>In <a href="papers/026/">Chomp on ⟨a, …, 2a − 6⟩</a>, opening at 11a − 8 wins for every odd a ≥ 39, disproving Conjecture 8.1 of García-Marco and Knauer.</li>
+            <li>The <a href="papers/016/">vertex-gap number of P(n, k)</a> is determined for every generalized Petersen graph with 0 &lt; 2k &lt; n.</li>
+            <li>The <a href="papers/001/">first Mills number on fourteen vertices</a> is 7/23. After deleting zero-weight edges, <a href="papers/017/">Barker’s construction is the unique optimum</a> up to relabelling.</li>
+            <li>Fifteen blocks of size 27 can <a href="papers/022/">cover all pairs on at most 90 points</a>, and this bound is sharp.</li>
+            <li>A (2, 3)-leaper can visit at most <a href="papers/024/">117 squares on a 6 × 20 board</a> and <a href="papers/025/">111 on an 8 × 15 board</a> without repetition. Both bounds are attained.</li>
+          </ul>
+        </section>
+        <nav class="subjects" aria-labelledby="subjects">
+          <h2 id="subjects"><a href="topics/">Browse by subject</a></h2>
+          <ul role="list">
 {links}
-        </ul>
-      </nav>
+          </ul>
+        </nav>
+      </div>
 
       <div class="catalogue">
         <h2 id="preprints">All papers</h2>
@@ -113,13 +126,16 @@ def replace_block(content, block):
     return before + START + "\n" + block + "\n" + END + rest.split(END)[1]
 
 
-def sitemap(entries):
+def sitemap(entries, dates=None):
     root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     urls = [SITE, SITE + "topics/"] + [SITE + paper_path(entry[0]) for entry in sorted(entries)]
     if len(urls) != len(set(urls)):
         raise ValueError("Two releases claim the same canonical paper URL")
     for url in urls:
-        ET.SubElement(ET.SubElement(root, "url"), "loc").text = url
+        item = ET.SubElement(root, "url")
+        ET.SubElement(item, "loc").text = url
+        if dates and (stamp := dates.get(url.removeprefix(SITE))):
+            ET.SubElement(item, "lastmod").text = stamp
     ET.indent(root)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
 
@@ -144,28 +160,43 @@ def main():
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--check", action="store_true", help="Report stale pages without writing")
     parser.add_argument("--release-inventory", type=Path, help="Use a saved public release API response")
+    parser.add_argument("--changed-on", help="Reviewed date of significant changes to affected pages (YYYY-MM-DD)")
     args = parser.parse_args()
     records = json.loads(args.release_inventory.read_text(encoding="utf-8-sig")) if args.release_inventory else public_releases()
     releases = latest_versions(records)
     entries = [catalogue(args.repo, release) for release in releases]
     topics, readers = load_paths(entries, releases)
     content = blocks(entries, topics, repo=args.repo)
-    xml = sitemap(entries)
-    papers = {args.repo / "docs/sitemap.xml": xml,
-              args.repo / "docs/sitemap-papers.xml": xml,
-              args.repo / "docs/topics/index.html": render_topics(topics)}
+    docs = args.repo / "docs"
+    papers = {docs / "topics/index.html": render_topics(topics)}
     for entry, release in zip(entries, releases):
         papers.update(build_paper(args.repo, entry, release, reader=readers[entry[0]]))
-    stale_papers = {path: data for path, data in papers.items() if not path.is_file() or path.read_bytes() != data}
+    papers[docs / "papers.bib"] = b"\n".join(
+        papers[docs / paper_path(entry[0]) / "citation.bib"] for entry in sorted(entries)
+    )
+    links = {n: (SITE + paper_path(n), url) for n, _, _, _, _, _, url in entries}
     changes = {}
-    for name, block in zip(("README.md", "docs/index.html"), content):
+    for name, block in (("README.md", content[0]), ("docs/index.html", content[1]), ("problems/README.md", None)):
         path = args.repo / name
         old = path.read_text(encoding="utf-8")
-        new = replace_block(old, block)
+        new = replace_block(old, block) if block is not None else old
         if name == "docs/index.html":
             ProblemAnchors().feed(new)
+            for number in re.findall(r'href="papers/(\d{3})/"', new):
+                if number not in links:
+                    raise ValueError(f"Homepage links to unpublished paper {number}")
+            papers[path] = new.encode()
+            continue
+        new = add_article_links(new, links)
         if old != new:
             changes[path] = new
+    ledger = args.repo / "tools/skills/project-lemma-publication/assets/page_dates.json"
+    html = {path.relative_to(docs).as_posix().removesuffix("index.html"): data
+            for path, data in papers.items() if path.name == "index.html"}
+    papers[ledger], dates = page_dates.update(ledger.read_bytes() if ledger.exists() else None, html, args.changed_on)
+    xml = sitemap(entries, dates)
+    papers[docs / "sitemap.xml"] = papers[docs / "sitemap-papers.xml"] = xml
+    stale_papers = {path: data for path, data in papers.items() if not path.is_file() or path.read_bytes() != data}
     if args.check and (changes or stale_papers):
         parser.exit(1, "Stale release listings or paper files: " + ", ".join(map(str, [*changes, *stale_papers])) + "\n")
     for path, new in changes.items():

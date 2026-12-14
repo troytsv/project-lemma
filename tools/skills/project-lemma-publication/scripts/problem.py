@@ -10,6 +10,10 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 NAME = re.compile(r"(\d{3,})-([a-z0-9]+(?:-[a-z0-9]+)*)")
 START = "<!-- project-lemma problem index -->"
 END = "<!-- end project-lemma problem index -->"
+RELEASE_ROW = re.compile(
+    r"^(\| \[(\d+) · .*? \| \[v\d+\.\d+\.\d+\]\(([^)]+)\))"
+    r"( · \[Article\]\([^)]+\))? \|$", re.M,
+)
 
 
 def write_changed(path, content):
@@ -35,6 +39,18 @@ def edition_link(problem, status):
     return problem + "/README.md"
 
 
+def add_article_links(markdown, article_links):
+    """Link catalogue rows to articles generated for their published releases."""
+    def add_article(match):
+        prefix, number, release_url, _ = match.groups()
+        article = article_links.get(number)
+        if article is None or release_url != article[1]:
+            return match[0]
+        return f"{prefix} · [Article]({article[0]}) |"
+
+    return RELEASE_ROW.sub(add_article, markdown)
+
+
 def update_index(root, problem, title, summary, status):
     path = root / "problems/README.md"
     rows = path.read_text(encoding="utf-8").splitlines()
@@ -44,11 +60,19 @@ def update_index(root, problem, title, summary, status):
     while end < len(rows) and rows[end].startswith("|"):
         end += 1
     path_pattern = rf"\]\((?:https://github\.com/troytsv/project-lemma/blob/[\w.-]+/problems/)?{re.escape(problem)}/README\.md\)"
-    table = [r for r in rows[pos:end] if not re.search(path_pattern, r.split(" | ", 1)[0])]
+    table = []
+    article = ""
+    for row in rows[pos:end]:
+        if not re.search(path_pattern, row.split(" | ", 1)[0]):
+            table.append(row)
+            continue
+        existing = RELEASE_ROW.fullmatch(row)
+        if existing and existing[4] and existing[1].endswith(f" | {status}"):
+            article = existing[4]
     number = problem.split("-", 1)[0]
     if any(f"[{number} · " in r for r in table):
         raise ValueError("identifier already belongs to another problem")
-    table.append(f"| [{number} · {title}]({edition_link(problem, status)}) | {summary} | {status} |")
+    table.append(f"| [{number} · {title}]({edition_link(problem, status)}) | {summary} | {status}{article} |")
     table.sort(key=lambda r: int(re.search(r"\[(\d+) · ", r)[1]))
     catalog = "\n".join([*rows[:pos], *table, *rows[end:]]) + "\n"
     home = root / "README.md"

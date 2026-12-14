@@ -11,7 +11,7 @@ Maintain the [research companion](references/research.md#research-companion) whi
 
 **Separate the release from work in progress.** Apply the [edition and reader checks](references/release.md#edition-and-reader-checks) to new papers and editorial changes. Keep publication, registry intake and permanent registration distinct. Use the public checkout’s generator and tests for the site. An installed copy may contain only the two landing-page helpers.
 
-Use the [discoverability guide](references/discoverability.md) to turn the research question, checked example and precise answer into a subject entry. Check the full visible abstract, searchable PDF, citation fields and route from the homepage against the exact released edition.
+Use the [discoverability guide](references/discoverability.md) to turn the research question, checked example and precise answer into a subject entry. Check the full visible abstract, searchable PDF, citation fields and route from the homepage against the exact released edition. Require embedded title, byline, subject and keywords on new editions. Verify the edition date, online date, article links, BibTeX and sitemap against the public checkout. Use its generator, including the [reviewed change date](references/discoverability.md#edition-citations-and-page-dates).
 
 Use the most recent checkpoint's claim-by-claim novelty review when preparing the manuscript. Refresh material changes, new generalizations and unresolved priority questions before costly new work or a public originality claim. [Research and manuscript checks](references/research.md)
 

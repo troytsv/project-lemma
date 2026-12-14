@@ -65,7 +65,7 @@ After the anonymous release audit, use a checkout of current public main. Fetch 
 
 ```sh
 git fetch origin main --tags
-python <public-checkout>/tools/skills/project-lemma-publication/scripts/public_pages.py --repo <public-checkout>
+python <public-checkout>/tools/skills/project-lemma-publication/scripts/public_pages.py --repo <public-checkout> --changed-on YYYY-MM-DD
 python <public-checkout>/tools/skills/project-lemma-publication/scripts/public_pages.py --repo <public-checkout> --check
 ```
 

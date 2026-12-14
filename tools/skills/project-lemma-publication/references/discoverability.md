@@ -20,6 +20,18 @@ Follow ordinary HTML links from the homepage through “Browse by subject” (`t
 
 Check text extraction in two different PDF readers and visually inspect the same passage. Search for the title and a distinctive phrase. Check minus signs, inequalities and exponents in copied text. If a glyph drops out, record which reader failed, give a faithful plain-language rendering on the page and investigate the source for the next authorized edition. Preserve released bytes. [Google Scholar inclusion guidance](https://scholar.google.com/intl/en/scholar/inclusion.html) describes technical requirements. Record what was tested without promising indexing.
 
+## Edition citations and page dates
+
+Use the dated edition in the tagged citation file for the visible date, citation publication date, structured publication date and BibTeX. Identify the edition by its release URL. Record the release upload separately as the online date. Keep stable article and PDF links. Check the actual byline before adding an ORCID. Leave earlier tags and assets intact.
+
+For a new edition, inspect the embedded PDF title, author, descriptive subject and keywords with the series check. Include the printed keywords. Additional search terms and MSC codes from the paper are welcome. Review the extracted subject for substance. Correct older omissions when revising the paper.
+
+Use the generator from the current public checkout. Replace YYYY-MM-DD in the release command with the reviewed date of the substantive page changes. Review the affected paths in `assets/page_dates.json` and both sitemap files. A build alone cannot supply this date. The helper preserves dates for unchanged pages and omits an unknown date. Omit `--changed-on` for an undated preview or a check. Keep one canonical article per paper in the sitemap with a direct PDF link on the article.
+
+Check the individual BibTeX file against the visible entry and the catalogue download. Follow both GitHub indexes to the article and the tagged release. Verify highlighted results against the current papers, including any restrictions. Keep the full list usable without JavaScript. After deployment compare the live article, bibliography and PDF to the checked files.
+
+Record search discovery, crawl, selected canonical and indexing separately. A recrawl request is optional and its acknowledgement proves only receipt. Avoid repeated requests and automatic resubmissions. Treat Scholar, registry deposits and author profiles independently.
+
 ## Reproduction and scope
 
 Run the [public checkout commands](release.md#public-landing-pages) for `public_pages.py` and then `--check`. To reuse the release list, append `--release-inventory <saved-public-release-response.json>` to both. The generator still queries hosted proof runs and downloads PDFs when digests are missing. An offline preview needs separately saved proof receipts, local tags and verified PDF digests. Compare expected IDs and tags with the generated pages. Treat local results separately from deployment checks.

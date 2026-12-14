@@ -9,11 +9,13 @@ import subprocess
 from string import Template
 
 from audit_release import PROJECT, fetch
+from paper_bibtex import bibtex
 from referee_evidence import has_audit_marker, main_receipt, referee_receipt
 from referee_statements import ROOT, check_statement, contract_inventory
 
 PUBLIC = "https://github.com/" + PROJECT
 SITE = "https://troytsv.github.io/project-lemma/"
+ORCIDS = {"Troy Valiyaparampil": "https://orcid.org/0009-0009-3573-9175"}
 # A note follows one specific argument and its page numbers, even if a later
 # edition has the same title. Never attach it by paper number alone.
 READING_NOTES = {
@@ -157,6 +159,10 @@ p { margin: 0 0 .75rem; }
 a { color: #175644; text-underline-offset: .18em; }
 a:focus-visible { outline: 2px solid #175644; outline-offset: 4px; }
 .byline { font-weight: 650; }
+.byline a { font-size: .86rem; font-weight: 500; margin-left: .4rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: #eeefe7; font-size: .88rem; }
+.bibtex { display: flex; gap: 1.2rem; align-items: baseline; flex-wrap: wrap; }
+.bibtex button { cursor: pointer; padding: .25rem .6rem; border: 1px solid #789388; color: #175644; background: transparent; border-radius: .2rem; font: inherit; }
 .details { color: #43594e; }
 section { border-top: 1px solid #c9d0c8; margin-top: 1.65rem; padding-top: 1.2rem; }
 ul { padding-left: 1.25rem; margin: 0; }
@@ -264,6 +270,8 @@ def citation_fields(cff, tex, release):
     else:
         match = re.search(r"\\date\{(\d{1,2} [A-Za-z]+ \d{4})", tex)
         dated = datetime.strptime(match[1], "%d %B %Y").date().isoformat() if match else released
+    if datetime.strptime(dated, "%Y-%m-%d").date().isoformat() != dated:
+        raise ValueError("Expected an ISO edition date")
     return field("title"), authors, dated, released
 
 
@@ -276,6 +284,7 @@ READ_NEXT = {
     "005": ("026", "A counterexample to the interval Chomp conjecture"),
     "007": ("014", "How close the bound comes for a 121-gon"),
     "008": ("016", "The complete classification for all steps"),
+    "009": ("024", "The six-row construction and exact bounds"),
     "010": ("011", "Sharper bounds for two rows"),
     "011": ("010", "The argument for any fixed number of rows"),
     "012": ("013", "A related existence problem for triples"),
@@ -311,16 +320,27 @@ def reading_links(folder, revision, paths, current=False):
     return " · ".join(links)
 
 
+def author_line(authors):
+    return ", ".join(
+        escape(name) + (f' <a href="{ORCIDS[name]}" rel="author">ORCID</a>' if name in ORCIDS else "")
+        for name in authors
+    )
+
+
 def render_paper(*, title, authors, date, published, abstract, claim, canonical, pdf_name,
                  release, proof, folder, tag, version, revision, record, evidence, receipt, has_interface,
                  main_audit=None, related_records=(), later_audit=False, reader_links="", audit_sheet=None,
                  reader=None, edition=None):
     pdf = canonical + pdf_name
+    number = folder.split("-", 1)[0]
+    reference = bibtex(number, title, authors, date, version, release).rstrip()
     article = {
         "@context": "https://schema.org", "@type": "ScholarlyArticle",
+        "@id": release,
         "headline": title, "url": canonical, "mainEntityOfPage": canonical,
-        "author": [{"@type": "Person", "name": author} for author in authors],
-        "datePublished": published, "version": version, "abstract": "\n\n".join(abstract),
+        "author": [{"@type": "Person", "name": name, **({"sameAs": ORCIDS[name]} if name in ORCIDS else {})}
+                   for name in authors],
+        "datePublished": date, "version": version, "abstract": "\n\n".join(abstract),
         "encoding": {"@type": "MediaObject", "contentUrl": pdf, "encodingFormat": "application/pdf"},
         "isPartOf": {"@type": "CreativeWorkSeries", "name": "Project Lemma"},
     }
@@ -336,7 +356,10 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         article["subjectOf"] = related_records
     structured = json.dumps(article, ensure_ascii=False, indent=2).replace("<", "\\u003c")
     head = HEAD.substitute(
-        canonical=escape(canonical), title=escape(title), publication_date=escape(published.replace("-", "/")),
+        canonical=escape(canonical), title=escape(title), publication_date=escape(date.replace("-", "/")),
+        online_date=escape(published.replace("-", "/")),
+        keyword_tag=(f'  <meta name="citation_keywords" content="{escape(", ".join(article["keywords"]))}">'
+                     if article.get("keywords") else ""),
         author_tags="\n".join(f'  <meta name="citation_author" content="{escape(author)}">' for author in authors),
         pdf_url=escape(pdf), article_json=structured, report_number=folder.split("-", 1)[0],
     )
@@ -471,7 +494,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     </nav>
     <header>
       <h1>{escape(title)}</h1>
-      <p class="byline">{escape(", ".join(authors))}</p>
+      <p class="byline">{author_line(authors)}</p>
       <p class="details"><time datetime="{date}">{date}</time> · Version {version}</p>
       <div class="edition"><a class="download" href="{pdf_name}">PDF</a>{companion}
         <a href="source.txt">LaTeX</a>
@@ -488,9 +511,14 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     </div>
     <details id="citation">
       <summary>Cite this version</summary>
-      <p>{escape(", ".join(authors))} ({published[:4]}). <cite>{escape(title)}</cite>, version {escape(version)}.
+      <p>{escape(", ".join(authors))} ({date[:4]}). <cite>{escape(title)}</cite>, version {escape(version)}.
         Project Lemma. <a href="{release}">{release}</a></p>
-      <p><a href="{citation_file}">Citation file (CFF)</a></p>{previous_pdf}
+      <div class="bibtex">
+        <a href="citation.bib" download="project-lemma-{number}-v{version}.bib">BibTeX</a>
+        <a href="{citation_file}">Citation file (CFF)</a>
+        <button hidden type="button" aria-live="polite">Copy BibTeX</button>
+      </div>
+      <pre><code id="bibtex">{escape(reference)}</code></pre>{previous_pdf}
     </details>
     <section aria-labelledby="verification">
       <h2 id="verification">Formal verification (Lean 4)</h2>
@@ -508,6 +536,23 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     </section>{related}
     <footer><a href="{PUBLIC}/blob/main/AI_DISCLOSURE.md">AI contributions and review</a></footer>
   </main>
+  <script>
+    if (navigator.clipboard) {{
+      const copy = document.querySelector('.bibtex button');
+      const entry = document.getElementById('bibtex');
+      copy.hidden = false;
+      copy.addEventListener('click', async () => {{
+        try {{
+          await navigator.clipboard.writeText(entry.textContent);
+          copy.textContent = 'Copied';
+        }} catch {{
+          window.getSelection().selectAllChildren(entry);
+          copy.textContent = 'Text selected';
+        }}
+        setTimeout(() => copy.textContent = 'Copy BibTeX', 2500);
+      }});
+    }}
+  </script>
 </body>
 </html>
 """
@@ -574,6 +619,7 @@ def build_paper(repo, entry, release, *, reader=None):
     path = Path(repo) / "docs" / directory
     problem = Path(repo) / "problems" / folder
     files = {path / "source.txt": manuscript_source(repo, prefix, paths, main_tex)}
+    files[path / "citation.bib"] = bibtex(number, title, authors, date, version, release_url).encode()
     if number in {"024", "025"}:
         example = "walkthrough.html" if number == "024" else "choices.html"
         files[path / example] = git(repo, "show", f"{revision}:problems/{folder}/paths/{example}")

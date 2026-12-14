@@ -161,6 +161,7 @@ def render_topics(topics):
   <title>Papers by topic | Project Lemma</title>
   <meta name="description" content="Explore Project Lemma’s preprints on graph labelling, pair coverings, reflections and games through short questions and answers, with links to the Lean proofs.">
   <link rel="canonical" href="{SITE}topics/">
+  <meta name="twitter:card" content="summary">
   <style>
 {STYLE}
 {TOPIC_STYLE}
