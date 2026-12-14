@@ -8,16 +8,16 @@ A path may start and finish anywhere. Crossings are allowed. Length counts the s
 
 | Rows | Widths starting at zero | Maximum from then on |
 | --- | --- | --- |
-| 7 | 0, 1, 1, 3, 12, 29, 36, 39 | $6n$ for $n≥8$ |
-| 8 | 0, 1, 1, 3, 12, 34, 41, 48, 55 | $8n$ minus 7, 7, 8, 9, 8, 7 in order of $n$ modulo 6 for $n≥9$ |
+| 7 | 0, 1, 1, 3, 12, 29, 36, 39 | $6n$ for $n\ge8$ |
+| 8 | 0, 1, 1, 3, 12, 34, 41, 48, 55 | $8n$ minus 7, 7, 8, 9, 8, 7 in order of $n$ modulo 6 for $n\ge9$ |
 
 Both starting widths are sharp. Every shorter length occurs by restriction, including the empty path. The statements cover both orientations. For example, [Kumar’s 111 visits on eight rows and fifteen columns](https://www.bestproblems.it/bppdf/BP120.pdf#page=25) meet the bound $120-9=111$. Six more columns raise the maximum to 159.
 
 ## How the bounds meet
 
-On seven rows every jump touches one of the three middle rows. The two checkerboard colours among these marks prevent perfect alternation of marked and unmarked visits. Equality forces [the schedule of middle visits](Schedule.lean), with a single jump inside those rows. On eight rows, [balanced covers](ModCover.lean) and [component counts](RailCore.lean) give the residue-dependent bounds. Removing marked squares splits a path into at most one more run than the number removed. A run stays in one component of the remaining graph.
+On seven rows every jump touches one of the three middle rows. A path with $6n+1$ visits would have to alternate unmarked and marked squares, using every mark. Since each jump changes colour, this would put all marks on the same colour, which is impossible. Equality forces [the schedule of middle visits](Schedule.lean), with a single jump inside those rows. On eight rows, [balanced covers](ModCover.lean) and [component counts](RailCore.lean) give the residue-dependent bounds. Removing marked squares splits a path into at most one more run than the number removed. A run stays in one component of the remaining graph.
 
-The [construction](Lower.lean) starts from [seven-row](SevenSeeds.lean) and [eight-row](EightSeeds.lean) paths. Inserting six columns adds 36 or 48 visits while preserving the crossing pattern for another insertion. On seven rows each inserted column gives a [binary choice](WindowFamily.lean). When $n≥10$, write $q=⌊(n-10)/6⌋$. The choices give at least $2^{6q}$ different visited sets with a common ordered pair of endpoints. In particular [the width-40 family](Billion.lean) has 1,073,741,824 sets from B0 to F1, with rows and columns numbered from zero. The count distinguishes sets, so reversing a path cannot inflate it.
+The [construction](Lower.lean) starts from [seven-row](SevenSeeds.lean) and [eight-row](EightSeeds.lean) paths. Inserting six columns adds 36 or 48 visits while preserving the crossing pattern for another insertion. On seven rows each inserted column gives a [binary choice](WindowFamily.lean). When $n\ge10$, write $q=\lfloor(n-10)/6\rfloor$. The choices give at least $2^{6q}$ different visited sets with a common ordered pair of endpoints. In particular [the width-40 family](Billion.lean) has 1,073,741,824 sets from B0 to F1, the squares $(1,0)$ and $(5,1)$ in zero-based coordinates. The count distinguishes sets, so reversing a path cannot inflate it.
 
 ## Replay and provenance
 
