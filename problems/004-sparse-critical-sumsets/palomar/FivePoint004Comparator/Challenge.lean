@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Finset.Prod
 
 @[expose] public section
