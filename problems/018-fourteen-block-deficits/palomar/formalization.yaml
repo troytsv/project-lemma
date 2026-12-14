@@ -1,0 +1,129 @@
+version: "v0.4"
+project:
+  name: "Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen"
+  description: >-
+    For each integer k at least seven, the maximum order of a pair covering
+    with at most fourteen blocks of size at most k is floor(23k/7) minus
+    one in the residue classes 1, 2, 6, 7, 11, 14, 15, 18 and 19 modulo
+    21, and floor(23k/7) in the other classes. Call this number T(k).
+    For k at least thirteen and 13k/4 < v ≤ 10k/3, the minimum number
+    of blocks of size exactly k covering the pairs on v points is fourteen
+    through T(k) and fifteen above it. The first order requiring fifteen
+    blocks among all v at least k is T(k)+1.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: ["05B40", "05C65"]
+sources:
+  - title: "Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.3
+    location: https://troytsv.github.io/project-lemma/papers/018/
+    note: >-
+      Project Lemma Paper 018 presents the results with their substantive
+      Lean proofs. Theorem 1 gives the maximum and the transition. Section 9
+      establishes the first order requiring fifteen blocks. The paper's
+      earlier editions give the intermediate bounds. Historical priority
+      is uncertain and individual designs have earlier sources.
+  - title: "La Jolla Coverings Repository v1.2.1"
+    authors: ["Daniel M. Gordon"]
+    contributors:
+      - name: "Colin Barker"
+        role: "C(69,21,2) construction"
+      - name: "Rade Belic"
+        role: "C(32,10,2) construction with Jan de Heer"
+      - name: "Jan de Heer"
+        role: "Constructions for C(32,10,2), C(53,16,2) and C(83,25,2)"
+      - name: "Michael Dambmann"
+        role: "C(45,14,2) construction"
+      - name: "Steve Muir"
+        role: "Constructions for C(53,16,2) and C(83,25,2) with Jan de Heer"
+    type: other
+    relationship: background
+    id: https://doi.org/10.5281/zenodo.24119701
+    location: https://zenodo.org/records/24119701
+    note: >-
+      Gordon maintains the archive. We encode these constructions by
+      incidence masks and multiplicities. The archive data uses CC BY 4.0
+      (https://creativecommons.org/licenses/by/4.0/).
+  - title: "A fifteen-block covering for C(70,21,2)"
+    authors: ["Arhan Canli"]
+    type: other
+    relationship: background
+    id: https://quantavane.com/results/coverings/c-70-21-2/
+    note: "The fifteen-block construction uses its twenty incidence patterns."
+  - title: "Pair Coverings at Ratio 3/10: The Exact Value of C(40,12,2)"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0
+    note: "Paper 002 gives the replication step on the twenty patterns."
+  - title: "The First Mills Number on Fourteen Vertices: The q = 3 Case of Füredi's Conjecture"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.0
+    note: "Paper 001 supplies the fractional bound and the incidence encoding."
+  - title: "Uniqueness at the First Mills Number on Fourteen Vertices"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.0
+    note: "Paper 017 classifies the extremizers at equality."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/018-fourteen-block-deficits/formal
+    relationship: adapts
+    note: >-
+      This is the same project's formal proof. The snapshot retains 42
+      modules and converts twelve to public Lean modules. It bypasses the
+      separate historical implication and exposes the covering predicate
+      in the first-order theorem. The comparison statements expand all
+      block conditions and arithmetic directly.
+  - id: https://github.com/troytsv/project-lemma/tree/2e49b028995e1320c2dafc2c3180f4e995cd7eeb/problems/017-mills-14-extremizers/formal
+    relationship: builds-on
+    note: >-
+      The release includes twenty modules from 017, including four originally
+      from 001. They supply the equality classification and its dependencies.
+status:
+  scope: >-
+    Three unconditional statements on labelled points. The Solution and
+    proof sources have no holes. Only the independent Challenge contains
+    three intentional exercises.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Lake, pinned Mathlib and Python incidence checks."
+  notes: >-
+    Troy Valiyaparampil directed the project. OpenAI Codex developed the
+    arguments, constructed and checked examples, formalized the proofs and
+    drafted the manuscript. GPT-6.2 Sol contributed to earlier incidence
+    proofs. Codex prepared and tested this port.
+fidelity:
+  divergences: >-
+    The three propositions reproduce the release contracts cutoff, transition
+    and first-fifteen. The paper uses two published covering numbers at
+    capacities five and six to conclude that six is the least threshold.
+    That separate implication is excluded from this comparison. The first
+    assertion starts at seven.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The released development passed exact theorem-type and axiom checks.
+    A separate program reconstructed the blocks using the same designs.
+    No independent human peer review is claimed.
+alignment:
+  namespace: Mills018Comparator
+  statements:
+    - {source: "Theorem 1, maximum order", lean: Mills018Comparator.maximum_7, module: Mills018Comparator.Solution, status: proved}
+    - {source: "Theorem 1, transition", lean: Mills018Comparator.transition, module: Mills018Comparator.Solution, status: proved}
+    - {source: "Section 9, first order requiring fifteen", lean: Mills018Comparator.first_fifteen, module: Mills018Comparator.Solution, status: proved}
+acknowledgements: "The cited construction authors, Daniel M. Gordon for the archive, and the Lean and Mathlib communities."
