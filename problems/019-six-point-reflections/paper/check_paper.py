@@ -23,9 +23,10 @@ editions={
     # Printed date and the proof release cited by this specific manuscript.
     "2.0.1": ("12 December 2026", "2.0.0"),
     "2.0.2": ("13 December 2026", "2.0.2"),
+    "2.0.3": ("13 December 2026", "2.0.3"),
 }
-parser.add_argument("--edition",choices=editions,default="2.0.2",
-                    help="Expected manuscript edition (default: 2.0.2)")
+parser.add_argument("--edition",choices=editions,default="2.0.3",
+                    help="Expected manuscript edition (default: 2.0.3)")
 args=parser.parse_args()
 date,proof_version=editions[args.edition]
 assert pypdf.__version__=="7.1.1", "Use the pinned PDF parser"
@@ -104,7 +105,8 @@ pdf=PdfReader(args.pdf)
 assert len(pdf.pages)==7
 assert pdf.metadata.title=="Reflections of Six Progression-Free Points in Prime Fields"
 assert pdf.metadata.author=="Troy Valiyaparampil"
-assert pdf.metadata.subject==f"Project Lemma 019, preprint version {args.edition}, {date}", "Wrong edition or date"
+label = "version" if args.edition == "2.0.3" else "preprint version"
+assert pdf.metadata.subject==f"Project Lemma 019, {label} {args.edition}, {date}", "Wrong edition or date"
 pages=[unicodedata.normalize("NFKC",p.extract_text()) for p in pdf.pages]
 assert all(date in p and f"Version {args.edition}" in p and "??" not in p for p in pages), "Running heads or references"
 first_page=" ".join(pages[0].split())
@@ -117,12 +119,18 @@ assert all(not re.search(r"private review draft|provisional|separate review note
            for p in pages)
 last_page=" ".join(pages[6].split())
 for phrase in ("Historical priority remains open.", "The proofs of Theorems 1 and 3 use Lean 4.36.0.",
-               f"version {proof_version} release provides the proof archive.",
-               "Contributions and use of AI", "Troy Valiyaparampil initiated and directed Project Lemma",
-               "OpenAI Codex systems developed the arguments", "GPT-6.2 Sol workers contributed",
-               "No external funding was received", "commercially available AI subscription",
-               "The author declares no competing interests.", "Corrections and inquiries are welcome"):
+               f"version {proof_version} release provides the proof archive."):
     assert phrase in last_page, phrase
+if args.edition == "2.0.3":
+    for phrase in ("Contributions. Troy Valiyaparampil", "AI systems in OpenAI Codex"):
+        assert phrase in last_page, phrase
+    assert "Statements and Declarations" not in last_page
+else:
+    for phrase in ("Contributions and use of AI", "Troy Valiyaparampil initiated and directed Project Lemma",
+                   "OpenAI Codex systems developed the arguments", "GPT-6.2 Sol workers contributed",
+                   "No external funding was received", "commercially available AI subscription",
+                   "The author declares no competing interests.", "Corrections and inquiries are welcome"):
+        assert phrase in last_page, phrase
 links=set()
 internal=Counter()
 for p in pdf.pages:
@@ -149,13 +157,16 @@ assert internal=={
 github="https://github.com/troytsv/project-lemma"
 tag=f"six-point-reflections-v{proof_version}"
 problem="problems/019-six-point-reflections"
-assert links=={
+expected_links={
     f"{github}/tree/{tag}/{problem}", f"{github}/releases/tag/{tag}",
     f"{github}/blob/{tag}/{problem}/Statement.lean", f"{github}/blob/{tag}/{problem}/formal/Edition019.lean",
-    f"{github}/blob/{tag}/{problem}/GUIDE.md", f"{github}/issues",
+    f"{github}/blob/{tag}/{problem}/GUIDE.md",
     f"{github}/releases/tag/six-point-reflections-v1.0.0", "https://doi.org/10.1007/s00493-008-2299-8",
     "https://arxiv.org/abs/2609.10148v4", "https://arxiv.org/pdf/2609.23343v1#page=4",
-}, links
+}
+if args.edition != "2.0.3":
+    expected_links.add(f"{github}/issues")
+assert links==expected_links, links ^ expected_links
 
 expected=defaultdict(list)
 scores={}
@@ -368,7 +379,7 @@ O,I,X,Y=(0,0,0),(1,0,0),(0,1,0),(0,0,1)
 assert five([O,I,(3,0,0),X,Y],1)==(268,168)
 assert five([O,I,X,(2,1,0),Y],2)==(256,154)
 print(f"Verified {len(sources)} included formal/data pins and the proof entry points.")
-print("Seven pages, embedded fonts, ten literal external targets and resolved internal destinations.")
+print(f"Seven pages, embedded fonts, {len(links)} literal external targets and resolved internal destinations.")
 print("All 46 representatives, thresholds, affine distinctions, both five-point forms,")
 print("lift, two modular sharpness witnesses, 36 printed cells and altered cell passed.")
 print("SHA-256",digest(args.pdf))

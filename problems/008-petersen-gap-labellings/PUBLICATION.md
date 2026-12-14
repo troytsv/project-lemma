@@ -1,5 +1,21 @@
 # Publication record
 
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-labellings-v1.0.3/petersen-gap-labellings-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-labellings-v1.0.3/petersen-gap-labellings-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 2 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/008-petersen-gap-labellings/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851723/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-labellings-v1.0.2/petersen-gap-labellings-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-labellings-v1.0.2/petersen-gap-labellings-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision debb65bd](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/008-petersen-gap-labellings/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851723/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 **Editorial revision.** The nine-row construction now includes a worked check of all three edge types at one index of the graph P(27,3). The scope section links the later [complete classification](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1). Both odd-step theorems and their Lean contracts retain the stated ranges. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)

@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Compact editions · 13 December 2026
+
+Require one short contribution credit before References and a clickable link to this edition. Check the rendered page, manuscript and release tag together. Preserve necessary disclosures, citations and venue-specific requirements.
+
 ## A worked construction · 13 December 2026
 
 Show where one route joins the original path. Serve the 024 walkthrough from the same revision as its paper and check both in site generation.

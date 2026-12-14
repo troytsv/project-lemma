@@ -1,20 +1,42 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.87in]{geometry}
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{017}
+\newcommand{\PLversion}{1.0.3}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Uniqueness at the First Mills Number on Fourteen Vertices},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 017, version 1.0.1},pdfkeywords={Mills numbers, fractional matchings, intersecting hypergraphs, covering designs, 05B40, 05C65}}
+\hypersetup{pdftitle={Uniqueness at the First Mills Number on Fourteen Vertices},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 017, version 1.0.3},pdfkeywords={Mills numbers, fractional matchings, intersecting hypergraphs, covering designs, 05B40, 05C65}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \title{Uniqueness at the First Mills Number\\on Fourteen Vertices}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \enspace$\cdot$\enspace Version 1.0.1}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-The largest fractional matching mass of an intersecting hypergraph on fourteen vertices is \(23/7\). We classify every real weighting attaining this value. Up to a permutation of the vertices, its positive support is the fourteen incidence patterns in Colin Barker's covering of 69 points by fourteen blocks of size 21. With vertex capacity one, the weights are \(5/21\) on nine four-edges, \(3/21\) on two four-edges, and \(6/21\) on three five-edges. Equality in the load bounds forces a split point and four groups of three vertices. Nine transversals of these groups reconstruct the support. A strict fractional cover excludes additional positive edges after sparse reduction. For integral point multiplicities the equality cases are precisely the uniform replications of Barker's patterns. The classification for unrestricted support is formally verified in Lean~4.
+The largest fractional matching mass of an intersecting hypergraph on fourteen vertices is \(23/7\). We classify all nonnegative real edge weights attaining this value. Up to a permutation of the vertices, its positive support is the fourteen incidence patterns in Colin Barker's covering of 69 points by fourteen blocks of size 21. With vertex capacity one, the weights are \(5/21\) on nine four-edges, \(3/21\) on two four-edges, and \(6/21\) on three five-edges. Equality in the load bounds forces a split point and four groups of three vertices. Nine transversals of these groups reconstruct the support. A strict fractional cover excludes additional positive edges after sparse reduction. For integral point multiplicities the equality cases are precisely the uniform replications of Barker's patterns. The classification for unrestricted support is formally verified in Lean~4.
 \end{abstract}
-\noindent\textbf{Keywords}\quad intersecting hypergraphs, fractional matchings, covering designs, Mills numbers\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B40, 05C65
+\PLsubjects{intersecting hypergraphs, fractional matchings, covering designs, Mills numbers}{05B40, 05C65}
 
 \section{The equality question}
 Let \(V\) have fourteen elements. An intersecting support \(\mathcal S\) consists of distinct nonempty subsets of \(V\), every two of which intersect. Assign each member \(A\) a positive real weight \(w_A\). Write \(\ell_v=\sum_{A\ni v}w_A\) for the load at \(v\). Zero-weight edges can be discarded and repeated incidence patterns can be merged by adding their weights. We allow isolated vertices. A vertex permutation acts on all edges simultaneously.
@@ -46,15 +68,11 @@ Divide the multiplicities by \(N\) to obtain probability weights. The pattern of
 \section{Verification and data availability}
 The main Lean declaration \texttt{Mills017.barker\_unique} quantifies over the full finite support and arbitrary real weights. The import of \texttt{L14.sparse} preserves mass and bounds each new load by its original load. The implementation uses a sparse Barker copy to build the strict dual certificate on the original support. Its exact inverse-incidence calculation recovers all fourteen weights. The probability and integer multiplicity formulations use the same physical incidence sums. The transitive axiom audit admits propositional extensionality, classical choice, and quotient soundness. The separate integer checker shares the canonical witness table for comparison and constructs its own projective plane, mask enumeration and exact linear solve.
 
-The \href{https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.1/problems/017-mills-14-extremizers}{versioned source tree} and
-\href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.1}{release archive} contain the manuscript, proof, theorem contracts and replay instructions. Barker's construction is available from the archived La Jolla Coverings Repository \cite{barker}. Independent human peer review is pending.
+The \href{https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.1/problems/017-mills-14-extremizers}{version 1.0.1 source tree} and
+\href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.3}{release} contain the manuscript, proof, theorem contracts and replay instructions. Barker's construction is available from the archived La Jolla Coverings Repository \cite{barker}.
 
-\section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil initiated and directed the project and requested the investigation and verification of this result. OpenAI Codex systems compared candidate questions, developed the equality argument, wrote and checked the formal proof and independent computations, investigated prior work, and drafted and revised the manuscript. Separate Codex sessions reviewed the equality argument and the scope of the formal theorem. Lean checked the proof terms.
-\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\paragraph{Correspondence.} Corrections and inquiries may be posted on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed the equality argument, implemented the computations, formalized the result and drafted the paper. Separate Codex sessions checked the argument and the scope of the formal theorem.
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

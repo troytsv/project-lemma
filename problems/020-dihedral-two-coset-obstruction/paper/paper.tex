@@ -1,5 +1,28 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.8in]{geometry}
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{020}
+\newcommand{\PLversion}{2.0.2}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases},
@@ -11,10 +34,9 @@
 \newcommand{\card}[1]{\lvert #1\rvert}
 \newcommand{\pos}[1]{\left[#1\right]_+}
 \newcommand{\releasetag}{dihedral-two-coset-obstruction-v2.0.0}
-\title{Two-Coset and One-Overlap Obstructions\\ for Dihedral Difference Bases}
+\title{Two-Coset and One-Overlap Obstructions\\for Dihedral Difference Bases}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \enspace$\cdot$\enspace Version 2.0.0
-  \enspace$\cdot$\enspace Project Lemma 020}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -29,8 +51,7 @@ each rotation fibre. These conditions exclude the splits $5+10$, $10+17$
 and $26+37$ at $p=7,13,31$, respectively, in both orientations.
 At $p=3$, both orientations of $2+5$ occur.
 \end{abstract}
-\noindent\textbf{Keywords.} Difference basis, dihedral group, one-overlap factorization, cyclic convolution, Lean.\par
-\noindent\textbf{2020 Mathematics Subject Classification.} 05B10, 20D60.
+\PLsubjects{difference basis, dihedral group, one-overlap factorization, cyclic convolution, Lean}{05B10, 20D60}
 
 \section{Two restrictions at size \texorpdfstring{$2p+1$}{2p+1}}
 Number the vertices of a regular $49$-gon from $0$ to $48$. Consider
@@ -254,7 +275,8 @@ The value $11$ for $D_{50}$ was already tabulated by Banakh and Gavrylkiv
 
 \section{One overlap and the rotation bound}\label{sec:overlap}
 
-Suppose $a=\card{A}$ and $b=\card{B}$ give $ab=p^2+1$. We may put the
+For the splits in Theorem~\ref{thm:overlap}, the sizes $a=\card{A}$ and
+$b=\card{B}$ satisfy both $a+b=2p+1$ and $ab=p^2+1$. We may put the
 smaller set first, since \eqref{eq:cover} is symmetric in $A,B$.
 Temporarily write $A,B$ also for their indicator functions, use $*$ for
 cyclic convolution, and write $\mathbf 1$ for the all-ones function on
@@ -323,8 +345,9 @@ reflection exponent is covered. In residue order $0,1,\ldots,6$ their profiles a
 The residue-zero ordered count is $R_0=\sum_i(\alpha_i^2+\beta_i^2)=21$.
 Subtracting the $15$ pairs summing to the physical zero leaves six
 ordered pairs for six nonzero targets, so the ordinary count passes.
-Adding $D_0=1+2=3$ to $R_0$ gives only $12$ unordered pairs. Eight sum to
-zero, leaving at most four pairs for the six nonzero multiples of seven.
+Since $D_0=1+2=3$, there are $(21+3)/2=12$ unordered pairs.
+Of these, $(15+1)/2=8$ sum to zero, leaving only four pairs for the
+six nonzero multiples of seven.
 The actual same-type differences in this fibre are $\{0,14,35\}$.
 
 \section{Exhausting the quotient profiles}\label{sec:search}
@@ -416,9 +439,10 @@ condition on the two internal difference sets.
 Sakuma and Shinohara classify all cyclic one-overlap pairs with smaller
 factor size at most eight as degenerate British number system (DBNS) pairs
 \cite[Theorem~4.10]{SS}. At $p=7$, the classification already implies
-the physical exclusion. In their alternating radix form, after the
-removal of radices of size one, the prime factor size $5$ gives one
-digit on each side. Each factor is then a progression. Their two
+the physical exclusion. Their alternating radix form has equally many
+radices on each side, all at least two. Since those on one side multiply
+to the prime $5$, each side has just one digit. Both factors are
+therefore progressions. Their two
 internal difference sets together contain at most $9+19-1=27$ values,
 short of $49$. Translations, inversion of either factor, and common
 unit dilation preserve the size of the union. The $p=13,31$ exclusions
@@ -441,26 +465,14 @@ normalized first profiles. The physical exclusion uses only
 The \href{https://github.com/troytsv/project-lemma/tree/\releasetag/problems/020-dihedral-two-coset-obstruction}{version 2.0.0 source tree}
 contains the Lean source, theorem contracts, replay instructions and
 independent checkers. The
-\href{https://github.com/troytsv/project-lemma/releases/tag/\releasetag}{version 2.0.0 release}
+\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.2}{release}
 provides the PDF, source archive and checksums. The
 \href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v1.0.0}{previous release}
 preserves the original two-coset paper. Historical priority for the
 two-coset theorem remains undetermined.
 
-\section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and set its scope and
-verification requirements. AI systems working in OpenAI Codex compared
-prior work, developed the mathematical arguments, ran the computational
-checks, wrote the Lean formalization, and drafted and revised the
-manuscript. Independent human peer review is pending.
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set its scope. AI systems in OpenAI Codex reviewed prior work, developed the arguments, ran the computational checks, wrote the Lean formalization and drafted the paper.
 
-\paragraph{Funding.} No external funding was received for this research.
-The author used personally funded computing resources and a commercially
-available AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\paragraph{Correspondence.} Readers may submit corrections and inquiries on the
-\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
 \small
 \bibliographystyle{plain}
 \bibliography{references}

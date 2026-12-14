@@ -46,7 +46,8 @@ PASSAGES = [
      "420 possible positive replies to 421", "421 and 389 there are 382 legal choices",
      "Exactly fourteen", "356, 358, . . . , 380 and 383", "k = 9, state 1, letter 0"],
     ["Related work and verification", "75 row checks", "JournalSix.verified",
-     "Lean 4.36.0", "OpenAI Codex", "Google Gemini", "References",
+     "Lean 4.36.0", "Contributions. Troy Valiyaparampil", "AI systems in OpenAI Codex",
+     "Google Gemini", "References",
      "Galván Martín", "Universidad de La Laguna", "10.5802/alco.16"],
 ]
 
@@ -72,10 +73,12 @@ def verify_text(pages):
     pages = [unicodedata.normalize("NFKC", text).replace("\r", "") for text in pages]
     for i, (page, passages) in enumerate(zip(pages, PASSAGES), 1):
         body = compact(page)
-        for phrase in ["Project Lemma 026", "Version 1.0.0", *passages]:
+        for phrase in ["Project Lemma 026", "13 December 2026", "Version 1.0.1", *passages]:
             require(compact(phrase) in body, f"page {i} missing {phrase!r}")
         require(not re.search(r"\b(draft|placeholder|todo|fixme|tbd|private|proof copy)\b"
                               r"|\?\?|\[citation needed\]", page, re.I), f"page {i} placeholder")
+
+    require("StatementsandDeclarations" not in compact(pages[-1]), "old declaration heading")
 
     block = between(pages[1], "Row ", "Figure 1.")
     rows = [[int(n) for n in line.split()] for line in block.splitlines() if line.strip()]
@@ -123,7 +126,7 @@ def verify_colors(page):
 
 def verify_links(reader):
     repo = "https://github.com/troytsv/project-lemma"
-    tag = "interval-chomp-counterexample-v1.0.0"
+    tag = "interval-chomp-counterexample-v1.0.1"
     root = f"{tag}/problems/026-interval-chomp-counterexample"
     checks = f"{repo}/tree/{root}/checks"
     files = f"{repo}/blob/{root}"

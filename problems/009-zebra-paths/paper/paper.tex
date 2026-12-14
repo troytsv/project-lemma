@@ -1,14 +1,37 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{009}
+\newcommand{\PLversion}{1.0.3}
 \usepackage{amsmath,amssymb,amsthm}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Longest Zebra Paths on Four Exceptional Rectangular Boards},pdfauthor={Troy Valiyaparampil}}
 \newtheorem{theorem}{Theorem}
-\title{Longest Zebra Paths on Four Exceptional\\Rectangular Boards}
+\title{Longest Zebra Paths on Four\\Exceptional Rectangular Boards}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \enspace$\cdot$\enspace Version 1.0.1}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -22,10 +45,7 @@ path into a cycle, and integer weights on vertices and cuts rule out
 such cycles. The verification uses the paths and integer certificates
 directly in Lean.
 \end{abstract}
-
-\noindent\textbf{Keywords}\quad zebra leaper, longest path, Hamilton path,
-rectangular chessboard, cut certificate\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05C45, 00A08
+\PLsubjects{zebra leaper, longest path, Hamilton path, rectangular chessboard, cut certificate}{05C45, 00A08}
 
 \section{The four boards}
 
@@ -124,11 +144,22 @@ the board squares, each cut therefore meets the cycle on both
 sides.
 
 For the board in Figure~\ref{fig:witness}, a full path would give a cycle
-through all 55 squares and \(\ast\). The certificate has vertex weights
-summing to 6, including the weight of \(\ast\), and one cut of weight 1.
-Its two sides must be joined at least twice by the cycle. The left side
-of \eqref{eq:capacity} is therefore \(2\cdot6+2=14\), while the sum of
-all positive edge scores is only 12. This rules out 55 and completes
+through all 55 squares and \(\ast\). Number squares by \(11r+c\)
+starting at zero. Assign \(\ast\) weight \(-1\). In rows 0, 1 and 2
+use the following weights, writing signs for unit weights.
+\[
+\begin{array}{c|rrrrrrrrrrr}
+0&+&+&+&-&+&0&+&-&+&+&+\\
+1&+&+&-&-&-&+&-&-&-&+&+\\
+2&+&-&0&-&0&-&0&-&0&-&+
+\end{array}
+\]
+Reflect rows 1 and 0 into rows 3 and 4. Give the cut
+\(\{5,24,30,49\}\) weight 1. Only four edges score two,
+\((2,33),(8,43),(11,46),(21,52)\), and four score one,
+\((1,26),(9,28),(26,45),(28,53)\). All others score at most zero.
+The vertex weights sum to 6, so \eqref{eq:capacity} would require
+\(2\cdot6+2=14\le 4\cdot2+4=12\). This rules out 55 and completes
 the first column of Theorem~\ref{thm:main}.
 
 For the boards \(5\times11\) and \(5\times12\) we rule out paths
@@ -182,28 +213,15 @@ its application to each full board or possible omission. No SAT or
 linear solver runs in the proof replay.
 The \href{https://github.com/troytsv/project-lemma/tree/zebra-paths-v1.0.0/problems/009-zebra-paths}{tagged source}
 contains the proof, finite data and replay instructions.
-The \href{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.0}{release page}
-preserves the original manuscript and source distribution.
+The \href{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.3}{release}
+includes the manuscript and source archive.
 
-\section*{Statements and Declarations}
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex helped select the problem, searched for paths, developed the proofs, wrote the Lean formalization and drafted the paper.
 
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and set the verification
-requirements. AI systems working in OpenAI Codex contributed to
-problem selection, comparison with prior work, computational search,
-the proof, Lean formalization and manuscript drafting. Lean checked
-the proof terms. The result has not undergone independent human
-peer review.
-
-\paragraph{Funding and competing interests.}
-This work received no external funding. It used personally funded
-computing resources and a commercial AI subscription. The author
-declares no competing interests.
-
-\paragraph{Correspondence.}
-Corrections and inquiries may be posted on the
-\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
-
+\begingroup\small
+\let\lemmaorigbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
 \bibliographystyle{plain}
 \bibliography{references}
+\endgroup
 \end{document}

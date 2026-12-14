@@ -124,7 +124,7 @@ def colouring_link(topic):
     if topic["slug"] != "pair-coverings":
         return ""
     tags = {p["id"]: p["tag"] for p in topic["papers"]}
-    if (tags.get("001"), tags.get("022")) != ("mills-14-v1.0.1", "fifteen-block-coverings-v1.0.1"):
+    if (tags.get("001"), tags.get("022")) != ("mills-14-v1.0.2", "fifteen-block-coverings-v1.0.2"):
         raise ValueError("Check the edge-colouring constants and section link against the new editions")
     return """
       <p class="edge-colouring">For simultaneous edge colouring of graphs of maximum degree Δ,

@@ -1,5 +1,13 @@
 # Problem 024 · Publication record
 
+## Version 1.0.1 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/six-row-zebra-paths-v1.0.1/six-row-zebra-paths-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/six-row-zebra-paths-v1.0.1/six-row-zebra-paths-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 7 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1).
+
+## Previous publication record
+
 13 December 2026. Version 1.0.0. [Paper](paper/paper.pdf) · [Reproduction instructions](formal/VERIFICATION.md) · [Citation](CITATION.cff)
 
 [Release](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.0) · [Article](https://troytsv.github.io/project-lemma/papers/024/) · [Interactive paths](https://troytsv.github.io/project-lemma/papers/024/walkthrough.html) · [Tagged source](https://github.com/troytsv/project-lemma/tree/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths) · [Verification](https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1)

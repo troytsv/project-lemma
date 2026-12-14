@@ -48,8 +48,8 @@ For example, modulo 29 at spacing 14, the base 18 gives seven repeating rows whi
 
 ## What was known and what changes
 
-[NOELOO6](https://github.com/NOELOO6/lean-conjecture-proofs/blob/55c942a86603086392c87d650e11d7d4fe08468b/Conjectures/BalaRows.lean#L17-L80) establishes eventual repetition for general spacing. [Wentao Li](https://github.com/VictorLiwentao/fc-palomar-proofs/blob/91184b57cd62e2c45671e19c855e112127da2991/FCPalomar/OeisA340882/Solution.lean) determines the exact square-family preperiod. The [source comparison](PRIORITY.md) credits earlier existence, upper-bound and order results. The question here asks for all admissible shifts of the actual rows. Historical priority remains unresolved.
+[NOELOO6](https://github.com/NOELOO6/lean-conjecture-proofs/blob/55c942a86603086392c87d650e11d7d4fe08468b/Conjectures/BalaRows.lean#L17-L80) establishes eventual repetition for general spacing. [Wentao Li](https://github.com/VictorLiwentao/fc-palomar-proofs/blob/91184b57cd62e2c45671e19c855e112127da2991/FCPalomar/OeisA340882/Solution.lean) determines the exact square-family preperiod and proves that the least period of the square row sums divides every eventual shift. The [source comparison](PRIORITY.md) credits earlier existence, upper-bound and order results. The question here asks for all admissible shifts of the actual rows. Historical priority remains unresolved.
 
 For a proposed starting row and shift, factor the modulus once and apply the tests above. This avoids listing an entire cycle, which can be longer than the modulus. The five-row lemma also accepts two arbitrary units in a finite commutative local ring. In this generality, four matches are insufficient. With $b=39,c=58$ modulo 79, the first four outputs match those 109 places later, but the fifth changes from 40 to 0. Here $b$ lies outside the powers of $c$. Whether four suffice for $b=c^t$ remains open here.
 
-Troy Valiyaparampil directed the investigation. The paper describes the AI contributions. The work has not received independent human peer review.
+Troy Valiyaparampil directed the investigation. [AI contributions](../../AI_DISCLOSURE.md) are detailed in the paper.

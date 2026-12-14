@@ -12,6 +12,7 @@ if not __debug__:
 
 ROOT = Path(__file__).resolve().parent
 PDF = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "paper.pdf"
+RELEASE = "https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.1"
 
 
 def cell(label):
@@ -42,7 +43,11 @@ def board(text, n):
 
 def read(pages):
     assert len(pages) == 8
-    assert all("Project Lemma 024" in p and "Version 1.0.0" in p for p in pages)
+    assert all("Project Lemma 024" in p and "13 December 2026" in p and "Version 1.0.1" in p
+               for p in pages)
+    back = " ".join(pages[-1].split())
+    assert "Contributions. Troy Valiyaparampil" in back and "AI systems in OpenAI Codex" in back
+    assert "Statements and Declarations" not in back
     text = pages[6].replace("−", "-")
     moves = [list(map(int, m.split())) for m in re.findall(
         r'(?:row|column)\s+((?:-?\d\s+){7}-?\d)', text)]
@@ -74,6 +79,7 @@ def read(pages):
     assert board(pages[1], 14) == paths[14]
     assert paths[14][39:41] == [(2, 5), (4, 2)]
     assert board(pages[4], 20) == paths[20]
+    assert "12 inserted columns" in " ".join(pages[4].split())
     def ends(key):
         line, = [s for s in pages[4].splitlines() if s.startswith(key+" ")]
         return list(map(cell, line.split()[1:]))
@@ -108,6 +114,9 @@ def read(pages):
 
 
 pdf = PdfReader(PDF)
+links = {action["/URI"] for page in pdf.pages for ref in page.get("/Annots", [])
+         if "/URI" in (action := ref.get_object().get("/A", {}))}
+assert RELEASE in links, "Missing exact release link"
 pdfium = pypdfium2.PdfDocument(PDF)
 a = read([p.extract_text() for p in pdf.pages])
 b = read([p.get_textpage().get_text_range() for p in pdfium])

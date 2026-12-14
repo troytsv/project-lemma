@@ -1,5 +1,21 @@
 # Publication record
 
+## Version 5.0.2 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.2/fourteen-block-deficits-v5.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.2/fourteen-block-deficits-v5.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.1)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 53 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5/problems/018-fourteen-block-deficits/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49027731840/attempts/1).
+
+## Previous publication record
+
+## Version 5.0.1 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.1/fourteen-block-deficits-v5.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.1/fourteen-block-deficits-v5.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 4a8fc64e](https://github.com/troytsv/project-lemma/tree/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5/problems/018-fourteen-block-deficits/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49027731840/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 5.0.0 · 12 December 2026
 
 This edition resolves the thirteen capacities left by version 4.0.1. [Theorem 1](paper/paper.pdf) determines the fourteen-block maximum for every $k\ge7$ and the transition to fifteen blocks for $k\ge13$ with $13k<4v$ and $3v\le10k$. The first order requiring fifteen is $T(k)+1$ for $k\ge13$. The least threshold of six for the maximum uses $C(16,5,2)=C(19,6,2)=15$ from [Gordon and Stinson](https://dmgordon.org/papers/hcd.pdf#page=4). The [formal implication](formal/Mills018/Completion/Historical.lean) takes both statements as hypotheses.

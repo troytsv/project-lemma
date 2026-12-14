@@ -1,26 +1,52 @@
 """Offline checks for the editorial series and tagged manuscript downloads."""
 from hashlib import sha256
 import json
+from html import escape
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/skills/project-lemma-publication/scripts"))
 import paper_pages as papers
+import public_pages as catalogue
 
 
 class SeriesTest(unittest.TestCase):
+    def test_claim_chain_uses_the_requested_checkout(self):
+        first = "two-row-latin-imbalance-v3.0.1"
+        second = "two-row-latin-imbalance-v3.0.80"
+        tag = "two-row-latin-imbalance-v3.0.81"
+        rows = {tag: {"predecessor": second}, second: {"predecessor": first}}
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            register = repo / "editions/series.json"
+            register.parent.mkdir()
+            register.write_text(json.dumps(rows), encoding="utf-8")
+            entry = ("011", "Example", "Different summary", "3.0.81", "#pdf", "#formal",
+                     f"{papers.PUBLIC}/releases/tag/{tag}")
+            _, home = catalogue.blocks([entry], repo=repo)
+            self.assertIn("divisible by 48", home)
+            self.assertNotIn("Different summary", home)
+            for prior in (tag, second, "mills-14-v1.0.0"):
+                with self.subTest(prior=prior), self.assertRaises(ValueError):
+                    rows[second]["predecessor"] = prior
+                    register.write_text(json.dumps(rows), encoding="utf-8")
+                    catalogue.blocks([entry], repo=repo)
+
     def test_edition_links_and_evidence(self):
         series = json.loads((ROOT / "editions/series.json").read_bytes())
-        self.assertEqual({row["number"] for row in series.values()}, {f"{i:03}" for i in range(1, 23)})
+        self.assertEqual({row["number"] for row in series.values()},
+                         {f"{i:03}" for i in range(1, 27) if i != 23})
         for tag, row in series.items():
             with self.subTest(tag=tag):
                 number = row["number"]
                 predecessor = row["predecessor"]
                 summary = "A $P$ example."
-                self.assertEqual(papers.release_claim(tag, summary), papers.release_claim(predecessor, summary))
+                claim = papers.release_claim(predecessor, summary)
+                self.assertEqual(papers.release_claim(tag, summary), claim)
                 self.assertEqual(papers.reading_note(tag), papers.reading_note(predecessor))
                 url = f"{papers.PUBLIC}/releases/download/{tag}/{tag}.pdf"
                 release = dict(tag_name=tag, published_at="2026-12-13T12:00:00Z",
@@ -37,6 +63,9 @@ class SeriesTest(unittest.TestCase):
                 def git(repo, cmd, *args):
                     if cmd == "rev-parse":
                         return b"f" * 40
+                    if cmd == "show" and args[0].endswith(("/paths/walkthrough.html", "/paths/choices.html")):
+                        self.assertTrue(args[0].startswith("f" * 40 + ":" + row["folder"] + "/paths/"))
+                        return b"Tagged example"
                     if cmd == "ls-tree":
                         return b"README.md\nPRIORITY.md\nPUBLICATION.md\nStatement.lean\npaper/paper.tex\n"
                     self.assertEqual(cmd, "show")
@@ -52,11 +81,12 @@ class SeriesTest(unittest.TestCase):
                     return (repo / args[0].split(":", 1)[1]).read_bytes()
 
                 with patch.object(papers, "git", side_effect=git), \
-                     patch.object(papers, "series_entry", side_effect=lambda repo, name: fixture if name == tag else None), \
+                     patch.object(papers, "series_entry", side_effect=lambda repo, name: fixture if name == tag else series.get(name)), \
                      patch.object(papers, "main_receipt", side_effect=AssertionError), \
                      patch.object(papers, "referee_receipt", side_effect=AssertionError):
                     pages = papers.build_paper(ROOT, entry, release)
                 html = pages[ROOT / f"docs/papers/{number}/index.html"].decode()
+                self.assertIn(f'<meta name="description" content="{escape(claim)}">', html)
                 for link in (row["primary_url"], row["proof_url"], "blob/main/editions/README.md",
                              f'blob/{tag}/{row["folder"]}/PUBLICATION.md', f"{predecessor}.pdf"):
                     self.assertIn(link, html)
@@ -67,6 +97,13 @@ class SeriesTest(unittest.TestCase):
                     self.assertIn('href="proof-map.pdf"', html)
                 if number == "019":
                     self.assertIn("six-point-reflections-v1.0.1.pdf", html)
+                if number in {"024", "025"}:
+                    example = "walkthrough.html" if number == "024" else "choices.html"
+                    self.assertIn(f'href="{example}"', html)
+                    self.assertEqual(pages[ROOT / f"docs/papers/{number}/{example}"], b"Tagged example")
+                if number in {"005", "026"}:
+                    other = "005" if number == "026" else "026"
+                    self.assertIn(f'href="../{other}/"', html)
                 with patch.object(papers, "git", side_effect=git), self.assertRaisesRegex(ValueError, "Series record"):
                     papers.build_paper(ROOT, entry, release)
 

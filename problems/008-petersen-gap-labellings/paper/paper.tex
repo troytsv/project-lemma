@@ -1,5 +1,28 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{008}
+\newcommand{\PLversion}{1.0.3}
 \usepackage{amsmath,amssymb,amsthm}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
@@ -10,9 +33,9 @@
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\gap}{\operatorname{gap}}
 \newcommand{\vg}{\chi_v^g}
-\title{Gap-Vertex Labellings of Generalized\\Petersen Graphs with Odd Inner Step}
+\title{Gap-Vertex Labellings of Generalized Petersen Graphs\\with Odd Inner Step}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \enspace$\cdot$\enspace Version 1.0.1}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -25,10 +48,7 @@ Inserting two columns in a period-two prefix extends a labelling
 to the next odd order with the same inner step. Both results are
 formalized in Lean.
 \end{abstract}
-
-\noindent\textbf{Keywords}\quad generalized Petersen graphs, vertex-gap number,
-graph labelling, cyclic words\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05C78, 05C15
+\PLsubjects{generalized Petersen graphs, vertex-gap number, graph labelling, cyclic words}{05C78, 05C15}
 
 \section{Graph and gap conventions}
 
@@ -152,7 +172,7 @@ completes Theorem~\ref{thm:range}.
 
 \section{The three fixed inner steps}
 
-The finite lists in \texttt{Small.lean} give \(9\), \(13\), and \(17\)
+The appendix lists \(9\), \(13\), and \(17\)
 words at the odd orders \(7\) through \(23\), \(11\) through \(35\),
 and \(15\) through \(47\) for \(k=3,5,7\), respectively.
 A SAT search found these words using variables for the vertex labels
@@ -183,29 +203,79 @@ gap unchanged. The solver generated candidate words, and the
 finite checks in Lean verify them directly.
 The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.1/problems/008-petersen-gap-labellings}{tagged source}
 contains the formal declarations, theorem contracts and replay
-instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.1}{release page}
-lists the manuscript and source distribution for this version.
+instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.3}{release}
+includes the manuscript and source archive.
 
-\section*{Statements and Declarations}
+\section*{Appendix. Witnesses for steps three, five and seven}
 
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and set the verification
-requirements. AI systems working in OpenAI Codex contributed to
-problem selection, comparison with prior work, computational search,
-the proof, Lean formalization and manuscript drafting. Lean checked
-the proof terms. The bipartite labelling and the earlier cases are
-credited to Sundarrajan and Murugan. The result has not undergone
-independent human peer review.
+Read the digits from index zero. A digit \(x\) gives the outer and inner labels
+\((1+\lfloor x/3\rfloor,1+(x\bmod 3))\), respectively.
+For instance \(6765887\) gives the rows \(3332333\) and \(1213332\).
+Compute the two neighbour ranges at each index modulo \(n\), then compare
+the ranges across the rim, spoke and inner edges.
+In the last row for each \(k\), the first \(3k+2\) digits alternate \(1,4\).
+These three words start the insertions.
 
-\paragraph{Funding and competing interests.}
-This work received no external funding. It used personally funded
-computing resources and a commercial AI subscription. The author
-declares no competing interests.
+\begin{center}
+\small
+\begin{tabular}{rrl}
+\(k\)&\(n\)&Word\\ \hline
+3&7&\texttt{6765887}\\
+3&9&\texttt{815238562}\\
+3&11&\texttt{10036365610}\\
+3&13&\texttt{0232101325001}\\
+3&15&\texttt{010101010120202}\\
+3&17&\texttt{01010101010120202}\\
+3&19&\texttt{0101010101010120202}\\
+3&21&\texttt{010101010101010120202}\\
+3&23&\texttt{14141414141574687231875}\\
+\hline
+5&11&\texttt{65686585787}\\
+5&13&\texttt{0320037452600}\\
+5&15&\texttt{858387251528272}\\
+5&17&\texttt{46114831476751351}\\
+5&19&\texttt{4582736263726878715}\\
+5&21&\texttt{316032013737505230230}\\
+5&23&\texttt{10601062306152600101170}\\
+5&25&\texttt{0101010101010101202020202}\\
+5&27&\texttt{010101010101010101202020202}\\
+5&29&\texttt{01010101010101010101202020202}\\
+5&31&\texttt{0101010101010101010101202020202}\\
+5&33&\texttt{010101010101010101010101202020202}\\
+5&35&\texttt{14141414141414141345137263728271015}\\
+\end{tabular}
+\end{center}
+\clearpage
+\begin{center}
+\small
+\begin{tabular}{rrl}
+\(k\)&\(n\)&Word\\ \hline
+7&15&\texttt{232020230310101}\\
+7&17&\texttt{06112120200700101}\\
+7&19&\texttt{5828563281858567688}\\
+7&21&\texttt{256065257030478236315}\\
+7&23&\texttt{13363237445101758160633}\\
+7&25&\texttt{5057414606331557314518474}\\
+7&27&\texttt{232388858685858727323281815}\\
+7&29&\texttt{65386252476584057515704133837}\\
+7&31&\texttt{6012318560700101636202630300031}\\
+7&33&\texttt{238562857885628468658277686151015}\\
+7&35&\texttt{01010101010101010101012020202020202}\\
+7&37&\texttt{0101010101010101010101012020202020202}\\
+7&39&\texttt{010101010101010101010101012020202020202}\\
+7&41&\texttt{01010101010101010101010101012020202020202}\\
+7&43&\texttt{0101010101010101010101010101012020202020202}\\
+7&45&\texttt{010101010101010101010101010101012020202020202}\\
+7&47&\texttt{14141414141414141414141516114755002036265151575}\\
+\end{tabular}
+\end{center}
 
-\paragraph{Correspondence.}
-Corrections and inquiries may be posted on the
-\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex helped select the problem, searched for labellings, developed the argument, wrote the Lean proofs and drafted the paper.
 
+\begingroup\small
+\let\lemmaorigbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
 \bibliographystyle{plain}
 \bibliography{references}
+\endgroup
 \end{document}

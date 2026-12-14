@@ -1,10 +1,10 @@
 # The first Mills number on fourteen vertices
 
-For any intersecting family on fourteen vertices with total edge weight one, some vertex carries weight at least **7/23**. Colin Barker’s 2008 covering attains this load. Equivalently, the maximum fractional matching mass under unit vertex capacities is **23/7**. This establishes the $q=3$ case of Füredi’s conjecture. In an all-to-all comparison system on fourteen machines, the optimal largest share of data held by one machine is about 30.43%. [Manuscript](paper/paper.pdf) · [LaTeX](paper/paper.tex) · [Bibliography](paper/references.bib)
+For any intersecting family on fourteen vertices with nonnegative edge weights totalling one, some vertex carries weight at least **7/23**. Colin Barker’s 2008 covering attains this load. Equivalently, the maximum fractional matching mass under unit vertex capacities is **23/7**. This establishes the $q=3$ case of Füredi’s conjecture. In an all-to-all comparison system on fourteen machines, the optimal largest share of data held by one machine is about 30.43%. [Manuscript](paper/paper.pdf) · [LaTeX](paper/paper.tex) · [Bibliography](paper/references.bib)
 
 The universal lower bound applies to arbitrary nonnegative real weights. For $2\le k\le v$, it implies $C(v,k,2)\ge15$ whenever $7v>23k$. Known constructions then give $C(70n,21n,2)=15$ and $C(69n,21n,2)=14$ for every positive integer $n$. The [comparison with published records](results/README.md) distinguishes archived bounds, previously available inequalities, and consequences of the sharp bound.
 
-Two later papers build on this value. [Problem 017](../017-mills-14-extremizers/README.md) classifies all arrangements that attain equality. [Problem 018](../018-fourteen-block-deficits/README.md) gives an exact formula for how many points fourteen blocks can cover for every block capacity of 91 or more.
+Two later papers build on this value. [Problem 017](../017-mills-14-extremizers/README.md) classifies all arrangements that attain equality. [Problem 018](../018-fourteen-block-deficits/README.md) determines the maximum order of a pair covering with fourteen blocks for every capacity k ≥ 7.
 
 ## Inspect the proof
 
@@ -12,7 +12,7 @@ Two later papers build on this value. [Problem 017](../017-mills-14-extremizers/
 - [Read the adversarial proof review](research/proof-audit.md) and [priority assessment](l14/prior-work.md). Füredi predicted the value in 1990, and Barker supplied an attaining construction. The search located no earlier proof of the universal lower bound. [Original conjecture](https://doi.org/10.1016/0097-3165(90)90034-T) · [Construction archive](https://doi.org/10.5281/zenodo.24119701)
 - [Inspect the final Lean theorems](formal/L14/Sharp.lean), the [independently stated contracts](formal/AuditL14.lean), and the [verification report](formal/VERIFICATION.md). The [proof map](l14/README.md) links the cases to their source.
 
-**Status.** Public research preprint, version 1.0.0, 25 November 2026. The proof is formally verified in Lean.
+Version 1.0.0 · 25 November 2026
 
 [Publication record and citation](PUBLICATION.md)
 
@@ -46,7 +46,7 @@ The verification report lists any additional audits and exact toolchain revision
 
 ## Build and cite the paper
 
-From the `paper/` directory the LaTeX entry point is `paper.tex`. It uses standard packages and a BibTeX database, with a prebuilt `paper.bbl` for submission systems. Build with `tectonic paper.tex`, or with `xelatex paper`, `bibtex paper`, and two further `xelatex paper` runs. The verified Tectonic build used version 0.17.0+20260731 and the fixed environment variable `SOURCE_DATE_EPOCH=1795564800`. [Release packaging](verification/README.md) · [Citation metadata](CITATION.cff)
+From the `paper/` directory the LaTeX entry point is `paper.tex`. It uses standard packages and a BibTeX database, with a prebuilt `paper.bbl` for submission systems. Build with `tectonic paper.tex`, or with `xelatex paper`, `bibtex paper`, and two further `xelatex paper` runs. The verified Tectonic build used version 0.17.0+20260731 and the fixed environment variable `SOURCE_DATE_EPOCH=1797206400`. [Release packaging](verification/README.md) · [Citation metadata](CITATION.cff)
 
 ## License and provenance
 

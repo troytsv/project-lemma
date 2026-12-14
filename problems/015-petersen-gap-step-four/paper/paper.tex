@@ -1,5 +1,28 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{015}
+\newcommand{\PLversion}{1.0.3}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four},pdfauthor={Troy Valiyaparampil}}
@@ -7,14 +30,15 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\vg}{\chi_v^g}
 \newcommand{\gap}{\operatorname{gap}}
-\title{The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four}
+\title{The Gap-Vertex Number of\\Generalized Petersen Graphs with Inner Step Four}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \quad Version 1.0.1}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 The gap-vertex number of the generalized Petersen graph $P(n,4)$ is three for every $n\ge9$. Apart from three small orders, the construction assigns the minimum label to the whole outer cycle and builds the inner labels from the strings $01012$ and $012$. Five cyclic words generate the infinite part of the construction. The extension argument applies to any cyclic labelling rule determined by a bounded window. Lean verifies the insertion lemma and the minimum on the graph itself.
 \end{abstract}
+\PLsubjects{generalized Petersen graphs, vertex-gap labelling, cyclic words}{05C78, 05C15}
 
 \section{Statement and scope}
 The vertices of $P(n,k)$ are $u_i,v_i$ indexed by $i\in\mathbb Z/n\mathbb Z$, with edges $u_i u_{i+1}$, $u_i v_i$, and $v_i v_{i+k}$, where $1\le k<n/2$. Given labels from $\{0,\ldots,q-1\}$, the gap at a vertex is the largest minus the smallest label in its \emph{open} neighborhood. A gap-vertex labelling requires adjacent vertices to have different gaps. Write $\vg$ for the least possible $q$. Translating all labels by one recovers the convention $\{1,\ldots,q\}$.
@@ -98,9 +122,11 @@ Every repeatable word starts with $A^3\,01$, so its first 17 columns have period
 \paragraph{Overlap with earlier constructions.}
 At a prime order $p\equiv1\pmod8$, $p>29$, interchanging layers and multiplying indices by $4^{-1}$ gives the signed inverse step $(p-1)/4$. Both this step and four are even and exceed two. Neither is in the odd-step results of~\cite{odd}. The odd-order rows of~\cite[Table~1]{sm} do not supply either step at these primes. A reduction of indices to a proper admissible divisor is unavailable. Infinitely many primes have this form. If $M$ is even and divisible by any prescribed finite set of such primes, a prime divisor of $M^4+1$ is new and the order of $M$ modulo that prime is eight. This comparison concerns the specified constructions. Historical priority for the full step-four statement remains undetermined.
 
-\paragraph{Reproducibility and contributions.}
-The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.1}{versioned source} includes the Lean proofs, their exact contracts, and an independent checker that constructs the graph and visits each open neighborhood.
-Troy Valiyaparampil directed the investigation and set its verification requirements. OpenAI Codex contributed to source screening, discovery, proofs, formalization and drafting. Independent human peer review is pending. The research used personal computing resources and a commercial AI subscription.
+\paragraph{Reproducibility.}
+The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.3}{source archive} includes the Lean proofs, their exact contracts, and an independent checker that constructs the graph and visits each open neighborhood.
+
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex reviewed the sources, developed and formalized the proof and drafted the paper.
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

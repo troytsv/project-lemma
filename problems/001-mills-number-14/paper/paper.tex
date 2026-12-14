@@ -1,5 +1,28 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.87in]{geometry}
+% Project Lemma series layout 1
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+% End Project Lemma series layout
+\newcommand{\PLnumber}{001}
+\newcommand{\PLversion}{1.0.2}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={The First Mills Number on Fourteen Vertices: The q = 3 Case of F\"uredi's Conjecture},pdfauthor={Troy Valiyaparampil}}
@@ -9,10 +32,9 @@
 \newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
 \newcommand{\F}{\mathcal F}
 \newcommand{\G}{\mathcal G}
-\title{The First Mills Number on Fourteen Vertices:\\
-The \(q=3\) Case of F\"uredi's Conjecture}
+\title{The First Mills Number on Fourteen Vertices:\\The \(q=3\) Case of F\"uredi's Conjecture}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{25 November 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -32,9 +54,7 @@ that at least fifteen blocks are required whenever the block size is
 strictly less than \(7/23\) of the number of points. In particular, the
 covering number of seventy points by blocks of size twenty-one is fifteen.
 \end{abstract}
-\noindent\textbf{Keywords}\quad intersecting hypergraphs, fractional matchings,
-covering designs, Mills numbers, all-to-all comparison\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B40, 05C65
+\PLsubjects{intersecting hypergraphs, fractional matchings, covering designs, Mills numbers, all-to-all comparison}{05B40, 05C65}
 
 \section{Introduction}
 In a pair covering every two points lie together in some block. With a
@@ -319,33 +339,15 @@ also checked in Lean, including the attaining block systems.
 The transitive dependencies of the principal theorems use only
 propositional extensionality, classical choice, and quotient soundness.
 
-\paragraph{Data availability.} The source distribution at
-\url{https://github.com/troytsv/project-lemma}
-contains
-the proof, its pinned library manifest, the covering certificates, and
-instructions for a clean replay. Separate Python verifiers enumerate
+The \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.2}{source archive} contains the Lean proofs, the pinned library manifest, the covering certificates and instructions for a clean replay. Separate Python verifiers enumerate
 the 2,346 pairs in Barker's covering and the 2,415 pairs in the
 fifteen-block covering of 70 points. The archive and code for the former
 are linked by an explicit permutation of the fourteen block indices.
 The construction search used floating-point linear programs only to
 find supports. The proof of optimality is independent of that search.
+The archive includes the Lean 4.36.0 port.
 
-\section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil initiated and directed the project and requested
-formal verification and an investigation of priority. AI systems
-working in OpenAI Codex contributed to problem selection, generated
-and tested hypotheses, developed the mathematical arguments, ran
-computational searches, wrote the Lean formalization, and drafted
-and revised the manuscript. GPT-6.2 Astra coordinated this work;
-GPT-6.2 Sol sessions also audited the reasoning and certificates.
-Lean checked the proof terms. The named historical constructions are
-credited to their published sources.
-
-\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\paragraph{Correspondence.} Corrections and inquiries may be posted on the
-\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\paragraph{Contributions.} Troy Valiyaparampil directed the project and requested formal verification. AI systems in OpenAI Codex helped select the problem, developed the arguments, ran the searches, wrote the Lean proofs and drafted the paper.
 
 \bibliographystyle{plain}
 \bibliography{references}

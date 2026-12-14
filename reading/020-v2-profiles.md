@@ -1,6 +1,6 @@
 # Checking the one-overlap count one profile at a time
 
-[Problem 020, version 2.0.1, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.1/dihedral-two-coset-obstruction-v2.0.1.pdf#page=4) separates two demands on a dihedral difference basis. Mixed pairs must supply every reflection. Pairs from the same component must supply every rotation. Satisfying the first can still leave rotations missing.
+[Problem 020, version 2.0.2, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.2/dihedral-two-coset-obstruction-v2.0.2.pdf#page=4) separates two demands on a dihedral difference basis. Mixed pairs must supply every reflection. Pairs from the same component must supply every rotation. Satisfying the first can still leave rotations missing.
 
 ## Why the example at seven fails
 
@@ -47,4 +47,4 @@ Direct pairing reproduces the first two rows and single-word inversion reproduce
 
 OpenAI Codex prepared this conventional explanation and its numerical checks. It adds no Lean theorem or human review.
 
-Earlier edition · [Problem 020, version 2.0.0, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.0/dihedral-two-coset-obstruction-v2.0.0.pdf#page=4)
+Earlier editions · [Problem 020, version 2.0.1, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.1/dihedral-two-coset-obstruction-v2.0.1.pdf#page=4) · [Problem 020, version 2.0.0, pp. 4–6](https://github.com/troytsv/project-lemma/releases/download/dihedral-two-coset-obstruction-v2.0.0/dihedral-two-coset-obstruction-v2.0.0.pdf#page=4)

@@ -26,6 +26,10 @@ READING_NOTES = {
     "six-point-reflections-v2.0.2": ("019-v2-deletion.md", "How to check the five deletion cases"),
     "dihedral-two-coset-obstruction-v2.0.1": ("020-v2-profiles.md", "How to reproduce the small cases"),
     "fifteen-block-coverings-v1.0.1": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
+    "fourteen-block-deficits-v5.0.2": ("018-v5-count.md", "Why ten patterns are impossible"),
+    "six-point-reflections-v2.0.3": ("019-v2-deletion.md", "How to check the five deletion cases"),
+    "dihedral-two-coset-obstruction-v2.0.2": ("020-v2-profiles.md", "How to reproduce the small cases"),
+    "fifteen-block-coverings-v1.0.2": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
 }
 
 
@@ -123,10 +127,18 @@ def validated_edition(repo, tag):
 
 
 def release_claim(tag, summary, repo=ROOT):
-    edition = series_entry(repo, tag)
-    if edition:
-        tag = edition["predecessor"]
-    return RELEASE_CLAIMS.get(EDITORIAL_PREDECESSORS.get(tag, tag), summary.replace("$", ""))
+    """Follow only recorded editorial revisions back to the reviewed claim."""
+    seen = set()
+    while tag not in seen:
+        seen.add(tag)
+        edition = series_entry(repo, tag)
+        prior = edition["predecessor"] if edition else EDITORIAL_PREDECESSORS.get(tag)
+        if prior is None:
+            return RELEASE_CLAIMS.get(tag, summary.replace("$", ""))
+        if prior.rsplit("-v", 1)[0] != tag.rsplit("-v", 1)[0]:
+            raise ValueError(f"Different paper in editorial history for {tag}")
+        tag = prior
+    raise ValueError(f"Cycle in editorial history at {tag}")
 
 
 STYLE = """* { box-sizing: border-box; }
@@ -348,7 +360,8 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     prior = edition["predecessor"] if edition else EDITORIAL_PREDECESSORS.get(tag)
     reader_links += reading_note(tag)
     previous_pdf = ""
-    if tag in {"six-point-reflections-v2.0.0", "six-point-reflections-v2.0.1", "six-point-reflections-v2.0.2"}:
+    if tag in {"six-point-reflections-v2.0.0", "six-point-reflections-v2.0.1",
+               "six-point-reflections-v2.0.2", "six-point-reflections-v2.0.3"}:
         integer = "six-point-reflections-v1.0.1"
         reader_links += f' · <a href="{PUBLIC}/releases/download/{integer}/{integer}.pdf">Earlier integer paper (v1.0.1 PDF)</a>'
     if prior:
@@ -583,7 +596,7 @@ def build_paper(repo, entry, release, *, reader=None):
                        and not has_audit_marker(repo, revision, f".github/workflows/{filename}"))
     html = render_paper(
         title=title, authors=authors, date=date, published=published, abstract=abstract,
-        claim=release_claim(edition["predecessor"] if edition else tag, summary),
+        claim=release_claim(tag, summary, repo),
         canonical=SITE + directory, pdf_name=pdf_name,
         release=release_url, proof=proof, folder=folder, tag=tag, version=version,
         revision=tag if edition else revision, edition=edition,
