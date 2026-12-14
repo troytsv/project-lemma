@@ -1,0 +1,165 @@
+version: "v0.4"
+project:
+  name: "Exact Periods and Starting Rows for Bala Polynomials"
+  description: >-
+    For every integer base, positive spacing and positive modulus, explicit
+    prime-power tests give the earliest repeating row and the least period
+    of the values of the Bala row polynomials. A positive shift works after a prescribed
+    number of discarded rows exactly when that number reaches the threshold
+    and the period divides the shift. For unit bases at odd prime powers,
+    an arithmetic test identifies all cases in which the rows repeat faster
+    than the two recurrence coefficients. In those cases the output period
+    is the odd order of −4 and the coefficient period is twice that order.
+    The proof gives examples at every power of five and shows how shortening
+    lifts from an odd prime to higher powers.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.NT]
+  msc2020: [11B50, 11B37, 11A07]
+sources:
+  - title: "Exact Periods and Starting Rows for Bala Polynomials"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.3
+    location: https://troytsv.github.io/project-lemma/papers/021/
+    note: >-
+      Project Lemma 021 presents the argument and Lean proofs together.
+      The comparison covers the four numbered theorems, Lemma 2 and its
+      four-comparison counterexample. Historical priority remains open.
+  - title: "A340880 and A340882, triangular and square row polynomials"
+    authors: ["Peter Bala"]
+    type: other
+    relationship: background
+    id: https://oeis.org/A340880
+    location: https://oeis.org/A340882
+    note: >-
+      Use the finite formulas and Maple definitions with c = 1 + q.
+      The row sums A340881 and A340883 specialize to q = 1. The paper
+      discusses the exponents in the series headings separately.
+  - title: "BalaRows.lean"
+    authors: ["NOELOO6"]
+    type: other
+    relationship: background
+    id: https://github.com/NOELOO6/lean-conjecture-proofs/blob/55c942a86603086392c87d650e11d7d4fe08468b/Conjectures/BalaRows.lean#L17-L80
+    location: https://github.com/lefttosolve2/open-math-agents/pull/44394/files
+    note: >-
+      The common positive spacing, finite sum, recurrence and eventual
+      periodicity by finite states precede this exact classification.
+  - title: "Bala's pre-period conjectures, refuted, with the exact pre-period"
+    authors: ["Wentao Li"]
+    type: other
+    relationship: background
+    id: https://github.com/VictorLiwentao/fc-palomar-proofs/blob/91184b57cd62e2c45671e19c855e112127da2991/FCPalomar/OeisA340882/Solution.lean
+    note: >-
+      PALOMAR-2026-11-17-000003. Li proved the exact square-family preperiod,
+      transfer across starts and, for square row sums, a totient period,
+      divisibility of every eventual shift by the least period and a coprime
+      lcm law. Here multiplicative orders give the period explicitly.
+  - title: "Modular periodicity of A340881"
+    authors: ["umaia1234"]
+    type: other
+    relationship: background
+    id: https://github.com/umaia1234/agentic-conjectures/blob/724761392945889c114aef4e802a5669379a4deb/problems/oeis-a340881/PROOF.md
+    note: "Lemma 1.1 gives twice the order of 2 as a period at odd moduli."
+  - title: "Cyclicity of the units of ZMod"
+    authors: ["The mathlib Community"]
+    type: other
+    relationship: background
+    id: https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/ZMod/UnitsCyclic.lean#L191-L196
+    note: "The proof derives the required order calculation at powers of five directly."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/021-bala-row-periods/formal
+    relationship: adapts
+    note: >-
+      The same 27 Project Lemma source modules, with public imports and
+      exposed definitions. The standalone Challenge uses only Mathlib.
+      All substantive proof files are in this snapshot.
+  - id: https://github.com/NOELOO6/lean-conjecture-proofs/blob/55c942a86603086392c87d650e11d7d4fe08468b/Conjectures/BalaRows.lean
+    relationship: other
+    note: "Earlier all-spacing existence result. No code dependency."
+  - id: PALOMAR-2026-11-17-000003
+    relationship: other
+    note: "Li's earlier square-family result. No code dependency."
+  - id: https://github.com/lefttosolve2/open-math-agents/blob/2779b762233bae8899f41e8cd4380ce77ee8e47c/proofs/oeis-a340880.lean
+    relationship: other
+    note: "Masquer proved eventual periodicity for A340880."
+  - id: https://github.com/lefttosolve2/open-math-agents/blob/fca5f3cc71d685aa95eb9c0bb7160bb859413724/proofs/oeis-a340881.lean
+    relationship: other
+    note: "Genbox proved the prime bound for A340881."
+status:
+  scope: >-
+    The eight compared results concern finite integer sums, local-ring
+    comparisons, explicit periods and lifting. None needs an external
+    mathematical assumption beyond the displayed hypotheses. The paper's
+    separate lists of possible shorter lengths as the modulus varies use a
+    primitive divisor theorem of Maria Grechkoseeva. The two corresponding
+    conditional implications in the released sources are outside this comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Mathlib 4.36.0, Lake and Python"
+  notes: >-
+    Troy Valiyaparampil directed the research. AI systems in OpenAI Codex
+    devised the formulas and argument, wrote the Lean development and
+    manuscript, ran computational checks and prepared this comparison.
+    Separate sessions using models in the same family specified the integer
+    sums and coefficient pair and checked examples and arguments.
+fidelity:
+  divergences: >-
+    The statement takes Bala's finite sums as its starting point. There is
+    no claim about convergence or equivalence of the series headings.
+    Lemma 2 works in an arbitrary commutative local ring in Type, without
+    the finiteness used later for periodicity. The four-comparison example
+    uses independent units. It leaves open whether four suffice under the
+    constraint b = c^t. The cases for t = 1 and t = 2 are included in the
+    general theorem. The shortening statements also allow spacing zero.
+    The lifting equivalence and uniqueness of the base residue are separate.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The released research included exact-type and axiom checks, altered
+    statements and direct evaluations. The AI checks are distinct from
+    human peer review. No human referee report or priority claim is asserted.
+alignment:
+  namespace: Bala021Comparator
+  statements:
+    - source: "Theorem 1, exact start and all periods"
+      lean: Bala021Comparator.exact_period
+      module: Bala021Comparator.Solution
+      status: proved
+    - source: "Lemma 2, five comparisons"
+      lean: Bala021Comparator.five_comparisons
+      module: Bala021Comparator.Solution
+      status: proved
+    - source: "Four-comparison example before Verification, independent units modulo 79"
+      lean: Bala021Comparator.four_insufficient
+      module: Bala021Comparator.Solution
+      status: proved
+    - source: "Theorem 3, powers of five"
+      lean: Bala021Comparator.powers_of_five
+      module: Bala021Comparator.Solution
+      status: proved
+    - source: "Theorem 4, shortening criterion"
+      lean: Bala021Comparator.shortening
+      module: Bala021Comparator.Solution
+      status: proved
+    - source: "Theorem 4, exact periods in the shorter cases"
+      lean: Bala021Comparator.half_period
+      module: Bala021Comparator.Solution
+      status: proved
+    - source: "Theorem 5, existence and converse"
+      lean: Bala021Comparator.lifting
+      module: Bala021Comparator.Solution
+      status: proved
+    - source: "Theorem 5, uniqueness of the lifted residue"
+      lean: Bala021Comparator.unique_residue
+      module: Bala021Comparator.Solution
+      status: proved
