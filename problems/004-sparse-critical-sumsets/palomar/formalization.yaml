@@ -1,0 +1,89 @@
+version: "v0.4"
+project:
+  name: "Five-Point Reflection Growth and the Critical Restricted-Sum Endpoint"
+  description: >-
+    A set B of five residues modulo a prime p without a nonconstant
+    three-term arithmetic progression gives at least 16 distinct values
+    of 2b − c, counting b = c. For p ≥ 19 the lower bound is 17.
+    Examples at 17, 19 and 23 show sharpness. For any sets A and B of
+    sizes k and 5 with k + 10 ≤ p + 1, if the sums a + b with a ≠ b
+    take exactly k + 3 values, the unrestricted sums cannot take p − 1
+    values. The application allows identical sets.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [11B13, 11B25]
+sources:
+  - title: "Five-Point Reflection Growth and a Uniform Prime Cutoff for Critical Restricted Sumsets"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: formalizes
+    id: https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.5
+    location: https://troytsv.github.io/project-lemma/papers/004/
+    note: >-
+      Project Lemma 004 presents the proof and Lean sources together.
+      This package covers Theorems 1 and 2. Priority for the sharp
+      five-point reflection bounds remains undetermined.
+  - title: "Critical Pairs for Mixed Restricted Sumsets in Prime Fields"
+    authors: ["Weilin Zhang", "Hongjian Li"]
+    type: paper
+    relationship: background
+    id: https://arxiv.org/abs/2609.23343v1
+    location: https://arxiv.org/pdf/2609.23343v1#page=4
+    note: >-
+      Their Theorem 1.1 and Table 1 already imply the endpoint exclusion
+      for distinct sets under the stated size restriction. The proof
+      here does not use their classification.
+  - title: "Inverse Theorems and Non-Arithmetic Critical Pairs for Restricted Sumsets in Z_p"
+    authors: ["Jiantao Li", "Haobo Long", "Xinyi Liang"]
+    type: paper
+    relationship: background
+    id: https://arxiv.org/abs/2609.10148v4
+    location: https://arxiv.org/pdf/2609.10148v4#page=8
+    note: >-
+      Theorem 4.8 gives the defect argument behind the reduction from
+      critical sumsets to progression-free sets with few reflections.
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/004-sparse-critical-sumsets/formal
+    relationship: adapts
+    note: >-
+      The released development is converted to public Lean modules.
+      The certificate file is split between the two templates.
+      The endpoint proof imports Critical directly.
+status:
+  scope: >-
+    Five-point bounds, existence of sharp examples at 17, 19 and 23,
+    and the five-point endpoint. The paper's arbitrary-size cutoff
+    is outside this comparison. Only the standalone Challenge has a hole.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Mathlib, Python and kernel reduction."
+  notes: >-
+    Troy Valiyaparampil directed the investigation and set the verification
+    requirements. Codex reviewed prior work, developed the proof, generated
+    the certificates, wrote the Lean formalization, drafted the paper and
+    prepared this comparison package.
+fidelity:
+  divergences: >-
+    The formal statement treats p = 17 separately and uses the stronger
+    lower bound at all other primes, vacuously for primes up to 13.
+    The witnesses are existential in the statement and explicit in the
+    proof. Reflections include the diagonal. Only restricted sums omit it.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: "The released proofs have separate statement and axiom checks. No human referee report is claimed."
+alignment:
+  namespace: FivePoint004Comparator
+  statements:
+    - source: "Theorems 1 and 2, including the sharp examples at 17, 19 and 23"
+      lean: FivePoint004Comparator.sharp_reflections
+      module: FivePoint004Comparator.Solution
+      status: proved
