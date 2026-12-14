@@ -12,4 +12,6 @@ Theorem 1 gives a winning opening for every odd $a\ge39$ at offset six and dispr
 | Lean | 101 proof modules, 11,895 declarations, 14 exact statements, 13 rejected alterations and four damaged-data tests. The proof uses only the standard axioms. Lean checks a language subtraction proof independently of the Python calculations. |
 | Review | Codex developed and reviewed the argument. Separate same-family readers examined the paper, the recurrence and the specification. Gemini reported an independent examination and a fresh build of the proof. The paper records the roles of the author and AI systems. No human referee report is claimed. |
 
-The [release page](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0) provides the versioned paper, sources and checksums.
+[Release](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0) · [Article](https://troytsv.github.io/project-lemma/papers/026/) · [Tagged source](https://github.com/troytsv/project-lemma/tree/131f1b010a92255e9d0ff1c8777bd8f4b6be4275/problems/026-interval-chomp-counterexample) · [GitHub verification](https://github.com/troytsv/project-lemma/actions/runs/49206250947/attempts/1)
+
+The Windows and Linux checks agreed on all 246 archived files, the PDF, the theorem statements and the Lean audit. The release uses the Linux source ZIP. [SHA-256 checksums](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.0/SHA256SUMS.txt) cover the paper and the source archive.

@@ -255,6 +255,7 @@ READ_NEXT = {
     "002": ("018", "What changes when the number of blocks is fixed"),
     "003": ("004", "What changes with five points"),
     "004": ("019", "Six-point minima and equality cases in prime fields"),
+    "005": ("026", "A counterexample to the interval Chomp conjecture"),
     "007": ("014", "How close the bound comes for a 121-gon"),
     "008": ("016", "The complete classification for all steps"),
     "010": ("011", "Sharper bounds for two rows"),
@@ -271,6 +272,7 @@ READ_NEXT = {
     "022": ("018", "The transition from fourteen to fifteen blocks"),
     "024": ("009", "Longest zebra paths on four other boards"),
     "025": ("024", "Longest zebra paths on six-row boards"),
+    "026": ("005", "Twenty-two individual games on interval-generated semigroups"),
 }
 
 
