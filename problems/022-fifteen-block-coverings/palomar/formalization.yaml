@@ -1,0 +1,117 @@
+version: "v0.4"
+project:
+  name: "Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels"
+  description: >-
+    Fifteen blocks of positive capacity k covering all pairs on v points
+    satisfy 8v ≤ 27k. The ratio bound is attained exactly when 24 divides k.
+    For k at least 27, put a = floor(5k/24). The maximum order is the larger
+    of 3k + floor(9a/5) and 4k − 3(a + 1). For intersecting families on
+    fifteen labels with nonnegative real weights and loads at most one,
+    the greatest total weight is 27/8.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: ["05B40", "05C65"]
+sources:
+  - title: "Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.3
+    location: https://troytsv.github.io/project-lemma/papers/022/
+    note: >-
+      Project Lemma Paper 022 presents the results and the substantive Lean
+      proofs together. This comparison covers Theorem 1 and the fractional
+      maximum in Theorem 2. Earlier work already attains the ratio. The
+      review of previous upper bounds does not establish historical priority.
+  - title: "La Jolla Coverings Repository v1.2.1"
+    authors: ["Daniel M. Gordon"]
+    contributors:
+      - name: "Jan de Heer"
+        role: "Author of the 2011 cover on 81 points with Steve Muir"
+      - name: "Steve Muir"
+        role: "Author of the 2011 cover on 81 points with Jan de Heer"
+    type: other
+    relationship: background
+    id: https://doi.org/10.5281/zenodo.24119701
+    location: https://zenodo.org/records/24119701
+    note: >-
+      De Heer and Muir supplied a cover of 81 points by fifteen blocks of
+      size 24 on 16 March 2011. We regroup the points by block membership
+      to obtain 21 patterns with their multiplicities. The archive is
+      licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  - title: "Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0
+    note: >-
+      Paper 018 supplies the earlier support-reduction method. Its
+      fourteen-block maximum is used by the separate interval application.
+  - title: "Simultaneous edge-colourings"
+    authors: ["Simona Boyadzhiyska", "Richard Lang", "Allan Lo", "Michael Molloy"]
+    type: paper
+    relationship: background
+    id: https://arxiv.org/abs/2411.04071v1
+    note: "Definition 2.5 uses the fractional maximum. The graph application lies outside these four statements."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/022-fifteen-block-coverings/formal
+    relationship: adapts
+    note: >-
+      This port groups the 82 proof files needed for Finish47 and Sharp15
+      into thirteen public Lean modules, preserving each original body in
+      a separate section and removing diagnostic axiom printouts.
+  - id: https://github.com/troytsv/project-lemma/blob/4a8fc64e5a10a3cab368c5544b9fed0290aaa6f5/problems/018-fourteen-block-deficits/formal/Mills018/Completion/Tight27.lean
+    relationship: builds-on
+    note: >-
+      Transfer47 adapts the weighted reduction to fifteen labels, following
+      Tight27 and the earlier L14.Sparse proof. The 018 proof tree is not
+      imported by these four results.
+status:
+  scope: >-
+    Four comparison theorems cover the integer upper bound, its equality
+    criterion, the exact maximum from capacity 27 and the fractional
+    maximum. No claim about the earliest starting capacity. The coordinate
+    classification, separate support theorem, interval applications and
+    colouring results are outside this comparison. The Solution has no proof
+    holes. The Challenge contains four intentional exercises.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Lake, pinned Mathlib and Python incidence checks."
+  notes: >-
+    Troy Valiyaparampil directed the research. OpenAI Codex developed the
+    proofs, reviewed prior work, constructed and tested examples, wrote the
+    formalization, drafted the paper and prepared this package.
+fidelity:
+  divergences: >-
+    The comparison uses the exact released types for four claims. The
+    integer ratio statements assume at least two points. For zero or one
+    point the inequality is strict at positive capacity. Whenever k is a
+    positive multiple of 24, v = 81(k/24) meets the prescribed ratio.
+    Empty blocks allow fewer than fifteen blocks. The fractional statement
+    normalizes the paper's load 24 and mass 81 to load one and mass 27/8.
+    Self-intersection excludes the empty set. Lean uses the fractional
+    bound for the case of eleven four-element types, whereas Appendix B
+    gives a separate counting proof.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The released proof passed exact statement and axiom checks. A separate
+    computation tested the physical constructions using shared design data.
+    No independent human peer review is claimed.
+alignment:
+  namespace: Stars022Comparator
+  statements:
+    - {source: "Theorem 1, upper bound", lean: Stars022Comparator.maximum, module: Stars022Comparator.Solution, status: proved}
+    - {source: "Theorem 1, divisibility at equality", lean: Stars022Comparator.divisible, module: Stars022Comparator.Solution, status: proved}
+    - {source: "Theorem 1, maximum order from capacity 27", lean: Stars022Comparator.maximum47, module: Stars022Comparator.Solution, status: proved}
+    - {source: "Theorem 2, fractional maximum only", lean: Stars022Comparator.mass_max, module: Stars022Comparator.Solution, status: proved}
+acknowledgements: "Jan de Heer and Steve Muir for the attaining construction, Daniel M. Gordon for the archive, and the Lean and Mathlib communities."
