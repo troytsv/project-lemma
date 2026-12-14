@@ -1,0 +1,102 @@
+version: "v0.4"
+project:
+  name: "A Two-Coset Obstruction for Dihedral Difference Bases"
+  description: >-
+    For a prime p at least seven, let S be any set of 2p + 1 symmetries
+    of a regular p²-gon such that every symmetry is a quotient of two
+    members of S. Neither the rotation exponents nor the reflection
+    exponents of S occupy exactly two residue classes modulo p. At five,
+    each choice of side occurs in an eleven-element difference basis.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO, math.GR]
+  msc2020: [05B10, 20D60]
+sources:
+  - title: "Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: adapts
+    id: https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.3
+    location: https://troytsv.github.io/project-lemma/papers/020/
+    note: >-
+      Theorems 1 and 2 of Project Lemma 020 give the two-coset obstruction
+      and the endpoint at five. This submission contains the complete proof
+      of these two results. The separate one-overlap results are outside its scope.
+  - title: "Difference bases in dihedral groups"
+    authors: ["Taras Banakh", "Volodymyr Gavrylkiv"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.22108/ijgt.2017.21612
+    location: https://arxiv.org/abs/1704.02472v2
+    note: >-
+      Theorem 2 and Corollary 3 give the component bound. Table 2 already
+      gives the minimum eleven in the group of order fifty. The endpoint
+      here checks the additional two-residue condition for each side.
+  - title: "Cyclic affine planes"
+    authors: ["Alan J. Hoffman"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.4153/CJM-1952-026-8
+    note: "Section 5, equation (5.1), provides the classical transversal obstruction used in the singleton case."
+  - title: "Difference Bases in Dihedral Groups of Prime-Square Rotation Order"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: background
+    id: https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.0
+    note: "Paper 007 establishes the lower bound 2p + 1 and gives an attaining example at seven."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/020-dihedral-two-coset-obstruction/formal
+    relationship: adapts
+    note: "The ten modules needed for the two-coset results are included with public imports and a separate comparison interface."
+  - id: https://github.com/troytsv/project-lemma/blob/d8658ab87d5426876d933b09ef80f96ba5881d30/problems/007-dihedral-difference-bases/formal/Relative.lean
+    relationship: builds-on
+    note: "Relative proves the transversal obstruction by summing differences."
+  - id: https://github.com/troytsv/project-lemma/blob/a8c22138b7edfc44b1334001a1eb6b889436f33b/problems/014-dihedral-difference-bases-242/formal/BasisSpan014.lean
+    relationship: builds-on
+    note: "BasisSpan014 splits the two components and preserves coverage under affine normalization."
+status:
+  scope: >-
+    The two-coset exclusion applies to every split of the given total
+    size. The examples at five may differ between the two choices of side.
+    This proof does not determine the unrestricted minimum in general.
+    The Challenge has two exercises. The Solution has no proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0 with pinned Mathlib, and permutation checks in Python."
+  notes: >-
+    Troy Valiyaparampil directed the research and set its scope.
+    AI systems in OpenAI Codex reviewed prior work, developed arguments,
+    checked computations, wrote the Lean formalization, drafted the
+    manuscript and prepared this comparison.
+fidelity:
+  divergences: >-
+    Mathlib indexes a dihedral group by its rotation order. The Challenge
+    takes the exponents from the actual constructors r and sr and projects
+    them modulo p. Equality with a pair of distinct residues requires both
+    to occur. The proof justifies the sign convention and normalization
+    used inside the arithmetic reduction.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The published proof includes separate physical statements. The
+    order-fifty examples have also been checked directly as permutations.
+    No human referee report or historical priority is claimed.
+alignment:
+  namespace: Dihedral020Comparator
+  statements:
+    - source: "Theorem 1, both components at every prime p at least seven"
+      lean: Dihedral020Comparator.exclusion
+      module: Dihedral020Comparator.Solution
+      status: proved
+    - source: "Theorem 2, both orientations at five"
+      lean: Dihedral020Comparator.sharp_at_five
+      module: Dihedral020Comparator.Solution
+      status: proved
