@@ -1,6 +1,12 @@
-# Series editions · 13 December 2026
+# Series editions
 
-The 25 current editions share the same theorem, proof and reference styles. An unnumbered verification note follows the mathematical text and precedes the contribution credit and references. The proofs and mathematical claims are unchanged.
+## 14 December 2026
+
+[Paper 026 v1.0.3](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.3) clarifies the finite verification in Sections 6 and 7. The [release checks](https://github.com/troytsv/project-lemma/actions/runs/49311859627/attempts/1) rebuild the Lean proof and check all 14 theorem statements.
+
+## 13 December 2026
+
+The 25 editions issued on 13 December share the same theorem, proof and reference styles. An unnumbered verification note follows the mathematical text and precedes the contribution credit and references. The proofs and mathematical claims are unchanged.
 
 The [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/49217826425) rebuilt the 25 manuscripts with pdfLaTeX and compared 2,114 distinct inputs and 422 theorem statements at [the release commit](https://github.com/troytsv/project-lemma/commit/a7c26300fd39412d0680d2f9af8941a2a9190a9f). The checks reuse the Lean runs linked below. Each published PDF also rebuilt byte for byte from its individual source archive with Tectonic.
 
@@ -43,7 +49,7 @@ For Tectonic, the build used `SOURCE_DATE_EPOCH=1797206400` except for Paper 019
 
 ## Compact editions · 13 December 2026
 
-The 25 current editions use a short contribution credit before the references. Each PDF links to its own release. The proofs and mathematical claims are unchanged.
+The 25 editions issued on 13 December use a short contribution credit before the references. Each PDF links to its own release. The proofs and mathematical claims are unchanged.
 
 The [hosted checks](https://github.com/troytsv/project-lemma/actions/runs/49213958783) rebuilt the 25 manuscripts with pdfLaTeX and compared 2,114 distinct inputs and 422 theorem statements at [the release commit](https://github.com/troytsv/project-lemma/commit/8b1a1f4585a7d320fcbbccc157c348abc822cac2). The checks reuse the Lean runs linked below. Each published PDF also rebuilt byte for byte from its individual source archive with Tectonic.
 

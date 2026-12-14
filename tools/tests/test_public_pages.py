@@ -115,7 +115,17 @@ class LandingPagesTest(unittest.TestCase):
     def test_reviewed_editorial_releases_reuse_their_exact_claim(self):
         for tag, previous in papers.EDITORIAL_PREDECESSORS.items():
             with self.subTest(tag=tag):
-                self.assertEqual(papers.release_claim(tag, "Index summary"), papers.RELEASE_CLAIMS[previous])
+                expected = papers.RELEASE_CLAIMS.get(previous)
+                if expected is None:
+                    self.assertIsNotNone(papers.series_entry(papers.ROOT, previous))
+                    expected = papers.release_claim(previous, "Previous index summary")
+                    self.assertIn(expected, papers.RELEASE_CLAIMS.values())
+                self.assertEqual(papers.release_claim(tag, "Index summary"), expected)
+
+        chomp = "interval-chomp-counterexample-v"
+        self.assertEqual(papers.EDITORIAL_PREDECESSORS[chomp + "1.0.3"], chomp + "1.0.2")
+        self.assertEqual(papers.release_claim(chomp + "1.0.3", "Changed summary"),
+                         papers.RELEASE_CLAIMS[chomp + "1.0.0"])
         self.assertIn("divisible by 48", papers.release_claim("two-row-latin-imbalance-v3.0.1", "Index summary"))
         self.assertEqual(papers.release_claim("two-row-latin-imbalance-v999.0.0", "A new $n$ bound"), "A new n bound")
 
