@@ -1,0 +1,101 @@
+version: "v0.4"
+project:
+  name: "Block Intersections in Simple 3-(16,7,5) Designs"
+  description: >-
+    In any family of distinct seven-element subsets of sixteen points
+    with each triple contained in exactly five blocks, two distinct
+    blocks meet in at most five points. Deleting any common set of at
+    most three points therefore preserves all eighty distinct blocks.
+    The proof uses incidence counts without a symmetry assumption.
+    The existence question remains open.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [05B05]
+sources:
+  - title: "Halving and Intersection Restrictions for Triple Designs on Sixteen Points"
+    authors: ["Troy Valiyaparampil"]
+    type: original-proof
+    relationship: other
+    id: https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.4
+    location: https://troytsv.github.io/project-lemma/papers/013/paper.pdf#page=4
+    note: >-
+      Project Lemma Paper 013, Theorem 5. The article and the Lean proof
+      present the argument together. The result uses the classical
+      intersection moments to exclude the four possible endpoint profiles.
+      Historical priority is uncertain.
+  - title: "Simple t-designs with v ≤ 30"
+    authors: ["Y. M. Chee", "C. J. Colbourn", "D. L. Kreher"]
+    type: paper
+    relationship: background
+    id: https://combinatorialpress.com/article/ars/Volume%20029/volume-29-paper-21.pdf
+    note: "Table 2 gives the underlying existence question at index five."
+  - title: "Block intersection polynomials"
+    authors: ["Peter J. Cameron", "Leonard H. Soicher"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.1112/blms/bdm034
+    note: "Intersection counts with a selected point set."
+  - title: "More on block intersection polynomials and new applications to graphs and block designs"
+    authors: ["Leonard H. Soicher"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.1016/j.jcta.2010.03.005
+    note: "Higher-order design parameters and block intersection methods."
+  - title: "Non-existence of a simple 3-(16,7,5) design with an automorphism of order 3"
+    authors: ["Anamari Nakić"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.1016/j.disc.2014.11.016
+    note: "Theorem 1.1 concerns possible automorphism groups."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/013-simple-three-design/formal
+    relationship: adapts
+    note: >-
+      All fifteen proof modules reachable from NoSix are included with
+      namespaced imports and public module interfaces. The new comparison
+      joins the two conclusions in one standalone finite-set statement.
+status:
+  scope: >-
+    Both conclusions of Theorem 5 for arbitrary simple 3-(16,7,5) designs.
+    No existence, halving or fractional completion claim is compared.
+    The Challenge has one intentional exercise. The Solution and its proof
+    modules have no proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Lake, Mathlib and Python."
+  notes: >-
+    Troy Valiyaparampil directed the investigation and requested formal
+    verification. OpenAI Codex developed the arguments, wrote the checkers
+    and Lean proofs, drafted the paper and prepared this port. GPT-6.2 Sol
+    contributed to earlier enumerations and proofs.
+fidelity:
+  divergences: >-
+    Simplicity is encoded by a finite set of subsets of Fin 16. The
+    eighty-block count follows by counting triples and is unnecessary
+    as a separate assumption. Injectivity after deletion is stated as
+    equality of the original blocks whenever their restrictions agree.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The original release includes exact statement and axiom checks and
+    a separate computation of the four profiles. No human review is claimed.
+alignment:
+  namespace: Design013Comparator
+  statements:
+    - source: "Theorem 5, both the intersection bound and deletion assertion"
+      lean: Design013Comparator.intersection_and_deletion
+      module: Design013Comparator.Solution
+      status: proved
+acknowledgements: >-
+  Y. M. Chee, C. J. Colbourn and D. L. Kreher for the design table,
+  and Peter J. Cameron and Leonard H. Soicher for the background on
+  block intersection methods.
