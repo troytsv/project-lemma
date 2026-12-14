@@ -1,0 +1,122 @@
+version: "v0.4"
+project:
+  name: "Longest Zebra Paths on Four Exceptional Rectangular Boards"
+  description: >-
+    A zebra jumps two squares along one axis and three along the other.
+    With both endpoints free and no square visited twice, the maximum
+    numbers of squares visited on the 5 × 11, 5 × 12, 5 × 13 and 15 × 9
+    boards are respectively 54, 59, 63 and 133. Explicit paths attain
+    each bound. Integer inequalities on edges and cuts exclude a path
+    visiting one more square.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C38, 05C45, 00A08]
+sources:
+  - title: "Longest Zebra Paths on Four Exceptional Rectangular Boards"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: adapts
+    id: https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.4
+    location: https://troytsv.github.io/project-lemma/papers/009/
+    note: >-
+      The four entries of Theorem 1 in Project Lemma 009. This submission
+      includes the full Lean proof from the release, adapted to public modules.
+      The paper makes no claim of historical priority for the maxima.
+  - title: "On (2,3)-Knight's Tours on Rectangular Chessboards"
+    authors: ["Nur Narimah Mohd Yusof", "Siew Hui Ong", "Kok Bin Wong"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.3390/math14142601
+    note: "Theorem 8 excludes these four boards from its open-tour classification."
+  - title: "Knight's Tour Notes, Vol. 10, Augmented Knight & Leaper Tours"
+    authors: ["George Peter Jelliss"]
+    type: paper
+    relationship: background
+    id: https://www.mayhematics.com/ktn/KTN10_Leapers.pdf#page=31
+    note: >-
+      Page 31 rules out full open tours on 5 × 11 and 5 × 13 by forced
+      cycles. The 5 × 12 argument there rules out a closed tour.
+  - title: "Leapers at Large"
+    authors: ["George Jelliss"]
+    type: other
+    relationship: background
+    id: https://www.mayhematics.com/t/pl.htm
+    note: "Reports Kumar's investigation of longest paths on boards from 5 × 6 through 5 × 15."
+  - title: "Studies in Tour of Zebra {2,3} on 5xn Board"
+    authors: ["Awani Kumar"]
+    type: paper
+    relationship: background
+    note: "idee & form 153 (January 2022), 5187–5189. Bibliographic record only."
+  - title: "Further Studies in Tour of Zebra {2,3} on 5xn Board"
+    authors: ["Awani Kumar"]
+    type: paper
+    relationship: background
+    note: "idee & form 156 (October 2022), 5286–5290. Bibliographic record only."
+  - title: "Studies in Tour of Zebra {2,3} on 9xn Board"
+    authors: ["Awani Kumar"]
+    type: paper
+    relationship: background
+    note: "idee & form 159 (July 2023), 5405–5408. Overlap with the transposed 15 × 9 board remains uncertain."
+  - title: "Solution of a Large-Scale Traveling-Salesman Problem"
+    authors: ["George Dantzig", "Ray Fulkerson", "Selmer Johnson"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.1287/opre.2.4.393
+    note: "Classical degree and cut inequalities for tours."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/009-zebra-paths/formal
+    relationship: adapts
+    note: "All fourteen proof modules come from this revision. The comparison adds a coordinate definition and proves its equivalence."
+status:
+  scope: >-
+    Four free-endpoint maxima on fixed boards. The statements give
+    attainability and an upper bound on every simple path. The Challenge
+    contains four exercises. The Solution and its imports have no proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, pinned Mathlib, finite path searches and Python checks."
+  notes: >-
+    Troy Valiyaparampil directed the investigation. AI systems in OpenAI
+    Codex helped choose the problem, searched for paths, developed proofs,
+    wrote the Lean formalization, drafted the manuscript and prepared this
+    submission. The proof checks the finite witnesses in Lean.
+fidelity:
+  divergences: >-
+    Coordinates and path positions start at zero. A jump changes the
+    coordinates by two and three in either order, with independent signs.
+    The paper counts squares, including the start. The solution proves
+    that the Challenge's additive step equations give exactly the released
+    proof's maximum-minus-minimum displacements.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The released proof includes separate checks of its statements, axioms,
+    paths and integer certificates. There is no claim of human peer review.
+alignment:
+  namespace: Zebra009Comparator
+  statements:
+    - source: "Theorem 1, 5 × 11"
+      lean: Zebra009Comparator.five_eleven
+      module: Zebra009Comparator.Solution
+      status: proved
+    - source: "Theorem 1, 5 × 12"
+      lean: Zebra009Comparator.five_twelve
+      module: Zebra009Comparator.Solution
+      status: proved
+    - source: "Theorem 1, 5 × 13"
+      lean: Zebra009Comparator.five_thirteen
+      module: Zebra009Comparator.Solution
+      status: proved
+    - source: "Theorem 1, 15 × 9"
+      lean: Zebra009Comparator.fifteen_nine
+      module: Zebra009Comparator.Solution
+      status: proved
