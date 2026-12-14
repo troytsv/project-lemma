@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,16 +21,25 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{007}
-\newcommand{\PLversion}{1.0.2}
-\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\PLversion}{1.0.3}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
-\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Difference Bases in Dihedral Groups of Prime-Square Rotation Order},pdfauthor={Troy Valiyaparampil}}
-\newtheorem{theorem}{Theorem}
-\newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\Q}{\mathbb Q}
 \title{Difference Bases in Dihedral Groups\\of Prime-Square Rotation Order}
@@ -150,7 +159,7 @@ Thus the \(15\) displayed elements give a difference basis.
 Theorem~\ref{thm:lower} with \(p=7\) gives the reverse inequality.
 \end{proof}
 
-\section{Scope and verification}
+\section*{Related work}
 
 The hypothetical transversal in the lower-bound proof would be a
 cyclic \((p,p,p,1)\) relative difference set with forbidden subgroup
@@ -168,6 +177,8 @@ supplies a further exact value at order \(98\). The historical
 priority of the uniform dihedral bound and the order \(98\) value
 remains undetermined. For \(p>7\) the result here is a lower bound.
 
+\section*{Verification}
+
 Lean~4.36.0 checks two theorem contracts for Mathlib's dihedral
 group. The lower bound quantifies over all odd primes and all
 difference bases, and the exact value uses the displayed witness.
@@ -177,11 +188,12 @@ factorization, and the transversal obstruction. The separate
 \(18,50,98\) by composing permutations of the polygon. The
 \href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-v1.0.0/problems/007-dihedral-difference-bases}{tagged source}
 contains the formal declarations, theorem contracts, and replay
-instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.2}{release}
+instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.3}{release}
 includes the manuscript and source archive.
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex helped select the problem, reviewed prior work, developed and formalized the proof, ran the computational checks and drafted the paper.
 
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

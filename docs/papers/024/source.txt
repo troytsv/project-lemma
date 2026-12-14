@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,10 +21,22 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{024}
-\newcommand{\PLversion}{1.0.1}
-\usepackage{amsmath,amssymb}
+\newcommand{\PLversion}{1.0.2}
 % Native XeTeX colour specials keep the grids independent of graphics packages.
 \ifdefined\XeTeXversion
 \newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
@@ -52,16 +64,13 @@
 \definecolor{rose}{HTML}{FADCD3}
 \definecolor{lilac}{HTML}{E3DFF7}
 \fi
-\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Longest Zebra Paths on Six-Row Boards},pdfauthor={Troy Valiyaparampil}}
 \newcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.7pt}\PLbox{#1}{\makebox[.82em]{\strut #2}}\endgroup}
 \newcommand{\stripcell}[2]{\begingroup\setlength{\fboxsep}{1.4pt}\PLbox{#1}{\makebox[1.9em]{\strut #2}}\endgroup}
 \ifdefined\XeTeXversion
 \DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
 \renewcommand{\ttdefault}{plcode}\fi
-\newtheorem{theorem}{Theorem}
 \newcommand{\run}[1]{\textup{#1}}
-\newcommand{\sq}{\hfill\(\square\)}
 \title{Longest Zebra Paths on Six-Row Boards}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
 \date{13 December 2026}
@@ -113,10 +122,11 @@ Now put \(n=4k+2\). Mark the middle rows and also the squares of B and E in colu
 For \(n\ge10\) with \(n\equiv2\pmod4\), every longest path makes exactly one jump with both ends marked. It joins visits \(3n-2\) and \(3n-1\), counted from one, and runs between a middle row and a marked square of B or E.
 \end{theorem}
 
-\noindent\textit{Proof.}
+\begin{proof}
 We prove the assertion for any path of \(2t\) visits. Attainment follows from Section~5. Group consecutive visits into pairs \((1,2),(3,4),\ldots,(2t-1,2t)\). Each pair contains a mark, so each contains exactly one and all marks occur.
 
-Once a pair starts with a mark, the next pair must also start with a mark, since consecutive unmarked squares are forbidden. Colour balance gives exactly \(t/2\) pairs of each kind. The change therefore occurs at visits \(t,t+1\). Two middle squares cannot be neighbours, and two marks of B and E cannot be two columns apart.\sq
+Once a pair starts with a mark, the next pair must also start with a mark, since consecutive unmarked squares are forbidden. Colour balance gives exactly \(t/2\) pairs of each kind. The change therefore occurs at visits \(t,t+1\). Two middle squares cannot be neighbours, and two marks of B and E cannot be two columns apart.
+\end{proof}
 
 \begingroup\small
 \renewcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.1pt}\PLbox{#1}{\makebox[2.34em]{\strut #2}}\endgroup}
@@ -204,7 +214,7 @@ For instance, C0 and D1 both require A3. Trace the resulting edges from A0 to D6
 \[
  \run{A0 D2 F5 C7 A10 D12 F9 C11 A8 D6}.
 \]
-Continue along the reversed column reflection to A12. A second chain runs from E0 to E12 in steps of two columns, alternating rows E and B. The left ends A0 and E0 each have only C3 as an additional neighbour. Both right ends similarly have only C9. If all four ends were internal, these links would close a 28-cycle. Thus an even endpoint is forced. Reflecting the deduction in the rows forces an odd endpoint as well. After 74 jumps the endpoint colours must agree, a contradiction.\sq
+Continue along the reversed column reflection to A12. A second chain runs from E0 to E12 in steps of two columns, alternating rows E and B. The left ends A0 and E0 each have only C3 as an additional neighbour. Both right ends similarly have only C9. If all four ends were internal, these links would close a 28-cycle. Thus an even endpoint is forced. Reflecting the deduction in the rows forces an odd endpoint as well. After 74 jumps the endpoint colours must agree, a contradiction.
 \newpage
 \section{Inserting twelve columns}
 The appendix gives a path at every width through 31. Here is the path at width 20, starting at B0. The last move ends at E19. Exactly F1, F18 and F19 are missed.
@@ -234,7 +244,7 @@ Translate the right part twelve columns to the right, denoting translation by a 
 \medskip
 Every route begins at \(R\) and ends at \(L'\), so the two joining edges are the original jump and its translate. The nine routes partition the 72 new squares. Their internal jumps can be checked directly in the diagram. Across the original cut the same nine crossing edges remain. Thus insertion can be repeated.
 
-For \(n\ge20\) write \(n=b+12q\), \(20\le b\le31\). Starting at width \(b\) and inserting \(q\) times adds \(72q\) visits while preserving the residue of the width modulo four. This attains the bounds of Section~2 and completes the proofs of Theorems~\ref{t:length} and~\ref{t:middle}.\sq
+For \(n\ge20\) write \(n=b+12q\), \(20\le b\le31\). Starting at width \(b\) and inserting \(q\) times adds \(72q\) visits while preserving the residue of the width modulo four. This attains the bounds of Section~2 and proves Theorem~\ref{t:length}. It also supplies the attainment used in Theorem~\ref{t:middle}.\qed
 
 \newpage
 \section{Many longest paths with the same omissions}
@@ -242,7 +252,7 @@ For \(n\ge20\) write \(n=b+12q\), \(20\le b\le31\). Starting at width \(b\) and 
 Let \(n\ge20\) and \(q=\lfloor(n-20)/12\rfloor\). There are at least \(136^q\) distinct longest paths on the labelled \(6\times n\) board with the same endpoints and the same set of visited squares.
 \end{theorem}
 
-\noindent\textit{Proof.}
+\begin{proof}
 Keep the four routes f through i fixed. The other five routes partition the 48 squares of A, C, D and F in Figure~3. Keep their ordered pairs of ends, but allow their interiors to change. The accompanying list gives 136 distinct partitions into ordered paths. Each is checked for the prescribed ends, legal jumps and disjoint coverage of all 48 squares.
 
 For a change visible in Figure~3, keep all routes except c. Either line below traverses the same twelve squares with the same ends.
@@ -262,7 +272,8 @@ Here is a way to reproduce the larger list. On those 48 squares take all zebra e
 \end{enumerate}
 The argument needs only a lower bound on the number of partitions. Each retained choice preserves the crossing edges and visits the entire strip. Thus every sequence of \(q\) choices has the same endpoints and omissions.
 
-To recover the last insertion, first record the maximal runs in columns 10 through 21. Each run belongs to one old crossing. Orient it from left to right using its two neighbours outside the strip. Its first square identifies the letter. This recovers all nine routes, hence the choice. Now delete those runs and shift the right part back. Repeating recovers the whole sequence. The common starting square B0 distinguishes each path from its reversal.\sq
+To recover the last insertion, first record the maximal runs in columns 10 through 21. Each run belongs to one old crossing. Orient it from left to right using its two neighbours outside the strip. Its first square identifies the letter. This recovers all nine routes, hence the choice. Now delete those runs and shift the right part back. Repeating recovers the whole sequence. The common starting square B0 distinguishes each path from its reversal.
+\end{proof}
 
 \paragraph{An example.}
 At width 32 the 136 paths visit 189 squares from B0 to E31, omitting F1, F30 and F31. In the accompanying order, choices 1 and 136 agree through visit 46 at C18, then go to A21 and F16 respectively. At width 56 the same starting board gives at least \(136^3=2{,}515{,}456\) paths of 333 visits.
@@ -286,15 +297,20 @@ For instance, \(1472\) at width 4 gives \run{C1 F3 D0 B3 E1}. To check a row, ac
 \endgroup
 
 \newpage
-\section{Sources and reproducibility}
-The \href{https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.1}{source archive} contains the coordinate lists, the 136 alternatives, a path constructor and an independent checker. In the \texttt{paths} directory, \texttt{python zebra.py 32 --choices 136} prints a numbered board. The default pattern is number 79, shown in Figure~3. Run \texttt{python check.py} to verify the finite data and \texttt{python patterns.py} to regenerate the 136 choices from the five endpoint pairs. The general result follows by insertion and recovery.
 
-The proof uses the path definition from \cite{four} and establishes its equivalence to squared jump distance 13. The formal statements are in \texttt{Statement.lean}. The length and midpoint results are in \mbox{\texttt{ReadSix.lean}}, the least threshold in \texttt{Threshold.lean}, the row constraint in \texttt{Central.lean} and the injective family in \texttt{Count.lean}. The development uses Lean 4.36.0 with pinned Mathlib dependencies. The axiom audit allows propositional extensionality, classical choice and quotient soundness. Search supplied candidate paths and patterns. Checking the witnesses requires no search solver.
+\section*{Related work}
 
 Kumar also studied five-row and nine-row boards \cite[references 3--5]{square}. These may overlap the transposed short cases. We have not established historical priority for the individual values.
 
+\section*{Verification}
+
+The \href{https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.2}{source archive} contains the coordinate lists, the 136 alternatives, a path constructor and an independent checker. In the \texttt{paths} directory, \texttt{python zebra.py 32 --choices 136} prints a numbered board. The default pattern is number 79, shown in Figure~3. Run \texttt{python check.py} to verify the finite data and \texttt{python patterns.py} to regenerate the 136 choices from the five endpoint pairs. The general result follows by insertion and recovery.
+
+The proof uses the path definition from \cite{four} and establishes its equivalence to squared jump distance 13. The formal statements are in \texttt{Statement.lean}. The length and midpoint results are in \mbox{\texttt{ReadSix.lean}}, the least threshold in \texttt{Threshold.lean}, the row constraint in \texttt{Central.lean} and the injective family in \texttt{Count.lean}. The development uses Lean 4.36.0 with pinned Mathlib dependencies. The axiom audit allows propositional extensionality, classical choice and quotient soundness. Search supplied candidate paths and patterns. Checking the witnesses requires no search solver.
+
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex reviewed prior work, developed the proofs, performed the computations, wrote the formalization and drafted the paper.
 
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

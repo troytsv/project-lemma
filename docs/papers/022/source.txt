@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,16 +21,23 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
-% End Project Lemma series layout
-\newcommand{\PLnumber}{022}
-\newcommand{\PLversion}{1.0.2}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 022, version 1.0.2, 13 December 2026},pdfkeywords={pair coverings, intersecting hypergraphs, fractional matching, simultaneous edge colouring, 05B40, 05C65, 05C15}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\fin}{\hfill\(\square\)}
-\newcommand{\proof}{\noindent\textit{Proof.}\ }
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{022}
+\newcommand{\PLversion}{1.0.3}
+\hypersetup{pdftitle={Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 022, version 1.0.3, 13 December 2026},pdfkeywords={pair coverings, intersecting hypergraphs, fractional matching, simultaneous edge colouring, 05B40, 05C65, 05C15}}
 \newcommand{\F}{\mathcal F}
 \newcommand{\E}{\mathcal E}
 \newcommand{\fl}[1]{\lfloor #1\rfloor}
@@ -110,13 +117,9 @@ For 90 points at capacity 27, take six copies per grid point and keep the consta
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the project. AI systems in OpenAI Codex developed the proofs, reviewed prior work, constructed and tested examples, wrote the formalization and drafted the paper.
 
-\begingroup\small
-\let\lemmaorigbibliography\thebibliography
-\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}%
-  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}
 
 
@@ -145,7 +148,9 @@ For \(k\ge27\) and \(13k<4v\) with \(v\le V(k)\), we have
 \]
 \end{theorem}
 
-\proof The fourteen-block theorem~\cite[Theorem 1]{previous} gives \(N_{14}(k)=A(k)\) here and the answer 14 for \(13k<4v\) up to \(A(k)\), since \(A(k)\le10k/3\). Above \(A(k)\), Theorem~\ref{integer} gives exactly the fifteen-block part and rules out fifteen in the indicated sixteen-block part. The construction on the next page supplies the sixteen-block upper bound.\fin
+\begin{proof}
+The fourteen-block theorem~\cite[Theorem 1]{previous} gives \(N_{14}(k)=A(k)\) here and the answer 14 for \(13k<4v\) up to \(A(k)\), since \(A(k)\le10k/3\). Above \(A(k)\), Theorem~\ref{integer} gives exactly the fifteen-block part and rules out fifteen in the indicated sixteen-block part. The construction on the next page supplies the sixteen-block upper bound.
+\end{proof}
 
 \paragraph{The first jump seen in Section~\ref{start}.}
 At capacity 27 we have \(A=87\), \(B=90\) and \(V=91\). The strict lower endpoint already requires \(v\ge88\). Hence fifteen blocks suffice and are necessary for 88 through 90 points, and exactly sixteen are needed for 91. Some intervals may be empty. At capacity 33, for example, \(B=V=111\).
@@ -195,9 +200,11 @@ For nonnegative integers \(m,k\) and \(v\ge2\), the following are equivalent.
 Consequently for fifteen such stars and \(k\ge27\) the greatest possible minimum palette size is \(B(k)\).
 \end{theorem}
 
-\proof Work with finite stars, allowing empty stars and repetitions. In a minimum colouring each colour occurs on an edge, since an unused colour can be deleted. If two different colours never occur together in one star, identifying them preserves properness and removes a colour. Therefore every pair of colours occurs on distinct spokes together in some star. The colours present in each star form a block of size at most \(k\).
+\begin{proof}
+Work with finite stars, allowing empty stars and repetitions. In a minimum colouring each colour occurs on an edge, since an unused colour can be deleted. If two different colours never occur together in one star, identifying them preserves properness and removes a colour. Therefore every pair of colours occurs on distinct spokes together in some star. The colours present in each star form a block of size at most \(k\).
 
-Conversely make a different leaf for each point. Star \(i\) consists of the spokes to the points in block \(i\). Every pair of spokes belongs to some common star and shares its centre, so the two spokes need different colours. Colouring by leaf attains \(v\). The final assertion follows from Theorem~\ref{integer}.\fin
+Conversely make a different leaf for each point. Star \(i\) consists of the spokes to the points in block \(i\). Every pair of spokes belongs to some common star and shares its centre, so the two spokes need different colours. Colouring by leaf attains \(v\). The final assertion follows from Theorem~\ref{integer}.
+\end{proof}
 
 \paragraph{What this says for arbitrary graphs.}
 The parameter \(\nu(15)\) in \cite[Definition 2.5]{stars} is precisely the maximum in Theorem~\ref{main} with unit loads. By the asymptotic theorem of Boyadzhiyska, Lang, Lo and Molloy~\cite[Theorem 1.1]{stars}, the worst simultaneous chromatic index for fifteen graphs of maximum degree at most \(\Delta\) is
@@ -373,7 +380,7 @@ With \(X_0=0\), each class carries at most \((3C-A)/3\le19/2\) of \(T_3\). Thus 
 \[
  \sum(m-1)=3,\qquad \sum\binom m2=6 .
 \]
-Equality in \(\binom m2\le2(m-1)\) at every point forces one point of multiplicity four. Thus the four is one of the nine selected types. This proves Theorem~\ref{stable}.\fin
+Equality in \(\binom m2\le2(m-1)\) at every point forces one point of multiplicity four. Thus the four is one of the nine selected types. This proves Theorem~\ref{stable}.\qed
 
 \subsection{The sharp bound and equality}
 Return to the weights at load at most 24. Discard zero weights. If the mass \(W\) is at least 81, multiplying all weights by \(C/24\) gives mass at least \(81C/24>78\). Hence at most nine fours occur. Summing loads, and then summing the four loads on each four, gives
@@ -383,7 +390,7 @@ Return to the weights at load at most 24. Discard zero weights. If the mass \(W\
 \]
 Equality forces nine weights of 5, tight loads and size five for every larger type. Each four meets every other type exactly once. Number the twelve lines as in Section~\ref{grid} and the other three labels in any order. This gives a single permutation of all fifteen labels. A five-set covers the nine points exactly once, so uses a parallel class and two extras. Each line needs \(24-3\cdot5=9\) more weight, giving the row sum. Each extra misses \(36-24=12\), giving the column sum. Absent types have weight zero.
 
-A pair covering with at least two points gives these weights by multiplying multiplicities by \(24/k\). At equality the multiplicity of each four is \(5k/24\), so \(24\mid k\). Conversely at \(k=24n\) take \(n\) copies of each point of the archived design. This proves the ratio and equality assertions.\fin
+A pair covering with at least two points gives these weights by multiplying multiplicities by \(24/k\). At equality the multiplicity of each four is \(5k/24\), so \(24\mid k\). Conversely at \(k=24n\) take \(n\) copies of each point of the archived design. This proves the ratio and equality assertions.\qed
 
 
 ===== integer.tex =====
@@ -423,7 +430,7 @@ On a line of class \(B\), for example, there are \(3x\) copies from its three gr
  u+w+2d+3r\le k,\quad 2d-3r+m+w\le k,\quad 2d-3r+m+u\le k .
 \end{gathered}
 \]
-Direct substitution verifies them. The last three expressions are the loads of \(X,Y,Z\), respectively. Since \(a\) increases by 5 when \(k\) increases by 24, both alternatives in \(B(k)\) increase by 81. For the step from \(k\) to \(k+24\) increase \(x\) by 5, \(d\) by 9 and each of \(m,u,w\) by 3, keeping \(r\) fixed. This adds 81 points and 24 at every label. The construction now proves the lower half of Theorem~\ref{integer} for every \(k\ge27\).\fin
+Direct substitution verifies them. The last three expressions are the loads of \(X,Y,Z\), respectively. Since \(a\) increases by 5 when \(k\) increases by 24, both alternatives in \(B(k)\) increase by 81. For the step from \(k\) to \(k+24\) increase \(x\) by 5, \(d\) by 9 and each of \(m,u,w\) by 3, keeping \(r\) fixed. This adds 81 points and 24 at every label. The construction now proves the lower half of Theorem~\ref{integer} for every \(k\ge27\).\qed
 
 \paragraph{One step beyond doubling.}
 At \(k=48\) two copies of the 81-point design suffice. At 49 the parameters are \(x=10,\ r=1,\ d=19,\ m=10,\ u=w=4\). The nine grid types give 90 points, the ordinary array 72 and the three additional types one each. All fifteen loads are 49. The 165 points attain \(\fl{27\cdot49/8}\).
@@ -606,8 +613,11 @@ The two triples need not be counted. Already \(47>44\), a contradiction. This fi
 
 ===== record.tex =====
 \newpage
-\section{Relation to earlier results and verification}\label{record}
+
+\section*{Related work}\label{record}
 Mills studied coverings with a small number of blocks~\cite{mills}. Hall, Horsley and Stinson~\cite[Lemmas 3.1(b) and 3.4]{data} identify the all-to-all comparison data limit with the reciprocal of the fractional maximum. By their correspondence, the limit for fifteen machines is \(8/27\). The 2011 design already supplied the attainable ratio. Our upper bound applies to every intersecting family on fifteen labels, including real weights on more than fifteen types. The fourteen-block result used in Section~\ref{interval} is the unconditional part of~\cite{previous}.
+
+\section*{Verification}
 
 \paragraph{Proofs and scope.}
 In \texttt{Stars15}, \texttt{Inverse.mass\_max} gives the fractional maximum. For Theorem~\ref{main}, \texttt{Grid.necessity} recovers the labelled grid and \texttt{Grid.converse} constructs every array solution. Setting absent weights to zero, \texttt{Grid.transport} identifies the weights on every subset under one permutation. Theorem~\ref{stable} is \texttt{Envelope.four\_types} on the original support. For eleven fours Lean uses the fractional bound. Appendix~\ref{ranks} gives a separate counting proof.
@@ -617,7 +627,7 @@ The integer results use \texttt{Inverse.divisible}, \texttt{Inverse.build} and \
 \paragraph{Design data.}
 We use the 2010 and 2011 designs of Jan de Heer and Steve Muir in Daniel M. Gordon's archive~\cite{archive} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Section~\ref{grid} groups the 2011 points by type. Section~\ref{sixteen} reweights selected 2010 types and supplies separate remainder rows.
 
-The \href{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.2}{source archive} includes the 26 exact statements, proofs and Python checks. Lean 4.36.0 checked the proofs using only propositional extensionality, classical choice and quotient soundness.
+The \href{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.3}{source archive} includes the 26 exact statements, proofs and Python checks. Lean 4.36.0 checked the proofs using only propositional extensionality, classical choice and quotient soundness.
 
 
 ===== references.bib =====
@@ -770,7 +780,7 @@ Thus \(e_s\ge2\). Since \(2q+9>15-20\delta\), both isolated vertices are clean a
 \[
                          s=31/8-31\delta/6<q ,
 \]
-contradicting~\eqref{qbound}. This closes the last case of Lemma~\ref{sparse}.\fin
+contradicting~\eqref{qbound}. This closes the last case of Lemma~\ref{sparse}.\qed
 
 
 ===== End of source =====

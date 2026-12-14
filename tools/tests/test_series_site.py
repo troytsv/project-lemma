@@ -88,7 +88,8 @@ class SeriesTest(unittest.TestCase):
                 html = pages[ROOT / f"docs/papers/{number}/index.html"].decode()
                 self.assertIn(f'<meta name="description" content="{escape(claim)}">', html)
                 for link in (row["primary_url"], row["proof_url"], "blob/main/editions/README.md",
-                             f'blob/{tag}/{row["folder"]}/PUBLICATION.md', f"{predecessor}.pdf"):
+                             f'blob/{tag}/{row["folder"]}/PUBLICATION.md',
+                             f'/releases/download/{predecessor}/{predecessor}.pdf'):
                     self.assertIn(link, html)
                 self.assertIn("without a new Lean run", html)
                 self.assertNotIn("Tagged proof-module audit", html)
@@ -101,6 +102,8 @@ class SeriesTest(unittest.TestCase):
                     example = "walkthrough.html" if number == "024" else "choices.html"
                     self.assertIn(f'href="{example}"', html)
                     self.assertEqual(pages[ROOT / f"docs/papers/{number}/{example}"], b"Tagged example")
+                    related = "009" if number == "024" else "024"
+                    self.assertIn(f'href="../{related}/"', html)
                 if number in {"005", "026"}:
                     other = "005" if number == "026" else "026"
                     self.assertIn(f'href="../{other}/"', html)

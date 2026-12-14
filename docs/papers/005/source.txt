@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,22 +21,29 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{005}
-\newcommand{\PLversion}{1.0.3}
-\usepackage{amsmath,amssymb}
-\usepackage[hidelinks]{hyperref}
+\newcommand{\PLversion}{1.0.4}
 \hypersetup{pdftitle={Twenty-Two Outcomes for Chomp on Interval-Generated Numerical Semigroups},
   pdfauthor={Troy Valiyaparampil},
   pdfsubject={Chomp on numerical semigroups},
   pdfkeywords={Chomp, numerical semigroups, poset games, minimax, Lean, 91A46, 20M14}}
-\newtheorem{theorem}{Theorem}
 \newcommand{\Spos}{S_{>0}}
-\newcommand{\releaseurl}{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.3}
+\newcommand{\releaseurl}{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.4}
 \newcommand{\sourceurl}{https://github.com/troytsv/project-lemma/tree/interval-semigroup-chomp-v1.0.1/problems/005-interval-semigroup-chomp}
-% Enable only after the complete literal theorem contracts and transitive axioms pass.
-\newif\ifproofgate
-\proofgatetrue
 \title{Twenty-Two Outcomes for Chomp on\\Interval-Generated Numerical Semigroups}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
 \date{13 December 2026}
@@ -52,11 +59,7 @@ infinite game. The proof works with legal suffixes and derives every
 move from the semigroup generators. A separate minimax program rebuilds
 the finite positions as sets of integers and checks 11,313,412 positions
 and 205,457,632 transitions.
-\ifproofgate
 Lean~4 verifies all twenty-two game outcomes.
-\else
-The complete Lean~4 acceptance audit is pending for this draft.
-\fi
 \end{abstract}
 \PLsubjects{Chomp, numerical semigroups, poset games, minimax, proof certificates}{91A46, 20M14}
 
@@ -81,21 +84,12 @@ semigroups and a general decision method
 tested through \(b\). Table~\ref{tab:outcomes} addresses precisely those
 twenty-two bounded entries. An Alice entry specifies a winning
 opening. A Bob entry quantifies over every legal first move.
-\ifproofgate
 \begin{theorem}\label{thm:table}
 For each pair \((a,k)\) listed in Table~\ref{tab:outcomes}, the
 outcome stated there holds for Chomp on
 \(\langle a,\ldots,a+k\rangle\). For an Alice entry, the displayed
 opening is legal and leaves Bob a losing position.
 \end{theorem}
-\else
-\par\medskip
-\noindent\textbf{Statement for release.}
-Subject to the complete Lean audit, the manuscript claims the
-outcome in Table~\ref{tab:outcomes} for each listed \((a,k)\).
-For an Alice entry, the displayed opening is legal and leaves
-Bob a losing position.
-\fi
 
 \newpage
 \begin{table}[!t]
@@ -195,7 +189,22 @@ opening labels alone would not determine the outcomes of all these
 child suffixes. This is the use of repetition in
 \cite[Theorem~6.5]{gmkn}, applied here to explicitly checked windows.
 
-\section{Verification and data availability}
+\section*{Related work}
+
+The contribution is the complete outcome table for the bounded cells
+identified in Table~1. The state encoding, general decidability and
+repeated-window idea are due to Garc\'{i}a-Marco and Knauer.
+Rivero Herrera studies Chomp on ordinal powers.
+His Proposition~4.2 assumes a second-player win on the base poset
+and maximal embedding dimension \cite{rivero}. It gives no verdict
+for the ordinary cases in Table~\ref{tab:outcomes}. The eventual
+parity question in \cite[Conjecture~8.1]{gmkn} concerns unbounded
+families beyond these finite parameters. Historical priority for the
+twenty-two outcomes remains uncertain. For a counterexample to the conjecture, see \href{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0}{Project Lemma, Paper 026}.
+
+\clearpage
+\section*{Verification}
+
 The independent checker regenerates the semigroup by sums of the
 given generators, constructs boards using actual integers, and
 computes each retained move by deletion of its upper set. Each
@@ -225,25 +234,10 @@ The \href{\sourceurl}{versioned source tree} and
 \href{\releaseurl}{release archive} contain the Lean sources, literal contracts, independent checker and
 compressed input manifest. The original SHA-256 is checked after
 decompression for each of the twenty-two inputs.
-\ifproofgate\else
-The links identify the planned release artifacts for this local draft.
-\fi
-
-
-\section{Scope and prior work}
-The contribution is the complete outcome table for the bounded cells
-identified in Table~1. The state encoding, general decidability and
-repeated-window idea are due to Garc\'{i}a-Marco and Knauer.
-Rivero Herrera studies Chomp on ordinal powers.
-His Proposition~4.2 assumes a second-player win on the base poset
-and maximal embedding dimension \cite{rivero}. It gives no verdict
-for the ordinary cases in Table~\ref{tab:outcomes}. The eventual
-parity question in \cite[Conjecture~8.1]{gmkn} concerns unbounded
-families beyond these finite parameters. Historical priority for the
-twenty-two outcomes remains uncertain. For a counterexample to the conjecture, see \href{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0}{Project Lemma, Paper 026}.
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex computed the outcomes, developed the suffix and certificate proofs, wrote the Lean formalization and drafted the paper. Separate Codex sessions checked the certificates.
 
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

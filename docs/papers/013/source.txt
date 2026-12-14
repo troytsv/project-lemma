@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,15 +21,23 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
-% End Project Lemma series layout
-\newcommand{\PLnumber}{013}
-\newcommand{\PLversion}{6.0.3}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 6.0.3},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, 05B05, 05B20}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{013}
+\newcommand{\PLversion}{6.0.4}
+\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 6.0.4},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, 05B05, 05B20}}
 \newcommand{\HH}{\mathcal H}
 \newcommand{\DD}{\mathcal D}
 \title{Halving and Intersection Restrictions\\for Triple Designs on Sixteen Points}
@@ -287,13 +295,16 @@ Suppose $\DD$ is \emph{any} simple $3$-$(16,7,5)$ design. Under a uniformly rand
 \]
 For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a simple index-ten design containing $\DD$. Thus unrestricted existence is equivalent to existence of a halvable simple index-ten host. Theorem~\ref{thm:main} removes one isomorphism class of hosts, and Theorems~\ref{thm:four}--\ref{thm:adjacent-obstruction} give necessary conditions on any candidate half. The adjacent bisections can be fixed by relabelling before searching for blocks, and the displayed joint profile can be omitted from that search. The existence question remains open.
 
-\section*{Verification and data availability}
+\section*{Verification}
+
 Lean~4 checks the physical point and block statements in the host, intersection, bisection and pentagon theorems, including the new block-intersection bound and injectivity after deletion, the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, the diagonal and off-diagonal equations underlying \eqref{eq:gram}, and the bounded fractional witness on actual point sets. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the four overlap profiles, the affine calculations, bisection weights, labelled path extensions, signed pentagon certificate and all 560 equations of the fractional witness. The reduction to Lee distance is checked on physical blocks. Polak's code classification and Eslami's integral extension calculation are cited results. Historical priority for the application-specific results remains unresolved.
 
-The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.3}{source archive} includes the theorem statements, Lean proofs, replay instructions and the \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v5.0.0/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{fractional witness}.
+The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.4}{source archive} includes the theorem statements, Lean proofs, replay instructions and the \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v5.0.0/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{fractional witness}.
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and requested formal verification. AI systems in OpenAI Codex identified the source construction, developed the arguments, found the rational completion, wrote the checkers and Lean proofs, and drafted the paper. GPT-6.2 Sol contributed to the earlier enumerations and proofs.
 
+\clearpage
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

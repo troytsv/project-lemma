@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,16 +21,23 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
-% End Project Lemma series layout
-\newcommand{\PLnumber}{001}
-\newcommand{\PLversion}{1.0.2}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={The First Mills Number on Fourteen Vertices: The q = 3 Case of F\"uredi's Conjecture},pdfauthor={Troy Valiyaparampil}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{001}
+\newcommand{\PLversion}{1.0.3}
+\hypersetup{pdftitle={The First Mills Number on Fourteen Vertices: The q = 3 Case of F\"uredi's Conjecture},pdfauthor={Troy Valiyaparampil}}
 \newcommand{\F}{\mathcal F}
 \newcommand{\G}{\mathcal G}
 \title{The First Mills Number on Fourteen Vertices:\\The \(q=3\) Case of F\"uredi's Conjecture}
@@ -322,8 +329,9 @@ applications of a single inequality. The ten pairs appear in the linked
 \href{https://github.com/troytsv/project-lemma/blob/mills-14-v1.0.0/problems/001-mills-number-14/results/ten-exact.csv}{supplementary table} alongside the full machine-readable comparison. The dated comparison does not
 establish priority for individual covering numbers.
 
-\section{Formal verification and data availability}
-Lean~4.24.0 verifies the two forms of Theorem~\ref{thm:main} over
+\section*{Verification}
+
+The original Lean~4.24.0 proof verifies the two forms of Theorem~\ref{thm:main} over
 real-valued weights. The two main declarations, in namespace
 \texttt{L14}, are
 \begin{center}\small\ttfamily
@@ -340,7 +348,7 @@ also checked in Lean, including the attaining block systems.
 The transitive dependencies of the principal theorems use only
 propositional extensionality, classical choice, and quotient soundness.
 
-The \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.2}{source archive} contains the Lean proofs, the pinned library manifest, the covering certificates and instructions for a clean replay. Separate Python verifiers enumerate
+The \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.3}{source archive} contains the Lean proofs, the pinned library manifest, the covering certificates and instructions for a clean replay. Separate Python verifiers enumerate
 the 2,346 pairs in Barker's covering and the 2,415 pairs in the
 fifteen-block covering of 70 points. The archive and code for the former
 are linked by an explicit permutation of the fourteen block indices.
@@ -350,6 +358,8 @@ The archive includes the Lean 4.36.0 port.
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the project and requested formal verification. AI systems in OpenAI Codex helped select the problem, developed the arguments, ran the searches, wrote the Lean proofs and drafted the paper.
 
+\clearpage
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
@@ -404,7 +414,7 @@ The archive includes the Lean 4.36.0 port.
 }
 @misc{gordon,
   author = {Gordon, Daniel M.}, title = {{La Jolla Coverings Repository}},
-  year = {2026}, howpublished = {Version 1.2.1, 10 November 2026},
+  year = {2026}, howpublished = {Version 1.2.1, 10 November},
   doi = {10.5281/zenodo.24119701},
   note = {\href{https://doi.org/10.5281/zenodo.24119701}{doi:10.5281/zenodo.24119701}}
 }
@@ -422,7 +432,7 @@ The archive includes the Lean 4.36.0 port.
 @misc{canli,
   author = {Canli, Arhan},
   title = {Covering design with 15 blocks for {$C(70,21,2)$}},
-  year = {2026}, howpublished = {Quantavane, 22 October 2026},
+  year = {2026}, howpublished = {Quantavane, 22 October},
   note = {\url{https://quantavane.com/results/coverings/c-70-21-2/}}
 }
 

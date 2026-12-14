@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,15 +21,25 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{009}
-\newcommand{\PLversion}{1.0.3}
-\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\PLversion}{1.0.4}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
-\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Longest Zebra Paths on Four Exceptional Rectangular Boards},pdfauthor={Troy Valiyaparampil}}
-\newtheorem{theorem}{Theorem}
 \title{Longest Zebra Paths on Four\\Exceptional Rectangular Boards}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
 \date{13 December 2026}
@@ -204,7 +214,7 @@ coordinate differences of every consecutive pair. Their sizes are
 one less than the excluded sizes in the table, proving
 Theorem~\ref{thm:main}.
 
-\section{Verification and scope}
+\section*{Verification}
 
 A SAT search found the paths and candidate cuts. Rational linear
 feasibility supplied vertex and cut weights, which were scaled to
@@ -214,17 +224,14 @@ its application to each full board or possible omission. No SAT or
 linear solver runs in the proof replay.
 The \href{https://github.com/troytsv/project-lemma/tree/zebra-paths-v1.0.0/problems/009-zebra-paths}{tagged source}
 contains the proof, finite data and replay instructions.
-The \href{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.3}{release}
+The \href{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.4}{release}
 includes the manuscript and source archive.
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex helped select the problem, searched for paths, developed the proofs, wrote the Lean formalization and drafted the paper.
 
-\begingroup\small
-\let\lemmaorigbibliography\thebibliography
-\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}
 
 

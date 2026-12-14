@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,14 +21,24 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{004}
-\newcommand{\PLversion}{2.0.4}
-\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\PLversion}{2.0.5}
 \DeclareMathSizes{10}{10}{8}{7}
-\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Five-Point Reflection Growth and a Uniform Prime Cutoff for Critical Restricted Sumsets},pdfauthor={Troy Valiyaparampil},pdfkeywords={11B13, 11B30, restricted sumsets, critical pairs, sums of dilates, rectification}}
-\newtheorem{theorem}{Theorem}
 \newcommand{\Fp}{\mathbb F_p}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\rsum}{\mathbin{\widehat{+}}}
@@ -337,7 +347,7 @@ The endpoint reduction gives \(|\R(B)|\le3\ell-1\), contrary to
 Theorem~\ref{thm:uniform}.
 \end{proof}
 
-\section{Related results and verification}
+\section*{Related work}
 
 The cardinality cutoff used in Theorem~\ref{thm:uniform} also follows
 from earlier small-doubling theory. If \(|2\cdot B-B|\le3|B|\),
@@ -376,6 +386,8 @@ There \(p=3\ell-1\) excludes the five-point and explicit large-prime
 cases. The reflection bounds cover the uniform-cutoff and model cases.
 Priority for the sharp five-point reflection bounds remains undetermined.
 
+\section*{Verification}
+
 The accompanying Lean sources implement the affine normalization,
 small-prime enumeration, certificate checker and soundness proof,
 defect reduction, integer expansion, six-box transfer, and
@@ -387,18 +399,15 @@ Both arguments preserve the required reflection cardinality.
 The \href{https://github.com/troytsv/project-lemma/tree/sparse-critical-sumsets-v2.0.2/problems/004-sparse-critical-sumsets}{tagged source}
 contains the theorem contracts, toolchain and replay instructions,
 certificate generator, and independent Python checks. The
-\href{https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.4}{release}
+\href{https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.5}{release}
 include the PDF, source archive, and checksums.
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex reviewed prior work, developed the proof, generated the certificates, wrote the Lean formalization and drafted the paper.
 
-\begingroup\small
-\let\lemmaorigbibliography\thebibliography
-\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}%
-  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
+\clearpage
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}
 
 

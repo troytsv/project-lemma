@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,15 +21,26 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{020}
-\newcommand{\PLversion}{2.0.2}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
-\usepackage[hidelinks]{hyperref}
+\newcommand{\PLversion}{2.0.3}
+\usepackage{booktabs}
 \hypersetup{pdftitle={Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases},
   pdfauthor={Troy Valiyaparampil},
   pdfkeywords={difference basis, dihedral group, one-overlap factorization, cyclic convolution, Lean}}
-\newtheorem{theorem}{Theorem}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\F}{\mathbb F}
 \newcommand{\card}[1]{\lvert #1\rvert}
@@ -452,7 +463,8 @@ classification of Kreher, Li and Stinson covers abelian group orders
 at most $34$ \cite[\S4]{KLSComp}, outside the underlying cyclic orders
 $49$, $169$ and $961$ in Theorem~\ref{thm:overlap}.
 
-\section{Verification and data availability}
+\section*{Verification}
+
 Lean 4.36.0 checks the two-coset exclusion for actual rotations and
 reflections, both order-$50$ witnesses, and both orientations of the
 order-$18$ example. The one-overlap formalization connects the physical
@@ -466,7 +478,7 @@ normalized first profiles. The physical exclusion uses only
 The \href{https://github.com/troytsv/project-lemma/tree/\releasetag/problems/020-dihedral-two-coset-obstruction}{version 2.0.0 source tree}
 contains the Lean source, theorem contracts, replay instructions and
 independent checkers. The
-\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.2}{release}
+\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.3}{release}
 provides the PDF, source archive and checksums. The
 \href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v1.0.0}{previous release}
 preserves the original two-coset paper. Historical priority for the
@@ -474,7 +486,7 @@ two-coset theorem remains undetermined.
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set its scope. AI systems in OpenAI Codex reviewed prior work, developed the arguments, ran the computational checks, wrote the Lean formalization and drafted the paper.
 
-\small
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

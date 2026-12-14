@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,16 +21,25 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
-% End Project Lemma series layout
-\newcommand{\PLnumber}{008}
-\newcommand{\PLversion}{1.0.3}
 \usepackage{amsmath,amssymb,amsthm}
-\DeclareMathSizes{10}{10}{8}{7}
-\DeclareMathSizes{10.95}{10.95}{8}{7}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step},pdfauthor={Troy Valiyaparampil}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{008}
+\newcommand{\PLversion}{1.0.4}
+\DeclareMathSizes{10}{10}{8}{7}
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\hypersetup{pdftitle={Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step},pdfauthor={Troy Valiyaparampil}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\gap}{\operatorname{gap}}
 \newcommand{\vg}{\chi_v^g}
@@ -184,7 +193,7 @@ The finite lists cover the admissible odd orders up to \(23,35,47\).
 Inserting at these three orders covers all larger odd orders at the
 corresponding steps and completes Theorem~\ref{thm:small}.
 
-\section{Scope and verification}
+\section*{Related work}
 
 Sundarrajan and Murugan already cover non-bipartite \(P(n,k)\) with
 \(5\mid n\) and \(5\nmid k\), and they cover \(n=3k\) for
@@ -195,17 +204,6 @@ above. The later \href{https://github.com/troytsv/project-lemma/releases/tag/pet
 proves Sundarrajan and Murugan's conjecture for every admissible
 pair \((n,k)\). Historical priority for those ranges remains
 undetermined.
-
-Lean~4.36.0 checks both results on the finite simple graph,
-including the neighbour-range rule, the upper bound and the odd-cycle
-lower bound. Label values \(0,1,2\) in the finite Lean words
-correspond to \(1,2,3\) above by adding one, which leaves every
-gap unchanged. The solver generated candidate words, and the
-finite checks in Lean verify them directly.
-The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.1/problems/008-petersen-gap-labellings}{tagged source}
-contains the formal declarations, theorem contracts and replay
-instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.3}{release}
-includes the manuscript and source archive.
 
 \section*{Appendix. Witnesses for steps three, five and seven}
 
@@ -271,14 +269,24 @@ These three words start the insertions.
 \end{tabular}
 \end{center}
 
+\section*{Verification}
+
+Lean~4.36.0 checks both results on the finite simple graph,
+including the neighbour-range rule, the upper bound and the odd-cycle
+lower bound. Label values \(0,1,2\) in the finite Lean words
+correspond to \(1,2,3\) above by adding one, which leaves every
+gap unchanged. The solver generated candidate words, and the
+finite checks in Lean verify them directly.
+The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.1/problems/008-petersen-gap-labellings}{tagged source}
+contains the formal declarations, theorem contracts and replay
+instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.4}{release}
+includes the manuscript and source archive.
+
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex helped select the problem, searched for labellings, developed the argument, wrote the Lean proofs and drafted the paper.
 
-\begingroup\small
-\let\lemmaorigbibliography\thebibliography
-\renewcommand{\thebibliography}[1]{\lemmaorigbibliography{#1}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}
 
 

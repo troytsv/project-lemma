@@ -1,5 +1,5 @@
 ===== paper.tex =====
-% Project Lemma series layout 1
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
 \makeatletter
@@ -21,20 +21,29 @@
   \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
 \setlength{\parindent}{1.2em}
 \raggedbottom
-% End Project Lemma series layout
-\newcommand{\PLnumber}{002}
-\newcommand{\PLversion}{2.0.2}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{
-  pdftitle={Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)},
-  pdfauthor={Troy Valiyaparampil},
-  pdfsubject={Project Lemma Problem 002, version 2.0.2},
-  pdfkeywords={covering designs, pair coverings, extremal set theory, computer-assisted proofs}
-}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{002}
+\newcommand{\PLversion}{2.0.3}
+\usepackage{booktabs}
+\hypersetup{
+  pdftitle={Pair Coverings at Ratio 3/10: The Exact Value of C(40, 12, 2)},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Project Lemma Problem 002, version 2.0.3},
+  pdfkeywords={covering designs, pair coverings, extremal set theory, computer-assisted proofs}
+}
 \title{Pair Coverings at Ratio 3/10:\\The Exact Value of \(C(40, 12, 2)\)}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
 \date{13 December 2026}
@@ -78,6 +87,7 @@ The two-double case has a borderline argument for choosing five types that meet 
 \begin{theorem}[Marked-five reduction]\label{marked}
 A forty-point covering by at most fifteen blocks of size at most twelve exists if and only if at least one of eight fixed residual designs on 33 points is feasible.
 \end{theorem}
+\begin{proof}
 Choose five distinct rank-four types meeting pairwise in exactly one coordinate, with two of them doubled and marked. Lean proves that every full fifteen-block cover contains such a family. The two doubles contribute four physical points and the other three types contribute three points, giving seven fixed points. The choice of the five types uses the excess bounds together with the single-intersection and anchor reductions; the proof allows the three other types to have twins elsewhere in the covering.
 
 A coordinate meeting at least two of the five types gives a clique on the corresponding line indices. These cliques partition the ten line pairs. The enumeration chooses the clique covering the first uncovered pair and recurses on the remaining pairs. It checks all 32 clique partitions. The partition with all five types through one coordinate would require that coordinate and fifteen different private coordinates, so it cannot occur. For each remaining partition, row size four fixes the singleton counts and the fifteen-coordinate total fixes the empty count. The action permutes the two marked lines and independently permutes the other three. Lean checks the nine resulting classes, including coverage, coordinate transport and inequivalence of representatives.
@@ -89,7 +99,9 @@ For each of the eight surviving layouts, let \(R_1,\ldots,R_5\) be its five type
  c_i = 12 - 2[\,i\in R_1\,] - 2[\,i\in R_2\,]
        - \sum_{j=3}^5 [\,i\in R_j\,].
 \]
-The residual design asks for fifteen indexed subsets \(D_i\) of a 33-point set, with \(|D_i|\le c_i\). Every pair of residual points must occur together in some \(D_i\), and every residual point must belong to at least one \(D_i\) with \(i\in R_j\) for each \(j\). Removing the seven marked points from a normalized cover gives these conditions. Conversely, put the marked points back according to their prescribed types. The capacities, the residual pair conditions and the five per-point conditions give a covering. The five types meet pairwise, and each pair of twins shares its entire type. This covers every pair of marked points. The eight residual instances are a verified exact reduction. Theorem~\ref{main} makes all eight infeasible by this equivalence.
+The residual design asks for fifteen indexed subsets \(D_i\) of a 33-point set, with \(|D_i|\le c_i\). Every pair of residual points must occur together in some \(D_i\), and every residual point must belong to at least one \(D_i\) with \(i\in R_j\) for each \(j\). Removing the seven marked points from a normalized cover gives these conditions. Conversely, put the marked points back according to their prescribed types. The capacities, the residual pair conditions and the five per-point conditions give a covering. The five types meet pairwise, and each pair of twins shares its entire type. This covers every pair of marked points.
+\end{proof}
+The eight residual instances are a verified exact reduction. Theorem~\ref{main} makes all eight infeasible by this equivalence.
 
 \paragraph{The exact-five cases.}
 With exactly five doubled types, forgetting the marks gives four normalized cores. The even-degree core is impossible by the counting argument above. In the other three cores, ten fixed points from the doubles would require at least ten additional distinct singleton low rows. Lean verifies packing certificates that rule out all three selections. Each proof uses a complete initial set of candidates, explicit symmetry transports and necessary incidence constraints. Thus a full cover would have at most four doubled types. The same upper bound holds when blocks have size at most twelve. To fill undersized blocks, reserve both copies of every doubled type and add only unreserved points. The capacity-twelve bound of six leaves at least twenty-eight points unreserved. Pair coverage and each reserved incidence row are preserved. The lower bound of two is stated for full blocks.
@@ -219,7 +231,10 @@ With exactly one doubled low type, the separate population argument forces twent
 \begin{theorem}
 Let two disjoint sets have sizes \(16s\) and \(20s\), with \(s>0\). Cover every cross pair by blocks of total size at most \(12s\). The minimum number of blocks is nine if \(3\mid s\), and ten otherwise.
 \end{theorem}
-A block meeting the two sides in \(a,b\) points covers \(ab\le36s^2\) cross pairs, so at least nine are needed. In the nine-block case, write \(b_i\) for the second-side occupancies. The area bound gives \(\sum_i(b_i-6s)^2\le4s^2\). Two blocks together cannot cover the first side: their first-side sizes sum to at most \((12+\sqrt 8)s<16s\). Every second-side point therefore lies in at least three blocks, so \(\sum_i(b_i-6s)\ge6s\). Equality is forced by Cauchy--Schwarz. Each second-side occupancy equals \(20s/3\); the area bound forces each first-side occupancy to be \(16s/3\) and every cross pair to occur once. This requires \(3\mid s\). The equal \(3\)-by-\(3\) grid attains nine when divisible. A \(2\)-by-\(5\) grid with part sizes \(8s\) and \(4s\) attains ten in the remaining cases. The block model, bounds, equality conditions and constructions are verified in \texttt{BipartiteExact.lean}. Additive input capacities and grid constructions also occur in the mapping-schema literature \cite{afrati,koumarelas}.
+\begin{proof}
+A block meeting the two sides in \(a,b\) points covers \(ab\le36s^2\) cross pairs, so at least nine are needed. In the nine-block case, write \(b_i\) for the second-side occupancies. The area bound gives \(\sum_i(b_i-6s)^2\le4s^2\). Two blocks together cannot cover the first side: their first-side sizes sum to at most \((12+\sqrt 8)s<16s\). Every second-side point therefore lies in at least three blocks, so \(\sum_i(b_i-6s)\ge6s\). Equality is forced by Cauchy--Schwarz. Each second-side occupancy equals \(20s/3\); the area bound forces each first-side occupancy to be \(16s/3\) and every cross pair to occur once. This requires \(3\mid s\). The equal \(3\)-by-\(3\) grid attains nine when divisible. A \(2\)-by-\(5\) grid with part sizes \(8s\) and \(4s\) attains ten in the remaining cases.
+\end{proof}
+The file \texttt{BipartiteExact.lean} verifies the block model, bounds, equality conditions and constructions. Additive input capacities and grid constructions also occur in the mapping-schema literature \cite{afrati,koumarelas}.
 
 \section{The entire ratio family}\label{family}
 The fourteen-block bound \(7v\le23k\) \cite{mills14} gives \(C(10s,3s,2)\ge15\) for all positive \(s\). At \(s=1\) each point must lie in at least five triples. The twelve affine lines on nine points, together with five triples through a tenth point pairing it with all nine old points, meet the resulting lower bound of seventeen. At \(s=2\) a fifteen-block covering would double to a forty-point covering in which every point has a distinct twin with the same type. This contradicts the formally proved existence of a low point whose type occurs only once. Together with the known construction, this proves the historical twenty-point value in Lean without assuming the forty-point optimum.
@@ -247,17 +262,21 @@ A complementary reduction describes four residual covering problems. Remove the 
 
 Each graph admits a twelve-block cover. The equal-pair example comes from removing four blocks of the historical doubled construction. Point exchanges give covers of the other three graphs. Conversely, lifting any residual cover with \(b\) blocks gives \(4+b\) blocks on forty points, so the verified fourteen-block lower bound gives \(b\ge11\). The separate residual bounds give eleven or twelve. With the forty-point exclusion, the minimum is twelve in each case.
 
-\section{Verification, provenance and priority}
-The top-level module \texttt{Problem002.lean} proves the fifteen-block exclusion, the forty-point equality and the full ratio classification. The independent statement contracts check the capacity-twelve indexed model, its agreement with the usual covering number, and every positive scale in the family. The module \texttt{OriginalFrameFinal.lean} proves the exclusion again by combining the exchange-forest bounds with the \(13/70\) weighted inequality. The scaled cross-pair optimum and its equality conditions have a separate proof in \texttt{BipartiteExact.lean}. Lean 4.36.0 checks the proof terms. The axiom audit permits \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separately implemented conventional search cross-checks the finite exclusion.
+\section*{Related work}
 
 Replication and excess-matrix methods have established precedents \cite{horsley,greig}; Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. We found no earlier exact result at \((40,12,2)\) or classification in this form. The full texts of Todorov's 1986 proceedings paper and 1989 article \cite{todorov86,todorov89} and of Mills's 1979 paper \cite{mills79} were unavailable for this review. Historical priority remains open. The area argument and grid model have precedents. We located no earlier exact divisibility classification for arbitrary subsets with these parameters.
 
-\paragraph{Data availability.} The \href{https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.2}{source archive} contains the Lean proofs, dependency manifest, certificates, independent replay programs, source audit and build instructions. The published Problem 001 proof used here is available at its tagged release \cite{mills14}.
+\section*{Verification}
+
+The top-level module \texttt{Problem002.lean} proves the fifteen-block exclusion, the forty-point equality and the full ratio classification. The independent statement contracts check the capacity-twelve indexed model, its agreement with the usual covering number, and every positive scale in the family. The module \texttt{OriginalFrameFinal.lean} proves the exclusion again by combining the exchange-forest bounds with the \(13/70\) weighted inequality. The scaled cross-pair optimum and its equality conditions have a separate proof in \texttt{BipartiteExact.lean}. Lean 4.36.0 checks the proof terms. The axiom audit permits \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separately implemented conventional search cross-checks the finite exclusion.
+
+The \href{https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.3}{source archive} contains the Lean proofs, dependency manifest, certificates, independent replay programs, source audit and build instructions. The published Problem 001 proof used here is available at its tagged release \cite{mills14}.
 
 \paragraph{Contributions.} Troy Valiyaparampil selected the problem and requested independent checks. AI systems in OpenAI Codex developed the proofs, designed and ran the enumerations, wrote the Lean formalizations and drafted the paper. Separate Codex sessions reviewed the search reductions and closing argument.
 
+\clearpage
+\PLreferences
 \begin{thebibliography}{10}
-\small\setlength{\itemsep}{2pt plus .3pt}
 \bibitem{gkp} Daniel M. Gordon, Oren Patashnik and Greg Kuperberg, \emph{New constructions for covering designs}, Journal of Combinatorial Designs 3(4) (1995), 269--284, Table II. \href{https://doi.org/10.1002/jcd.3180030404}{DOI}.
 \bibitem{greig} Malcolm Greig, Ben Pak Ching Li and G. H. J. van Rees, \emph{Covering designs on 13 blocks revisited}, Utilitas Mathematica 70 (2006), 221--261. \href{https://utilitasmathematica.com/index.php/Index/article/view/419}{Publisher record}.
 \bibitem{horsley} Daniel Horsley, \emph{Generalising Fisher's inequality to coverings and packings}, Combinatorica 37(4) (2017), 673--696. \href{https://doi.org/10.1007/s00493-016-3326-9}{DOI}.

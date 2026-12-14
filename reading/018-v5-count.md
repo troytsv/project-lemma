@@ -1,6 +1,6 @@
 # Why can’t exactly ten four-element patterns survive?
 
-[Problem 018, version 5.0.2, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.2/fourteen-block-deficits-v5.0.2.pdf#page=5) uses fourteen labels, one per block. A pattern lists the blocks containing a point. Every two patterns intersect. We use the positive weights after the reduction on page 4. Their sum is at least 1320, and the load at each label (the weight of patterns containing it) is at most 405.
+[Problem 018, version 5.0.3, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.3/fourteen-block-deficits-v5.0.3.pdf#page=5) uses fourteen labels, one per block. A pattern lists the blocks containing a point. Every two patterns intersect. We use the positive weights after the reduction on page 4. Their sum is at least 1320, and the load at each label (the weight of patterns containing it) is at most 405.
 
 Every pattern has at least four labels, since its loads together count all the weight and $3\cdot405<1320$. Suppose exactly ten patterns have size four. Call these ten **rows**.
 
@@ -38,4 +38,4 @@ This excludes exactly ten rows. The reduction to small support and the other row
 
 *Prepared by OpenAI Codex. No human review of this note.*
 
-Earlier editions · [Problem 018, version 5.0.1, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.1/fourteen-block-deficits-v5.0.1.pdf#page=5) · [Problem 018, version 5.0.0, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.0/fourteen-block-deficits-v5.0.0.pdf#page=5)
+Earlier editions · [Problem 018, version 5.0.2, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.2/fourteen-block-deficits-v5.0.2.pdf#page=5) · [Problem 018, version 5.0.1, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.1/fourteen-block-deficits-v5.0.1.pdf#page=5) · [Problem 018, version 5.0.0, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fourteen-block-deficits-v5.0.0/fourteen-block-deficits-v5.0.0.pdf#page=5)
