@@ -1,0 +1,94 @@
+version: "v0.4"
+project:
+  name: "Nut Graphs of Order 19n with Two Vertex Orbits and Three Edge Orbits"
+  description: >-
+    For each odd integer n at least three there exists a simple graph on
+    19n vertices with a one-dimensional real adjacency kernel generated
+    by a nowhere-zero vector. Its full automorphism group has exactly
+    two vertex orbits and three orbits on unordered edges. The proof uses
+    an odd cycle and the triangle and rook fibres in the construction
+    of Rozman and Šparl.
+  authors: ["Troy Valiyaparampil"]
+  responsible_maintainers: ["Troy Valiyaparampil"]
+  license: MIT
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C50, 05C25, 05C76]
+sources:
+  - title: "Nut Graphs of Order 19n with Two Vertex Orbits and Three Edge Orbits"
+    authors: ["Troy Valiyaparampil"]
+    type: paper
+    relationship: formalizes
+    id: https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-19n-v1.0.4
+    location: https://troytsv.github.io/project-lemma/papers/006/
+    note: >-
+      Theorem 1 of Paper 006 gives the graph and its properties. The paper
+      and the formal proof appeared together. The comparison asks for
+      existence, with the explicit graph used as a witness.
+  - title: "On nut graphs with two vertex and three edge orbits"
+    authors: ["Ksenija Rozman", "Primož Šparl"]
+    type: paper
+    relationship: adapts
+    id: https://doi.org/10.7151/dmgt.2634
+    location: https://arxiv.org/html/2508.17842v2
+    note: >-
+      Construction 6, Proposition 7 and Theorem 10 in the journal
+      correspond to Construction 3.3, Proposition 3.4 and Theorem 3.7
+      in arXiv v2. The authors suggest further arc-transitive fibres
+      in section 5. The triangle and 4-by-4 rook fibres give a direct
+      specialization of their theorem. The Lean proof checks this
+      instance directly, without assuming the general theorem.
+  - title: "Vertex and edge orbits in nut graphs"
+    authors: ["Nino Bašić", "Patrick W. Fowler", "Tomaž Pisanski"]
+    type: paper
+    relationship: background
+    id: https://doi.org/10.37236/12619
+    note: "Conjecture 24 concerns all nonprime orders at least nine."
+related_formalizations:
+  - id: https://github.com/troytsv/project-lemma/tree/a7c26300fd39412d0680d2f9af8941a2a9190a9f/problems/006-nut-graphs-order-19n/formal
+    relationship: adapts
+    note: >-
+      The six Project Lemma proof modules are included here with
+      namespaced imports and public module headers. The Challenge
+      and Solution state the conclusion using Mathlib definitions.
+status:
+  scope: >-
+    The compared theorem covers every odd n at least three. The list of
+    fifteen orders from Table 5 is a separate corollary. This family
+    alone does not settle Conjecture 24. The Challenge has one intentional
+    exercise. The Solution and its proof modules have no proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Lean 4.36.0, Mathlib, Lake and Python."
+  notes: >-
+    Troy Valiyaparampil directed the investigation. OpenAI Codex helped
+    select the problem, tested constructions, developed the proof, wrote
+    the Lean formalization, drafted the paper and prepared this package.
+fidelity:
+  divergences: >-
+    The statement extracts the existence conclusion of Theorem 1.
+    It expresses the real kernel by adjacency sums and counts orbits by
+    surjective labels that agree exactly on pairs related by some graph
+    automorphism. The witness and the kernel generator are in the proof.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    The release includes Lean statement checks and separate finite graph
+    computations. Historical priority remains undetermined. No human
+    referee report is claimed.
+alignment:
+  namespace: Nut006Comparator
+  statements:
+    - source: "Theorem 1, existence consequence"
+      lean: Nut006Comparator.family
+      module: Nut006Comparator.Solution
+      status: proved
+acknowledgements: >-
+  Ksenija Rozman and Primož Šparl for the graph construction and criterion,
+  and Nino Bašić, Patrick W. Fowler and Tomaž Pisanski for Conjecture 24.
