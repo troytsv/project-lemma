@@ -1,5 +1,35 @@
 # Problem 014 publication record
 
+## Version 1.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.5/dihedral-difference-bases-242-v1.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.5/dihedral-difference-bases-242-v1.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.4)
+
+Figure 1 shows how two gaps constrain the overlap of intervals. The table gives the progression bounds. The conclusion distinguishes the coset minimum from the unrestricted problem. The results and Lean proofs are unchanged from v1.0.4.
+
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.4/dihedral-difference-bases-242-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.4/dihedral-difference-bases-242-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 10 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/014-dihedral-difference-bases-242/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851907/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.3/dihedral-difference-bases-242-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.3/dihedral-difference-bases-242-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 10 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/014-dihedral-difference-bases-242/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851907/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.2/dihedral-difference-bases-242-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/dihedral-difference-bases-242-v1.0.2/dihedral-difference-bases-242-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision debb65bd](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/014-dihedral-difference-bases-242/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851907/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 A circle diagram explains the gap argument for an interval enclosure. At order 242 the required deficit sums total 60, exceeding the available 46.

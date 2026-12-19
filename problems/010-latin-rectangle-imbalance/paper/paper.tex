@@ -1,14 +1,74 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{010}
+\newcommand{\PLversion}{1.0.4}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={A Uniform Cubic Lower Bound for Latin Rectangle Imbalance},pdfauthor={Troy Valiyaparampil}}
-\newtheorem{theorem}{Theorem}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={A Uniform Cubic Lower Bound for Latin Rectangle Imbalance},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A signed cut argument giving the same cubic leading constant for every fixed number of rows in a Latin rectangle.},
+  pdfkeywords={Latin rectangle, spatial balance, cut metric, taxicab distance, MSC 05B15, 05C12}}
 \title{A Uniform Cubic Lower Bound for\\Latin Rectangle Imbalance}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{19 December 2026}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -23,10 +83,7 @@ energy nonnegative. The chosen row alone supplies the cubic term.
 The finite inequality and its rational epsilon form are formalized
 in Lean.
 \end{abstract}
-
-\noindent\textbf{Keywords}\quad Latin rectangle, spatial balance,
-cut metric, taxicab distance\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B15, 05C12
+\PLsubjects{Latin rectangle, spatial balance, cut metric, taxicab distance}{05B15, 05C12}
 
 \section{Rectangle imbalance}
 
@@ -69,7 +126,8 @@ there is an integer \(N\) such that for every \(n\ge N\) and every
 
 \section{Signed row energy}
 
-Take rational weights \(x_u\) with \(\sum_u x_u=0\), and let
+The aim is to make one row contribute a cubic term without
+letting the other rows cancel it. Take rational weights \(x_u\) with \(\sum_u x_u=0\), and let
 \(p\) be a row permutation. Use ordered pairs to define
 \[
  E_p(x)=-\sum_{u,v}x_u x_v|p(u)-p(v)|.
@@ -105,6 +163,62 @@ The cut identity and the sum of squares give
  \end{cases}
 \end{equation}
 
+For example, take \(p_1(u)=u\) and \(p_2(u)=(u+1)\bmod5\).
+At cut \(2\), the first row has accumulated two positive weights,
+whereas the second has one of each sign. Squaring the heights in
+Figure~\ref{fig:cuts} and doubling gives \(E_1=20\) and \(E_2=6\).
+
+\begin{figure}[!htb]
+\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(444,99)
+\PLat{102}{93}{Row \(1\), symbols in column order}
+\PLbar{18}{64}{34}{16}{ice}\PLat{35}{72}{\(0\)}
+\PLat{17}{7}{\(0\)}
+\PLbar{54}{64}{34}{16}{ice}\PLat{71}{72}{\(1\)}
+\PLat{53}{7}{\(1\)}
+\put(0,0){\PLpaint{sea}{\linethickness{1.15pt}\qbezier(17,30)(35,36.5)(53,43)}}
+\PLbar{90}{64}{34}{16}{ice}\PLat{107}{72}{\(2\)}
+\PLat{89}{7}{\(2\)}
+\put(0,0){\PLpaint{sea}{\linethickness{1.15pt}\qbezier(53,43)(71,49.5)(89,56)}}
+\PLbar{126}{64}{34}{16}{ice}\PLat{143}{72}{\(3\)}
+\PLat{125}{7}{\(3\)}
+\put(0,0){\PLpaint{sea}{\linethickness{1.15pt}\qbezier(89,56)(107,56)(125,56)}}
+\PLbar{162}{64}{34}{16}{ice}\PLat{179}{72}{\(4\)}
+\PLat{161}{7}{\(4\)}
+\put(0,0){\PLpaint{sea}{\linethickness{1.15pt}\qbezier(125,56)(143,49.5)(161,43)}}
+\PLbar{12}{30}{160}{.45}{sea}\PLat{184}{7}{\(r\)}
+\PLdot{17}{30}{sea}{4}\PLat{17}{38}{\scriptsize \(0\)}
+\PLdot{53}{43}{sea}{4}\PLat{53}{35}{\scriptsize \(1\)}
+\PLdot{89}{56}{sea}{4}\PLat{89}{48}{\scriptsize \(2\)}
+\PLdot{125}{56}{sea}{4}\PLat{125}{48}{\scriptsize \(2\)}
+\PLdot{161}{43}{sea}{4}\PLat{161}{35}{\scriptsize \(1\)}
+\PLat{324}{93}{Row \(2\), symbols in column order}
+\PLbar{240}{64}{34}{16}{ice}\PLat{257}{72}{\(4\)}
+\PLat{239}{7}{\(0\)}
+\PLbar{276}{64}{34}{16}{ice}\PLat{293}{72}{\(0\)}
+\PLat{275}{7}{\(1\)}
+\put(0,0){\PLpaint{hot}{\linethickness{1.15pt}\qbezier(239,30)(257,23.5)(275,17)}}
+\PLbar{312}{64}{34}{16}{ice}\PLat{329}{72}{\(1\)}
+\PLat{311}{7}{\(2\)}
+\put(0,0){\PLpaint{hot}{\linethickness{1.15pt}\qbezier(275,17)(293,23.5)(311,30)}}
+\PLbar{348}{64}{34}{16}{ice}\PLat{365}{72}{\(2\)}
+\PLat{347}{7}{\(3\)}
+\put(0,0){\PLpaint{hot}{\linethickness{1.15pt}\qbezier(311,30)(329,36.5)(347,43)}}
+\PLbar{384}{64}{34}{16}{ice}\PLat{401}{72}{\(3\)}
+\PLat{383}{7}{\(4\)}
+\put(0,0){\PLpaint{hot}{\linethickness{1.15pt}\qbezier(347,43)(365,43)(383,43)}}
+\PLbar{234}{30}{160}{.45}{sea}\PLat{406}{7}{\(r\)}
+\PLdot{239}{30}{hot}{4}\PLat{239}{38}{\scriptsize \(0\)}
+\PLdot{275}{17}{hot}{4}\PLat{275}{25}{\scriptsize \(-1\)}
+\PLdot{311}{30}{hot}{4}\PLat{311}{38}{\scriptsize \(0\)}
+\PLdot{347}{43}{hot}{4}\PLat{347}{35}{\scriptsize \(1\)}
+\PLdot{383}{43}{hot}{4}\PLat{383}{35}{\scriptsize \(1\)}
+\end{picture}
+\figtitle{fig:cuts}{Signed prefix sums \(M_r\) at the left edge of column \(r\).
+The weights of symbols \(0,1,2,3,4\) are \(1,1,0,-1,-1\) in both rows.}
+\end{figure}
+
 \section{The finite and asymptotic bounds}
 
 The zero-sum condition allows subtraction of \(t\) from each
@@ -122,7 +236,9 @@ nonnegative by \eqref{eq:cuts}, so \eqref{eq:median} gives
  \frac{n(n^2-1)}6\le E_1(x)\le \sum_{i=1}^k E_i(x)
  \le 2I(L)+\frac{kn(n+1)}3.
 \]
-This proves Theorem~\ref{thm:finite}.
+This proves Theorem~\ref{thm:finite}. In Figure~\ref{fig:cuts},
+the mean and total deviation are \(t=4\) and \(I(L)=12\), giving
+\(20=E_1\le 20+6\le 2\cdot12+5\cdot4=44\).
 
 For \(n\ge1\) the subtracted terms obey
 \(n+2kn(n+1)\le(1+4k)n^2\). Any positive integer \(N\) exceeding
@@ -134,14 +250,24 @@ can be arbitrarily small, this gives the limit inferior bound in
 the abstract. The leading constant is independent of \(k\),
 while the threshold \(N\) depends on \(k\) and \(\varepsilon\).
 
-\section{Scope and verification}
+\section*{Related work}
 
 For two rows, Li and Ganesh prove that the normalized minimum
 has a limit and give an upper bound of approximately \(0.1196\)
 from a permuton \cite[Section~8]{li}. The present lower bound
-places that limit at least at \(1/12\). Its exact value and
-sharpness of the common constant remain undetermined here.
-Historical priority for the quantitative bound remains undetermined.
+places that limit at least at \(1/12\). Problem 011 subsequently improves
+the two-row estimate using a minorant of the distance shortfall
+\cite{later}. Historical priority for the uniform bound remains
+undetermined.
+
+\section*{Concluding remarks}
+
+The median signs give one row energy of order \(n^3\). Every other
+row has nonnegative energy, and the diagonal allowance \(tn\) grows
+only quadratically for fixed \(k\). Whether the same leading constant can be improved for
+all fixed row counts remains undecided here.
+
+\section*{Verification}
 
 Lean~4.36.0 checks the two theorem statements using row
 permutations and the distinct-position condition, with the
@@ -150,31 +276,17 @@ the cut identity and the exact even and odd energy formulas.
 The formal proof of the cut identity uses squared differences
 of threshold indicators and was written independently of the
 TrureTuring source. The
-\href{https://github.com/troytsv/project-lemma/tree/latin-rectangle-imbalance-v1.0.0/problems/010-latin-rectangle-imbalance}{tagged source}
-contains the declarations, theorem contracts and replay instructions.
-The \href{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-imbalance-v1.0.0}{release page}
-lists the manuscript and source distribution for this version.
+\href{https://github.com/troytsv/project-lemma/tree/latin-rectangle-imbalance-v1.0.4/problems/010-latin-rectangle-imbalance}{tagged source}
+contains the theorem contracts, replay instructions and the
+numerical checks in \texttt{check\_examples.py}.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-imbalance-v1.0.4}%
+\href{\tagaddress}{\tagaddress}\par}
 
-\section*{Statements and Declarations}
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex helped select the problem, reviewed prior work, developed the proofs, formalized the results in Lean and drafted the paper.
 
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and set the verification
-requirements. AI systems working in OpenAI Codex contributed to
-problem selection, comparison with prior work, the proof, Lean
-formalization and manuscript drafting. Lean checked the proof terms.
-The cut identity and its earlier application to perfect balance are
-credited to TrureTuring. The result has not undergone independent
-human peer review.
-
-\paragraph{Funding and competing interests.}
-This work received no external funding. It used personally funded
-computing resources and a commercial AI subscription. The author
-declares no competing interests.
-
-\paragraph{Correspondence.}
-Corrections and inquiries may be posted on the
-\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
-
+\raggedright
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

@@ -1,5 +1,27 @@
 # Verification record for Problem 025
 
+## Version 1.0.3 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/seven-eight-zebra-paths-v1.0.3/seven-eight-zebra-paths-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/seven-eight-zebra-paths-v1.0.3/seven-eight-zebra-paths-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.2)
+
+The paper connects the width tables and deletion diagrams to the six-column construction. The printed jump words are grouped in tens, with directions for reconstructing the paths and switching one visit. The results and Lean proofs are unchanged from v1.0.2.
+
+## Version 1.0.2 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/seven-eight-zebra-paths-v1.0.2/seven-eight-zebra-paths-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/seven-eight-zebra-paths-v1.0.2/seven-eight-zebra-paths-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.1)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 10 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/7fc4390187d796ce3cad8dcf42add2258da609d5/problems/025-seven-eight-zebra-paths/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49168597082/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.1 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/seven-eight-zebra-paths-v1.0.1/seven-eight-zebra-paths-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/seven-eight-zebra-paths-v1.0.1/seven-eight-zebra-paths-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.0)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 10 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/7fc4390187d796ce3cad8dcf42add2258da609d5/problems/025-seven-eight-zebra-paths/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/49168597082/attempts/1).
+
+## Previous publication record
+
 **Version 1.0.0, 13 December 2026.** [Paper](paper/paper.pdf) · [Sources and scope](PRIORITY.md) · [Exact statements and replay](formal/VERIFICATION.md)
 
 The claim is the exact maximum length on every rectangle with one side seven or eight, together with an exponential lower bound on the number of distinct optimal visited sets with common ordered endpoints on seven rows. The open path may cross itself and may start and end anywhere.

@@ -1,20 +1,84 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four},pdfauthor={Troy Valiyaparampil}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{015}
+\newcommand{\PLversion}{1.0.5}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLcream{0.9804 0.9098 0.7216}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{cream}{HTML}{F9E8B8}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Cyclic insertion for gap-vertex labellings of all generalized Petersen graphs with inner step four.},
+  pdfkeywords={generalized Petersen graphs, vertex-gap labelling, cyclic words, MSC 05C78, 05C15}}
 \newcommand{\vg}{\chi_v^g}
 \newcommand{\gap}{\operatorname{gap}}
-\title{The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four}
+\title{The Gap-Vertex Number of\\Generalized Petersen Graphs with Inner Step Four}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \quad Version 1.0.1}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
 The gap-vertex number of the generalized Petersen graph $P(n,4)$ is three for every $n\ge9$. Apart from three small orders, the construction assigns the minimum label to the whole outer cycle and builds the inner labels from the strings $01012$ and $012$. Five cyclic words generate the infinite part of the construction. The extension argument applies to any cyclic labelling rule determined by a bounded window. Lean verifies the insertion lemma and the minimum on the graph itself.
 \end{abstract}
+\PLsubjects{generalized Petersen graphs, vertex-gap labelling, cyclic words}{05C78, 05C15}
 
 \section{Statement and scope}
 The vertices of $P(n,k)$ are $u_i,v_i$ indexed by $i\in\mathbb Z/n\mathbb Z$, with edges $u_i u_{i+1}$, $u_i v_i$, and $v_i v_{i+k}$, where $1\le k<n/2$. Given labels from $\{0,\ldots,q-1\}$, the gap at a vertex is the largest minus the smallest label in its \emph{open} neighborhood. A gap-vertex labelling requires adjacent vertices to have different gaps. Write $\vg$ for the least possible $q$. Translating all labels by one recovers the convention $\{1,\ldots,q\}$.
@@ -47,7 +111,9 @@ The three comparisons at index $i$ are $U_i\ne U_{i+1}$, $U_i\ne V_i$, and $V_i\
 \]
 
 \section{The two strings and the finite checks}
-Set $A=01012$, $B=012$. Exponents denote concatenation. For $n\ge9$ outside $\{9,12,17\}$ put $t=(2n\bmod 5)$ and $s=(n-3t)/5$. Give the outer cycle label zero and use the inner word
+Set $A=01012$, $B=012$. Exponents denote concatenation. We want
+$5s+3t=n$. As $2\cdot3\equiv1\bmod5$, the residue of $n$ fixes
+the least nonnegative choice of $t$. For $n\ge9$ outside $\{9,12,17\}$ put $t=(2n\bmod 5)$ and $s=(n-3t)/5$. Give the outer cycle label zero and use the inner word
 \[
   \begin{cases}
     A^s B^t,&0\le t\le3,\\
@@ -56,6 +122,8 @@ Set $A=01012$, $B=012$. Exponents denote concatenation. For $n\ge9$ outside $\{9
 \]
 Here $s\ge1$, and $s\ge2$ when $t=4$. The exponents give length $5s+3t=n$ in both cases. For example, $n=22$ gives $ABAB^3$. The split between the four copies of $B$ matters for the edge comparisons.
 
+Table~\ref{tab:seeds} separates the short checks from the five bases.
+\datatitle{tab:seeds}{One repeatable inner word per residue class. All outer labels are zero.}
 \begin{center}
 \begin{tabular}{c@{\qquad}l@{\qquad}l}
 $n\bmod5$ & direct short checks & repeatable base and inner word\\
@@ -69,9 +137,34 @@ $n\bmod5$ & direct short checks & repeatable base and inner word\\
 \end{center}
 
 In the row with residue \(3\), prepending \(A\) to the base word \(A^3B\)
-at \(n=18\) gives \(A^4B\) at \(n=23\), with all outer labels still zero.
+at \(n=18\) gives \(A^4B\) at \(n=23\) (Figure~\ref{fig:insert}).
+The two inner neighbours of \(v_0\) have labels \(2,2\) at both lengths.
+Thus \(U_0=0\), \(U_1=1\), \(V_0=2\) and \(V_4=\max(0,1)=1\),
+verifying all three comparisons at zero.
 
-At the three remaining orders use both rows in the following table. The first digit in each row labels index zero.
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}\small\centering
+\setlength{\unitlength}{1pt}
+\newcommand{\blockA}[2]{\put(#1,#2){\PLbar{-1}{-7}{64}{15}{ice}%
+ \PLat{31}{0}{\PLpaint{sea}{\texttt{0 1 0 1 2}}}}}
+\newcommand{\blockB}[2]{\put(#1,#2){\PLat{18}{0}{\texttt{0 1 2}}}}
+\begin{picture}(427,65)
+\PLat{31}{51}{\(n=18\)}\PLat{31}{22}{\(n=23\)}
+\blockA{125}{51}\blockA{190}{51}\blockA{255}{51}\blockB{320}{51}
+\blockA{125}{22}\blockA{190}{22}\blockA{255}{22}\blockB{320}{22}
+\put(60,22){\PLbar{-1}{-7}{64}{15}{cream}\PLat{31}{0}{\PLpaint{hot}{\texttt{0 1 0 1 2}}}}
+\PLat{91}{6}{\PLpaint{hot}{new \(A\)}}
+\PLat{156}{36}{\(\downarrow\)}\PLat{221}{36}{\(\downarrow\)}
+\PLat{286}{36}{\(\downarrow\)}\PLat{338}{36}{\(\downarrow\)}
+\PLat{394}{51}{\(A^3B\)}\PLat{394}{22}{\(A^4B\)}
+\PLbar{59}{11}{220}{.8}{sea}\PLbar{59}{11}{.8}{3}{sea}\PLbar{278}{11}{.8}{3}{sea}
+\PLat{219}{5}{\scriptsize first \(17\) columns}
+\end{picture}
+\figtitle{fig:insert}{Prepending \(A\). The first \(17=12+5\) letters of each word are \(A^3\,01\).}
+\end{minipage}
+
+At the remaining orders Table~\ref{tab:short} supplies both rows.
+\datatitle{tab:short}{The three exceptional label pairs, read from index zero.}
 \begin{center}\small
 \begin{tabular}{rll}
 $n$ & outer labels & inner labels\\
@@ -83,24 +176,32 @@ $n$ & outer labels & inner labels\\
 \end{center}
 
 \begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
-For each order printed in the tables, compute $U_i,V_i$ by the displayed formulas, taking indices modulo $n$. The three comparisons hold at each index. The following pseudocode reproduces the entire finite check.
-\begin{verbatim}
-for i in range(n):
-    U[i] = D(a[(i-1)%n], a[(i+1)%n], b[i])
-    V[i] = D(b[(i-4)%n], b[(i+4)%n], a[i])
-for i in range(n):
-    assert U[i] != U[(i+1)%n] and U[i] != V[i]
-    assert V[i] != V[(i+4)%n]
-\end{verbatim}
+For each order printed in the tables, compute $U_i,V_i$ by the displayed formulas, taking indices modulo $n$. The three comparisons hold at each index. There are \(n\) comparisons of each kind, so this tests every one of
+the \(3n\) edges exactly once.
+
 Every repeatable word starts with $A^3\,01$, so its first 17 columns have period five. Lemma~\ref{lem:insert} prepends $A$ on the inner rim and five zeroes on the outer rim. This increases $s$ by one while preserving $t$. Repetition gives every order at or above the listed base in its residue class. The two tables account for every smaller admissible order.
 \end{proof}
 
-\paragraph{Overlap with earlier constructions.}
+\section*{Related work}
 At a prime order $p\equiv1\pmod8$, $p>29$, interchanging layers and multiplying indices by $4^{-1}$ gives the signed inverse step $(p-1)/4$. Both this step and four are even and exceed two. Neither is in the odd-step results of~\cite{odd}. The odd-order rows of~\cite[Table~1]{sm} do not supply either step at these primes. A reduction of indices to a proper admissible divisor is unavailable. Infinitely many primes have this form. If $M$ is even and divisible by any prescribed finite set of such primes, a prime divisor of $M^4+1$ is new and the order of $M$ modulo that prime is eight. This comparison concerns the specified constructions. Historical priority for the full step-four statement remains undetermined.
 
-\paragraph{Reproducibility and contributions.}
-The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.1}{versioned source} includes the Lean proofs, their exact contracts, and an independent checker that constructs the graph and visits each open neighborhood.
-Troy Valiyaparampil directed the investigation and set its verification requirements. OpenAI Codex contributed to source screening, discovery, proofs, formalization and drafting. Independent human peer review is pending. The research used personal computing resources and a commercial AI subscription.
+\section*{Concluding remarks}
+The construction separates two lengths. The step four fixes the
+span \(12\) needed to check an edge, while the five letters of \(A\)
+fix the increment. Only their sum has to fit in the periodic prefix.
+In particular the final \(B\) in Figure~\ref{fig:insert} need never be repeated.
+
+\section*{Verification}
+The source archive contains the Lean proofs and their exact contracts.
+The independent checker \texttt{checks/check\_words.py} constructs the graph
+and visits each open neighborhood.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
+
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex reviewed the sources, developed and formalized the proof and drafted the paper.
+
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

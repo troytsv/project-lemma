@@ -1,5 +1,35 @@
 # Problem 013 publication record
 
+## Version 6.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.5/simple-three-design-v6.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.5/simple-three-design-v6.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.4)
+
+A diagram explains the double count of adjacent cuts. Five numbered tables distinguish the separate histograms from the forbidden joint profile. The results and Lean proofs are unchanged from v6.0.4.
+
+## Version 6.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.4/simple-three-design-v6.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.4/simple-three-design-v6.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 57 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/2ed741f0c3d0e5253f3f61160432a6ced7072ab3/problems/013-simple-three-design/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48894044314/attempts/1).
+
+## Previous publication record
+
+## Version 6.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.3/simple-three-design-v6.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.3/simple-three-design-v6.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 57 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/2ed741f0c3d0e5253f3f61160432a6ced7072ab3/problems/013-simple-three-design/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48894044314/attempts/1).
+
+## Previous publication record
+
+## Version 6.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.2/simple-three-design-v6.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-three-design-v6.0.2/simple-three-design-v6.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 2ed741f0](https://github.com/troytsv/project-lemma/tree/2ed741f0c3d0e5253f3f61160432a6ced7072ab3/problems/013-simple-three-design/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48894044314/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 6.0.1 · 11 December 2026
 
 A proof map explains how the matching argument leads to the block intersection bound. A worked cut partitions the sixteen points as 7, 1, 1 and 7 and reconstructs a count of 24 from the joint profile.

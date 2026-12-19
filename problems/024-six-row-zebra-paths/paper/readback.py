@@ -12,6 +12,7 @@ if not __debug__:
 
 ROOT = Path(__file__).resolve().parent
 PDF = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "paper.pdf"
+RELEASE = "https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.3"
 
 
 def cell(label):
@@ -41,9 +42,15 @@ def board(text, n):
 
 
 def read(pages):
-    assert len(pages) == 8
-    assert all("Project Lemma 024" in p and "Version 1.0.0" in p for p in pages)
-    text = pages[6].replace("−", "-")
+    assert all("Project Lemma 024" in p and "19 December 2026" in p and "Version 1.0.3" in p
+               for p in pages)
+    body = "\n".join(pages)
+    assert re.search(r"(?ms)^\s*Verification\b.*?^\s*Contributions\.\s+"
+                     r"Troy Valiyaparampil.*?^\s*References\s*$", body), "Closing sections"
+    assert "AI systems in OpenAI Codex" in " ".join(body.split())
+    assert "Statements and Declarations" not in " ".join(body.split())
+    codes_page, = [p for p in pages if "Each entry begins with the width" in p]
+    text = codes_page.replace("−", "-")
     moves = [list(map(int, m.split())) for m in re.findall(
         r'(?:row|column)\s+((?:-?\d\s+){7}-?\d)', text)]
     assert len(moves) == 2
@@ -71,11 +78,14 @@ def read(pages):
         path_ok(p, n)
         assert len(p) == (lengths[n] if n < 14 else 6*n-3-(n%4 == 2)), n
         paths[n] = p
-    assert board(pages[1], 14) == paths[14]
+    first_board, = [p for p in pages if "Figure 1." in p]
+    assert board(first_board, 14) == paths[14]
     assert paths[14][39:41] == [(2, 5), (4, 2)]
-    assert board(pages[4], 20) == paths[20]
+    second_board, = [p for p in pages if "Figure 2." in p]
+    assert board(second_board, 20) == paths[20]
+    strip_page, = [p for p in pages if "12 inserted columns" in " ".join(p.split())]
     def ends(key):
-        line, = [s for s in pages[4].splitlines() if s.startswith(key+" ")]
+        line, = [s for s in strip_page.splitlines() if s.startswith(key+" ")]
         return list(map(cell, line.split()[1:]))
     edges = list(zip(ends("L"), ends("R"), strict=True))
     assert len(edges) == 9
@@ -84,7 +94,7 @@ def read(pages):
                  if (a[1]<10) != (b[1]<10)]
         assert sorted(cross) == sorted(edges)
     routes = {key: {} for key in "abcdefghi"}
-    for line in pages[4].splitlines():
+    for line in strip_page.splitlines():
         t = line.split()
         if len(t) == 13 and t[0] in list("ABCDEF") and t[1][0].islower():
             for k, label in enumerate(t[1:], 10):
@@ -98,7 +108,7 @@ def read(pages):
         path_ok([l]+w+[(r[0],r[1]+12)],25)
     replacements = {}
     for k in (41,79):
-        line, = [x for x in pages[5].splitlines() if x.startswith(f"Pattern {k} ")]
+        line, = [x for x in body.splitlines() if x.startswith(f"Pattern {k} ")]
         w = list(map(cell,line.split()[2:]))
         path_ok(w,22)
         assert w[0] == words[2][0] and w[-1] == words[2][-1] and set(w) == set(words[2])
@@ -108,6 +118,9 @@ def read(pages):
 
 
 pdf = PdfReader(PDF)
+links = {action["/URI"] for page in pdf.pages for ref in page.get("/Annots", [])
+         if "/URI" in (action := ref.get_object().get("/A", {}))}
+assert RELEASE in links, "Missing exact release link"
 pdfium = pypdfium2.PdfDocument(PDF)
 a = read([p.extract_text() for p in pdf.pages])
 b = read([p.get_textpage().get_text_range() for p in pdfium])
@@ -118,7 +131,8 @@ assert paths == {int(k):list(map(tuple,v)) for k,v in data['seeds'].items()}
 assert words == [list(map(tuple,path)) for path in data['strips']]
 # Compare the upper panel's coloured line segments in local PDF coordinates
 # with the numbered grid and the endpoints of the cut edge after insertion.
-content = pdf.pages[4].get_contents().get_data()
+route_page, = [p for p in pdf.pages if "12 inserted columns" in " ".join(p.extract_text().split())]
+content = route_page.get_contents().get_data()
 segments = re.findall(rb"RG\s+(\d+) (\d+) m (\d+) (\d+) l S", content)
 route = [cell("A9"), *words[0], cell("C24")]
 centres = [(11 + 22*(c-9), 66 - 12*r) for r, c in route]

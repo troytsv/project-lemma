@@ -191,6 +191,46 @@ def series_source(tex, number, version, release_tag=None, paper_dir=None):
     return f"Project Lemma {number} {dates[0]} · Version {version}"
 
 
+def presentation_source(tex, paper_dir=None):
+    """Check the mathematical close and conventional display labels before typesetting."""
+    body = manuscript_body(tex, paper_dir.resolve() if paper_dir is not None else None)
+    before = TEX_VERIFICATION.split(body, maxsplit=1)[0]
+    for heading in ("Related work", "Concluding remarks"):
+        names = re.findall(r"\\(?:section|paragraph|page)\*?\s*\{([^{}]+)\}", before)
+        if sum(bool(re.match(heading + r"\b", title, re.I)) for title in names) != 1:
+            raise ValueError(f"Expected one {heading} heading before Verification")
+    labels = re.findall(r"\\(?:label|datatitle|figtitle|figcap|tabcap)\{((?:tab|tbl|fig|alg):[^{}]+)\}", body)
+    cited = set(re.findall(r"\\(?:ref|autoref|cref|Cref)\*?\{([^{}]+)\}", body))
+    targets = {item.strip() for group in cited for item in group.split(",")}
+    for label in labels:
+        if label not in targets:
+            raise ValueError(f"Unreferenced display {label}")
+
+
+def presentation_pdf(pages, expected_url):
+    """A hyperlink alone is insufficient for a reader with a printed copy."""
+    rendered = "\n".join(unicodedata.normalize("NFKC", p).replace("\r\n", "\n") for p in pages)
+    verification = PDF_VERIFICATION.search(rendered)
+    credit = PDF_CONTRIBUTIONS.search(rendered)
+    if not verification or not credit or verification.end() >= credit.start():
+        return ["Cannot identify the rendered Verification note"]
+    issues = []
+    front = rendered[:verification.start()]
+    for heading in ("Related work", "Concluding remarks"):
+        if text(heading) not in text(front):
+            issues.append(f"Missing rendered {heading} heading")
+
+    def occurrences(value):
+        value = "".join(value.split()).replace("\u00ad", "").replace("\x02", "")
+        return len(re.findall(re.escape(expected_url) + r"(?![\d_-]|\.\d)", value))
+
+    if occurrences(rendered) != 1 or occurrences(rendered[verification.end():credit.start()]) != 1:
+        issues.append(f"Print {expected_url} once in Verification")
+    if re.search(r"\bDOI\.\s*(?:$|\n)", rendered):
+        issues.append("Resolve the empty DOI in the bibliography")
+    return issues
+
+
 def series_metadata(metadata, cover):
     """Check embedded PDF fields against the rendered opening, excluding the header."""
     issues = []
@@ -264,6 +304,8 @@ def main():
             expected = series_source(
                 source.read_text(encoding="utf-8"), args.series, args.version, args.release_tag, source.parent
             )
+            presentation_source(source.read_text(encoding="utf-8"), source.parent)
+            issues.extend(presentation_pdf(pages, release_url(args.release_tag, args.version)))
             issues.extend(series_pdf(raw, expected))
             issues.extend(compact_pdf(pages, pdf_uris(raw), release_url(args.release_tag, args.version)))
         except (ValueError, OSError, ImportError) as exc:

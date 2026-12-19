@@ -1,5 +1,38 @@
 # Series editions
 
+## 19 December 2026
+
+These 24 editions add worked examples, explain the choices of parameters and give the exact release address in each PDF. The mathematical results and Lean sources are unchanged. [Paper 002](https://troytsv.github.io/project-lemma/papers/002/) retains its preceding edition.
+
+The [register](series.json) identifies each predecessor, the proof revision, the statement inventory and the PDF checksum. The [editorial checks](../.github/workflows/presentation-editions.yml) compare the proof inputs with the preceding tags, check the 380 statements against their inventories and rebuild the manuscripts. The table links to the original proof runs. In a full clone with tags, check out a tag below and run `python3 -B tools/verify_presentation.py proof` and `python3 -B tools/verify_presentation.py manuscripts`.
+
+| Paper | Edition | Statements | Earlier Lean run |
+| --- | --- | ---: | --- |
+| [001](https://troytsv.github.io/project-lemma/papers/001/) | [v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.4) | 7 | [289e0e45](https://github.com/troytsv/project-lemma/actions/runs/47983628686/attempts/1) |
+| [003](https://troytsv.github.io/project-lemma/papers/003/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.5) | 3 | [289e0e45](https://github.com/troytsv/project-lemma/actions/runs/47983628847/attempts/1) |
+| [004](https://troytsv.github.io/project-lemma/papers/004/) | [v2.0.6](https://github.com/troytsv/project-lemma/releases/tag/sparse-critical-sumsets-v2.0.6) | 15 | [a66db2db](https://github.com/troytsv/project-lemma/actions/runs/48885948792/attempts/1) |
+| [005](https://troytsv.github.io/project-lemma/papers/005/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.5) | 44 | [2ed741f0](https://github.com/troytsv/project-lemma/actions/runs/48894044131/attempts/1) |
+| [006](https://troytsv.github.io/project-lemma/papers/006/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-19n-v1.0.5) | 5 | [35e8778b](https://github.com/troytsv/project-lemma/actions/runs/48891685658/attempts/1) |
+| [007](https://troytsv.github.io/project-lemma/papers/007/) | [v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.4) | 2 | [289e0e45](https://github.com/troytsv/project-lemma/actions/runs/47983628737/attempts/1) |
+| [008](https://troytsv.github.io/project-lemma/papers/008/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.5) | 2 | [debb65bd](https://github.com/troytsv/project-lemma/actions/runs/48892851723/attempts/1) |
+| [009](https://troytsv.github.io/project-lemma/papers/009/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.5) | 4 | [34035697](https://github.com/troytsv/project-lemma/actions/runs/48882934845/attempts/1) |
+| [010](https://troytsv.github.io/project-lemma/papers/010/) | [v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-imbalance-v1.0.4) | 2 | [289e0e45](https://github.com/troytsv/project-lemma/actions/runs/47983628916/attempts/1) |
+| [011](https://troytsv.github.io/project-lemma/papers/011/) | [v3.0.5](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.5) | 17 | [a66db2db](https://github.com/troytsv/project-lemma/actions/runs/48885948830/attempts/1) |
+| [012](https://troytsv.github.io/project-lemma/papers/012/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.5) | 14 | [debb65bd](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1) |
+| [013](https://troytsv.github.io/project-lemma/papers/013/) | [v6.0.5](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.5) | 57 | [2ed741f0](https://github.com/troytsv/project-lemma/actions/runs/48894044314/attempts/1) |
+| [014](https://troytsv.github.io/project-lemma/papers/014/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.5) | 10 | [debb65bd](https://github.com/troytsv/project-lemma/actions/runs/48892851907/attempts/1) |
+| [015](https://troytsv.github.io/project-lemma/papers/015/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.5) | 5 | [debb65bd](https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1) |
+| [016](https://troytsv.github.io/project-lemma/papers/016/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.5) | 11 | [4077ac51](https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1) |
+| [017](https://troytsv.github.io/project-lemma/papers/017/) | [v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.5) | 4 | [35e8778b](https://github.com/troytsv/project-lemma/actions/runs/48891685655/attempts/1) |
+| [018](https://troytsv.github.io/project-lemma/papers/018/) | [v5.0.4](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.4) | 53 | [4a8fc64e](https://github.com/troytsv/project-lemma/actions/runs/49027731840/attempts/1) |
+| [019](https://troytsv.github.io/project-lemma/papers/019/) | [v2.0.5](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.5) | 44 | [269168e0](https://github.com/troytsv/project-lemma/actions/runs/49032624056/attempts/1) |
+| [020](https://troytsv.github.io/project-lemma/papers/020/) | [v2.0.4](https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.4) | 7 | [e86b4f30](https://github.com/troytsv/project-lemma/actions/runs/48895778958/attempts/1) |
+| [021](https://troytsv.github.io/project-lemma/papers/021/) | [v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.4) | 17 | [16e53c8d](https://github.com/troytsv/project-lemma/actions/runs/49047861714/attempts/1) |
+| [022](https://troytsv.github.io/project-lemma/papers/022/) | [v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.4) | 26 | [575ba75e](https://github.com/troytsv/project-lemma/actions/runs/49042114951/attempts/1) |
+| [024](https://troytsv.github.io/project-lemma/papers/024/) | [v1.0.3](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.3) | 7 | [b0020a5b](https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1) |
+| [025](https://troytsv.github.io/project-lemma/papers/025/) | [v1.0.3](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.3) | 10 | [7fc43901](https://github.com/troytsv/project-lemma/actions/runs/49168597082/attempts/1) |
+| [026](https://troytsv.github.io/project-lemma/papers/026/) | [v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.4) | 14 | [89bd6cd4](https://github.com/troytsv/project-lemma/actions/runs/49311859627/attempts/1) |
+
 ## 14 December 2026
 
 [Paper 026 v1.0.3](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.3) clarifies the finite verification in Sections 6 and 7. The [release checks](https://github.com/troytsv/project-lemma/actions/runs/49311859627/attempts/1) rebuild the Lean proof and check all 14 theorem statements.

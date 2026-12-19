@@ -1,5 +1,35 @@
 # Publication record
 
+## Version 1.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.5/four-point-restricted-sums-v1.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.5/four-point-restricted-sums-v1.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.4)
+
+Figure 1 follows the extremal quartet from the integers to the two collisions modulo 17. The tables distinguish the two templates, the surviving parameters and the small-prime checks. The results and Lean proofs are unchanged from v1.0.4.
+
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.4/four-point-restricted-sums-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.4/four-point-restricted-sums-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 3 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/289e0e4540915fdb0b204f813cf97f626695fff9/problems/003-four-point-restricted-sums/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/47983628847/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.3/four-point-restricted-sums-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.3/four-point-restricted-sums-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 3 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/289e0e4540915fdb0b204f813cf97f626695fff9/problems/003-four-point-restricted-sums/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/47983628847/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.2/four-point-restricted-sums-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/four-point-restricted-sums-v1.0.2/four-point-restricted-sums-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 289e0e45](https://github.com/troytsv/project-lemma/tree/289e0e4540915fdb0b204f813cf97f626695fff9/problems/003-four-point-restricted-sums/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/47983628847/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 2 December 2026 UTC
 
 The revised manuscript credits Weilin Zhang and Hongjian Li’s earlier classification for the four-point critical endpoint and for excluding the full band under the original size hypotheses. The independent Lean proof of the endpoint, the sharp eight-reflection bound, and its attaining example retain their exact statements. Historical priority for the reflection bound is undetermined. [Attribution and scope](solution/PRIORITY.md) · [Revised manuscript](paper/paper.pdf) · [Exact contracts](formal/theorem-contracts.json)

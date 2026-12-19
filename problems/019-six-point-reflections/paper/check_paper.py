@@ -23,9 +23,12 @@ editions={
     # Printed date and the proof release cited by this specific manuscript.
     "2.0.1": ("12 December 2026", "2.0.0"),
     "2.0.2": ("13 December 2026", "2.0.2"),
+    "2.0.3": ("13 December 2026", "2.0.3"),
+    "2.0.4": ("13 December 2026", "2.0.4"),
+    "2.0.5": ("19 December 2026", "2.0.5"),
 }
-parser.add_argument("--edition",choices=editions,default="2.0.2",
-                    help="Expected manuscript edition (default: 2.0.2)")
+parser.add_argument("--edition",choices=editions,default="2.0.5",
+                    help="Expected manuscript edition (default: 2.0.5)")
 args=parser.parse_args()
 date,proof_version=editions[args.edition]
 assert pypdf.__version__=="7.1.1", "Use the pinned PDF parser"
@@ -101,10 +104,15 @@ def orbit(A,p):
 # Numerical rows are compared in the PDF. Review the rendered mathematical symbols separately.
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 pdf=PdfReader(args.pdf)
-assert len(pdf.pages)==7
 assert pdf.metadata.title=="Reflections of Six Progression-Free Points in Prime Fields"
 assert pdf.metadata.author=="Troy Valiyaparampil"
-assert pdf.metadata.subject==f"Project Lemma 019, preprint version {args.edition}, {date}", "Wrong edition or date"
+label = "preprint version" if args.edition in {"2.0.1","2.0.2"} else "version"
+if args.edition == "2.0.5":
+    assert pdf.metadata.subject == ("Prime-field minima and affine classes of six progression-free points, "
+                                    "with a sharp deletion bound for reflection sets.")
+    assert all(k in pdf.metadata["/Keywords"] for k in ("prime fields", "11B75", "11B25"))
+else:
+    assert pdf.metadata.subject==f"Project Lemma 019, {label} {args.edition}, {date}", "Wrong edition or date"
 pages=[unicodedata.normalize("NFKC",p.extract_text()) for p in pdf.pages]
 assert all(date in p and f"Version {args.edition}" in p and "??" not in p for p in pages), "Running heads or references"
 first_page=" ".join(pages[0].split())
@@ -115,14 +123,24 @@ assert "least cutoffs are 48 and 68" in first_page
 assert "optimal uniformly over prime fields" in first_page
 assert all(not re.search(r"private review draft|provisional|separate review note",p,re.I)
            for p in pages)
-last_page=" ".join(pages[6].split())
+body="\n".join(pages)
+closing=" ".join(body.split())
 for phrase in ("Historical priority remains open.", "The proofs of Theorems 1 and 3 use Lean 4.36.0.",
-               f"version {proof_version} release provides the proof archive.",
-               "Contributions and use of AI", "Troy Valiyaparampil initiated and directed Project Lemma",
-               "OpenAI Codex systems developed the arguments", "GPT-6.2 Sol workers contributed",
-               "No external funding was received", "commercially available AI subscription",
-               "The author declares no competing interests.", "Corrections and inquiries are welcome"):
-    assert phrase in last_page, phrase
+               f"version {proof_version} release provides the proof archive."):
+    assert phrase in closing, phrase
+if args.edition in {"2.0.3","2.0.4","2.0.5"}:
+    for phrase in ("Contributions. Troy Valiyaparampil", "AI systems in OpenAI Codex"):
+        assert phrase in closing, phrase
+    assert "Statements and Declarations" not in closing
+    if args.edition in {"2.0.4","2.0.5"}:
+        assert re.search(r"(?ms)^\s*Verification\b.*?^\s*Contributions\.\s+"
+                         r"Troy Valiyaparampil.*?^\s*References\s*$",body), "Closing sections"
+else:
+    for phrase in ("Contributions and use of AI", "Troy Valiyaparampil initiated and directed Project Lemma",
+                   "OpenAI Codex systems developed the arguments", "GPT-6.2 Sol workers contributed",
+                   "No external funding was received", "commercially available AI subscription",
+                   "The author declares no competing interests.", "Corrections and inquiries are welcome"):
+        assert phrase in closing, phrase
 links=set()
 internal=Counter()
 for p in pdf.pages:
@@ -141,21 +159,38 @@ for p in pdf.pages:
         else:
             assert action["/D"] in pdf.named_destinations
             internal[action["/D"]]+=1
-assert internal=={
+section_links=sorted(count for target,count in internal.items() if target.startswith("section."))
+expected_sections = [1,1,1] if args.edition == "2.0.5" else [1,1,2]
+assert section_links==expected_sections, section_links
+expected_internal={
     "cite.integer":4, "cite.lev":1, "cite.lll":1, "cite.zhangli":1,
-    "section.2":1, "section.3":1, "section.4":2,
     "equation.2.1":2, "equation.2.2":1, "theorem.1":4, "theorem.2":1, "theorem.3":2,
-}, internal
+}
+if args.edition == "2.0.5":
+    expected_internal.update({f"table.{k}":1 for k in range(1,7)})
+    expected_internal.update({"figure.1":2, "algorithm.1":2})
+    assert len(pages)==7
+    for k,page in enumerate((1,2,4,5,5,6),1):
+        target=pdf.named_destinations[f"table.{k}"]
+        assert pdf.get_destination_page_number(target)==page-1 and f"Table {k}." in pages[page-1]
+    assert "(7, 11)" in pages[1] and "Algorithm 1." in pages[5]
+    assert "1,723 normalized lists" in closing and "negate all three coordinates" in closing
+    assert "Concluding remarks" in pages[-1] and "10.1007/s00493-008-2299-8" in pages[-1]
+    assert pages[-1].count("https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.5")==1
+assert {target:count for target,count in internal.items() if not target.startswith("section.")}==expected_internal,internal
 github="https://github.com/troytsv/project-lemma"
 tag=f"six-point-reflections-v{proof_version}"
 problem="problems/019-six-point-reflections"
-assert links=={
+expected_links={
     f"{github}/tree/{tag}/{problem}", f"{github}/releases/tag/{tag}",
     f"{github}/blob/{tag}/{problem}/Statement.lean", f"{github}/blob/{tag}/{problem}/formal/Edition019.lean",
-    f"{github}/blob/{tag}/{problem}/GUIDE.md", f"{github}/issues",
+    f"{github}/blob/{tag}/{problem}/GUIDE.md",
     f"{github}/releases/tag/six-point-reflections-v1.0.0", "https://doi.org/10.1007/s00493-008-2299-8",
     "https://arxiv.org/abs/2609.10148v4", "https://arxiv.org/pdf/2609.23343v1#page=4",
-}, links
+}
+if args.edition in {"2.0.1","2.0.2"}:
+    expected_links.add(f"{github}/issues")
+assert links==expected_links, links ^ expected_links
 
 expected=defaultdict(list)
 scores={}
@@ -181,7 +216,8 @@ for tag,values in [("mp",list(scores.values())+[26]),("cp",list(map(len,expected
     assert tuple(values)==nums(next(x for x in pages[0].splitlines() if re.match(tag+r" [0-9]",x)))
 assert nums(next(x for x in pages[0].splitlines() if x.startswith("p 19 ")))==(*scores,71)
 printed=defaultdict(list)
-table=pages[3].split("Representatives up to invertible affine maps\n")[1].split("Distinguishing")[0]
+orbit_page, = [p for p in pages if "Representatives up to invertible affine maps\n" in p]
+table=orbit_page.split("Representatives up to invertible affine maps\n")[1].split("Why the thresholds differ.")[0].split("Distinguishing")[0]
 for line in table.splitlines():
     if re.match("^[0-9]",line):
         p,m=map(int,line.split()[:2])
@@ -201,15 +237,16 @@ B=(0,1,3,9,12)
 assert measure(B)[0]==21 and 2*7-3==18-7==11
 assert {3*b for b in B}|{21}=={3*b for b in stable[0]}
 
+A=(14,17,26,19,25,0)
+deletion_page, = [p for p in pages if any(nums(line)==A for line in p.splitlines())]
 for p in (37,43):
-    rec=nums(next(x for x in pages[4].splitlines() if x.startswith(str(p)+" ")))
+    rec=nums(next(x for x in deletion_page.splitlines() if x.startswith(str(p)+" ")))
     assert len(rec)==14
     witness=re.search(rf"theorem d{27 if p==37 else 28} :\s+let A : Finset \(ZMod {p}\) := \{{([^}}]+)\}}",
                       sources["formal/DSharp.lean"])
     assert witness and rec[1:7]==nums(witness[1])
     assert measure(rec[1:7],p)==(rec[7],rec[8:])
-A=(14,17,26,19,25,0)
-matrix=[nums(x) for x in pages[4].splitlines() if re.fullmatch(r"\s*\d+(?:\s+\d+)+\s*",x)]
+matrix=[nums(x) for x in deletion_page.splitlines() if re.fullmatch(r"\s*\d+(?:\s+\d+)+\s*",x)]
 assert matrix==[A]+[(x,*((2*x-y)%37 for y in A)) for x in A]
 assert reflections(A,37)-reflections(A[1:],37)=={2,3,14,23,28,36}
 assert (2*0-26)%37==11
@@ -229,9 +266,8 @@ charts["E"]=(sum(map(len,lean_list("CoverE","keys"))),len(candidates),max(max(ro
 assert charts=={"A":(68,34,22), "B":(64,28,23), "C":(446,361,46),
                 "D":(110,109,41), "E":(138,133,47)}, charts
 assert sum(v[1] for v in charts.values())==665
-page6=" ".join(pages[5].split())
-assert "The Lean proof uses a separate selection of 665 ordered lists." in page6
-assert "two equal entries together use fewer than four distinct indices" in page6
+assert "The Lean proof uses a separate selection of 665 ordered lists." in closing
+assert "two equal entries together use fewer than four distinct indices" in closing
 
 def labels(form,x,y,d=1):
     """d times the labels at (x/d,y/d), without rounding or division."""
@@ -325,7 +361,7 @@ printed_forms={
     "E": ("0,1,-4,x,x+2,y",(74,630,50)),
 }
 # pypdf 7.1.1 can return CMSY's code zero for the minus sign.
-rows=[line.replace("\x00","-").replace("−","-") for line in pages[5].splitlines()
+rows=[line.replace("\x00","-").replace("−","-") for line in body.splitlines()
       if re.match(r"^[A-E]\s+0,",line)]
 assert len(rows)==5, rows
 for row,(form,(formula,counts)) in zip(rows,printed_forms.items(),strict=True):
@@ -336,7 +372,7 @@ for row,(form,(formula,counts)) in zip(rows,printed_forms.items(),strict=True):
     print(f"{form}: {got[0]} lines, {got[1]} lists, maximum width {got[2]}.")
 assert sum(v[1] for _,v in printed_forms.values())==1723
 assert len(list(lines("B",strict=False)))==32, "Shared-index-only control"
-print("Page 6: 1,723 normalized lists. Formal evidence: 665 ordered lists.")
+print("Printed calculation: 1,723 normalized lists. Formal evidence: 665 ordered lists.")
 print("Dropping the diagonal test gives 32 lines in B instead of 28.")
 
 def minus(a,b):
@@ -368,7 +404,7 @@ O,I,X,Y=(0,0,0),(1,0,0),(0,1,0),(0,0,1)
 assert five([O,I,(3,0,0),X,Y],1)==(268,168)
 assert five([O,I,X,(2,1,0),Y],2)==(256,154)
 print(f"Verified {len(sources)} included formal/data pins and the proof entry points.")
-print("Seven pages, embedded fonts, ten literal external targets and resolved internal destinations.")
+print(f"{len(pages)} pages, embedded fonts, {len(links)} literal external targets and resolved internal destinations.")
 print("All 46 representatives, thresholds, affine distinctions, both five-point forms,")
 print("lift, two modular sharpness witnesses, 36 printed cells and altered cell passed.")
 print("SHA-256",digest(args.pdf))

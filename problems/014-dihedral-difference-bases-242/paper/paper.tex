@@ -1,18 +1,78 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=.9in,vmargin=.75in]{geometry}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{014}
+\newcommand{\PLversion}{1.0.5}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Progression Bounds for Dihedral Difference Bases and the Case of Order 242},
-pdfauthor={Troy Valiyaparampil},
-pdfkeywords={difference bases, dihedral groups, cyclic gaps, arithmetic progressions}}
-\newtheorem{theorem}{Theorem}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Progression Bounds for Dihedral Difference Bases and the Case of Order 242},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Progression lengths for the two exponent sets in a dihedral difference basis and the coset restriction at order 242.},
+  pdfkeywords={difference bases, dihedral groups, cyclic gaps, arithmetic progressions, MSC 05B10, 11B13, 20D60}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\D}{\Delta}
 \title{Progression Bounds for Dihedral Difference Bases\\and the Case of Order 242}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \enspace$\cdot$\enspace Version 1.0.1}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -27,22 +87,17 @@ The mixed-sum count forces certain rotation differences to span
 two consecutive gaps. At order 242 this gives six explicit
 progression-length bounds for putative bases of size 23.
 \end{abstract}
-
-\noindent\textbf{Keywords}\quad difference bases, dihedral groups, cyclic gaps,
-arithmetic progressions\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B10, 11B13, 20D60
+\PLsubjects{difference bases, dihedral groups, cyclic gaps, arithmetic progressions}{05B10, 11B13, 20D60}
 
 \section{The size question}
 
-Write $D_{2n}$ for the dihedral group with $n$ rotations and $\D(G)$
-for the least size of a set $S\subseteq G$ with $SS^{-1}=G$.
-Banakh and Gavrylkiv proved
-$2\sqrt n\le\D(D_{2n})\le2\D(\Z/n\Z)$ and computed exact values
-through group order 80 \cite[Corollary~3 and Table~2]{BG}. For odd
-primes $p$, Project Lemma Problem 007 raised the lower bound at
-$n=p^2$ to $2p+1$ and exhibited equality at $p=7$ \cite{PL7}.
-Its equality obstruction builds on cyclic factorization and Hoffman's
-transversal argument \cite{Hoffman}.
+Write \(D_{2n}\) for the dihedral group of order \(2n\) and \(\D(G)\)
+for the least size of \(S\) with \(SS^{-1}=G\). Banakh and Gavrylkiv
+proved \(2\sqrt n\le\D(D_{2n})\le2\D(\Z/n\Z)\) and computed the values
+through order 80 \cite[Corollary~3 and Table~2]{BG}. For \(n=p^2\)
+with \(p\) an odd prime, cyclic factorization and Hoffman's transversal
+argument \cite{Hoffman} yield Problem 007's bound \(2p+1\), attained
+at \(p=7\) \cite{PL7}.
 
 \begin{theorem}\label{order}
 For the dihedral group of order 242,
@@ -58,17 +113,15 @@ with exponents in $11\Z/121\Z$ and thirteen reflections with exponents
 \[
               4,22,23,28,31,35,43,57,63,73,79,80,82 .
 \]
-The finite exclusion for the second assertion occupies Section~\ref{sec:finite}.
-Section~\ref{sec:gaps} treats both parts of an arbitrary basis without
-a coset hypothesis.
+Section~\ref{sec:finite} proves the coset minimum.
+Section~\ref{sec:gaps} treats both components of arbitrary bases.
 
 \section{Exponents in a short progression}\label{sec:gaps}
 
-In $\Z/n\Z$ a progression of unit step has the form
-$c+u\{0,1,\ldots,m-1\}$ with $u$ invertible. We take $1\le m\le n$
-when counting unoccupied positions. Let $a$ be the size of the
-rotation or reflection component contained in the progression, and
-write $h=m-a$. A progression can enclose either component.
+A unit-step progression in \(\Z/n\Z\) is \(c+u\{0,\dots,m-1\}\),
+with \(u\) invertible and \(1\le m\le n\). If it encloses a component
+of size \(a\), it has \(h=m-a\) holes. For a fixed basis, fewer holes mean less overlap
+among translates, although the differences force many overlaps.
 
 \begin{theorem}\label{span}
 Let $p\ge11$ be an integer and let $S$ be a difference basis of
@@ -94,6 +147,8 @@ progression satisfy the following bounds.
 \]
 These are all possible component sizes allowed by the mixed-sum count.
 \end{theorem}
+
+\datatitle{tab:span}{Necessary lengths at order \(242\) for a putative basis of size \(23\).}
 
 \subsection*{Covering sums and differences}
 Put $R=\Z/n\Z$. With one exponent set negated if required by the
@@ -136,37 +191,32 @@ appears in classical Sidon-set bounds \cite[\S2]{BFR}. Here the
 coverage of the mixed sums forces the order to equal two.
 
 \begin{figure}[!htb]
-\centering
+\centering\small
 \setlength{\unitlength}{1pt}
-\begin{picture}(360,66)
-  \put(79,54){\makebox(0,0)[l]{\small Clockwise arc in $B$}}
-  \qbezier(45,55)(23,55)(23,33)
-  \qbezier(23,33)(23,11)(45,11)
-  \qbezier(45,55)(67,55)(67,33)
-  \qbezier(67,33)(67,11)(45,11)
-  \put(45,55){\makebox(0,0){$\bullet$}}
-  \put(67,33){\makebox(0,0){$\bullet$}}
-  \put(45,11){\makebox(0,0){$\bullet$}}
-  \put(45,33){\makebox(0,0){$\circlearrowright$}}
-  \put(44,63){\makebox(0,0){$y_i$}}
-  \put(73,33){\makebox(0,0)[l]{$y_{i+1}$}}
-  \put(42,2){\makebox(0,0){$y_{i+2}$}}
-  \put(68,47){\makebox(0,0)[l]{$g_i$}}
-  \put(68,20){\makebox(0,0)[l]{$g_{i+1}$}}
-  \put(109,7){\makebox(0,0)[l]{$k=g_i+g_{i+1}$}}
-  \put(267,54){\makebox(0,0){\small Enclosing progression for $A$}}
-  \put(184,33){\rule{71pt}{.35pt}}
-  \put(263,33){\rule{86pt}{.35pt}}
-  \multiput(184,33)(15,0){5}{\makebox(0,0){$\bullet$}}
-  \multiput(274,33)(15,0){6}{\makebox(0,0){$\bullet$}}
-  \put(259,33){\makebox(0,0){$\circ$}}
-  \put(184,23){\makebox(0,0){$0$}}
-  \put(349,23){\makebox(0,0){$11$}}
-  \put(267,7){\makebox(0,0){$m=12,\ a=11,\ h=1$}}
+\begin{picture}(448,87)
+\PLat{114}{80}{Three clockwise translates, unwrapped}
+\PLat{350}{80}{One hole in the enclosure of \(A\)}
+\PLat{49}{64}{\(g_i=9\)}
+\PLat{117}{64}{\(g_{i+1}=8\)}
+\PLbar{13}{53}{136}{.5}{sea}
+\multiput(13,50)(72,0){2}{\PLbar{0}{0}{.6}{6}{sea}}
+\PLbar{149}{50}{.6}{6}{sea}
+\PLbar{9}{40}{96}{9}{sea}
+\PLbar{81}{27}{96}{9}{sea}
+\PLbar{145}{14}{96}{9}{sea}
+\PLbar{81}{40}{24}{9}{hot}\PLbar{81}{27}{24}{9}{hot}
+\PLbar{145}{27}{32}{9}{hot}\PLbar{145}{14}{32}{9}{hot}
+\PLat{125}{3}{\(k=17,\qquad 2m-k=3+4\)}
+\PLbar{268}{45}{165}{.5}{sea}
+\multiput(268,45)(15,0){5}{\PLdot{0}{0}{sea}{5}}
+\multiput(358,45)(15,0){6}{\PLdot{0}{0}{sea}{5}}
+\PLat{343}{45}{\PLpaint{hot}{\(\bigcirc\)}}
+\PLat{268}{33}{\(0\)}\PLat{343}{33}{\(5\)}\PLat{433}{33}{\(11\)}
+\PLat{350}{13}{\(m=12,\quad a=11,\quad h=1\)}
 \end{picture}
-\caption{Two consecutive clockwise gaps and an example enclosing
-progression. The open mark shows an unused position.}
-\label{fig:gaps}
+\figtitle{fig:gaps}{With starts \(0,9,17\) the length-\(12\) intervals overlap in
+\(3\) and \(4\) positions (red). The open circle marks an unused position of
+the progression. The illustration is local, before the global deficit count.}
 \end{figure}
 
 \subsection*{Summing the forced deficits}
@@ -187,11 +237,12 @@ ordered representations. Consequently
 
 At $n=121$, the integers $a+b=23$ and $ab\ge121$ give precisely
 $9\le a\le14$. Substituting $e=ab-121$ in (3)--(4) and checking
-$a\le m<25$ proves Theorem~\ref{finite}; every tested length satisfies
+$a\le m<25$ gives Table~\ref{tab:span} and proves Theorem~\ref{finite}.
+Every tested length satisfies
 $3m\le121$. For instance $a=14$ gives $b=9$, so (4) already
 requires $121\le2m-1+72$, or $m\ge25$. For $a=11,m=12$ one has
 $b=12$, $h=1$ and $e=11$. Condition (2) forces the clockwise
-differences $13\le k\le20$ to come from two gaps. Their deficit sums
+differences $13\le k\le20$ to come from two gaps. Figure~\ref{fig:gaps} illustrates \(k=17\). The deficit sums
 $2m-k$ are the eight distinct values $4,\ldots,11$. These values total
 60, but (1) gives a total of only $2(12\cdot1+11)=46$ over all
 consecutive gap pairs. Thus $m=12$ is impossible in this case.
@@ -248,43 +299,40 @@ coverage at eleven and recover solutions at seven.
 For the 24-element construction in Theorem~\ref{order}, the checked
 quotients give all 242 elements directly. The lower bound 23 follows
 from Problem 007. The argument above excludes this last size in the
-coset class, proving its exact minimum. The lower bound for the
-unrestricted class could still be attained using a different rotation set.
+coset class, proving its exact minimum.
 
-\section*{Sources and verification}
+\section*{Related work}
+
 Haanp\"a\"a computed minimum difference covers in abelian groups up
 to order 127 and reports agreement with Wiedemann's cyclic computations
 \cite[\S5]{Haanpaa}. An ordinary cyclic difference cover requires one
 set to cover the internal differences. The two sets in the dihedral
 problem can supply different rotations and must also cover the mixed
-sums. The literature search did not locate Theorems~\ref{span}
-or~\ref{finite}, or the constrained minimum in Theorem~\ref{order}.
+sums. The search found no earlier statement of Theorems~\ref{span}
+and~\ref{finite} or of the constrained minimum in Theorem~\ref{order}.
 Historical priority remains uncertain.
 
-\paragraph{Data availability.}
-The \href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-242-v1.0.1/problems/014-dihedral-difference-bases-242}{tagged source}
-contains the explicit basis, two independent finite searches, the Lean
-sources and theorem contracts, the pinned library manifest and the
-instructions for a clean replay. A separate checker interprets the
-group elements as permutations of the regular polygon. The
-\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.1}{version 1.0.1 release}
-includes this manuscript, the source archive and checksums.
+\section*{Concluding remarks}
 
-\section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and requested
-formal verification and a review of priority.
-AI systems in OpenAI Codex selected the order-242 case, developed
-the gap argument, found the 24-element bases, wrote and cross-checked
-the finite searches, formalized the results in Lean, reviewed the
-literature and drafted and revised the manuscript. Lean checked the
-proof terms. Independent human peer review is pending.
-\paragraph{Funding.} No external funding was received for this research.
-The author used personally funded computing resources and a commercially
-available AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\begingroup\small
+The coset minimum is \(24\). A basis of size \(23\), if one exists,
+must use a different rotation set and obey Table~\ref{tab:span}
+on both components. The progression bounds leave that unrestricted
+question open.
+
+\section*{Verification}
+
+The \href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-242-v1.0.5/problems/014-dihedral-difference-bases-242}{tagged source} includes the two finite searches, Lean contracts,
+pinned library manifest and replay instructions.
+The scripts \texttt{checks/check\_span.py} and \texttt{checks/check\_witness.py}
+test the progression bounds and the polygon permutations, respectively.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
+
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex selected the case of order 242, found the 24-element bases, proved the gap bound, implemented the searches, formalized the results in Lean and drafted the paper.
+
+\raggedright
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}

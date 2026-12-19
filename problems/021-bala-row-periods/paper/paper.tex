@@ -1,33 +1,88 @@
+% Project Lemma series layout 2
 \documentclass[11pt,letterpaper]{article}
-\usepackage[hmargin=1in,vmargin=.79in,footskip=.4in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Exact periods and starting rows for Bala polynomials},
- pdfsubject={Project Lemma 021, preprint version 1.0.0, 12 December 2026},
- pdfauthor={Troy Valiyaparampil},pdfkeywords={modular periodicity, Bala row polynomials, preperiod, OEIS A340880, A340881, A340882, A340883, multiplicative order, 11B50, 11A07}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{021}
+\newcommand{\PLversion}{1.0.4}
+\usepackage{booktabs}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Exact Periods and Starting Rows for Bala Polynomials},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Least periods, exact starting rows and cancellation of coefficient periods for Bala row polynomials.},
+  pdfkeywords={modular periodicity, preperiod, multiplicative order, MSC 11B50, 11A07}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\ord}{\operatorname{ord}}
 \newcommand{\lcm}{\operatorname{lcm}}
 \newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad}
 \newcommand{\page}[1]{\clearpage\section{#1}}
-\setlength{\parskip}{2.2pt}
-\setlength{\parindent}{1.2em}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
-\raggedbottom
 \setlength{\emergencystretch}{1.2em}
-\newcommand{\edition}{bala-row-periods-v1.0.0}
+\newcommand{\edition}{bala-row-periods-v1.0.4}
 \newcommand{\tree}{https://github.com/troytsv/project-lemma/tree/\edition/problems/021-bala-row-periods}
 \newcommand{\files}{https://github.com/troytsv/project-lemma/blob/\edition/problems/021-bala-row-periods}
+\title{Exact Periods and Starting Rows\\for Bala Polynomials}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
-\begin{center}
-{\small PROJECT LEMMA \quad 021 \qquad PREPRINT 1.0.0 \qquad 12 DECEMBER 2026}\\[8pt]
-{\LARGE\bfseries Exact periods and starting rows for Bala polynomials}\\[6pt]
-Troy Valiyaparampil \qquad {\small Independent researcher}
-\end{center}
-
+\maketitle
 \begin{abstract}
 When do the values of Peter Bala's row polynomials A340880 and A340882
 repeat? For every integer base, positive spacing and positive modulus,
@@ -37,8 +92,8 @@ when the output period is half the coefficient period. This property
 lifts from primes by changing the spacing. Lean verifies these results
 from finite sums.
 \end{abstract}
-{\small\noindent\textbf{Keywords.} Modular periodicity, preperiod, multiplicative order.
-\hfill\textbf{MSC 2020.} 11B50, 11A07.\par}
+\PLsubjects{modular periodicity, preperiod, multiplicative order}{11B50, 11A07}
+
 \medskip
 
 \noindent
@@ -52,7 +107,8 @@ Why the difference? With base \(c=1+q=3\) and spacing \(t=2\), the steps
 modulo \(5\) alternate between \(x\mapsto-2x+3\) and \(x\mapsto1\).
 Both fix \(1\). Modulo \(25\) the first step gives \(8\cdot1+3=11\).
 Stay modulo \(25\) and change to \(c=8,\ t=10\). The rows now repeat
-as \(1,6,11,16,21\), while the coefficients still need ten steps.
+as \(1,6,11,16,21\), while the multiplier and
+added term in the recurrence need ten steps (Figure~\ref{fig:period}).
 
 \section{The output period and the first repeating row}
 Let \(t\ge1\) be an integer spacing, let \(c\in\Z\), and put \(b=c^t\). Write
@@ -130,7 +186,7 @@ For instance, at spacing \(2\) the test exponents are
 \(2\le h\le5\). At \(h=6\) two are discarded.
 
 \head{Three examples.}
-The table lists actual row values. A vertical bar separates discarded
+Table~\ref{tab:rows} lists the row values. A vertical bar separates discarded
 entries from a single shortest repeating block.
 \begin{center}
 \begin{tabular}{@{}rrrrrl@{}}
@@ -143,6 +199,7 @@ entries from a single shortest repeating block.
 \bottomrule
 \end{tabular}
 \end{center}
+\datatitle{tab:rows}{Discard \(S\) terms, then repeat a block of \(D\) terms.}
 Modulo \(24\), the component \(8\) contributes \((2,2)\) and the
 component \(3\) contributes \((0,4)\). Modulo \(64\), the second test
 is \(2^5\), which survives, and every subsequent test vanishes.
@@ -279,7 +336,7 @@ both directions of Theorem~\ref{main}, including simultaneous attainment.
 
 For \(t=2\), the only exceptional prime-power component is \(5\). Varying \(t\)
 makes the same cancellation possible at every positive power of \(5\).
-The last two columns compare the least periods of the coefficient
+The last two columns of Table~\ref{tab:five} compare the least periods of the coefficient
 pair \((b^n-1,w_n)\) and the rows.
 \begin{center}
 \begin{tabular}{@{}rrrrr@{}}
@@ -292,9 +349,35 @@ pair \((b^n-1,w_n)\) and the rows.
 \bottomrule
 \end{tabular}
 \end{center}
+\datatitle{tab:five}{A twofold shortening at each of the first three powers of five.}
 At \(25\) the second line has \(8^{10}=-1\) and
 \(8^2-2\cdot8+2=50\equiv0\). The rows are powers of \(6\).
-After five steps the rows return but \(b^n\) changes sign.
+After five steps \(b^n\) changes sign. Figure~\ref{fig:period} follows both sequences.
+
+\begin{center}
+\setlength{\unitlength}{1pt}\footnotesize
+\begin{picture}(454,86)
+\PLat{25}{76}{Row \(n\)}
+\PLat{25}{45}{\(a_n\)}
+\PLat{25}{28}{Pair}
+\PLbar{53}{38}{173}{14}{ice}\PLbar{233}{38}{173}{14}{ice}
+\PLbar{53}{54}{173}{1.1}{sea}\PLbar{233}{54}{173}{1.1}{sea}
+\PLat{140}{62}{\PLpaint{sea}{5 steps}}\PLat{320}{62}{\PLpaint{sea}{5 steps}}
+\PLbar{53}{15}{353}{1.1}{hot}\PLat{230}{7}{\PLpaint{hot}{10 steps}}
+\PLat{68}{76}{1}\PLat{68}{45}{\(\mathbf{1}\)}\PLat{68}{28}{\((23,8)\)}
+\PLat{104}{76}{2}\PLat{104}{45}{\(\mathbf{6}\)}\PLat{104}{28}{\((0,11)\)}
+\PLat{140}{76}{3}\PLat{140}{45}{\(\mathbf{11}\)}\PLat{140}{28}{\((23,13)\)}
+\PLat{176}{76}{4}\PLat{176}{45}{\(\mathbf{16}\)}\PLat{176}{28}{\((0,21)\)}
+\PLat{212}{76}{5}\PLat{212}{45}{\(\mathbf{21}\)}\PLat{212}{28}{\((23,18)\)}
+\PLat{248}{76}{6}\PLat{248}{45}{\(\mathbf{1}\)}\PLat{248}{28}{\((0,6)\)}
+\PLat{284}{76}{7}\PLat{284}{45}{\(\mathbf{6}\)}\PLat{284}{28}{\((23,23)\)}
+\PLat{320}{76}{8}\PLat{320}{45}{\(\mathbf{11}\)}\PLat{320}{28}{\((0,16)\)}
+\PLat{356}{76}{9}\PLat{356}{45}{\(\mathbf{16}\)}\PLat{356}{28}{\((23,3)\)}
+\PLat{392}{76}{10}\PLat{392}{45}{\(\mathbf{21}\)}\PLat{392}{28}{\((0,1)\)}
+\PLat{428}{76}{11}\PLat{428}{45}{\(\mathbf{1}\)}\PLat{428}{28}{\((23,8)\)}
+\end{picture}
+\end{center}
+\figtitle{fig:period}{Returns modulo \(25\) at \(c=8,\ t=10\). Rows 1 and 6 have the same output, but the pair \((b^n-1,w_n)\) first returns to \((23,8)\) at row 11.}
 
 \begin{theorem}\label{liftclaim}
 For every \(a\ge1\) put \(P=5^a,\ d=5^{a-1},\ t=2d\). There is an
@@ -339,7 +422,7 @@ least coefficient return is \(2d\).
 
 \input{shortening}
 
-\page{Earlier results and verification}
+\page{Related work}
 
 \head{Which problem did Bala pose?}
 Bala asked about eventual periodicity for A340880 and an initial
@@ -361,76 +444,50 @@ bound by showing that the least period divides \(2(p-1)\)
 Wentao Li determines the exact square-family preperiod for every
 parameter and modulus. He also proves the row-sum totient period and
 the coprime lcm law \cite{li}. In particular the modulo \(64\) example
-on page~\pageref{rules} is already in that work. Our question asks which
-shifts work, even when the coefficients have a longer period.
-The proofs we inspected did not supply that converse. Historical
+on page~\pageref{rules} is already in that work. Li also shows that the least period divides every eventual shift of the square row sums. We compute the period by multiplicative orders for every spacing and base, including returns before the coefficients repeat. Historical
 priority remains uncertain.
 
-\head{Are five comparisons needed?}
-Yes for the two arbitrary units of Lemma~\ref{five}.
+\section*{Concluding remarks}
+\noindent The distinction in Figure~\ref{fig:period} raises a question about the five comparisons in Lemma~\ref{five}. Can four suffice?
+For arbitrary units there is a counterexample.
 Modulo \(79\) take \(b=39,\ c=58,\ e=109\). The initial five values
 are \(1,17,63,40,40\), while rows \(110\) through \(114\) give
 \(1,17,63,40,0\). Four matches therefore fail to certify a period.
 Here \(39\) is not a power of \(58\) modulo \(79\). Whether four suffice
 under \(b=c^t\) remains open here.
 
-\head{Formal statements.}
+\section*{Verification}
+
 Lean 4.36.0 checks Theorems~\ref{main}, \ref{liftclaim}, \ref{half}
-and~\ref{tower} from finite sums. The \href{\files/Statement.lean}{statement
-file} lists seventeen contracts, including the four-match example.
+and~\ref{tower} from finite sums. The file \href{\files/Statement.lean}{\texttt{Statement.lean}} lists seventeen contracts, including the four-match example.
 For Theorem~\ref{tower}, the lifting proof gives existence and the
-converse. The fixed-modulus rule gives uniqueness.
+converse. The fixed-modulus rule gives uniqueness, since the modulus determines $d$ and hence the residue $C(d)$.
 The two statements on possible shorter lengths take the primitive
 divisor theorem as an explicit input. The proof of that cited theorem
 is outside this verification.
 
-The \href{\files/formal/Expected.lean}{independent definitions} import
-only mathlib. A kernel proof equates two formulations of
+The file \href{\files/formal/Expected.lean}{\texttt{formal/Expected.lean}} imports only mathlib and gives independent definitions.
+A kernel proof equates two formulations of
 Theorem~\ref{liftclaim}. The proof audit permits only \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound}. It does not decide
 the interpretation of the OEIS headings or historical priority.
 
-\head{How to check a result.}
-Start with the \href{\tree/checks}{direct evaluations} to reproduce
-the numerical examples. Separate programs compare the literal sums
-with cycles of the recurrence and with the prime-power rules. They
-also test changes of period and start that should fail. The universal
-proofs do not rely on a search. The
-\href{\files/formal/VERIFICATION.md}{replay instructions} describe the
-pinned dependencies, the
-\href{\files/formal/theorem-contracts.json}{contract inventory} and
-the altered-statement tests. The \href{\tree}{versioned source tree}
-and \href{https://github.com/troytsv/project-lemma/releases/tag/\edition}{version 1.0.0 release}
-identify the sources, PDF and checksums.
+The directory \href{\tree/checks}{\texttt{checks/}} contains the direct evaluations in
+\texttt{examples.py}. The scripts \texttt{literal.py} and \texttt{cycles.py}
+compare the sums, recurrence cycles and prime-power rules.
+For the lifts see \texttt{powers.py} and \texttt{shortening.py}.
+The replay instructions in \href{\files/formal/VERIFICATION.md}{\texttt{formal/VERIFICATION.md}} cover the
+\href{\files/formal/theorem-contracts.json}{contracts} and the altered statements.
+The universal proofs do not depend on a search.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.4}%
+\href{\tagaddress}{\tagaddress}\par}
+
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed and proved the period formulas, implemented the Lean proofs and drafted the paper. Separate sessions using models from the same family specified the sums and coefficient pair and checked the examples and argument.
 
 \clearpage
-\section*{Contributions and review}
-Troy Valiyaparampil directed the investigation and set its scope and
-verification requirements. AI systems working in OpenAI Codex
-developed and tested the conjectured period formulas, proved the
-results, implemented the Lean proofs, checked prior sources and
-drafted and revised the manuscript. Separate sessions specified the
-integer sums and coefficient pair, checked the examples and read
-the mathematical argument. The checks used AI models from the same family.
-This preprint has received no independent human peer review.
-
-\head{Computing resources.}
-Development used a local Windows workstation, a single Lean worker and
-cached copies of the pinned mathlib dependencies. The arithmetic checks
-use integer operations in Python. The proof build and independent
-examples can be run without access to an AI service.
-
-\head{Corrections and reuse.}
-Readers can report errors or earlier results through the
-\href{https://github.com/troytsv/project-lemma/issues}{Project Lemma issue tracker}.
-The original manuscript and documentation are licensed under
-\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
-The original software and Lean sources use the
-\href{https://github.com/troytsv/project-lemma/blob/\edition/LICENSE}{MIT license}.
-Upstream libraries retain their own licenses.
-
-\begingroup\small
+\raggedright
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
-\endgroup
 \end{document}

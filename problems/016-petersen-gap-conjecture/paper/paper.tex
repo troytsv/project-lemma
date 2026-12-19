@@ -1,25 +1,79 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={The Gap-Vertex Number of Generalized Petersen Graphs},pdfauthor={Troy Valiyaparampil},pdfsubject={Conjecture 4.1 on vertex-gap numbers},pdfkeywords={graph labelling, generalized Petersen graph, circulant colouring, vertex-gap number, MSC 05C78, MSC 05C15}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{016}
+\newcommand{\PLversion}{1.0.5}
+\usepackage{booktabs}
+\newcommand{\DoNotLoadEpstopdf}{}
+\newif\ifcirctikz
+\IfFileExists{tikz.sty}{\circtikztrue\usepackage{tikz}}{}
+\usepackage{xcolor}
+\ifdefined\stockheight\stockheight=\paperheight\stockwidth=\paperwidth\fi
+\definecolor{plteal}{RGB}{24,91,97}
+\definecolor{plred}{RGB}{170,57,38}
+\definecolor{plgray}{RGB}{93,115,121}
+\definecolor{plpale}{RGB}{224,239,239}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+\hypersetup{pdftitle={The Gap-Vertex Number of Generalized Petersen Graphs},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The exact gap-vertex number of every generalized Petersen graph, via circulant colourings and cyclic word insertion.},
+  pdfkeywords={graph labelling, generalized Petersen graph, circulant colouring, vertex-gap number, MSC 05C78, 05C15}}
 \newcommand{\vg}{\chi_v^g}
-\title{The Gap-Vertex Number of Generalized Petersen Graphs}
+\title{The Gap-Vertex Number of\\Generalized Petersen Graphs}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \quad Version 1.0.1}
+\date{19 December 2026}
+\makeatletter
+\long\def\@makecaption#1#2{\par\smallskip\noindent
+  \parbox{\linewidth}{\normalfont\small\textbf{#1.} #2}\par\smallskip}
+\makeatother
 \begin{document}
 \maketitle
 \begin{abstract}
-The vertex-gap number of every nonbipartite generalized Petersen graph is three, apart from the two known exceptions of value four. This settles Conjecture 4.1 of Sundarrajan and Murugan. A three-colouring of a circulant with jumps $1,k,3k$ or $1,3,k$ produces a gap labelling with one whole layer at its minimum. We construct the required colourings by multiplying indices modulo $n$ and reading them in thirds. Near $n=2k$ the rounding uses the difference $n-2k$. The closest diagonal $n=2k+1$ reduces to step two for $k\ge2$, where four repeatable words suffice. The proof includes finite certificates and a Lean verification on the graph.
+For $1\le k<n/2$, we determine the least $h$ such that integer labels from $0$ to $h-1$ on $P(n,k)$ give adjacent vertices distinct gaps. A vertex's gap is the largest minus the smallest label among its neighbours. The minimum is four for $P(3,1)$ and $P(6,2)$, two for even $n$ and odd $k$, and three otherwise. This proves Conjecture~4.1 of Sundarrajan and Murugan. We transfer circulant three-colourings with jumps $1,k,3k$ or $1,k,3$ to gap labellings. Modular multipliers, insertion and finite certificates complete the construction. Lean~4 verifies the classification.
 \end{abstract}
-\noindent\textbf{Keywords}\quad graph labelling, generalized Petersen graph, circulant colouring, vertex-gap number\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05C78, 05C15
-
+\PLsubjects{graph labelling, generalized Petersen graph, circulant colouring, vertex-gap number}{05C78, 05C15}
 
 \section{The classification}
-Let $1\le k<n/2$. Write $u_i,v_i$ for the outer and inner vertices of $P(n,k)$, indexed modulo $n$. Its edges are $u_i u_{i+1}$, $u_i v_i$ and $v_i v_{i+k}$. Given vertex labels in $\{0,\ldots,q-1\}$, the gap at a vertex is the largest minus the smallest label among its three neighbours. A gap labelling requires adjacent vertices to have distinct gaps. Write $\vg$ for the least admissible $q$. Adding one to every label gives the positive-label convention in~\cite{sm}.
+Let $1\le k<n/2$. Write $u_i,v_i$ for the outer and inner vertices of $P(n,k)$, indexed modulo $n$. Its edges are $u_i u_{i+1}$, $u_i v_i$ and $v_i v_{i+k}$. For labels in $\{0,\ldots,h-1\}$, a vertex with neighbour labels $x,y,z$ has gap $D(x,y,z)=\max(x,y,z)-\min(x,y,z)$. A gap labelling requires adjacent vertices to have distinct gaps. Write $\vg$ for the least admissible $h$. Adding one to every label gives the positive-label convention in~\cite{sm}.
+For the outer and inner label rows $(a,b)$ write the two rows of gaps as
+\[
+ U_i=D(a_{i-1},a_{i+1},b_i),\qquad V_i=D(b_{i-k},b_{i+k},a_i).
+\]
+The edge tests are $U_i\ne U_{i+1}$, $U_i\ne V_i$ and $V_i\ne V_{i+k}$ for every $i$.
 
 \begin{theorem}\label{main}
 For every admissible pair $(n,k)$,
@@ -33,10 +87,11 @@ For every admissible pair $(n,k)$,
 \]
 \end{theorem}
 
-Sundarrajan and Murugan proved the first two branches and several infinite families of the third~\cite[Theorems 3.1 and 3.3--3.8, Corollary 3.2 and Proposition 3.9]{sm}. They proposed the displayed classification as Conjecture~4.1. Earlier Project Lemma constructions treat odd steps in specified ranges and all orders at step four~\cite{odd,four}. The result proved here supplies a uniform upper bound for the whole remaining branch.
+\paragraph{Related work.} Sundarrajan and Murugan proved the first two branches and several infinite families of the third~\cite[Theorems 3.1 and 3.3--3.8, Corollary 3.2 and Proposition 3.9]{sm}. They proposed the displayed classification as Conjecture~4.1. Earlier Project Lemma constructions treat odd steps in specified ranges and all orders at step four~\cite{odd,four}. The result proved here supplies a uniform upper bound for the whole remaining branch.
 
 The lower bound follows directly. With at most two labels, every gap is zero or one. If $n$ is odd the outer cycle prevents these gaps from colouring the graph. If $k$ is even, use the odd cycle $u_0,u_1,\ldots,u_k,v_k,v_0,u_0$. In the bipartite case, label $u_i$ by $i\bmod 2$ and every $v_i$ by one. The gaps on the two layers are respectively $i\bmod2$ and $1-(i\bmod2)$. A single label makes all gaps zero. The four-label cases and their three-label exclusions are given in~\cite[Proposition 3.9]{sm}.
 
+\newpage
 \section{Transferring a circulant colouring}
 A word $c:\mathbb Z/n\mathbb Z\to\{0,1,2\}$ separates a jump $d$ if $c_i\ne c_{i+d}$ for every $i$.
 \begin{lemma}\label{transfer}
@@ -50,45 +105,76 @@ Write $[a]_n$ for the least residue. Call $a$ separated if $n/3\le[a]_n\le2n/3$.
 \[
  c_i=\lfloor 3qi/n\rfloor\bmod3.
 \]
-This is periodic modulo $n$. If $qd$ is separated, adding $d$ increases the floor by one or two modulo three, including at the two closed endpoints. Thus $c$ separates $d$. This elementary character construction is part of the ordinary circulant colouring method. A stronger character criterion is recorded in~\cite{characters}. We use only the sufficient direction just proved.
+This is periodic modulo $n$. If $qd$ is separated, adding $d$ increases the floor by one or two modulo three, including at the two closed endpoints. Thus $c$ separates $d$. This elementary character construction is part of the ordinary circulant colouring method. For the finite abelian criterion see Gal\'an~\cite[Theorem W]{characters}. We use only the sufficient direction just proved.
 
 Let $I=[n/3,2n/3]$ and $J=[4n/9,5n/9]$. If $x\in J$, then $x$ and $3x-n$ lie in $I$. By Lemma~\ref{transfer}, either of the following conditions on an integer $q$ suffices:
 \[
   [q]_n\in I,\ [kq]_n\in J \quad\text{(outer zero)},\qquad
   [q]_n\in J,\ [kq]_n\in I \quad\text{(inner zero)}.
 \]
-Figure~\ref{fig:transfer-example} illustrates the inner-zero construction.
+In Figure~\ref{fig:transfer-example}, $13\in J$ puts both $13$ and $3\cdot13-29=10$ in $I$.
+The remaining test is $[8\cdot13]_{29}=17\in I$.
 
 \begin{figure}[!ht]
-\centering
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Outer index $i$ & $28$ & $0$ & $1$ & $2$ & $8$\\
-Residue $[13i]_{29}$ & $16$ & $0$ & $13$ & $26$ & $17$\\
-Outer label $c_i=\lfloor 3[13i]_{29}/29\rfloor$ & $1$ & $0$ & $1$ & $2$ & $1$\\
-\bottomrule
-\end{tabular}
-\par\medskip
-\begin{tabular}{@{}lccccccc@{}}
- & & \textit{outer edge} & & \textit{spoke} & & \textit{inner edge} & \\
-Vertex & $u_1$ & \rule[.45ex]{3em}{.8pt} & $u_0$ &
-  \rule[.45ex]{3em}{.8pt} & $v_0$ & \rule[.45ex]{3em}{.8pt} & $v_8$\\
-Label & $1$ && $0$ && $0$ && $0$\\
-Neighbour labels & $0,2,0$ && $1,1,0$ && $0,0,0$ && $0,0,1$\\
-Gap & $\mathbf{2}$ && $\mathbf{1}$ && $\mathbf{0}$ && $\mathbf{1}$
-\end{tabular}
-\caption{Part of $P(29,8)$ with $q=13$ and every inner label zero.
-The jumps $1,8,3$ give residues $13,17,10$, all in $I$.
-Reducing $13i$ modulo $29$ before taking thirds gives the displayed outer labels.
-Each gap is the maximum minus the minimum of the three neighbour labels.}
+\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(428,134)
+% Angles are measured clockwise from zero at the top.
+\ifcirctikz
+  \put(0,0){\begin{tikzpicture}[x=1pt,y=1pt]
+    \path[use as bounding box] (0,0) rectangle (130,134);
+    \begin{scope}[shift={(65,70)}]
+      \draw[plgray,thin] (0,0) circle[radius=43pt];
+      \foreach \j in {0,...,28}
+        \draw[plgray,thin] ({90-360*\j/29}:43pt)--({90-360*\j/29}:46pt);
+      \draw[plteal,line width=3.6pt] (-30:43pt) arc(-30:-150:43pt);
+      \draw[plred,line width=3.6pt] (-70:35pt) arc(-70:-110:35pt);
+    \end{scope}
+  \end{tikzpicture}}
+\else
+  % Same two arcs in basic LaTeX picture coordinates.
+  {\color{plgray}\linethickness{.5pt}
+  \qbezier(102.24,48.5)(114.65,70)(102.24,91.5)
+  \qbezier(102.24,91.5)(89.83,113)(65,113)
+  \qbezier(65,113)(40.17,113)(27.76,91.5)
+  \qbezier(27.76,91.5)(15.35,70)(27.76,48.5)}
+  {\color{plteal}\linethickness{3pt}
+  \qbezier(27.76,48.5)(40.17,27)(65,27)
+  \qbezier(65,27)(89.83,27)(102.24,48.5)}
+  {\color{plred}\linethickness{3pt}
+  \qbezier(53.03,37.11)(65,32.75)(76.97,37.11)}
+\fi
+\newcommand{\tagat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\residue}[2]{\put(#1,#2){\color{white}\circle*{8}}\put(#1,#2){\circle*{5}}}
+\residue{100.59}{45.87}\residue{78.73}{29.25}\residue{42.83}{33.16}
+\tagat{65}{124}{$0$}\tagat{112}{39}{$10$}\tagat{84}{15}{$13$}\tagat{35}{20}{$17$}
+\tagat{65}{74}{$\mathbb Z/29\mathbb Z$}
+\tagat{65}{58}{\footnotesize clockwise}
+\put(151,111){\color{plteal}\rule{17pt}{3.5pt}}
+\put(176,110){$I=[n/3,2n/3]$}
+\put(151,92){\color{plred}\rule{17pt}{3.5pt}}
+\put(176,91){$J=[4n/9,5n/9]$}
+\put(151,63){$d$}\put(200,63){$[13d]_{29}$}\put(274,63){Use in the proof}
+\put(151,57){\color{plgray}\rule{248pt}{.4pt}}
+\put(151,43){$1$}\put(209,43){$13\in J$}\put(274,43){Spoke and outer edges}
+\put(151,27){$8$}\put(209,27){$17\in I$}\put(274,27){Inner edges}
+\put(151,11){$3$}\put(209,11){$10\in I$}\put(274,11){Outer gap comparisons}
+\end{picture}
+\par\smallskip
+$u_1:\ D(0,2,0)=2\qquad u_0:\ D(1,1,0)=1\qquad
+ v_0:\ D(0,0,0)=0\qquad v_8:\ D(0,0,1)=1$
+\caption{The multiplier $q=13$ on $P(29,8)$. The outer arc is $I$ and the inner arc is $J$.
+With all inner labels zero, the outer labels at $28,0,1,2,8$ are $1,0,1,2,1$.
+The gaps along $u_1,u_0,v_0,v_8$ differ across all three kinds of edge.}
 \label{fig:transfer-example}
 \end{figure}
 
 \clearpage
 \section{Choosing the multiplier}
-Table~\ref{tab:proof-roadmap} lists the first applicable argument for each admissible pair.
-After the known cases and the step-two and diagonal cases, $n\ge90$ splits at
-$k=12$, and $n<90$ is the finite range.
+Table~\ref{tab:proof-roadmap} gives the first applicable argument. Writing $q=(n+r)/2$, we have $q\in J$ exactly when $|r|\le n/9$. For even $k$ and $n\ge3k$
+the bound $r\le4n/(3k)$ fits this interval when $k\ge12$. Near the diagonal,
+rounding $r$ in one class modulo four costs less than four. For $s=n-2k\ge5$,
+$n/(3s)+4\le n/9$ requires $n\ge36s/(s-3)$, whose right side decreases from $90$ at $s=5$.
 
 \begin{table}[!ht]
 \centering
@@ -118,37 +204,33 @@ The other 42 use finite word certificates.\\
 \label{tab:proof-roadmap}
 \end{table}
 
-Assume first $n\ge90$, $k\ge12$ and $n\ne2k+1$. We give the choices explicitly.
+First suppose $n\ge90$, $k\ge12$ and $n\ne2k+1$.
 
 \paragraph{Orders $n\ge3k$.}
 For odd $k$ choose $q=\lfloor n/2\rfloor$. This belongs to $J$. The residue $[kq]_n$ is $n/2$ for even $n$ and $(n-k)/2$ for odd $n$, both in $I$. For even $k$ choose $q=\lceil n/2+n/(3k)\rceil$ and set $r=2q-n$. Then
 \[
  2n/(3k)\le r < 2n/(3k)+2 \le 4n/(3k).
 \]
-Consequently $0\le r\le n/9$ and $[kq]_n=kr/2\in I$. The inequality $r\le n/9$ uses $k\ge12$. Thus $q\in J$.
+Consequently $0\le r\le n/9$ and $[kq]_n=kr/2\in I$. Thus $q\in J$.
 
 \paragraph{Even $n$ with $2k<n<3k$.}
-For odd $k$ use $q=n/2$. For even $k$ take $q=n/2+1\in J$. Then $[kq]_n=k\in I$.
+Take $q=n/2$ for odd $k$ and $q=n/2+1$ for even $k$. In both cases $q\in J$. The respective residues $[kq]_n$ are $n/2$ and $k$, both in $I$.
 
 \paragraph{Odd $n$ with $2k<n<3k$.}
 Put $s=n-2k$. For $s=3$, take $m=\lceil n/6\rceil$ and $q=2m$. We have $n/6\le m<n/6+1$, giving $q\in I$ and $[kq]_n=n-3m\in J$, since $n\ge90$. This uses the outer-zero condition.
 
-For odd $s\ge5$, take the least integer $r\ge n/(3s)$ with $r\equiv3-2k\pmod4$, and put $q=(n+r)/2$. We have
+For odd $s\ge5$, seek $q=(n+r)/2$ with $r$ odd. Since $4kq=(2k+r)n-sr$, imposing $2k+r\equiv3\pmod4$ gives
 \[
-  n\le3sr<n+12s,\qquad 9r\le n,\qquad 3sr\le5n .
+  kq-un=(3n-sr)/4,\qquad u=(2k+r-3)/4.
 \]
-Indeed $3s<n$, and $36s\le n(s-3)$ follows from $s\ge5$ and $n\ge90$. Together with $r<n/(3s)+4$ this gives $9r\le n$. Thus $q$ is an integer in $J$. Writing $u=(2k+r-3)/4$, expansion gives
-\[
- 4(kq-un)=3n-sr.
-\]
-The bounds on $3sr$ put $kq-un$ in $I$. This proves the inner-zero condition and exhausts the near-diagonal cases except $s=1$.
+This lies in $I$ exactly when $n\le3sr\le5n$. Take the least $r\ge n/(3s)$ in that residue class. Then $n\le3sr<n+12s<5n$, as $3s<n$. Also $36s/(s-3)\le90\le n$, so $r<n/(3s)+4\le n/9$. Hence $q\in J$, proving the inner-zero condition. Only $s=1$ remains in this range.
 
 \paragraph{Steps below twelve.}
 For $n\ge90$ and $1\le k<12$, an odd $k$ works with $q=\lfloor n/2\rfloor$, as $3k\le n$. For $k=4,6,8,10$, choose the nearest integer to $(k-1)n/(2k)$, rounding a tie upwards. The residue $[kq]_n$ differs from $n/2$ by at most $k/2\le n/18$. Also $q\in I$, since $k\ge4$ and $n\ge90$. The remaining step is two.
 
 \section{Step two, the diagonal and the finite range}
-At step two every gap comparison uses a cyclic window of seven consecutive column pairs $(u_i,v_i)$. A word of length $b\ge10$ whose first six columns agree with the six starting at column four can be extended by prepending its first four columns. Every window of span six in the new word occurs in the old word, and the prefix condition persists~\cite{four}. Table~\ref{seeds} gives one seed in every residue class modulo four. Each row passes the three edge comparisons directly.
-\begin{table}[ht]
+At step two the edge tests use seven consecutive columns. If the first six columns of a cyclic word of length $b\ge10$ recur at index four, prepend the first four columns. Every seven-column window already occurred and the prefix condition persists~\cite[Lemma 2, $W=6$, $d=4$]{four}. The seeds in Table~\ref{seeds} pass the edge tests and cover all four residues modulo four.
+\begin{table}[ht]\small
 \centering
 \begin{tabular}{rll}
 \toprule
@@ -163,26 +245,23 @@ $b$ & Outer labels & Inner labels\\
 \caption{The four repeatable step-two words.}\label{seeds}
 \end{table}
 
-Below the seeds, the admissible nonexceptional orders are $5,7,8,9,10,11,14$. Their words accompany the source. These eleven checks and insertion settle step two. At $n=2k+1$, the map $u_i\mapsto v_{2i}$, $v_i\mapsto u_{2i}$ gives an isomorphism onto $P(n,2)$ for $k\ge2$, since $2k\equiv-1\bmod n$ and doubling is invertible. The remaining diagonal pair $(3,1)$ is the known exception.
+Below the seeds, seven further words for $5,7,8,9,10,11,14$ complete the nonexceptional orders.
+At $n=2k+1$, the map $u_i\mapsto v_{2i}$, $v_i\mapsto u_{2i}$ gives an isomorphism onto $P(n,2)$ for $k\ge2$, since $2k\equiv-1\bmod n$ and doubling is invertible. The remaining diagonal pair $(3,1)$ is the known exception.
 
-For $3\le n<90$, remove step two, the diagonal, and the bipartite pairs. This leaves 1,324 pairs. Testing $q=0,\ldots,n-1$ gives an inner or outer character for 1,282. For the other 42 we supply the two rows of a labelling. To verify a row pair $(a,b)$ compute, with cyclic subscripts,
-\[
- U_i=D(a_{i-1},a_{i+1},b_i),\qquad V_i=D(b_{i-k},b_{i+k},a_i),
- \quad D(x,y,z)=\max(x,y,z)-\min(x,y,z).
-\]
-Check $U_i\ne U_{i+1}$, $U_i\ne V_i$, $V_i\ne V_{i+k}$ for every $i$. The archive includes the label strings and their packed ternary Lean encoding. Lean checks every bounded pair, including the range partition, in the kernel. This completes the proof of Theorem~\ref{main}.
+For $3\le n<90$, omitting step two, the diagonal and the bipartite cases leaves 1,324 pairs. Testing $0\le q<n$ gives a multiplier for 1,282. For the other 42, the supplied rows pass all three edge tests of Section~1. This completes the proof of Theorem~\ref{main}.
 
-\section{Verification and data availability}
-Lean 4.36.0 verifies the literal three-way minimum on the physical graph. Its proof includes the formerly open branch, both exceptional lower bounds and the bipartite construction. The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-conjecture-v1.0.1/problems/016-petersen-gap-conjecture}{tagged source tree} contains the 53 words, an independent graph checker, the Lean modules, eleven theorem contracts and replay instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1}{version 1.0.1 release} provides the PDF, source archive and checksums. Historical priority beyond the cited sources remains undetermined.
+\paragraph{Concluding remarks.}
+One separated triple of jumps controls all three edge types. The 42 direct labellings show that a three-label solution can exist even when no multiplier works.
 
-\section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and requested a stronger result, formal verification and a review of priority. AI systems working in OpenAI Codex developed the circulant transfer and the multiplier constructions, found the finite labellings, wrote and cross-checked the proofs and certificate replayer, formalized the classification, reviewed the literature and drafted the manuscript. Lean checked the proof terms. Independent human peer review is pending.
+\paragraph{Verification.}
+Lean 4.36.0 checks Theorem~\ref{main}, including the two exceptional lower bounds, the finite partition and the packed ternary words. The proof and certificates are unchanged from \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1}{version 1.0.1}. Historical priority beyond the cited sources remains undetermined. The archive below includes 53 words in \mbox{\texttt{checks/words.json}}. Run \mbox{\texttt{python checks/verify.py}} to check them.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
-\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\paragraph{Correspondence.} Readers may submit corrections and inquiries on the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and requested a stronger result. AI systems in OpenAI Codex developed the circulant transfer and multiplier constructions, found the finite labellings, wrote the checker and the Lean proofs, and drafted the paper.
+
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
-

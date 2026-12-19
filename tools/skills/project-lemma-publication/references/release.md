@@ -28,6 +28,8 @@ For an editorial update to existing releases, check the changed wording against 
 
 ## Edition and reader checks
 
+Apply the [reader and delivery gates](presentation.md) to the exact release. A passing script still requires mathematical and visual review.
+
 1. Identify the latest **published** release, commit and proof receipt. Follow each paper link as a reader would. Match the abstract, theorem hypotheses, statement sheet, proof, CFF, PDF and audit to that edition. A candidate can pass verification before its release exists. Label it separately. Pin historical links to their edition. If a legacy tag lacks a statement sheet, link its original specification or a checked rendering of that inventory and explain the source.
 2. Test the strongest sentence without context. Remove one assumption and try a small counterexample. In 017, four disjoint singleton sets with weights 1, 1, 1 and 2/7 meet the load and mass conditions. The intersecting-family hypothesis belongs in the summary. Read the rendered opening and check the decisive example from the definitions.
 3. Maintain one approved explanation for each investigation. Use the reader’s guide for a concrete question and worked example. Explain the earlier result, new idea, scope, limits and sequel. Link to it, prior work, AI disclosures and relevant successors from the paper page. Keep private chapters and unpublished findings private. Avoid duplicating text just to create another guide.

@@ -1,5 +1,11 @@
 # Verification record for Problem 026
 
+## Version 1.0.4 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.4/interval-chomp-counterexample-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.4/interval-chomp-counterexample-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.3)
+
+Figure 1 identifies the five surviving cells in row 12. Sections 4–6 explain the length threshold, follow the reply 157 through the inverse-image update and give the initial values of the suffix record in Table 1(a). Table 1(b) retains the saturation counts. The closing remarks specify the scope of the certificate. The theorem, Lean proofs and certificate are unchanged from v1.0.3.
+
 ## Version 1.0.3 · 14 December 2026
 
 [Paper](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.3/interval-chomp-counterexample-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-chomp-counterexample-v1.0.3/interval-chomp-counterexample-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.2)

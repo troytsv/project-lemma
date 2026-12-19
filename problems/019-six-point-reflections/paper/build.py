@@ -19,7 +19,7 @@ POPPLER = "pdftoppm version 26.11.0"
 BUNDLE_URL = "https://relay.fullyjustified.net/default_bundle_v33.tar"
 BUNDLE_FILE = "https,58,,47,,47,relay.fullyjustified.net,47,default_bundle_v33.tar"
 BUNDLE_DIGEST = "6ffe055852f8faf66c0acbe1a7fb27f87b869a90bad1204f3bf4d9683f597c7c"
-EPOCH = "1797033600"
+EPOCH = "1797681600"
 
 
 def require(condition, message):

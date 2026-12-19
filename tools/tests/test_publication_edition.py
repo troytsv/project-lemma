@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/project-lemma-publication/scripts"))
 from check_edition import (
     TEMPLATE, compact_pdf, compact_source, inspect, main, release_url, series_metadata, series_pdf,
-    series_source,
+    presentation_pdf, presentation_source, series_source,
 )
 
 
@@ -23,6 +23,25 @@ TAG = "example-v1.0.0"
 
 
 class EditionTest(unittest.TestCase):
+    def test_presentation_sections_and_displays(self):
+        body = (r"\page{Related work}" + r"\label{tab:cost}Table~\ref{tab:cost}."
+                + r"\paragraph{Concluding remarks.}" + VERIFY + CREDIT + BIB)
+        presentation_source(body)
+        for cut in (r"\ref{tab:cost}", r"\page{Related work}", r"\paragraph{Concluding remarks.}"):
+            with self.subTest(cut=cut), self.assertRaises(ValueError):
+                presentation_source(body.replace(cut, ""))
+
+    def test_printed_release_address(self):
+        url = release_url(TAG, "1.0.0")
+        opening = "Related work\nConcluding remarks\n"
+        visible = opening + VISIBLE_VERIFY + url + "\n" + VISIBLE_END
+        self.assertFalse(presentation_pdf([visible.replace("/tag/", "/tag/\n")], url))
+        for broken in (visible.replace(url, "source archive"), visible.replace(url, url + "1"),
+                       visible.replace("Related work", ""), visible + "\n" + url,
+                       opening + url + "\n" + VISIBLE, visible + "\n[2] Author. Title. DOI."):
+            with self.subTest(broken=broken):
+                self.assertTrue(presentation_pdf([broken], url))
+
     def test_series_metadata(self):
         cover = ("A Four-\nPoint Bound\nTroy Valiyaparampil\nIndependent researcher\nAbstract\n"
                  "A bound.\nKeywords finite sets, graphs\nMathematics Subject Classification (2020) 05C38")

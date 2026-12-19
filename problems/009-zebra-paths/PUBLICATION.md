@@ -1,5 +1,35 @@
 # Publication record
 
+## Version 1.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.5/zebra-paths-v1.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.5/zebra-paths-v1.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.4)
+
+The opening illustration traces the first two jumps alongside the 54-square path. The tables identify the four maxima, the weights and the margins. The text locates the remaining witnesses. The results and Lean proofs are unchanged from v1.0.4.
+
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.4/zebra-paths-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.4/zebra-paths-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 4 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/34035697b620f41f8f544e8b7858a32008660105/problems/009-zebra-paths/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48882934845/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.3/zebra-paths-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.3/zebra-paths-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 4 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/34035697b620f41f8f544e8b7858a32008660105/problems/009-zebra-paths/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48882934845/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.2/zebra-paths-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/zebra-paths-v1.0.2/zebra-paths-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 34035697](https://github.com/troytsv/project-lemma/tree/34035697b620f41f8f544e8b7858a32008660105/problems/009-zebra-paths/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48882934845/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Manuscript revision 1.0.1 · 11 December 2026
 
 The new figure shows a 54-square path on the smallest board, and a worked calculation explains why a 55-square path is impossible. The numbered squares reproduce the original path. For the upper bound, the cycle would require total score at least 14 while the available edges supply only 12. The revision uses the original four formal results and certificates. [Revised manuscript](paper/paper.pdf) · [Path and certificate data](solution/certificates.json)

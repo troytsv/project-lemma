@@ -6,4 +6,4 @@ Banakh and Gavrylkiv's counting argument would allow $2p$. Equality would tile t
 
 [Manuscript](paper/paper.pdf) · [Lean theorems](formal/Problem007.lean) · [Independent specification](formal/Specification.lean) · [Replay instructions](formal/VERIFICATION.md) · [Publication record](PUBLICATION.md)
 
-**Lean-verified research preprint.** [Version 1.0.0 release](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.0)
+[Version 1.0.4 release](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.4)

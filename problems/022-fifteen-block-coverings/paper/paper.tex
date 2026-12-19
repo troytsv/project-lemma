@@ -1,27 +1,86 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.87in]{geometry}
-\usepackage{amsmath,amssymb}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 022, preprint 1.0.0, 12 December 2026},pdfkeywords={pair coverings, intersecting hypergraphs, fractional matching, simultaneous edge colouring, 05B40, 05C65, 05C15}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newcommand{\fin}{\hfill\(\square\)}
-\newcommand{\proof}{\noindent\textit{Proof.}\ }
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{022}
+\newcommand{\PLversion}{1.0.4}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Sharp pair coverings with fifteen blocks, the affine grid at equality and the transition to sixteen blocks.},
+  pdfkeywords={pair coverings, fractional matching, simultaneous edge colouring, MSC 05B40, 05C65, 05C15}}
 \newcommand{\F}{\mathcal F}
 \newcommand{\E}{\mathcal E}
 \newcommand{\fl}[1]{\lfloor #1\rfloor}
 \newcommand{\I}{\mathbf 1}
-\setlength{\parindent}{1.2em}
-\raggedbottom
 \setlength{\emergencystretch}{1.5em}
 \title{Pair Coverings with Fifteen Blocks\\and the Equality Case on Fifteen Labels}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{12 December 2026 \enspace$\cdot$\enspace Project Lemma preprint 1.0.0}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
 How many points can fifteen blocks of size at most \(k\) cover if every pair must occur together? We determine the maximum for every \(k\ge27\). The sharp bound \(27k/8\) is attained exactly when \(24\mid k\). Its fractional counterpart is the maximum fractional matching number of an intersecting hypergraph on fifteen vertices, which we show is \(27/8\). We describe all cases of equality. The key structural result limits the number of four-element sets even below the optimum. We also locate the changes from fourteen to fifteen to sixteen blocks and determine the largest minimum common palette for fifteen stars sharing a centre, each of degree at most \(k\), for \(k\ge27\).
 \end{abstract}
+\PLsubjects{pair coverings, fractional matching, simultaneous edge colouring}{05B40, 05C65, 05C15}
+
 \input{opening}
 \newpage
 \section{What equality looks like}\label{grid}
@@ -38,21 +97,56 @@ For a pairwise intersecting family of nonempty subsets of fifteen labels with no
 Conversely every nonnegative array with these sums works, dropping entries of weight zero.
 \end{theorem}
 
-Write grid coordinates modulo three. The four classes \(A,B,C,D\) are the level sets of \(x,y,x+y,x-y\), respectively. For example, the point \((1,2)\) gives \(\{A_1,B_2,C_0,D_2\}\). The point \((0,0)\) meets it at \(C_0\).
-\[
-\newcommand{\gline}[2]{\begin{array}{c} #1\\[2pt]\hline
- \begin{array}{@{}ccc@{}}#2\end{array}\end{array}}
-\gline{A_1}{\cdot&\bullet&\cdot\\ \cdot&\bullet&\cdot\\ \cdot&\otimes&\cdot}
-\qquad
-\gline{B_2}{\cdot&\cdot&\cdot\\ \cdot&\cdot&\cdot\\ \bullet&\otimes&\bullet}
-\qquad
-\gline{C_0}{\bullet&\cdot&\cdot\\ \cdot&\cdot&\bullet\\ \cdot&\otimes&\cdot}
-\qquad
-\gline{D_2}{\cdot&\cdot&\bullet\\ \bullet&\cdot&\cdot\\ \cdot&\otimes&\cdot}
-\]
-Read \(x\) from left to right and \(y\) from top to bottom, starting at zero. In each panel the two large dots and the circled cross \(\otimes\) mark a line through \((1,2)\).
+Work modulo three. The classes \(A,B,C,D\) are the level sets of \(x,y,x+y,x-y\), respectively. In Figure~\ref{fig:lines}, \((1,2)\) gives \(\{A_1,B_2,C_0,D_2\}\). The point \((0,0)\) meets it at \(C_0\).
+\begin{center}
+\setlength{\unitlength}{1pt}\small
+\begin{picture}(440,53)
+\PLat{52}{47}{\(A_1\)}
+\put(38,32){\circle{2}}
+\PLdot{52}{32}{sea}{6}
+\put(66,32){\circle{2}}
+\put(38,19){\circle{2}}
+\PLdot{52}{19}{sea}{6}
+\put(66,19){\circle{2}}
+\put(38,6){\circle{2}}
+\put(52,6){\PLpaint{hot}{\circle{10}}}\PLdot{52}{6}{hot}{5}
+\put(66,6){\circle{2}}
+\PLat{164}{47}{\(B_2\)}
+\put(150,32){\circle{2}}
+\put(164,32){\circle{2}}
+\put(178,32){\circle{2}}
+\put(150,19){\circle{2}}
+\put(164,19){\circle{2}}
+\put(178,19){\circle{2}}
+\PLdot{150}{6}{sea}{6}
+\put(164,6){\PLpaint{hot}{\circle{10}}}\PLdot{164}{6}{hot}{5}
+\PLdot{178}{6}{sea}{6}
+\PLat{276}{47}{\(C_0\)}
+\PLdot{262}{32}{sea}{6}
+\put(276,32){\circle{2}}
+\put(290,32){\circle{2}}
+\put(262,19){\circle{2}}
+\put(276,19){\circle{2}}
+\PLdot{290}{19}{sea}{6}
+\put(262,6){\circle{2}}
+\put(276,6){\PLpaint{hot}{\circle{10}}}\PLdot{276}{6}{hot}{5}
+\put(290,6){\circle{2}}
+\PLat{388}{47}{\(D_2\)}
+\put(374,32){\circle{2}}
+\put(388,32){\circle{2}}
+\PLdot{402}{32}{sea}{6}
+\PLdot{374}{19}{sea}{6}
+\put(388,19){\circle{2}}
+\put(402,19){\circle{2}}
+\put(374,6){\circle{2}}
+\put(388,6){\PLpaint{hot}{\circle{10}}}\PLdot{388}{6}{hot}{5}
+\put(402,6){\circle{2}}
+\end{picture}
+\end{center}
+\figtitle{fig:lines}{The three solid dots in each panel form a line through the circled point \((1,2)\).
+The coordinates \(x,y\) start at zero and increase to the right and down.}
 
-In the array below, the type in column \(X\) of row \(A\) is \(\{A_0,A_1,A_2,Y,Z\}\).
+In Table~\ref{tab:array}, the type in column \(X\) of row \(A\) is \(\{A_0,A_1,A_2,Y,Z\}\).
 \[
 \begin{array}{c|rrr}
  &X&Y&Z\\ \hline
@@ -68,6 +162,7 @@ In the array below, the type in column \(X\) of row \(A\) is \(\{A_0,A_1,A_2,Y,Z
 \text{The total weight is }9\cdot5+36=81.
 \end{array}
 \]
+\datatitle{tab:array}{Weights by class and omitted label, with the resulting loads.}
 This array regroups the archived construction of Jan de Heer and Steve Muir from March 2011~\cite{archive}, with the classes named in archive order. The constant array of threes works too. Indeed two grid points share a line, every grid point is on a line of each class and two pairs of extra labels always meet. This proves the converse and attainment.
 
 \paragraph{The 90-point construction.}
@@ -77,10 +172,21 @@ For 90 points at capacity 27, take six copies per grid point and keep the consta
 \input{integer}
 \input{applications}
 \appendix
+\numberwithin{equation}{section}
 \input{count}
 \input{ranks}
 \input{ten}
 \input{quints}
 \input{void}
+\section*{Concluding remarks}
+At capacity \(27\) the grid gives 90 points, and the sixteenth block makes room for the 91st. The obstruction is already visible in the five missing places of Section~\ref{round}. The same nine grid points govern the fractional equality case and the two terms in \(B(k)\). The proof gives a sufficient starting capacity for the formula. It does not determine the least one, or the full range for which sixteen blocks suffice beyond \(B(k)\).
+
 \input{record}
+
+\paragraph{Contributions.} Troy Valiyaparampil directed the project. AI systems in OpenAI Codex developed the proofs, reviewed prior work, constructed and tested examples, wrote the formalization and drafted the paper.
+
+\raggedright
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

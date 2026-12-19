@@ -1,17 +1,79 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{007}
+\newcommand{\PLversion}{1.0.4}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Difference Bases in Dihedral Groups of Prime-Square Rotation Order},pdfauthor={Troy Valiyaparampil}}
-\newtheorem{theorem}{Theorem}
-\newtheorem{corollary}[theorem]{Corollary}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLwhite{1 1 1}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Difference Bases in Dihedral Groups of Prime-Square Rotation Order},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A coset and transversal obstruction at odd prime squares, with an exact difference basis of size fifteen at order 98.},
+  pdfkeywords={difference bases, dihedral groups, cyclic tilings, relative difference sets, MSC 05B10, 11B13, 20D60}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\Q}{\mathbb Q}
 \title{Difference Bases in Dihedral Groups\\of Prime-Square Rotation Order}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{1 December 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -26,10 +88,7 @@ telescoping sum. We give a \(15\)-element basis at order \(98\),
 where the new lower bound is attained. Lean verifies the uniform
 bound and the exact value at order \(98\).
 \end{abstract}
-
-\noindent\textbf{Keywords}\quad difference bases, dihedral groups, cyclic tilings,
-relative difference sets\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B10, 11B13, 20D60
+\PLsubjects{difference bases, dihedral groups, cyclic tilings, relative difference sets}{05B10, 11B13, 20D60}
 
 \section{Difference bases at prime-square rotation order}
 
@@ -111,7 +170,7 @@ Take rotation exponents and reflection exponents in \(\Z/49\Z\) as
 The set \(V\) meets every residue class modulo \(7\). Since \(U\)
 is the subgroup of order \(7\), the mixed pairs cover all reflection
 exponents. The rotation differences from \(U\) give every multiple
-of \(7\). The following rows give the other rotation residues up to
+of \(7\). Table~\ref{tab:diff} gives the other rotation residues up to
 sign, with one ordered difference from \(V\) for each residue.
 \[
 \setlength{\arraycolsep}{4pt}
@@ -124,19 +183,91 @@ d & 17 & 18 & 19 & 20 & 22 & 23 & 24\\
 x-y & 2-34 & 28-10 & 47-28 & 10-39 & 1-28 & 2-28 & 34-10
 \end{array}
 \]
+\datatitle{tab:diff}{Witnesses \(x,y\in V\) for \(d=x-y\bmod 49\), with \(1\le d\le24\) and \(7\nmid d\).}
 Reversing the pair realizes the negative of each residue.
 Thus the \(15\) displayed elements give a difference basis.
 Theorem~\ref{thm:lower} with \(p=7\) gives the reverse inequality.
 \end{proof}
 
-\section{Scope and verification}
+Figure~\ref{fig:lift} shows what the eighth reflection contributes.
+Without \(28\) the mixed sums still cover all residues, but the cycle
+of representatives misses two differences in the class \(1\bmod 7\).
+Both appear in Table~\ref{tab:diff}, one with its sign reversed.
+
+\begin{figure}[!hbt]
+\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(432,117)
+\PLbar{4}{1}{23}{113}{ice}
+\PLdot{15.5}{106}{sea}{15}\PLat{15.5}{106}{\PLpaint{white}{0}}
+\PLdot{40.5}{106}{sea}{15}\PLat{40.5}{106}{\PLpaint{white}{1}}
+\PLdot{65.5}{106}{sea}{15}\PLat{65.5}{106}{\PLpaint{white}{2}}
+\PLat{90.5}{106}{3}
+\PLat{115.5}{106}{4}
+\PLat{140.5}{106}{5}
+\PLat{165.5}{106}{6}
+\PLat{15.5}{90}{7}
+\PLat{40.5}{90}{8}
+\PLat{65.5}{90}{9}
+\PLdot{90.5}{90}{sea}{15}\PLat{90.5}{90}{\PLpaint{white}{10}}
+\PLat{115.5}{90}{11}
+\PLat{140.5}{90}{12}
+\PLat{165.5}{90}{13}
+\PLat{15.5}{74}{14}
+\PLat{40.5}{74}{15}
+\PLat{65.5}{74}{16}
+\PLat{90.5}{74}{17}
+\PLat{115.5}{74}{18}
+\PLat{140.5}{74}{19}
+\PLat{165.5}{74}{20}
+\PLat{15.5}{58}{21}
+\PLat{40.5}{58}{22}
+\PLat{65.5}{58}{23}
+\PLat{90.5}{58}{24}
+\PLat{115.5}{58}{25}
+\PLat{140.5}{58}{26}
+\PLat{165.5}{58}{27}
+\PLdot{15.5}{42}{hot}{15}\PLat{15.5}{42}{\PLpaint{white}{28}}
+\PLat{40.5}{42}{29}
+\PLat{65.5}{42}{30}
+\PLat{90.5}{42}{31}
+\PLat{115.5}{42}{32}
+\PLat{140.5}{42}{33}
+\PLdot{165.5}{42}{sea}{15}\PLat{165.5}{42}{\PLpaint{white}{34}}
+\PLat{15.5}{26}{35}
+\PLat{40.5}{26}{36}
+\PLat{65.5}{26}{37}
+\PLat{90.5}{26}{38}
+\PLdot{115.5}{26}{sea}{15}\PLat{115.5}{26}{\PLpaint{white}{39}}
+\PLat{140.5}{26}{40}
+\PLat{165.5}{26}{41}
+\PLat{15.5}{10}{42}
+\PLat{40.5}{10}{43}
+\PLat{65.5}{10}{44}
+\PLat{90.5}{10}{45}
+\PLat{115.5}{10}{46}
+\PLdot{140.5}{10}{sea}{15}\PLat{140.5}{10}{\PLpaint{white}{47}}
+\PLat{165.5}{10}{48}
+\PLat{311}{108}{\textbf{One representative per column}}
+\PLat{311}{87}{\PLpaint{sea}{\(0\to1\to2\to10\to39\to47\to34\to0\)}}
+\PLat{311}{70}{Successive differences \(1,1,8,29,8,36,15\)}
+\PLbar{201}{54}{220}{.6}{ice}
+\PLat{311}{39}{\textbf{Two missing differences}}
+\PLat{311}{16}{\(1-\PLpaint{hot}{28}\equiv22,\quad\PLpaint{hot}{28}-34\equiv43\pmod{49}\)}
+\end{picture}
+\figtitle{fig:lift}{Residue classes modulo \(7\). The shaded column is \(U\).
+The seven circled representatives on the cycle and the additional \(28\) form \(V\).}
+\end{figure}
+
+\section*{Related work}
 
 The hypothetical transversal in the lower-bound proof would be a
 cyclic \((p,p,p,1)\) relative difference set with forbidden subgroup
 \(H\). There are \(p(p-1)\) ordered pairs of distinct elements,
 all giving differences outside \(H\), so coverage would force each
 such difference to occur exactly once. Its nonexistence also follows
-from Pott's exponent bound \cite{pott}.
+from Pott's exponent bound \cite{pott}, in the form recorded by
+Schmidt \cite[Result~3.3]{schmidt}.
 
 The published table of Banakh and Gavrylkiv gives
 \(\Delta(D_{18})=7\) and \(\Delta(D_{50})=11\), both attaining
@@ -145,7 +276,16 @@ odd-prime restriction cannot be dropped. Their dihedral table ends
 at order \(80\) \cite[Table~2]{bg}. Corollary~\ref{cor:exact}
 supplies a further exact value at order \(98\). The historical
 priority of the uniform dihedral bound and the order \(98\) value
-remains undetermined. For \(p>7\) the result here is a lower bound.
+remains undetermined.
+
+\section*{Concluding remarks}
+
+For \(p=7\), one extra representative repairs the obstruction in
+Figure~\ref{fig:lift} and completes the rotation cover. For primes \(p>7\)
+the argument gives a lower bound. Whether \(2p+1\) elements suffice
+in general is a separate question.
+
+\section*{Verification}
 
 Lean~4.36.0 checks two theorem contracts for Mathlib's dihedral
 group. The lower bound quantifies over all odd primes and all
@@ -154,34 +294,15 @@ The proof checks the split into rotations and reflections, the cyclic
 factorization, and the transversal obstruction. The separate
 \texttt{check\_examples.py} verifies coverage for witnesses at orders
 \(18,50,98\) by composing permutations of the polygon. The
-\href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-v1.0.0/problems/007-dihedral-difference-bases}{tagged source}
-contains the formal declarations, theorem contracts, and replay
-instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.0}{release page}
-lists the manuscript and source distribution for this version.
+\href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-v1.0.4/problems/007-dihedral-difference-bases}{tagged source} includes the contracts and replay instructions.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-v1.0.4}%
+\href{\tagaddress}{\tagaddress}\par}
 
-\section*{Statements and Declarations}
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex helped select the problem, reviewed prior work, developed and formalized the proof, ran the computational checks and drafted the paper.
 
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and set the verification
-requirements. AI systems working in OpenAI Codex contributed to
-problem selection, screening, comparison with prior work, the proof,
-Lean formalization, computational checks, and manuscript drafting.
-Lean checked the proof terms. The underlying factorization and
-relative difference set results are credited to their published
-sources. The result has not undergone independent human peer review.
-
-\paragraph{Funding.}
-No external funding was received for this research. The author used
-personally funded computing resources and a commercially available
-AI subscription.
-
-\paragraph{Competing interests.}
-The author declares no competing interests.
-
-\paragraph{Correspondence.}
-Corrections and inquiries may be posted on the
-\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
-
+\raggedright
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

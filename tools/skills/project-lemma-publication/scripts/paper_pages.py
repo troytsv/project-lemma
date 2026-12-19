@@ -36,6 +36,10 @@ READING_NOTES = {
     "six-point-reflections-v2.0.4": ("019-v2-deletion.md", "How to check the five deletion cases"),
     "dihedral-two-coset-obstruction-v2.0.3": ("020-v2-profiles.md", "How to reproduce the small cases"),
     "fifteen-block-coverings-v1.0.3": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
+    "fourteen-block-deficits-v5.0.4": ("018-v5-count.md", "Why ten patterns are impossible"),
+    "six-point-reflections-v2.0.5": ("019-v2-deletion.md", "How to check the five deletion cases"),
+    "dihedral-two-coset-obstruction-v2.0.4": ("020-v2-profiles.md", "How to reproduce the small cases"),
+    "fifteen-block-coverings-v1.0.4": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
 }
 
 

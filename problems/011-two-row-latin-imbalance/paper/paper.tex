@@ -1,15 +1,75 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.85in]{geometry}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{011}
+\newcommand{\PLversion}{3.0.5}
 \DeclareMathSizes{10}{10}{8}{8}
 \DeclareMathSizes{10.95}{10.95}{8}{8}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Finite Bounds for Two-Row Latin Rectangle Imbalance},pdfauthor={Troy Valiyaparampil}}
-\newtheorem{theorem}{Theorem}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Finite Bounds for Two-Row Latin Rectangle Imbalance},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A mesh certificate for two-row Latin rectangle imbalance on multiples of 48, with a lower bound on the limiting constant.},
+  pdfkeywords={Latin rectangle, spatial balance, permuton, autocorrelation, MSC 05B15, 05C12}}
 \newcommand{\ab}[1]{\left|#1\right|}
-\title{Finite Bounds for Two-Row\\ Latin Rectangle Imbalance}
+\title{Finite Bounds for Two-Row\\Latin Rectangle Imbalance}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{11 December 2026 \enspace$\cdot$\enspace Version 3.0.1}
+\date{19 December 2026}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -24,8 +84,7 @@ the entire distance square. Lean verifies the finite bound for every
 positive multiple of $48$. The conclusion about the real limit uses the
 convergence theorem of Li and Ganesh.
 \end{abstract}
-\noindent\textbf{Keywords}\quad Latin rectangle, spatial balance, permuton, autocorrelation\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B15, 05C12
+\PLsubjects{Latin rectangle, spatial balance, permuton, autocorrelation}{05B15, 05C12}
 
 \section{The finite bound and the limit}
 Each row of a two-row Latin rectangle is a permutation of the symbols
@@ -46,7 +105,10 @@ For $q\ge1$, $n=48q$, and every two-row Latin rectangle $L$ of order $n$,
  B=\frac{1047949}{9600000}.
 \]
 \end{theorem}
-The orders $48q$ tend to infinity. Li and Ganesh prove convergence of
+\section*{Related work}
+Problem 010 gives the asymptotic lower bound \(1/12\)
+for each fixed row count \cite{prior}. For two rows it suffices to
+use orders \(48q\). Li and Ganesh prove convergence of
 $M_n/n^3$ and identify its limit with a minimum over permutons
 \cite[Proposition~10]{li}. Together with the construction of
 version~2 \cite{second}, Theorem~\ref{main} gives
@@ -56,9 +118,16 @@ version~2 \cite{second}, Theorem~\ref{main} gives
   \lim_{n\to\infty}\frac{M_n}{n^3}\ \le\
   \frac{256}{2187}=0.11705532\ldots .}
 \]
-The previous lower bound was $2999/32400$ \cite{second}; the new bound
-exceeds $5/48$ by $15983/3200000$. The exact limit and a description of
-a minimizing permuton remain open.
+The previous lower bound was \(2999/32400\) \cite{second}.
+The new bound exceeds \(5/48\) by \(15983/3200000\).
+
+\paragraph{The mesh and a pair on its boundary.}
+For the normalized gap sum \(D_{uv}/n\), the shortfall below \(2/3\) changes slope at \(32/48\).
+With \(48\) subdivisions the threshold passes through grid vertices,
+and each mesh interval spans exactly \(q\) rank steps when \(n=48q\).
+For example, take \(n=96\), \(p_1(u)=u\) and \(p_2(u)=u+1\bmod96\),
+then exchange the second-row positions of symbols \(31\) and \(33\).
+Symbols \(0,31\) now have gaps \(31,33\), whose sum is exactly \(2n/3\).
 
 \newpage
 \section{A minorant of the physical shortfall}
@@ -111,31 +180,29 @@ $H$ has value
 For each $s\in[0,1]$, the difference $K-H$ is affine on the vertical
 segments $0\le t\le1-s$ and $1-s\le t\le1$. It is nonnegative at the
 bottom and top by interpolation along the cell edges, and at the join
-by the diagonal bound. The integer checker reconstructs knot correlations
-from the wave entries and tests all $49^2$ knots and all 32 cut cells.
+by the diagonal bound. The integer check covers \(49^2\) knots and all \(32\) cut cells.
 
 \enlargethispage{\baselineskip}
 \begin{figure}[!htb]
-\centering
+\centering\small
 \setlength{\unitlength}{1pt}
-\begin{picture}(160,88)
-  \put(42,12){\framebox(62,62){}}
-  \qbezier(42,74)(73,43)(104,12)
-  \multiput(89,12)(0,5){13}{\rule{.4pt}{2pt}}
-  \put(89,27){\makebox(0,0){$\bullet$}}
-  \put(38,12){\makebox(0,0)[r]{$H_{00}$}}
-  \put(38,74){\makebox(0,0)[r]{$H_{01}$}}
-  \put(108,12){\makebox(0,0)[l]{$H_{10}$}}
-  \put(108,74){\makebox(0,0)[l]{$H_{11}$}}
-  \put(60,28){\makebox(0,0){$K>0$}}
-  \put(72,64){\makebox(0,0){$K=0$}}
-  \put(89,3){\makebox(0,0){$(s,0)$}}
-  \put(89,83){\makebox(0,0){$(s,1)$}}
-  \put(92,27){\rule{17pt}{.4pt}}
-  \put(113,27){\makebox(0,0)[l]{$(s,1-s)$}}
+\begin{picture}(445,88)
+\put(45,12){\framebox(62,62){}}
+\PLpaint{hot}{\linethickness{1.3pt}\qbezier(45,74)(76,43)(107,12)}
+\multiput(76,12)(0,5){13}{\PLbar{0}{0}{.8}{2}{sea}}
+\PLdot{76}{43}{sea}{5}
+\PLat{28}{12}{\(H_{00}\)}\PLat{28}{74}{\(H_{01}\)}
+\PLat{124}{12}{\(H_{10}\)}\PLat{124}{74}{\(H_{11}\)}
+\PLat{61}{26}{\scriptsize \(K>0\)}\PLat{91}{63}{\scriptsize \(K=0\)}
+\PLat{76}{3}{\((s,0)\)}\PLat{76}{83}{\((s,1)\)}
+\PLbar{81}{43}{33}{.55}{sea}\PLat{140}{43}{\((s,1-s)\)}
+\PLat{308}{77}{\textbf{The pair \(0,31\) at \(n=96\)}}
+\PLat{308}{58}{\(48(a,b)=(15+\tfrac12,16+\tfrac12)\)}
+\PLat{308}{38}{\PLpaint{sea}{\(s=t=1/2,\qquad K=0\)}}
+\PLat{308}{15}{\(\displaystyle\frac{(1-s)(1-t)}{48}=\frac{1}{192}>0\)}
 \end{picture}
-\caption{The dashed vertical segment meets the threshold at $(s,1-s)$.}
-\label{fig:threshold}
+\figtitle{fig:threshold}{The vertical line crosses the threshold at the midpoint.
+The product on the right agrees with \(K\) at all four corners but exceeds it at the midpoint.}
 \end{figure}
 
 \newpage
@@ -146,6 +213,9 @@ A shift of $d=iq+r$, $0\le r<q$, overlaps offsets $i$ and $i+1$ on
 respectively $q-r$ and $r$ slots of each block. Thus the normalized
 autocorrelation of $W_k$ at $d$ equals $f_k(d/n)$. The correlation is even,
 so signed rank differences can be used throughout.
+For the gap \(31=15\cdot2+1\) in Figure~\ref{fig:threshold}, each block
+splits evenly between offsets \(15\) and \(16\). For the first wave
+the correlations \(41/144\) and \(221/864\) average to \(467/1728\).
 
 Write $E_s$ and $E_t$ for uniform means over independent cyclic shifts.
 Expanding a square and translating the shifts gives
@@ -182,13 +252,23 @@ is positive, and exact evaluation gives $2J=B$. Combining the preceding
 inequalities yields $B\le\mathbb E H\le\mathbb E K\le
 I(L)/n^3+2(n+1)/(3n^2)$, proving Theorem~\ref{main}.
 
+\section*{Concluding remarks}
+Together the corner and diagonal tests control the entire square,
+including the midpoint
+where the simple product in Figure~\ref{fig:threshold} fails. The
+averaging argument needs only the separate row marginals for \(F\).
+Determining the exact limit and describing a minimizing permuton
+remain open here.
+
 \newpage
-\section{Verification and data}
-\paragraph{Data availability.}
-The \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v3.0.1/problems/011-two-row-latin-imbalance}{tagged sources}
-contain the waves, potential, coefficient list, integer checker and Lean
-proofs. Numerical linear programming was used to find the coefficients.
-A separate evaluator recomputes every integer correlation and checks the
+
+\section*{Verification}
+
+The data file \texttt{dual-48-10-3.json} is in the
+\texttt{certificate/} directory of the \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v3.0.5/problems/011-two-row-latin-imbalance}{tagged source}.
+The same directory contains the separate evaluator \texttt{check.py}
+and its tests in \texttt{controls.py}. Numerical linear programming was used to find the coefficients.
+The evaluator recomputes every integer correlation and checks the
 vertex and threshold-diagonal inequalities. Controls alter weights and
 potential entries, and exhibit a bilinear function that passes the corner
 tests while exceeding the shortfall inside a cut cell.
@@ -196,22 +276,15 @@ tests while exceeding the shortfall inside a cut cell.
 Lean checks the physical rectangle model, the exact finite bound and its
 rational-tolerance consequence on the orders $48q$. The release retains
 the earlier all-order upper bounds. The real-limit corollary uses the
-convergence statement of Li and Ganesh's Proposition~10. See the
-\href{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.1}{versioned release}
-for the PDF, reproducible source and checksums.
+convergence statement of Li and Ganesh's Proposition~10.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
-\section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil directed the investigation and set the verification
-requirements. AI systems in OpenAI Codex developed the proofs, checked prior
-results and drafted the manuscript. GPT-6.2 Sol sessions contributed independent coefficient and normalization checks, and formalized the cyclic correlations and rank averages. Lean checked the proof terms. Independent human
-peer review is pending.
-\paragraph{Funding.} The author received no external funding and used
-personally funded computing resources and a commercial AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\paragraph{Correspondence.} Readers can submit corrections and inquiries
-through the \href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed the arguments, performed the computations, wrote the Lean proofs and drafted the paper. GPT-6.2 Sol checked coefficients and normalizations and formalized the cyclic correlations and rank averages.
 
+\raggedright
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
