@@ -36,13 +36,43 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{009}
-\newcommand{\PLversion}{1.0.4}
+\newcommand{\PLversion}{1.0.5}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
-\hypersetup{pdftitle={Longest Zebra Paths on Four Exceptional Rectangular Boards},pdfauthor={Troy Valiyaparampil}}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLwhite{1 1 1}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Longest Zebra Paths on Four Exceptional Rectangular Boards},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Exact maximum zebra paths on four boards, with integer vertex and cut weights for the matching upper bounds.},
+  pdfkeywords={zebra leaper, longest path, Hamilton path, rectangular chessboard, cut certificate, MSC 05C45, 00A08}}
 \title{Longest Zebra Paths on Four\\Exceptional Rectangular Boards}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -58,7 +88,7 @@ directly in Lean.
 \end{abstract}
 \PLsubjects{zebra leaper, longest path, Hamilton path, rectangular chessboard, cut certificate}{05C45, 00A08}
 
-\section{The four boards}
+\section{Related work and the four boards}
 
 A zebra move changes the two coordinates by absolute differences
 \(2\) and \(3\) in either order. The zebra graph of an \(h\times w\)
@@ -74,9 +104,7 @@ tours on \(5\times11\) and \(5\times13\). His argument for
 Jelliss reports that Awani Kumar studied longest paths on the boards
 \(5\times6\) through \(5\times15\) \cite{jellissweb,kumar153}.
 Kumar also published further work on five-rank boards and a study of
-nine-rank boards \cite{kumar156,kumar159}. We could verify the
-bibliographic records for these studies. Historical priority for the
-exact values below remains undetermined.
+nine-rank boards \cite{kumar156,kumar159}. These records leave priority for the exact values in Table~\ref{tab:max} undetermined.
 
 \begin{theorem}\label{thm:main}
 The maximum path sizes in the four zebra graphs are as follows.
@@ -87,29 +115,38 @@ The maximum path sizes in the four zebra graphs are as follows.
 \end{array}
 \]
 \end{theorem}
+\datatitle{tab:max}{Maximum numbers of distinct squares, with both endpoints free.}
 
-Figure~\ref{fig:witness} gives the construction on the smallest board.
-Read the numbers in increasing order. The first move goes two rows down
-and three columns right, and the second goes two rows down and three
-columns left. This proves that 54 squares are possible. To see why the
-last square cannot also be visited, we will turn a hypothetical full path
-into a cycle and count what that cycle must use.
+Figure~\ref{fig:witness} realizes the first entry of Table~\ref{tab:max}.
+Read the visit numbers in order. The first two jumps go two rows down
+and three columns alternately right and left. To rule out a 55th square,
+close a hypothetical full path into a cycle and bound its weight.
 
-\begin{figure}[t]
-\centering
+\begin{figure}[!htb]
+\centering\small
+\begin{minipage}{.24\linewidth}\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(104,91)
+\multiput(12,5)(18,0){6}{\PLbar{0}{0}{.45}{80}{sea}}
+\multiput(12,5)(0,16){6}{\PLbar{0}{0}{90}{.45}{sea}}
+\put(0,0){\PLpaint{hot}{\linethickness{1.5pt}\qbezier(39,77)(66,61)(93,45)}}\put(0,0){\PLpaint{hot}{\linethickness{1.5pt}\qbezier(93,45)(66,29)(39,13)}}
+\PLdot{39}{77}{hot}{13}\PLdot{93}{45}{hot}{13}\PLdot{39}{13}{hot}{13}
+\PLat{39}{77}{\PLpaint{white}{1}}\PLat{93}{45}{\PLpaint{white}{2}}\PLat{39}{13}{\PLpaint{white}{3}}
+\PLat{21}{77}{--}
+\end{picture}
+\end{minipage}\hfill\begin{minipage}{.74\linewidth}\centering
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
 \begin{tabular}{|*{11}{c|}}\hline
--- & 1 & 6 & 11 & 28 & 51 & 16 & 33 & 38 & 43 & 24 \\ \hline
+-- & \PLpaint{hot}{\textbf{1}} & 6 & 11 & 28 & 51 & 16 & 33 & 38 & 43 & 24 \\ \hline
 49 & 8 & 19 & 4 & 13 & 26 & 31 & 40 & 21 & 36 & 45 \\ \hline
-10 & 29 & 54 & 17 & 2 & 47 & 42 & 23 & 52 & 15 & 34 \\ \hline
+10 & 29 & 54 & 17 & \PLpaint{hot}{\textbf{2}} & 47 & 42 & 23 & 52 & 15 & 34 \\ \hline
 5 & 12 & 27 & 50 & 7 & 20 & 37 & 44 & 25 & 32 & 39 \\ \hline
-18 & 3 & 48 & 9 & 30 & 53 & 14 & 35 & 46 & 41 & 22 \\ \hline
+18 & \PLpaint{hot}{\textbf{3}} & 48 & 9 & 30 & 53 & 14 & 35 & 46 & 41 & 22 \\ \hline
 \end{tabular}
-\caption{A path through 54 squares on the \(5\times11\) board. Each
-number is the visit at that square. The dash marks the only unvisited
-square. Rows run down and columns run right from \((0,0)\) at the top left.}
-\label{fig:witness}
+\end{minipage}
+\figtitle{fig:witness}{The first two jumps in columns \(0\) to \(4\) and the full \(54\)-square path.
+Count rows down and columns right from the unvisited corner \((0,0)\).}
 \end{figure}
 
 \section{A weighted bound for cycles}
@@ -137,27 +174,20 @@ each of its edges once, we have
  \ \le\ \sum_{e\in F}s(e)
  \ \le\ \sum_{e\in E(G[U])}q(e).
 \end{equation}
-A strict inequality between the two outer expressions in the
-opposite direction is an integer certificate that \(G[U]\) has
-no spanning cycle. In Lean the capacity is summed over ordered
-adjacent pairs. The score is symmetric, so that capacity and the
-corresponding lower bound are both doubled.
+If the left side exceeds the right, \(G[U]\) has no spanning cycle.
+The formal proof counts ordered pairs, doubling both bounds by symmetry.
 
 \section{Certificates and paths}
 
-Adjoin a dummy vertex \(\ast\) adjacent to every board square.
-A path on a prescribed set of at least two squares, together with
-the two edges from its endpoints to \(\ast\), forms a cycle visiting
-exactly those squares and \(\ast\).
-All cuts used below omit \(\ast\) and contain at least two board
-squares. When the cycle is required to visit all or all but one of
-the board squares, each cut therefore meets the cycle on both
-sides.
+Join a dummy vertex \(\ast\) to every square. Closing a path of at least two
+squares through \(\ast\) gives a cycle. Each cut below omits \(\ast\)
+and contains at least two squares, so it meets this cycle on both sides
+even when the path misses one square.
 
 For the board in Figure~\ref{fig:witness}, a full path would give a cycle
 through all 55 squares and \(\ast\). Number squares by \(11r+c\)
 starting at zero. Assign \(\ast\) weight \(-1\). In rows 0, 1 and 2
-use the following weights, writing signs for unit weights.
+use Table~\ref{tab:weights}.
 \[
 \begin{array}{c|rrrrrrrrrrr}
 0&+&+&+&-&+&0&+&-&+&+&+\\
@@ -165,27 +195,25 @@ use the following weights, writing signs for unit weights.
 2&+&-&0&-&0&-&0&-&0&-&+
 \end{array}
 \]
+\datatitle{tab:weights}{Weights for \(5\times11\), in column order. Signs denote unit weights.}
 Reflect rows 1 and 0 into rows 3 and 4. Give the cut
 \(\{5,24,30,49\}\) weight 1. Only four edges score two,
 \((2,33),(8,43),(11,46),(21,52)\), and four score one,
-\((1,26),(9,28),(26,45),(28,53)\). All others score at most zero.
+\((1,26),(9,28),(26,45),(28,53)\). The first two jumps in Figure~\ref{fig:witness} use
+\(1,26,45\) in this numbering. All other edges outside the two lists score at most zero.
 The vertex weights sum to 6, so \eqref{eq:capacity} would require
 \(2\cdot6+2=14\le 4\cdot2+4=12\). This rules out 55 and completes
 the first column of Theorem~\ref{thm:main}.
 
-For the boards \(5\times11\) and \(5\times12\) we rule out paths
-visiting all squares. For \(5\times13\) and \(15\times9\) we rule out
-paths visiting all but one square. In the latter cases, let \(H\)
-be the full augmented graph, with unordered capacity
-\(Q=\sum_{e\in E(H)}q(e)\). When one square \(a\) is omitted, the
-capacity becomes \(Q-R_a\), where \(R_a=\sum_{b:\,ab\in E(H)}q(ab)\).
-The sum of vertex weights decreases by \(y_a\). Thus a single
-full-graph calculation for each weight list, followed by the row
-correction at each applicable square, suffices to verify the margin
-in \eqref{eq:capacity}. The minimum margins below are computed in
-the unordered convention, as the proposed lower bound minus the
-capacity.
-\begin{center}
+For \(5\times11\) and \(5\times12\) we exclude a full path.
+For \(5\times13\) and \(15\times9\) we must exclude paths missing
+one square. Write \(H\) for the full augmented graph. Omitting \(a\)
+subtracts \(y_a\) from the vertex sum and \(R_a=\sum_{b:\,ab\in E(H)}q(ab)\)
+from \(Q=\sum_{e\in E(H)}q(e)\). Table~\ref{tab:bounds} gives the
+left side of \eqref{eq:capacity} minus the right, minimized over omissions
+and counting unordered edges.
+\datatitle{tab:bounds}{Excluded path sizes and the smallest surplus over capacity.}
+\begin{center}\small
 \begin{tabular}{c|r|r|r|r}
 Board & Excluded size & Omission cases & Certificates & Min. margin\\ \hline
 \(5\times11\) & 55 & 1 & 1 & 2\\
@@ -211,8 +239,13 @@ per board. Coordinates in the source start at zero. The paths omit
 \((0,0),(2,0)\) on \(5\times13\), and \((0,0),(0,2)\) on
 \(15\times9\). Verification checks the range, distinctness, and both
 coordinate differences of every consecutive pair. Their sizes are
-one less than the excluded sizes in the table, proving
+one less than the excluded sizes in Table~\ref{tab:bounds}, proving
 Theorem~\ref{thm:main}.
+
+\section*{Concluding remarks}
+The row correction \(R_a\) separates the choice of missing square from
+the edge scores. One list handles all \(135\) omissions on \(15\times9\),
+whereas the \(5\times13\) certificate uses ten.
 
 \section*{Verification}
 
@@ -222,13 +255,15 @@ integers. The proof uses the resulting lists and integer comparisons.
 Lean~4.36.0 checks the path witnesses, the capacity inequality, and
 its application to each full board or possible omission. No SAT or
 linear solver runs in the proof replay.
-The \href{https://github.com/troytsv/project-lemma/tree/zebra-paths-v1.0.0/problems/009-zebra-paths}{tagged source}
-contains the proof, finite data and replay instructions.
-The \href{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.4}{release}
-includes the manuscript and source archive.
+The \href{https://github.com/troytsv/project-lemma/tree/zebra-paths-v1.0.5/problems/009-zebra-paths}{tagged source} includes \texttt{check\_examples.py}
+and the four paths and weights in \texttt{solution/certificates.json}.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex helped select the problem, searched for paths, developed the proofs, wrote the Lean formalization and drafted the paper.
 
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}

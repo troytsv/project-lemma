@@ -36,13 +36,42 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{012}
-\newcommand{\PLversion}{1.0.4}
-\hypersetup{pdftitle={Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points},pdfauthor={Troy Valiyaparampil}}
+\newcommand{\PLversion}{1.0.5}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Cyclic Incidence Error and Five-Cycle Symmetry for a Four-Design on Thirteen Points},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Restrictions on a simple four-design on thirteen points and the least positive squared incidence error among cyclic families.},
+  pdfkeywords={simple design, cyclic design, incidence, automorphism, subset reconstruction, MSC 05B05, 05E18}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\B}{\mathcal B}
 \title{Cyclic Incidence Error and Five-Cycle Symmetry\\for a Four-Design on Thirteen Points}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -61,7 +90,7 @@ the zero-error case and unrestricted existence undecided.
 \end{abstract}
 \PLsubjects{simple design, cyclic design, incidence, automorphism, subset reconstruction}{05B05, 05E18}
 
-\section{The design question}
+\section{Related work and the design question}
 
 A simple $4$-$(13,6,6)$ design is a family $\B$ of distinct six-element
 subsets, called blocks, of a thirteen-point set $X$. Each four-element
@@ -116,6 +145,48 @@ design.
 
 \section{An automorphism with eight fixed points}
 
+Figure~\ref{fig:pairs} shows the encoding and the graph
+used in the next section.
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(446,72)
+\PLat{101}{65}{One block in \(F\)}
+\PLat{336}{65}{A graph with six independent four-sets}
+\PLbar{8}{19}{136}{21}{ice}
+\PLbar{11}{12}{82}{1.2}{sea}
+\PLbar{154}{29}{22}{1.6}{hot}
+\PLat{52}{5}{\(Q\)}\PLat{165}{5}{missing pair}
+\PLat{22}{48}{\(0\)}\PLdot{22}{30}{sea}{5}
+\PLat{44}{48}{\(1\)}\PLdot{44}{30}{sea}{5}
+\PLat{66}{48}{\(2\)}\PLdot{66}{30}{sea}{5}
+\PLat{88}{48}{\(3\)}\PLdot{88}{30}{sea}{5}
+\PLat{110}{48}{\(4\)}\PLdot{110}{30}{sea}{5}
+\PLat{132}{48}{\(5\)}\PLdot{132}{30}{sea}{5}
+\PLat{154}{48}{\(6\)}\PLdot{154}{30}{hot}{5}
+\PLat{176}{48}{\(7\)}\PLdot{176}{30}{hot}{5}
+
+\PLbar{219}{4}{1}{63}{ice}
+\PLbar{240}{30}{54}{1}{sea}
+\PLbar{322}{19}{38}{1}{sea}
+\PLbar{390}{30}{32}{1}{sea}
+\put(0,0){\PLpaint{sea}{\linethickness{1.1pt}\qbezier(322,19)(331.5,34.5)(341,50)}}\put(0,0){\PLpaint{sea}{\linethickness{1.1pt}\qbezier(341,50)(350.5,34.5)(360,19)}}
+\PLdot{240}{30}{hot}{5}\put(240,30){\circle{9}}
+\PLdot{267}{30}{sea}{5}
+\PLdot{294}{30}{hot}{5}\put(294,30){\circle{9}}
+\PLdot{322}{19}{sea}{5}
+\PLdot{341}{50}{hot}{5}\put(341,50){\circle{9}}
+\PLdot{360}{19}{sea}{5}
+\PLdot{390}{30}{hot}{5}\put(390,30){\circle{9}}
+\PLdot{422}{30}{sea}{5}
+
+\PLat{267}{5}{\(1\)}\PLat{341}{5}{\(3\)}\PLat{406}{5}{\(2\)}
+\end{picture}
+\figtitle{fig:pairs}{Left, the edge \(67\) lies outside \(Q\), so its block covers \(Q\).
+Right, the ringed vertices form one independent four-set. There are \(1\cdot3\cdot2=6\)
+choices in this graph.}
+\end{minipage}
 \begin{proof}[Proof of Theorem~\ref{thm:five}]
 Let $C$ be the five moving points and let $F=X\setminus C$.
 Inclusion--exclusion shows that the number of blocks contained in $F$ is
@@ -195,6 +266,10 @@ the rounded bound. Attainability within a thirteen-point design remains open.
 
 \section{A gap in cyclic incidence error}
 
+A nonzero error below six would have at most two positive units and
+two negative units. We will distinguish all pairs of orbits by
+counting triples, so that these units cannot cancel.
+
 For a triple $T$ and a four-set orbit $\mathcal O_i$, let $v_i(T)$ be
 the number of members of $\mathcal O_i$ containing $T$, reduced
 modulo three. It suffices to take one $T$ from each of the 22 triple
@@ -239,7 +314,7 @@ This proves the gap.
 \section{A family attaining six}
 
 Use hexadecimal digits for points, so that $\mathrm A$ denotes $10$.
-Each entry below specifies the six points in one starter. Develop
+Each entry in Table~\ref{tab:start} specifies one starter. Develop
 each entry under addition modulo thirteen.
 \[
 \begin{array}{llllll}
@@ -249,9 +324,10 @@ each entry under addition modulo thirteen.
 \mathtt{013457}&\mathtt{012579}&\mathtt{013458}&\mathtt{034589}
 \end{array}
 \]
+\datatitle{tab:start}{The \(22\) starters. For instance \(034689\) denotes \(\{0,3,4,6,8,9\}\).}
 The resulting 286 blocks are distinct. Counting containment for
 each of the $\binom{13}{3}=286$ triples gives multiplicity twenty.
-The four-set counts are
+Table~\ref{tab:four} gives the four-set counts.
 \[
 \begin{array}{c|rrr}
 \text{multiplicity} &5&6&7\\ \hline
@@ -259,9 +335,17 @@ The four-set counts are
 \text{translation orbits}&3&49&3
 \end{array}
 \]
+\datatitle{tab:four}{Four-set frequencies before and after grouping by translations.}
 Thus \eqref{eq:error} gives $E=3+3=6$, which completes the proof
 of Theorem~\ref{thm:gap}. A tabu search found the starters.
 Verification requires only the displayed sets and exact counts.
+
+\section*{Concluding remarks}
+The two occurrences of six have different meanings. Figure~\ref{fig:pairs}
+attains the graph bound, but its realization inside a design is unknown.
+The cyclic family in Table~\ref{tab:start} attains the least \emph{positive}
+error. It leaves both the case \(E=0\) and the unrestricted existence
+question unresolved.
 
 \section*{Verification}
 
@@ -278,17 +362,16 @@ the complement of any five-set in the original design. For cyclic
 families the kernel checks the double counts, the modular obstruction,
 the full positive-error dichotomy and its attaining example.
 
-The \href{https://github.com/troytsv/project-lemma/tree/simple-four-design-v1.0.1/problems/012-simple-four-design}{tagged source}
-contains the exact theorem contracts and independent replay programs.
-The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.4}{release}
-contains the manuscript and source archive. A perfect cyclic family
-would have $E=0$. The present proofs leave its existence and the
-unrestricted thirteen-point question unresolved. Historical priority
-for these specific partial results is uncertain.
+The \href{https://github.com/troytsv/project-lemma/tree/simple-four-design-v1.0.5/problems/012-simple-four-design}{tagged source} contains the contracts.
+For Tables~\ref{tab:host}--\ref{tab:four}, run
+\texttt{check\_host\_parity.py} and \texttt{check\_cyclic.py}
+in \texttt{checks/}. Historical priority for these partial results is uncertain.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed the arguments, carried out the finite checks, wrote the Lean formalization and drafted the paper. Separate implementations reproduced the finite checks.
 
-\clearpage
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
@@ -312,14 +395,14 @@ translation orbits of blocks.
 
 \begin{proof}
 Represent a set $S$ by the integer $\sum_{i\in S}2^i$.
-Let $\mathcal T$ consist of all translates of the following seventeen
-four-sets, specified by their masks.
+Let $\mathcal T$ consist of all translates of the seventeen four-sets in Table~\ref{tab:host}.
 \[
 \begin{array}{rrrrrrrrr}
 15&23&89&135&139&153&165&195&197\\
 201&269&277&281&291&297&325&393
 \end{array}
 \]
+\datatitle{tab:host}{Masks for the parity test. The first, \(15=1+2+4+8\), represents \(\{0,1,2,3\}\).}
 For each six-set $B$, count the members of $\mathcal T$ contained in
 $B$. The count is odd exactly when $B\in H_2$. This finite identity
 can be checked directly: develop the 17 masks modulo thirteen and,

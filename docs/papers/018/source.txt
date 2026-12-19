@@ -36,14 +36,43 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{018}
-\newcommand{\PLversion}{5.0.3}
-\hypersetup{pdftitle={Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 018, version 5.0.3},pdfkeywords={covering designs, fractional matchings, Mills numbers, 05B40, 05C65}}
+\newcommand{\PLversion}{5.0.4}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The fourteen-block pair-covering formula, its least starting capacity and the first order requiring fifteen blocks.},
+  pdfkeywords={covering designs, fractional matchings, Mills numbers, MSC 05B40, 05C65}}
 \newcommand{\B}{\mathcal B}
 \newcommand{\cE}{\mathcal E}
 \newcommand{\1}{\mathbf 1}
 \title{Pair Coverings with Fourteen Blocks\\and the First Order Requiring Fifteen}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -72,16 +101,53 @@ For \(k\ge13\) and every integer \(v\) in the range \(13k/4<v\le10k/3\), we have
 \end{theorem}
 \noindent Lean verifies both assertions. Among orders \(v\ge k\), the first requiring fifteen blocks is \(T(k)+1\) for every \(k\ge13\), as we check in Section~\ref{sec:15}. Two published covering numbers let us extend the formula to six and show that no earlier start works.
 
+
+Figure~\ref{fig:price} previews the obstruction. The labels of the blocks containing a point
+form its incidence pattern. Section~\ref{sec:price} encodes this set
+by a bit mask and uses its total price to test a proposed order.
+
+\begin{figure}[!htb]
+\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(440,79)
+\PLbar{276}{5}{20}{70}{ice}
+\PLat{37}{68}{Block label}
+\PLat{37}{52}{Price}
+\PLat{37}{31}{Mask \(7680\)}\PLat{37}{13}{Mask \(617\)}
+\PLat{413}{68}{Cost}
+\PLbar{73}{42}{294}{.5}{sea}
+\PLat{88}{68}{\(0\)}\PLat{88}{52}{\(3\)}
+\PLat{110}{68}{\(1\)}\PLat{110}{52}{\(5\)}
+\PLat{132}{68}{\(2\)}\PLat{132}{52}{\(5\)}
+\PLat{154}{68}{\(3\)}\PLat{154}{52}{\(5\)}
+\PLat{176}{68}{\(4\)}\PLat{176}{52}{\(5\)}
+\PLat{198}{68}{\(5\)}\PLat{198}{52}{\(6\)}
+\PLat{220}{68}{\(6\)}\PLat{220}{52}{\(5\)}
+\PLat{242}{68}{\(7\)}\PLat{242}{52}{\(6\)}
+\PLat{264}{68}{\(8\)}\PLat{264}{52}{\(5\)}
+\PLat{286}{68}{\(9\)}\PLat{286}{52}{\(5\)}
+\PLat{308}{68}{\(10\)}\PLat{308}{52}{\(5\)}
+\PLat{330}{68}{\(11\)}\PLat{330}{52}{\(6\)}
+\PLat{352}{68}{\(12\)}\PLat{352}{52}{\(5\)}
+\PLat{374}{68}{\(13\)}\PLat{374}{52}{\(3\)}
+\PLbar{286}{31}{66}{.6}{sea}\PLdot{286}{31}{sea}{6}\PLdot{308}{31}{sea}{6}\PLdot{330}{31}{sea}{6}\PLdot{352}{31}{sea}{6}\PLat{413}{31}{\PLpaint{sea}{\(21\)}}
+\PLbar{88}{13}{198}{.6}{hot}\PLdot{88}{13}{hot}{6}\PLdot{154}{13}{hot}{6}\PLdot{198}{13}{hot}{6}\PLdot{220}{13}{hot}{6}\PLdot{286}{13}{hot}{6}\PLat{413}{13}{\PLpaint{hot}{\(24\)}}
+\end{picture}
+\figtitle{fig:price}{Dots mark membership. The two patterns meet at block \(9\).
+The first costs \(5+5+6+5=21\), the second \(3+5+6+5+5=24\).}
+\end{figure}
+
 \newpage
 \section{What happens at capacity 90?}
-The interval runs from just above \(292.5\) through 300. The fractional bound gives \(23k/7=295+5/7\). Since \(90\bmod21=6\in\cE\), the answer is 294. The covering numbers are
+The interval runs from just above \(292.5\) through 300. The fractional bound gives \(23k/7=295+5/7\). Since \(90\bmod21=6\in\cE\), the answer is 294. Table~\ref{tab:90} gives the covering numbers in this interval.
 \[
 \begin{array}{c|cc|rrrrrr}
 v&293&294&295&296&297&298&299&300\\ \hline
 C(v,90,2)&14&14&15&15&15&15&15&15
 \end{array}
 \]
-The real issue is the missing point at 295. The fractional bound allows it. The modular inequality in Section~\ref{sec:price} rules it out by just three units. At 300 there is a fifteen-block cover obtained by replacing each point of a 30-point cover of capacity nine by ten copies. Restricting this cover to any 295 points and padding the blocks gives the required upper bound at 295.
+\datatitle{tab:90}{The transition at capacity \(90\).}
+Why can fourteen blocks no longer cover 295 points? The fractional bound allows it. The modular inequality in Section~\ref{sec:price} rules it out by just three units. At 300 there is a fifteen-block cover obtained by replacing each point of a 30-point cover of capacity nine by ten copies. Restricting this cover to any 295 points and padding the blocks gives the required upper bound at 295.
 
 \paragraph{Where the formula starts.}
 The two classical values
@@ -90,10 +156,10 @@ The two classical values
 \]
 are recorded by Gordon and Stinson \cite[Theorem 1.31(11)(d,e)]{handbook} and Greig, Li and van Rees \cite[Theorem 8.1]{glv}. Bate, Li and van Rees proved the second \cite{blv}. Since \(T(5)=16\), the first shows the formula fails at five. Since \(T(6)=18\) is attained \cite{v4}, the second proves equality at six. Indeed any larger cover could be restricted to 19 points and padded. Together with Theorem~\ref{thm:main}, this proves that \textbf{six is the least threshold}. Lean verifies this implication with both classical values as hypotheses.
 
-\paragraph{Earlier work.}
+\section*{Related work}
 Mills studied coverings with few blocks \cite{mills}. F\"uredi considered the inverse problem and remainders for \(q^2+q+1\) blocks \cite{furedi}. Greig, Li and van Rees determined fourteen-block covering numbers in the families \((13r+3,4r+1)\) and \((13r+6,4r+2)\) for \(r\ge2\) \cite[Theorems 7.2 and 7.4]{glv}. Barker's 69-point design \cite{barker} attains the fractional ratio \(23/7\), subsequently proved optimal \cite{prior001}. The equality classification \cite{prior017} identifies the incidence patterns of every extremal positive weighting.
 
-The previous version \cite{v4} proved the formula from 91 and gave matching constructions from six. It left thirteen possible counterexamples at capacities
+Version 4.0.1 of this paper \cite{v4} proved the formula from 91 and gave matching constructions from six. It left thirteen possible counterexamples at capacities
 \[
  15,\ 19,\ 23,\ 27,\ 36,\ 40,\ 44,\ 48,\ 61,\ 65,\ 69,\ 86,\ 90.
 \]
@@ -136,7 +202,7 @@ for every \(p\) meeting \(\B\). The latter check retains 9,002 of the 16,384 mas
 \end{proof}
 
 \paragraph{One mask by hand.}
-The pattern \(617\) has price 24. It meets the masks at positions 3, 5 and 7 twice each and the other six members of \(B_4\) once each. Its total contribution to the nine residue sums is \(3=24-21\). This pattern occurs in the construction on page~\pageref{tab:seeds}.
+In Figure~\ref{fig:price}, mask \(617=1+8+32+64+512\) has price \(24\). It meets the masks at positions 3, 5 and 7 twice each and the other six members of \(B_4\) once each. Its total contribution to the nine residue sums is \(3=24-21\). This pattern occurs in the construction on page~\pageref{tab:seeds}.
 
 \paragraph{The obstruction at 295.}
 Here \(4k-v=65\), with residue two. Thus \(21\cdot295+18=6213>6210=69\cdot90\). We must still show that a hypothetical cover can be relabelled so that the lemma applies.
@@ -215,23 +281,24 @@ The second bound uses \(w_b\le w_a\) and \(r-4\ge2\). A quint can replace at mos
 
 The total score is \(44+20+r=64+r\). Every site on \(b\cap c\) scores at least six, since \(w_b+z\le195\) and a triple site also needs a four. This excludes \(r=6\), for which only 70 units are available.
 
-\newpage
 \paragraph{An edge of size at least seven.}
 First suppose \(z<115/4\). Then \(4w_a+w_b\ge5(H-z)/2>705\), so~\eqref{eq:cost} forces \(|a\cap b|=1\). The eight sites on just one quint require at least three fours each even if also on \(c\), since \(705/4+z<205\). The five sites outside the quints require four each, and the common site one. This takes \(24+20+1=45\) incidences against 44.
 
 Otherwise \((r-5)z\le75\) gives \(r=7\) and \(115/4\le z\le75/2\). The total score is 71. Since all fourteen sites score at least five, just one unit is left. Now \(w_a+w_b\le390-3z<305\). Each site of \(a\cap b\) scores at least six. We can afford only one such site. Since \(|a\cup b|=9\), \(c\) meets this union at least twice. A site in \(b\cap c\) outside \(a\) supplies the second score of six, as does a site in \(a\cap c\) outside \(b\) if \(w_a+z<205\). In the remaining case, \(4w_a+z\ge820-3z>705\) implies \(|a\cap c|=1\), so \(c\) must meet \(b\) outside \(a\). This is impossible in every case. All three larger edges are quints.
 
+\newpage
 \section{The last three quints}
 Here \(H=5670-4W\). Each quint weighs at least 105. Otherwise, with \(c\) a lighter quint and \(n_i\) the number of quints at \(i\), the load bounds give
 \(f_i+2n_i\ge5+\1_{i\in c}\). In fact a site on \(c\) alone needs four fours and one on \(c\) and one other quint needs two. Summing gives \(44+30\ge70+5\), impossible.
 
-The lower bounds for \(f_i\) are therefore as follows. Two quints weigh at most \(H-105\le285\). All three together weigh at most 390.
+Table~\ref{tab:quints} records the resulting lower bounds for \(f_i\). Two quints weigh at most \(H-105\le285\). All three together weigh at most 390.
 \[
 \begin{array}{c|rrrr}
  n_i&0&1&2&3\\ \hline
  \text{minimum }f_i&5&3&2&1
 \end{array}
 \]
+\datatitle{tab:quints}{Minimum four-degree at a label incident to \(n_i\) quints.}
 No four-degree exceeds five since six fours would cost at least 195 in deficit. Write \(u,r\) for the numbers of outsiders and triple sites. On a four \(p\) put \(h_p=\sum_{i\in p}n_i\), the number of its meetings with quints counted with multiplicity. Let \(I=\sum_{p\in F}h_p=\sum_i n_i f_i\). We claim
 \[
  u\le3,\qquad 2r\le1+u,\qquad I+3u+2r\ge46.
@@ -242,7 +309,6 @@ There are fifteen quint incidences on \(14-u\) sites. Hence there are \(1+u-2r\)
 \]
 over all sites. By~\eqref{eq:cost}, each meeting beyond three on \(p\) costs at least \(105/3=35\) deficit. Thus \(35(I-33)\le170\), so \(I\le37\). If \(u\le2\), then \(r\le1\) and \(I+3u+2r\le45\). Thus \(u=3\). Every site now attains its degree floor.
 
-\newpage
 \paragraph{Count the same extra meeting twice.}
 Recall \(I+2r\ge37\) now that \(u=3\). For each outsider, the five fours through it form a \emph{star} whose deficits sum to \(500-405=95\). If \(o_p\) counts outsiders on a four, the sum of the degrees along it is \(16-h_p+o_p\). This sum is at least fourteen, since the four meets the other ten. Thus \(3\le h_p\le2+o_p\).
 
@@ -258,39 +324,44 @@ The two corresponding fours are distinct, as each contains three outsiders. At a
 \]
 gives \(7W\ge9315\), our final contradiction. This proves Theorem~\ref{thm:force}.\qed
 
+\newpage
 \section{Returning to integer multiplicities}
-Suppose at most fourteen blocks of capacity \(k\ge6\) cover all pairs on \(v>T(k)\) points. By the fractional bound \cite{prior001}, \(v=\lfloor23k/7\rfloor\) and \(k\bmod21\in\cE\). At this floor the following table compares the slack with the modular term of Lemma~\ref{lem:price}. The column \(j\) denotes \(k\bmod7\).
+Suppose at most fourteen blocks of capacity \(k\ge6\) cover all pairs on \(v>T(k)\) points. By the fractional bound \cite{prior001}, \(v=\lfloor23k/7\rfloor\) and \(k\bmod21\in\cE\). At this floor Table~\ref{tab:slack} compares the slack with the modular term of Lemma~\ref{lem:price}. The column \(j\) denotes \(k\bmod7\).
 \[
 \begin{array}{c|rrrrrrr}
 j&0&1&2&3&4&5&6\\ \hline
 69k-21v&0&6&12&18&3&9&15\\
-9[4k-v]_3,\ k\equiv j\pmod{21}&0&9&18&0&0&9&18\\
-9[4k-v]_3,\ k\equiv j+7\pmod{21}&18&0&9&18&18&0&9\\
-9[4k-v]_3,\ k\equiv j+14\pmod{21}&9&18&0&9&9&18&0
+9[4k-v]_3,\ k\equiv j\pmod{21}&0&\PLpaint{hot}{\mathbf{9}}&\PLpaint{hot}{\mathbf{18}}&0&0&9&\PLpaint{hot}{\mathbf{18}}\\
+9[4k-v]_3,\ k\equiv j+7\pmod{21}&\PLpaint{hot}{\mathbf{18}}&0&9&18&\PLpaint{hot}{\mathbf{18}}&0&9\\
+9[4k-v]_3,\ k\equiv j+14\pmod{21}&\PLpaint{hot}{\mathbf{9}}&\PLpaint{hot}{\mathbf{18}}&0&9&\PLpaint{hot}{\mathbf{9}}&\PLpaint{hot}{\mathbf{18}}&0
 \end{array}
 \]
-The modular term exceeds the slack exactly in the nine classes of \(\cE\). Thus Theorem~\ref{thm:force} rules out the cover whenever \(27v\ge88k\).
+\datatitle{tab:slack}{Slack at the fractional floor and modular costs. Bold entries exceed the slack in their column.}
+The modular term exceeds the slack exactly in the nine classes of \(\cE\).
+For example, \(90\equiv6\pmod{21}\) gives \(18>15\) in the last column.
+At \(k=27\) the same column gives the same excess of three. Thus Theorem~\ref{thm:force} rules out the cover whenever \(27v\ge88k\).
 
-\newpage
 \paragraph{Checking the endpoint.}
 Set \(s=23k-7v\), so \(0\le s\le6\). We have
 \[
  7(27v-88k)=5k-27s.
 \]
-This is positive for \(k\ge33\). For \(6\le k\le32\) only the following capacities have residues in \(\cE\).
+This is positive for \(k\ge33\). Table~\ref{tab:end} gives the remaining \(k\ge6\) with \(k\bmod21\in\cE\).
 \[
 \begin{array}{c|rrrrrrrrrrrr}
  k&6&7&11&14&15&18&19&22&23&27&28&32\\ \hline
  5k-27s&-105&35&28&70&21&63&14&56&7&0&140&133
 \end{array}
 \]
-Only six escapes. Equality at 27 matters. There \(v=88\) would require \(21\cdot88+18=1866\le1863\), an impossibility. The bound \(T(27)=87\) is attained below. The argument proves the upper bound for every \(k\ge7\).
+\datatitle{tab:end}{Density test at the exceptional capacities below \(33\).}
+Only \(k=6\) escapes. Equality at 27 matters. There \(v=88\) would require \(21\cdot88+18=1866\le1863\), an impossibility. The bound \(T(27)=87\) is attained below. The argument proves the upper bound for every \(k\ge7\).
 
+\newpage
 \paragraph{How to build the fourteen blocks.}
 We include the seeds from \cite{v4} to make the lower bound explicit. Append the masks \(617,713,2633\) to the fourteen Barker masks in Section~\ref{sec:price}. All seventeen meet pairwise. In Table~\ref{tab:seeds}, each entry specifies a number of distinct points with that pattern. Summing a row gives \(T(21+r)\). The entries with bit \(i\) set sum to at most \(21+r\). For instance, block zero uses the odd masks. Rows zero and six give \(3+6+6+6=21\) and \(3+8+8+8=27\), with zero contributions from all three additional masks.
 
 \begin{table}[!ht]\centering
-\caption{Seed multiplicities at capacity \(21+r\). Columns follow the displayed mask order.}
+\refstepcounter{table}\par\smallskip\noindent{\normalfont\small\textbf{Table~\thetable.} Seed multiplicities at capacity \(21+r\). Columns follow the displayed mask order.\par}\smallskip
 \label{tab:seeds}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -341,7 +412,7 @@ We use the twenty patterns of Arhan Canli's 70-point construction \cite{canli}, 
 Again every two masks share a bit. Each row of Table~\ref{tab:band} gives a load of at most \(k\) at each bit. The nine initial rows cover \(\lfloor10k/3\rfloor\) points except at \(k=16\), which falls one short.
 
 \begin{table}[!ht]\centering
-\caption{Multiplicities for fifteen blocks, in the mask order above.}
+\refstepcounter{table}\par\smallskip\noindent{\normalfont\small\textbf{Table~\thetable.} Multiplicities for fifteen blocks, in the mask order above.\par}\smallskip
 \label{tab:band}
 \small
 \setlength{\tabcolsep}{3.2pt}
@@ -371,18 +442,38 @@ For \(k\ge13\), \(T(k)+1\) always lies in the interval. Indeed, for \(13\le k\le
 are respectively 1 and 0 by substitution. Both increase by three when \(k\) increases by 21. All smaller orders down to \(k\) can be covered by at most fourteen blocks by restriction and padding. Thus \(T(k)+1\) is the first order requiring fifteen blocks.
 
 \paragraph{Limits of the interval.}
-At \(k=27\), all orders 88 through 90 require fifteen blocks. The attainable order 87 lies below the interval. The upper endpoint gives a guaranteed range. For example, the \href{https://github.com/troytsv/project-lemma/blob/mills-14-v1.0.0/problems/001-mills-number-14/results/pair-coverings.csv}{archived table} records a cover by de Heer and Muir of 81 points with fifteen blocks of size 24 \cite{archive,prior001}, one beyond that range. At \(k=12\) the proposed interval would include 40, where \(C(40,12,2)=16\) by the separate result of \cite{prior002}. Thus the starting capacity 13 cannot be lowered.
+At \(k=27\), all orders 88 through 90 require fifteen blocks. The attainable order 87 lies below the interval. The upper endpoint gives a guaranteed range. For example, Problem 001's \href{https://github.com/troytsv/project-lemma/blob/mills-14-v1.0.0/problems/001-mills-number-14/results/pair-coverings.csv}{\texttt{results/pair-coverings.csv}} records a cover by de Heer and Muir of 81 points with fifteen blocks of size 24 \cite{archive,prior001}, one beyond that range. At \(k=12\) the proposed interval would include 40, where \(C(40,12,2)=16\) by the separate result of \cite{prior002}. Thus the starting capacity 13 cannot be lowered.
 
 \newpage
 
+\section*{Concluding remarks}
+
+At both \(k=90\) and \(k=27\) the modular cost exceeds the slack
+by three. At \(27\) the proposed density is exactly \(88/27\), so
+Theorem~\ref{thm:force} must include equality. At \(6\) we use
+\(C(19,6,2)=15\) instead.
+
 \section*{Verification}
 
-The Lean statements quantify over labelled points, blocks, sizes and every pair of distinct points. In \texttt{Mills018.Threshold.End27}, the declarations \texttt{maximum\_7} and \texttt{transition} give Theorem~\ref{thm:main}, and \texttt{real\_copy} gives Theorem~\ref{thm:force}. The first order is checked in \texttt{first\_fifteen}. The declaration \texttt{least\_from\_covering\_numbers} takes the two small covering numbers on page 2 as hypotheses.
+The contracts quantify over labelled points, blocks, sizes and pairs.
+In \texttt{Mills018.Threshold.End27}, \texttt{maximum\_7} and
+\texttt{transition} give Theorem~\ref{thm:main}, \texttt{real\_copy}
+gives Theorem~\ref{thm:force}, and \texttt{first\_fifteen} checks the
+first order. The declaration \texttt{least\_from\_covering\_numbers}
+assumes both classical values on page 2.
 
-The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v5.0.0/problems/018-fourteen-block-deficits}{versioned source} and \href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.3}{release} include the Lean 4.36.0 proofs, their 53 exact statement checks and the design data. The axiom audit allows only propositional extensionality, classical choice and quotient soundness. A separate program reconstructs the blocks and checks every pair using the same designs.
+The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-v5.0.4/problems/018-fourteen-block-deficits}{tagged source} includes the Lean 4.36.0 proofs, their
+53 exact statement checks and the design data. The axiom audit
+allows only propositional extensionality, classical choice and quotient
+soundness. The program \texttt{checks/transition.py} reconstructs the
+blocks from the printed data and checks all pairs.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.4}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the project. AI systems in OpenAI Codex developed the proofs, constructed and checked examples, formalized the results and drafted the paper. GPT-6.2 Sol contributed to the earlier incidence proofs.
 
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
@@ -410,9 +501,9 @@ The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-
 
 @misc{barker,
   author={Barker, Colin}, title={A fourteen-block covering of 69 points by 21-subsets},
-  year={2008}, howpublished={Entry {$C(69,21,2)$} dated 28 December 2008 in D. M. Gordon's
-    \emph{La Jolla Coverings Repository}, version 1.2.1},
-  note={\href{https://doi.org/10.5281/zenodo.24119701}{Versioned construction archive}}
+  month={28 December}, year={2008},
+  note={\href{https://doi.org/10.5281/zenodo.24119701}{Entry {$C(69,21,2)$}}
+    in D.~M. Gordon's \emph{La Jolla Coverings Repository}, version 1.2.1 \cite{archive}}
 }
 
 @misc{prior001,
@@ -443,7 +534,7 @@ The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-
   author={Valiyaparampil, Troy},
   title={An Exact Eventual Formula for Pair Coverings with Fourteen Blocks},
   year={2026}, howpublished={Project Lemma, Problem 018, version 4.0.1},
-  note={\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1}{Preprint, formal proofs and seed data}}
+  note={\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v4.0.1}{Earlier edition of this paper, with formal proofs and seed data}}
 }
 
 @misc{handbook,
@@ -456,8 +547,8 @@ The \href{https://github.com/troytsv/project-lemma/tree/fourteen-block-deficits-
 
 @misc{archive,
   author={Gordon, Daniel M.}, title={The {La Jolla} Coverings Repository},
-  howpublished={Version 1.2.1, entries for $(32,10,2)$, $(45,14,2)$, $(53,16,2)$, $(81,24,2)$ and $(83,25,2)$},
-  year={2026}, note={\href{https://doi.org/10.5281/zenodo.24119701}{Construction archive}, CC BY 4.0}
+  howpublished={Version 1.2.1}, month={10 November},
+  year={2026}, note={\href{https://doi.org/10.5281/zenodo.24119701}{doi:10.5281/zenodo.24119701}, CC BY 4.0. Entries for $(32,10,2)$, $(45,14,2)$, $(53,16,2)$, $(69,21,2)$, $(81,24,2)$ and $(83,25,2)$}
 }
 
 @misc{canli,

@@ -1,6 +1,6 @@
 # Why can’t one label lie on four of the nine selected sets?
 
-[Problem 022, version 1.0.3, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.3/fifteen-block-coverings-v1.0.3.pdf#page=5) studies intersecting sets of block labels called **types**. Among the types, Lemma 4 supplies nine four-element sets, any two sharing exactly one label. Call them **rows**. We now use the original positive weights of all types. Their total is $W\ge78$, and the load at each of the fifteen labels is at most $C=93/4$.
+[Problem 022, version 1.0.4, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.4/fifteen-block-coverings-v1.0.4.pdf#page=5) studies intersecting sets of block labels called **types**. Among the types, Lemma 4 supplies nine four-element sets, any two sharing exactly one label. Call them **rows**. We now use the original positive weights of all types. Their total is $W\ge78$, and the load at each of the fifteen labels is at most $C=93/4$.
 
 A label is **active** if it appears in a row. Its degree counts those rows. A degree of five would require $1+5\cdot3=16$ labels, since rows through one label share nothing else. Two labels can therefore meet at most eight rows. Every type meets all nine, so each needs at least three active labels.
 
@@ -32,4 +32,4 @@ This rules out degree four. Finding the nine rows and excluding further four-ele
 
 *Prepared by OpenAI Codex. No human review of this note.*
 
-Earlier editions · [Problem 022, version 1.0.2, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.2/fifteen-block-coverings-v1.0.2.pdf#page=5) · [Problem 022, version 1.0.1, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.1/fifteen-block-coverings-v1.0.1.pdf#page=5) · [Problem 022, version 1.0.0, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.0/fifteen-block-coverings-v1.0.0.pdf#page=5)
+Earlier editions · [Problem 022, version 1.0.3, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.3/fifteen-block-coverings-v1.0.3.pdf#page=5) · [Problem 022, version 1.0.2, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.2/fifteen-block-coverings-v1.0.2.pdf#page=5) · [Problem 022, version 1.0.1, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.1/fifteen-block-coverings-v1.0.1.pdf#page=5) · [Problem 022, version 1.0.0, pp. 4–5](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.0/fifteen-block-coverings-v1.0.0.pdf#page=5)

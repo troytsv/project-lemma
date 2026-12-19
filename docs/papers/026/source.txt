@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{026}
-\newcommand{\PLversion}{1.0.3}
+\newcommand{\PLversion}{1.0.4}
 % Native XeTeX colour specials keep the figures independent of graphics packages.
 \ifdefined\XeTeXversion
 \newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
@@ -52,6 +52,7 @@
 \def\PLrose{0.9804 0.8627 0.8275}
 \def\PLlilac{0.8902 0.8745 0.9686}
 \else
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
 \usepackage{xcolor}
 \let\PLbox\colorbox
 \let\PLpaint\textcolor
@@ -67,7 +68,8 @@
 \ifdefined\XeTeXversion
 \DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
 \renewcommand{\ttdefault}{plcode}\fi
-\hypersetup{pdftitle={A Counterexample to the Interval Chomp Conjecture},pdfauthor={Troy Valiyaparampil},pdfsubject={Chomp on numerical semigroups}}
+\hypersetup{pdftitle={A Counterexample to the Interval Chomp Conjecture},pdfauthor={Troy Valiyaparampil},pdfsubject={Chomp on interval-generated numerical semigroups. An infinite family of counterexamples at offset six to Conjecture 8.1 of Garc\'ia-Marco and Knauer.},
+  pdfkeywords={Chomp, numerical semigroups, poset games, finite automata, MSC 91A46, 20M14, 68Q45}}
 \newcommand{\N}{\mathbb N}
 \newcommand{\tile}[3]{\begingroup\setlength{\fboxsep}{2.1pt}\PLbox{#1}{\makebox[2.45em]{\strut\PLpaint{#2}{#3}}}\endgroup}
 \newcommand{\gone}[1]{\tile{ice}{gray}{#1}}
@@ -76,11 +78,11 @@
 \newcommand{\hit}[1]{\tile{hot}{white}{\textbf{#1}}}
 \ifdefined\XeTeXversion\def\PLgray{0.315 0.34 0.36}\else\definecolor{gray}{HTML}{50575C}\fi
 \newcommand{\captionline}[2]{\par\smallskip{\small\noindent\textbf{Figure #1.} #2\par}\medskip}
-\newcommand{\paperurl}{https://github.com/troytsv/project-lemma/tree/interval-chomp-counterexample-v1.0.3/problems/026-interval-chomp-counterexample}
-\newcommand{\fileurl}{https://github.com/troytsv/project-lemma/blob/interval-chomp-counterexample-v1.0.3/problems/026-interval-chomp-counterexample}
+\newcommand{\paperurl}{https://github.com/troytsv/project-lemma/tree/interval-chomp-counterexample-v1.0.4/problems/026-interval-chomp-counterexample}
+\newcommand{\fileurl}{https://github.com/troytsv/project-lemma/blob/interval-chomp-counterexample-v1.0.4/problems/026-interval-chomp-counterexample}
 \title{A Counterexample to the Interval Chomp Conjecture}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{14 December 2026}
+\date{19 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -113,12 +115,12 @@ Fix \(c=6\) and \(a\ge39\). Two generators sum to every integer in \([2a,4a-12]\
 \]
 with integer intervals throughout. After a positive opening \(x\) every integer at least \(x+2a\) has disappeared. We can omit zero and let the player with no move lose.
 
-Write \(qa+i\) in row \(q\ge1\), column \(0\le i<a\). The last five places of row one are gaps. Within each column the playable places that survive form an initial segment, since the difference between consecutive rows is \(a\in S\). Write \(H_i\) for the first \emph{playable} row missing from that column. Thus \(H_i\ge2\) in the last five columns, even on an empty board.
+Write \(qa+i\) in row \(q\ge1\), column \(0\le i<a\). The last five places of row one are gaps. Within each column the playable places that survive form an initial segment, since the difference between consecutive rows is \(a\in S\). Write \(H_i\) for the first \emph{playable} row missing from that column. Thus \(H_i\ge2\) in the last five columns, even on an empty board. Figure~1 shows the cut made by the opening at 421.
 
 \begin{center}
 \input{board.tex}
 \end{center}
-\captionline{1}{Part of the board for \(a=39\) after the move \textbf{421}. Grey cells have disappeared. The five dark cells survive one row higher than their left neighbours. Indeed \(493-421=72\) is a generator, whereas \(494-421,\ldots,498-421\) are the five gaps just below 78.}
+\captionline{1}{Part of the board for \(a=39\) after the move \textbf{421}. Grey cells have disappeared. Among the displayed cells in row 12, precisely 494--498 survive. Their differences from 421 are the five gaps 73--77. The cell at 493 disappears because \(493-421=72\) is a generator.}
 
 For a move at \(qa+i\), the new height in column \(j\) is
 \begin{equation}\label{cap}
@@ -183,7 +185,7 @@ The certificate gives 41 tables per \(k\), with four entries per state. An entry
 \begin{equation}\label{stages}
       0,\ldots,14,\quad (15,16)^n,\quad 17,\ldots,40 .
 \end{equation}
-Only the middle pair is repeated. Stages 15 and 17 have a common input state space, so the same state can continue through another pair or leave the loop. At a suffix stage \(j\ge17\), the physical column is \(j+a-41\). In particular, stages 33 and 36 correspond to columns \(a-8\) and \(a-5\).
+The fixed prefix of 15 columns and suffix of 24 give the shortest length \(15+24=39\). Each traversal of the pair \((15,16)\) adds two columns, so the certificate covers exactly the lengths \(39+2n\) for \(n\ge0\). Stages 15 and 17 share an input state space, so the same state can enter another pair or pass to the suffix. At a suffix stage \(j\ge17\), the physical column is \(j+a-41\). In particular, stages 33 and 36 correspond to columns \(a-8\) and \(a-5\).
 
 \paragraph{Reading the opening.}
 The opening cuts its own column at row 10, the seven following columns at row 11 and the preceding five at row 13. All earlier columns end just below row 12. Its word is \(2^{a-13}3^5\,0\,1^7\). At \(k=10\) the tables give the following computation.
@@ -195,7 +197,7 @@ The opening cuts its own column at row 10, the seven following columns at row 11
 It follows that the opening leaves a word labelled 1. This calculation alone says nothing about the winner. On later turns the letters in the middle need no longer be twos. The rest of the proof checks~\eqref{equation} with those letters free to vary, subject only to the domain conditions.
 
 \paragraph{Finding the tables.}
-For two fixed widths, 43 and 45, we encoded losing positions by decision diagrams, with one variable for each gap of \(S\) measured from the least missing positive element of \(S\). Reordering by columns and identifying prefixes admitting the same accepted suffixes gave layered automata. Comparing the two widths after renumbering states suggested the repeated pair in~\eqref{stages}. We now treat the resulting tables as data. The full input is 28,523 rows of four integers, stored in ten arrays in \href{\paperurl/checks}{\texttt{certificate.gz}}.
+For two fixed widths, 43 and 45, we encoded losing positions by decision diagrams, with one variable for each gap of \(S\) measured from the least missing positive element of \(S\). Reordering by columns and identifying prefixes admitting the same accepted suffixes gave layered automata. Comparing the two widths after renumbering states suggested the repeated pair in~\eqref{stages}. We now treat the resulting tables as data. The full input is 28,523 rows of four integers, stored in ten arrays in \href{\paperurl/checks}{\texttt{checks/certificate.gz}}.
 \newpage
 \section{Testing all moves in one pass}
 
@@ -230,11 +232,35 @@ Let \(B_d\), \(0\le d\le5\), consist of states from which \emph{some} legal move
 \end{align*}
 The first line places the move at the newly read column. For a move farther right the distance increases by one. A former distance four becomes five, so the new column still has cap \(q+3\). A former distance at least five becomes at least six, with cap \(q+2\). This accounts for both terms in the last line and proves the updates by induction.
 
+For the reply \(157=4\cdot39+1\) after 421 and 84, we have \(k=2\), \(q=4\), \(i=1\) and \(H_1=5\). Thus \(w=4\) and the first line gives \(B'_0=I_2(2,R_4)\). The letter 2 is the new height 4 minus the minimum 2, as in Section~3.
+
 \newpage
 \section{Closing the repeated pair}
 
 \paragraph{Admissibility.}
-Carry the sets of Section~5 together in one record with the following domain data. For \(0\le e\le5\) store the maximum suffix letter outside the final \(e\) columns of the whole word, using 0 for an empty maximum. On prepending \(h_i\), the first inequality of~\eqref{ineq} requires the maximum with \(e=\max(0,5-i)\) to be at most \(h_i+1\). Update each maximum by including \(h_i\) if \(i<a-e\).
+Table~\ref{layout} lists the sets of Section~5 and the data needed to test membership in \(D_k\). All entries describe the same suffix.
+
+\begingroup
+\small
+\renewcommand{\thetable}{1(\alph{table})}
+\refstepcounter{table}\label{layout}
+\medskip\noindent\textbf{Table~\thetable.} One suffix record for fixed \(k\). For each \(q=1,\ldots,k+2\) we store six \(R_e\) and six \(B_d\).\par
+\smallskip
+\noindent\renewcommand{\arraystretch}{1.12}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\hline
+Field & Information retained & Empty suffix\\
+\hline
+\(Y\) & States accepting the parent suffix & \(\{1\}\)\\
+\(R_e\) & States accepting the suffix capped at \(q+1\), or \(q+2\) on the last \(e\) columns & \(\{1\}\) each\\
+\(B_d\) & States accepting after a legal move in row \(q\), distance class \(d\) & \(\varnothing\) each\\
+Six maxima & Largest suffix letter outside the last \(e\) columns & 0 each\\
+Zero distance & Distance to the rightmost zero, capped at five & Absent\\
+Zero flag & A zero occurs in the required range & False\\
+\hline
+\end{tabular*}\par
+\endgroup
+\medskip
+\noindent For \(0\le e\le5\) store the maximum suffix letter outside the final \(e\) columns of the whole word, using 0 for an empty maximum. On prepending \(h_i\), the first inequality of~\eqref{ineq} requires the maximum with \(e=\max(0,5-i)\) to be at most \(h_i+1\). Update each maximum by including \(h_i\) if \(i<a-e\).
 
 The second inequality can fail only for a 3 followed at distance at least six by a zero. Store the distance from the start of the old suffix to its rightmost zero, truncated at five, with a separate value for absence. If the old suffix contains a zero, increment the distance up to five, even when prepending another zero. If it contains none, prepending zero sets the distance to zero, while a positive letter leaves it undefined. A prepended 3 is forbidden if the \emph{old} distance is five. Enforce the last-five restriction at \(k=1\), and keep a flag for a zero in the required range. Test the flag only after the whole word has been read.
 
@@ -260,10 +286,16 @@ By Section~5 the right side rules out exactly the moves to accepted children. Th
 \newpage
 \section{The finite calculation}
 
-Table~1 gives the complete saturation counts. The last two columns split the final records according to whether a move to an accepted child exists or the parent is accepted. No record satisfies both tests or neither. In particular, even at \(k=10\) the fourth application of the pair still gives three new records. Stopping at a prescribed short length would require a separate justification.
+Table~\ref{counts} gives the saturation counts for the records in Table~\ref{layout}. The last two columns distinguish records admitting a move to an accepted child from those in which the parent is accepted. Each admissible final record falls in exactly one column. At \(k=10\) even the fourth application of the pair adds three records. Stopping at a prescribed short length would require a separate justification.
 
-\begin{center}
-{\small\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.12}
+\begingroup
+\small
+\renewcommand{\thetable}{1(\alph{table})}
+\refstepcounter{table}\label{counts}
+\medskip\noindent\textbf{Table~\thetable.} Distinct suffix records. The final zero in each row records closure.\par
+\smallskip
+\centering
+{\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{r r l r r}
 \hline
 \(k\)&\(|U_0|\)&New records per pair&Child&Parent\\
@@ -279,21 +311,24 @@ Table~1 gives the complete saturation counts. The last two columns split the fin
 9&63\,596&0&1\,440&72\\
 10&35\,559&501, 305, 142, 3, 0&685&5\\
 \hline
-\end{tabular}}
-\end{center}
-{\small\noindent\textbf{Table 1.} Distinct suffix records. The final zero in each row records closure.\par}
+\end{tabular}}\par
+\endgroup
 
 \paragraph{Reproduction.}
-In the \href{\paperurl/checks}{\texttt{checks}} directory run \texttt{python -B reverse.py} with Python~3.10 or later and assertions enabled. Line \(k\) of the decompressed certificate is a JSON array indexed by stage, then by state and then by letter. State sets are stored as integers, with bit \(u\) representing state \(u\). For example the initial mask for \(\{1\}\) is 2. The routine \texttt{prepend} carries out one \(L_j\). The program tests~\eqref{final} on each admissible final record before comparing the counts with Table~1.
+In the \href{\paperurl/checks}{\texttt{checks}} directory run \texttt{python -B reverse.py} with Python~3.10 or later and assertions enabled. Line \(k\) of the decompressed certificate is a JSON array indexed by stage, then by state and then by letter. State sets are stored as integers, with bit \(u\) representing state \(u\). For example the initial mask for \(\{1\}\) is 2. The routine \texttt{prepend} carries out one \(L_j\). The program tests~\eqref{final} on each admissible final record before comparing the counts with Table~\ref{counts}.
 
 \begin{proof}[Proof of Theorem~\ref{main}]
 Every admissible final record satisfies~\eqref{final}. The saturation argument and the inverse-image updates prove~\eqref{equation} on the domain of Section~3. The opening leaves an accepted word by Figure~2, hence a losing position for the second player.
 \end{proof}
 
 \paragraph{Playing the strategy.}
-After the opponent moves, try the remaining positive elements in increasing order, stopping when the resulting word is accepted. Equation~\eqref{equation} guarantees such a reply whenever the opponent has made a positive move from an accepted board. For \(a=39\), \href{\fileurl/checks/replies39.txt}{\texttt{replies39.txt}} lists one answer to each of the 420 possible positive replies to 421.
+After the opponent moves, try the remaining positive elements in increasing order, stopping when the resulting word is accepted. Equation~\eqref{equation} guarantees such a reply whenever the opponent has made a positive move from an accepted board. For \(a=39\), \href{\fileurl/checks/replies39.txt}{\texttt{checks/replies39.txt}} lists one answer to each of the 420 possible positive replies to 421.
 
 For instance, after 421 and 389 there are 382 legal choices. Exactly fourteen return to an accepted position, namely \(356,358,\ldots,380\) and \(383\). They all use the same entry at the last column, in table 40 for \(k=9\), state 1, letter 0. Changing this entry from 1 to 0 leaves Figure~2 intact but removes every accepted answer to 389.
+
+\section*{Concluding remarks}
+
+Figure~2 follows a single state around a loop. To prove that the opening wins, Section~6 closes a set of suffix records under the same pair of stages, allowing every admissible choice of letters and tracking all replies together. The fixed ends of~\eqref{stages} leave \(a=37\) outside this test. The certificate is specific to \(c=6\) and gives no conclusion for \(c=8\) or \(10\).
 
 \newpage
 
@@ -309,7 +344,10 @@ Galv\'an Mart\'in \cite[p.~43]{galvan} mentions work on generalized arithmetic s
 
 A separate Lean~4 proof verifies the same result by subtracting languages. For a fixed minimum \(k\), begin with a language containing \(D_k\). For each \(q=1,\ldots,k+2\), remove the words admitting an accepted child by a move in row \(q\). The final language agrees with the proposed accepting language on \(D_k\). The 75 row checks use local identities for both successors at the repeated pair. Induction on the unread suffix proves their soundness.
 
-The \href{\fileurl/formal/SpecSix.lean}{formal statement} retains zero and describes a winning strategy by a tree covering every nonzero reply. The theorem \texttt{JournalSix.verified} proves both the winning opening and the negation of the conjecture. The \href{\fileurl/formal/VERIFICATION.md}{verification instructions} use Lean~4.36.0 with its core library. The \href{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.3}{release} includes the certificate, checkers and proof sources.
+In \href{\fileurl/formal/SpecSix.lean}{\texttt{formal/SpecSix.lean}} the board retains zero and a winning strategy is a tree covering every nonzero reply. The theorem \texttt{JournalSix.verified} proves both the winning opening and the negation of the conjecture. The \href{\fileurl/formal/VERIFICATION.md}{verification instructions} use Lean~4.36.0 with its core library. The certificate, checkers and proof sources are available at
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.4}%
+\href{\releaseurl}{\releaseurl}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex found the counterexample, developed the proof, wrote the programs and Lean formalization, and drafted the paper. Google Gemini examined the argument and reported a successful Lean rebuild.
 

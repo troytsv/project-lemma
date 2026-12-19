@@ -36,19 +36,45 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{020}
-\newcommand{\PLversion}{2.0.3}
+\newcommand{\PLversion}{2.0.4}
 \usepackage{booktabs}
-\hypersetup{pdftitle={Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases},
-  pdfauthor={Troy Valiyaparampil},
-  pdfkeywords={difference basis, dihedral group, one-overlap factorization, cyclic convolution, Lean}}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Two-Coset and One-Overlap Obstructions for Dihedral Difference Bases},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Two obstructions to small dihedral difference bases from cyclic fibres, convolution and the count of unordered pairs.},
+  pdfkeywords={difference basis, dihedral group, one-overlap factorization, cyclic convolution, Lean, MSC 05B10, 20D60}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\F}{\mathbb F}
 \newcommand{\card}[1]{\lvert #1\rvert}
 \newcommand{\pos}[1]{\left[#1\right]_+}
-\newcommand{\releasetag}{dihedral-two-coset-obstruction-v2.0.0}
 \title{Two-Coset and One-Overlap Obstructions\\for Dihedral Difference Bases}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -147,7 +173,9 @@ Also $q(A-A)\subseteq\{0,1,-1\}$. Hence every one of the $p$ points
 in $q^{-1}(2)$ must come from $B-B$.
 
 \section{The possible fibre counts}\label{sec:profiles}
-The inequalities \eqref{eq:capacity} force $a,b$ to be $p,p+1$ in
+The local bounds in \eqref{eq:capacity} charge a missing fibre
+to its neighbours. The product bound limits the total size available
+to pay for these gaps. Together they force $a,b$ to be $p,p+1$ in
 some order. In either case all fibres of $B$ are occupied.
 
 \paragraph{When $a<p$.}
@@ -181,7 +209,10 @@ fibre, with all other fibres singletons.
 If $a=p+1$, then $b=p$ and $E=z$. For $2v<p$ this already
 forces $z=0$. Otherwise $u<p$, since $u=p$ would give $v=1$.
 Now each empty fibre has both a predecessor and a successor of size at
-least two. The two pointwise bounds
+least two.
+
+\newpage
+The two pointwise bounds
 \[
   \mathbf 1_{b_j=0}\le\pos{b_{j-1}-1},\qquad
   \mathbf 1_{b_j=0}\le\pos{b_{j+1}-1}
@@ -230,10 +261,47 @@ difference are the common $d$, giving the one value $2d$. The three
 exceptional endpoints give at most three more values. The extra point
 $e$ can appear only as $e-w_{t-2}$ or $w_{t+2}-e$ in residue $2$.
 Consequently the fibre contains at most six realized differences, fewer
-than $p$ for $p\ge7$. This finishes Theorem~\ref{thm:main}.
+than $p$ for $p\ge7$. Figure~\ref{fig:double} shows the count at the first
+excluded prime. This finishes Theorem~\ref{thm:main}.
+
+\begin{figure}[!htb]
+\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(447,96)
+\PLat{44}{82}{Start}
+\PLat{44}{47}{End}
+\PLat{44}{19}{Difference}
+\PLbar{91}{6}{146}{88}{ice}
+\PLat{115}{82}{$w_5$}\PLat{115}{47}{$w_0$}
+\put(115,73){\PLpaint{hot}{\vector(0,-1){17}}}
+\PLat{115}{19}{\PLpaint{hot}{$w_0-w_5$}}
+\PLat{164}{82}{$w_6$}\PLat{164}{47}{$w_1$}
+\put(164,73){\PLpaint{hot}{\vector(0,-1){17}}}
+\PLat{164}{19}{\PLpaint{hot}{$w_1-w_6$}}
+\PLat{213}{82}{$w_0$}\PLat{213}{47}{$w_2$}
+\put(213,73){\PLpaint{hot}{\vector(0,-1){17}}}
+\PLat{213}{19}{\PLpaint{hot}{$w_2-w_0$}}
+\PLat{262}{82}{$w_1$}\PLat{262}{47}{$w_3$}
+\put(262,73){\PLpaint{sea}{\vector(0,-1){17}}}
+\PLat{262}{19}{\PLpaint{sea}{$2d$}}
+\PLat{311}{82}{$w_2$}\PLat{311}{47}{$w_4$}
+\put(311,73){\PLpaint{sea}{\vector(0,-1){17}}}
+\PLat{311}{19}{\PLpaint{sea}{$2d$}}
+\PLat{360}{82}{$w_3$}\PLat{360}{47}{$w_5$}
+\put(360,73){\PLpaint{sea}{\vector(0,-1){17}}}
+\PLat{360}{19}{\PLpaint{sea}{$2d$}}
+\PLat{409}{82}{$w_4$}\PLat{409}{47}{$w_6$}
+\put(409,73){\PLpaint{sea}{\vector(0,-1){17}}}
+\PLat{409}{19}{\PLpaint{sea}{$2d$}}
+\end{picture}
+\figtitle{fig:double}{A double fibre at \(t=0\), with \(p=7\).
+Read down each column. Four differences coincide and the shaded columns
+give at most three more values. Replacing \(w_0\) by the extra point
+adds at most \(e-w_5\) and \(w_2-e\), for at most six values in all.}
+\end{figure}
 
 \section{The endpoint at five}\label{sec:five}
-Take the following physical exponent sets for $D_{50}$ in the convention
+Table~\ref{tab:exp} gives the physical exponent sets for $D_{50}$ in the convention
 of Section~\ref{sec:reduction}.
 \[
 \begin{array}{ccll}
@@ -245,6 +313,7 @@ of Section~\ref{sec:reduction}.
 \bottomrule
 \end{array}
 \]
+\datatitle{tab:exp}{Rotation and reflection exponents of the two bases at order \(50\).}
 Both bases have eleven elements and their designated exponent sets have two
 occupied residues. For the first pair, $A=-P=\{0,1,5,11,15\}$ and
 $B=Q$. Take the union of the two columns in each row of
@@ -267,9 +336,9 @@ $3$ & $3,13,18$ & $8,23$ \\
 $4$ & $4,9,19$ & $14,24$ \\
 \bottomrule
 \end{tabular}
-\caption{The two contributions to the mixed sums modulo $25$ for the
+\datatitle{tab:rows}{The two contributions to the mixed sums modulo $25$ for the
 rotation-side witness. Their union in each row is the full residue fibre.
-Here $B_j=B\cap q^{-1}(j)$.}\label{tab:rows}
+Here $B_j=B\cap q^{-1}(j)$.}
 \end{table}
 
 Rotations in residue $2$ come from $B-B$, since $A-A$ has residues only
@@ -360,6 +429,7 @@ ordered pairs for six nonzero targets, so the ordinary count passes.
 Since $D_0=1+2=3$, there are $(21+3)/2=12$ unordered pairs.
 Of these, $(15+1)/2=8$ sum to zero, leaving only four pairs for the
 six nonzero multiples of seven.
+The shortfall is \(4<6\), even though the ordered count was sufficient.
 The actual same-type differences in this fibre are $\{0,14,35\}$.
 
 \section{Exhausting the quotient profiles}\label{sec:search}
@@ -387,12 +457,39 @@ convolution modulo $M$, because $L^p\equiv1\pmod M$. This is the
 evaluation step in cyclic Kronecker substitution \cite[\S2.6]{HHL}.
 The constant
 profile with entry $p$ evaluates to $M$. Thus \eqref{eq:convolution}
-implies $E(\alpha)E(\beta)\equiv1\pmod M$. Since the entries are
+implies $E(\alpha)E(\beta)\equiv1\pmod M$.
+
+Since the entries are
 base-$L$ digits and $0<b<p^2$, a possible $E(\beta)$ is strictly below
 $M$ and its digits must be those of the unique modular inverse.
 The implication is sufficient for rejection. A profile that can be
 realized by a basis must have this inverse with symmetric digits, mass
 $b$ and all inequalities \eqref{eq:parity}.
+
+For instance, the profiles at \(p=7\) in Section~\ref{sec:overlap}
+give \(294985\cdot332426\equiv1\pmod{2097151}\).
+The following direct calculation produces the columns of
+Table~\ref{tab:profiles} before any dilation or batching.
+
+\begin{center}
+\setlength{\fboxsep}{7pt}
+\fbox{\begin{minipage}{.92\linewidth}\small
+\textbf{Counting labelled profiles.}
+For each nonnegative integer \(h\)-tuple \(u\) with \(2\sum u_i\le a\),
+count \(\alpha=(a-2\sum u_i,u,u^{\rm rev})\) once, where \(u^{\rm rev}\)
+reverses \(u\). Stop at the first failed test for this \(\alpha\).
+\smallskip
+
+\noindent\textbf{1.} Invert \(E(\alpha)\) modulo \(M\), skipping nonunits.
+Read the least nonnegative inverse in \(p\) base-\(L\) digits, low digit
+first, padding with zeros, to obtain \(\beta\).\par
+\noindent\textbf{2.} Check symmetry, mass and the integer convolution
+in \eqref{eq:convolution} to exclude carries. Count an exact mixed pair.\par
+\noindent\textbf{3.} Require \(R_j\ge p+(a+b-1)[j=0]\) for every \(j\),
+where brackets denote the indicator. Count an ordered survivor.\par
+\noindent\textbf{4.} Count a parity survivor if \eqref{eq:parity} holds for every \(j\).
+\end{minipage}}
+\end{center}
 
 The certificate splits the enumeration by $t,m$ and then by successive
 digits of the bounded suffix. A branch with remaining mass greater than
@@ -408,7 +505,10 @@ the rejection at the level of physical dihedral bases.
 Table~\ref{tab:profiles} reports the tally before normalization.
 For example the $p=31$ row begins with the weak compositions of $13$ into
 the $15$ antipodal counts and the unused pair count contributing to
-$\alpha_0$, giving $\binom{28}{13}$. Two independent conventional
+$\alpha_0$, giving $\binom{28}{13}$. After dilation fix \(\alpha_1=m\).
+The remaining fourteen entries are at most \(m\) and sum to at most \(13-m\).
+Counting these tuples for \(0\le m\le13\) gives the \(3{,}703{,}964\)
+profiles used in the proof, with ties allowed. Two independent conventional
 calculations give the same counts. The Lean rejection can use the
 weaker modular inverse condition directly.
 
@@ -424,10 +524,9 @@ $13$ & $(10,17)$ & 462        & 39    & 30    & 0 \\
 $31$ & $(26,37)$ & 37,442,160 & 1,305 & 1,050 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Labelled centered first profiles and surviving pairs. After the
+\datatitle{tab:profiles}{Labelled centered first profiles and surviving pairs. After the
 integer mixed equation, the ordered test removes the physical zero pairs
 and requires one pair per other target. The last column applies \eqref{eq:parity}.}
-\label{tab:profiles}
 \end{table}
 
 \paragraph{The positive control at $p=3$.}
@@ -439,7 +538,7 @@ $(-B,A)$ gives Theorem~\ref{thm:three}. The lower bound in
 \cite{PL7} makes the size sharp. The minimum for $D_{18}$ was already
 tabulated in \cite[Table~2]{BG}.
 
-\paragraph{Relation to the classification of one-overlap pairs.}
+\section*{Related work}
 The mixed condition alone is a cyclic one-overlap factorization, or a
 positive thin Lehman pair of circulant matrices \cite[\S1.3]{SS}.
 Kreher, Li and Stinson give the equivalent binary two-level
@@ -463,6 +562,14 @@ classification of Kreher, Li and Stinson covers abelian group orders
 at most $34$ \cite[\S4]{KLSComp}, outside the underlying cyclic orders
 $49$, $169$ and $961$ in Theorem~\ref{thm:overlap}.
 
+\section*{Concluding remarks}
+
+The two restrictions test different parts of a proposed basis.
+At \(p=7\) two occupied cosets leave too few values in one rotation
+fibre. In the \(5+10\) example the mixed sums cover every reflection,
+yet counting unordered pairs exposes a rotation deficit that ordered
+counts miss. Neither restriction excludes the \(7+8\) example of Problem 007.
+
 \section*{Verification}
 
 Lean 4.36.0 checks the two-coset exclusion for actual rotations and
@@ -475,17 +582,19 @@ orientations. For $p=31$, 64 kernel-checked modules cover all $3{,}703{,}964$
 normalized first profiles. The physical exclusion uses only
 \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
-The \href{https://github.com/troytsv/project-lemma/tree/\releasetag/problems/020-dihedral-two-coset-obstruction}{version 2.0.0 source tree}
-contains the Lean source, theorem contracts, replay instructions and
-independent checkers. The
-\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.3}{release}
-provides the PDF, source archive and checksums. The
-\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v1.0.0}{previous release}
-preserves the original two-coset paper. Historical priority for the
-two-coset theorem remains undetermined.
+In the \href{https://github.com/troytsv/project-lemma/tree/dihedral-two-coset-obstruction-v2.0.4/problems/020-dihedral-two-coset-obstruction}{tagged source}, \texttt{checks/check\_one\_overlap.py}
+covers the small cases. The labelled count at \(31\) is implemented in
+\texttt{checks/direct31.c}. The
+\href{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v1.0.0}{original edition}
+contains the two-coset result, whose historical priority remains undetermined.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/dihedral-two-coset-obstruction-v2.0.4}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set its scope. AI systems in OpenAI Codex reviewed prior work, developed the arguments, ran the computational checks, wrote the Lean formalization and drafted the paper.
 
+\clearpage
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}

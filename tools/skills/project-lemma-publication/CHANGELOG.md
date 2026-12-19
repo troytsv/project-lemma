@@ -1,5 +1,9 @@
 # Skill changelog
 
+## Presentation standard · 19 December 2026
+
+Require a tag-first comparison, nine presentation criteria, seven reader tasks and a full-page visual check. The series checker tests the closing headings, display references and printed release address alongside the PDF metadata and clickable link. The template follows [the two benchmark editions](references/presentation.md).
+
 ## Edition citations and discovery · 14 December 2026
 
 Check embedded PDF fields on new editions. Separate the citation, upload and page-change dates. Generate BibTeX from tagged editions, link both GitHub indexes to the articles and check the live files. Maintain the site with the public checkout.

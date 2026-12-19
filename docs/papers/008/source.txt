@@ -36,16 +36,45 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{008}
-\newcommand{\PLversion}{1.0.4}
+\newcommand{\PLversion}{1.0.5}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
-\hypersetup{pdftitle={Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step},pdfauthor={Troy Valiyaparampil}}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Gap-Vertex Labellings of Generalized Petersen Graphs with Odd Inner Step},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Period-two insertion and a nine-row pattern for gap-vertex labellings of generalized Petersen graphs with odd inner step.},
+  pdfkeywords={generalized Petersen graphs, vertex-gap number, graph labelling, cyclic words, MSC 05C78, 05C15}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\gap}{\operatorname{gap}}
 \newcommand{\vg}{\chi_v^g}
 \title{Gap-Vertex Labellings of Generalized Petersen Graphs\\with Odd Inner Step}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -130,8 +159,8 @@ nonnegative even integer.
 \section{A pattern of nine rows}
 
 Write each column index as \(jk+r\), with \(0\le j<9\) and \(0\le r<k\).
-Use the following pairs of labels, selected by whether the column
-\(r\) within the row is even or odd.
+The first four rows will supply the alternating prefix for insertion.
+Table~\ref{tab:nine} uses five more rows to close the odd cycle.
 \[
 \begin{array}{c|ccccccccc}
 j&0&1&2&3&4&5&6&7&8\\ \hline
@@ -139,11 +168,12 @@ r\ \mathrm{even}&(1,2)&(2,2)&(1,2)&(2,2)&(3,2)&(2,1)&(1,3)&(3,3)&(2,3)\\
 r\ \mathrm{odd}&(2,2)&(1,2)&(2,2)&(1,2)&(3,3)&(1,3)&(3,3)&(2,3)&(1,2)
 \end{array}
 \]
+\datatitle{tab:nine}{The label pair \((a_{jk+r},b_{jk+r})\) by row \(j\) and parity of \(r\).}
 Since \(k\) is odd, \(jk+r\) has the parity of \(j+r\).
 Consequently the first four rows agree with \(\alpha\), which
 supplies the required prefix of length \(3k+2\).
 
-At \(k=3\), the table gives a word of length \(27\). At index zero
+At \(k=3\), Table~\ref{tab:nine} gives a word of length \(27\). At index zero
 it gives \(A_0=0\), \(A_1=1\), \(B_0=2\), and \(B_3=0\), so all
 three comparisons in~\eqref{eq:checks} hold there. For \(B_0\), the
 subscript \(-3\) wraps to \(24\), giving
@@ -151,13 +181,42 @@ subscript \(-3\) wraps to \(24\), giving
 
 To verify the labelling at arbitrary odd \(k\), start a window
 at \(jk+r\). Replace its start by \(7j+c\) in the \(k=7\) pattern,
-choosing \(c\) as follows.
+choosing \(c\) by Table~\ref{tab:map}. Seven columns suffice to
+exhibit all three boundary positions and both interior parities.
 \[
 \begin{array}{c|ccccc}
 r &0&k-2&k-1&\mathrm{other\ odd}&\mathrm{other\ even}\\ \hline
 c&0&5&6&1&2
 \end{array}
 \]
+\datatitle{tab:map}{Representatives of starting columns in a row of width seven.}
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}\small
+\begin{minipage}{.51\linewidth}
+\centering\setlength{\unitlength}{1pt}
+\begin{picture}(226,90)
+\PLbar{25}{6}{88}{71}{ice}
+\multiput(36,11)(22,0){9}{\multiput(0,0)(0,10){7}{\circle{2.3}}}
+\PLat{11}{84}{\(r\backslash j\)}
+\PLat{11}{71}{\(0\)}\PLat{11}{31}{\(4\)}\PLat{11}{21}{\(5\)}\PLat{11}{11}{\(6\)}
+\PLat{36}{84}{\(0\)}\PLat{58}{84}{\(1\)}\PLat{80}{84}{\(2\)}\PLat{102}{84}{\(3\)}\PLat{124}{84}{\(4\)}\PLat{146}{84}{\(5\)}\PLat{168}{84}{\(6\)}\PLat{190}{84}{\(7\)}\PLat{212}{84}{\(8\)}
+\PLbar{36}{20.6}{66}{.8}{sea}
+\PLdot{36}{21}{sea}{5}\PLdot{58}{31}{sea}{5}\PLdot{58}{21}{sea}{5}\PLdot{58}{11}{sea}{5}
+\PLdot{80}{21}{sea}{5}\PLdot{102}{21}{sea}{5}\PLdot{80}{71}{hot}{5}
+\put(80,71){\circle{8}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}{.46\linewidth}\raggedright
+For \(k=7\), start at \(5\), so \(i=12\). The seven
+offsets in Section~2 read the columns
+\(5,11,12,13,14,19,26\). Adding \(k+2\) crosses into
+row \(2\), column \(0\), at the ringed point \(14\).
+\end{minipage}
+\figtitle{fig:window}{The seven positions for \eqref{eq:checks}. Each strip represents one row \(j\)
+of the pattern. The first four rows (shaded) supply the alternating prefix.}
+\end{minipage}
+
+Figure~\ref{fig:window} illustrates the boundary case \(r=k-2\).
 The replacement preserves the three indicated boundary positions
 and the parity of the column. For offsets \(0,k,2k,3k\), the
 column is unchanged and the row increases by \(0,1,2,3\),
@@ -170,19 +229,15 @@ The same row decisions hold in the seven-column pattern.
 The column parities agree after the shifts, including a crossing
 to the next row since both \(k\) and \(7\) are odd.
 
-Thus every set of seven entries used in \eqref{eq:checks} is
-identical to a set of entries in the pattern at \(k=7\).
-Substituting the table into \eqref{eq:checks} at its \(63\) cyclic
-starts verifies all three inequalities at each start.
-Lean checks the \(63\) starts by kernel reduction and proves
-the reduction for arbitrary odd \(k\ge3\). This establishes the
-upper bound at \(n=9k\). Since \(9k\) is odd, the insertion
-argument gives the upper bound at every odd \(n\ge9k\) and
-completes Theorem~\ref{thm:range}.
+Thus the \(63\) cyclic starts at \(k=7\) suffice. Substitution from
+Table~\ref{tab:nine} verifies all three inequalities at each start.
+Lean checks these by kernel reduction and proves the reduction for
+every odd \(k\ge3\). Insertion now gives every odd \(n\ge9k\), proving
+Theorem~\ref{thm:range}.
 
 \section{The three fixed inner steps}
 
-The appendix lists \(9\), \(13\), and \(17\)
+Tables~\ref{tab:low} and~\ref{tab:seven} in the appendix list \(9\), \(13\), and \(17\)
 words at the odd orders \(7\) through \(23\), \(11\) through \(35\),
 and \(15\) through \(47\) for \(k=3,5,7\), respectively.
 A SAT search found these words using variables for the vertex labels
@@ -200,10 +255,17 @@ Sundarrajan and Murugan already cover non-bipartite \(P(n,k)\) with
 \(k\ge3\) \cite[Theorems~3.3 and~3.8]{sm}. The general
 vertex-gap result for cycles in \cite{weffort} concerns the cycle
 itself. The two theorems here concern the odd-order ranges stated
-above. The later \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1}{complete classification}
+above. The later \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1}{complete classification (Project Lemma 016, v1.0.1)}
 proves Sundarrajan and Murugan's conjecture for every admissible
 pair \((n,k)\). Historical priority for those ranges remains
 undetermined.
+
+\section*{Concluding remarks}
+For the uniform family, only the seven entries in
+Figure~\ref{fig:window} need to survive the change of width.
+For the three fixed steps the short words bypass the nine-row
+construction, with the same two-column insertion giving all larger
+odd orders.
 
 \section*{Appendix. Witnesses for steps three, five and seven}
 
@@ -214,10 +276,12 @@ Compute the two neighbour ranges at each index modulo \(n\), then compare
 the ranges across the rim, spoke and inner edges.
 In the last row for each \(k\), the first \(3k+2\) digits alternate \(1,4\).
 These three words start the insertions.
+\datatitle{tab:low}{Witnesses for \(k=3\) and \(k=5\), with repeatable words at \(23\) and \(35\).}
 
 \begin{center}
 \small
-\begin{tabular}{rrl}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}[t]{rrl}
 \(k\)&\(n\)&Word\\ \hline
 3&7&\texttt{6765887}\\
 3&9&\texttt{815238562}\\
@@ -228,7 +292,9 @@ These three words start the insertions.
 3&19&\texttt{0101010101010120202}\\
 3&21&\texttt{010101010101010120202}\\
 3&23&\texttt{14141414141574687231875}\\
-\hline
+\end{tabular}\hfill
+\begin{tabular}[t]{rrl}
+\(k\)&\(n\)&Word\\ \hline
 5&11&\texttt{65686585787}\\
 5&13&\texttt{0320037452600}\\
 5&15&\texttt{858387251528272}\\
@@ -245,6 +311,7 @@ These three words start the insertions.
 \end{tabular}
 \end{center}
 \clearpage
+\datatitle{tab:seven}{Witnesses for \(k=7\). The last word has the required prefix of length \(23\).}
 \begin{center}
 \small
 \begin{tabular}{rrl}
@@ -277,10 +344,12 @@ lower bound. Label values \(0,1,2\) in the finite Lean words
 correspond to \(1,2,3\) above by adding one, which leaves every
 gap unchanged. The solver generated candidate words, and the
 finite checks in Lean verify them directly.
-The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.1/problems/008-petersen-gap-labellings}{tagged source}
-contains the formal declarations, theorem contracts and replay
-instructions. The \href{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.4}{release}
-includes the manuscript and source archive.
+The \href{https://github.com/troytsv/project-lemma/tree/petersen-gap-labellings-v1.0.5/problems/008-petersen-gap-labellings}{tagged source} contains the formal declarations, contracts
+and replay instructions. The script \texttt{check\_examples.py} reads
+\texttt{solution/words.json} and tests the words and insertions.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex helped select the problem, searched for labellings, developed the argument, wrote the Lean proofs and drafted the paper.
 

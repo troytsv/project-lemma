@@ -36,8 +36,29 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{022}
-\newcommand{\PLversion}{1.0.3}
-\hypersetup{pdftitle={Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 022, version 1.0.3, 13 December 2026},pdfkeywords={pair coverings, intersecting hypergraphs, fractional matching, simultaneous edge colouring, 05B40, 05C65, 05C15}}
+\newcommand{\PLversion}{1.0.4}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Sharp pair coverings with fifteen blocks, the affine grid at equality and the transition to sixteen blocks.},
+  pdfkeywords={pair coverings, fractional matching, simultaneous edge colouring, MSC 05B40, 05C65, 05C15}}
 \newcommand{\F}{\mathcal F}
 \newcommand{\E}{\mathcal E}
 \newcommand{\fl}[1]{\lfloor #1\rfloor}
@@ -45,7 +66,15 @@
 \setlength{\emergencystretch}{1.5em}
 \title{Pair Coverings with Fifteen Blocks\\and the Equality Case on Fifteen Labels}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -69,21 +98,56 @@ For a pairwise intersecting family of nonempty subsets of fifteen labels with no
 Conversely every nonnegative array with these sums works, dropping entries of weight zero.
 \end{theorem}
 
-Write grid coordinates modulo three. The four classes \(A,B,C,D\) are the level sets of \(x,y,x+y,x-y\), respectively. For example, the point \((1,2)\) gives \(\{A_1,B_2,C_0,D_2\}\). The point \((0,0)\) meets it at \(C_0\).
-\[
-\newcommand{\gline}[2]{\begin{array}{c} #1\\[2pt]\hline
- \begin{array}{@{}ccc@{}}#2\end{array}\end{array}}
-\gline{A_1}{\cdot&\bullet&\cdot\\ \cdot&\bullet&\cdot\\ \cdot&\otimes&\cdot}
-\qquad
-\gline{B_2}{\cdot&\cdot&\cdot\\ \cdot&\cdot&\cdot\\ \bullet&\otimes&\bullet}
-\qquad
-\gline{C_0}{\bullet&\cdot&\cdot\\ \cdot&\cdot&\bullet\\ \cdot&\otimes&\cdot}
-\qquad
-\gline{D_2}{\cdot&\cdot&\bullet\\ \bullet&\cdot&\cdot\\ \cdot&\otimes&\cdot}
-\]
-Read \(x\) from left to right and \(y\) from top to bottom, starting at zero. In each panel the two large dots and the circled cross \(\otimes\) mark a line through \((1,2)\).
+Work modulo three. The classes \(A,B,C,D\) are the level sets of \(x,y,x+y,x-y\), respectively. In Figure~\ref{fig:lines}, \((1,2)\) gives \(\{A_1,B_2,C_0,D_2\}\). The point \((0,0)\) meets it at \(C_0\).
+\begin{center}
+\setlength{\unitlength}{1pt}\small
+\begin{picture}(440,53)
+\PLat{52}{47}{\(A_1\)}
+\put(38,32){\circle{2}}
+\PLdot{52}{32}{sea}{6}
+\put(66,32){\circle{2}}
+\put(38,19){\circle{2}}
+\PLdot{52}{19}{sea}{6}
+\put(66,19){\circle{2}}
+\put(38,6){\circle{2}}
+\put(52,6){\PLpaint{hot}{\circle{10}}}\PLdot{52}{6}{hot}{5}
+\put(66,6){\circle{2}}
+\PLat{164}{47}{\(B_2\)}
+\put(150,32){\circle{2}}
+\put(164,32){\circle{2}}
+\put(178,32){\circle{2}}
+\put(150,19){\circle{2}}
+\put(164,19){\circle{2}}
+\put(178,19){\circle{2}}
+\PLdot{150}{6}{sea}{6}
+\put(164,6){\PLpaint{hot}{\circle{10}}}\PLdot{164}{6}{hot}{5}
+\PLdot{178}{6}{sea}{6}
+\PLat{276}{47}{\(C_0\)}
+\PLdot{262}{32}{sea}{6}
+\put(276,32){\circle{2}}
+\put(290,32){\circle{2}}
+\put(262,19){\circle{2}}
+\put(276,19){\circle{2}}
+\PLdot{290}{19}{sea}{6}
+\put(262,6){\circle{2}}
+\put(276,6){\PLpaint{hot}{\circle{10}}}\PLdot{276}{6}{hot}{5}
+\put(290,6){\circle{2}}
+\PLat{388}{47}{\(D_2\)}
+\put(374,32){\circle{2}}
+\put(388,32){\circle{2}}
+\PLdot{402}{32}{sea}{6}
+\PLdot{374}{19}{sea}{6}
+\put(388,19){\circle{2}}
+\put(402,19){\circle{2}}
+\put(374,6){\circle{2}}
+\put(388,6){\PLpaint{hot}{\circle{10}}}\PLdot{388}{6}{hot}{5}
+\put(402,6){\circle{2}}
+\end{picture}
+\end{center}
+\figtitle{fig:lines}{The three solid dots in each panel form a line through the circled point \((1,2)\).
+The coordinates \(x,y\) start at zero and increase to the right and down.}
 
-In the array below, the type in column \(X\) of row \(A\) is \(\{A_0,A_1,A_2,Y,Z\}\).
+In Table~\ref{tab:array}, the type in column \(X\) of row \(A\) is \(\{A_0,A_1,A_2,Y,Z\}\).
 \[
 \begin{array}{c|rrr}
  &X&Y&Z\\ \hline
@@ -99,6 +163,7 @@ In the array below, the type in column \(X\) of row \(A\) is \(\{A_0,A_1,A_2,Y,Z
 \text{The total weight is }9\cdot5+36=81.
 \end{array}
 \]
+\datatitle{tab:array}{Weights by class and omitted label, with the resulting loads.}
 This array regroups the archived construction of Jan de Heer and Steve Muir from March 2011~\cite{archive}, with the classes named in archive order. The constant array of threes works too. Indeed two grid points share a line, every grid point is on a line of each class and two pairs of extra labels always meet. This proves the converse and attainment.
 
 \paragraph{The 90-point construction.}
@@ -108,15 +173,20 @@ For 90 points at capacity 27, take six copies per grid point and keep the consta
 \input{integer}
 \input{applications}
 \appendix
+\numberwithin{equation}{section}
 \input{count}
 \input{ranks}
 \input{ten}
 \input{quints}
 \input{void}
+\section*{Concluding remarks}
+At capacity \(27\) the grid gives 90 points, and the sixteenth block makes room for the 91st. The obstruction is already visible in the five missing places of Section~\ref{round}. The same nine grid points govern the fractional equality case and the two terms in \(B(k)\). The proof gives a sufficient starting capacity for the formula. It does not determine the least one, or the full range for which sixteen blocks suffice beyond \(B(k)\).
+
 \input{record}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the project. AI systems in OpenAI Codex developed the proofs, reviewed prior work, constructed and tested examples, wrote the formalization and drafted the paper.
 
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
@@ -163,24 +233,27 @@ The earlier fourteen-block result gives \(A(344)=1130\). Here \(a=71\), so the t
  C(v,344,2)&14&15&16
 \end{array}
 \]
-The change at 1,161 is forced by divisibility. The end of the table at 1,180 marks the reach of our construction. We have no corresponding exclusion of sixteen blocks at 1,181.
+\datatitle{tab:change}{The two changes in covering number at capacity \(344\).}
+The change at 1,161 in Table~\ref{tab:change} is forced by divisibility. The end of the table at 1,180 marks the reach of our construction. We have no corresponding exclusion of sixteen blocks at 1,181.
 
 \newpage
 \subsection{A sixteen-block design for each remainder}\label{sixteen}
-The construction uses fourteen membership types on sixteen labels, written as the digits \(0,\ldots,9\) and the letters \(\mathrm a,\ldots,\mathrm f\) for labels 10 through 15. For instance \(378\mathrm a\) means \(\{3,7,8,10\}\). Read the types from left to right, first the top line and then the second.
+The construction uses fourteen membership types on sixteen labels, written as the digits \(0,\ldots,9\) and the letters \(\mathrm a,\ldots,\mathrm f\) for labels 10 through 15. For instance \(378\mathrm a\) means \(\{3,7,8,10\}\). Read Table~\ref{tab:types} across the first row, then across the second.
 \[
 \begin{array}{rrrrrrr}
  0567&1589&378\mathrm a&369\mathrm c&279\mathrm d&16\mathrm{abd}&08\mathrm{bcd}\\
  0123\mathrm e&479\mathrm{be}&25\mathrm{ace}&2468\mathrm f&09\mathrm{af}&17\mathrm{cf}&345\mathrm{df}
 \end{array}
 \]
-They are drawn from the 55-point cover of Jan de Heer and Steve Muir dated May 2010~\cite{archive}. We keep fourteen of the original 23 types and change the multiplicities. The step gives 55 points. Each other row gives the additional copies for a remainder \(r\).
+\datatitle{tab:types}{Membership types in the order used for the fourteen columns of Table~\ref{tab:step}.}
+These types come from the 55-point cover of Jan de Heer and Steve Muir dated May 2010~\cite{archive}. We keep fourteen of the original 23 types and change the multiplicities. The step gives 55 points. Each other row gives the additional copies for a remainder \(r\).
 \[
 \begin{array}{r|rrrrrrr|rrrrrrr|r}
  r&\multicolumn{7}{c|}{\text{First seven types}}&\multicolumn{7}{c|}{\text{Last seven types}}&\text{Total}\\ \hline
 \input{sixteen-rows}
 \end{array}
 \]
+\datatitle{tab:step}{One step and the sixteen remainder rows. Each entry counts points of the indicated type.}
 For \(k=16q+r\) take \(q\) copies of the step plus row \(r\). Every two types meet. Each copy is a distinct point with the indicated membership. Summing the entries whose types contain any particular label gives at most 16 in the step and at most \(r\) in row \(r\). The row total is \(\fl{55r/16}-d(r)\), proving the bound.
 
 At \(k=27\) the step and row 11 give \(55+36=91\). For instance, label 0 occurs in columns 1, 7, 8 and 12. They contribute \(3+5+5+3=16\) in the step and \(2+3+3+2=10\) in row 11. A uniform subtraction of two from \(\fl{55k/16}\) would stop at 90, missing this case. At multiples of 16 we obtain \(C(55q,16q,2)=16\) for every \(q\ge1\), since \(8\cdot55>27\cdot16\). The upper bound at these multiples also follows by simply cloning the original 2010 design.
@@ -265,7 +338,7 @@ Indeed at a label with \(m=m_y\) the extra meetings among incident fours cost \(
 \]
 It equals \(b_y\) when \(m=1\). Summing uses \(\sum b_y=3b\).
 
-Substituting \(G=C-5f+b-s\) gives the following bounds for \(b\le10\).
+Substituting \(G=C-5f+b-s\) gives the bounds in Table~\ref{tab:local} for \(b\le10\).
 \[
 \begin{array}{c|c|l}
  f & L & \text{Consequence for } b\le10\\ \hline
@@ -273,6 +346,7 @@ Substituting \(G=C-5f+b-s\) gives the following bounds for \(b\le10\).
  5&2,3,\ge4& 2b\ge14.75+2s,\quad 4b\ge26.5+3s,\quad 6b\ge40+5s
 \end{array}
 \]
+\datatitle{tab:local}{Local bounds in order of increasing \(L\) within each row.}
 For \(f=5\), \(L\ge1\) and \(L=1\) gives \(3b\ge3b+3+s\). At \(f\ge6\), \(b\ge30-C=6.75\). In short, degree four costs \(b\ge4\) and degree at least five costs \(b\ge53/8\).
 
 \paragraph{Nine fours.}
@@ -398,7 +472,7 @@ A pair covering with at least two points gives these weights by multiplying mult
 \section{A construction that survives rounding}\label{construction}
 At the fractional optimum the twelve grid lines are divided into four classes. Copying that construction works perfectly every 24 steps. For the intermediate capacities we need to use a few individual lines in addition to complete classes.
 
-Use the symbols of Section~\ref{grid}. Call a parallel class together with two extra labels an \emph{ordinary} type. Give each grid point type multiplicity \(x\) and use the following ordinary types. As before, the column indicates the omitted label.
+Use the symbols of Section~\ref{grid}. Call a parallel class together with two extra labels an \emph{ordinary} type. Give each grid point type multiplicity \(x\) and take the ordinary types in Table~\ref{tab:round}. Again the column indicates the omitted label.
 \[
 \begin{array}{c|ccc}
  &X&Y&Z\\ \hline
@@ -413,6 +487,7 @@ Use the symbols of Section~\ref{grid}. Call a parallel class together with two e
 \{A_0,A_1,A_2,B_i,X\}\quad(i=0,1,2).
 \end{array}
 \]
+\datatitle{tab:round}{Multiplicities for the integer construction. The three additional types absorb the remainder \(r\).}
 The three additional types share \(X\). Each meets every grid point type on a line of class \(A\). They meet every ordinary type containing \(X\) at \(X\). An ordinary type omitting \(X\) uses class \(A\) or \(B\), so it also meets all three.
 
 For \(27\le k\le50\) set \(v=B(k)\) and use division with remainder to write
@@ -440,7 +515,9 @@ At \(k=48\) two copies of the 81-point design suffice. At 49 the parameters are 
 \section{The point that does not fit}\label{start}
 Suppose each of fifteen machines can hold 27 records. A record can be copied onto several machines. Every pair must be together somewhere for comparison. The ratio bound permits \(\fl{27\cdot27/8}=91\) records. Yet only 90 fit. Adding the last record requires a sixteenth machine.
 
-Let \(N_m(k)\) be the largest number of points covered in pairs by at most \(m\) blocks of size at most \(k\). Points are distinct even when they belong to the same blocks. We allow empty and repeated blocks. For positive integers \(k\) put
+Let \(N_m(k)\) be the largest number of points covered in pairs by at most \(m\) blocks of size at most \(k\). Points are distinct even when they belong to the same blocks. We allow empty and repeated blocks.
+
+In the 81-point example of Section~\ref{grid}, each of nine distinct four-block patterns occurs five times. Scaling from capacity 24 to \(k\) would give \(5k/24\) points per group. Section~\ref{round} splits the bound according to whether the permitted group size rounds down or reaches the next integer. For positive integers \(k\) put
 \[
  a=\fl{5k/24},\qquad B(k)=\max\{3k+\fl{9a/5},\,4k-3(a+1)\}.
 \]
@@ -502,15 +579,15 @@ If two or more quints are charged, exactly two are charged once each, and \(\del
 
 \newpage
 \subsection{The four possibilities}
-A graph of maximum degree two consists of paths, cycles and isolated vertices, counting a double edge as a cycle of length two. Three edges on five vertices therefore give exactly the four diagrams below. Each dot denotes a quint. Each stroke represents one meeting beyond the first.
+A graph of maximum degree two consists of paths, cycles and isolated vertices, counting a double edge as a cycle of length two. Three edges on five vertices therefore give exactly the four cases in Figure~\ref{fig:meet}.
 
 \begin{center}
 \setlength{\unitlength}{1bp}
 \newcommand{\drawmeetings}[1]{\ifdefined\pdfliteral\pdfliteral{#1}\else\special{pdf:literal #1}\fi}
-\newcommand{\vertexat}[3]{\put(#1,#2){\makebox(0,0){\(\bullet\)}}\put(#1,12){\makebox(0,0){\small\(#3\)}}}
+\newcommand{\vertexat}[3]{\put(#1,#2){\makebox(0,0){\PLpaint{hot}{\circle*{4.5}}}}\put(#1,12){\makebox(0,0){\small\(#3\)}}}
 \begin{picture}(442,72)(0,-9)
-\put(0,0){\drawmeetings{q 0.7 w 4 24 m 42 24 l 23 43 l h S 117 24 m 171 24 l S 230 24 m 266 24 l S 290 24 m 310 24 l S 346 24 m 352 34 362 34 368 24 c 362 14 352 14 346 24 c S 391 24 m 412 24 l S Q}}
-\vertexat{4}{24}{b}\vertexat{42}{24}{c}\put(23,43){\makebox(0,0){\(\bullet\)}}\put(23,54){\makebox(0,0){\small\(a\)}}
+\put(0,0){\drawmeetings{q 0.0941 0.3569 0.3804 RG 1.4 w 4 24 m 42 24 l 23 43 l h S 117 24 m 171 24 l S 230 24 m 266 24 l S 290 24 m 310 24 l S 346 24 m 352 34 362 34 368 24 c 362 14 352 14 346 24 c S 391 24 m 412 24 l S Q}}
+\vertexat{4}{24}{b}\vertexat{42}{24}{c}\put(23,43){\makebox(0,0){\PLpaint{hot}{\circle*{4.5}}}}\put(23,54){\makebox(0,0){\small\(a\)}}
 \vertexat{66}{24}{d}\vertexat{85}{24}{e}
 \put(44,-5){\makebox(0,0){\small Triangle}}
 \vertexat{117}{24}{c}\vertexat{135}{24}{a}\vertexat{153}{24}{b}\vertexat{171}{24}{d}\vertexat{199}{24}{e}
@@ -521,6 +598,7 @@ A graph of maximum degree two consists of paths, cycles and isolated vertices, c
 \put(391,-5){\makebox(0,0){\small Double edge}}
 \end{picture}
 \end{center}
+\figtitle{fig:meet}{Each vertex is a quint. Each edge counts one meeting beyond the first, so the double edge records three meetings of \(a\) and \(b\).}
 
 \paragraph{Triangle \(abc\).}
 At least two extras lie on the triangle. Otherwise two vertices are clean and the row of one has left side at least \(5(79/12)+59/10>T\). So both isolated vertices are clean, giving \(a+b+c=H-2Q\le141/8\). With counts at most one the sum is at least \(3(59/10)\). Otherwise two are clean and the sum is at least \(2(79/12)+39/8\). Both exceed \(141/8\).
@@ -597,7 +675,7 @@ Consider a single on a quint of weight \(w\le3/2\). Three fours cannot fill the 
 \[
      3b'\ge L(2-b')+(2-L)_+(1+b').
 \]
-For \(L=0,1,\ge2\) the right side is at least \(2,3,3\), respectively, whereas \(3b'\le3/2\). Thus the lightest quint needs at least five fours at each single. The other lighter quint needs at least four because it weighs less than 2.
+For \(L=0,1,\ge2\) the right side is at least \(2,3,3\), respectively, whereas \(3b'\le3/2\). Thus the lightest quint needs at least five fours at each single. The other lighter quint needs at least four because it weighs less than 2. Table~\ref{tab:inc} adds the requirements.
 \[
 \begin{array}{l|r|r|r}
 \text{Labels} & \text{Number} & \text{Fours per label, at least} & \text{Incidences}\\ \hline
@@ -608,6 +686,7 @@ For \(L=0,1,\ge2\) the right side is at least \(2,3,3\), respectively, whereas \
 &&\text{Total}&47
 \end{array}
 \]
+\datatitle{tab:inc}{Minimum number of incidences with the eleven fours, even before counting the triples.}
 The two triples need not be counted. Already \(47>44\), a contradiction. This finishes the exclusion of eleven or more fours. We return to the original scale \(C=93/4\) for the remainder of the proof.
 
 
@@ -622,12 +701,15 @@ Mills studied coverings with a small number of blocks~\cite{mills}. Hall, Horsle
 \paragraph{Proofs and scope.}
 In \texttt{Stars15}, \texttt{Inverse.mass\_max} gives the fractional maximum. For Theorem~\ref{main}, \texttt{Grid.necessity} recovers the labelled grid and \texttt{Grid.converse} constructs every array solution. Setting absent weights to zero, \texttt{Grid.transport} identifies the weights on every subset under one permutation. Theorem~\ref{stable} is \texttt{Envelope.four\_types} on the original support. For eleven fours Lean uses the fractional bound. Appendix~\ref{ranks} gives a separate counting proof.
 
-The integer results use \texttt{Inverse.divisible}, \texttt{Inverse.build} and \texttt{Envelope.maximum47}. The interval and its first example use \texttt{PairRows.band47} and \texttt{PairRows.boundary27}. The star results use \texttt{Spokes15.equivalent} and \texttt{Spokes15.maximum47}. The graph asymptotic and data interpretation use cited theorems.
+The integer results use \texttt{Inverse.divisible}, \texttt{Inverse.build} and \texttt{Envelope.maximum47}. The interval and its first example use \texttt{PairRows.band47} and \texttt{PairRows.boundary27}. The star results use \texttt{Spokes15.equivalent} and \texttt{Spokes15.maximum47}. The three declarations ending in \texttt{47} all use \(k\ge27\). The graph asymptotic and data interpretation use cited theorems.
 
 \paragraph{Design data.}
 We use the 2010 and 2011 designs of Jan de Heer and Steve Muir in Daniel M. Gordon's archive~\cite{archive} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Section~\ref{grid} groups the 2011 points by type. Section~\ref{sixteen} reweights selected 2010 types and supplies separate remainder rows.
 
-The \href{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.3}{source archive} includes the 26 exact statements, proofs and Python checks. Lean 4.36.0 checked the proofs using only propositional extensionality, classical choice and quotient soundness.
+The archive contains 26 statements with proofs. Run \texttt{checks/physical.py} to check the examples, including the grid tests in \texttt{checks/grid.py}. Lean 4.36.0 checked the proofs using only propositional extensionality, classical choice and quotient soundness.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.4}%
+\href{\tagaddress}{\tagaddress}\par}
 
 
 ===== references.bib =====
@@ -638,12 +720,12 @@ The \href{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-co
 @misc{archive,
   author={Gordon, Daniel M.}, title={The {La Jolla} Coverings Repository},
   howpublished={Version 1.2.1, designs by Jan de Heer and Steve Muir for $(55,16,2)$ and $(81,24,2)$},
-  year={2026}, note={\href{https://doi.org/10.5281/zenodo.24119701}{Archive and construction credits}}
+  year={2026}, note={\href{https://doi.org/10.5281/zenodo.24119701}{doi:10.5281/zenodo.24119701}}
 }
 @misc{previous,
   author={Valiyaparampil, Troy}, title={Pair Coverings with Fourteen Blocks and the First Order Requiring Fifteen},
   year={2026}, howpublished={Project Lemma, version 5.0.0},
-  note={\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0}{Preprint and verified source}}
+  note={\href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.0}{Paper 018 and verified source}}
 }
 @misc{data,
   author={Hall, Joanne and Horsley, Daniel and Stinson, Douglas R.},
@@ -674,7 +756,7 @@ The \href{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-co
 12&2&2&2&2&0&4&4&4&4&4&4&2&2&4&40\\
 13&3&2&3&2&1&4&4&4&4&4&4&2&2&4&43\\
 14&3&3&3&3&0&4&4&4&5&4&4&3&3&4&47\\
-15&3&3&3&3&1&5&5&5&5&5&4&2&2&4&50\\
+15&3&3&3&3&1&5&5&5&5&5&4&2&2&4&50
 
 
 ===== ten.tex =====
@@ -737,13 +819,14 @@ If a quint has weight \(w<39/8\), the other four cover every label and three of 
 \section{When one quint has no singleton}\label{void}
 Let \(s\) be such a quint, using the same letter for its weight. If \(t'\) of its labels are triples, it meets the other four quints \(5+t'\) times in total. Thus its graph degree is \(1+t'\). There are only four doubles and the maximum degree is two, so \(t'=1\) and all doubles lie on \(s\).
 
-The two triples off \(s\) omit different quints among the other four. Otherwise the omitted quint would have to meet all three others in the sole remaining triple. Name the two triples \(acd,bcd\). Since \(a,b\) must meet, the third triple is \(sab\). Two of the doubles must be \(sc,sd\). Thus the entire list is
+The two triples off \(s\) omit different quints among the other four. Otherwise the omitted quint would have to meet all three others in the sole remaining triple. Name the two triples \(acd,bcd\). Since \(a,b\) must meet, the third triple is \(sab\). Two of the doubles must be \(sc,sd\). Table~\ref{tab:repeat} records the resulting list.
 \[
 \begin{array}{c|c|c}
  \text{Triples}&\text{Doubles}&\text{Repeat edges}\\ \hline
  acd,\ bcd,\ sab&sc,\ sd,\ sx,\ sy&cd,\ sx,\ sy
 \end{array}
 \]
+\datatitle{tab:repeat}{Meetings when the quint \(s\) has no singleton. The two variable doubles can coincide.}
 Here \(x,y\) belong to \(\{a,b,c,d\}\) and \emph{may coincide}. An isolated vertex has weight \(w\ge9\). Indeed \(T=4w+F\) with \(F\le3(5-(w+\delta)/3)\) gives \(w\ge31/4\). The price bound then allows at most one extra, and substituting this in the same row gives \(w\ge9\).
 
 \subsection{At least one extra double involves the first two quints}

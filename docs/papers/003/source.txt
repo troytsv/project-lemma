@@ -36,14 +36,44 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{003}
-\newcommand{\PLversion}{1.0.4}
+\newcommand{\PLversion}{1.0.5}
 \DeclareMathSizes{10}{10}{8}{7}
-\hypersetup{pdftitle={Four-Point Reflection Expansion and Critical Restricted Sumsets in Prime Cyclic Groups},pdfauthor={Troy Valiyaparampil},pdfkeywords={11B13, 11B30, restricted sumsets, critical pairs, sums of dilates}}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Four-Point Reflection Expansion and Critical Restricted Sumsets in Prime Cyclic Groups},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The sharp lower bound for off-diagonal reflections of a progression-free quartet and its application to restricted sums.},
+  pdfkeywords={restricted sumsets, critical pairs, prime cyclic groups, sums of dilates, MSC 11B13, 11B30}}
 \newcommand{\Fp}{\mathbb F_p}
 \newcommand{\rsum}{\mathbin{\widehat{+}}}
 \title{Four-Point Reflection Expansion and\\Critical Restricted Sumsets in Prime Cyclic Groups}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
+\setlength{\textfloatsep}{9pt}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -61,7 +91,7 @@ where distinct rational values can coalesce.
 \end{abstract}
 \PLsubjects{restricted sumsets, critical pairs, prime cyclic groups, sums of dilates}{11B13, 11B30}
 
-\section{Introduction}
+\section{Related work and the endpoint}
 
 The restricted sumset \(A\rsum B\) consists of the sums \(a+b\), with
 \(a\in A\), \(b\in B\), and \(a\ne b\). For unequal set sizes, the
@@ -78,7 +108,11 @@ Zhang and Li's earlier classification settles the full size-gap range
 \cite[Theorem~1.1 and Table~1]{zhangli}. Here \(k+4\le p-3\), and
 their exceptional orbit \((p,k,|B|)=(13,7,4)\) fails \(k+8\le p+1\).
 The remaining common-endpoint progressions give \(|A+B|=k+3\).
-The proof below obtains the endpoint independently from a reflection bound.
+Thus the whole band is excluded under
+the size conditions of \cite[Conjecture~4.1]{lll}. The independent
+argument below uses a bound for every progression-free quartet.
+At the endpoint seven residues would have to hold at least eight
+distinct reflections.
 
 \begin{theorem}\label{thm:sum}
 Let \(p\) be prime and \(A,B\subseteq\Fp\), with \(|B|=4\) and
@@ -100,7 +134,7 @@ and \(B\cap R(B)=\varnothing\), then \(|R(B)|\ge8\).
 
 
 The case \(B=\{0,1,3,11\}\) in \(\mathbb F_{17}\) gives
-\(R(B)=\{2,4,5,6,8,12,14,16\}\), so the uniform bound is sharp.
+\(R(B)=\{2,4,5,6,8,12,14,16\}\), proving sharpness.
 
 \section{Reduction to reflections}
 
@@ -138,7 +172,8 @@ If \(b=c\), then \(d=3c-2a\). Sending \(a,c\) to \(0,1\) gives
 gives the same case. If all four points differ, send \(c,a\) to
 \(0,1\) and let \(x\) be the image of \(d\). The equality
 \(b-d=2(a-c)\) gives \(b\) the image \(x+2\).
-The two templates and eight selected off-diagonal forms in each are
+For a contradiction it suffices to force eight distinct values.
+Table~\ref{tab:forms} selects eight candidates from each template.
 \[
 \begin{array}{c@{\quad}l}
 \mathrm{I}:\ \{0,1,3,x\} &
@@ -147,6 +182,7 @@ The two templates and eight selected off-diagonal forms in each are
  -x-2,\ -x,\ 2-x,\ -1,\ 2,\ x-2,\ x+4,\ 2x-1 .
 \end{array}
 \]
+\datatitle{tab:forms}{The shared and disjoint cases and a selection of their off-diagonal outputs.}
 At least two of the eight expressions in the applicable row must agree.
 Equal slopes have distinct intercepts differing by at most nine.
 Unequal slopes give a rational parameter \(x=n/d\) reduced modulo
@@ -156,8 +192,7 @@ twelve parameters for I and fourteen for II.
 For each parameter multiply the template by \(d\) and compute its
 integer reflection set. Repeated points or an intersection with
 the reflection set over the integers persist in every residue field.
-The parameters surviving these integer tests are listed in
-Table~\ref{tab:generic}. Reduction modulo \(p\) can identify distinct
+Table~\ref{tab:generic} gives the survivors. Reduction modulo \(p\) can identify distinct
 integer reflections only if \(p\) divides their nonzero difference.
 Table~\ref{tab:exceptions} records each such parameter--prime pair
 with \(p\ge17\), including its modular count. The scaling factor
@@ -165,7 +200,7 @@ with \(p\ge17\), including its modular count. The scaling factor
 eight. This contradicts \(|R(B)|\le7\).
 \end{proof}
 
-\begin{table}[htbp]
+\begin{table}[h!]\small
 \centering
 \begin{tabular}{ccl}
 Template & Candidates & Surviving parameter : integer count\\
@@ -173,12 +208,11 @@ Template & Candidates & Surviving parameter : integer count\\
 I & 12 & \(-6:10,\ -5:10,\ -4:10,\ -2:10,\ 4:9,\ 7:10,\ 9:10\)\\
 II & 14 & \(-5:9,\ -1/3:9,\ 1/3:10,\ 3/2:10,\ 4:9,\ 5:10\)\\
 \end{tabular}
-\caption{Rational collision parameters after the repeated-point and
+\datatitle{tab:generic}{Rational collision parameters after the repeated-point and
 progression tests. The candidate column counts parameters before the tests.}
-\label{tab:generic}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[htbp]\small
 \centering
 \begin{tabular}{cl@{\qquad}cl}
 \multicolumn{2}{c}{Template I} & \multicolumn{2}{c}{Template II}\\
@@ -191,41 +225,55 @@ Parameter & Prime : modular count & Parameter & Prime : modular count\\
 \(9\) & \(19:9\) & \(4\) & \(17:8\)\\
  & & \(5\) & \(17:8,\ 19:9\)\\
 \end{tabular}
-\caption{All nineteen parameter--prime pairs at which integer
-reflection counts drop, for primes at least seventeen.}
-\label{tab:exceptions}
+\datatitle{tab:exceptions}{All nineteen drops in reflection count at primes \(p\ge17\).}
 \end{table}
 
-\paragraph{Attribution and scope.}
+\par\smallskip
+\newpage
+\noindent\begin{minipage}{\linewidth}
+\noindent\begin{minipage}{.42\linewidth}
+\centering\small\setlength{\unitlength}{1pt}
+\begin{picture}(178,57)
+\PLat{17}{48}{\(-15\)}\PLat{71}{48}{\(2\)}
+\PLat{108}{48}{\(-12\)}\PLat{162}{48}{\(5\)}
+\PLat{44}{9}{\PLpaint{sea}{\(\mathbf{2}\)}}
+\PLat{135}{9}{\PLpaint{hot}{\(\mathbf{5}\)}}
+\put(0,0){\PLpaint{sea}{\linethickness{1.5pt}\qbezier(17,39)(30.5,28.5)(44,18)}}
+\put(0,0){\PLpaint{sea}{\linethickness{1.5pt}\qbezier(71,39)(57.5,28.5)(44,18)}}
+\put(0,0){\PLpaint{hot}{\linethickness{1.5pt}\qbezier(108,39)(121.5,28.5)(135,18)}}
+\put(0,0){\PLpaint{hot}{\linethickness{1.5pt}\qbezier(162,39)(148.5,28.5)(135,18)}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}{.56\linewidth}\raggedright
+In Table~\ref{tab:exceptions}, row I with \(x=-6\equiv11\bmod 17\)
+gives the sharp quartet. The six unpaired integer outputs
+\(-13,-3,-1,6,8,12\) give distinct residues
+\(4,14,16,6,8,12\). Figure~\ref{fig:drop} accounts for the drop to eight.
+\end{minipage}
+\figtitle{fig:drop}{The two pairs of reflections that coalesce modulo \(17\).}
+\end{minipage}
+\section*{Concluding remarks}
+The endpoint would confine twelve outputs to seven residues.
+Even the two mergers in Figure~\ref{fig:drop} leave eight, which explains
+why the quartet bound suffices.
+
 Version 1.0.0 omitted Zhang and Li's preprint of 20 September 2026.
-Their classification implies Theorem~\ref{thm:sum} and rules out the
-whole band under the size conditions of \cite[Conjecture~4.1]{lll}.
-The classification concerns critical pairs, while Theorem~\ref{thm:ref}
-concerns every progression-free quartet. Historical priority for the
-sharp reflection bound is undetermined.
-The conventional reflection tables and the Lean certificate use separate calculations.
+Priority for the sharp reflection bound remains undetermined.
 
 \section*{Verification}
 
-The companion \texttt{check\_reflections.py} uses exact rational arithmetic
-to generate the eight forms for each template, solve their pairwise
-equalities, and regenerate both tables. It checks the 26 rational
-parameters and the 19 exceptional cases at primes 17, 19 and 23.
-Running \texttt{python check\_reflections.py} from the investigation
-directory reproduces the table calculation. The affine reductions
-and the proof that any exceptional prime divides an integer
-difference are given above.
-
-A fresh Lean~4.36.0 build checked Theorems~\ref{thm:sum} and
-\ref{thm:ref} and the sharpness example against three independently stated
-contracts over \texttt{Finset (ZMod p)}. The kernel checks a separate
-arithmetic certificate with 102 forks, 2,755 leaves and fuel five.
-All three contracts and declarations depend only on propositional
-extensionality, classical choice and quotient soundness.
-The accompanying \texttt{formal/VERIFICATION.log} records the replay.
-
-The \href{https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.1/problems/003-four-point-restricted-sums}{tagged source} and \href{https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.4}{release}
-provide the exact reproducibility materials.
+In the \href{https://github.com/troytsv/project-lemma/tree/four-point-restricted-sums-v1.0.5/problems/003-four-point-restricted-sums}{tagged source}, run
+\texttt{python check\_reflections.py} in the problem directory.
+It regenerates Tables~\ref{tab:forms}--\ref{tab:exceptions} by exact
+rational arithmetic, checking 26 parameters and 19 exceptional cases.
+A separate Lean~4.36.0 replay in \texttt{formal/VERIFICATION.log}
+checks Theorems~\ref{thm:sum} and~\ref{thm:ref} and the sharpness example
+against three independent contracts over \texttt{Finset (ZMod p)}.
+Its certificate has 102 forks, 2,755 leaves and fuel five. The proofs
+use only propositional extensionality, classical choice and quotient soundness.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil selected the problem and set the verification requirements. AI systems in OpenAI Codex reviewed prior work, developed the reductions, performed the computations, formalized the proofs in Lean and drafted the paper.
 
@@ -244,14 +292,13 @@ provide the exact reproducibility materials.
   number = {2},
   pages = {404--417},
   year = {1996},
-  note = {\url{https://doi.org/10.1006/jnth.1996.0029}}
+  note = {\href{https://doi.org/10.1006/jnth.1996.0029}{doi:10.1006/jnth.1996.0029}}
 }
 @misc{lll,
   author = {Li, Jiantao and Long, Haobo and Liang, Xinyi},
   title = {Inverse Theorems and Non-Arithmetic Critical Pairs for Restricted Sumsets in {$\mathbb{Z}_p$}},
   year = {2026},
-  note = {arXiv:2609.10148v4, revised 26 November 2026.
-    \url{https://arxiv.org/abs/2609.10148v4}}
+  note = {\href{https://arxiv.org/abs/2609.10148v4}{arXiv:2609.10148v4}, revised 26 November 2026}
 }
 
 @misc{zhangli,

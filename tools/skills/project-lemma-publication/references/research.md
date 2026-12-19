@@ -4,6 +4,8 @@ For a new investigation run `python <skill>/scripts/problem.py --repo <checkout>
 
 ## Series layout
 
+Use the [presentation standard](presentation.md) to plan the example, supporting figures, comparison with prior work and closing remarks. Preserve the series layout below.
+
 The [manuscript](../assets/manuscript.tex) is the single layout source for Project Lemma preprints. For an existing paper, copy its header block through the line “% End Project Lemma series layout” into the start of paper.tex. Remove superseded class, geometry and page-style definitions. Preserve proof packages, title metadata, labels, links and mathematical inputs. Keep the complete block inline so archives build without an installed skill or external style file.
 
 Follow the template for \PLnumber, \PLversion, title, author, affiliation, date, \maketitle and \PLsubjects. Use the three-digit paper number and a bare three-part version. Keep the literal abstract in paper.tex for the website. Balance the title across semantic phrases. Set each paper’s keywords and MSC entries from its subject. Put the result near the start and keep the abstract mathematical. Adapt proof organization and table sizes to the argument. Keep margins, type sizes, section styling and folios uniform.

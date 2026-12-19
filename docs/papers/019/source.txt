@@ -36,11 +36,33 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{019}
-\newcommand{\PLversion}{2.0.4}
-\hypersetup{pdftitle={Reflections of Six Progression-Free Points in Prime Fields},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma 019, version 2.0.4, 13 December 2026},pdfkeywords={sums of dilates, inverse additive problems, progression-free sets, prime fields, affine equivalence, reflection images, deletion, 11B75, 11B25}}
-\newcommand{\taggedtree}{https://github.com/troytsv/project-lemma/tree/six-point-reflections-v2.0.4/problems/019-six-point-reflections}
-\newcommand{\taggedfiles}{https://github.com/troytsv/project-lemma/blob/six-point-reflections-v2.0.4/problems/019-six-point-reflections}
-\newcommand{\versionedrelease}{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.4}
+\newcommand{\PLversion}{2.0.5}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\newcounter{algorithm}
+\hypersetup{pdftitle={Reflections of Six Progression-Free Points in Prime Fields},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Prime-field minima and affine classes of six progression-free points, with a sharp deletion bound for reflection sets.},
+  pdfkeywords={sums of dilates, progression-free sets, inverse additive problems, prime fields, affine equivalence, MSC 11B75, 11B25}}
+\newcommand{\taggedtree}{https://github.com/troytsv/project-lemma/tree/six-point-reflections-v2.0.5/problems/019-six-point-reflections}
+\newcommand{\taggedfiles}{https://github.com/troytsv/project-lemma/blob/six-point-reflections-v2.0.5/problems/019-six-point-reflections}
+\newcommand{\versionedrelease}{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.5}
 \newcommand{\Fp}{\mathbb F_p}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\Q}{\mathbb Q}
@@ -52,7 +74,11 @@
 \DeclareMathSizes{10}{10}{8}{6}
 \title{Reflections of Six Progression-Free Points\\in Prime Fields}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -63,7 +89,7 @@ Reflect each of six points about each of the six, working modulo a prime. If the
 \section{Two sharp thresholds}\label{sec:main}
 Reflecting \(b\) about \(a\) gives \(2a-b\). Write \(R(A)=\{2a-b\mid a,b\in A\}\) and call \(s(A)=|R(A)|\) the \emph{score}. All ordered pairs count, including \(a=b\). Call a six-element set \emph{admissible} if \(a+c=2b\) among its members implies \(a=b=c\). Two sets have the same shape over a field if one is the image of the other under \(x\mapsto t+dx\) with \(d\ne0\). This map also carries every reflection to its corresponding reflection.
 
-Over the integers the minimum is 26, attained up to translation and nonzero integer scaling by exactly four sets \cite{integer}. We keep the original numbering.
+The integer edition of this paper \cite{integer} gives the minimum 26 and exactly four minimizers up to translation and nonzero integer scaling. We retain its numbering.
 \[
 \begin{array}{ll}
 S_1=\{0,1,3,7,9,12\},& S_2=\{0,1,4,6,9,10\},\\
@@ -82,11 +108,29 @@ c_p&1&1&4&1&2&6&4&3&8&6&5&5&4
 For \(p\ge71\) the minimizing shapes are exactly \(S_1,\ldots,S_4\) reduced modulo \(p\). There are \(5p(p-1)/2\) minimizing subsets.
 \end{theorem}
 
-At 47 a set can still beat 26. At 67 no set beats 26, but five shapes tie. Thus the least \emph{prime} thresholds are 53 for the value and 71 for the four shapes. If the range is all primes \(p\ge q\) and \(q\) may be any natural number, the least cutoffs are 48 and 68. The classification and the sharp deletion theorem in Section~\ref{sec:sharp} have Lean proofs.
+\datatitle{tab:primes}{Minimum score and number of affine classes at each prime admitting a six-set.}
+Table~\ref{tab:primes} separates two thresholds. At 47 a set can still beat 26. At 67 no set beats 26, but five shapes tie. Thus the least \emph{prime} thresholds are 53 for the value and 71 for the four shapes. If the range is all primes \(p\ge q\) and \(q\) may be any natural number, the least cutoffs are 48 and 68. The classification and the sharp deletion theorem in Section~\ref{sec:sharp} have Lean proofs.
 
 \folio{Five points and two equations}
 \section{Reducing a six-point set to five}\label{sec:base}
-We first prove Theorem~\ref{thm:main}. The elementary deletion bound below suffices for its reduction to five points. Section~\ref{sec:sharp} handles the extra level at which that argument becomes an equality.
+To prove Theorem~\ref{thm:main}, first delete one point and then use a repeated reflection to recover it. Figure~\ref{fig:cross} shows the second step for \(S_1\).
+\par\medskip
+\noindent\begin{minipage}[c]{.39\linewidth}
+\centering\small\setlength{\unitlength}{1pt}
+\begin{picture}(166,70)
+\put(8,7){\PLpaint{sea}{\linethickness{1.3pt}\qbezier(0,0)(46,26)(92,52)}}
+\put(8,46){\PLpaint{hot}{\linethickness{1.3pt}\qbezier(0,0)(46,-13)(92,-26)}}
+\put(54,33){\makebox(0,0){\(\bullet\)}}
+\put(54,44){\makebox(0,0){\((7,11)\)}}
+\put(107,56){\PLpaint{sea}{\(2u-3\)}}
+\put(107,17){\PLpaint{hot}{\(18-u\)}}
+\end{picture}
+\end{minipage}%
+\begin{minipage}[c]{.61\linewidth}
+Delete 7. The remaining set \(B=\{0,1,3,9,12\}\) has score 21. On adjoining \(u\), reflect 3 about \(u\) and \(u\) about 9. The results agree when
+\(2u-3=18-u\), so \(3u=21\) and \(u=7\).
+\end{minipage}
+\figtitle{fig:cross}{Two reflections with common value 11. Their slopes differ by 3.}
 
 \topic{Counting surviving values.}
 Let \(D(A)\) be the values \(2a-b\) with \(a\ne b\). Progression-freeness gives \(R(A)=A\sqcup D(A)\). For \(u\in D(A)\) let \(k_u\) be its number of representations. A single representation survives four deletions. If \(k_u\ge2\) the value survives at most six. Hence
@@ -109,7 +153,7 @@ For \(p>27\) every progression-free five-set in \(\Fp\) of score at most 21 is a
 \begin{proof}
 Represent an affine expression by the row \((c,u,v)\) for \(c+ux+vy\). Let \(P\) be the five label rows in either form and let \(U=\{2a-b:a,b\in P\}\). Both forms give 24 distinct rows. Hence two different rows agree when evaluated. Their difference \(r\) gives an equation with a nonzero variable coefficient, since a nonzero constant difference has magnitude at most 9.
 
-Here are the finite tests that force a second independent equation. For every difference \(r\in U-U\) with a nonzero variable coefficient, choose that coefficient \(r_i\), preferring \(x\) in the first form and \(y\) in the second. Project a row \(f\) to \(r_i f-f_i r\). Here \(0<|r_i|\le3\). On the line \(r=0\) this multiplies its value by \(r_i\), a unit modulo \(p\). Discard a line if two projected labels agree or a projected off-diagonal output agrees identically with a projected label. Direct comparison of the projected triples gives the following bounds on all other lines.
+To force a second equation, eliminate one variable. For every difference \(r\in U-U\) with a nonzero variable coefficient, choose that coefficient \(r_i\), preferring \(x\) in the first form and \(y\) in the second. Project a row \(f\) to \(r_i f-f_i r\). Here \(0<|r_i|\le3\). On the line \(r=0\) this multiplies its value by \(r_i\), a unit modulo \(p\). Discard a line if two projected labels agree or a projected off-diagonal output agrees identically with a projected label. Compare the survivors as in Table~\ref{tab:projection}.
 \[
 \begin{array}{lcc}
  &\text{distinct projected outputs}&\text{span of constants}\\ \hline
@@ -117,9 +161,10 @@ Here are the finite tests that force a second independent equation. For every di
 0,1,x,x+2,y &\ge22&\le24
 \end{array}
 \]
-Two different projected rows must therefore agree at our point. If their remaining variable coefficients agreed, their constants would differ by a nonzero integer of magnitude at most 27, impossible modulo \(p\). Their original difference \(s\) gives a second independent equation. The remaining coefficient of the projected difference is, up to sign, the determinant of the two variable-coefficient rows.
-
+\datatitle{tab:projection}{Projection bounds on lines surviving the two exclusions.}
 \folio{Lifting the sixth point}
+With at most 21 values, two different projected rows must agree at our point. If their remaining variable coefficients agreed, their constants would differ by a nonzero integer of magnitude at most 27, impossible modulo \(p\). Their original difference \(s\) gives a second independent equation. The remaining coefficient of the projected difference is, up to sign, the determinant of the two variable-coefficient rows.
+
 Write \((D,X,Y)=r\times s\). Here \(D\ne0\) by independence over the integers. For a label row \(a\), put \(H(a)=a\cdot(r\times s)\). The diameter bound has a short explanation. For either five-row set \(P\), direct expansion over the triples of differences gives
 \[
 |\det(u,v,w)|\le3\qquad (u,v,w\in P-P).
@@ -132,7 +177,7 @@ The labels 0 and 1 show that \(|D|\le27\). Thus \(D\) is invertible modulo \(p\)
 \end{proof}
 
 \topic{Returning from the integer catalogue.}
-For \(p\ge83\), Lemma~\ref{lem:model} lets us apply the five-point catalogue of \cite{integer}. Its 144 oriented lists lie in \([0,24]\) and have scores 19, 20 and 21 with multiplicities 2, 28 and 114. The equivalence initially holds over \(\Q\). Take catalogue labels \(0,n\) with \(1\le n\le24\) and their integer images \(m_0,m_1\) in the short model. The map has multiplier \((m_1-m_0)/n\). Its numerator is nonzero of magnitude at most 27. Cross-multiplication now gives the same affine equivalence in \(\Fp\), with a nonzero multiplier.
+For \(p\ge83\), Lemma~\ref{lem:model} lets us use the five-point catalogue from the integer edition \cite{integer}. Its 144 oriented lists lie in \([0,24]\) and have scores 19, 20 and 21 with multiplicities 2, 28 and 114. The equivalence initially holds over \(\Q\). Take catalogue labels \(0,n\) with \(1\le n\le24\) and their integer images \(m_0,m_1\) in the short model. The map has multiplier \((m_1-m_0)/n\). Its numerator is nonzero of magnitude at most 27. Cross-multiplication now gives the same affine equivalence in \(\Fp\), with a nonzero multiplier.
 
 \topic{Restoring the missing point.}
 Apply the affine map taking the five-set to its catalogue row to the deleted point as well. Call the resulting coordinate \(z\). With \(B\) now the catalogue row, the six-point outputs are the values at \(u=z\) of the functions
@@ -143,7 +188,7 @@ There are at least \(19+11=30\) distinct functions, since the constants have spa
 
 The key bound comes from evaluating the same functions at any \(b\in B\). Both values belong to \(R(B)\subset[-24,48]\), so \(|db-n|\le72\). Also \(dB\) has diameter at most 72. The integer set \(dB\cup\{n\}\) has diameter at most 72. Since \(p\ge83\), reduction is injective on these labels. Their image is an invertible dilation of the normalized six-set. The model therefore has six distinct points, and an integer progression would descend to a field progression.
 
-For example, remove 7 from \(S_1\). The catalogue row \(B=\{0,1,3,9,12\}\) scores 21. Restoring \(z=7\) makes \(2u-3\) and \(18-u\) agree at 11, so \(3z=21\). The constructed model \(3B\cup\{21\}=3S_1\) illustrates the scale-three case, even though the crossing itself is integral.
+In Figure~\ref{fig:cross}, \(z=7\), \(d=3\) and \(n=21\). Clearing the denominator gives \(3B\cup\{21\}=3S_1\), even though the crossing itself is integral.
 
 When \(p>216\), reduction preserves the entire reflection interval of width at most \(3\cdot72\). The integer theorem \cite{integer} gives score 26 and one of \(S_1,\ldots,S_4\). Its multiplier stays nonzero since six points survive reduction. Conversely, each \(S_i\) has diameter at most 12. For \(p>36\) its distinct integer reflections stay distinct and no new progression occurs.
 
@@ -153,41 +198,46 @@ For \(p\le23\), map two different labels to 0 and 1 and take every choice of the
 
 For \(29\le p\le79\), range over both forms in \eqref{eq:five} and every \(x,y\in\Fp\). For \(83\le p\le211\), map all 144 catalogue entries to 72 chosen rows by verified affine maps. In either range, retain a representative for every required five-set and try every sixth residue. Reject a repeated point or progression. Every remaining set at or below the proposed minimum maps to a listed representative. Each listed representative attains the proposed value. To compare two sets, fix two labels of the first and try the 30 ordered images in the second. This also checks that different entries are inequivalent. The 38 primes from 29 through 211 exhaust the interval from 29 through 216.
 
-\topic{How to read the table.}
+\topic{Reading Table~\ref{tab:orbits}.}
 Each parenthesized tuple denotes one set. For \(p=53,59,61,67\) the symbols \(S_1,\ldots,S_4\) include the four sets on page 1. This convention displays the 46 classes below 71 without repeating the four standard sets.
-\begin{center}
+\datatitle{tab:orbits}{The 46 minimizing classes for primes below 71.}
+\begingroup\centering
 \small
 \renewcommand{\arraystretch}{1.14}
 \begin{tabular}{rcl}
 \(p\)&\(m_p\)&Representatives up to invertible affine maps\\ \hline
 \input{winners.tex}
 \end{tabular}
-\end{center}
+\par\endgroup
+
+\topic{Why the thresholds differ.}
+At 47 the set \(\{0,1,3,4,10,28\}\) has 30 integer reflections. Five pairs merge modulo 47, including \(2\cdot3-1=5\) and \(2\cdot28-4=52\), leaving 25. At 67 six of the 32 reflections of \(\{0,1,3,21,26,36\}\) merge with others, including 69 with 2. This fifth shape ties the minimum of 26.
 
 \topic{Distinguishing the four shapes.}
 For all \(p\ge71\) the same 30-image test works uniformly. Fix a consecutive pair in each source \(S_i\). Use the pairs starting at \(0,0,2,5\), respectively. For each proposed image pair in \(S_j\), use its integer difference as multiplier. Except for the identity and the midpoint reflections of \(S_2,S_3,S_4\) onto themselves, direct substitution finds a source label whose image differs from every target label by a nonzero integer of magnitude below 49. Thus no further map can arise modulo \(p\). The four stabilizer sizes are \(1,2,2,2\). Dividing the \(p(p-1)\) affine maps by these sizes and summing gives \(5p(p-1)/2\) subsets, including 12,425 at 71. This proves Theorem~\ref{thm:main}.
 
 \folio{The sharp deletion theorem}
 \section{A deletion beyond the minimum}\label{sec:sharp}
-The proof so far has used deletion only for sets with at most 26 reflections. At 27 the bound in \eqref{eq:survive} allows all six deletions to have exactly 22 values. Ruling out that equality lets us apply the same five-point structure one level further. For example, at every prime \(p\ge83\) we may again start with one of the 144 integer lists when studying admissible six-sets of score 27. This limits the search to extensions of known five-sets. It leaves the classification at score 27 open.
+The proof so far has used deletion only for sets with at most 26 reflections. At 27 the bound in \eqref{eq:survive} allows all six deletions to have exactly 22 values. Ruling out that equality lets us apply the same five-point structure one level further. The distinction matters even for large primes, since a five-set of score 21 admits a short model.
 
 \begin{theorem}\label{thm:sharp}
 Let \(A\) be an admissible six-set in \(\Z\) or in any prime field. If \(s(A)\le27\), then \(s(\del{z})\le21\) for some \(z\in A\). Uniformly over all primes, 27 is the largest input bound for output 21, and 21 is the smallest output bound for input 27.
 \end{theorem}
 
 \topic{Why the two bounds are sharp.}
-In each row the deletion scores follow the order of the six displayed points. Both sets are progression-free in the indicated field.
-\begin{center}
+Both sets in Table~\ref{tab:sharp} are progression-free. Delete their points in the order shown.
+\datatitle{tab:sharp}{Witnesses for the optimal output at 37 and the input cutoff at 43.}
+\begingroup\centering
 \begin{tabular}{rccc}
 \(p\)&\(A\)&\(s(A)\)&Scores on deletion\\ \hline
 37&\(14,17,26,19,25,0\)&27&\(21,21,22,23,21,22\)\\
 43&\(0,3,12,5,11,25\)&28&\(22,22,22,22,22,22\)
 \end{tabular}
-\end{center}
-The first row prevents a guarantee of 20. The second prevents allowing 28. These are assertions about one bound working across all primes.
+\par\endgroup\smallskip
+\noindent The first row prevents a guarantee of 20. The second prevents allowing 28. These are assertions about one bound working across all primes.
 
 \topic{A worked deletion modulo 37.}
-Rows give the centre \(a\), columns the point \(b\), and the entry is \(2a-b\). Bold entries are precisely the values lost when 14 is deleted.
+Table~\ref{tab:del} shows why deleting 14 works. Each row has centre \(a\) and each column has argument \(b\).
 \[
 \begin{array}{r|rrrrrr}
  &14&17&26&19&25&0\\ \hline
@@ -199,6 +249,7 @@ Rows give the centre \(a\), columns the point \(b\), and the entry is \(2a-b\). 
 0 &\mathbf{23}&20&11&18&12&0
 \end{array}
 \]
+\datatitle{tab:del}{The values \(2a-b\bmod 37\). Bold entries disappear on deleting 14.}
 Erase the first row and column. The value 11 from \(2\cdot14-17\) survives as \(2\cdot0-26\equiv11\). The value \(2=2\cdot14-26\) has no second occurrence. In total \(2,3,14,23,28,36\) disappear and \(27-6=21\) distinct values remain.
 
 \topic{What a failure would force.}
@@ -212,12 +263,13 @@ The score is exactly 27 and every deletion scores 22. Each output must attain it
 \section{How the nine doubles lead to five forms}\label{sec:forms}
 Write a double as \(2a-c=2b-d\). It links a short pair \(\{a,b\}\) to a long pair \(\{c,d\}\) since \(d-c=2(b-a)\). These names refer to the algebraic steps, even in a field. The nine doubles give 18 occurrences among the 15 unordered pairs. A repeated pair belongs to different doubles, since the two pairs in any one double are disjoint.
 
-If the common pair is long in both doubles, the two short pairs have the same step up to sign. They are different because orienting the long pair determines the orientation of the short one and hence the comparison. They cannot meet, since that would form a progression. Scaling the short step to 1 gives form A below. Repeating a short pair gives B by the same argument.
+If the common pair is long in both doubles, the two short pairs have the same step up to sign. They are different because orienting the long pair determines the orientation of the short one and hence the comparison. They cannot meet, since that would form a progression. Scaling the short step to 1 gives form A in Table~\ref{tab:forms}. Repeating a short pair gives B by the same argument.
 
 If the pair changes roles, orient the three steps as \(t,2t,4t\) with \(t\ne0\). The middle pair is disjoint from both outer pairs. If the outer pairs are disjoint we get C. They cannot share both endpoints, since \(4t=\pm t\) is impossible here. At one shared endpoint take it as 0 and the other short endpoint as 1. The far endpoint becomes 4 or \(-4\), giving D or E. For integer inputs these changes take place in \(\Q\).
 
-\begin{center}
-\renewcommand{\arraystretch}{1.12}
+\datatitle{tab:forms}{The five forms and the counts from Algorithm~\ref{alg:lines}, with signs fixed before sorting.}
+\begingroup\centering
+\renewcommand{\arraystretch}{1.08}
 \begin{tabular}{clrrr}
 Form&Six labels&Lines&Lists&Max.\ width\\ \hline
 A&\(0,1,x,x+1,y,y+2\)&27&22&23\\
@@ -226,33 +278,38 @@ C&\(0,1,x,x+2,y,y+4\)&65&526&46\\
 D&\(0,1,4,x,x+2,y\)&65&486&42\\
 E&\(0,1,-4,x,x+2,y\)&74&630&50
 \end{tabular}
-\end{center}
+\par\endgroup\medskip
 
-\topic{A reproducible intersection test.}
-Keep the indices of all 36 outputs \(2a_i-a_j\). Reject a table if two equal entries together use fewer than four distinct indices, if fewer than 27 values occur, or if a deletion leaves fewer than 22. This catches a diagonal equal to an off-diagonal even when their index sets are disjoint. These failures persist under further identifications. For \(p=29,31,37,41\), simply test all \(x,y\).
+\refstepcounter{algorithm}\label{alg:lines}
+\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\textbf{Algorithm~\thealgorithm. Intersecting the lines in one form.}
+Keep both indices of each of the 36 outputs \(2a_i-a_j\). Reject a table if two equal entries together use fewer than four distinct indices, if it has fewer than 27 values, or if a deletion leaves fewer than 22. This includes diagonal collisions, even with a disjoint off-diagonal pair. Each rejection persists under further identifications.
 
-In each form there are more than 27 distinct affine outputs. Equate outputs on four different indices to obtain all lines \(ux+vy=h\). Constant differences have magnitude at most 24 and variable coefficients at most 3. Divide out the gcd and orient the first nonzero variable coefficient positively. A counterexample must lie on a line.
+\textbf{1. Lines.} More than 27 affine outputs are distinct in each form. Equate outputs on four distinct indices to obtain all lines \(ux+vy=h\) with \((u,v)\ne(0,0)\). Here \(|h|\le24\) and \(|u|,|v|\le3\). Divide by \(\gcd(u,v,h)\) and make the first nonzero coefficient of \(x,y\) positive.
 
-On each line set a free coordinate to 0 and 1 over the rationals. Apply the rejection test to the table of paired values. Equal pairs agree on the entire line, also modulo \(p\ge43\), since the substitution divides by a unit. On every retained line either more than 27 pairs remain or a deletion leaves more than 22. Thus another equality between different pairs is needed, forcing a second retained line.
+\textbf{2. Restriction.} On each line set the free coordinate to 0 and 1 over \(\Q\). Apply the rejection test to the pairs of values. Equal pairs agree everywhere on the line, also modulo \(p\ge43\), since the divisor is a unit. Check that each retained line has more than 27 pairs or some deletion has more than 22. A counterexample therefore needs a further equality between different pairs, hence a second retained line.
 
-For each pair of retained lines take the cross product \((D,X,Y)\) of their rows \((-h,u,v)\). Check \(0<\gcd(D,X,Y)\le41\) and \(|D|<29\). Thus the vector stays nonzero. Discard \(D=0\), which gives no affine intersection. Otherwise take \(D>0\) by changing all signs if needed. Multiply the six labels at \((X/D,Y/D)\) by \(D\) and reject as above. Translate to minimum zero, divide by the gcd (a divisor of \(D\)), sort and deduplicate. The table gives retained line and list counts.
+\textbf{3. Intersections.} Cross the rows \((-h,u,v)\) of each two retained lines to get \((D,X,Y)\). Check \(0<\gcd(D,X,Y)\le41\) and \(|D|<29\). The vector stays nonzero. Discard \(D=0\) (no affine intersection). If \(D<0\), negate all three coordinates. Evaluate the labels at \((X/D,Y/D)\), multiply by \(D\) and apply the rejection test. Translate to minimum zero, divide by the common gcd (a divisor of \(D\)), sort and deduplicate.
 
-For a list of width \(w\), test the integers and primes from 43 to \(3w\). Larger primes preserve all comparisons in \([-w,2w]\). No direct test gives six distinct progression-free points of score 27 with every deletion scoring 22. This proves Theorem~\ref{thm:sharp}. The Lean proof uses a separate selection of 665 ordered lists.
+\textbf{4. Final tests.} For width \(w\), test the list over the integers and at primes \(43\le p\le3w\). Larger primes preserve comparisons in \([-w,2w]\). For \(p=29,31,37,41\) test all \(x,y\) directly.
+\end{minipage}}\par\medskip
+\noindent None of the direct tests gives six distinct progression-free points of score 27 with all deletion scores 22. This proves Theorem~\ref{thm:sharp}. Algorithm~\ref{alg:lines} gives 1,723 normalized lists across the five forms. The Lean proof uses a separate selection of 665 ordered lists.
 
 \folio{Context and verification}
 
-\section{Comparison}\label{sec:context}
-\topic{Why the two thresholds differ.}
-Take \(A=\{0,1,3,4,10,28\}\) at 47. It has 30 integer reflections. Five pairs merge modulo 47, including \(2\cdot3-1=5\) and \(2\cdot28-4=52\). The resulting 25 values beat the integer minimum. At 67 the set \(\{0,1,3,21,26,36\}\) has 32 integer reflections. Six pairs merge, including 2 and 69. The resulting 26 tie the minimum, yet this set has a fifth shape. This is why one needs to test equality as well as the lower bound.
-
-\topic{Earlier results.}
-Lev's rectification theorem \cite[Theorem 1]{lev} already gives an integer model preserving all three-term sum equalities on six points if \(p>3^5=243\). This order suffices because \(2a-b=2c-d\) is equivalent to \(a+a+d=c+c+b\). It preserves midpoint equations by adjoining a common summand. Together with \cite{integer} it gives the numerical bound in that range. To return an affine classification from an arbitrary such model one must also check rigidity. Substituting the collision relations of each of the four sets does this, as detailed in the \href{\taggedfiles/GUIDE.md}{reader's guide}. Our direct construction gives an affine model at the required score for \(p>216\) and handles all remaining primes separately.
+\section{Related work}\label{sec:context}
+Lev's rectification theorem \cite[Theorem 1]{lev} already gives an integer model preserving all three-term sum equalities on six points if \(p>3^5=243\). This order suffices because \(2a-b=2c-d\) is equivalent to \(a+a+d=c+c+b\). It preserves midpoint equations by adjoining a common summand. Together with \cite{integer} it gives the numerical bound in that range. To return an affine classification from an arbitrary such model one must also check rigidity. Substituting the collision relations of each of the four sets does this, as detailed in the reader's guide \href{\taggedfiles/GUIDE.md}{\texttt{GUIDE.md}}. Our direct construction gives an affine model at the required score for \(p>216\) and handles all remaining primes separately.
 
 The restricted critical pairs in \cite[Theorem 4.8]{lll} require a second set with specified sumset and size conditions. The hypotheses of \cite[Theorem 1.1]{zhangli} likewise concern two distinct sets. Here the optimization is over a single progression-free set. Historical priority remains open.
 
+\section*{Concluding remarks}
+At score 27 the deletion theorem still supplies a five-point starting set of score at most 21. For \(p\ge83\) it therefore suffices to extend the 144 integer lists, just as at score 26. The classification of the resulting six-sets at score 27 lies beyond this paper.
+
 \section*{Verification}
 
-The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The formal inputs are finite sets, with scores defined by images of Cartesian squares. The packed counting tests record a residue \(r\) at bit \(6r\) of a natural number and combine the bits by union. Since \(2^6\equiv1\pmod{63}\), reduction modulo 63 recovers the number of marked residues whenever it is below 63. A six-set has at most 36 outputs. Coverage and the passage from these checks to the stated sets are proved in Lean. The \href{\taggedtree}{tagged source tree} contains the \href{\taggedfiles/Statement.lean}{literal statements} and the \href{\taggedfiles/formal/Edition019.lean}{proof entry point}. The \href{\versionedrelease}{version 2.0.4 release} provides the proof archive.
+The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The score is the size of the image of a Cartesian square. The packed tests mark bit \(6r\) for each residue \(r\). Since \(2^6\equiv1\pmod{63}\), reducing the union of the bits modulo 63 counts the marked residues whenever there are fewer than 63, and here there are at most 36. Lean proves coverage and the passage to the stated sets. The \href{\taggedtree}{source tree} includes \href{\taggedfiles/Statement.lean}{\texttt{Statement.lean}} and \href{\taggedfiles/formal/Edition019.lean}{\texttt{formal/Edition019.lean}}. The version 2.0.5 release provides the proof archive.
+\par\smallskip\noindent{\ttfamily\small\href{\versionedrelease}{\versionedrelease}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and requested independent checks. AI systems in OpenAI Codex developed the arguments, implemented the searches, wrote the Lean proofs and drafted the paper. GPT-6.2 Sol contributed to the earlier integer deletion and catalogue proofs and their checks.
 
@@ -271,7 +328,8 @@ The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The f
   number = {4},
   pages = {491--497},
   year = {2008},
-  note = {\href{https://doi.org/10.1007/s00493-008-2299-8}{DOI}}
+  doi = {10.1007/s00493-008-2299-8},
+  note = {\href{https://doi.org/10.1007/s00493-008-2299-8}{doi:10.1007/s00493-008-2299-8}}
 }
 
 @misc{lll,
@@ -295,7 +353,7 @@ The proofs of Theorems~\ref{thm:main} and~\ref{thm:sharp} use Lean 4.36.0. The f
   title={Reflections of Six Progression-Free Integers},
   year={2026},
   note={Project Lemma 019, version 1.0.0.
-    \href{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.0}{Preprint and proofs}}
+    \href{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.0}{Integer theorem and five-point catalogue}}
 }
 
 

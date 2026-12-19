@@ -36,13 +36,42 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{013}
-\newcommand{\PLversion}{6.0.4}
-\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 013, version 6.0.4},pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, 05B05, 05B20}}
+\newcommand{\PLversion}{6.0.5}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Halving and Intersection Restrictions for Triple Designs on Sixteen Points},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Halving affine hosts, block intersections and adjacent bisections in simple 3-designs on sixteen points.},
+  pdfkeywords={block designs, subdesigns, block intersections, bisections, Lee codes, fractional completion, affine groups, MSC 05B05, 05B20}}
 \newcommand{\HH}{\mathcal H}
 \newcommand{\DD}{\mathcal D}
 \title{Halving and Intersection Restrictions\\for Triple Designs on Sixteen Points}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -170,6 +199,53 @@ where $J$ is the all-ones matrix and $I$ is the identity on the outside points. 
 
 \section{Many useful bisections}\label{sec:cuts}
 For a point set $S$ of size eight let $h_i(S)$ count blocks meeting $S$ in exactly $i$ points. The unordered split $\{S,S^{c}\}$ is \emph{useful} if $h_0=h_7=0$ and $h_1,h_6\le1$. Complementing the side reverses the histogram. Two distinct bisections are \emph{adjacent} if sides can be chosen that meet in seven points. They differ by a single exchange, and together mark cells of sizes $7,1,1,7$.
+Figure~\ref{fig:cuts} shows why each adjacent pair contributes twice to the count below.
+
+\begin{center}
+\setlength{\unitlength}{1pt}\small
+\begin{picture}(450,58)
+\PLat{22}{29}{$S_p$}\PLat{22}{9}{$S_q$}
+\PLat{121}{50}{$F$}\PLat{220}{50}{$p$}\PLat{249}{50}{$q$}
+\PLat{348}{50}{$V\setminus (F\cup\{p,q\})$}
+\PLbar{54}{2}{134}{14}{ice}
+\PLdot{64}{9}{sea}{5}
+\PLdot{83}{9}{sea}{5}
+\PLdot{102}{9}{sea}{5}
+\PLdot{121}{9}{sea}{5}
+\PLdot{140}{9}{sea}{5}
+\PLdot{159}{9}{sea}{5}
+\PLdot{178}{9}{sea}{5}
+\PLbar{54}{22}{134}{14}{ice}
+\PLdot{64}{29}{sea}{5}
+\PLdot{83}{29}{sea}{5}
+\PLdot{102}{29}{sea}{5}
+\PLdot{121}{29}{sea}{5}
+\PLdot{140}{29}{sea}{5}
+\PLdot{159}{29}{sea}{5}
+\PLdot{178}{29}{sea}{5}
+\put(220,9){\circle{5}}
+\PLbar{211}{22}{18}{14}{ice}
+\PLdot{220}{29}{hot}{5}
+\PLbar{240}{2}{18}{14}{ice}
+\PLdot{249}{9}{hot}{5}
+\put(249,29){\circle{5}}
+\put(291,9){\circle{5}}
+\put(310,9){\circle{5}}
+\put(329,9){\circle{5}}
+\put(348,9){\circle{5}}
+\put(367,9){\circle{5}}
+\put(386,9){\circle{5}}
+\put(405,9){\circle{5}}
+\put(291,29){\circle{5}}
+\put(310,29){\circle{5}}
+\put(329,29){\circle{5}}
+\put(348,29){\circle{5}}
+\put(367,29){\circle{5}}
+\put(386,29){\circle{5}}
+\put(405,29){\circle{5}}
+\end{picture}
+\end{center}
+\figtitle{fig:cuts}{Adjacent cuts. Solid dots form the chosen side in each row. The cuts share $F$ on those sides and a second seven-set on the complementary sides.}
 
 Cameron and Soicher developed block intersection polynomials for bounding the distribution of block intersections with a fixed point set \cite{cameron-soicher}. Soicher extended the method to higher-order intersection numbers \cite{soicher}. We sum a quadratic function of the ordinary intersection counts over all bisections by turning it into a weight on pairs of blocks. These bounds apply to every hypothetical design, including those with trivial automorphism group under Naki\'c's theorem \cite{nakic}.
 
@@ -177,13 +253,14 @@ Cameron and Soicher developed block intersection polynomials for bounding the di
 Among the $6{,}435$ unordered bisections of the point set of $\DD$, at least $735$ are useful. At least $200$ unordered pairs of distinct useful bisections are adjacent.
 \end{theorem}
 \begin{proof}
-Suppress $S$ in $h$ and write $\overline h_i=h_{7-i}$. Let $T(h)$ be the sum over unordered pairs of distinct blocks of a symmetric weight $w(i,j)$, where $i,j$ are the two intersection sizes with $S$. Its only nonzero entries for $i\le j$ are
+Suppress $S$ in $h$ and write $\overline h_i=h_{7-i}$. Let $T(h)$ be the sum over unordered pairs of distinct blocks of a symmetric weight $w(i,j)$, where $i,j$ are the two intersection sizes with $S$. Table~\ref{tab:weights} gives its nonzero entries for $i\le j$.
 \[
 \begin{array}{c|rrrrrr}
 (i,j)&(0,0)&(0,1)&(0,3)&(0,7)&(1,1)&(1,6)\\ \hline
 w(i,j)&176&21&-8&-78&-12&5 .
 \end{array}
 \]
+\datatitle{tab:weights}{Weights for a pair of blocks on one side of the cut.}
 Give the bisection the score
 \[
 P(h)=16+300(h_0+h_7)-8(h_1+h_6)+T(h)+T(\overline h).
@@ -199,7 +276,7 @@ h_2=16-10a-4b+c+4d,\qquad h_3=24+20a+6b-4c-15d,
 and determine $h_5,h_4$ by reversing $(a,b,c,d)$. Discard negative middle entries and evaluate $P(h)$, using $h_i(h_i-1)/2$ for equal-size pairs and $h_i h_j$ for unequal-size pairs. This gives $P(h)\le0$ on every non-useful histogram.
 
 \begin{samepage}
-\noindent The useful histograms and scores, up to reversal, are
+\noindent Table~\ref{tab:scores} lists the three useful histograms up to reversal.
 \begin{center}
 \begin{tabular}{c|r}
 $(h_0,h_1,h_2,h_3,h_4,h_5,h_6,h_7)$ & $P(h)$\\ \hline
@@ -208,6 +285,7 @@ $(0,0,17,20,30,12,1,0)$ & 8\\
 $(0,1,13,26,26,13,1,0)$ & 10 .
 \end{tabular}
 \end{center}
+\datatitle{tab:scores}{The score of each useful histogram.}
 \end{samepage}
 
 We now sum $P$ over the bisections. A fixed heptad meets respectively $9,252,252,9$ oriented eight-sets in $0,1,6,7$ points. For a pair of distinct heptads with overlap $\ell$, the sum of $w$ over the oriented eight-sets is
@@ -226,7 +304,7 @@ Each useful cut contains $16$ seven-sets in its two sides. None is a block, so a
 \end{proof}
 
 \section{An impossible profile at adjacent cuts}\label{sec:obstruction}
-Orient adjacent cuts as $F\cup\{p\}$ and $F\cup\{q\}$ with $|F|=7$. For each of the four possibilities for which of $p,q$ a block contains, count its intersection sizes with $F$.
+Orient adjacent cuts as $F\cup\{p\}$ and $F\cup\{q\}$ with $|F|=7$. For each of the four possibilities for which of $p,q$ a block contains, count its intersection sizes with $F$ as in Table~\ref{tab:joint}.
 
 \begin{theorem}\label{thm:adjacent-obstruction}
 The four layers of $\DD$ cannot have the following joint profile. Both cut histograms for this profile would be $(0,0,16,24,24,16,0,0)$.
@@ -240,9 +318,10 @@ q\text{ only}&0&0&0&21&0&0&0&0\\
 \end{array}
 \]
 \end{theorem}
+\datatitle{tab:joint}{The forbidden joint profile. Column $j$ counts blocks meeting $F$ in $j$ points.}
 \paragraph{Reading the two cut histograms.}
 Write $S_p=F\cup\{p\}$ and $S_q=F\cup\{q\}$ for the chosen sides.
-The four cells have sizes $7,1,1,7$.
+Table~\ref{tab:sides} records the memberships in Figure~\ref{fig:cuts}.
 \begin{center}
 \begin{tabular}{l|cccc}
  & $F$ & $\{p\}$ & $\{q\}$ & $V\setminus(F\cup\{p,q\})$\\ \hline
@@ -250,6 +329,7 @@ In $S_p$ & \checkmark & \checkmark & & \\
 In $S_q$ & \checkmark & & \checkmark &
 \end{tabular}
 \end{center}
+\datatitle{tab:sides}{The two sides differ only at the two singleton cells.}
 For $S_p$, move the $p$-only and both rows one column to the right,
 then add all four rows. For example, $h_4(S_p)=3+21=24$, from the
 neither row in column four and the $p$-only row in column three.
@@ -283,27 +363,42 @@ There is a simple $2$-$(15,6,5)$ design whose triple multiplicities are one for 
 \begin{proof}
 Use the 35 six-sets reconstructed from Polak's representative. Number the seven cyclic shifts of the row in \cite[eq.~(8.13)]{polak} from 0 to 6, their negatives from 7 to 13, and the zero word by 14. More explicitly, if $a_r$ is 0 at $r=0$, 1 at $r\in\{1,2,4\}$ and 3 otherwise, shift $i$ has coordinate $j$ equal to $a_{i+j\bmod 7}$. Keep the 21 six-sets avoiding point 14. In the 14 six-sets that contain point 14, apply the relabelling $(1\;3)(2\;5)(8\;10)(9\;12)$ while fixing point 14. Two of those six-sets remain in the family and twelve are replaced. The new family has 35 distinct six-sets. The pair and triple counts in the theorem can be computed directly from them. In particular $\{0,2,8\}$ occurs three times.
 
+\newpage
 Write $D=519{,}813{,}860{,}918$. The file \texttt{positive-13.json} records the 35 six-sets and 443 pairs $(m(B),n_B)$, where $m(B)=\sum_{i\in B}2^i$ and $w_B=n_B/D$. Unlisted exterior weights are zero. Verification checks that the listed masks are distinct seven-sets on $U$, that $0<n_B<D$, and that their weighted incidence sum at every triple on $U$ is $(5-c(T))D$. With the pair counts on the 35 six-sets this certifies all 560 equations over the integers. Tallying the root blocks through each of the $\binom{15}{3}=455$ ordinary triples gives the three counts above. The Lean existence statement requires a triple of multiplicity at least three. The histogram, exterior support size and common denominator describe this particular certificate.
 \end{proof}
 
 Thus the exact triple equations with box constraints and a whole unit-weight unbalanced neighbourhood are jointly feasible. An integral completion of these prescribed blocks would have to choose 45 distinct blocks avoiding the root, each with weight one. Whether this neighbourhood extends integrally, or any other neighbourhood yields the sought eighty-block design, remains open.
 
-\section{What the exclusion leaves open}
+\section*{Related work}
+Naki\'c's restriction concerns automorphisms of the prospective half
+\cite{nakic}. The affine action in Theorem~\ref{thm:main} belongs to
+the host \cite{host}. The parity count tests even a half with no
+symmetries. For the unrestricted problem, the intersection method
+of Cameron and Soicher \cite{cameron-soicher,soicher} gives a different way to narrow the
+search. Sections~\ref{sec:cuts} and~\ref{sec:obstruction} use the
+distribution over all cuts and then compare two adjacent ones.
+
+\section{Concluding remarks}
 Suppose $\DD$ is \emph{any} simple $3$-$(16,7,5)$ design. Under a uniformly random permutation $\pi$ of the points, a given seven-set lands on any fixed seven-set with probability $1/\binom{16}{7}$. Therefore
 \[
 \mathbb E\,|\DD\cap\pi\DD|=\frac{80^2}{11{,}440}<1.
 \]
 For some permutation the intersection is empty. The union $\DD\cup\pi\DD$ is a simple index-ten design containing $\DD$. Thus unrestricted existence is equivalent to existence of a halvable simple index-ten host. Theorem~\ref{thm:main} removes one isomorphism class of hosts, and Theorems~\ref{thm:four}--\ref{thm:adjacent-obstruction} give necessary conditions on any candidate half. The adjacent bisections can be fixed by relabelling before searching for blocks, and the displayed joint profile can be omitted from that search. The existence question remains open.
 
+\clearpage
 \section*{Verification}
 
 Lean~4 checks the physical point and block statements in the host, intersection, bisection and pentagon theorems, including the new block-intersection bound and injectivity after deletion, the score sum on actual bisections, the adjacency count, and the joint profile obstruction. It also checks the affine enumeration and isomorphisms, the exterior-block conclusion, the disjoint-copy construction, the diagonal and off-diagonal equations underlying \eqref{eq:gram}, and the bounded fractional witness on actual point sets. The audited theorem dependencies use classical choice, propositional extensionality and quotient soundness. Independent programs check the four overlap profiles, the affine calculations, bisection weights, labelled path extensions, signed pentagon certificate and all 560 equations of the fractional witness. The reduction to Lee distance is checked on physical blocks. Polak's code classification and Eslami's integral extension calculation are cited results. Historical priority for the application-specific results remains unresolved.
 
-The \href{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.4}{source archive} includes the theorem statements, Lean proofs, replay instructions and the \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v5.0.0/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{fractional witness}.
+The source archive includes proofs and replay instructions. For the twelve isomorphisms see \texttt{checks/permutations.json}.
+The fractional witness is \href{https://github.com/troytsv/project-lemma/blob/simple-three-design-v6.0.5/problems/013-simple-three-design/checks/unbalanced/positive-13.json}{\texttt{checks/unbalanced/positive-13.json}}.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and requested formal verification. AI systems in OpenAI Codex identified the source construction, developed the arguments, found the rational completion, wrote the checkers and Lean proofs, and drafted the paper. GPT-6.2 Sol contributed to the earlier enumerations and proofs.
 
-\clearpage
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
@@ -336,10 +431,11 @@ At the fifth position there is one further choice, $32256$, which closes a penta
 
 It remains to exclude the displayed open path of length seven. A further block must meet each interior block in two or three points, as both of its disjoint neighbours are already present. It may meet an endpoint in zero, two or three points. A triple already covered twice cannot be used again. These tests leave 863 possible exterior six-sets.
 
-The accompanying certificate gives integer prices to 108 points, pairs or triples; all unlisted prices are zero. The price of a block is the sum of the prices of the subsets it contains. For each priced subset subtract its occurrences in the seven fixed blocks from its allowed total. The total is 14 for a point, five for a pair, and one or two for a triple. For a positive price use the smallest allowed remaining count, bounded below by zero; for a negative price use the largest. Summing gives an exterior score of at least $-361$. Direct evaluation of the block prices gives an upper bound of $-13$ for each eligible six-set. The 28 exterior blocks could therefore contribute at most $-364$, a contradiction. Every cycle longer than seven would contain an induced open path of seven vertices. Only cycles of length five remain.
+The file \texttt{checks/balanced/open\_price.json} assigns integer prices to 108 points, pairs or triples. All unlisted prices are zero. The price of a block is the sum of the prices of the subsets it contains. For each priced subset subtract its occurrences in the seven fixed blocks from its allowed total. The total is 14 for a point, five for a pair, and one or two for a triple. For a positive price use the smallest allowed remaining count, bounded below by zero; for a negative price use the largest. Summing gives an exterior score of at least $-361$. Direct evaluation of the block prices gives an upper bound of $-13$ for each eligible six-set. The 28 exterior blocks could therefore contribute at most $-364$, a contradiction. Every cycle longer than seven would contain an induced open path of seven vertices. Only cycles of length five remain.
 \end{proof}
 
-The five-cycles explain the connection with Lee codes. Within one pentagon, a point belongs to at most two blocks. Each of the fifteen points belongs to exactly two since the five blocks contain 30 point occurrences. Label the five classes of such pairs around the complementary pentagon. The blocks are unions of adjacent classes. A pair of symbols at cyclic distance $d$ occurs together in $2-d$ blocks from this pentagon. Thus the pair index five corresponds to total Lee distance $14-5=9$ across the seven coordinates. Polak classified the length-seven Lee codes of size fifteen and minimum distance nine over $\mathbb Z/5\mathbb Z$ \cite[Section 8.3]{polak}. His classification is an external result. The assertion in Theorem~\ref{thm:pentagons} is that the triple multiplicities and the pair index force the pentagons in the first place.
+\newpage
+\paragraph{From pentagons to Lee codes.} Within one pentagon, a point belongs to at most two blocks. Each of the fifteen points belongs to exactly two since the five blocks contain 30 point occurrences. Label the five classes of such pairs around the complementary pentagon. The blocks are unions of adjacent classes. A pair of symbols at cyclic distance $d$ occurs together in $2-d$ blocks from this pentagon. Thus the pair index five corresponds to total Lee distance $14-5=9$ across the seven coordinates. Polak classified the length-seven Lee codes of size fifteen and minimum distance nine over $\mathbb Z/5\mathbb Z$ \cite[Section 8.3]{polak}. His classification is an external result. The assertion in Theorem~\ref{thm:pentagons} is that the triple multiplicities and the pair index force the pentagons in the first place.
 
 
 In Polak's representative the fifteen words are the zero word, the seven cyclic shifts of one row, and their negatives \cite[eq.~(8.13)]{polak}. In particular, the point permutation has two cycles of length seven and fixes the zero word. Shifting the seven coordinates permutes each set of rows cyclically and fixes zero. This gives an automorphism of order seven of the reconstructed block family. Lee equivalences permute the coordinate pentagons and preserve their adjacency classes, so they induce isomorphisms of these families. Eslami reports that none of the derived designs in her enumeration, including those with an automorphism of order seven, extends to a $3$-$(16,7,5)$ design \cite[p.~222]{eslami}. Combining the two published classifications with Theorem~\ref{thm:pentagons}, every point of a hypothetical design belongs to a quartet occurring zero times or at least three times. This application concerns symmetry of the derived family and permits an asymmetric parent.
@@ -353,7 +449,7 @@ In any simple $3$-$(16,7,5)$ design, two distinct blocks meet in at most five po
 \begin{proof}
 Assume that two blocks are $K\cup\{x\}$ and $K\cup\{y\}$, where $|K|=6$. Theorems~\ref{thm:five} and \ref{thm:matching} imply that these are the only blocks containing $K$ and that every remaining block meets $K$ in at most four points. Let $S_j$ be the family of remaining blocks meeting $K$ in $j$ points, and let $n_j(R)$ count those containing $R$. Write $n_j(uz)$ for $n_j(\{u,z\})$, and likewise for other marked sets. Let $O$ be the eight points outside $K\cup\{x,y\}$.
 
-Equation~\eqref{eq:moments} gives the moments $(78,198,180,60)$ for the layer sizes, and $(34,78,60)$ for the blocks containing either endpoint. The layer sizes are $(k,18-4k,6k,60-4k,k)$, where $0\le k\le4$. Each endpoint row has the form $(a,6-3a-b,12+3a+3b,16-a-3b,b)$ with $0\le a,b\le k$ and each count between zero and its layer size. In each layer the joint count lies between the maximum of zero and the sum of the endpoint counts minus the layer size, and the minimum of the endpoint counts. The joint row has zeroth and first moments 14 and 30. Enumerating those integer ranges gives the following four possibilities up to interchanging $x$ and $y$. The joint row is $(0,0,12,2,0)$ throughout.
+Equation~\eqref{eq:moments} gives the moments $(78,198,180,60)$ for the layer sizes, and $(34,78,60)$ for the blocks containing either endpoint. The layer sizes are $(k,18-4k,6k,60-4k,k)$, where $0\le k\le4$. Each endpoint row has the form $(a,6-3a-b,12+3a+3b,16-a-3b,b)$ with $0\le a,b\le k$ and each count between zero and its layer size. In each layer the joint count lies between the maximum of zero and the sum of the endpoint counts minus the layer size, and the minimum of the endpoint counts. The joint row has zeroth and first moments 14 and 30. Enumerating those integer ranges gives the four possibilities in Table~\ref{tab:overlap}, up to interchanging $x$ and $y$. The joint row is $(0,0,12,2,0)$ throughout.
 \[
 \begin{array}{c|cc}
 k & (n_j(x))_{j=0}^4 &(n_j(y))_{j=0}^4\\ \hline
@@ -363,6 +459,7 @@ k & (n_j(x))_{j=0}^4 &(n_j(y))_{j=0}^4\\ \hline
 4 &(2,0,18,14,0)&(2,0,18,14,0)
 \end{array}
 \]
+\datatitle{tab:overlap}{Endpoint profiles when two blocks share six points.}
 For a set of marked points $R$, abbreviate $r_R=n_0(R)$, $t_R=n_1(R)$ and $c_R=n_4(R)$. For a single point $z\in O$ the moments are $(35,84,75)$, and for any two distinct points $u,v$ outside $K$ they are $(14,30)$. The latter pair cannot be contained in either of the two original blocks. Linear combinations of the moments give
 \begin{align}
 t_z+3r_z+c_z&=12,& n_2(z)+3&=3(r_z+c_z),\label{eq:no-six-point}\\

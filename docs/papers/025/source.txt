@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{025}
-\newcommand{\PLversion}{1.0.2}
+\newcommand{\PLversion}{1.0.3}
 % Native XeTeX colour specials keep the grids independent of graphics packages.
 \ifdefined\XeTeXversion
 \newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
@@ -64,7 +64,12 @@
 \definecolor{rose}{HTML}{FADCD3}
 \definecolor{lilac}{HTML}{E3DFF7}
 \fi
-\hypersetup{pdftitle={Longest Zebra Paths on Seven and Eight Rows},pdfauthor={Troy Valiyaparampil}}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+\hypersetup{pdftitle={Longest Zebra Paths on Seven and Eight Rows},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Sharp visit counts on seven and eight rows, including the eight-by-fifteen board and independent switches on seven rows.},
+  pdfkeywords={zebra leaper, longest path, vertex cover, rectangular board, MSC 05C38, 05C45, 00A08}}
 \newcommand{\ccell}[2]{\begingroup\setlength{\fboxsep}{1.7pt}\PLbox{#1}{\makebox[.82em]{\strut #2}}\endgroup}
 \newcommand{\stripcell}[2]{\begingroup\setlength{\fboxsep}{1.4pt}\PLbox{#1}{\makebox[1.9em]{\strut #2}}\endgroup}
 \ifdefined\XeTeXversion
@@ -73,9 +78,23 @@
 \newcommand{\run}[1]{\textup{#1}}
 \title{Longest Zebra Paths on Seven and Eight Rows}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
 
-\newcommand{\captionline}[2]{\par\smallskip{\small\noindent\textbf{Figure #1.} #2\par}\medskip}
+\newcommand{\captionline}[2]{\par\smallskip\refstepcounter{figure}\label{fig:#1}{\small\noindent\textbf{Figure~\thefigure.} #2\par}\smallskip}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+% Shade alternate groups of ten without inserting spaces in a jump word.
+\ExplSyntaxOn
+\cs_new_protected:Npn \PLjumps #1
+ {
+  \int_step_inline:nnnn {1}{10}{\tl_count:n{#1}}
+   {
+    \int_if_odd:nTF{(##1-1)/10}
+     {\PLbox{ice}{\strut\tl_range:nnn{#1}{##1}{##1+9}}}
+     {\tl_range:nnn{#1}{##1}{##1+9}}
+   }
+ }
+\ExplSyntaxOff
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -87,6 +106,8 @@ We determine the maximum number of squares visited by a zebra path on every rect
 Kumar \cite[Fig.~14]{kumar120} gives a zebra path through 111 of the 120 squares of an \(8\times15\) board and asks whether a longer path exists. The nine holes are unavoidable. Widening the board by six columns adds exactly 48 visits, but widening it by just one adds nine. With seven rows the number of holes instead grows linearly with the width.
 
 A zebra jumps two units in one coordinate and three in the other. Segments may cross. A path visits distinct squares and has free endpoints. Write \(L_h(n)\) for the greatest number of visits on an \(h\times n\) board, counting the initial square. Allow the empty path.
+
+The six-column construction preserves the number of holes on eight rows. Table~\ref{tab:period} records the resulting period. Table~\ref{tab:small} shows why neither law extends one width further to the left.
 
 \begin{theorem}
 For \(n\ge8\), \(L_7(n)=6n\). For \(n\ge9\), the number of holes on eight rows is given by
@@ -106,6 +127,8 @@ The small widths give
 \]
 Both starting widths are least possible. Transposition preserves the answer, and every smaller nonnegative number of visits is possible.
 \end{theorem}
+\datatitle{tab:period}{First array of Theorem~1. Minimum holes on eight rows for \(n\ge9\).}
+\datatitle{tab:small}{Second array of Theorem~1. Maximum visits at widths 0 through 8.}
 
 \begin{theorem}
 Let \(n\ge10\) and \(q=\lfloor(n-10)/6\rfloor\). On \(7\times n\) there are at least \(2^{6q}\) longest paths with the same ordered endpoints and pairwise different sets of visited squares.
@@ -130,7 +153,7 @@ At \(2t\) visits each successive pair \(1,2\), then \(3,4\), and so on, uses exa
 where \(\bullet\) denotes a mark and \(k\) counts the marks of the second visit's colour. If the marks are equally split between the colours, \(k=t/2\). In particular \emph{two distinct balanced covers of the same size \(t\) rule out \(2t\) visits}. The same visits would exhaust both covers, forcing the two sets of marked squares to coincide.
 
 \paragraph{Seven rows.}
-Mark C, D and E, the rows deleted in \cite[Theorem~6(i)]{yow}. The remaining rows form two pairs too far apart to communicate, and there are no jumps within either pair. The \(3n\) marks have both colours, giving \(6n\) in place of the deletion bound \(6n+1\). At equality the only jump with both ends marked is between C and E. It starts at visit \(2k\), hence at \(3n\) for even \(n\). Read C from left to right, D from right to left and E from left to right. This list alternates colours from even, so at odd widths there is one extra even mark. The jump then starts at \(3n-1\) from an even start and \(3n+1\) from an odd start. For example the \(7\times9\) path on page~6 begins at F0 and jumps from E0 to C3 at visits 28 and 29. Reversing it moves that jump to visits 26 and 27.
+Mark C, D and E, the rows deleted in \cite[Theorem~6(i)]{yow}. The remaining rows form two pairs too far apart to communicate, and there are no jumps within either pair. The \(3n\) marks have both colours, giving \(6n\) in place of the deletion bound \(6n+1\). At equality the only jump with both ends marked is between C and E. It starts at visit \(2k\), hence at \(3n\) for even \(n\). Read C from left to right, D from right to left and E from left to right. This list alternates colours from even, so at odd widths there is one extra even mark. The jump then starts at \(3n-1\) from an even start and \(3n+1\) from an odd start. For example the \(7\times9\) path in Table~\ref{tab:paths} begins at F0 and jumps from E0 to C3 at visits 28 and 29. Reversing it moves that jump to visits 26 and 27.
 
 \paragraph{The corner obstruction.}
 At widths 5 and 7 take the eight odd squares in the four corner \(2\times2\) blocks. Each has degree two. One neighbour is D1 or D3 at width 5, and D3 at width 7. Each central square can serve at most two of the eight as internal visits, allowing four at width 5 and two at width 7. There are 9 and 16 other odd squares, respectively. A path of 30 or 40 visits has just one odd endpoint. It could use at most
@@ -150,7 +173,7 @@ Restore the squares in C and F with column residue 0 or 2 modulo 6. The retained
 \[
  0,2,\;6,8,\;\ldots,\;6k,6k+2\qquad\text{and}\qquad 1,n-2 .
 \]
-We have deleted \(s=4n-4k-8\) squares. The benefit of restoring vertices is that their edges close cycles, so they merge fewer components than a forest with the same number of edges would.
+We have deleted \(s=4n-4k-8\) squares. The restored vertices close cycles, so their edges merge fewer components than the same number of edges in a forest. Figure~\ref{fig:1} shows the gain for \(k=2\).
 
 \input{ladders}
 \captionline{1}{The remaining graph for \(8\times15\). Grey squares are deleted. Two ten-square ladders, four single edges and 48 isolated squares give 54 components after 44 deletions. The path misses at least \(54-44-1=9\) squares. Crossings of line segments are not vertices.}
@@ -161,11 +184,12 @@ The four remaining C and F squares attach singly to outer squares at columns \(4
 \[
  c=(8n-s)-2(4k+1)-4=4n-4k+2=s+10 .
 \]
-Deletion forces nine holes. The starting paths on page~6 attain this bound at widths 9 and 15. The insertion on page~5 then gives all larger widths in this class.
+Deletion forces nine holes. The paths in Table~\ref{tab:paths} attain this bound at widths 9 and 15. The insertion in Section~5 covers all larger widths in this class.
 
 \newpage
 \section{Eight holes and the short boards}
-For \(n\ge8\) with \(n\equiv2,4\pmod6\), mark D and E and the following residues of the column number. Leave B and G unmarked.
+For \(n\ge8\) with \(n\equiv2,4\pmod6\), mark D and E and the squares in Table~\ref{tab:res}.
+\datatitle{tab:res}{Additional marks by column residue modulo six. B and G have none.}
 \[
 \begin{array}{c|cc}
  n\bmod6 & \mathrm{C},\mathrm{F} & \mathrm{A},\mathrm{H}\\ \hline
@@ -173,29 +197,31 @@ For \(n\ge8\) with \(n\equiv2,4\pmod6\), mark D and E and the following residues
  4&0,3,4,5&4,5
 \end{array}
 \]
-In C and F the two unmarked residues are consecutive, so no CF jump avoids the marks. A jump from either residue to A or H changes column by three and ends at a mark. Each full six columns contributes 24 marks. The final two or four columns add 4 or 12, giving \(4n-4\) in total, equally divided between the colours by row reflection. Hence at least eight holes are necessary.
+In C and F the two unmarked residues are consecutive. No CF jump avoids the marks, and a jump from either residue to A or H changes column by three and ends at a mark. Each full six columns contributes 24 marks and the last two or four add 4 or 12. Row reflection splits the \(4n-4\) marks equally between colours, forcing eight holes. Figure~\ref{fig:2} forces a ninth at width 8.
 
 \input{covers}
-\captionline{2}{Two covers on \(8\times8\). Each has 28 marks and 14 of each colour. D1, outlined in both diagrams, belongs only to the first cover. A path of 56 visits would have to use both covers in exactly the same positions. This proves the upper bound 55.}
+\captionline{2}{The two \(8\times8\) covers have 14 marks of each colour. A path of 56 visits would use both covers at the same positions, yet only the first contains the outlined D1. Thus 55 is an upper bound.}
 
 \paragraph{Widths 1 to 4.}
 For both heights no jump fits at width 1 or 2. At width 3 a nontrivial path alternates columns 0 and 2 with row step three of constant sign, so has at most three visits. At width 4 on eight rows, row parity toggled in columns 1 and 2 is invariant. Each class of 16 has six degree-one squares in columns 1 and 2 in rows A, B, C, F, G, H. At most two can occur, giving 12 visits. This also bounds the embedded seven-row board.
 
 \paragraph{The remaining eight-row cases.}
-At width 6 the basic deletion gives 41. At width 7 mark the middle three columns to get 48. At width 5 delete D and E. Besides twelve isolated squares there remain exactly the four paths
+At width 6 the basic deletion gives 41. At width 7 mark the middle three columns to get 48. At width 5 deleting D and E leaves twelve isolated squares and the four paths in Table~\ref{tab:four}.
+\datatitle{tab:four}{Nontrivial components after deleting the two middle rows at width 5.}
 \[
  \begin{array}{cc}
  \text{A0 C3 F1 H4} & \text{A4 C1 F3 H0}\\
  \text{A1 C4 F2 C0 A3}&\text{H1 F4 C2 F0 H3}.
  \end{array}
 \]
-Deletion gives at most 35. Equality omits five isolated squares. Each of the four paths is intact, and each deleted square is flanked by undeleted visits. By row reflection take both endpoints even. The odd H0 and H4 must both join E2. Thus neither odd B0 nor odd B4 can occur, since each needs both its neighbours, including E2.
+The bound is 35. Equality omits five isolated squares. All four paths stay intact and visits to D or E are flanked by undeleted visits. Reflect rows to make both endpoints even. Then H0 and H4, both odd, fill E2. This rules out B0 and B4, both odd with E2 among their two neighbours.
 
 The odd ends A1 and A3 force D3 and D1. Since the interiors of the four paths are full, D3 and D1 must continue to G1 and G3 respectively. These odd squares force E4 and E0. The other neighbour of E4 is B2 or H2. Either is odd and must continue to E0, closing a cycle through the path from A1 to A3. This proves the bound 34.
 
 \newpage
 \section{A six-column insertion}
-Section~6 lists paths through width 15 on seven rows and 17 on eight. The last six at each height share a pattern. Cut just before column \(b\), where
+The last six paths of each height in Table~\ref{tab:paths} admit the cuts in Table~\ref{tab:b}.
+\datatitle{tab:b}{First column \(b\) to the right of each cut.}
 \[
 \begin{array}{c|rrrrrr}
  7\text{ rows, width}&10&11&12&13&14&15\\
@@ -204,28 +230,29 @@ Section~6 lists paths through width 15 on seven rows and 17 on eight. The last s
  b&7&8&6&7&7&6
 \end{array}
 \]
-Pair the rows by \(\pi=(\mathrm{A}\,\mathrm{C})(\mathrm{B}\,\mathrm{D})(\mathrm{E}\,\mathrm{G})\), adding \((\mathrm{F}\,\mathrm{H})\) on eight rows. For each path, the \emph{entire} set of jumps crossing the cut, ignoring direction, is
+Pair the rows by \(\pi=(\mathrm{A}\,\mathrm{C})(\mathrm{B}\,\mathrm{D})(\mathrm{E}\,\mathrm{G})\), adding \((\mathrm{F}\,\mathrm{H})\) on eight rows. The \emph{entire} set of undirected crossings is
 \[
  (r,j)\longleftrightarrow(\pi(r),j+3),\qquad b-3\le j<b,
 \]
 for \(r\) in the paired rows only. There are 18 or 24 such jumps.
 
-Insert six columns at \(b\), shifting the right side by \(u=(0,6)\). For a crossing with left and right ends \(L,R\), join \(L\) to \(R+u\) by \(L,R,L+u,R+u\), reversing the list if necessary. All three jumps change column by three and row by two.
+Insert six columns at \(b\), shifting the right side by \(u=(0,6)\). For a crossing with left and right ends \(L,R\), join \(L\) to \(R+u\) by \(L,R,L+u,R+u\), reversing the list if necessary. Each jump still changes column by three and row by two (Figure~\ref{fig:3}).
 \input{insert}
 \captionline{3}{On \(8\times12\) the path jumps from D7 to B4. After shifting the right side, this becomes D13, B10, D7, B4. Only the last jump crosses the original cut.}
 
 The old right ends fill the first three new columns of the paired rows, the shifted left ends the next three, each exactly once. The same crossings remain at \(b\). Each repetition adds 36 or 48 visits, matching the bounds. Widths 7 and 8 show the respective thresholds are sharp. Prefixes give the shorter paths. This proves Theorem~1.\qed
 
 \paragraph{Independent choices.}
-On seven rows start at width \(n-6q\). Each inserted column has a B visit and an unused F square. Both neighbours of each new B are in D, and further insertions preserve this property because BD crossings only acquire alternating B and D visits. The old endpoints stay outside the inserted columns.
+On seven rows start at width \(n-6q\). Each inserted column has a B visit and an unused F square. Both neighbours of each new B are in D, and further insertions preserve this property because BD crossings only acquire alternating B and D visits. The endpoints stay outside the strip.
 \input{switch}
 \captionline{4}{Visits 127--129 on \(7\times40\). Between D22 and D16, B19 can be replaced by F19.}
 
-Switch B to F in any subset of the \(6q\) new columns. All jumps remain legal and the chosen subset can be read from the visited set. This proves Theorem~2. At width 40 the width-10 path gives \(2^{30}=1\,073\,741\,824\) such sets, all from B0 to F1.\qed
+As in Figure~\ref{fig:4}, switch B to F in any subset of the \(6q\) new columns. All jumps remain legal and the chosen subset can be read from the visited set. This proves Theorem~2. At width 40 the width-10 path gives \(2^{30}=1\,073\,741\,824\) such sets, all from B0 to F1.\qed
 
 \newpage
 \section{Starting paths}
-Each line gives a width, a starting square and a word of jumps. Continue on indented lines. A dash means no jumps. Positive row changes point down.
+Decode the words of Table~\ref{tab:paths} using Table~\ref{tab:key}. Continue on indented lines. A dash means no jumps.
+\datatitle{tab:key}{Displacements by digit. Positive row changes point down.}
 \[
 \begin{array}{c|rrrrrrrr}
 \text{digit}&0&1&2&3&4&5&6&7\\ \hline
@@ -235,11 +262,12 @@ Each line gives a width, a starting square and a word of jumps. Continue on inde
 \]
 For example, \(12\) from A0 gives A0, D2, G0. Accumulate the jumps from each start and check the bounds, distinctness and count. For each cut in Section~5 record every jump with one column below \(b\) and the other at least \(b\), writing the left square first. Compare this list up to order with the displayed crossings.
 
-\medskip\noindent\textbf{Seven rows}
+\datatitle{tab:paths}{Width, start and jumps. Shading alternates every ten digits on each line.}
+\noindent\textbf{Seven rows}\par\smallskip
 \begingroup\fontsize{8.15}{9.6}\selectfont
 \input{seven}
 \endgroup
-\noindent\textbf{Eight rows}
+\smallskip\noindent\textbf{Eight rows}\par\smallskip
 \begingroup\fontsize{8.15}{9.6}\selectfont
 \input{eight}
 \endgroup
@@ -250,16 +278,27 @@ For example, \(12\) from A0 gives A0, D2, G0. Accumulate the jumps from each sta
 
 Mohd Yusof, Ong and Wong \cite[Theorem~6(i)]{yow} exclude full tours on seven and eight rows. In the range where the width is at least the height, their component counts already force at least \(n-1\) and five holes, respectively. On seven rows the two-colour argument recovers the last hole. On eight rows the deletion depends on which columns are retained, and two residue classes use balanced covers instead.
 
-Jelliss \cite{jelliss} records an open path of 54 moves on \(8\times8\), hence 55 squares. Kumar \cite[Figs.~8, 9 and 12]{square} reports the two starting-colour values on \(7\times7\) and 55 on \(8\times8\). The two-cover argument in Figure~2 certifies the latter value. The ladder count in Figure~1 settles the \(8\times15\) question of \cite[Fig.~14]{kumar120} and gives 159 visits at width 21. Earlier studies of five and nine rows listed in \cite{square} may also cover some transposed short boards.
+Jelliss \cite{jelliss} records an open path of 54 moves on \(8\times8\), hence 55 squares. Kumar \cite[Figs.~8, 9 and 12]{square} reports the two starting-colour values on \(7\times7\) and 55 on \(8\times8\). The two-cover argument in Figure~\ref{fig:2} certifies the latter value. The ladder count in Figure~\ref{fig:1} settles the \(8\times15\) question of \cite[Fig.~14]{kumar120} and gives 159 visits at width 21. Earlier studies of five and nine rows listed in \cite{square} may also cover some transposed short boards.
 
-The definition of a path follows \cite{four}. The marking argument and insertion method build on \cite{six}. There the different constructions can share a fixed set of holes. Here it is the set itself that varies.
+The definition of a path follows \cite{four}. The marking argument and insertion method build on \cite{six}.
+
+\section*{Concluding remarks}
+
+On six rows one can vary the route while keeping the holes fixed \cite{six}. On seven rows every new column contributes a choice of hole. On eight rows the insertion fills all six new columns, leaving the nine holes of the \(8\times15\) example unchanged up to translation of the right part.
 
 \section*{Verification}
 
-Section~6 contains all the finite data for the starting paths. In the accompanying \texttt{paths} directory, \texttt{python seven.py} and \texttt{python verify.py} check the coordinate lists and test the constructions without a search solver. Run \texttt{python construct.py 7 40 --mask 16384} for the single switch in Figure~4. The Lean~4.36.0 proof gives the maxima, least starting widths, both orientations, the marked positions on seven rows and the family of distinct sets. Its statements in \texttt{Statement.lean} use injective paths with consecutive squared distance 13. The \href{https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.2}{source archive} includes the path data, programs and Lean proofs.
+Search supplied the paths in Table~\ref{tab:paths}. The script \mbox{\texttt{paper/readback.py}} compares the printed words with the coordinates. In \texttt{paths/}, run \texttt{seven.py} and \texttt{verify.py} to check \texttt{seven.txt} and \texttt{eight.txt} without a solver. For Figure~\ref{fig:4} run \mbox{\texttt{python construct.py 7 40 -{}-mask 16384}}.
+
+The Lean~4.36.0 proof gives the maxima, least starting widths, both orientations, the marked positions on seven rows and the family of distinct sets. Its statements in \texttt{Statement.lean} use injective paths with consecutive squared distance 13.
+
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.3}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation and set the verification requirements. AI systems in OpenAI Codex reviewed prior work, developed the proofs, performed the computations, wrote the formalization and drafted the paper.
 
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
@@ -467,31 +506,31 @@ Q}
 
 
 ===== eight.tex =====
-\begin{verbatim}
- 1 A0  -
- 2 A0  -
- 3 A0  12
- 4 A1  14127472146
- 5 G2  561412752050550205275036502572141
- 6 A1  0305630361414613560256310527520653165023
- 7 G0  60356025712467214276431613467272471246135602360
- 8 G7  563412714570235057124641712457023605054217502414671242
- 9 F6  64320506411436365020754216164127543167242176431065236410643171
-10 G9  56343107442057227570136505341272705246702542170572502571243636141467020
-11 A9  34310764341271746341175024357205272707543207050563431360750272435602570142467020
-12 B10 34317065343107053570243560702343607143467013
-       43560713447072432727075432070653420774341701
-13 B11 341065343060634320707543414127070535702453141707
-       543207065327743421617054207534205272707643431070
-14 A7  3417134270705056313434670722447070234356072357017503
-       056343307075434217054207602724345707032436064350707
-15 G1  7077434313607064343170714343560700543431070635435070712
-       5243560701343477134270705054342071434670702543417071243
-16 B2  217070552342757070134350643507071413663434310707414532570142
-       70764343412760702435702435607072721464343207053460716124343
-17 A1  0707023434570707214354317634217070653164234367017146434341707234
-       2707075434320707050563134345707124346014356070712461354330705342
-\end{verbatim}
+\begingroup\ttfamily\setlength{\fboxsep}{0pt}\offinterlineskip
+\hbox{\strut \PLpaint{sea}{~1~A0~}~\PLjumps{-}}
+\hbox{\strut \PLpaint{sea}{~2~A0~}~\PLjumps{-}}
+\hbox{\strut \PLpaint{sea}{~3~A0~}~\PLjumps{12}}
+\hbox{\strut \PLpaint{sea}{~4~A1~}~\PLjumps{14127472146}}
+\hbox{\strut \PLpaint{sea}{~5~G2~}~\PLjumps{561412752050550205275036502572141}}
+\hbox{\strut \PLpaint{sea}{~6~A1~}~\PLjumps{0305630361414613560256310527520653165023}}
+\hbox{\strut \PLpaint{sea}{~7~G0~}~\PLjumps{60356025712467214276431613467272471246135602360}}
+\hbox{\strut \PLpaint{sea}{~8~G7~}~\PLjumps{563412714570235057124641712457023605054217502414671242}}
+\hbox{\strut \PLpaint{sea}{~9~F6~}~\PLjumps{64320506411436365020754216164127543167242176431065236410643171}}
+\hbox{\strut \PLpaint{sea}{10~G9~}~\PLjumps{56343107442057227570136505341272705246702542170572502571243636141467020}}
+\hbox{\strut \PLpaint{sea}{11~A9~}~\PLjumps{34310764341271746341175024357205272707543207050563431360750272435602570142467020}}
+\hbox{\strut \PLpaint{sea}{12~B10}~\PLjumps{34317065343107053570243560702343607143467013}}
+\hbox{\strut ~~~~~~~\PLjumps{43560713447072432727075432070653420774341701}}
+\hbox{\strut \PLpaint{sea}{13~B11}~\PLjumps{341065343060634320707543414127070535702453141707}}
+\hbox{\strut ~~~~~~~\PLjumps{543207065327743421617054207534205272707643431070}}
+\hbox{\strut \PLpaint{sea}{14~A7~}~\PLjumps{3417134270705056313434670722447070234356072357017503}}
+\hbox{\strut ~~~~~~~\PLjumps{056343307075434217054207602724345707032436064350707}}
+\hbox{\strut \PLpaint{sea}{15~G1~}~\PLjumps{7077434313607064343170714343560700543431070635435070712}}
+\hbox{\strut ~~~~~~~\PLjumps{5243560701343477134270705054342071434670702543417071243}}
+\hbox{\strut \PLpaint{sea}{16~B2~}~\PLjumps{217070552342757070134350643507071413663434310707414532570142}}
+\hbox{\strut ~~~~~~~\PLjumps{70764343412760702435702435607072721464343207053460716124343}}
+\hbox{\strut \PLpaint{sea}{17~A1~}~\PLjumps{0707023434570707214354317634217070653164234367017146434341707234}}
+\hbox{\strut ~~~~~~~\PLjumps{2707075434320707050563134345707124346014356070712461354330705342}}
+\endgroup
 
 
 ===== insert.tex =====
@@ -848,25 +887,25 @@ Q}
 
 
 ===== seven.tex =====
-\begin{verbatim}
- 1 A0  -
- 2 A0  -
- 3 A0  12
- 4 F2  57214741275
- 5 F4  5274163631636305722750363613
- 6 F0  61472055025712461416421752052750361
- 7 G1  74714205057241724713460531641630350630
- 8 F1  61643174207532705054217471245005257024713460143
- 9 F0  61643161641275236416317634277125521752075236064316721
-10 B0  10753270636431470143460632570053270542075327063643146016432
-11 B10 23460143460713436703643146016432500753501643417063431417065242070
-12 B0  10705432707534207063643257072430570053420705435070272435057016434171343
-13 F11 54327701434367016534314170752346006433075327075342070753430570164135431670141
-14 F10 643257071243460713435631670144327070543427
-       70164135431417075342070753432707054350701
-15 B12 136502543257070254314707234507024507105723434
-       77072723452076335701750274135432707532560701
-\end{verbatim}
+\begingroup\ttfamily\setlength{\fboxsep}{0pt}\offinterlineskip
+\hbox{\strut \PLpaint{sea}{~1~A0~}~\PLjumps{-}}
+\hbox{\strut \PLpaint{sea}{~2~A0~}~\PLjumps{-}}
+\hbox{\strut \PLpaint{sea}{~3~A0~}~\PLjumps{12}}
+\hbox{\strut \PLpaint{sea}{~4~F2~}~\PLjumps{57214741275}}
+\hbox{\strut \PLpaint{sea}{~5~F4~}~\PLjumps{5274163631636305722750363613}}
+\hbox{\strut \PLpaint{sea}{~6~F0~}~\PLjumps{61472055025712461416421752052750361}}
+\hbox{\strut \PLpaint{sea}{~7~G1~}~\PLjumps{74714205057241724713460531641630350630}}
+\hbox{\strut \PLpaint{sea}{~8~F1~}~\PLjumps{61643174207532705054217471245005257024713460143}}
+\hbox{\strut \PLpaint{sea}{~9~F0~}~\PLjumps{61643161641275236416317634277125521752075236064316721}}
+\hbox{\strut \PLpaint{sea}{10~B0~}~\PLjumps{10753270636431470143460632570053270542075327063643146016432}}
+\hbox{\strut \PLpaint{sea}{11~B10}~\PLjumps{23460143460713436703643146016432500753501643417063431417065242070}}
+\hbox{\strut \PLpaint{sea}{12~B0~}~\PLjumps{10705432707534207063643257072430570053420705435070272435057016434171343}}
+\hbox{\strut \PLpaint{sea}{13~F11}~\PLjumps{54327701434367016534314170752346006433075327075342070753430570164135431670141}}
+\hbox{\strut \PLpaint{sea}{14~F10}~\PLjumps{643257071243460713435631670144327070543427}}
+\hbox{\strut ~~~~~~~\PLjumps{70164135431417075342070753432707054350701}}
+\hbox{\strut \PLpaint{sea}{15~B12}~\PLjumps{136502543257070254314707234507024507105723434}}
+\hbox{\strut ~~~~~~~\PLjumps{77072723452076335701750274135432707532560701}}
+\endgroup
 
 
 ===== switch.tex =====

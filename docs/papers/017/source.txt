@@ -36,11 +36,43 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{017}
-\newcommand{\PLversion}{1.0.4}
-\hypersetup{pdftitle={Uniqueness at the First Mills Number on Fourteen Vertices},pdfauthor={Troy Valiyaparampil},pdfsubject={Project Lemma Problem 017, version 1.0.4},pdfkeywords={Mills numbers, fractional matchings, intersecting hypergraphs, covering designs, 05B40, 05C65}}
+\newcommand{\PLversion}{1.0.5}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLcream{0.9804 0.9098 0.7216}
+\def\PLwhite{1 1 1}
+\def\PLice{0.9451 0.9569 0.9608}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{cream}{HTML}{F9E8B8}
+\definecolor{ice}{HTML}{F1F4F5}
+\fi
+\hypersetup{pdftitle={Uniqueness at the First Mills Number on Fourteen Vertices},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Uniqueness of the Barker support and all attaining weights at the first Mills number on fourteen vertices.},
+  pdfkeywords={intersecting hypergraphs, fractional matchings, covering designs, Mills numbers, MSC 05B40, 05C65}}
 \title{Uniqueness at the First Mills Number\\on Fourteen Vertices}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -48,10 +80,10 @@ The largest fractional matching mass of an intersecting hypergraph on fourteen v
 \end{abstract}
 \PLsubjects{intersecting hypergraphs, fractional matchings, covering designs, Mills numbers}{05B40, 05C65}
 
-\section{The equality question}
+\section{Related work and the equality question}
 Let \(V\) have fourteen elements. An intersecting support \(\mathcal S\) consists of distinct nonempty subsets of \(V\), every two of which intersect. Assign each member \(A\) a positive real weight \(w_A\). Write \(\ell_v=\sum_{A\ni v}w_A\) for the load at \(v\). Zero-weight edges can be discarded and repeated incidence patterns can be merged by adding their weights. We allow isolated vertices. A vertex permutation acts on all edges simultaneously.
 
-For a probability distribution on the edges, the least possible maximum load is the first Mills number \(M_1(14)\) \cite{mills,gk}. The equivalent unit-capacity problem maximizes the sum of the weights subject to \(\ell_v\le1\) for every \(v\). Hall, Horsley and Stinson give the same formulation for the data limit in all-to-all comparison and characterize equality in two families of projective-plane parameters \cite{hhs}. F\"uredi's conjecture on \(q^2+q+2\) vertices predicts the optimal value for a different family \cite{furedi90,furedi94}. At \(q=3\), the exact values \(M_1(14)=7/23\) and \(23/7\) for the unit-capacity maximum were proved in Project Lemma 001 \cite{lemma001}. The earlier Lean declarations are \texttt{L14.mills\_eq\_seven\_twentyThree} and \texttt{L14.fractional\_matching\_maximum}.
+For a probability distribution on the edges, the least possible maximum load is the first Mills number \(M_1(14)\) \cite{mills,gk}. The equivalent unit-capacity problem maximizes the sum of the weights subject to \(\ell_v\le1\) for every \(v\). Hall, Horsley and Stinson give the same formulation for the data limit in all-to-all comparison and characterize equality in two families of projective-plane parameters \cite{hhs}. F\"uredi's conjecture on \(q^2+q+2\) vertices predicts the optimal value for a different family \cite{furedi90,furedi94}. At \(q=3\), the exact values \(M_1(14)=7/23\) and \(23/7\) for the unit-capacity maximum were proved in Project Lemma 001 \cite{lemma001}.
 
 Barker exhibited a covering of 69 points by fourteen 21-subsets in 2008 \cite{barker}. Represent each point by the indices of the blocks through it. The fourteen resulting patterns, with multiplicities \(m_A\), give an optimal weighting \(m_A/21\). We ask which other weighted supports attain equality. Write \(\mathcal B\) for the support of Barker's patterns in the numbering of Project Lemma 001.
 
@@ -77,15 +109,31 @@ Let \(N>0\) points have positive integer multiplicities on their distinct inters
 Divide the multiplicities by \(N\) to obtain probability weights. The pattern of Barker multiplicity five then has integer multiplicity \(5N/69\). Since \(5\) and \(69\) are coprime, \(69\) divides \(N\). All the other multiplicities follow from the same permutation. Replicating each point in the original covering \(k\) times gives the converse, using its pair coverage and its fourteen block sizes \(21k\). Once the block labels agree, the two point sets for each pattern have equal size. Bijections within these disjoint sets give a permutation of the points. In particular, the fourteen-block covering at \((69,21,2)\) is unique up to permutations of blocks and points.
 \end{proof}
 
+\section*{Concluding remarks}
+The sparse argument finds a copy of Barker's covering. It is the strict
+price test that makes it unique on the original support. For instance,
+the transversal in Figure~\ref{fig:transversal} has price \(5+5+5+6=21\),
+whereas every compatible extra edge costs at least \(24\). Equality
+leaves no mass for such an edge.
+
 \section*{Verification}
+
+The two normalizations in \cite{lemma001} correspond to the declarations
+\texttt{L14.mills\_eq\_seven\_twentyThree} and
+\texttt{L14.fractional\_matching\_maximum}.
 
 The main Lean declaration \texttt{Mills017.barker\_unique} quantifies over the full finite support and arbitrary real weights. The import of \texttt{L14.sparse} preserves mass and bounds each new load by its original load. The implementation uses a sparse Barker copy to build the strict dual certificate on the original support. Its exact inverse-incidence calculation recovers all fourteen weights. The probability and integer multiplicity formulations use the same physical incidence sums. The transitive axiom audit admits propositional extensionality, classical choice, and quotient soundness. The separate integer checker shares the canonical witness table for comparison and constructs its own projective plane, mask enumeration and exact linear solve.
 
-The \href{https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.1/problems/017-mills-14-extremizers}{version 1.0.1 source tree} and
-\href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.4}{release} contain the manuscript, proof, theorem contracts and replay instructions. Barker's construction is available from the archived La Jolla Coverings Repository \cite{barker}.
+The \href{https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.5/problems/017-mills-14-extremizers}{tagged source} includes the proof,
+contracts and replay instructions. The archived La Jolla Coverings
+Repository records Barker's construction \cite{barker,gordon}.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed the equality argument, implemented the computations, formalized the result and drafted the paper. Separate Codex sessions checked the argument and the scope of the formal theorem.
 
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
@@ -105,13 +153,13 @@ Summing the loads on an edge $A$ gives the exact identity
 \end{equation}
 The last sum is nonnegative. The cap rules out ranks below four, bounds the weight of a four-edge by $5$, and bounds the weight of a five-edge by $9$.
 
-Let $F$ be the family of four-edges, let $G=\mathcal S\setminus F$, and let $t=|F|$. Put
+Call edges of size at least five high. Let $F$ be the family of four-edges, let $G=\mathcal S\setminus F$, and let $t=|F|$. Put
 \[
  H=\sum_{A\in G}w_A,\qquad
  E=\sum_{A\in G}(|A|-4)w_A,\qquad
  S=\sum_{x\in V}(21-\ell_x)=18-E.
 \]
-Thus $0\le H\le E\le18$. The four-edge mass is at least $51$, so $11\le t\le14$. Write $\delta_A=5-w_A$ for $A\in F$, and put $D=\sum_{A\in F}\delta_A=5t-69+H$. Each vertex has load at least $21-S=3+E>H$, so its four-edge degree $d_x$ is positive. On a four-edge, \eqref{eq:017-overlap} bounds the overlap sum by $3\delta_A$.
+Thus $0\le H\le E\le18$. The four-edge mass is at least $51$, so $11\le t\le14$. To measure how far the four-edges fall short of their individual cap, write $\delta_A=5-w_A$ for $A\in F$, and put $D=\sum_{A\in F}\delta_A=5t-69+H$. Each vertex has load at least $21-S=3+E>H$, so its four-edge degree $d_x$ is positive. On a four-edge, \eqref{eq:017-overlap} bounds the overlap sum by $3\delta_A$.
 
 \subsection{The total deficit and the outside vertices}
 
@@ -175,10 +223,64 @@ Label the symbols in each group by $0,1,2$. On any two groups the nine transvers
  (i,j,i+j,j-i),\qquad i,j\in\mathbb F_3.
 \]
 
-In the mask numbering of the next section, the four alphabets in order are
+This describes the split-point construction of the Barker support. For a direct geometric realization, take the projective plane over $\mathbb F_3$ and split the point $[1:0:0]$ into $x,y$. The four lines through that point give the four groups after removing the point. The remaining nine lines have equations $X+iY+jZ=0$ and are transversals of these groups. They meet pairwise in one vertex outside the split point. With the distinguished group ordered fourth, the preceding normalization gives the displayed array. Adjoin both $x,y$ to three groups for the high edges, and adjoin each of $x,y$ separately to the fourth group for the bad edges.
+
+In the mask numbering of the next section, the four alphabets in Figure~\ref{fig:transversal} are
 $(4,10,8)$, $(3,6,9)$, $(12,2,1)$ and $(5,11,7)$, indexed from zero.
 
-This describes the split-point construction of the Barker support. For a direct geometric realization, take the projective plane over $\mathbb F_3$ and split the point $[1:0:0]$ into $x,y$. The four lines through that point give the four groups after removing the point. The remaining nine lines have equations $X+iY+jZ=0$ and are transversals of these groups. They meet pairwise in one vertex outside the split point. With the distinguished group ordered fourth, the preceding normalization gives the displayed array. Adjoin both $x,y$ to three groups for the high edges, and adjoin each of $x,y$ separately to the fourth group for the bad edges.
+\par\medskip\noindent
+\begin{minipage}{\linewidth}\small\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(450,107)
+\PLat{71}{99}{Inputs \((i,j)\)}
+\PLat{175}{99}{Outputs \((i+j,j-i)\)}
+\PLat{339}{99}{The corresponding transversal}
+\PLbar{235}{5}{1}{96}{ice}
+\PLbar{41}{32}{83}{23}{ice}
+\PLbar{41}{55}{83}{23}{ice}
+\PLbar{41}{9}{83}{23}{ice}
+\PLbar{97}{32}{27}{23}{cream}
+\PLbar{132}{32}{96}{23}{ice}
+\PLbar{132}{55}{96}{23}{ice}
+\PLbar{132}{9}{96}{23}{ice}
+\PLbar{196}{32}{32}{23}{cream}
+\PLat{54}{67}{\((0,0)\)}
+\PLat{148}{67}{\((0,0)\)}
+\PLat{82}{67}{\((0,1)\)}
+\PLat{180}{67}{\((1,1)\)}
+\PLat{110}{67}{\((0,2)\)}
+\PLat{212}{67}{\((2,2)\)}
+\PLat{54}{44}{\((1,0)\)}
+\PLat{148}{44}{\((1,2)\)}
+\PLat{82}{44}{\((1,1)\)}
+\PLat{180}{44}{\((2,0)\)}
+\PLat{110}{44}{\PLpaint{hot}{\((1,2)\)}}
+\PLat{212}{44}{\PLpaint{hot}{\((0,1)\)}}
+\PLat{54}{21}{\((2,0)\)}
+\PLat{148}{21}{\((2,1)\)}
+\PLat{82}{21}{\((2,1)\)}
+\PLat{180}{21}{\((0,2)\)}
+\PLat{110}{21}{\((2,2)\)}
+\PLat{212}{21}{\((1,0)\)}
+
+\PLat{274}{86}{\(T_1\)}\PLat{321}{86}{\(T_2\)}\PLat{368}{86}{\(T_3\)}\PLat{415}{86}{\(O\)}
+\put(0,0){\PLpaint{sea}{\linethickness{1.1pt}\qbezier(274,44)(297.5,32.5)(321,21)}}\put(0,0){\PLpaint{sea}{\linethickness{1.1pt}\qbezier(321,21)(344.5,44)(368,67)}}\put(0,0){\PLpaint{sea}{\linethickness{1.1pt}\qbezier(368,67)(391.5,55.5)(415,44)}}
+\PLat{274}{67}{\(4\)}
+\PLdot{274}{44}{sea}{16}\PLat{274}{44}{\PLpaint{white}{\(10\)}}
+\PLat{274}{21}{\(8\)}
+\PLat{321}{67}{\(3\)}
+\PLat{321}{44}{\(6\)}
+\PLdot{321}{21}{sea}{16}\PLat{321}{21}{\PLpaint{white}{\(9\)}}
+\PLdot{368}{67}{sea}{16}\PLat{368}{67}{\PLpaint{white}{\(12\)}}
+\PLat{368}{44}{\(2\)}
+\PLat{368}{21}{\(1\)}
+\PLat{415}{67}{\(5\)}
+\PLdot{415}{44}{sea}{16}\PLat{415}{44}{\PLpaint{white}{\(11\)}}
+\PLat{415}{21}{\(7\)}
+\end{picture}
+\figtitle{fig:transversal}{The cell \((1,2)\) gives \((1,2,0,1)\), hence the vertices
+\(10,9,12,11\). The outside triple \(O\) receives the two split vertices separately.}
+\end{minipage}
 
 The loads also determine the weights on this support. Every good edge meets every other edge once. Summing its four loads in \eqref{eq:017-overlap} gives $84=69+3w_A$, so its weight is $5$. Each vertex of a high-edge group occurs in three good edges, by bijective projection onto any two groups. It lies in only one high edge and no bad edge. Its load is therefore $15$ plus the high-edge weight, so each high edge weighs $6$. Each of $x,y$ is in all three high edges and one bad edge. Its load is $18$ plus the bad-edge weight, so each bad edge weighs $3$.
 
@@ -217,13 +319,15 @@ For example, \(O\cup\{x,y\}\) meets every Barker edge. The nine transversals eac
 
 \subsection{Finite verification}
 
-In the canonical numbering of Problem~001, the Barker edge masks are
+Table~\ref{tab:masks} gives the Barker edge masks in the numbering of Problem~001.
 \[
  \begin{gathered}
  7680,\ 2209,\ 4152,\ 4544,\ 804,\ 2132,\ 1122,\\
  1164,\ 9489,\ 658,\ 2314,\ 8777,\ 12295,\ 10400.
  \end{gathered}
 \]
+\datatitle{tab:masks}{The fourteen masks. The first is \(2^{10}+2^9+2^{12}+2^{11}=7680\)
+from Figure~\ref{fig:transversal}.}
 A mask is $\sum_{v\in P}2^v$. The split vertices are $0,13$, and the outside set is $\{5,7,11\}$. To check \eqref{eq:017-strict-dual}, iterate over all integers $0\le p<2^{14}$. Retain $p$ exactly when its bitwise intersection with every listed mask is nonzero. Compute each retained price by summing the prices at set bits. The $9{,}002$ retained masks consist of the listed fourteen of price $21$ and masks of price at least $24$. This verifies the inequalities and the equality criterion using integer arithmetic.
 
 The standalone \texttt{checks/check\_barker.py} reconstructs the weighted masks from the projective plane and compares them with the canonical list under its declared relabeling. It checks all $2^{14}$ masks, recovers the weights independently by exact elimination on the incidence matrix, and enumerates the reduced orthogonal pair of Latin squares. The edge and weight corruption controls fail at the intersection and load checks, respectively. The Lean proof checks the dual condition by branching on vertices needed to meet an unsatisfied Barker edge and pruning partial masks whose price exceeds $21$. The integer check scans the full mask range directly.
@@ -265,8 +369,13 @@ The standalone \texttt{checks/check\_barker.py} reconstructs the weighted masks 
 }
 @misc{barker,
   author = {Barker, Colin}, title = {A fourteen-block covering of 69 points by 21-subsets},
-  year = {2008}, howpublished = {Entry {$C(69,21,2)$} dated 28 December 2008 in
-    D. M. Gordon's \emph{La Jolla Coverings Repository}, version 1.2.1, 2026},
+  month = {28 December}, year = {2008},
+  note = {\href{https://doi.org/10.5281/zenodo.24119701}{Entry {$C(69,21,2)$}} in D.~M. Gordon's \emph{La Jolla Coverings Repository}, version 1.2.1 \cite{gordon}}
+}
+@misc{gordon,
+  author = {Gordon, Daniel M.}, title = {{La Jolla Coverings Repository}},
+  howpublished = {Version 1.2.1}, month = {10 November}, year = {2026},
+  doi = {10.5281/zenodo.24119701},
   note = {\href{https://doi.org/10.5281/zenodo.24119701}{doi:10.5281/zenodo.24119701}}
 }
 @misc{lemma001,

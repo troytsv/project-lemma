@@ -36,17 +36,52 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{005}
-\newcommand{\PLversion}{1.0.4}
-\hypersetup{pdftitle={Twenty-Two Outcomes for Chomp on Interval-Generated Numerical Semigroups},
-  pdfauthor={Troy Valiyaparampil},
-  pdfsubject={Chomp on numerical semigroups},
-  pdfkeywords={Chomp, numerical semigroups, poset games, minimax, Lean, 91A46, 20M14}}
+\newcommand{\PLversion}{1.0.5}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+% Native XeTeX colour specials keep the figures independent of graphics packages.
+\ifdefined\XeTeXversion
+\newcommand{\PLpaint}[2]{\special{color push rgb \csname PL#1\endcsname}#2\special{color pop}}
+\newcommand{\PLbox}[2]{\begingroup\setbox0=\hbox{\kern\fboxsep #2\kern\fboxsep}%
+\rlap{\PLpaint{#1}{\vrule width\wd0 height\ht0 depth\dp0}}\box0\endgroup}
+\def\PLwhite{1 1 1}
+\def\PLsea{0.0941 0.3569 0.3804}
+\def\PLhot{0.6667 0.2235 0.1490}
+\def\PLice{0.9451 0.9569 0.9608}
+\def\PLmint{0.8039 0.9098 0.8706}
+\def\PLcream{0.9765 0.9098 0.7216}
+\else
+\usepackage{xcolor}
+\let\PLbox\colorbox
+\let\PLpaint\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{hot}{HTML}{AA3926}
+\definecolor{ice}{HTML}{F1F4F5}
+\definecolor{mint}{HTML}{CDE8DE}
+\definecolor{cream}{HTML}{F9E8B8}
+\fi
+\hypersetup{pdftitle={Twenty-Two Outcomes for Chomp on Interval-Generated Numerical Semigroups},pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Chomp on interval-generated semigroups, with winning openings and repeated position profiles for the 22 bounded entries.},
+  pdfkeywords={Chomp, numerical semigroups, poset games, minimax, proof certificates, MSC 91A46, 20M14}}
 \newcommand{\Spos}{S_{>0}}
-\newcommand{\releaseurl}{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.4}
-\newcommand{\sourceurl}{https://github.com/troytsv/project-lemma/tree/interval-semigroup-chomp-v1.0.1/problems/005-interval-semigroup-chomp}
+\newcommand{\releaseurl}{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.5}
+\newcommand{\sourceurl}{https://github.com/troytsv/project-lemma/tree/interval-semigroup-chomp-v1.0.5/problems/005-interval-semigroup-chomp}
 \title{Twenty-Two Outcomes for Chomp on\\Interval-Generated Numerical Semigroups}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{13 December 2026}
+\date{19 December 2026}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+% The same picture coordinates are used in both TeX engines.
+\newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
+\newcommand{\PLbar}[5]{\put(#1,#2){\PLpaint{#5}{\rule{#3pt}{#4pt}}}}
+\newcommand{\tile}[3]{\begingroup\setlength{\fboxsep}{2.1pt}\PLbox{#1}{\makebox[2.45em]{\strut\PLpaint{#2}{#3}}}\endgroup}
+\newcommand{\gone}[1]{\tile{ice}{gray}{#1}}
+\newcommand{\live}[1]{\tile{mint}{sea}{#1}}
+\newcommand{\late}[1]{\tile{sea}{white}{\textbf{#1}}}
+\newcommand{\hit}[1]{\tile{hot}{white}{\textbf{#1}}}
+\ifdefined\XeTeXversion\def\PLgray{0.315 0.34 0.36}\else\definecolor{gray}{HTML}{50575C}\fi
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -75,7 +110,13 @@ move \(m\) leaves the positive part of the finite Ap\'ery set
 
 For \(S=\langle8,9,10,11,12\rangle\), an opening at \(8\) leaves
 \(9,10,11,12,21,22,23\) available. The finite check shows that
-Bob's reply \(21\) leaves Alice a losing position.
+Bob's reply \(21\) in Figure~\ref{fig:board} leaves Alice a losing position.
+\begin{center}\small
+\mbox{\hit{8}\ \live{9}\ \live{10}\ \live{11}\ \live{12}\ \gone{--}\ \gone{--}\ \gone{--}}\\[3pt]
+\mbox{\gone{16}\ \gone{17}\ \gone{18}\ \gone{19}\ \gone{20}\ \late{21}\ \live{22}\ \live{23}}
+\end{center}
+\figtitle{fig:board}{Two rows of eight consecutive integers. The dashes are the gaps \(13,14,15\).
+Playing \(\mathbf8\) removes \(8\), \(16\)--\(20\) and every integer from \(24\) on. The seven survivors include Bob's reply \(\mathbf{21}\).}
 
 Garc\'{i}a-Marco and Knauer give unconditional winners for many interval
 semigroups and a general decision method
@@ -94,9 +135,8 @@ opening is legal and leaves Bob a losing position.
 \newpage
 \begin{table}[!t]
 \centering
-\caption{The bounded entries of the original Table~1 and their
-outcomes. In a Bob row, \((l,u;g)\) denotes the two window starts
-and their common length.}\label{tab:outcomes}
+\refstepcounter{table}\label{tab:outcomes}
+{\small\noindent\textbf{Table~\thetable.} Outcomes for the bounded entries of Table~1 of \cite{gmkn}. Alice's certificate is a winning opening. Bob's \((l,u;g)\) gives the two window starts and their common length.\par}\smallskip
 \begin{tabular}{rrrll}
 \hline
 \(a\)&\(k\)&Earlier bound&Outcome&Certificate \\
@@ -162,6 +202,8 @@ in which strict subsets precede their supersets. The decision rule
 is that a position loses exactly when every positive move leaves
 a winning position. The empty position loses.
 
+\newpage
+\paragraph{Why a window of length \(g\) suffices.}
 All survivors of an opening at \(y\) are at most \(y+g\).
 Consequently, from \(P(x,C)\), a move at \(y<x-g\) produces the
 full position after opening at \(y\). We check, before advancing
@@ -171,6 +213,82 @@ losing child. All other moves have \(x-g\le y\le x+g\). The proof
 reconstructs those moves and their child suffixes from the
 generators, checks the proposed labels, and checks the label of the
 full position at each legal opening in the prefix.
+
+For \((8,4)\), the gaps are \(1,\ldots,7,13,14,15\).
+Figure~\ref{fig:repeat} aligns the two windows. The first new comparison is between rows 57 and 73.
+\begin{center}
+\small\setlength{\unitlength}{1pt}
+\begin{picture}(454,100)
+\PLat{26}{85}{First}\PLat{26}{64}{Second}
+\PLbar{55}{77}{355}{16}{ice}\PLbar{55}{56}{355}{16}{ice}
+\PLbar{272}{56}{18}{37}{mint}
+\PLat{433}{85}{\PLpaint{hot}{\(\mathbf{57}\)}}
+\PLat{433}{64}{\PLpaint{hot}{\(\mathbf{73}\)}}
+\PLbar{416}{56}{1}{37}{hot}
+\PLat{65}{85}{42}
+\PLat{65}{64}{58}
+\PLat{89}{85}{43}
+\PLat{89}{64}{59}
+\PLat{113}{85}{44}
+\PLat{113}{64}{60}
+\PLat{137}{85}{45}
+\PLat{137}{64}{61}
+\PLat{161}{85}{46}
+\PLat{161}{64}{62}
+\PLat{185}{85}{47}
+\PLat{185}{64}{63}
+\PLat{209}{85}{48}
+\PLat{209}{64}{64}
+\PLat{233}{85}{49}
+\PLat{233}{64}{65}
+\PLat{257}{85}{50}
+\PLat{257}{64}{66}
+\PLat{281}{85}{51}
+\PLat{281}{64}{67}
+\PLat{305}{85}{52}
+\PLat{305}{64}{68}
+\PLat{329}{85}{53}
+\PLat{329}{64}{69}
+\PLat{353}{85}{54}
+\PLat{353}{64}{70}
+\PLat{377}{85}{55}
+\PLat{377}{64}{71}
+\PLat{401}{85}{56}
+\PLat{401}{64}{72}
+\PLat{26}{34}{51}\PLat{26}{17}{67}
+\PLbar{55}{32}{365}{4}{ice}
+\PLbar{60}{29}{2.35}{10}{sea}
+\PLbar{75}{29}{2.35}{10}{sea}
+\PLbar{90}{29}{2.35}{10}{sea}
+\PLbar{180}{29}{2.35}{10}{sea}
+\PLbar{195}{29}{2.35}{10}{sea}
+\PLbar{210}{29}{2.35}{10}{sea}
+\PLbar{222.5}{29}{2.35}{10}{sea}
+\PLbar{260}{29}{2.35}{10}{sea}
+\PLbar{275}{29}{2.35}{10}{sea}
+\PLbar{290}{29}{2.35}{10}{sea}
+\PLbar{300}{29}{2.35}{10}{sea}
+\PLbar{315}{29}{2.35}{10}{sea}
+\PLbar{330}{29}{2.35}{10}{sea}
+\PLbar{342.5}{29}{2.35}{10}{sea}
+\PLbar{55}{15}{365}{4}{ice}
+\PLbar{60}{12}{2.35}{10}{sea}
+\PLbar{75}{12}{2.35}{10}{sea}
+\PLbar{90}{12}{2.35}{10}{sea}
+\PLbar{180}{12}{2.35}{10}{sea}
+\PLbar{195}{12}{2.35}{10}{sea}
+\PLbar{210}{12}{2.35}{10}{sea}
+\PLbar{222.5}{12}{2.35}{10}{sea}
+\PLbar{260}{12}{2.35}{10}{sea}
+\PLbar{275}{12}{2.35}{10}{sea}
+\PLbar{290}{12}{2.35}{10}{sea}
+\PLbar{300}{12}{2.35}{10}{sea}
+\PLbar{315}{12}{2.35}{10}{sea}
+\PLbar{330}{12}{2.35}{10}{sea}
+\PLbar{342.5}{12}{2.35}{10}{sea}
+\end{picture}
+\end{center}
+\figtitle{fig:repeat}{The two windows for \((8,4)\). Corresponding rows differ by 16. Below, each strip shows all 146 legal suffixes of the indicated row, ordered by \(\sum_{d\in C}2^d\). The 14 dark marks are the losing positions.}
 
 If Alice has a listed opening \(m\), its full position has a losing
 label and the induction through row \(m\) supplies the result.
@@ -189,18 +307,25 @@ opening labels alone would not determine the outcomes of all these
 child suffixes. This is the use of repetition in
 \cite[Theorem~6.5]{gmkn}, applied here to explicitly checked windows.
 
+For instance, after the opening \(57\), a move at \(51\) leaves the suffix
+\(\{1,2,3,4,5,7,13\}\) at row \(51\). The translated moves \(73,67\) leave
+the same suffix at row \(67\). Their outcomes depend on the label of this proper subset of \(G\), one of the 146 entries in each strip of Figure~\ref{fig:repeat}.
+
 \section*{Related work}
 
-The contribution is the complete outcome table for the bounded cells
-identified in Table~1. The state encoding, general decidability and
+Table~\ref{tab:outcomes} settles the twenty-two bounded entries of \cite[Table~1]{gmkn}. The state encoding, general decidability and
 repeated-window idea are due to Garc\'{i}a-Marco and Knauer.
 Rivero Herrera studies Chomp on ordinal powers.
 His Proposition~4.2 assumes a second-player win on the base poset
 and maximal embedding dimension \cite{rivero}. It gives no verdict
-for the ordinary cases in Table~\ref{tab:outcomes}. The eventual
-parity question in \cite[Conjecture~8.1]{gmkn} concerns unbounded
-families beyond these finite parameters. Historical priority for the
-twenty-two outcomes remains uncertain. For a counterexample to the conjecture, see \href{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0}{Project Lemma, Paper 026}.
+for the ordinary cases in Table~\ref{tab:outcomes}. Historical priority for the twenty-two outcomes remains uncertain.
+
+\section*{Concluding remarks}
+The entries \((11,5)\) and \((13,7)\) give Alice the openings \(97\)
+and \(163\). Both intervals end at \(2a-6\). Two such examples cannot
+decide the eventual parity question in \cite[Conjecture~8.1]{gmkn}.
+The separate argument in \cite{counterexample} gives the winning
+opening \(11a-8\) for every odd \(a\ge39\) at that same offset.
 
 \clearpage
 \section*{Verification}
@@ -230,13 +355,17 @@ clean Lean~4.36.0 replay, independent exact-type checks, and a
 transitive axiom audit. The accepted axioms are propositional
 extensionality, classical choice and quotient soundness.
 
-The \href{\sourceurl}{versioned source tree} and
-\href{\releaseurl}{release archive} contain the Lean sources, literal contracts, independent checker and
-compressed input manifest. The original SHA-256 is checked after
-decompression for each of the twenty-two inputs.
+In the \href{\sourceurl}{source archive}, run \texttt{python check\_profiles.py} against
+\texttt{data/manifest.json}. The program checks the SHA-256 digest of
+each of the twenty-two decompressed inputs. The original timings
+are in \texttt{data/independent-replay.json}.
+\par\smallskip\noindent{\ttfamily\footnotesize
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.5}%
+\href{\tagaddress}{\tagaddress}\par}
 
 \paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex computed the outcomes, developed the suffix and certificate proofs, wrote the Lean formalization and drafted the paper. Separate Codex sessions checked the certificates.
 
+\raggedright
 \PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
@@ -253,14 +382,22 @@ decompression for each of the twenty-two inputs.
   number  = {3},
   pages   = {371--394},
   doi     = {10.5802/alco.16},
-  note    = {\href{https://doi.org/10.5802/alco.16}{Version of record}}
+  note    = {\href{https://doi.org/10.5802/alco.16}{doi:10.5802/alco.16}}
 }
 
 @misc{rivero,
   author = {Rivero Herrera, Fabi{\'a}n},
   title  = {Hanf numbers for poset games},
-  year   = {2026},
-  note   = {\href{https://arxiv.org/abs/2504.07317v3}{arXiv:2504.07317v3}, revised 5 January 2026}
+  month  = {5 January}, year = {2026},
+  note   = {\href{https://arxiv.org/abs/2504.07317v3}{arXiv:2504.07317v3}}
+}
+
+@misc{counterexample,
+  author = {Valiyaparampil, Troy},
+  title = {A Counterexample to the Interval {Chomp} Conjecture},
+  year = {2026},
+  howpublished = {Project Lemma, Paper 026, version 1.0.0},
+  note = {\href{https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.0}{Theorem 1 and source archive}}
 }
 
 
