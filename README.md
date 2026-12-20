@@ -48,6 +48,15 @@ Combinatorics by Troy Valiyaparampil · [Papers](https://troytsv.github.io/proje
 - Interval Chomp · [Twenty-two game outcomes](https://troytsv.github.io/project-lemma/papers/005/) → [Counterexample to the interval conjecture](https://troytsv.github.io/project-lemma/papers/026/)
 - Zebra paths · [Four exceptional boards](https://troytsv.github.io/project-lemma/papers/009/) → [Six-row boards](https://troytsv.github.io/project-lemma/papers/024/) → [Seven- and eight-row boards](https://troytsv.github.io/project-lemma/papers/025/)
 
+## Related records
+
+<!-- project-lemma related records -->
+- Hexagon preprints · [016](https://hexagonmath.org/2612.03648) · [017](https://hexagonmath.org/2612.04153) · [018](https://hexagonmath.org/2612.04552) · [022](https://hexagonmath.org/2612.04150) · [024](https://hexagonmath.org/2612.04555) · [025](https://hexagonmath.org/2612.04152) · [026](https://hexagonmath.org/2612.03511)
+- Palomar formal proofs · [001](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000028&version=1) · [016](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1) · [017](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-13-000025&version=1)
+- Askully discussions · [016](https://askully.org/posts/ASK-2612.00007/) · [026](https://askully.org/posts/ASK-2612.00009/)
+- House of Graphs data · [006](https://houseofgraphs.org/graphs/58271)
+<!-- end project-lemma related records -->
+
 ## Research practice
 
 [AI contributions and review](AI_DISCLOSURE.md) · [Corrections and prior work](https://github.com/troytsv/project-lemma/issues) · [Contributing](CONTRIBUTING.md) · [Licensing](LICENSING.md) · [Publication workflow](tools/skills/project-lemma-publication/SKILL.md)

@@ -6,10 +6,11 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 from audit_release import API, PROJECT, fetch
-from paper_pages import SITE, build_paper, paper_path, release_claim
+from paper_pages import RELATED_RECORDS, SITE, build_paper, paper_path, release_claim
 import page_dates
 from problem import add_article_links, write_changed
 from reading_paths import load_paths, render_topics
@@ -119,11 +120,35 @@ def blocks(entries, topics=(), *, repo=None):
     return markdown, "\n\n".join(articles)
 
 
-def replace_block(content, block):
-    if content.count(START) != 1 or content.count(END) != 1 or content.index(START) >= content.index(END):
-        raise ValueError("Expected one ordered pair of public-release markers")
-    before, rest = content.split(START)
-    return before + START + "\n" + block + "\n" + END + rest.split(END)[1]
+def records_index(published):
+    """Index public copies and discussion separately from the current editions."""
+    groups = {
+        "hexagonmath.org": "Hexagon preprints",
+        "palomar-registry.org": "Palomar formal proofs",
+        "askully.org": "Askully discussions",
+        "houseofgraphs.org": "House of Graphs data",
+    }
+    rows = {host: [] for host in groups}
+    seen = set()
+    for number in sorted(RELATED_RECORDS):
+        if number not in published:
+            continue
+        for entry in RELATED_RECORDS[number]:
+            url = entry["url"]
+            host = urlsplit(url).netloc
+            if not url.startswith("https://") or url in seen or host not in groups:
+                raise ValueError(f"Check related record for {number}: {url}")
+            rows[host].append(f"[{number}]({url})")
+            seen.add(url)
+    return "\n".join(f"- {groups[host]} · " + " · ".join(links)
+                     for host, links in rows.items() if links)
+
+
+def replace_block(content, block, start=START, end=END):
+    if content.count(start) != 1 or content.count(end) != 1 or content.index(start) >= content.index(end):
+        raise ValueError("Expected one ordered pair of listing markers")
+    before, rest = content.split(start)
+    return before + start + "\n" + block + "\n" + end + rest.split(end)[1]
 
 
 def sitemap(entries, dates=None):
@@ -187,6 +212,9 @@ def main():
                     raise ValueError(f"Homepage links to unpublished paper {number}")
             papers[path] = new.encode()
             continue
+        if name == "README.md":
+            new = replace_block(new, records_index(links), "<!-- project-lemma related records -->",
+                                "<!-- end project-lemma related records -->")
         new = add_article_links(new, links)
         if old != new:
             changes[path] = new

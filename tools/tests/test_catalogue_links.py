@@ -8,7 +8,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/skills/project-lemma-publication/scripts"))
 from problem import add_article_links, update_index
-from public_pages import PUBLIC, ROW, SITE
+from public_pages import PUBLIC, ROW, SITE, records_index
+from paper_pages import RELATED_RECORDS
 
 INDEXES = ("README.md", "problems/README.md")
 
@@ -73,6 +74,26 @@ class CatalogueLinksTest(unittest.TestCase):
                 self.assertIn(f"[v1.0.4]({v104}) · [Article]({canonical})", published)
                 self.assertIn(f"/blob/interval-chomp-counterexample-v1.0.4/problems/{problem}/README.md)", published)
                 self.assertEqual(add_article_links(published, {"026": (canonical, v104)}), published)
+
+    def test_related_records_match_public_papers(self):
+        from html import escape
+
+        published = {page.parent.name: page for page in (ROOT / "docs/papers").glob("*/index.html")}
+        block = records_index(published)
+        self.assertIn(block, (ROOT / "README.md").read_text(encoding="utf-8"))
+        for number, records in RELATED_RECORDS.items():
+            page = published[number].read_text(encoding="utf-8")
+            for row in records:
+                url = row["url"]
+                self.assertEqual(block.count(f"[{number}]({url})"), 1)
+                self.assertEqual(page.count(f'href="{escape(url)}"'), 1)
+                self.assertNotIn(url, records_index(set(published) - {number}))
+
+    def test_venue_identifiers(self):
+        text = records_index({"016", "026"})
+        for n, post, paper in [("016", "00007", "03648"), ("026", "00009", "03511")]:
+            self.assertIn(f"[{n}](https://askully.org/posts/ASK-2612.{post}/)", text)
+            self.assertIn(f"[{n}](https://hexagonmath.org/2612.{paper})", text)
 
     def test_reading_paths_are_in_order(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")

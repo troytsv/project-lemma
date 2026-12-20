@@ -66,13 +66,38 @@ RELATED_RECORDS = {
         "@type": "CreativeWork",
         "name": "Palomar Registry · formal proof (PALOMAR-2026-12-08-000054)",
         "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1",
+    }, {
+        "@type": "WebPage",
+        "name": "Askully · discussion of v1.0.2",
+        "url": "https://askully.org/posts/ASK-2612.00007/",
     }],
     "017": [{
         "@type": "CreativeWork",
         "name": "Palomar Registry · formal proof (PALOMAR-2026-12-13-000025)",
         "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-13-000025&version=1",
     }],
+    "026": [{
+        "@type": "WebPage",
+        "name": "Askully · discussion of v1.0.3",
+        "url": "https://askully.org/posts/ASK-2612.00009/",
+    }],
 }
+HEXAGON_WORKS = {
+    "016": "2612.03648",
+    "017": "2612.04153",
+    "018": "2612.04552",
+    "022": "2612.04150",
+    "024": "2612.04555",
+    "025": "2612.04152",
+    "026": "2612.03511",
+}
+for number, identifier in HEXAGON_WORKS.items():
+    RELATED_RECORDS.setdefault(number, []).append({
+        "@type": "WebPage",
+        "name": f"Hexagon · preprint {identifier}",
+        "url": f"https://hexagonmath.org/{identifier}",
+    })
+
 HEAD = Template((Path(__file__).resolve().parents[1] / "templates/citation-head.html").read_text(encoding="utf-8").rstrip())
 # These texts describe the named releases and stay fixed when a paper is revised.
 RELEASE_CLAIMS = {
