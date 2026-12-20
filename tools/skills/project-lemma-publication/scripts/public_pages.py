@@ -69,7 +69,7 @@ def catalogue(repo, release):
 
 def blocks(entries, topics=(), *, repo=None):
     number, title, _, version, pdf, _, release = entries[0]
-    markdown = (f"**Latest paper** · {number} · [{title}]({SITE}{paper_path(number)}) · "
+    markdown = (f"**Latest edition** · {number} · [{title}]({SITE}{paper_path(number)}) · "
                 f"[Paper (PDF)]({pdf}) · [Version {version}]({release})")
     articles = []
     if topics:
