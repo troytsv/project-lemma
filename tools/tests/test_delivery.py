@@ -37,3 +37,25 @@ class DeliveryTest(unittest.TestCase):
                 (changed[section] if section else changed)[key] = value
                 with self.subTest(key=key), self.assertRaises(ValueError):
                     delivery.verify(changed)
+
+    def test_frozen_replay(self):
+        row = json.loads((ROOT / "editions/series.json").read_bytes())["cover-40-12-2-v2.0.3"]
+        raw = (ROOT / row["folder"] / "hosted-exact-source-receipt.json").read_bytes()
+        job = json.loads(raw)["supplemental_workflow"]
+        run = dict(id=job["run_id"], head_sha=job["workflow_head"], conclusion="success",
+                   path=".github/workflows/problem-002-frozen-replay.yml")
+        with patch.object(delivery, "git", return_value=raw) as get:
+            delivery.verify_proof_run(row, "tag-sha", run)
+            get.assert_called_once_with(ROOT, "show", "tag-sha:" + row["folder"]
+                                        + "/hosted-exact-source-receipt.json")
+            for changed in (dict(id=1), dict(path="another.yml"), dict(conclusion="failure"),
+                            dict(head_sha=row["proof_revision"])):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    delivery.verify_proof_run(row, "tag-sha", run | changed)
+            for changed in (dict(number="009"), dict(proof_revision="0" * 40), dict(contracts=1),
+                            dict(inventory_sha256="0" * 64), dict(primary_url=row["primary_url"] + "0")):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    delivery.verify_proof_run(row | changed, "tag-sha", run)
+            get.return_value = raw + b" "
+            with self.assertRaises(ValueError):
+                delivery.verify_proof_run(row, "tag-sha", run)

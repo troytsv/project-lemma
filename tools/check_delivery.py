@@ -18,6 +18,31 @@ def require(ok, message):
         raise ValueError(message)
 
 
+# The 002 recovery workflow checked out the frozen proof in a separate job directory.
+# Its own commit therefore differs from the revision whose statements it verified.
+RECEIPT_002 = "382ac7357bb92f755ce1ee0817340e00c87335f79abe1d602e6d3b8af5691480"
+
+
+def verify_proof_run(row, sha, run):
+    require(run["conclusion"] == "success", "prior proof did not pass")
+    if row["number"] != "002" or row["primary_url"] != PUBLIC + "/actions/runs/46665682010":
+        require(run["head_sha"] == row["proof_revision"], "different proof revision")
+        return
+
+    path = "problems/002-cover-40-12-2/hosted-exact-source-receipt.json"
+    raw = git(ROOT, "show", f"{sha}:{path}")
+    require(hashlib.sha256(raw).hexdigest() == RECEIPT_002, "different 002 verification record")
+    receipt = json.loads(raw)
+    job = receipt["supplemental_workflow"]
+    require(receipt["status"] == "verified" and job["conclusion"] == "success"
+            and receipt["release_revision"] == row["proof_revision"]
+            and job["audited_contracts"] == row["contracts"]
+            and job["hashed_gate_inputs"]["theorem-contracts.json"] == row["inventory_sha256"]
+            and run["id"] == job["run_id"] and run["head_sha"] == job["workflow_head"]
+            and run["path"] == ".github/workflows/problem-002-frozen-replay.yml",
+            "wrong supplemental verification for the frozen 002 proof")
+
+
 def verify(record, *, assets=None, live=False):
     tag = record["tag"]
     require(re.fullmatch(r"[a-z0-9-]+-v\d+\.\d+\.\d+", tag), "invalid tag")
@@ -54,8 +79,7 @@ def verify(record, *, assets=None, live=False):
         path = proof["primary_url"].removeprefix(PUBLIC + "/actions/runs/")
         require(re.fullmatch(r"\d+(/attempts/\d+)?", path), "invalid proof run")
         run = json.loads(fetch(API + "/actions/runs/" + path))
-        require(run["head_sha"] == proof["proof_revision"] and run["conclusion"] == "success",
-                "prior proof did not pass on the cited revision")
+        verify_proof_run(row, sha, run)
         html = fetch(url).decode()
         require(record["release"] in html and proof["primary_url"] in html, "stale article")
         require(hashlib.sha256(fetch(url + "paper.pdf")).hexdigest() == row["pdf_sha256"],

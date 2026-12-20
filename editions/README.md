@@ -2,7 +2,17 @@
 
 ## 19 December 2026
 
-These 24 editions add worked examples, explain the choices of parameters and give the exact release address in each PDF. The mathematical results and Lean sources are unchanged. [Paper 002](https://troytsv.github.io/project-lemma/papers/002/) retains its preceding edition.
+### Paper 002
+
+[Paper 002](https://troytsv.github.io/project-lemma/papers/002/) · [v2.0.4](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.4) · 42 statements
+
+Two figures follow the reduction from forty points to a residual covering problem on 33 points. The [supplemental verification](https://github.com/troytsv/project-lemma/actions/runs/46665682010) checked the [v2.0.0 proof sources](https://github.com/troytsv/project-lemma/tree/b2a7095513f6a0a539264e7745b04f254dc306a2/problems/002-cover-40-12-2/formal) after the [original build](https://github.com/troytsv/project-lemma/actions/runs/46578930653) failed. The [receipt](https://github.com/troytsv/project-lemma/blob/cover-40-12-2-v2.0.4/problems/002-cover-40-12-2/hosted-exact-source-receipt.json) identifies the proof revision and the separate workflow commit.
+
+The [editorial checks](../.github/workflows/editorial-002.yml) compare the 605 proof inputs with v2.0.0 and v2.0.3, check the theorem statements and rebuild the manuscript. In a full clone at the v2.0.4 tag, run `python3 -B tools/verify_002_edition.py proof` and `python3 -B tools/verify_002_edition.py manuscript`.
+
+### Papers 001, 003–022 and 024–026
+
+These 24 editions add worked examples, explain the choices of parameters and give the exact release address in each PDF. The mathematical results and Lean sources are unchanged.
 
 The [register](series.json) identifies each predecessor, the proof revision, the statement inventory and the PDF checksum. The [editorial checks](../.github/workflows/presentation-editions.yml) compare the proof inputs with the preceding tags, check the 380 statements against their inventories and rebuild the manuscripts. The [hosted comparison and rebuild](https://github.com/troytsv/project-lemma/actions/runs/50555860091/attempts/1) passed at [`43355512`](https://github.com/troytsv/project-lemma/commit/4335551267d61f05e3c73b91538c36c67274ab4f). The table links to the original proof runs. In a full clone with tags, check out a tag below and run `python3 -B tools/verify_presentation.py proof` and `python3 -B tools/verify_presentation.py manuscripts`.
 
