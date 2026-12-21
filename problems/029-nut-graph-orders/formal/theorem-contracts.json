@@ -1,0 +1,272 @@
+{
+  "imports": [
+    "Physical"
+  ],
+  "claims": [
+    {
+      "id": "order-2839",
+      "theorem": "NutInc.order2839",
+      "type": "∃ (X : Type) (fin : Fintype X), @Fintype.card X fin = 2839 ∧ ∃ G : SimpleGraph X, (Nonempty X ∧ ∃ v : X → ℝ, (∀ a, v a ≠ 0) ∧\n  ∀ f : X → ℝ, (∀ a, (∑ b ∈ @Finset.univ X fin, @ite ℝ (G.Adj a b)\n    (Classical.propDecidable _) (f b) 0) = 0) ↔ ∃ t : ℝ, ∀ a, f a = t * v a) ∧\n(∃ p : X → Fin 2, Function.Surjective p ∧ ∀ x y,\n    p x = p y ↔ ∃ σ : G ≃g G, σ x = y) ∧\n(∃ q : G.edgeSet → Fin 3, Function.Surjective q ∧ ∀ e d,\n    q e = q d ↔ ∃ σ : G ≃g G, σ.mapEdgeSet e = d)"
+    },
+    {
+      "id": "target-incidence",
+      "theorem": "NutInc.Target.physical",
+      "type": "(∀ i j : Fin 17, ∀ a b : Fin 3 × Fin 3 × NutInc.Pair 6, NutInc.Target.G.Adj (.inl (i,a)) (.inl (j,b)) ↔ i ≠ j ∧ a.1 = b.1 ∧ a.2.1 ≠ b.2.1 ∧ ¬∃ x, x∈a.2.2.val ∧ x∈b.2.2.val) ∧ (∀ p q : NutInc.Pair 17, ∀ c d : Fin 4, NutInc.Target.G.Adj (.inr (p,c)) (.inr (q,d)) ↔ (p ≠ q ∧ ∃ x, x∈p.val ∧ x∈q.val) ∧ c ≠ d) ∧ (∀ i a p b, NutInc.Target.G.Adj (.inl (i,a)) (.inr (p,b)) ↔ i ∈ p.val)"
+    },
+    {
+      "id": "target-result",
+      "theorem": "NutInc.Target.correct",
+      "type": "Fintype.card NutInc.Target.W = 2839 ∧ Nut19.IsNut NutInc.Target.G ∧ Nut19.HasVertexOrbits NutInc.Target.G 2 ∧ Nut19.HasEdgeOrbits NutInc.Target.G 3 ∧ ¬ NutInc.CommonGrid NutInc.Target.G"
+    },
+    {
+      "id": "target-real-kernel",
+      "theorem": "NutInc.Target.kernel",
+      "type": "∀ f : NutInc.Target.W → ℝ, Nut19.InAdjKernel NutInc.Target.G f ↔ ∃ c : ℝ, (∀ i a, f (.inl (i,a)) = -c) ∧ (∀ p b, f (.inr (p,b)) = 3*c)"
+    },
+    {
+      "id": "target-degrees",
+      "theorem": "NutInc.Target.degrees",
+      "type": "(∀ i a, NutInc.degree NutInc.Target.G (.inl (i,a)) = 256) ∧ (∀ p b, NutInc.degree NutInc.Target.G (.inr (p,b)) = 360)"
+    },
+    {
+      "id": "point-pair",
+      "theorem": "NutInc.construction",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) [Nonempty A] [Nonempty B] (_hn : 5 ≤ n) (_F : NutInc.Good R r) (_H : NutInc.Good S s), 2*(Fintype.card A:ℝ)*Fintype.card B = NutInc.Rule.val d n*r*s → ((n:ℝ)-1)*(r+Fintype.card B) ≠ 2*Fintype.card A + NutInc.Rule.val d n*s → Nut19.ExistsNutOfOrder (n*Fintype.card A + Nat.choose n 2*Fintype.card B)"
+    },
+    {
+      "id": "point-pair-kernel",
+      "theorem": "NutInc.nut",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] (d : NutInc.Rule) {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} [Nonempty A] [Nonempty B] (_hn : 5 ≤ n) (F : NutInc.Good R r) (H : NutInc.Good S s), 2*(Fintype.card A:ℝ)*Fintype.card B = NutInc.Rule.val d n*r*s → Nut19.IsNut (NutInc.graph d n F H)"
+    },
+    {
+      "id": "point-pair-all-symmetries",
+      "theorem": "NutInc.Rigid.full",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} [Nonempty A] [Nonempty B] (d : NutInc.Rule) (_hn : 5 ≤ n) (F : NutInc.Good R r) (H : NutInc.Good S s), ((n:ℝ)-1)*(r+Fintype.card B) ≠ 2*Fintype.card A + NutInc.Rule.val d n*s → ∀ f : NutInc.Aut d n F H, ∃! z : Equiv.Perm (Fin n) × {u : Equiv.Perm A // NutInc.preserves R u} × {v : Equiv.Perm B // NutInc.preserves S v}, ∀ x, f x = NutInc.iso d F H z.1 z.2.1.val z.2.2.val z.2.1.property z.2.2.property x"
+    },
+    {
+      "id": "common-grid-divisor",
+      "theorem": "NutInc.grid_dvd",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) [Nonempty A] [Nonempty B] (_hn : 5 ≤ n) (F : NutInc.Good R r) (H : NutInc.Good S s), ((n:ℝ)-1)*(r+Fintype.card B) ≠ 2*Fintype.card A + NutInc.Rule.val d n*s → NutInc.CommonGrid (NutInc.graph d n F H) → Nat.choose n 2 ∣ n*Fintype.card A"
+    },
+    {
+      "id": "point-pair-catalogue",
+      "theorem": "NutInc.tableOutside",
+      "type": "∀ n ∈ ([2839, 6103, 12631, 16711, 27319, 28339, 30379, 34459, 37519, 45679, 57103, 58939, 59953, 59959, 60163, 62203, 66691, 77299, 79741, 94901, 112183, 116059, 120751, 127891, 129091, 129931, 143119] : List ℕ), NutInc.Outside n"
+    },
+    {
+      "id": "size-product",
+      "theorem": "NutInc.packProduct",
+      "type": "∀ d h : ℕ, NutInc.pack d h = ∏ j ∈ Finset.range h, (d+j+1)"
+    },
+    {
+      "id": "interval-products",
+      "theorem": "NutInc.familyOutside",
+      "type": "∀ h : ℕ, 1 ≤ h → NutInc.Outside (17*(135+8* NutInc.pack (3*h) h))"
+    },
+    {
+      "id": "unbounded-odd",
+      "theorem": "NutInc.unbounded17",
+      "type": "∀ m : ℕ, ∃ k : ℕ, m < k ∧ Odd k ∧ Nut19.ExistsNutOfOrder (17*k)"
+    },
+    {
+      "id": "two-binary-branches",
+      "theorem": "NutInc.twoBranches",
+      "type": "∀ b : ℕ, let k := 2^(b+1); NutInc.Outside (17*(45*(k+1)+8*k^2)) ∧ NutInc.Outside (17*(15*(k+1)+8*k^2))"
+    },
+    {
+      "id": "binary-label",
+      "theorem": "NutInc.binaryReal",
+      "type": "∀ a : ℕ, NutInc.realizes ((2^(a+1))^2) ((2:ℝ)^(a+1)*(2^(a+1)+1)/2)"
+    },
+    {
+      "id": "disjoint-binary-lines",
+      "theorem": "NutInc.Lines.good",
+      "type": "NutInc.Good NutInc.Lines.far 112"
+    },
+    {
+      "id": "odd-cycles",
+      "theorem": "NutInc.cycles",
+      "type": "∀ c ∈ ([107,227,359,389,479,983,1499,6599] : List ℕ), ∀ n : ℕ, 3 ≤ n → Odd n → Nut19.ExistsNutOfOrder (c*n)"
+    },
+    {
+      "id": "diagonal-cases",
+      "theorem": "NutInc.Diag.diagonal",
+      "type": "∀ n ∈ ([24289, 25483, 38413, 53821, 62809, 64963, 69689, 71977, 79993, 81493, 84001, 92263, 98029, 105181, 108733, 114181, 114223, 133249, 137281, 137789, 139651, 140513] : List ℕ), Nut19.ExistsNutOfOrder n"
+    },
+    {
+      "id": "diagonal-criterion",
+      "theorem": "NutInc.Diag.make",
+      "type": "∀ {n : ℕ} [NeZero n] {D E : NutInc.Rel (ZMod n)} {d e : ℝ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (_C : NutInc.Diag.Base D E d e) (_F : NutInc.Good R r) (_H : NutInc.Good S s) (_t : NutInc.Diag.clear E S) [Nonempty A] [Nonempty B] , Odd n → d*e*r*s = Fintype.card A * (Fintype.card B:ℝ) → d*r + Fintype.card B ≠ e*s + Fintype.card A → Nut19.ExistsNutOfOrder (n*(Fintype.card A+Fintype.card B))"
+    },
+    {
+      "id": "incidence-square",
+      "theorem": "NutInc.Quad.ct",
+      "type": "∀ x : Fin 85 → ℝ, ∀ i, NutInc.Quad.C (NutInc.Quad.T x) i = (∑ j, x j) + 15*x i + 3* NutInc.Quad.A x i"
+    },
+    {
+      "id": "incidence-dual",
+      "theorem": "NutInc.Quad.tc",
+      "type": "∀ y : Fin 136 → ℝ, ∀ j, NutInc.Quad.T (NutInc.Quad.C y) j = 10*y j + 2* NutInc.Quad.B y j"
+    },
+    {
+      "id": "incidence-intertwiner",
+      "theorem": "NutInc.Quad.ac",
+      "type": "∀ y : Fin 136 → ℝ, ∀ i, NutInc.Quad.A (NutInc.Quad.C y) i = 3* NutInc.Quad.C y i + 2*(∑ j,y j)"
+    },
+    {
+      "id": "quadrangle",
+      "theorem": "NutInc.Quad.make",
+      "type": "∀ {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (_F : NutInc.Good R r) (_H : NutInc.Good S s) [Nonempty A] [Nonempty B] , 160*(Fintype.card A:ℝ)*Fintype.card B = 1500*r*s → (¬136 ∣ 85*Fintype.card A) → NutInc.Outside (85*Fintype.card A+136*Fintype.card B)"
+    },
+    {
+      "id": "quadrangle-family",
+      "theorem": "NutInc.Quad.many",
+      "type": "∀ h : ℕ, 1 ≤ h → NutInc.Outside (85*975 + 136*(2* NutInc.pack (13*h) h))"
+    },
+    {
+      "id": "order-86683",
+      "theorem": "NutInc.Quad.beyond86683",
+      "type": "NutInc.Outside 86683"
+    },
+    {
+      "id": "coupled-block-criterion",
+      "theorem": "NutInc.Bundle.complete",
+      "type": "∀ {I A B : Type} [Fintype I] [Fintype A] [Fintype B] {R : NutInc.Rel (I × A)} {S : NutInc.Rel B} {r s : ℝ} (C : NutInc.Bundle.Blocks R r) (H : NutInc.Good S s) (t : ∀ b, ¬S b b) [Nonempty I] [Nonempty A] [Nonempty B] , r*s = Fintype.card A * (Fintype.card B:ℝ) → r + Fintype.card B ≠ s + Fintype.card A → Nut19.IsNut (NutInc.Bundle.graph C H t) ∧ Nut19.HasVertexOrbits (NutInc.Bundle.graph C H t) 2 ∧ Nut19.HasEdgeOrbits (NutInc.Bundle.graph C H t) 3"
+    },
+    {
+      "id": "order-119467",
+      "theorem": "NutInc.Bundle.beyond119467",
+      "type": "NutInc.Beyond 119467"
+    },
+    {
+      "id": "outside-product-layout",
+      "theorem": "NutInc.different29",
+      "type": "∀ n ∈ ([2839, 6103, 12631, 16711, 27319, 28339, 30379, 34459, 37519, 45679, 57103, 58939, 59953, 59959, 60163, 62203, 66691, 77299, 79741, 86683, 94901, 112183, 116059, 119467, 120751, 127891, 129091, 129931, 143119] : List ℕ), ∃ (X : Type) (fin : Fintype X), @Fintype.card X fin = n ∧ ∃ G : SimpleGraph X, @Nut19.IsNut X fin G ∧ Nut19.HasVertexOrbits G 2 ∧ Nut19.HasEdgeOrbits G 3 ∧ ¬ @ NutInc.ProductLayout X fin G"
+    },
+    {
+      "id": "remaining-orders",
+      "theorem": "NutInc.newOrders",
+      "type": "∀ n ∈ ([2839, 6103, 12631, 16711, 24289, 25483, 27319, 28339, 30379, 34459, 37519, 38413, 45679, 53821, 57103, 58939, 59953, 59959, 60163, 62203, 62809, 64963, 66691, 69689, 71977, 77299, 79741, 79993, 81493, 84001, 86683, 92263, 94901, 98029, 105181, 108733, 112183, 114181, 114223, 116059, 119467, 120751, 127891, 129091, 129931, 133249, 137281, 137789, 139651, 140513, 143119] : List ℕ), Nut19.ExistsNutOfOrder n"
+    },
+    {
+      "id": "literal-table-five",
+      "theorem": "NutInc.entireTable",
+      "type": "∀ n ∈ ([2839, 4313, 5377, 6103, 9101, 9557, 11153, 11761, 12631, 16711, 23237, 24289, 25483, 27319, 28339, 30379, 34459, 37519, 38413, 42617, 45581, 45679, 53821, 57103, 58939, 59953, 59959, 60163, 62203, 62809, 64963, 66691, 69521, 69689, 71977, 72257, 77299, 79741, 79993, 81377, 81493, 84001, 86683, 92263, 94901, 98029, 105181, 108733, 110333, 112183, 114181, 114223, 114817, 116059, 119467, 120751, 127891, 129091, 129931, 133249, 137281, 137789, 139651, 140513, 143119, 145217] : List ℕ), ∃ (X : Type) (fin : Fintype X), @Fintype.card X fin = n ∧ ∃ G : SimpleGraph X, (Nonempty X ∧ ∃ v : X → ℝ, (∀ a, v a ≠ 0) ∧\n  ∀ f : X → ℝ, (∀ a, (∑ b ∈ @Finset.univ X fin, @ite ℝ (G.Adj a b)\n    (Classical.propDecidable _) (f b) 0) = 0) ↔ ∃ t : ℝ, ∀ a, f a = t * v a) ∧\n(∃ p : X → Fin 2, Function.Surjective p ∧ ∀ x y,\n    p x = p y ↔ ∃ σ : G ≃g G, σ x = y) ∧\n(∃ q : G.edgeSet → Fin 3, Function.Surjective q ∧ ∀ e d,\n    q e = q d ↔ ∃ σ : G ≃g G, σ.mapEdgeSet e = d)"
+    },
+    {
+      "id": "exact-partition",
+      "theorem": "NutInc.census",
+      "type": "NutInc.table5.Nodup ∧ NutInc.table5.length = 66 ∧ Nut19.publishedOrders.length = 15 ∧ NutInc.here51.length = 51 ∧ NutInc.Diag.additions.length = 22 ∧ NutInc.outside29.length = 29 ∧ NutInc.table5.filter (fun n => decide (n ∈ Nut19.publishedOrders)) = Nut19.publishedOrders ∧ NutInc.table5.filter (fun n => decide (n ∉ Nut19.publishedOrders)) = NutInc.here51 ∧ NutInc.here51.filter (fun n => decide (n ∈ NutInc.Diag.additions)) = NutInc.Diag.additions ∧ NutInc.here51.filter (fun n => decide (n ∉ NutInc.Diag.additions)) = NutInc.outside29 ∧ NutInc.outside29.filter (fun n => decide (n ≠ 86683 ∧ n ≠ 119467)) = NutInc.orders"
+    },
+    {
+      "id": "balance-suffices",
+      "theorem": "NutInc.pointPair",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) [Nonempty A] [Nonempty B] (_hn : 5 ≤ n) (F : NutInc.Good R r) (H : NutInc.Good S s), 2*(Fintype.card A:ℝ)*Fintype.card B = NutInc.Rule.val d n*r*s → Nut19.IsNut (NutInc.graph d n F H) ∧ Nut19.HasVertexOrbits (NutInc.graph d n F H) 2 ∧ Nut19.HasEdgeOrbits (NutInc.graph d n F H) 3"
+    },
+    {
+      "id": "all-symmetries-from-balance",
+      "theorem": "NutInc.allSymmetries",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) [Nonempty A] [Nonempty B] (_hn : 5 ≤ n) (F : NutInc.Good R r) (H : NutInc.Good S s), 2*(Fintype.card A:ℝ)*Fintype.card B = NutInc.Rule.val d n*r*s → ∀ f : NutInc.Aut d n F H, ∃! z : Equiv.Perm (Fin n) × {u : Equiv.Perm A // NutInc.preserves R u} × {v : Equiv.Perm B // NutInc.preserves S v}, ∀ x, f x = NutInc.iso d F H z.1 z.2.1.val z.2.2.val z.2.1.property z.2.2.property x"
+    },
+    {
+      "id": "four-points-fail",
+      "theorem": "NutInc.Boundary.bound",
+      "type": "Fintype.card NutInc.Boundary.W = 16 ∧ NutInc.balanced .meet (Fin 1) (Fin 2) 4 1 1 ∧ NutInc.distinct .meet (Fin 1) (Fin 2) 4 1 1 ∧ ¬Nut19.IsNut (NutInc.graph .meet 4 (NutInc.diagGood (Fin 1)) NutInc.Boundary.two)"
+    },
+    {
+      "id": "same-halves",
+      "theorem": "NutInc.matched",
+      "type": "∀ {n : ℕ} {Z : Type} [Fintype Z] {R : Z → Z → Prop} {z : ℝ} [Nonempty Z] (d : NutInc.Rule), 5 ≤ n → NutInc.Good R z → NutInc.Rule.val d n*z = (n:ℝ)*Fintype.card Z → NutInc.Matched (2*n*Nat.choose n 2*Fintype.card Z) (4*Nat.choose n 2*Fintype.card Z)"
+    },
+    {
+      "id": "regular-180",
+      "theorem": "NutInc.matched180",
+      "type": "∃ (W U : Type) (fin : Fintype W) (G : SimpleGraph W) (e : (U ⊕ U) ≃ W), @Fintype.card W fin = 180 ∧ @Nut19.IsNut W fin G ∧ Nut19.HasVertexOrbits G 2 ∧ Nut19.HasEdgeOrbits G 3 ∧ (∀ x, @NutInc.degree W fin G x = 60) ∧ (∀ a b, G.Adj (e (.inl a)) (e (.inl b)) ↔ G.Adj (e (.inr a)) (e (.inr b))) ∧ (∀ a b, ¬∃ p : G ≃g G, p (e (.inl a)) = e (.inr b))"
+    },
+    {
+      "id": "regular-uniform",
+      "theorem": "NutInc.regularFamily",
+      "type": "∀ v h : ℕ, 5 ≤ v → 1 ≤ h → let t := NutInc.pack (v*h) ((v-4)*h); ∃ (W U : Type) (fin : Fintype W) (G : SimpleGraph W) (e : (U ⊕ U) ≃ W), @Fintype.card W fin = 2*v*Nat.choose v 2*t ∧ @Nut19.IsNut W fin G ∧ Nut19.HasVertexOrbits G 2 ∧ Nut19.HasEdgeOrbits G 3 ∧ (∀ x, @NutInc.degree W fin G x = (↑(4*Nat.choose v 2*t) : ℝ)) ∧ (∀ a b, G.Adj (e (.inl a)) (e (.inl b)) ↔ G.Adj (e (.inr a)) (e (.inr b))) ∧ (∀ a b, ¬∃ p : G ≃g G, p (e (.inl a)) = e (.inr b))"
+    },
+    {
+      "id": "no-side-exchange",
+      "theorem": "NutInc.noExchange",
+      "type": "∀ {I J X Y : Type} [Fintype I] [Fintype J] [Fintype X] [Fintype Y] [Nonempty Y] (G : SimpleGraph ((I × X) ⊕ (J × Y))), Nut19.IsNut G → ∀ z, Nut19.InAdjKernel G z → (∀ u, z (.inl u) < 0) → (∀ v, 0 < z (.inr v)) → Fintype.card I < Fintype.card J → (∀ i a b v, G.Adj (.inl (i,a)) (.inr v) ↔ G.Adj (.inl (i,b)) (.inr v)) → (∀ p q a b, (∀ u, G.Adj (.inl u) (.inr (p,a)) ↔ G.Adj (.inl u) (.inr (q,b))) → p=q) → ∀ (f : G ≃g G) x, NutInc.sideOf (f x) = NutInc.sideOf x"
+    },
+    {
+      "id": "odd-cycle-family",
+      "theorem": "Nut19.family",
+      "type": "∀ n : ℕ, 3 ≤ n → Odd n → Nut19.ExistsNutOfOrder (19 * n)"
+    },
+    {
+      "id": "fifteen-listed-orders",
+      "theorem": "Nut19.listed_orders",
+      "type": "∀ m ∈ ([4313, 5377, 9101, 9557, 11153, 11761, 23237, 42617, 45581, 69521, 72257, 81377, 110333, 114817, 145217] : List ℕ), Nut19.ExistsNutOfOrder m"
+    },
+    {
+      "id": "real-kernel",
+      "theorem": "Nut19.kernel_shape",
+      "type": "∀ {n : ℕ} [NeZero n], 3 ≤ n → Odd n → ∀ f : Nut19.V n → ℝ, Nut19.InAdjKernel (Nut19.graph n) f ↔ ∃ c : ℝ, ∀ v, f v = c * Nut19.profile v"
+    },
+    {
+      "id": "vertex-orbits",
+      "theorem": "Nut19.graph19_hasVertexOrbits",
+      "type": "∀ {n : ℕ}, 3 ≤ n → Nut19.HasVertexOrbits (Nut19.graph n) 2"
+    },
+    {
+      "id": "edge-orbits",
+      "theorem": "Nut19.graph19_hasEdgeOrbits",
+      "type": "∀ {n : ℕ}, 3 ≤ n → Nut19.HasEdgeOrbits (Nut19.graph n) 3"
+    },
+    {
+      "id": "orbital-necessary",
+      "theorem": "NutInc.Scheme.necessary",
+      "type": "∀ {W : Type} [Fintype W] (G : SimpleGraph W), Nut19.HasVertexOrbits G 2 → NutInc.Scheme.Presents G → NutInc.ProductLayout G"
+    },
+    {
+      "id": "beyond-orbital",
+      "theorem": "NutInc.Scheme.notOrbital29",
+      "type": "∀ n ∈ ([2839, 6103, 12631, 16711, 27319, 28339, 30379, 34459, 37519, 45679, 57103, 58939, 59953, 59959, 60163, 62203, 66691, 77299, 79741, 86683, 94901, 112183, 116059, 119467, 120751, 127891, 129091, 129931, 143119] : List ℕ), ∃ (X : Type) (fin : Fintype X), @Fintype.card X fin = n ∧ ∃ G : SimpleGraph X, @Nut19.IsNut X fin G ∧ Nut19.HasVertexOrbits G 2 ∧ Nut19.HasEdgeOrbits G 3 ∧ ¬ NutInc.Scheme.Presents G"
+    },
+    {
+      "id": "target-nonpresentation",
+      "theorem": "NutInc.Scheme.target",
+      "type": "¬ NutInc.Scheme.Presents NutInc.Target.G"
+    },
+    {
+      "id": "kernel-balance-iff",
+      "theorem": "NutInc.kernelTest",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] (d : NutInc.Rule) {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} [Nonempty A] [Nonempty B] (_hn : 5 ≤ n) (F : NutInc.Good R r) (H : NutInc.Good S s), (∃ f, Nut19.InAdjKernel (NutInc.graph d n F H) f ∧ ∃ w, f w ≠ 0) ↔ 2*(Fintype.card A:ℝ)*Fintype.card B = NutInc.Rule.val d n*r*s"
+    },
+    {
+      "id": "all-adjacencies",
+      "theorem": "NutInc.Article.physical",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) (F : NutInc.Good R r) (H : NutInc.Good S s) , (∀ (i j : Fin n) (a b : A), (NutInc.graph d n F H).Adj (.inl (i,a)) (.inl (j,b)) ↔ i ≠ j ∧ R a b) ∧\n(∀ (p q : NutInc.Pair n) (u v : B), (NutInc.graph d n F H).Adj (.inr (p,u)) (.inr (q,v)) ↔\n (match d with | .meet => p ≠ q ∧ ∃ i, i ∈ p.val ∧ i ∈ q.val | .disj => ¬∃ i, i ∈ p.val ∧ i ∈ q.val) ∧ S u v) ∧\n(∀ i a p b, (NutInc.graph d n F H).Adj (.inl (i,a)) (.inr (p,b)) ↔ i ∈ p.val)"
+    },
+    {
+      "id": "order-and-degrees",
+      "theorem": "NutInc.Article.sizes",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) (F : NutInc.Good R r) (H : NutInc.Good S s) (_hn : 5 ≤ n), Fintype.card (NutInc.V n A B) = n * Fintype.card A + Nat.choose n 2 * Fintype.card B ∧\n(∀ i a, NutInc.degree (NutInc.graph d n F H) (.inl (i,a)) = ((n:ℝ)-1)*(r+Fintype.card B)) ∧\n(∀ p b, NutInc.degree (NutInc.graph d n F H) (.inr (p,b)) = 2*Fintype.card A + d.val n*s)"
+    },
+    {
+      "id": "exact-profile",
+      "theorem": "NutInc.Article.exactProfile",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) (F : NutInc.Good R r) (H : NutInc.Good S s) [Nonempty A] [Nonempty B] (_hn : 5 ≤ n), 2*(Fintype.card A:ℝ)*Fintype.card B = NutInc.Rule.val d n*r*s → ∀ f : NutInc.V n A B → ℝ, Nut19.InAdjKernel (NutInc.graph d n F H) f ↔\n∃ c : ℝ, (∀ i a, f (.inl (i,a)) = -c * Fintype.card B) ∧ (∀ p b, f (.inr (p,b)) = c*r)"
+    },
+    {
+      "id": "balanced-divisor",
+      "theorem": "NutInc.Article.divisor",
+      "type": "∀ {n : ℕ} {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (d : NutInc.Rule) (F : NutInc.Good R r) (H : NutInc.Good S s) [Nonempty A] [Nonempty B] (_hn : 5 ≤ n), 2*(Fintype.card A:ℝ)*Fintype.card B = NutInc.Rule.val d n*r*s → NutInc.Scheme.Presents (NutInc.graph d n F H) → Nat.choose n 2 ∣ n * Fintype.card A"
+    },
+    {
+      "id": "flag-graph",
+      "theorem": "NutInc.Quad.liftFlags",
+      "type": "∀ {A B : Type} [Fintype A] [Fintype B] {R : A → A → Prop} {S : B → B → Prop} {r s : ℝ} (F : NutInc.Good R r) (H : NutInc.Good S s) [Nonempty A] [Nonempty B] , 160*(Fintype.card A:ℝ)*Fintype.card B = 1500*r*s → Nut19.IsNut (NutInc.Quad.graph F H) ∧ Nut19.HasVertexOrbits (NutInc.Quad.graph F H) 2 ∧ Nut19.HasEdgeOrbits (NutInc.Quad.graph F H) 3"
+    },
+    {
+      "id": "orbital-divisor",
+      "theorem": "NutInc.Article.orbitalDivisor",
+      "type": "∀ {P Q B : Type} [Fintype P] [Fintype Q] [Fintype B] [Nonempty Q] [Nonempty B] (G : SimpleGraph (P ⊕ (Q × B))),\n(∀ f : G ≃g G, ∀ x, NutInc.sideOf (f x) = NutInc.sideOf x) →\n(∀ q t : Q, ∀ b c : B, (∀ i : P, G.Adj (.inl i) (.inr (q,b)) ↔ G.Adj (.inl i) (.inr (t,c))) → q = t) →\nNutInc.Scheme.Presents G → Fintype.card Q ∣ Fintype.card P"
+    }
+  ]
+}

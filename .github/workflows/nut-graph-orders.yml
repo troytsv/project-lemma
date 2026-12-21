@@ -1,0 +1,174 @@
+name: Problem 029 verification
+on:
+  push:
+    branches: [main, release/nut-graph-orders]
+    paths:
+      - 'problems/029-nut-graph-orders/**'
+      - '!problems/029-nut-graph-orders/PUBLICATION.md'
+      - '!problems/029-nut-graph-orders/publication-actions/**'
+      - '.gitattributes'
+      - '.github/workflows/nut-graph-orders.yml'
+      - 'tools/package_release.py'
+      - 'tools/archive-scope.json'
+      - 'tools/skills/project-lemma-publication/scripts/audit_release.py'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  PROBLEM_029: problems/029-nut-graph-orders
+jobs:
+  conventional:
+    name: Graph constructions and independent checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check the original graphs, table assignments, finite geometry and negative controls
+        run: python3 -u -B "$PROBLEM_029/checks/verify.py"
+      - name: Verify the edition and recover the printed examples and tables with both PDF readers
+        run: |
+          python3 -m venv "$RUNNER_TEMP/readers"
+          "$RUNNER_TEMP/readers/bin/python" -m pip install --only-binary=:all: --no-deps pypdf==6.21.4 pypdfium2==5.13.0
+          "$RUNNER_TEMP/readers/bin/python" -B "$PROBLEM_029/paper/readback.py"
+          tag=$(sed -n 's|^url: "https://github.com/troytsv/project-lemma/releases/tag/\([^"]*\)"$|\1|p' "$PROBLEM_029/CITATION.cff")
+          test -n "$tag"
+          "$RUNNER_TEMP/readers/bin/python" -B tools/skills/project-lemma-publication/scripts/check_edition.py \
+            "$PROBLEM_029/paper/paper.pdf" --series 029 --version "${tag##*-v}" --release-tag "$tag"
+  manuscript:
+    needs: conventional
+    name: Compile manuscript and bibliography
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_DATE_EPOCH: '1797811200'
+      FORCE_SOURCE_DATE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Rebuild the manuscript and check citations
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-fonts-recommended fonts-lmodern
+          cd "$PROBLEM_029/paper"
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          bibtex paper
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          test -s paper.bbl
+          if grep -Ei 'LaTeX Warning|undefined references|Citation .* undefined|undefined citations|Underfull|Overfull|Missing character' paper.log; then exit 1; fi
+          if grep -Ei 'Warning--|error message' paper.blg; then exit 1; fi
+  lean:
+    needs: manuscript
+    name: Clean Lean build and theorem audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Package the exact commit and verify the source ZIP before extracting it
+        run: |
+          assets="$RUNNER_TEMP/problem-029-assets"
+          extraction="$RUNNER_TEMP/problem-029-extracted"
+          python3 -B tools/package_release.py "$assets" --rev "$GITHUB_SHA" --problem "${PROBLEM_029#problems/}"
+          shopt -s nullglob
+          archives=("$assets"/nut-graph-orders-v*-sources.zip)
+          test "${#archives[@]}" -eq 1
+          tag=$(basename "${archives[0]}" -sources.zip)
+          python3 -B "$PROBLEM_029/checks/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$tag" \
+            --assets "$assets" --extract "$extraction" --scratch "$RUNNER_TEMP" \
+            > "$RUNNER_TEMP/candidate-source.json"
+          cat "$RUNNER_TEMP/candidate-source.json"
+          printf 'PROBLEM_029_TAG=%s\nPROBLEM_029_SOURCE=%s\n' "$tag" "$extraction/$tag/$PROBLEM_029" >> "$GITHUB_ENV"
+      - name: Install the pinned Lean release
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Retrieve the pinned upstream libraries for the extracted problem
+        run: |
+          cd "$PROBLEM_029_SOURCE/formal"
+          cp lake-manifest.json "$RUNNER_TEMP/dependencies.json"
+          mapfile -t libraries < <(sed -n 's/^import \(Mathlib\.[[:alnum:]._]\+\)$/\1/p' ./*.lean | sort -u)
+          test "${#libraries[@]}" -gt 0
+          lake exe cache get "${libraries[@]}"
+          cmp lake-manifest.json "$RUNNER_TEMP/dependencies.json"
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+
+          for dep in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              rev = subprocess.check_output(["git", "-C", ".lake/packages/" + dep["name"], "rev-parse", "HEAD"], text=True).strip()
+              if rev != dep["rev"]:
+                  raise SystemExit(f"upstream revision mismatch for {dep['name']}: {rev}")
+          PY
+      - name: Rebuild every module and check all axioms, contracts and referee statements
+        run: |
+          cd "$PROBLEM_029_SOURCE/formal"
+          set -o pipefail
+          ulimit -c 0
+          /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
+            -o "$RUNNER_TEMP/lean-resources.txt" lake env python3 -u -B replay.py \
+            2>&1 | tee "$RUNNER_TEMP/lean-replay.log"
+          cat "$RUNNER_TEMP/lean-resources.txt"
+      - name: Preserve diagnostic measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: problem-029-runner-measurements
+          path: |
+            ${{ runner.temp }}/lean-resources.txt
+            ${{ runner.temp }}/lean-replay.log
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Referee proof audit passed
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          receipt="$RUNNER_TEMP/referee-audit.txt"
+          test -s "$receipt"
+          source_digest=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["source_zip_sha256"])' "$RUNNER_TEMP/candidate-source.json")
+          printf 'REPLAY_SOURCE_ZIP_SHA256 %s\n' "$source_digest" >> "$receipt"
+          python3 -B "$PROBLEM_029/checks/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$PROBLEM_029_TAG" \
+            --assets "$RUNNER_TEMP/problem-029-assets" --scratch "$RUNNER_TEMP" --receipt "$receipt" \
+            > "$RUNNER_TEMP/candidate-audit.json"
+          cat "$RUNNER_TEMP/candidate-audit.json"
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: referee-audit
+          path: |
+            ${{ runner.temp }}/referee-audit.txt
+            ${{ runner.temp }}/candidate-source.json
+            ${{ runner.temp }}/candidate-audit.json
+            ${{ runner.temp }}/lean-resources.txt
+          if-no-files-found: error
+      - name: Upload the exact release PDF, source ZIP and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: problem-029-candidate-assets
+          path: ${{ runner.temp }}/problem-029-assets/
+          if-no-files-found: error
+          retention-days: 3
