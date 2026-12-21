@@ -1,0 +1,28 @@
+# Prior work and scope
+
+Checked 21 December 2026 for [Sharp Degree Bounds for Nut Graphs of Order 17n with Two Vertex Orbits and Three Edge Orbits](paper/paper.pdf).
+
+## Existence and degree
+
+[Bašić, Fowler and Pisanski, *Vertex and edge orbits in nut graphs*](https://doi.org/10.37236/12619), Electronic Journal of Combinatorics 31 (2024), #P2.38, Conjecture 24, ask about existence for every nonprime order at least nine. Their constructions already include the even orders in range, multiples of three and squares. See also [Bašić and Damnjanović](https://doi.org/10.1007/s10801-025-01492-6), Journal of Algebraic Combinatorics 63 (2026), Article 9, for the problem of prescribing orbit counts.
+
+The closest work is [Rozman and Šparl, *On nut graphs with two vertex and three edge orbits*](https://doi.org/10.7151/dmgt.2634), Discussiones Mathematicae Graph Theory 46 (2026), 795–817. We use the journal numbering. A [preprint](https://arxiv.org/abs/2508.17842v2) is also available.
+
+- Their Lemma 4 gives the odd-order structure and balance used in Section 1.1. Construction 6 uses three relations on indices and two on labels. Theorem 10 covers the diagonal mixed relation under nonsingularity and connectivity conditions. This method and its positive instances have priority.
+- Proposition 11 and Corollary 14 supply the order result for odd composite $n$ and for $n$ congruent to one modulo four. The construction of Section 2.1 specializes this method to record the degrees and the partition.
+- At an odd prime $p$, existence in all four rows of Table 2 also follows from that paper or applications of its results. For the divisors 3, 5 and 13 of $p-1$, use Proposition 12 and Corollary 15 with the parameters on page 2. The two internal label degrees are $(2,1),(2,3),(2,1)$ and the resulting total degree pairs are $(20,15),(32,8),(56,14)$. For divisor seven, give Theorem 10 a circulant of degree 14 on the indices, the identity as the other index relation, and equality on three labels and the Heawood graph on fourteen as the label relations. The degrees are 28 and 6. These applications establish existence. We have not attributed these four specific substitutions to the authors.
+- Their Table 5 is a list left by a computation. [Paper 029](https://github.com/troytsv/project-lemma/releases/tag/nut-graph-orders-v1.0.0) supplies all 66 orders in that list, including a construction at 2,839 used here for comparison. [Paper 006](https://hexagonmath.org/2612.04558v1) handles odd multiples of 19. The 51-vertex order is also known. Section 2.3 supplies a particular action on seventeen cells of size three.
+
+The contribution claimed here concerns the **converse for all compatible equal partitions**, the least degrees, and the passage from arbitrary actions with a given degree bound to a sharp numerical criterion. The label graphs used in the constructions are standard. A directed step on the right labels allows us to achieve the required valencies without requiring the step set to contain its negative. We claim no general novelty for using bipartite labels, circulants, character sums or the neighbour-sum test.
+
+## Group actions
+
+The prime-circulant result in Lemma 7 is the prime-degree argument of [Müller](https://doi.org/10.1007/s00013-005-1421-z), [preprint Proposition 1](https://arxiv.org/abs/math/0310200v1). Our proof of the coordinate theorem uses this polynomial method as a starting point. Theorem 10 works with an arbitrary connected simple graph, a specified permutation with prime cycles, and an explicit inequality. It supplies a function on the original vertices. In general its level sets are different from the cycles.
+
+There are earlier routes to qualitative structure. [Tessera and Tointon](https://doi.org/10.1007/s00493-020-4295-6), [preprint Theorem 2.3](https://arxiv.org/abs/1908.06044v3), give a normal quotient with controlled stabilizers and fibres for a transitive action under a growth condition. An orbit in our setting is at distance at most $s-1$ from any vertex when there are $s$ cycles. One may join points of that orbit within distance $2s-1$ and use the polynomial ball bound obtained by counting cyclic displacements at fixed $s,D$. This suggests why a bounded quotient argument is relevant even without transitivity on the original graph. We use no such estimate or growth theorem in the proof. Compare also the work on [harmonic flows and semiregular actions](https://www.sciencedirect.com/science/article/pii/S0012365X2400390X). The achievement in Sections 5–7 is an explicit coordinate bound, recovery of prescribed cycles under the stated extra hypotheses and the resulting sharp degree test.
+
+## Search and limits
+
+We checked the original conjecture, the version of record and preprint of the two-orbit paper, related papers by the authors and the earlier project editions. Searches covered arXiv, publisher and citation records, Hexagon and web results using the titles, author combinations, “nut graphs”, “two vertex and three edge orbits”, “order 17n”, “17p”, “maximum degree”, cyclic covers, harmonic functions, semiregular automorphisms and prime-degree permutation groups. We found no prior classification of the equal-cell case or corresponding minimum degree theorem for arbitrary actions. Bibliographic coverage is incomplete. This is a dated literature check, with no claim to exhaustive priority or independent human review.
+
+The paper does not settle the existence of a witness at every order $17n$ with $n$ odd and at least three, or Conjecture 24. At primes failing all the divisibility tests it gives a lower bound on the degree of **any** witness. Existence without a degree bound and without a cell system is a separate question.
