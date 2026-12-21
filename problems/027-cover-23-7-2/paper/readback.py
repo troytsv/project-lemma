@@ -103,6 +103,22 @@ def worked_example(page4, page5, data):
     return low[0], u, x
 
 
+def verify_claims(page):
+    # The same answer occurs twice. Either occurrence could be changed in isolation.
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    abstract, = re.findall(r"^abstract: (.+)$", citation, re.M)
+    stated = json.loads(abstract)
+    check("We prove that fifteen cannot suffice, so C(23,7,2)=16." in stated, "abstract in citation")
+    expected = "Abstract " + stated + " Keywords"
+    check(expected.replace(" ", "") in page, "page 1: abstract")
+    theorem = ("Theorem 1. No fifteen subsets of a 23-element set, each of size at most seven, "
+               "cover all pairs. In particular, C(23, 7, 2) = 16.")
+    corollary = ("Corollary 2. We have C(22, 7, 2) = 13 and N13(7) = N14(7) = N15(7) = 22. "
+                 "Fourteen blocks of size seven and one of size eight suffice on 23 points.")
+    check(theorem.replace(" ", "") in page, "page 1: Theorem 1")
+    check(corollary.replace(" ", "") in page, "page 1: Corollary 2")
+
+
 def verify_text(pages):
     check(len(pages) == 7, "page count")
     pages = [normalize("NFKC", s).replace("\r", "") for s in pages]
@@ -111,9 +127,13 @@ def verify_text(pages):
               f"edition on page {k}")
         check(not re.search(r"[\0-\x08\ufffd]", text), f"text encoding on page {k}")
     compact = [" ".join(s.split()) for s in pages]
+    verify_claims(compact[0].replace(" ", ""))
     phrases = [
-        (1, TITLE), (1, "No fifteen subsets of a 23-element set"),
-        (1, "C(23, 7, 2) = 16"), (2, "a Todorov construction"),
+        (1, TITLE), (2, "a Todorov construction"),
+        (3, "105 = 15 · 7 ≥ 4f + 5(23 − f), f ≥ 10."), (3, "24 − 22 = 2"),
+        (4, "5 ≤ |X| ≤ f − 5, 1 ≤ |X ∩ R| ≤ 1 + ∑j∈R bj − h"),
+        (5, "T = ha + ∑j bj cj"), (5, "excludes 564 layouts"),
+        (7, "proved range k ≥ 27."),
         (3, "Layouts 1 1 3 11 36 141 472 1169 1683 1219 459 93 15 1 0"),
         (4, "10 459 4975 35318 0 11 93 1910 7507 0 12 15 1662 3698 0 13 1 1638 703 0 Total 568 10185 47226 0"),
         (4, "17, 10, 8 and 3 calls"), (5, "19 ≥ 22"), (5, "T − p(Y ) = 3"), (6, "11, 18, 23, 4 starts"),
@@ -186,7 +206,7 @@ def main(pdf):
     with pdfium.PdfDocument(pdf) as doc:
         check(verify_text([p.get_textpage().get_text_bounded() for p in doc]) == marks, "reader disagreement")
         figure(doc[4], marks)
-    print("Both readers verified the blocks, four partial coverings, worked example, counts and edition.")
+    print("Both readers verified the abstract, theorem, corollary, blocks, four partial coverings, worked example, counts and edition.")
     print("Matched Figure 1 to its labels in the rendered PDF and checked all link targets.")
 
 
