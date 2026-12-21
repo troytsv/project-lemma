@@ -127,6 +127,7 @@ def records_index(published):
         "palomar-registry.org": "Palomar formal proofs",
         "askully.org": "Askully discussions",
         "houseofgraphs.org": "House of Graphs data",
+        urlsplit(SITE).netloc: "Graph downloads (graph6)",
     }
     rows = {host: [] for host in groups}
     seen = set()
@@ -138,7 +139,11 @@ def records_index(published):
             host = urlsplit(url).netloc
             if not url.startswith("https://") or url in seen or host not in groups:
                 raise ValueError(f"Check related record for {number}: {url}")
-            rows[host].append(f"[{number}]({url})")
+            if host == urlsplit(SITE).netloc and not re.fullmatch(
+                    re.escape(SITE + paper_path(number)) + r"[a-z0-9-]+\.g6", url):
+                raise ValueError(f"Check graph download for {number}: {url}")
+            label = f' ({entry["alternateName"]})' if entry.get("alternateName") else ""
+            rows[host].append(f"[{number}]({url}){label}")
             seen.add(url)
     return "\n".join(f"- {groups[host]} · " + " · ".join(links)
                      for host, links in rows.items() if links)

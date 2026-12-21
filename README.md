@@ -60,7 +60,8 @@ Combinatorics by Troy Valiyaparampil · [Papers](https://troytsv.github.io/proje
 - Hexagon preprints · [001](https://hexagonmath.org/2612.04550) · [002](https://hexagonmath.org/2612.04562) · [016](https://hexagonmath.org/2612.03648) · [017](https://hexagonmath.org/2612.04153) · [018](https://hexagonmath.org/2612.04552) · [022](https://hexagonmath.org/2612.04150) · [024](https://hexagonmath.org/2612.04555) · [025](https://hexagonmath.org/2612.04152) · [026](https://hexagonmath.org/2612.03511)
 - Palomar formal proofs · [001](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000028&version=1) · [016](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1) · [017](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-13-000025&version=1)
 - Askully discussions · [016](https://askully.org/posts/ASK-2612.00007/) · [026](https://askully.org/posts/ASK-2612.00009/)
-- House of Graphs data · [006](https://houseofgraphs.org/graphs/58271)
+- House of Graphs data · [006](https://houseofgraphs.org/graphs/58271) · [032](https://houseofgraphs.org/graphs/58301) (119-vertex example)
+- Graph downloads (graph6) · [032](https://troytsv.github.io/project-lemma/papers/032/nut-graph-323.g6) (323-vertex example)
 <!-- end project-lemma related records -->
 
 ## Research practice

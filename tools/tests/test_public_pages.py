@@ -42,17 +42,36 @@ class LandingPagesTest(unittest.TestCase):
                 self.assertEqual([n for n, rows in papers.RELATED_RECORDS.items()
                                   for row in rows if row["url"] == url], [paper])
 
-    def test_house_of_graphs_dataset_description(self):
-        page = Path(__file__).resolve().parents[2] / "docs/papers/006/index.html"
-        source = page.read_text("utf-8")
-        article = json.loads(source.split('<script type="application/ld+json">')[1].split('</script>')[0])
-        record, = (r for r in article["subjectOf"] if r["@type"] == "Dataset")
-        self.assertEqual(record["url"], "https://houseofgraphs.org/graphs/58271")
-        self.assertTrue(record["name"])
-        description = record.get("description", "").strip()
-        self.assertGreaterEqual(len(description), 50)
-        self.assertLessEqual(len(description), 5000)
-        self.assertIn(description, source.split('<section aria-labelledby="related-records">')[1].split('</section>')[0])
+    def test_nut_graph_data_match_their_papers(self):
+        root = Path(__file__).resolve().parents[2] / "docs/papers"
+        expected = {
+            "006": {"https://houseofgraphs.org/graphs/58271": 57},
+            "032": {"https://houseofgraphs.org/graphs/58301": 119,
+                    papers.SITE + "papers/032/nut-graph-323.g6": 323},
+        }
+        for number, links in expected.items():
+            source = (root / number / "index.html").read_text("utf-8")
+            article = json.loads(source.split('<script type="application/ld+json">')[1].split('</script>')[0])
+            visible = source.split('<section aria-labelledby="related-records">')[1].split('</section>')[0]
+            records = [r for r in article["subjectOf"] if r["@type"] == "Dataset"]
+            self.assertCountEqual((r["url"] for r in records), links)
+            for record in records:
+                url = record["url"]
+                with self.subTest(url=url):
+                    self.assertIn(f'{links[url]}-vertex', record["name"])
+                    self.assertIn(f'href="{url}">{record["name"]}</a>', visible)
+                    description = record["description"].strip()
+                    self.assertTrue(50 <= len(description) <= 5000)
+                    self.assertIn(description, visible)
+        data = (root / "032/nut-graph-323.g6").read_bytes()
+        self.assertEqual(sha256(data).hexdigest(),
+                         "a10ef3ed7c716e1948c1a34bec49088487b2990c4a46d873d3bea99961a7b2fd")
+
+    def test_graph_download_stays_with_its_paper(self):
+        for path in ("papers/006/nut-graph-323.g6", "papers/032/paper.pdf", "papers/032/../006/other.g6"):
+            with self.subTest(path=path), patch.dict(papers.RELATED_RECORDS, {"032": [{"url": papers.SITE + path}]}):
+                with self.assertRaisesRegex(ValueError, "graph download"):
+                    pages.records_index({"032"})
 
     def test_complete_checkout_and_released_reader_routes(self):
         repo = Path(__file__).resolve().parents[2]

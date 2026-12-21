@@ -81,6 +81,22 @@ RELATED_RECORDS = {
         "name": "Askully · discussion of v1.0.3",
         "url": "https://askully.org/posts/ASK-2612.00009/",
     }],
+    "032": [{
+        "@type": "Dataset",
+        "name": "House of Graphs · 119-vertex nut graph (Graph 58301)",
+        "alternateName": "119-vertex example",
+        "url": "https://houseofgraphs.org/graphs/58301",
+        "description": "Figure 1 illustrates the step rule for this graph on 17 × 7 vertices. Its 1,008 edges fall into three orbits of sizes 252, 252 and 504.",
+    }, {
+        "@type": "Dataset",
+        "name": "Download the 323-vertex nut graph (graph6)",
+        "alternateName": "323-vertex example",
+        "url": SITE + "papers/032/nut-graph-323.g6",
+        "description": "The first row of Table 2 with steps 1, 7 and 11 modulo 19 gives this graph with 2,736 edges. "
+                       "Number the vertices from zero as 19a + i, where i is the index modulo 19. "
+                       "Labels a from 0 to 8 have degree 16 and labels 9 to 16 have degree 18. "
+                       "The maximum degree of 18 is optimal under the 17-cell condition of Theorem 2.",
+    }],
 }
 HEXAGON_WORKS = {
     "001": "2612.04550",
