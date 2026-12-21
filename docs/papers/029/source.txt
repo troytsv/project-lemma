@@ -1,0 +1,549 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{029}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkclay{0.6667 0.2235 0.1490}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{clay}{HTML}{AA3926}
+\fi
+\hypersetup{
+  pdftitle={Nut Graphs with Two Vertex Orbits and Three Edge Orbits at 66 Prescribed Orders},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Nut graphs at all 66 orders in Table 5 of Rozman and \v{S}parl and the automorphisms of a point and pair construction},
+  pdfkeywords={nut graphs, vertex orbits, edge orbits, adjacency nullity, incidence structures}}
+\newcommand{\paperlink}{https://github.com/troytsv/project-lemma/blob/nut-graph-orders-v1.0.0/problems/029-nut-graph-orders}
+\newcommand{\tabcap}[2]{\par\smallskip\noindent\refstepcounter{table}\label{#1}{\small\textbf{Table \thetable.} #2\par}\medskip}
+\newcommand{\figcap}[2]{\par\smallskip\noindent\refstepcounter{figure}\label{#1}{\small\textbf{Figure \thefigure.} #2\par}\medskip}
+\DeclareMathSizes{10}{10}{8}{8}
+\DeclareMathSizes{10.95}{10.95}{8}{8}
+\emergencystretch=1.8em
+\widowpenalty=9000
+\clubpenalty=9000
+\title{Nut Graphs with Two Vertex Orbits and\\Three Edge Orbits at 66 Prescribed Orders}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{21 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Each of the 66 orders in Table 5 of Rozman and \v{S}parl admits a nut graph with exactly two vertex orbits and three undirected edge orbits under the full automorphism group. Fifteen orders follow from an earlier family and 22 from the published diagonal construction. For the other 29 we give graphs that cannot arise from the published orbital construction. In 27 cases the two vertex classes lie over points and unordered pairs. We characterize singularity for this construction and determine all its automorphisms, even when the two induced graphs are isomorphic. It yields three infinite families of odd multiples of 17, including an example on 2,839 vertices. A finite geometry and a construction with coupled coordinates give the last two orders. A Lean proof covers the listed orders. The extension to the entire interval of odd composite orders through 150,000 uses the earlier computation outside that list.
+\end{abstract}
+\PLsubjects{nut graphs, vertex orbits, edge orbits, adjacency nullity, incidence structures}{05C50, 05C25, 05C76}
+
+\section*{Introduction}
+Can a graph on 2,839 vertices have only two kinds of vertices and three kinds of edges under all its symmetries, with exactly one independent way to assign weights that sum to zero around every vertex? We also require that this assignment use every vertex. This is the first order left by the computation of Rozman and \v{S}parl~\cite[Table~5, p.~814]{rs}.
+
+The graphs sought here are finite, simple and undirected. A \emph{nut graph} has a one-dimensional real adjacency kernel spanned by a vector without zero entries. It is connected, since otherwise restrictions of that vector to different components would give independent null vectors. Orbits refer to the full automorphism group acting on vertices and on unordered edges.
+
+\begin{theorem}\label{thm:main}
+Every order in Table~\ref{tab:orders} admits a nut graph with two vertex orbits and three edge orbits. For each of the 29 entries marked P, Q or B there is such a graph with no presentation, even after relabelling, by Construction~6 of Rozman and \v{S}parl~\cite{rs}.
+\end{theorem}
+
+The main device is to let a symmetric group act on two sets of different sizes. For 2,839 vertices take 17 points and their 136 pairs. Place 135 vertices at each point and four at each pair. Join each point to its incident pairs with all choices of labels. Incidence both controls the kernel and allows recovery of the underlying points from the abstract graph. Theorem~\ref{thm:point} gives the exact criterion and the full symmetry group.
+
+\begin{table}[htbp]
+\tabcap{tab:orders}{The 66 orders in \cite[Table~5]{rs}, read across. Superscripts specify our assignment. L denotes the earlier $19n$ family, D the diagonal construction, P points and pairs, Q lines and forms, and B coupled blocks.}
+\small\centering
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}\hline
+2839$^{\mathrm{P}}$ & 4313$^{\mathrm{L}}$ & 5377$^{\mathrm{L}}$ & 6103$^{\mathrm{P}}$ & 9101$^{\mathrm{L}}$ & 9557$^{\mathrm{L}}$\\
+11153$^{\mathrm{L}}$ & 11761$^{\mathrm{L}}$ & 12631$^{\mathrm{P}}$ & 16711$^{\mathrm{P}}$ & 23237$^{\mathrm{L}}$ & 24289$^{\mathrm{D}}$\\
+25483$^{\mathrm{D}}$ & 27319$^{\mathrm{P}}$ & 28339$^{\mathrm{P}}$ & 30379$^{\mathrm{P}}$ & 34459$^{\mathrm{P}}$ & 37519$^{\mathrm{P}}$\\
+38413$^{\mathrm{D}}$ & 42617$^{\mathrm{L}}$ & 45581$^{\mathrm{L}}$ & 45679$^{\mathrm{P}}$ & 53821$^{\mathrm{D}}$ & 57103$^{\mathrm{P}}$\\
+58939$^{\mathrm{P}}$ & 59953$^{\mathrm{P}}$ & 59959$^{\mathrm{P}}$ & 60163$^{\mathrm{P}}$ & 62203$^{\mathrm{P}}$ & 62809$^{\mathrm{D}}$\\
+64963$^{\mathrm{D}}$ & 66691$^{\mathrm{P}}$ & 69521$^{\mathrm{L}}$ & 69689$^{\mathrm{D}}$ & 71977$^{\mathrm{D}}$ & 72257$^{\mathrm{L}}$\\
+77299$^{\mathrm{P}}$ & 79741$^{\mathrm{P}}$ & 79993$^{\mathrm{D}}$ & 81377$^{\mathrm{L}}$ & 81493$^{\mathrm{D}}$ & 84001$^{\mathrm{D}}$\\
+86683$^{\mathrm{Q}}$ & 92263$^{\mathrm{D}}$ & 94901$^{\mathrm{P}}$ & 98029$^{\mathrm{D}}$ & 105181$^{\mathrm{D}}$ & 108733$^{\mathrm{D}}$\\
+110333$^{\mathrm{L}}$ & 112183$^{\mathrm{P}}$ & 114181$^{\mathrm{D}}$ & 114223$^{\mathrm{D}}$ & 114817$^{\mathrm{L}}$ & 116059$^{\mathrm{P}}$\\
+119467$^{\mathrm{B}}$ & 120751$^{\mathrm{P}}$ & 127891$^{\mathrm{P}}$ & 129091$^{\mathrm{P}}$ & 129931$^{\mathrm{P}}$ & 133249$^{\mathrm{D}}$\\
+137281$^{\mathrm{D}}$ & 137789$^{\mathrm{D}}$ & 139651$^{\mathrm{D}}$ & 140513$^{\mathrm{D}}$ & 143119$^{\mathrm{P}}$ & 145217$^{\mathrm{L}}$\\
+\hline\end{tabular*}
+\end{table}
+
+\section*{Related work}
+Ba\v{s}i\'{c}, Fowler and Pisanski~\cite[Conjecture~24]{bfp} ask for these orbit counts at every nonprime order at least nine. Ba\v{s}i\'{c} and Damnjanovi\'{c}~\cite{bd} prescribe the orbit counts without fixing the order. Rozman and \v{S}parl~\cite[Lemma~4, Construction~6 and Theorem~10]{rs} give the degree balance for odd order, an orbital construction and a criterion in the diagonal case. We use the journal numbering throughout. Construction~6 is Construction~3.3 in the second arXiv version. Their computation with Corollaries~13--15 leaves the list in Table~\ref{tab:orders} among odd composite orders up to 150,000. The published calculation outside the list is not repeated here.
+
+The 15 entries marked L were covered in~\cite{nineteen}. The 22 D entries use the existing diagonal method with the relations listed in Section~\ref{sec:diag}. Rozman and \v{S}parl already suggested varying the factors, and exhibited graphs outside Construction~6. In particular their Figure~3 is an instance of the disjoint rule below. We extend that example to a parameterized construction, determine its kernel and automorphisms and give two further constructions. The exclusion in Theorem~\ref{thm:main} concerns the particular graphs supplied. Other graphs of those orders may admit such a presentation.
+
+A search through 21 December 2026 by title, authors, orbit counts and orders found no earlier completion of this list. Index coverage is incomplete. We claim no priority for the underlying label graphs, the finite geometries or the diagonal method.
+
+\section{Points and pairs}\label{sec:point}
+A \emph{label relation} is a symmetric binary relation on a nonempty finite set of labels. Its matrix can have diagonal ones from loops, each counted once. We require positive constant row sum, nonsingularity over $\mathbb R$, and transitivity of the relation-preserving permutations on ordered related pairs. This implies transitivity on labels, since each label occurs as a first coordinate. Write $R,S$ for two such matrices of sizes $m,t$ and row sums $r,s$, respectively.
+
+Let $v\ge5$. Take one class of vertices $(i,a)$ with $i$ a point in a $v$-set and $a$ a label for $R$. Take a second class $(p,b)$ with $p$ an unordered pair of points and $b$ a label for $S$. The three rules are as follows.
+
+\begin{enumerate}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
+\item Two point vertices are adjacent when their points differ and their labels are related by $R$.
+\item Two pair vertices are adjacent when their labels are related by $S$ and their pairs satisfy the chosen rule. \textbf{Meet} means distinct pairs meeting in one point. \textbf{Disjoint} means empty intersection.
+\item A point vertex and a pair vertex are adjacent exactly when $i\in p$, independently of labels.
+\end{enumerate}
+
+Write $D=2(v-2)$ for meet or $D=\binom{v-2}2$ for disjointness, the number of neighbours of a pair before labelling. The graph has $vm+\binom v2 t$ vertices, of degrees $(v-1)(r+t)$ and $2m+Ds$. Each label occurs at every index on its side.
+
+\newpage
+\begin{theorem}\label{thm:point}
+For either pair rule and $v\ge5$, the adjacency matrix of the graph just defined is singular if and only if
+\begin{equation}\label{eq:balance}
+2mt=Drs.
+\end{equation}
+Under this condition the kernel is spanned by the vector taking values $-t$ on point vertices and $r$ on pair vertices. The graph is a nut graph with two vertex and three edge orbits. Its full automorphism group is
+\[
+\mathrm S_v\times\operatorname{Aut}(R)\times\operatorname{Aut}(S).
+\]
+A point permutation acts also on the pairs. Each label permutation acts identically in every fibre of its side.
+\end{theorem}
+
+\begin{proof}
+\emph{The real kernel.}
+Let $C$ be the point versus pair incidence matrix, $J$ the all-ones matrix of the needed shape, and $A$ the adjacency matrix of the chosen pair rule. Counting endpoints gives
+\[CC^{\top}=(v-2)I+J,\qquad
+A=C^{\top} C-2I\ \text{or}\ J+I-C^{\top} C\]
+in the same order as the two rules. Hence $CAy$ differs from $\sigma Cy$ by a constant vector, with $\sigma=v-4$ or $3-v$. In either case $A$ is nonsingular. Indeed $Ay=0$ forces $Cy$ constant since $\sigma\ne0$. The formula for $A$ then forces $y$ constant, hence zero by the positive row sum. The point adjacency $J-I$ is also nonsingular.
+
+At a point the contribution from the other side to a kernel equation is independent of the label. The point-to-point operator is $(J-I)\otimes R$, an invertible operator preserving the subspace of vectors constant within each label set. Its inverse preserves that subspace by finite dimensionality. Likewise $A\otimes S$ on the pair side. Thus the unknowns reduce to one number $x_i$ per point and one $y_p$ per pair. They obey
+\[r(J-I)x+tCy=0,\qquad sAy+mC^{\top} x=0.\]
+Subtract two rows of the first equation and the corresponding rows after multiplying the second by $C$. Writing $\Delta$ for that difference, we get $t\Delta(Cy)=r\Delta x$ and $s\sigma\Delta(Cy)+m(v-2)\Delta x=0$. The coefficient
+\[
+mt(v-2)+rs\sigma
+\]
+is positive independently of~\eqref{eq:balance}. For meet, $v-4>0$. For disjointness the coefficient is $mt+(v-3)(mt-rs)$, and $r\le m$ and $s\le t$. Thus $x$ is constant. The second equation and invertibility of $A$ force $y$ constant. Calling their values $x,y$ again gives
+\[
+rx+ty=0,\qquad 2mx+Dsy=0.
+\]
+A nonzero solution exists exactly under~\eqref{eq:balance}. Then $(-t,r)$ spans the solution space and has full support.
+
+\emph{The orbits.} Assume~\eqref{eq:balance}. An automorphism carries every null vector to another by permuting coordinates. On our one-dimensional kernel it therefore multiplies the displayed vector by a nonzero scalar. Its two signs identify the two sides up to a possible exchange. An exchange would preserve the number of distinct opposite neighbourhoods on each side. There are exactly $v$ on the point side, since any two points can be distinguished by a pair containing one and avoiding the other. On the pair side there are exactly $\binom v2$, since the endpoints identify the pair. These counts differ, so an exchange is impossible even when the degrees coincide.
+
+Point permutations are transitive on incident point-pair flags, on ordered distinct points and on ordered pairs of pairs of the selected type. Combining them with independent label permutations gives transitivity on each side and each of the three types of undirected edges. Every type occurs by positivity and $v\ge5$. All automorphisms preserve the sides, so no two types can merge.
+
+\emph{Rigidity.} Two vertices on the same side have identical neighbours across the partition exactly when their point or pair indices agree. Incidence therefore recovers the points and forces the induced permutation of the pairs. Remove that permutation. The remaining maps within fibres are label permutations $u_i,w_p$. If $i,j$ share a neighbour $k$ in the point graph, then for all $a,b$,
+\[R(u_k a,u_i b)=R(a,b)=R(u_k a,u_j b).\]
+Since $u_k$ is onto and $R$ has no equal columns, $u_i=u_j$. Any two points have such a neighbour. Likewise any two meeting pairs have a common neighbour for either rule, using the pair of their two other endpoints for meet or two points outside their union for disjoint. Meeting steps connect all pairs. Hence all $w_p$ agree as well. An internal edge at the index level now gives preservation of the corresponding label relation. The three permutations are unique and commute across factors.
+\end{proof}
+
+\subsection{An obstruction to orbital presentations}\label{sec:div}
+In \cite[Construction~6]{rs}, two parts share a set of $k>1$ indices. Take a transitive group on the indices and one on each label set. An orbital is an orbit on ordered pairs. Each internal adjacency is the tensor product of a symmetric index orbital and a symmetric label orbital, excluding loops. Cross edges use any one index orbital with all label combinations. The index action is simultaneous.
+
+\begin{lemma}\label{lem:div}
+Suppose a graph from Construction~6 has two invariant parts $P$ and $Q\times B$, with $Q,B$ nonempty. If vertices in different $Q$-blocks have different neighbourhoods in $P$, then $|Q|$ divides $|P|$.
+\end{lemma}
+\begin{proof}
+Assume $P$ nonempty, the empty case being trivial. By transitivity on each original part these must be our two parts, in some order. Each index gives the same number $b>0$ of vertices of the second part, all with the same neighbours in $P$ and hence in one $Q$-block. Thus $b\mid |B|$ and $k=|Q|(|B|/b)$ divides $|P|$.
+\end{proof}
+
+Under~\eqref{eq:balance} the $\binom v2$ pair fibres are distinguished by their endpoints. Hence
+\begin{equation}\label{eq:divisor}
+\binom v2\nmid vm
+\end{equation}
+excludes every such presentation, since relabelling preserves these counts.
+
+\subsection{A small example and a prior instance}
+Take five points, $R=K_3$ (inequality on the colours $a,b,c$), $S=I_1$ (one looped label) and disjointness. There are 15 point vertices and ten pair vertices. Here $D=3$ and both sides of~\eqref{eq:balance} equal six. Figure~\ref{fig:neighbours} gives one complete neighbourhood of each kind. Write $i_a$ for point $i$ with colour $a$ and $ij$ for the pair $\{i,j\}$.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(460,86)
+\put(110,78){\makebox(0,0){\small\textbf{At a point}}}
+\put(350,78){\makebox(0,0){\small\textbf{At a pair}}}
+\put(7,22){\tone{sea}{\framebox(32,29){\framebox(28,25){$1_a$}}}}
+\put(251,24){\tone{clay}{\framebox(28,25){$12$}}}
+\qbezier(39,42)(51,49)(63,56)\qbezier(39,32)(51,25)(63,18)
+\qbezier(279,42)(292,49)(305,56)\qbezier(279,32)(292,25)(305,18)
+\put(67,57){\makebox(0,0)[l]{\tone{sea}{\small $2_b,2_c,3_b,3_c,4_b,4_c,5_b,5_c$}}}
+\put(67,17){\makebox(0,0)[l]{\tone{clay}{\small $12,13,14,15$}}}
+\put(310,57){\makebox(0,0)[l]{\tone{sea}{\small $1_a,1_b,1_c,2_a,2_b,2_c$}}}
+\put(310,17){\makebox(0,0)[l]{\tone{clay}{\small $34,35,45$}}}
+\end{picture}
+\figcap{fig:neighbours}{The 25-vertex graph. Each branch lists all neighbours of one kind. The upper lists are points of weight $-1$, the lower lists pairs of weight $2$. The two row sums are $-8+4\cdot2=0$ and $-6+3\cdot2=0$.}
+\end{minipage}\par
+
+There is only one independent solution by Theorem~\ref{thm:point}. Since $10\nmid15$, Construction~6 is impossible here. If the pair rule alone changes to meet then $D=6$ and the adjacency matrix becomes invertible. The transitive actions survive.
+
+\newpage
+Interchanging the roles of the two label relations gives a different instance, on 35 vertices with $R=I_1$ and $S=K_3$. This is the graph in \cite[Figure~3, p.~815]{rs}. Here is a way to check the identification directly in the drawing. Read off the five vertices of degree 16. They form a clique. Name each of the 30 vertices of degree eight by its two neighbours in the clique. Each of the ten names occurs three times. Among vertices with disjoint names, link the \emph{nonadjacent} ones. This auxiliary graph has three components, each meeting every name once. Use the components as colours. The original edges among the 30 vertices are exactly those between disjoint names of different colours. This comparison credits the earlier example and is independent of the existence proof.
+
+\section{The 2,839-vertex graph and three families}\label{sec:examples}
+Use $v=17$ and meet, so $D=30$. A point label is a triple $(u,c,P)$, with $u,c$ each in a three-element set and $P$ a two-element subset of a separate six-element set. Relate two labels precisely when $u$ agrees, $c$ differs, and the two subsets are disjoint. Pair labels are four colours, with inequality as relation. The point label matrix is the tensor product $I_3\otimes (J_3-I_3)\otimes \mathrm{KG}(6,2)$, where $\mathrm{KG}$ denotes disjointness. All label hypotheses follow from Section~\ref{sec:labels}.
+
+With $u$ fixed, a neighbour has two choices for the colour and $\binom42=6$ choices for the subset. Hence $m=3\cdot3\cdot15=135$, $r=12$, $t=4$ and $s=3$, giving $2mt=1080=Drs$. There are $17\cdot135=2295$ point vertices and $136\cdot4=544$ pair vertices. Every point vertex has 192 neighbours on its own side and 64 across, while each pair vertex has 90 on its own side and 270 across. Thus the degrees are 256 and 360. With weights $-1,3$ the checks are $-192+3\cdot64=0$ and $-270+3\cdot90=0$. The internal edge counts are half the respective sums of internal degrees. Counting mixed edges from the point side gives orbit sizes $220320,146880,24480$ in point, mixed and pair order. Finally $136\nmid2295$.
+
+One can recover the 17 points from the adjacency matrix without any initial numbering. Group the degree-256 vertices by their neighbourhoods among degree-360 vertices. The resulting 17 sets have size 135. For a degree-360 vertex, its 270 neighbours of degree 256 are exactly two of these sets. Each choice of two occurs four times. Thus the action on points determines the action on pairs, even if the colours have been forgotten.
+
+In this example Theorem~\ref{thm:point} identifies the full group as
+\[
+S_{17}\times \operatorname{Aut}(R)\times S_4,
+\]
+where $S_j$ is the symmetric group and $R$ is the triple relation just given. For instance, one may permute the colours $c$ within one fixed value of $u$, provided the same change is made over every point. A nonidentity change at just one point is impossible. Two related labels of different colours could then acquire a common colour, destroying an edge. The rigidity argument rules out every variation of the label permutation from point to point.
+
+\newpage
+\subsection{Three families of odd multiples of 17}
+\textbf{Interval products.} Keep the point label and replace the pair label by the tensor product of complete graphs of orders $3h+1,\ldots,4h$ for $h\ge1$. Write
+\[P(d,h)=\prod_{j=1}^h(d+j).\]
+Then $t=P(3h,h)$ and the ratio $s/t=3/4$ telescopes. The pair degree exceeds the point degree by $78+13t/2$. Equations~\eqref{eq:balance} and~\eqref{eq:divisor} give a family at
+\[17\big(135+8P(3h,h)\big).\]
+For $h=1$ this is the graph on 2,839 vertices. The odd cofactors are unbounded, though for $h\ge3$ they are divisible by three.
+
+\textbf{Binary families.} Let $k=2^h$ for $h\ge1$. Choose $c=15$ with $U=I_5\otimes K_3$ or $c=45$ with $U=I_3\otimes \mathrm{KG}(6,2)$. Both have row sum $d=2c/15$. Use $R=U\otimes K_{k+1}$ and take as $S$ the affine binary relation of Section~\ref{sec:labels} on $k^2$ points, of degree $k(k+1)/2$. The point degree minus the pair degree is $(k+d)(k-15)$, which cannot vanish. Balance follows from $15d=2c$. Since $m=c(k+1)$ is odd,~\eqref{eq:divisor} holds. This gives
+\[17\big(c(k+1)+8k^2\big),\qquad c\in\{15,45\}.\]
+The choice $(c,k)=(45,2)$ recovers the example up to reordering factors. For $h=2$ and $c=45$, the cofactor is $45\cdot5+8\cdot16=353$. These cofactors are all $2\bmod 3$. We make no assertion that infinitely many are prime.
+
+\subsection{Regular graphs with isomorphic halves}
+
+One can even arrange identical induced graphs on the two vertex orbits. Let $A$ be the chosen pair matrix and choose a third label matrix $Z$ of size $T$ and row sum $z$ with $Dz=vT$. Set
+\[R=A\otimes Z,\qquad S=(J_v-I_v)\otimes Z.\]
+Both halves have the same induced graph up to interchanging the point and pair coordinates. Its matrix is $(J_v-I_v)\otimes A\otimes Z$. Since $m=\binom v2 T$, $r=Dz$, $t=vT$ and $s=(v-1)z$, condition~\eqref{eq:balance} holds. Each vertex has $v(v-1)T$ neighbours in each half. The degree is twice this number. The order is $v^2(v-1)T$, or half the degree times $v$. Each half is a vertex orbit. There is no automorphism exchanging them.
+
+For disjointness at $v=6$, take $Z=I_1$. This gives order 180 and degree 60. The halves have 90 vertices each, but there are six distinct opposite neighbourhoods on one side and fifteen on the other. For meet, every $v\ge5$ works. Take any $h\ge1$ and use the product of the complete graphs of orders $vh+1,\ldots,2(v-2)h$. Then $T=P(vh,(v-4)h)$ and $z/T=v/[2(v-2)]$. Taking $v=17$ gives another infinite family of multiples of 17, all even.
+
+\textbf{The lower limit is sharp.} For meet on four points use $R=I_1$ and $S=K_2$. The balance equation holds at this size, and the degrees 9 and 6 differ. The 16-vertex graph nevertheless has a nonzero null vector supported on only four vertices. Give the two labels of pair $\{0,1\}$ values $1,-1$, the corresponding labels of $\{2,3\}$ values $-1,1$, and all other vertices zero. The sums vanish across each pair and the two complementary pairs have identical meet neighbours. Such a vector is impossible in a nut graph.
+
+\section{Reconstructing the labels}\label{sec:labels}
+Table~\ref{tab:point} gives sizes and row sums separately. In Tables~\ref{tab:point} and~\ref{tab:diag} an asterisk means tensor product, so both the sizes and the row sums multiply. The inverses tensor and the direct product of the actions is transitive on related ordered pairs.
+
+\subsection{Basic relations}
+
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
+\item \texttt{In} is equality on $n$ objects, \texttt{Kn} inequality. The matrices are $I$ and $J-I$, with $n\ge2$ in the latter case.
+\item \texttt{Cn} is the cycle of odd length $n\ge3$. A null vector satisfies $x_{i+2}=-x_i$, so is zero by going around the odd cycle. Rotations and reflection act transitively on ordered edges.
+\item \texttt{Jn} is meet on two-sets of an $n$-set, $n\ge5$. Section~\ref{sec:point} proves nonsingularity.
+\item \texttt{Dn.k} is $\mathrm{KG}(n,k)$ on $k$-sets, disjointness for $n\ge2k$. Its size and degree are $\binom nk,\binom{n-k}k$. To see nonsingularity, write $F(T)$ for the sum of hypothetical null entries at all $k$-sets avoiding $T$. For $|T|=k$ it is zero. For $|T|=j<k$, summing $F(T\cup\{x\})$ over $x\notin T$ gives $(n-k-j)F(T)$, so all such sums vanish by downward induction. For a fixed $k$-set $U$, inclusion-exclusion $\sum_{T\subseteq U}(-1)^{|T|}F(T)$ recovers its entry.
+\item \texttt{J7.3.2} is the relation of intersection size one on the 35 triples of a seven-set. The degree is $3\binom42=18$. For triples with intersection $j$, the common-neighbour count is $j\binom{1+j}{2}+(3-j)^2(1+j)$ by whether both hits are the same element. This is $9,9,9,18$ for $j=0,1,2,3$, so the matrix squares to $9I+9J$.
+\item \texttt{L155} is disjointness apart from zero on two-dimensional subspaces of $\mathbb F_2^5$. The number of subspaces is $31\cdot30/6=155$. Write $U$ for incidence of the 31 nonzero vectors against these subspaces. Each subspace contains three such vectors, each vector lies in 15 subspaces, and two different vectors span a unique subspace. Thus $UU^{\top}=14I+J$ and our matrix is $J+2I-U^{\top} U$, with row sum 112. On the subspace perpendicular to the constants its only possible eigenvalues are $2,-12$, since $U$ carries that subspace into the corresponding one on points. The linear group carries ordered disjoint subspaces to one another by extending bases. For the general $q$-Kneser spectrum see~\cite{lv}.
+\end{itemize}
+
+In each ordinary subset example the symmetric group is transitive on ordered pairs of subsets with fixed sizes and intersection. The relations all have symmetric matrices.
+
+\subsection{One or two finite fields}
+
+For a finite field take adjacency by differences in a multiplicative subgroup of even order (the fields here have odd characteristic). Write $U_a$ for the unique subgroup of order $a$ in the relevant multiplicative group. Translations and multiplication by subgroup elements give transitivity on directed edges. The adjacency matrix $M$ is a sum of commuting translation matrices. Modulo the characteristic $p$, $M^p=|U_a|I$ since each translation has $p$th power $I$. Invertibility modulo $p$ implies real nonsingularity. The symbols \texttt{P13}, \texttt{P25}, \texttt{P31}, \texttt{P43}, \texttt{U13} give field sizes by their suffix and subgroup orders $6,12,10,6,4$ respectively. For the two extension fields used here and below one can take $z^2-2$ over $\mathbb F_5$ for size 25, and $z^3+z+1$ over $\mathbb F_5$ for size 125. Neither polynomial has a root in $\mathbb F_5$.
+
+The next three relations couple the signs in two coordinates. On the additive group of $\mathbb F_v\times\mathbb F_w$ take differences in
+\[H=(U_a\times U_b)\cup -(U_a\times U_b).\]
+Both $a,b$ are odd. The sign is simultaneous, $|H|=2ab$, and $H$ is a multiplicative subgroup, so the same affine maps act transitively on ordered edges. Use the following parameters $(v,w,a,b;\ell,d)$.
+
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
+\item \texttt{T3875} uses $(125,31,31,5;7,12)$.
+\item \texttt{T91} uses $(7,13,3,3;5,4)$.
+\item The left relation for 119,467 in Section~\ref{sec:blocks} uses $(619,103,309,3;5,34)$.
+\end{itemize}
+
+For all three, $\ell^iH$, $0\le i<d$, partition the set of pairs with both coordinates nonzero. Here is a short check using only integer modular powers. In the first coordinate take the characteristic $p$ ($5,7,619$ respectively), in the second take $w$. For $i=1,\ldots,d-1$ calculate $(\ell^{ia}\bmod p,\ell^{ib}\bmod w)$. In each row neither $(1,1)$ nor $(-1,-1)$ occurs, precisely the test for no overlap with $H$ because roots of $z^a=1$ and $z^b=1$ give the two subgroups. The count $2abd=(v-1)(w-1)$ finishes the check.
+
+Consequently modulo $\ell$, Frobenius on the commuting translations gives
+\[\sum_{i=0}^{d-1} M^{\ell^i}=(J_v-I_v)\otimes(J_w-I_w).\]
+The right-hand side is invertible since $\ell$ divides neither $v-1$ nor $w-1$. Every summand on the left kills a null vector for $M$, which must therefore be zero. Hence $\det M$ is nonzero modulo $\ell$, proving nonsingularity over the reals.
+
+\subsection{Binary quadratic forms}
+
+For $h\ge1$ let $k=2^h$. On $h$ binary coordinate pairs put
+\[Q(x)=[(x_1,x_2)\ne(0,0)]+\sum_{j=2}^h x_{2j-1}x_{2j}\pmod2.\]
+The polar form $B(x,y)=Q(x+y)+Q(x)+Q(y)$ is the sum of the alternating pair forms, hence nondegenerate. Write $f(x)=(-1)^{Q(x)}$. The first pair contributes $-2$ to the sum of its signs and every other pair contributes $2$, so $\sum f=-k$. Also $\sum_z f(z+x)f(z+y)=k^2[x=y]$ by cancellation of a nontrivial binary character for $x\ne y$.
+
+For a vector $z$ with $Q(z)=1$, the involution given by $T_z(x)=x+B(x,z)z$ preserves $Q$. It interchanges $x,y$ of the same norm whenever $Q(x+y)=1$, by taking $z=x+y$.
+
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
+\item \textbf{Affine relation.} Two vectors are related if $Q(x+y)=1$. Write $W_{xy}=f(x+y)$. Then $W^2=k^2I$ and $W\mathbf{1}=-k\mathbf{1}$. Thus $(J-W)/2$ has degree $k(k+1)/2$ and is nonsingular. For vectors $x,y$ of norm one,
+  \[\sum_w(1-f(w))(f(w+x)+f(w+y))=-2k.\]
+  A negative term gives a norm-one $w$ with both $Q(w+x)$ and $Q(w+y)$ equal to one. Two of the involutions above therefore move $x$ to $y$. With translations this proves transitivity on ordered related pairs. \texttt{V16} and \texttt{V64} use $h=2,3$.
+\item \textbf{Singular points.} Restrict to nonzero vectors of norm zero, joining distinct vectors orthogonal for $B$. There are $N=(k^2-k)/2-1$ points. Write $H_{xy}=(-1)^{B(x,y)}$ on these points. Summing over the full space with weight $(1+f)/2$ and then removing zero gives
+  \[\sum_{Q(z)=0,\,z\ne0}(-1)^{B(z,a)}
+    =\tfrac12(k^2[a=0]-k f(a))-1.\]
+  Hence $H\mathbf{1}=(-k/2-1)\mathbf{1}$ and $H^2=k^2I/2-kH/2-J$. The adjacency $(J+H)/2-I$ has degree $(k^2-2k-8)/4$. When the degree is positive we have $k\ge8$. On the orthogonal complement of constants the square identity gives only $k/2$ and $-k$ as possible eigenvalues of $H$. Neither equals 2, so the adjacency is nonsingular. \texttt{O27} and \texttt{O119} use $h=3,4$.
+\end{itemize}
+
+For transitivity on these latter arcs, fix either the zero vector $a$ or a singular point $a$. Take singular points $x,y$ perpendicular to $a$ and different from it. If $B(x,y)=1$, interchange them with the involution above, which fixes $a$. Otherwise the two functionals $B(x,-),B(y,-)$ on $a^\perp$ are nonzero since neither vector lies in the span of $a$. The union of two proper subspaces cannot fill a vector space, so some $w\in a^\perp$ pairs to one with both. If $Q(w)=1$, replace $w$ by $w+x$. Its norm is now zero and both pairings remain one. Two interchanges move $x$ to $y$ while fixing $a$. First take $a=0$ to move the initial endpoint, then fix that endpoint to move the second.
+
+These are familiar \href{https://aeb.win.tue.nl/drg/graphs/VO.html}{affine polar} and \href{https://doc.sagemath.org/html/en/reference/graphs/sage/graphs/generators/classical_geometries.html}{orthogonal polar} geometries or complementary relations. The formulas above specify the adjacency convention.
+
+\subsection{Reading a row}
+
+For the order 12,631 in Table~\ref{tab:point}, \texttt{K15*I49} means that the first coordinates must differ and the second agree. There are $15\cdot49=735$ labels of degree 14. The single label \texttt{I1} has a loop, but the disjointness rule requires different pairs, so the resulting graph has no loops. Here $v=17$ and $D=\binom{15}{2}=105$, giving
+\[2\cdot735\cdot1=105\cdot14\cdot1,\qquad 17\cdot735+136\cdot1=12631.\]
+The vertex degrees are 240 and 1,575. The obstruction~\eqref{eq:divisor} holds because 735 is not divisible by eight.
+
+\section{The 27 point and pair orders}\label{sec:tab}
+The rows of Table~\ref{tab:point} give all the P entries in Table~\ref{tab:orders}. To check one, multiply sizes and degrees down each product, use~\eqref{eq:balance} for the kernel, and use~\eqref{eq:divisor} for the obstruction. For example, the third row is the order 12,631 calculated above.
+
+\begin{table}[!t]
+\tabcap{tab:point}{Point and pair constructions. The second column is $v$. The rule \texttt{disj} is disjointness. Each of the last two columns gives a size followed by a degree.}
+\begingroup\setlength{\tabcolsep}{3pt}\small
+\renewcommand{\arraystretch}{1.13}\vspace{3pt}\par
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrlllrr@{}}\hline
+\textbf{Order} & \textbf{Points} & \textbf{Rule} & \textbf{Point label} & \textbf{Pair label} & \textbf{$m,r$} & \textbf{$t,s$}\\
+\hline
+2839 & 17 & meet & \texttt{I3*K3*D6.2} & \texttt{K4} & 135,12 & 4,3\\
+6103 & 17 & meet & \texttt{I9*K15} & \texttt{K4*K7} & 135,14 & 28,18\\
+12631 & 17 & disj & \texttt{K15*I49} & \texttt{I1} & 735,14 & 1,1\\
+16711 & 17 & meet & \texttt{C23} & \texttt{K5*K24} & 23,2 & 120,92\\
+27319 & 17 & meet & \texttt{I5*K15*J7} & \texttt{K4} & 1575,140 & 4,3\\
+28339 & 17 & disj & \texttt{K35} & \texttt{I4*K3*C17} & 35,34 & 204,4\\
+30379 & 17 & meet & \texttt{I5*P13*K27} & \texttt{K4} & 1755,156 & 4,3\\
+34459 & 17 & disj & \texttt{I7*K5*K25} & \texttt{I4*K6*K6} & 875,96 & 144,25\\
+37519 & 34 & meet & \texttt{K64} & \texttt{C63} & 64,63 & 63,2\\
+45679 & 17 & meet & \texttt{K23*C25} & \texttt{K11*K24} & 575,44 & 264,230\\
+57103 & 17 & disj & \texttt{I5*K17*K35} & \texttt{I8*K6} & 2975,544 & 48,5\\
+58939 & 17 & disj & \texttt{P25*J7.3.2} & \texttt{I9*K6*K6} & 875,216 & 324,25\\
+59953 & 167 & meet & \texttt{I110} & \texttt{K3} & 110,1 & 3,2\\
+59959 & 17 & disj & \texttt{I51*K45} & \texttt{K154} & 2295,44 & 154,153\\
+60163 & 17 & meet & \texttt{I9*K7*K45} & \texttt{K4*K22} & 2835,264 & 88,63\\
+62203 & 17 & meet & \texttt{K5*J6} & \texttt{K8*D8.3} & 75,32 & 448,70\\
+66691 & 17 & meet & \texttt{T3875} & \texttt{K6} & 3875,310 & 6,5\\
+77299 & 17 & disj & \texttt{P31*K125} & \texttt{I14*K6} & 3875,1240 & 84,5\\
+79741 & 23 & disj & \texttt{I2} & \texttt{I45*K7} & 2,1 & 315,6\\
+94901 & 43 & meet & \texttt{K4*K10*K41} & \texttt{I27} & 1640,1080 & 27,1\\
+112183 & 17 & disj & \texttt{O119} & \texttt{K18*C45} & 119,54 & 810,34\\
+116059 & 17 & disj & \texttt{C7*K125} & \texttt{I4*K6*P31} & 875,248 & 744,50\\
+120751 & 34 & disj & \texttt{I8*C19*K20} & \texttt{P31} & 3040,38 & 31,10\\
+127891 & 17 & disj & \texttt{I9*K27} & \texttt{K10*T91} & 243,26 & 910,162\\
+129091 & 167 & meet & \texttt{C275} & \texttt{K6} & 275,2 & 6,5\\
+129931 & 17 & meet & \texttt{K3*K27*P43} & \texttt{K4*K130} & 3483,312 & 520,387\\
+143119 & 167 & meet & \texttt{I11*J5} & \texttt{I9} & 110,6 & 9,1\\
+\hline\end{tabular*}\par\endgroup
+\end{table}
+
+\textbf{Finding the parameters.} To design a row of order $N$, first match the sizes by $2N/v=2m+(v-1)t$. The densities $r/m$ and $s/t$ must multiply to $2/D$. Both sizes and densities multiply under tensor product, so smaller relations can be assembled to meet the two tests.
+
+For example, with $v=17$ and $N=17n$ the size equation is just $n=m+8t$. For odd $n$ this forces $m$ odd, so~\eqref{eq:divisor} is automatic. The target density product is $1/15$ for meet and $2/105$ for disjointness. With $n=167$, meet and a complete graph on four pair labels give $m=135$ and $r=12$. The label factors in the first row meet these requirements. These are sufficient constructions. Failure to find factors would not exclude a different graph.
+
+\paragraph{Why invertibility matters.}
+The same numerical data can be misleading. Replace the 135 point labels in the first row by nine disjoint copies of the complete five-partite graph with three vertices per part. Each label still has $4\cdot3=12$ neighbours. All degree counts, the displayed weights and the orbit counts persist. Indeed permutations of components, parts and their members give transitivity on ordered related pairs, and the two sides have different degrees. But any two labels in the same part give identical columns at a fixed point. The difference of the two unit vectors is another null vector. This graph fails the nut condition.
+
+\newpage
+\section{Lines and quadratic forms for 86,683}\label{sec:geometry}
+The index sets now have sizes 85 and 136. The key properties of the point and pair example were a small collection of incidence identities and enough symmetries to move flags and internal edges. A different geometry has both properties. We derive the required identities directly.
+
+\subsection{Geometry and counts}
+
+Work on $\mathbb F_4^4$, with $\omega^2=\omega+1$. Write $Q_0(x)=x_1x_3+x_2x_4$ and $b$ for its polar bilinear form. A line is a two-dimensional vector subspace on which $b$ vanishes. A form is a quadratic form with polar form $b$ vanishing identically on at least one such line. Say that a line is on a form when this vanishing holds. Let $C$ be this incidence matrix, $A$ join distinct lines meeting in a one-dimensional space, and $B$ join distinct forms having a common line.
+
+There are $(4^4-1)/3=85$ projective points. For a point $P$, the lines through it correspond to the five one-dimensional subspaces of $P^\perp/P$. Each line contains five points, giving 85 lines. Each meets $5\cdot4=20$ others. Every line $L$ satisfies $L=L^\perp$.
+
+Two quadratic forms with polar form $b$ differ by $b(z,-)^2$ for unique $z$. Indeed the difference is additive and taking its square root gives a linear functional, represented uniquely by nondegeneracy. A symplectic basis adapted to a line consists of a basis $e_1,e_2$ for it and dual vectors $f_1,f_2$ with $b(e_i,f_j)=\delta_{ij}$ and $b(f_1,f_2)=0$. To make the last pairing zero, add a suitable multiple of $e_1$ to $f_2$. This gives at least one form vanishing on the line by using $Q_0$ in these coordinates. Exactly 16 forms do so, since the possible differences are indexed by $z\in L^\perp=L$. For any such form $Q$, replacing $f_i$ by $f_i+Q(f_i)e_i$ makes both dual vectors singular while preserving all pairings. Thus every incident line-form pair has the same coordinates.
+
+In these coordinates $Q_0$ is the determinant of the matrix with rows $(x_1,x_2)$ and $(x_4,x_3)$. Its nonzero singular vectors are rank-one matrices $u v^{\top}$. Two independent such matrices span a singular line precisely if they share their left or right projective factor, since otherwise their sum is invertible. Each fixed projective factor gives a two-dimensional space. This gives ten lines on the form and exactly two through each singular point. Hence there are $85\cdot16/10=136$ forms.
+
+The three incidence identities are
+\begin{equation}\label{eq:incidence}
+CC^{\top}=J+15I+3A,\qquad C^{\top} C=10I+2B,\qquad AC=3C+2J.
+\end{equation}
+
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
+\item Two lines admit a common form. Disjoint lines give complementary dual spaces. For meeting lines take a generator $e_1$ of their intersection, and complete it on the two lines by $e_2,f_2$ paired to one. Their pairing cannot be zero since $L=L^\perp$. Take $f_1$ in the perpendicular space of $e_2,f_2$ dual to $e_1$. Use $Q_0$ in the resulting basis. Differences of common forms are parametrized by the intersection of the lines, giving one or four common forms respectively.
+\item If $Q'=Q+b(z,-)^2$ with $z\ne0$, a common line is precisely a line on $Q$ containing $z$. There are two if $Q(z)=0$, otherwise none. This proves the second identity. Its row sums give $B$ degree $(10\cdot16-10)/2=75$.
+\item A line on $Q$ has five other lines on $Q$ meeting it, one at each point. On a line off $Q$, the restriction is the square of a nonzero linear form. The unique singular point supplies exactly two meeting lines on $Q$.
+\end{itemize}
+
+Changes of the adapted bases give transitivity on incident flags and ordered meeting line pairs. For ordered adjacent forms, put the first in determinant coordinates. Left and right multiplication of matrices by determinant-one matrices act transitively on nonzero rank-one matrices, since any nonzero two-vector can start a basis of determinant one. Thus they move $z$ arbitrarily among nonzero singular vectors. This proves transitivity on both kinds of internal arcs and on the mixed flags.
+
+\subsection{From the geometry to the graph}
+
+Identity~\eqref{eq:incidence} implies $CB\equiv7C$ modulo matrices with constant columns, by evaluating $CC^{\top} C$ both ways. More precisely, $16J+24C=10C+2CB$, so $CB=8J+7C$. Left multiplication by $C^{\top}$ gives $B^2=40J+35I+2B$. Thus the form graph has the parameters $(136,75,42,40)$ of the polar graph in~\cite{orthogonal}. Both $A$ and $B$ are nonsingular. A null vector of either has sum zero by positive regularity. If $Ax=0$, then $CC^{\top} x=15x$, and applying $A$ with~\eqref{eq:incidence} forces $x=0$. If $By=0$, then $Cy$ is constant of sum zero, whence $10y=C^{\top} Cy=0$.
+
+Use $A\otimes R$ and $B\otimes S$ internally, with all combinations of labels over a flag. The same reduction as in Section~\ref{sec:point} leaves
+\[rAx+tCy=0,\qquad sBy+mC^{\top} x=0.\]
+On constants the two equations have rows $(20r,16t)$ and $(10m,75s)$. Suppose $160mt=1500rs$, so their determinant vanishes. To rule out further solutions, apply $rC$ to the second equation and substitute the first. Modulo constants,
+\[(7rs-3mt)Cy+15mr x\equiv0.\]
+Applying $A$ gives $(21rs-24mt)Cy\equiv0$. The coefficient is nonzero by balance. Hence $Cy$ and $x$ are constant, and $y$ is constant by invertibility of $B$. The profile $(-16t,20r)$ spans the kernel. The sign argument in Section~\ref{sec:point} again precludes an exchange. The first identity in~\eqref{eq:incidence} gives 85 distinct opposite neighbourhoods on one side, and the second gives 136 on the other. The actions above therefore give the two and three full orbit counts.
+
+Take \texttt{K15*K5*U13} with $(m,r)=(975,224)$ and \texttt{I2*K14} with $(t,s)=(28,13)$. The order is $85\cdot975+136\cdot28=86683$. The degrees are 4,928 and 10,725, the profile scales to $(-1,10)$, and $136\nmid85\cdot975$. Thus the common-index obstruction applies. More generally use \texttt{I2} times the product of complete graphs of orders $13h+1,\ldots,14h$. For $h\ge1$ this gives $t=2P(13h,h)$ and $s=13t/28$, so balance persists and the second degree stays larger.
+
+\subsection{Reconstructing the finite witness}
+
+To reconstruct the finite data, represent field elements in order $0,1,\omega,\omega+1$, and sort vectors and lists lexicographically. Each line is the sorted list of all 16 vectors it contains. Sort the lines by these lists. List the forms in order of $w$ as $Q_w=Q_0+b(w,-)^2$ for the 136 vectors with $Q_0(w)\in\{0,1\}$. Indeed the two level sets have sizes $16+15\cdot4=76$ and $15\cdot4=60$. For each, choose $t$ with $t+t^2Q_0(w)=1$, taking $1$ or $\omega$ respectively. The involution given by $F(x)=x+t b(w,x)w$ takes $Q_0$ to $Q_w$ by substitution, so these are precisely the required forms.
+
+In the formal witness, bit $136i+j$ records incidence of line $i$ with form $j$. Indices start at zero. Instead of assuming a group identification, the proof checks five simultaneous permutations of the indices. One swaps coordinates 1 and 2 and also 3 and 4. Two shear $x_1\gets x_1+a x_2$, $x_4\gets x_4+a x_3$ for $a=1,\omega$. These preserve $Q_0$ so use the same map on $w$. For $z=(0,0,1,0),(1,0,1,0)$ use $T_z(x)=x+b(z,x)z$ on lines. On forms replace $w$ by $T_z(w)+(1+Q_0(z))^2z$. Each permutation is stored in bytes with the image of zero first, least significant byte first.
+
+Number these maps from zero to four in the order given. For example, line zero consists of the vectors $(0,0,x_3,x_4)$. It lies on precisely the forms numbered zero through 15 because $w_1=w_2=0$ is necessary and sufficient. This checks the first row and the bit convention.
+
+The following searches reproduce the transitivity certificates. On the set of lines and then on the set of forms, start at zero and apply all five maps. This reaches all 85 and all 136 indices respectively. To check transitivity on arcs and flags one must also fix an endpoint. With just the maps fixing line zero (numbers 0, 1, 2, 3), the line orbits have least representatives $0,1,21$ and sizes $1,20,64$. The form orbits have representatives $0,16$ and sizes $16,120$. With the maps fixing form zero (numbers 0, 1, 2, 4), the form orbits have representatives $0,1,17$ and sizes $1,75,60$. Since these maps preserve incidence, the sets of sizes 20, 16 and 75 are exactly the meeting lines, incident forms and adjacent forms at the respective fixed indices.
+
+In each search, start the next component at the least unvisited index. Process indices in order of discovery and the allowed maps in numerical order. At every first visit store the distance from the root and the map used to reach the index, with two zeros at roots. Each map is an involution, so it takes a new index back to a smaller distance. Pack the two lists separately, one byte per entry as above. The five maximum distances are $9,9,10,10,9$.
+
+The formal proof checks descent, preservation of incidence and the counts at the representatives. Its line and form adjacencies use four and two common incidences respectively. Equation~\eqref{eq:incidence} identifies them geometrically. The Python reconstruction checks the correspondence with field coordinates. The Lean proof starts at the bytes.
+
+\newpage
+\section{A coupled relation for 119,467}\label{sec:blocks}
+A common set of indices can work if the relation on one side couples the index and the label. Here is a sufficient condition.
+
+\begin{lemma}\label{lem:block}
+Let a nonsingular simple graph with matrix $M$ and positive degree $r$ be partitioned into $n$ blocks of size $m$, with $n,m>0$. Require the group of automorphisms permuting the blocks to be transitive on ordered edges, and its subgroup fixing each block as a set to be transitive within each block. Every vertex must have a neighbour in each other block. Opposite each block put a separate copy of a loopless label relation from Section~\ref{sec:point} of size $t$ and degree $s$. Add every edge from a block to its copy. If
+\[rs=mt,\qquad r+t\ne s+m,\]
+this is a nut graph of order $n(m+t)$ with two vertex orbits and three edge orbits.
+\end{lemma}
+\begin{proof}
+The induced permutations of blocks act on the copies by transporting their labels unchanged. Independent symmetries inside the copies and transitivity on the left give the required transitivity on the two sides, their internal edges and the cross edges. The unequal degrees distinguish them.
+
+In a null vector, invertibility on each copy forces a constant value $y_i$ there. On the left, $Mx=-ty$, repeating $y_i$ throughout its block. The right side of this equation is invariant under the subgroup fixing all blocks. So is $x$, by invertibility, giving values $x_i$. Now $sy_i=-mx_i$, so $Mx=rx$. At a maximum of $x$ every neighbour has this same value. Each other block is reached, so $x$ is constant, and $(-s,m)$ spans the kernel.
+\end{proof}
+\textbf{Application of Lemma~\ref{lem:block}.} Use the last coupled difference relation of Section~\ref{sec:labels} on $\mathbb F_{619}\times\mathbb F_{103}$, with the first coordinate as block index. For each nonzero index difference exactly three second-coordinate differences are allowed, because $U_{309}$ and $-U_{309}$ partition $\mathbb F_{619}^\times$. Which three are allowed depends on the index difference. The affine symmetries of Section~\ref{sec:labels} permute the blocks and act transitively on ordered edges of the left graph. Translations in the second coordinate fix each block and are transitive inside it.
+
+Opposite each block put 15 disjoint copies of $K_6$. Thus $r=1854$, $s=5$ and $1854\cdot5=103\cdot90$. The degrees are $1944,108$, the kernel profile is $(-5,103)$, and the order is $619(103+90)=119467$.
+
+This example has a common index, so a different obstruction is needed. In Construction~6 the number $k>1$ of indices divides both orbit sizes, whence $k=619$ since $\gcd(619\cdot103,119467)=619$ is prime. Regardless of which part represents the left orbit, its induced graph would be a tensor product of symmetric orbital matrices of orders 619 and 103. Each such matrix is either the identity or loopless, since an orbit on ordered pairs preserves equality. If both were loopless, their numbers of ones would both be even and the product divisible by four. But $619\cdot103\cdot1854\equiv2\bmod4$. If one were diagonal the product degree would be at most 619, also impossible. This rules out any relabelling into Construction~6.
+
+\section{Applying the published method}\label{sec:diag}
+All 22 D assignments use the diagonal method of~\cite[Construction~6 and Theorem~10]{rs}. In these instances the order is odd, the two index matrices are nonsingular and their union contains a spanning cycle. We include the short proof for the following special case so that the rows can be verified here.
+
+Let $n\ge3$ be odd and take a symmetric loopless arc-transitive nonsingular relation $D$ on $\mathbb Z/n$ containing all consecutive steps. Let $E=D$ or $I$, with $d,e$ their degrees. Use $D\otimes R$ and $E\otimes S$ as internal adjacencies and all cross edges between labels at the same index. When $E=I$ require $S$ loopless. Suppose
+\[de\,rs=mt,\qquad dr+t\ne es+m.\]
+Then the order is $n(m+t)$. The diagonal action of symmetries of $D$ on the indices and separate label actions give precisely the required orbits by the degree separation in this case. The two internal matrices are invertible, so a null vector reduces as before to $rDx+ty=0,\ sEy+mx=0$. Hence $EDx=de\,x$. A maximum of $x$ passes to every endpoint of an $E$-step followed by a $D$-step. These include steps of length one or two according as $E=I$ or $E=D$, each generating the odd cycle. Thus $x$ is constant, and the profile $(-t,dr)$ spans the kernel.
+
+In a \textbf{cycle} row of Table~\ref{tab:diag} use $D=C_n$. The first column gives the coefficient $m+t$, valid for \emph{every} odd $n\ge3$. The last column shows only the values of $n$ assigned here in Table~\ref{tab:orders}. For instance $983\cdot107$ is counted under 107, and $6599\cdot17$ under Section~\ref{sec:tab}. In a \textbf{fixed} row the first column is the total order. Take the difference relation on the prime field of order $n$ with subgroup of order $d$ from Section~\ref{sec:labels}, including the complete graph for $d=n-1$. In all rows $e=1$ means $E=I$.
+
+\begin{table}[htbp]
+\tabcap{tab:diag}{Diagonal constructions. The value is the multiplier of $n$ for cycle rows and the order for fixed rows. A dash means that the relevant products are counted elsewhere.}
+\begingroup\setlength{\tabcolsep}{3pt}\small
+\renewcommand{\arraystretch}{1.16}\vspace{3pt}\par
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrlll@{}}\hline
+\textbf{Value} & \textbf{Use} & \textbf{$d$} & \textbf{$e$} & \textbf{$R$} & \textbf{$S$} & \textbf{Assigned $n$}\\
+\hline
+107 & cycle & 2 & 2 & \texttt{J7.3.2} & \texttt{I2*K36} & 227,359,503,587,983,1283\\
+227 & cycle & 2 & 2 & \texttt{K3} & \texttt{K8*J8} & 307,359,479,503,587,607,619\\
+359 & cycle & 2 & 2 & \texttt{K8*K28} & \texttt{K5*O27} & 257\\
+389 & cycle & 2 & 2 & \texttt{K4*K56} & \texttt{D11.3} & 167,359\\
+479 & cycle & 2 & 2 & \texttt{K13*K27} & \texttt{I2*V64} & 167\\
+983 & cycle & 2 & 2 & \texttt{K8*K66} & \texttt{C5*D14.2} & ---\\
+1499 & cycle & 2 & 1 & \texttt{K6*K7*K32} & \texttt{L155} & 17\\
+6599 & cycle & 2 & 2 & \texttt{O119} & \texttt{J5*K18*K36} & ---\\
+\hline
+71977 & fixed & 10 & 1 & \texttt{K9*D6.2} & \texttt{K4*K4*K2} & 431\\
+84001 & fixed & 166 & 1 & \texttt{I83} & \texttt{K15*D8.2} & 167\\
+98029 & fixed & 166 & 1 & \texttt{C83} & \texttt{I2*K7*D9.2} & 167\\
+114223 & fixed & 8 & 8 & \texttt{I23*K25} & \texttt{V16*V16*K24} & 17\\
+\hline\end{tabular*}\par\endgroup
+\end{table}
+
+For example the first row uses $m=35$, $r=18$, $t=72$ and $s=35$. Here $4\cdot18\cdot35=35\cdot72$, while the degrees are $108$ and $105$. Thus $n=227$ gives $107\cdot227=24289$, the first D entry. In the last row $m=575$, $r=24$, $t=6144$ and $s=2300$. The subgroup of order eight in $\mathbb F_{17}^{\times}$ gives $d=e=8$, so $64\cdot24\cdot2300=575\cdot6144$. The degrees are $6336$ and $18975$.
+
+The earlier $19n$ family~\cite{nineteen} uses a triangle and the $4\times4$ rook graph at each cycle position, with $D=E=C_n$. The rook graph joins pairs agreeing in exactly one coordinate. Its matrix is $(J_4-I_4)\otimes I_4+I_4\otimes(J_4-I_4)$ with eigenvalues $6,2,-2$ and is arc-transitive by rows, columns and transpose. The balance is $4\cdot2\cdot6=3\cdot16$. The degrees 20 and 15 differ. This recovers the 15 orders in Table~\ref{tab:orders} divisible by 19. The corresponding values of $n$ are 227, 283, 479, 503, 587, 619, 1223, 2243, 2399, 3659, 3803, 4283, 5807, 6043, 7643.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Table~\ref{tab:point} gives 27 P entries. Sections~\ref{sec:geometry} and~\ref{sec:blocks} give Q and B respectively. For P and Q the exclusion follows from Lemma~\ref{lem:div}. For B it follows from the count of ones in the tensor product. Multiplying the first eight rows of Table~\ref{tab:diag} by the assigned indices and adjoining the last four values gives 22 D entries. Multiplying the 15 cofactors above by 19 gives L. Sorting these disjoint lists gives exactly Table~\ref{tab:orders}. Thus all 66 entries are accounted for and the exclusion holds for $27+1+1=29$ witnesses.
+\end{proof}
+
+\section*{Concluding remarks}
+Of the 25 multiples of 17 in Table~\ref{tab:orders}, 22 come from points and pairs, 86,683 from lines and forms, and 25,483 and 114,223 from diagonal rows. The three families in Section~\ref{sec:examples} give infinitely many odd multiples of 17. Whether every odd $17n$ with $n\ge3$ admits such a graph remains open here. Combining Theorem~\ref{thm:main} with the reported computation in~\cite[Section~5]{rs} gives the odd composite orders through 150,000. We have proved the list theorem independently of that computation. The general conjecture of~\cite{bfp} remains beyond this result.
+
+\section*{Verification}
+The \href{\paperlink/Statement.lean}{formal statements} use finite simple graphs, real adjacency equations and the action of all graph automorphisms on vertices and unordered edges. Lean~4.36.0 checks Theorems~\ref{thm:main} and~\ref{thm:point}, including the exact list, the relabelling obstruction and the rigidity statement. The geometric argument in Section~\ref{sec:geometry} explains the finite incidence data from which the formal proof starts. The comparison with the earlier drawing is a separate historical check. No formal claim concerns the completeness of the earlier interval search.
+
+In \texttt{problems/029-nut-graph-orders} see \href{\paperlink/Statement.lean}{\texttt{Statement.lean}} and \href{\paperlink/README.md}{\texttt{README.md}} for the statements and build instructions. Run \href{\paperlink/checks/verify.py}{\texttt{python3 checks/verify.py}} for the tables, incidence reconstruction and direct graph checks. The source archive, including \href{\paperlink/formal/replay.py}{\texttt{formal/replay.py}}, is at
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/nut-graph-orders-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex devised the constructions and proofs, wrote the Lean formalization and checking programs, ran the checks and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@article{bfp,
+  author = {Ba{\v{s}}i{\'c}, Nino and Fowler, Patrick W. and Pisanski, Toma{\v{z}}},
+  title = {Vertex and edge orbits in nut graphs},
+  journal = {Electronic Journal of Combinatorics},
+  volume = {31},
+  number = {2},
+  pages = {\#P2.38},
+  year = {2024},
+  doi = {10.37236/12619},
+  note = {\href{https://doi.org/10.37236/12619}{doi:10.37236/12619}}
+}
+
+@article{rs,
+  author = {Rozman, Ksenija and {\v{S}}parl, Primo{\v{z}}},
+  title = {On nut graphs with two vertex and three edge orbits},
+  journal = {Discussiones Mathematicae Graph Theory},
+  volume = {46},
+  number = {3},
+  pages = {795--817},
+  year = {2026},
+  doi = {10.7151/dmgt.2634},
+  eprint = {2508.17842v2},
+  archiveprefix = {arXiv},
+  note = {\href{https://doi.org/10.7151/dmgt.2634}{doi:10.7151/dmgt.2634}.
+          Preprint \href{https://arxiv.org/abs/2508.17842v2}{arXiv:2508.17842v2}}
+}
+
+@article{bd,
+  author = {Ba{\v{s}}i{\'c}, Nino and Damnjanovi{\'c}, Ivan},
+  title = {Nut graphs with a prescribed number of vertex and edge orbits},
+  journal = {Journal of Algebraic Combinatorics},
+  volume = {63},
+  number = {1},
+  year = {2026},
+  note = {Article 9. \href{https://doi.org/10.1007/s10801-025-01492-6}{doi:10.1007/s10801-025-01492-6}},
+  doi = {10.1007/s10801-025-01492-6}
+}
+
+@misc{nineteen,
+  author = {Valiyaparampil, Troy},
+  title = {Nut Graphs of Order {$19n$} with Two Vertex Orbits and Three Edge Orbits},
+  howpublished = {Project Lemma 006, \href{https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-19n-v1.0.5}{version 1.0.5}},
+  note = {\href{https://hexagonmath.org/2612.04558v1}{Hexagon 2612.04558v1}},
+  year = {2026}
+}
+
+@misc{lv,
+  author = {Lv, Benjian and Wang, Kaishun},
+  title = {The eigenvalues of {$q$}-{Kneser} graphs},
+  howpublished = {\href{https://arxiv.org/abs/1105.2673}{arXiv:1105.2673}},
+  year = {2011}
+}
+
+@misc{orthogonal,
+  author = {{DistanceRegular.org}},
+  title = {The {$\mathrm{NO}_5^+(4)$} graph},
+  howpublished = {\href{https://www.math.mun.ca/distanceregular/graphs/no\%2B5-4.html}{DistanceRegular.org}},
+  year = {2024},
+  note = {Accessed 21 December 2026}
+}
+
+
+===== End of source =====

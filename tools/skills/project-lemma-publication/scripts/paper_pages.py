@@ -330,6 +330,7 @@ READ_NEXT = {
     "025": ("024", "Longest zebra paths on six-row boards"),
     "026": ("005", "Twenty-two individual games on interval-generated semigroups"),
     "028": ("019", "Six-point deletion over the integers and prime fields"),
+    "029": ("006", "The earlier 19n construction for odd n ≥ 3"),
 }
 
 
