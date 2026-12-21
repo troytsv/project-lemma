@@ -329,6 +329,7 @@ READ_NEXT = {
     "024": ("009", "Longest zebra paths on four other boards"),
     "025": ("024", "Longest zebra paths on six-row boards"),
     "026": ("005", "Twenty-two individual games on interval-generated semigroups"),
+    "028": ("019", "Six-point deletion over the integers and prime fields"),
 }
 
 
@@ -346,6 +347,8 @@ def reading_links(folder, revision, paths, current=False):
     if number in READ_NEXT:
         other, label = READ_NEXT[number]
         links.append(f'<a href="../{other}/">{escape(label)} (Paper {other})</a>')
+    if number == "019":
+        links.append('<a href="../028/">Sharp erasure bounds for seven progression-free integers (Paper 028)</a>')
     return " · ".join(links)
 
 

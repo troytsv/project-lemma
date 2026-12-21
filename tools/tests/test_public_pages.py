@@ -82,6 +82,17 @@ class LandingPagesTest(unittest.TestCase):
                 for other in re.findall(r'href="\.\./(\d+)/"', html):
                     self.assertIn(other, live)
 
+    def test_six_and_seven_point_articles_link_both_ways(self):
+        root = Path(__file__).resolve().parents[2] / "docs/papers"
+        for paper, neighbours in (("019", ["004", "028"]), ("028", ["019"])):
+            html = (root / paper / "index.html").read_text(encoding="utf-8")
+            for other in neighbours:
+                with self.subTest(paper=paper, target=other):
+                    self.assertEqual(html.count(f'href="../{other}/"'), 1)
+        earlier = "six-point-reflections-v1.0.1"
+        self.assertIn(f"/releases/download/{earlier}/{earlier}.pdf",
+                      (root / "019/index.html").read_text(encoding="utf-8"))
+
     def test_candidate_does_not_replace_published_statements(self):
         repo = Path(__file__).resolve().parents[2]
         html = (repo / "docs/papers/020/index.html").read_text("utf-8")

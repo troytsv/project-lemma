@@ -1,0 +1,606 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{028}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+  \newcommand{\ink}[2]{\special{color push rgb \csname tone#1\endcsname}#2\special{color pop}}
+  \def\tonesea{0.065 0.329 0.357}
+  \def\tonerust{0.608 0.192 0.094}
+\else
+  \usepackage{xcolor}
+  \let\ink\textcolor
+  \definecolor{sea}{rgb}{0.065,0.329,0.357}
+  \definecolor{rust}{rgb}{0.608,0.192,0.094}
+\fi
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\del}[2]{#1\setminus\{#2\}}
+\newcommand{\heading}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\datatitle}[2]{\par\medskip\refstepcounter{table}\label{#1}%
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\smallskip}
+\newcounter{algorithm}
+\newcommand{\algtitle}[2]{\par\medskip\refstepcounter{algorithm}\label{#1}%
+  \noindent\textbf{Algorithm~\thealgorithm.} \emph{#2}\par\smallskip}
+\DeclareMathSizes{10}{10}{8}{6}
+\setlength{\emergencystretch}{1.5em}
+\hyphenpenalty=10000
+\setlength{\tabcolsep}{5pt}
+\hypersetup{
+  pdftitle={Reflections and Erasures for Seven Progression-Free Integers},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The minimum of 33 distinct reflections of seven progression-free integers, two equality families and sharp erasure bounds for every initial count limit.},
+  pdfkeywords={sums of dilates, progression-free sets, inverse additive problems, Stanley sequences, binary linear forms, affine equivalence, MSC 11B75, 11B25}}
+\title{Reflections and Erasures for Seven\\Progression-Free Integers}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{21 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Take seven distinct integers with no nonconstant three-term arithmetic progression. Form all reflections by doubling one member and subtracting another, allowing the same member twice. We prove that there are at least 33 distinct results. We give the two sets that attain 33 up to translation and nonzero integer dilation. Erasing one member from both roles can remove at least seven results, except in one family. At the minimum, erasing twice from the end with the larger gap leaves 27 results and then at most 20. Both guarantees are sharp. We determine the optimal one-point guarantee for every initial bound by reducing equalities between reflections to a finite calculation independent of the diameter.
+\end{abstract}
+\PLsubjects{sums of dilates, progression-free sets, inverse additive problems, Stanley sequences}{11B75, 11B25}
+
+\section{Two sets with the same minimum}
+
+For a finite set \(A\) of integers put
+\[
+ R(A)=\{2a-b:a,b\in A\},\qquad s(A)=|R(A)|,\qquad
+ f(A)=\min_{z\in A}s(\del A z)
+\]
+with \(A\) nonempty in the last definition. In \(2a-b\) we call \(a\) the source and \(b\)
+the target. Erasing \(z\) removes its row and its column from the array of ordered pairs.
+A value disappears exactly when \emph{every} representation uses \(z\).
+
+Call \(A\) admissible if it consists of seven integers and \(x+z=2y\) in \(A\) forces
+\(x=y=z\). In particular, the seven diagonal values occur just once each. A copy of \(B\)
+is \(t+dB=\{t+db:b\in B\}\) for integers \(t,d\) with nonzero step \(d\). This map acts on reflections
+by the same formula, so it preserves \(s\) and all erasure counts.
+
+\begin{theorem}\label{thm:main}
+Every admissible \(A\) has \(s(A)\ge33\). Equality holds precisely for copies of
+\[
+ P=\{0,1,3,4,9,10,12\}\qquad\text{or}\qquad Q=\{0,1,3,7,9,10,12\}.
+\]
+Here \(f(P)=27\) and \(f(Q)=26\), so the two families are disjoint. For every admissible \(A\) outside the family of \(P\),
+some erasure loses at least seven values, that is, \(f(A)\le s(A)-7\).
+\end{theorem}
+
+The two sets differ in just one place. Erasing that point in either gives the same
+six integers and \emph{29} reflections. Figure~\ref{fig:gaps} shows a better rule that works
+for both sets and survives reversal.
+
+\begingroup\centering\small
+\setlength{\unitlength}{1pt}\setlength{\fboxsep}{2pt}
+\newcommand{\keep}[2]{\put(#1,0){\makebox(0,0){\ink{sea}{\textbf{#2}}}}}
+\newcommand{\droppt}[2]{\put(#1,0){\makebox(0,0){\ink{rust}{\fbox{\textbf{#2}}}}}}
+\newcommand{\axisrow}[3]{%
+  \put(6,0){\makebox(0,0){\(#1\)}}%
+  \put(32,-10){\line(1,0){264}}%
+  \keep{32}{0}\keep{54}{1}\keep{98}{3}\keep{#2}{#3}\keep{230}{9}%
+  \droppt{252}{10}\droppt{296}{12}%
+  \multiput(32,-12)(22,0){13}{\line(0,1){4}}%
+  \put(32,-10){\ink{sea}{\linethickness{1.5pt}\line(1,0){22}}}%
+  \put(252,-10){\ink{rust}{\linethickness{1.5pt}\line(1,0){44}}}}
+\begin{picture}(424,73)
+  \put(0,52){\axisrow{P}{120}{4}}
+  \put(0,18){\axisrow{Q}{186}{7}}
+  \put(370,52){\makebox(0,0){\(33\;\rightarrow\;27\;\rightarrow\;20\)}}
+  \put(370,18){\makebox(0,0){\(33\;\rightarrow\;27\;\rightarrow\;19\)}}
+\end{picture}\par\endgroup
+\figtitle{fig:gaps}{The first gap is one unit and the last is two. Erase the boxed labels
+from right to left, first 12 and then 10. Each arrow records the resulting reflection count.}
+
+\newpage
+\section{Choosing what to erase}
+
+Suppose first that \(s(A)\le33\). Write \(A=\{a_1<\cdots<a_7\}\). Its end gaps are
+\(a_2-a_1\) and \(a_7-a_6\). The following consequence of Theorem~\ref{thm:main}
+requires only these two differences to make both choices.
+
+\begin{theorem}\label{thm:twice}
+For an admissible set with at most 33 reflections, one end gap is twice the other.
+Remove the extreme point at the wider gap and then its neighbour at the same end.
+The first erasure leaves exactly 27 reflections and the second leaves at most 20.
+Even if any two successive points may be chosen, upper bounds \(a,b\) after the first and
+second erasures can be guaranteed for all such sets if and only if \(a\ge27\) and \(b\ge20\).
+\end{theorem}
+
+\begin{proof}
+In the coordinates of Theorem~\ref{thm:main}, the larger gap singles out 12, then
+10, as in Figure~\ref{fig:gaps}. A negative step switches the ends. Direct evaluation
+on the remaining five points gives 20 for \(P\) and 19 for \(Q\). For \(P\), starting
+at the narrower end gives 28, then 21.
+
+Table~\ref{tab:erase} checks sharpness even without an endpoint restriction. Its first
+seven entries per row come from the 36 ordered pairs left after each erasure.
+For the last five entries, take each of the 21 unordered pairs of erased points and
+count distinct values on the remaining 25 ordered pairs. No first choice in \(P\)
+beats 27 and no pair beats 20.
+\end{proof}
+
+\datatitle{tab:erase}{Single erasures in increasing label order, followed by the number of
+pairs of erasures giving each five-point score. The last five columns sum to 21 in each row.}
+{\centering\small
+\begin{tabular}{c|rrrrrrr|rrrrr}
+\hline
+&\multicolumn{7}{c|}{Index of the point erased}&\multicolumn{5}{c}{Five-point score}\\
+&1&2&3&4&5&6&7&19&20&21&22&23\\ \hline
+\(P\)&28&27&28&29&27&28&27&0&4&7&7&3\\
+\(Q\)&27&28&28&29&29&26&27&2&2&5&9&3\\ \hline
+\end{tabular}\par}
+
+\medskip
+For instance, \(R(P)\) consists of the integers from \(-12\) through \(24\)
+except \(-11,-5,13,22\). Erasing \(1\) costs precisely \(-8,-7,1,7,19,23\).
+In \(Q\), erasing \(10\) first achieves 26. Thus the wider end gives the best
+\emph{uniform} first bound even though another choice does better on \(Q\).
+
+\heading{All starting bounds.}
+For \(m\ge33\) let \(G(m)\) be the maximum of \(f(A)\) over admissible \(A\) with
+\(s(A)\le m\). The maximum exists since \(P\) qualifies and \(f(A)\le36\).
+Set \(G(m)=0\) for \(m<33\), where there are no such inputs.
+
+\begin{theorem}\label{thm:caps}
+For nonnegative integers \(m,b\), every admissible set with at most \(m\)
+reflections admits an erasure leaving at most \(b\) if and only if \(b\ge G(m)\),
+with \(G\) given by Table~\ref{tab:caps}.
+\end{theorem}
+\datatitle{tab:caps}{The best guarantee for an initial upper bound. Each range includes both ends.
+The last column applies to every bound of 49 or more.}
+{\centering\small\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{c|rrrrrrrrrr}
+\hline
+\(m\)&33--34&35&36&37--38&39&40--41&42--44&45--46&47--48&\(49+\)\\ \hline
+\(G(m)\)&27&28&29&30&31&32&33&34&35&36\\ \hline
+\end{tabular}\par}
+
+\medskip
+In particular, 35 is the largest bound guaranteeing 28. The choice can no longer
+be confined to the endpoints. For \(\{0,3,4,10,12,13,18\}\) the starting score is 35
+and the seven erasures give \(30,27,29,30,29,27,30\).
+
+\newpage
+\section{What a small count forces}
+
+\paragraph{Related work.}
+Both examples occur in earlier work. Erd\H{o}s and Tur\'an
+\cite[p.~262]{et} obtained \(r_3(12)=6\) and \(r_3(13)=7\), where \(r_3(n)\) denotes the
+largest size of a progression-free subset of \(\{1,\ldots,n\}\).
+Their eight-point example at 14 starts with \(1+P\).
+Odlyzko and Stanley \cite[p.~1]{os} give \(P\) as the start of \(S(1)\),
+written \(S(0)\) by Moy and Rolnick \cite{mr}. The latter use forward coverage
+\(2y-z\) with \(z<y\). We use both orientations and the diagonal.
+
+Cariboni's interval catalogue \cite{car} contains \(1+P,1+Q\) and
+\(1+\{0,1,3,4,9,11,12\}\). This third set has 35 reflections.
+Thus even on a shortest interval, the reflection count distinguishes sets of
+the same size. Theorem~\ref{thm:main} allows arbitrary diameter.
+
+For general integer sets, the sum of dilates bound of Plagne and Tringali
+\cite[Theorem~1]{pt} gives \(3|A|-2\), attained here by seven consecutive
+integers if progressions are allowed. Nathanson and coauthors
+\cite[Theorem~2]{binary} classify small images of \(2x-y\) on three integers.
+We use the six-point integer classification \cite[Theorem~1]{six}. For six progression-free integers,
+\cite[Theorem~3]{sixprime} guarantees a deletion to at most 21 at an initial
+bound of 27. We found no earlier seven-point classification or sharp erasure
+table under the present hypotheses.
+
+\heading{Counting survivors.}
+Write \(s=s(A)\). For any seven integers, even with progressions,
+\begin{equation}\label{eq:average}
+ \sum_{z\in A}s(\del A z)\ \le\ 105+3s .
+\end{equation}
+A value \(w\) with \(k\) representations survives at most \(2k+3+\mathbf 1_{w\in A}\)
+erasures. A unique off-diagonal pair survives five and a unique diagonal pair six.
+For \(k\ge2\) the bound allows all seven. Sum over \(w\), using \(2\cdot49+7=105\).
+For \(s\ge37\), the right side of \eqref{eq:average} is strictly less than \(7(s-6)\),
+so some erasure loses at least seven.
+
+\heading{One point of its parity.}
+Translate the least point to zero and divide by the gcd of the differences.
+Both parities occur since the new gcd is one. If \(z\) alone has its parity, all seven \(2a-z\) disappear
+when it is erased. If \(s\le33\), the other six form \(B=t+dC\) of score 26 by
+\cite{six}, with \(C\) in Table~\ref{tab:six}. Its step \(d\) is even since \(C\) meets both parities. The seven
+missing values exhaust the loss. Hence \(2z-(t+dc)\) survives for every
+\(c\in C\), by parity. Since \(R(B)=t+dR(C)\), this gives
+\[
+ w=2(z-t)/d\ \in\ \bigcap_{c\in C}(R(C)+c).
+\]
+This integer is odd since \((d/2)w=z-t\) is odd. Each candidate \(w=i+j\) in the
+table makes \(z\) the midpoint of \(t+di,t+dj\), a contradiction.
+
+\datatitle{tab:six}{The four six-point minima and all odd candidates in the intersection.
+Test each odd member of \(R(C)\) by subtracting each \(c\in C\), using \(0\in C\).}
+{\centering\small
+\begin{tabular}{l|l}
+\hline
+\(C\)&Odd \(w\) and a decomposition\\\hline
+\(0,1,3,7,9,12\)&none\\
+\(0,1,4,6,9,10\)&none\\
+\(0,2,3,7,8,10\)&\(9=2+7,\quad 11=3+8\)\\
+\(0,2,5,6,9,11\)&\(9=0+9,\quad 11=0+11,\quad 13=2+11\)\\ \hline
+\end{tabular}\par}
+
+\newpage
+\section{Reducing arbitrary diameters to directions}\label{sec:finite}
+
+\heading{Where the equations come from.}
+Let \(L\) be the positive distances in \(A\), and let \(m_a\) count pairs at distance \(a>0\).
+Such pairs have disjoint endpoints, since two sharing a point would form a
+progression. Call an unordered pair of different representations of the same
+value a comparison. Ordering their sources as \(x<y\) puts the targets in
+the order \(u<v\), and
+\[
+ 2x-u=2y-v\quad\Longleftrightarrow\quad v-u=2(y-x).
+\]
+Thus the number \(K\) of comparisons and the number \(E\) remaining after
+deducting one per used target pair satisfy
+\begin{equation}\label{eq:excess}
+ K=\sum_{a\in L}m_a m_{2a}\ \ge\ 49-s,\qquad
+ E=\sum_{a\in L}(m_a-1)m_{2a}.
+\end{equation}
+Indeed \(k\) representations give \(\binom{k}{2}\ge k-1\) comparisons.
+Every target pair has the same parity at its two ends. For a \(5+2\) split
+there are at most eleven such pairs, and for \(4+3\) at most nine.
+Consequently \(s\le36\) in either split forces \(E\ge13-11=2\).
+
+\heading{Three starting forms.}
+If \(E\ge2\), take two source pairs of length \(a\) and a target pair of length
+\(2a\). If a source pair meets the target, it must extend outwards, since a
+step inwards lands on the forbidden midpoint. With zero, one or two shared
+endpoints we obtain, after translation and possibly reversal,
+\begin{equation}\label{eq:forms}
+\begin{aligned}
+ &(0,a,b,b+a,c,c+2a,d),\\
+ &(0,a,3a,b,b+a,c,d),\\
+ &(0,a,3a,4a,b,c,d).
+\end{aligned}
+\end{equation}
+For example \(P\) has target \(1,3\) with sources \(0,1\) and \(3,4\).
+The comparisons \(2\cdot0-1=2\cdot1-3\) and \(2\cdot3-1=2\cdot4-3\)
+use both possible contacts. Requiring four distinct entries in each comparison
+would lose this case.
+
+\heading{Eliminating one parameter.}
+Read \(a,b,c,d\) as coordinate vectors. At each stage let \(B\) consist of
+seven integer vectors of dimension \(r\). Write \(U=\{2x-y:x,y\in B\}\)
+for their distinct formal reflections. An integer set is obtained, up to translation and scale,
+by evaluating each \(x\) as \(x\cdot p\) for some parameter vector \(p\). Throw out any list with equal vectors or a
+nonconstant progression, since its image cannot qualify.
+If a nonzero row \(v\) satisfies \(v\cdot p=0\), choose a nonzero coordinate \(v_i\).
+Let \(J\) index the remaining coordinates and replace every vector \(x\) by
+\begin{equation}\label{eq:project}
+ \pi_v(x)=(v_i x_j-x_i v_j)_{j\in J}.
+\end{equation}
+Dotting this vector with the remaining coordinates of \(p\) gives \(v_i(x\cdot p)\).
+The map is onto over \(\Q\), since taking \(x_i=0\) leaves a nonzero scalar
+multiple of the other coordinates. The lists continue to span their ambient
+spaces affinely. Only the seven labels need distinct numerical images.
+
+\heading{A first projection.}
+In the third list the equation \(0+c=a+b\) holds for \(P\).
+Its row in the coordinates \(a,b,c,d\) is \((-1,-1,1,0)\). Pivot on \(c\).
+Then \(c\) is replaced by \((1,1,0)\) and the other three coordinate vectors
+become the standard basis. We need a rule that finds such equations
+without knowing the answer in advance.
+
+\newpage
+\heading{Which rows suffice.}
+For vectors compute \(E\) by \eqref{eq:excess} using nonzero differences up to sign,
+without dividing out their lengths. If \(E<2\) and the image has \(E\ge2\), either
+two distinct unsigned differences merge or an already repeated difference
+acquires a new double. Indeed, with neither event the terms with positive
+weight cannot increase. In the first case rearrangement gives a new equality
+of two pair sums. The pairs use four distinct labels since a shared endpoint
+in the difference equality would force a repeated point or a progression.
+In the second case test both orientations of the possible double.
+
+\algtitle{alg:project}{Finding the images with \(E\ge2\) and \(s\le h\), for \(h=36,38\).}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+\item Start with each list in \eqref{eq:forms}. At each step discard any list with repeated
+labels or a nonconstant progression. Check \(|U|>h\) on every remaining
+list of dimension at least two. The minima of \(|U|\) in dimensions four,
+three and two are 46, 43 and 39 respectively.
+\item In dimensions four and three, if \(E\ge2\), use all differences between
+distinct members of \(U\), since at least one difference must vanish. If \(E<2\), use differences
+between distinct sums of two different labels, together with all rows
+\(2v\pm w\) for a repeated difference \(v\) and any difference \(w\).
+Project by \eqref{eq:project} for each nonzero row and repeat.
+\item In the plane, group unordered pairs of distinct members of \(U\) by the
+direction of their difference. Divide each difference by the gcd of its coordinates
+and choose the sign with first nonzero entry positive. Keep directions with at
+least \(|U|-h\) pairs. This suffices since all collisions lie in the one-dimensional
+kernel and \(\binom{k}{2}\ge k-1\) again.
+\item Project by each retained row. Check the seven resulting integers for
+distinctness and progressions. Compute \(s\), \(E\) and all seven erasures directly. Translate the
+minimum to zero, divide by the gcd and take the lexicographically smaller of
+the two orientations.
+\end{enumerate}
+The last step recovers integral copies. The image of zero fixes an integer
+origin and the normalized labels have gcd one, so the multiplier is integral
+by B\'ezout's identity. Planar lists equivalent by an invertible rational affine
+map may be processed once. To recognize them, take barycentric coordinates
+in a triangle of greatest area. Sort the seven triples and take the least list
+over all tied triangles and vertex orders. Equal lists give the required map.
+
+\heading{Following \(P\).}
+In the third form take \(c=a+b\), a new pair-sum equality. Next
+\(2\cdot0-c=2a-d\) gives \(d=b+3a\). The formal counts \(|U|\) along this branch are
+\(46,45,41\) and the excesses \(1,2,5\). The planar equality
+\(2(4a)-0=2b-c\) gives \(b=9a\). Eight pairs of formal outputs have that direction. The tuple becomes \(aP\).
+
+\datatitle{tab:list}{Number of normalized shapes returned by Algorithm~\ref{alg:project}
+at \(h=36\), by initial score \(s\) and best remaining score \(f\).}
+{\centering\small
+\begin{tabular}{c|rrrr|r}
+\hline \(s\)&\(f=26\)&27&28&29&Total\\ \hline
+33&1&1&0&0&2\\
+34&4&0&0&0&4\\
+35&6&21&2&0&29\\
+36&27&39&30&7&103\\ \hline
+\end{tabular}\par}
+
+\medskip
+The computation in Table~\ref{tab:list} finds no smaller scores. The two shapes at
+33 are \(P,Q\), and only \(P\) fails to lose seven. Together with the singleton and
+survival arguments and Table~\ref{tab:erase}, this proves Theorem~\ref{thm:main}.
+
+\newpage
+\section{Why the bound improves at 38}\label{sec:38}
+
+For \(m\ge33\), Theorem~\ref{thm:main}, \eqref{eq:average} and the 36 ordered
+pairs on six labels give
+\begin{equation}\label{eq:upper}
+ G(m)\ \le\ \min\left\{\max(27,m-7),\
+   \left\lfloor\frac{105+3m}{7}\right\rfloor,\ 36\right\}.
+\end{equation}
+The right side agrees with Table~\ref{tab:caps} except at 38. The average
+bound rises from \(\lfloor216/7\rfloor=30\) at 37 to \(\lfloor219/7\rfloor=31\)
+at 38, just where the loss of seven also allows 31.
+Consider an admissible set with exactly 38 reflections for which every erasure
+leaves at least 31. Each point can cost at most seven values. We show that
+this is impossible.
+
+As before, normalize to use both parities. When \(E\ge2\), use
+Algorithm~\ref{alg:project} with \(h=38\). This includes every \(4+3\) split, since
+\(K\ge11\) and at most nine target pairs occur. We give the other checks below.
+
+\heading{One minority point.}
+Translate this point to zero. The other six labels are odd. Erasing zero
+already loses all seven even values. For each odd \(b\) the value \(-b\)
+must therefore have a representation \(2a-c\) with \(a,c\) odd. Choose
+one and draw an arrow \(b\to c=b+2a\).
+
+There are no loops. A two-cycle would give opposite choices of \(a\), making
+zero a midpoint. Each arrow switches residue classes modulo four, so each
+cycle has even length. With only six vertices there is exactly one cycle,
+of length six or four. Off a four-cycle the two remaining vertices form a chain
+or feed directly into the same, adjacent or opposite vertices.
+
+Here is an explicit check. Number the vertices from 0 to 5, using the indices
+only to name the odd labels \(b_i\). Up to relabelling the six destinations are
+\[
+ (1,2,3,4,5,0)\quad\text{or}\quad(1,2,3,0,0,j),\qquad j\in\{0,1,2,4\}.
+\]
+Drop the arrow from index zero. For each remaining arrow \(i\to k\), impose
+\(b_k-b_i-2b_q=0\) in turn for each index \(q\) other than \(k\). The excluded choice gives
+\(b_i=-b_k\). The five rows reduce modulo two to the edge vectors of a tree,
+independent by successive removal of leaves. Hence they are independent over
+\(\Q\) and successive applications of \eqref{eq:project}, starting with the six
+coordinate vectors and the zero vector, leave one dimension. Dropping the
+sixth equation only adds candidates.
+
+\heading{Two minority points.}
+Write them as \(u<v\), put \(D=v-u\) and let \(F_x=\{2a-x:a\in A\}\).
+Set \(j=|F_u\cap F_v|\). The union has \(14-j\) values, all of the minority
+parity. Erasing \(u\) leaves exactly six of them, namely \(2a-v\) for
+\(a\in\del A u\). Thus \(8-j\le7\). A common value has \(2a-u=2b-v\), so the intersection counts pairs at distance \(D/2\).
+If this distance is even both ends of each pair are majority labels, since \(u,v\) are distance \(D\) apart. If it is odd
+they join the two classes. Disjointness gives \(1\le j\le2\) in either case.
+
+\newpage
+For \(j=2\) there are two possible forms, up to translation, with \(d=D/2\).
+In the even-distance case the two source pairs avoid both minority labels.
+In the odd-distance case they meet both and extend outwards.
+For either value of \(j\) and either source \(a\in\{u,v\}\), at least \(5-(j-1)\) of the five values \(2a-b\)
+with majority target \(b\) must survive erasing \(a\). Indeed these are distinct
+values of the opposite parity to \(F_u\cup F_v\), and the erasure already loses
+\(8-j\) in that union.
+
+If \(j=1\) and \(E\le1\), all ten survivals are required. Each gives a
+comparison. A comparison using both minority sources can serve twice.
+There are at most \(m_{2D}\) such comparisons. One using a single minority
+source can serve only once, and its majority targets differ by 2 modulo 4.
+There are at most \(2\cdot3=6\) such target pairs among five majority labels.
+Extra uses of target pairs contribute to \(E\). Thus
+\[
+ 10\le 2m_{2D}+6+E,
+\]
+so \(m_{2D}\ge2\). The distance \(2D\) is even and cannot join \(u\) to \(v\).
+This supplies two disjoint majority pairs. We have obtained three lists, with the
+minority labels first,
+\begin{equation}\label{eq:pair}
+ (x,x+2d,0,d,y,y+d,w),\quad
+ (d,3d,0,4d,x,y,w),\quad
+ (0,D,x,x+2D,y,y+2D,w).
+\end{equation}
+
+The first two lists handle \(j=2\) and the third handles \(j=1\) with \(E\le1\).
+In dimensions four and three of each list in \eqref{eq:pair}, choose two targets
+\(b\) for the same minority source \(a\) for which \(2a-b\) has no formal
+representation \(2c-e\) with \(c\in\del A a\) and \(e\) a majority label.
+At least one of the two must survive. Try all \(6\cdot5\) choices for each,
+projecting by the row \(2a-b-2c+e\). The check confirms that two such targets exist at each step. Process the
+shortest combined list of distinct directions, breaking ties by the order of
+sources and target indices in \eqref{eq:pair}. Retain the order of the labels
+in each projection.
+
+In the plane all remaining lists have at least 39 formal outputs. Use the
+direction test of Algorithm~\ref{alg:project} at 38. In this case the final test
+requires only seven distinct progression-free labels with \(s=38,\ f\ge31\).
+It need not recheck the parity split or the value of \(E\).
+
+\heading{Outcome.}
+There are 2,012 surviving tree assignments. The three lists in \eqref{eq:pair}
+lead to 461 distinct planar frames and 18,091 directions, and the \(E\ge2\)
+case to 2,398 frames and 91,249 directions. Testing the actual labels
+in all three cases gives no example with \(s=38,\ f\ge31\).
+
+\datatitle{tab:witness}{Witnesses for every increase in Table~\ref{tab:caps}, plus the case
+\(s=38\). For each row take the minimum of the seven erasure counts.}
+{\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rr|rrrrrrr@{\qquad}rr|rrrrrrr}
+\hline
+\(s\)&\(f\)&\multicolumn{7}{c}{Input}&\(s\)&\(f\)&\multicolumn{7}{c}{Input}\\ \hline
+33&27&0&1&3&4&9&10&12&40&32&0&2&3&8&10&21&25\\
+35&28&0&2&3&5&11&12&16&42&33&0&2&11&12&26&27&34\\
+36&29&0&1&3&4&10&11&13&45&34&0&2&7&19&24&26&27\\
+37&30&0&1&4&9&11&12&16&47&35&0&1&5&6&19&20&36\\
+38&30&0&2&8&9&20&22&26&49&36&0&1&4&5&16&17&20\\
+39&31&0&2&3&5&13&14&18&&&&&&&&&\\ \hline
+\end{tabular}\par}
+
+\medskip
+In the row for 38, erasing 9 loses the seven odd values and \(10=2\cdot9-8\).
+Its erasure counts are \(31,30,32,30,30,30,31\).
+For any \(m\ge33\), take the largest \(f\) on a row of Table~\ref{tab:witness} with
+\(s\le m\). This gives the required lower bound. Together with the exclusion
+at 38 and \eqref{eq:upper} this proves Theorem~\ref{thm:caps}.
+
+\newpage
+\section*{Concluding remarks}
+
+At the minimum, the two end gaps determine a sharp uniform choice for two
+successive erasures. The example at 35 shows why one must allow interior
+points for the full table. Our proof uses parity and the order on the integers.
+It gives no classification of seven-point minima modulo primes.
+
+\section*{Verification}
+The release contains the paper, data and proofs under
+\texttt{problems/028-seven-point-reflections/}. Run \texttt{python3 -B checks/check.py}
+there with Python 3.10 or later. The programs use integer arithmetic.
+\texttt{classify.py} implements Algorithm~\ref{alg:project} at 36 and recovers
+\texttt{checks/shapes.txt}. A second calculation in \texttt{verify.py} starts from
+intersections of parallelograms and counts losses by intersecting the supports
+of all representations. It agrees on all 138 shapes and 966 erasures.
+\texttt{frontier.py} performs the three exclusions in Section~\ref{sec:38}.
+
+Lean 4.36.0 checks Theorems~\ref{thm:main}--\ref{thm:caps} on integer sets,
+including the six-point result used here, the signs of the affine steps and the
+successive erasures. It checks finite reductions directly. In particular it can
+force a surviving representation instead of enumerating the five graphs.
+The intermediate counts of the Python calculations are separate checks.
+See \texttt{Statement.lean} for the precise propositions and
+\texttt{formal/README.md} for the proof outline and replay instructions.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/seven-point-reflections-v1.0.0}
+\par\smallskip\noindent{\small\ttfamily\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research.
+\mbox{OpenAI Codex} developed the arguments, wrote the programs, Lean proofs and
+manuscript, and ran the separate computational checks. GPT-6.2~Sol contributed to the earlier six-point proof.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@misc{car,
+  author={Fausto A. C. Cariboni},
+  title={All sets that yield {$a(n)$} for {$n=4,\ldots,130$}},
+  year={2018},
+  note={Data for \href{https://oeis.org/A262347/a262347.txt}{OEIS A262347}, 19 February, seven-element rows at maximum 13}
+}
+@article{et,
+  author={Paul Erd{\H{o}}s and Paul Tur{\'a}n},
+  title={On some sequences of integers},
+  journal={Journal of the London Mathematical Society},
+  volume={11}, number={4}, pages={261--264}, year={1936},
+  doi={10.1112/jlms/s1-11.4.261},
+  note={\href{https://doi.org/10.1112/jlms/s1-11.4.261}{Published article}}
+}
+@article{mr,
+  author={Richard A. Moy and David Rolnick},
+  title={Novel structures in {Stanley} sequences},
+  journal={Discrete Mathematics},
+  volume={339}, number={2}, pages={689--698}, year={2016},
+  doi={10.1016/j.disc.2015.10.017},
+  note={\href{https://doi.org/10.1016/j.disc.2015.10.017}{Published article}. See also \href{https://arxiv.org/abs/1502.06013}{arXiv:1502.06013}, Definition 2.1}
+}
+@article{binary,
+  author={Melvyn B. Nathanson and Kevin O'Bryant and Brooke Orosz and Imre Ruzsa and Manuel Silva},
+  title={Binary linear forms over finite sets of integers},
+  journal={Acta Arithmetica},
+  volume={129}, number={4}, pages={341--361}, year={2007},
+  doi={10.4064/aa129-4-5},
+  note={\href{https://doi.org/10.4064/aa129-4-5}{Published article}}
+}
+@misc{os,
+  author={A. M. Odlyzko and R. P. Stanley},
+  title={Some curious sequences constructed with the greedy algorithm},
+  year={1978},
+  note={\href{https://www-math.mit.edu/~rstan/papers/od.pdf}{Unpublished manuscript}, January}
+}
+@article{pt,
+  author={Alain Plagne and Salvatore Tringali},
+  title={Sums of dilates in ordered groups},
+  journal={Communications in Algebra},
+  volume={44}, number={12}, pages={5223--5236}, year={2016},
+  doi={10.1080/00927872.2016.1152476},
+  note={\href{https://doi.org/10.1080/00927872.2016.1152476}{Published article}. See also \href{https://arxiv.org/abs/1403.0934}{arXiv:1403.0934}, Theorem 1}
+}
+@misc{six,
+  author={Troy Valiyaparampil},
+  title={Reflections of six progression-free integers},
+  year={2026},
+  note={Project Lemma 019, version 1.0.0. \href{https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v1.0.0}{Integer preprint and proof}}
+}
+@misc{sixprime,
+  author={Troy Valiyaparampil},
+  title={Reflections of six progression-free points in prime fields},
+  year={2026},
+  note={Project Lemma 019, version 2.0.5. \href{https://hexagonmath.org/pdf/2612.04557v1}{Hexagon 2612.04557v1}}
+}
+
+
+===== End of source =====
