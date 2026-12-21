@@ -1,0 +1,50 @@
+\section{Reduction to a small family}\label{reduce}
+We must find eight linear rows with degrees at most three. Suppose there is no such choice. Since \(26W\ge87k\) implies \(3W>10k\), Lemma~\ref{nine} also rules out any nine linear rows. Both absences persist on passing to a subset of the support.
+
+\paragraph{Preserving the right information.}
+Rescale the capacity to 78, so the mass is at least 261. Use one incidence column per type and one unit column for each positive slack, with coefficient equal to that slack. The columns, with their coefficients, sum to the vector with every coordinate 78. If there are more than fifteen columns, take a linear dependence. It has both signs because all columns are nonzero and nonnegative. Choose its sign so that the sum of its entries on the type columns is nonnegative. Move the coefficients along it until one reaches zero, and delete zero columns. Iteration leaves at most fifteen positive columns. Dropping slack columns gives another family on a subset of the original types, with at least the original weight. If it has fifteen types then all loads equal 78.
+
+The reduction could change integer multiplicities and lose types. We use it only to force the eight rows. Lemma~\ref{enough} then applies to the original family with its original weights.
+
+\subsection{Two counts and one local identity}\label{charges}
+From now on use this reduced family. Write \(W=261+\delta\), with \(\delta\ge0\). Let \(\F\) be its \(t\) rows and \(\G\) the other, larger types. The slack at label \(i\) is \(s_i=78-\sum_{p\ni i}w_p\). Put
+\[
+ H=\sum_{q\in\G}w_q,\qquad P=\sum_{q\in\G}(|q|-5)w_q,\qquad S=\sum_i s_i.
+\]
+For distinct types put \(\e(p,q)=|p\cap q|-1\), and put \(\e(p,p)=0\). The key identity comes from summing loads and slacks on a single type \(p\), of size \(b\).
+\begin{equation}\label{account}
+ (b-1)w_p+\sum_q\e(p,q)w_q+\sum_{i\in p}s_i
+          =78b-261-\delta .
+\end{equation}
+It follows that \(w_p\le17\) for rows and \(w_p\le Q=(129-\delta)/4\) for quints. Write \(d_p=17-w_p\) on rows, \(D(A)=\sum_{p\in A}d_p\) for \(A\subseteq\F\) and \(D=D(\F)\). Counting total mass and total places gives
+\begin{align}
+ H&=261+\delta-17t+D,\qquad H+P+S+4\delta=126,\label{mass}\\
+ D+P+S+5\delta&=17t-135.\label{cost}
+\end{align}
+In particular \(t\ge8\). For a row subset \(A\) define
+\[
+ M(A)=\sum_{p,q\in A}\e(p,q)w_q,\qquad
+ J(A)=\sum_{p\in A,\,q\in\G}\e(p,q)w_q .
+\]
+Thus a repeated meeting contributes the \emph{other} type's weight to a row. In \(M\) we count both orientations. Omit the argument for \(A=\F\). By~\eqref{account},
+\begin{equation}\label{price}
+ M(A)+J(A)+|A|\delta+\sum_{p\in A}\sum_{i\in p}s_i\le3D(A).
+\end{equation}
+
+\subsection{A cost for missing a linear subfamily}\label{peeling}
+Join two rows by an edge when they meet more than once. An independent set is a linear family. On an edge \(pq\),~\eqref{account} gives \(3d_p+d_q\ge17\), and vice versa. In particular \(d_p+d_q\ge17/2\).
+
+\begin{lemma}\label{peel}
+Suppose every independent set in \(A\subseteq\F\) misses at least \(m\) vertices of \(A\).
+\begin{enumerate}
+\item If \(D(A)\le34\), or if \(m\ge3\) and \(D(A)\le35\), then \(M(A)+D(A)\ge34m\).
+\item If \(m\le4\), then \(D(A)\ge17m/2\) without any upper bound on \(D(A)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Remove isolated vertices, which do not affect the number that must be missed. If there is a leaf, delete it and its neighbour. They contribute at least \(d_p+d_q+w_p+w_q=34\). Any independent set left can be extended by the leaf, so at least \(m-1\) must still be missed. The deletion also reduces the deficit by at least \(17/2\), bringing it below 34 in the second case. Thus it suffices to treat minimum degree at least two and \(m>0\).
+
+With \(n\) vertices left we have \(n\ge m+1\), and counting each weight twice gives \(M(A)+D(A)\ge34n-D(A)\) on this remaining set. This suffices unless \(n=m+1\) and \(34<D(A)\le35\). Then \(n\ge4\) and the graph is complete. Counting each weight three times gives at least \(51n-2D(A)\ge34m\). This proves the first assertion. For the second, \(D(A)>34\) suffices by itself, and otherwise use \(M(A)\le3D(A)\).
+\end{proof}
+
+In particular, \(D\ge17m/2\) for \(0\le m\le4\) and \(t\ge8+m\), since there are no nine linear rows. The stronger assertion will matter at ten rows, where the cost left for \(J\) controls the possible quints.

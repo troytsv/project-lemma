@@ -1,0 +1,56 @@
+import Scalar78
+
+open Finset
+namespace Stars15.Frame78
+variable (z : Frame78)
+
+set_option maxHeartbeats 2400000 in
+/-- Triangle. Repeated pairs in order ab ac bc. -/
+theorem scalar4 {δ a b c d e X Y Z U V : ℝ} {i j k l m : ℕ}
+    (_dn : 0 ≤ δ) (_du : δ ≤ 9/4)
+    (A : Quint δ a X i)
+    (B : Quint δ b Y j)
+    (C : Quint δ c Z k)
+    (D : Quint δ d U l)
+    (E : Quint δ e V m)
+    (mass : a+b+c+d+e = 126-4*δ)
+    (count : i+j+k+l+m ≤ 2)
+    (price : i*a+j*b+k*c+l*d+m*e ≤ 38-30*δ)
+    (ra : 4*a+b+c+X = 129-δ)
+    (rb : 4*b+a+c+Y = 129-δ)
+    (rc : 4*c+a+b+Z = 129-δ)
+    (rd : 4*d+U = 129-δ)
+    (re : 4*e+V = 129-δ)
+    (full : Full (fun t => t = 78) a b c d e) : False := by
+  obtain ⟨al,an,au⟩ := A
+  obtain ⟨bl,bn,bu⟩ := B
+  obtain ⟨cl,cn,cu⟩ := C
+  obtain ⟨dl,dx,du'⟩ := D
+  obtain ⟨el,en,eu⟩ := E
+  have h := chooseTwo count
+  repeat' (apply Or.elim h <;> intro h)
+  all_goals rcases h with ⟨rfl,rfl,rfl,rfl,rfl⟩
+  all_goals norm_num at price au bu cu du' eu
+  · linarith -- 00000
+  · rcases full with h|h|h|h|h|h|h|h|h|h <;> linarith -- 20000
+  · linarith -- 11000
+  · linarith -- 10100
+  · linarith -- 10010
+  · linarith -- 10001
+  · linarith -- 10000
+  · rcases full with h|h|h|h|h|h|h|h|h|h <;> linarith -- 02000
+  · linarith -- 01100
+  · linarith -- 01010
+  · linarith -- 01001
+  · linarith -- 01000
+  · rcases full with h|h|h|h|h|h|h|h|h|h <;> linarith -- 00200
+  · linarith -- 00110
+  · linarith -- 00101
+  · linarith -- 00100
+  · linarith -- 00020
+  · linarith -- 00011
+  · linarith -- 00010
+  · linarith -- 00002
+  · linarith -- 00001
+
+end Stars15.Frame78

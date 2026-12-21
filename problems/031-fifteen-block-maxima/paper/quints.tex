@@ -1,0 +1,99 @@
+\section{Five quints and three repeated meetings}\label{five}
+Here all loads are 78 and \(H=126-4\delta\). The bound \(J\ge0\) in~\eqref{tight} gives \(\delta\le19/15\). In what follows even \(0\le\delta\le9/4\) suffices. Label the quints \(a,b,c,d,e\), with weights \(x_i\).
+
+All labels lie in one to three quints. Indeed \(g\ge14\), and four quints on one label would imply \(H\le78+Q\). Also
+\begin{equation}\label{lowerq}
+                   x_i\ge14-4\delta .
+\end{equation}
+Otherwise the other four quints have weight more than 112, so no three of those four share a label. They miss a label, at which \(x_i\) alone must supply at least 14.
+
+For \(i\ne j\) put \(r_{ij}=|i\cap j|-1\) and \(r_{ii}=0\). Regard \(r_{ij}\) as the number of edges between vertices \(i,j\) of a multigraph. For each quint \(i\), put
+\[
+ e_i=\sum_{p\in\F}\e(p,i),\quad F_i=\sum_{p\in\F}\e(p,i)w_p,\quad
+ E=\sum_i e_i,\quad F=\sum_i F_i .
+\]
+The two orientations in~\eqref{account} give
+\begin{align}
+ 4x_i+\sum_j r_{ij}x_j+F_i&=129-\delta,&
+       0\le3F_i&\le e_i(51-\delta-x_i),\label{rowq}\\
+ \sum_i e_i x_i&=J\le38-30\delta.\label{jq}
+\end{align}
+For the upper bound on \(F_i\), a row meeting \(i\) twice or more spends at least \(x_i\) of its excess allowance. By~\eqref{lowerq} and~\eqref{jq}, \(E\le2\), since \(3(14-4\delta)>38-30\delta\). In particular \(F\le34\).
+
+\subsection{Why the graph has three edges}
+Call a label a single, double or triple according to its quint degree. With \(r\) triples there are \(10-2r\) doubles by counting the 25 incidences. The number of edges is
+\((10-2r)+3r-\binom52=r\). Write
+\(R=\sum_{i<j}r_{ij}(x_i+x_j)\). Summing~\eqref{rowq} gives
+\[
+               R+F=141+11\delta.
+\]
+On any edge, adding its two equations gives \(5(x_i+x_j)\le2(129-\delta)\). Thus two edges would give \(R+F\le 2\cdot258/5+34<141\), and \(r\ge3\).
+
+Let \(Y,Z\) be the sums of quint loads at doubles and triples, respectively. A quint \(i\) sees the other quints \(4+\sum_j r_{ij}\) times along its five labels. Weighting and summing yields
+\[
+                  Y+2Z=4H+R .
+\]
+A row on \(j\ge1\) triples has at least \(4+2j\) hits on quints, at least \(j\) more than the five compulsory hits. Thus the total number of row incidences at triples is at most \(E\), and their total weight at most \(F\). Since the labels are full, \(78r\le Z+F\). Eliminating \(Z,R\) gives
+\[
+                 F\ge156r+Y-645+5\delta .
+\]
+For \(r=5\) this already exceeds 34. For \(r=4\) the two doubles each have quint load at least \(H-3Q\), so \(F\ge37.5-1.5\delta>34\). Therefore \(r=3\).
+
+\subsection{A test on triples of vertices}
+At each triple label the three corresponding quint weights sum to a number \(z\) with
+\[
+               78-F\le z\le78 .
+\]
+If \(E\le1\), then \(z\) must be either \(78-F\) or 78. Indeed, a row through this label spends the only extra hit, so that row's weight is exactly \(F\) and no other row can be there. With three triple labels but at most two row incidences, at least one triple has sum 78.
+
+Call a vertex pair \emph{unrepeated} if \(r_{ij}=0\). Its quints share exactly one label. Forbid a set \(L\) of at most two unrepeated pairs. At least one of the three triple labels avoids all those pairs, even if the triples of vertices repeat. If \(|L|+E\le2\) one such label also has no row, giving \(z=78\).
+
+\introalgo{linear}{Testing the five quint weights.}
+\begin{enumerate}
+\item Take each graph in Table~\ref{graphs}. For each multiset of at most two vertices let \(e_i\) be its multiplicities. Form the system in the six real variables \((x_a,\ldots,x_e,\delta)\) given by \(0\le\delta\le9/4\), \(\sum x_i=126-4\delta\), \eqref{lowerq}, \eqref{rowq} and~\eqref{jq}. Substitute for \(F_i\) using~\eqref{rowq}. Discard infeasible systems.
+\item For each of the ten three-element vertex sets, add the equation that its sum is 78. Keep the feasible systems separately.
+\item For each singleton \(L\) of unrepeated pairs, then each two-element \(L\), test every system still kept. Try every three-element vertex set containing no pair of \(L\), with sum \(z\). Test feasibility after adjoining
+\[
+\begin{cases}
+ z=78 & |L|+E\le2,\\
+ z=78\ \text{or}\ z=78-F & |L|+E>2,\ E\le1,\\
+ 78-F\le z\le78 & \text{otherwise}.
+\end{cases}
+\]
+Try the two equalities separately in the middle case. Discard the system if no test succeeds. Do not retain the added constraints for the next \(L\).
+\end{enumerate}
+
+The test is necessary. A real family supplies a single graph, extra counts and weights, and three triple labels satisfying every test. The calculation even allows different weights for different \(L\) with the same initial choice of a full triple.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\begin{tabular}{@{}l|rrrrr@{}}
+Edges&Initial&Rows&Full triple&One pair&Two pairs\\ \hline
+\(ab,ab,ab\)&21&0&0&0&0\\
+\(ab,ab,ac\)&21&0&0&0&0\\
+\(ab,ab,cd\)&21&5&3&1&0\\
+\(ab,ac,ad\)&21&0&0&0&0\\
+\(ab,ac,bc\)&21&3&0&0&0\\
+\(ab,ac,bd\)&21&7&7&3&0\\
+\(ab,ac,de\)&21&6&0&0&0\\ \hline
+Total&147&21&10&4&0
+\end{tabular}
+\end{center}
+\tabcap{graphs}{Algorithm~\ref{alg:linear}. Count a multiset of extra contacts once at each stage if any of its systems survives. Each initial 21 is \(1+5+\binom62\).}
+\end{minipage}
+
+\paragraph{Reconstruction of the calculation.}
+The graph list is exhaustive. A repeated edge occurs three times or has a third edge adjacent or disjoint. Three distinct edges on five vertices form a star, a triangle, a path or a two-edge path and an isolated edge. Equivalently, form all \(\binom{12}3=220\) multisets of three pairs and take the lexicographically least sorted edge list under the 120 permutations of the vertices.
+
+For each feasibility call, solve one equality with a nonzero coefficient for a variable, substitute and repeat. An inconsistent constant rejects the system. With no equality left, write each inequality involving the next variable \(y\) as \(y\ge l\) or \(y\le u\). Keep the other inequalities and add \(l\le u\) for each lower and upper pair. This eliminates \(y\) exactly, also when only one side is bounded. Continue until the inequalities are constant. Accept if all hold. All arithmetic can use integers by multiplying through by positive denominators. Table~\ref{graphs} gives no survivor.
+
+\paragraph{Why an interval alone fails.}
+Take \(ab,ab,cd\), put the only extra on \(e\), and measure weights in units of \(1/109\). Then
+\[
+    (109x_a,109x_b,109x_c,109x_d,109x_e,109\delta)
+        =(2340,2340,2808,2808,3354,21).
+\]
+This meets the initial constraints and \(109F=624\). The triple \(ace\) has the full sum 8502 in these units. Forbid \(ae,be\). The possible sums are 7488, 7956 and 8970. Only 7956 lies in \([7878,8502]\), and neither endpoint occurs. A single extra forces an endpoint. The example survives every interval test. The full triples are \(ace,ade,bce,bde\). Only \(\{ae,be\}\) or \(\{ce,de\}\) can block all four with at most two pairs. In either case \(acd\) remains available with sum 7956.
+
+This contradiction finishes the reduced-family argument. By Section~\ref{reduce}, the original support contains eight linear rows of maximum degree three. Lemma~\ref{enough} proves Theorem~\ref{shape} and completes the proof.
