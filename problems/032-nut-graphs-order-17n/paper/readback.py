@@ -99,7 +99,7 @@ def verify_text(pages):
              "k<m, with k|10 if m=11.", "There are 17 tuples."],
         16: ["The number retained with B(h,k+t) false is zero.", "6∤10", "p mod 5460 19 41 239 443 5459 b(p) 18 20 24 26 ∞",
              "The proof does not decide existence when the degree is allowed to grow without restriction.",
-             "OpenAI Codex devised the constructions", RELEASE]
+             "OpenAI Codex developed the new constructions", RELEASE]
     }
     for number, fragments in required.items():
         for fragment in fragments:
@@ -164,14 +164,23 @@ def links(reader):
                 check(key in names and reader.get_destination_page_number(names[key]) in range(17), f"bad link {key}")
                 internal.add(key)
     check(external == expected, f"external targets changed: {external ^ expected}")
-    required = {"figure.1": 5, "theorem.2": 1, "theorem.3": 2, "theorem.10": 10,
-                "theorem.12": 12, "theorem.14": 15, "theorem.15": 15}
-    required.update({f"table.{j}": p for j, p in enumerate((1, 4, 6, 6, 9, 16), 1)})
-    for key, page in required.items():
-        check(key in internal and reader.get_destination_page_number(names[key]) == page-1,
-              f"missing or incorrect target for {key}")
+    # The two TeX toolchains name shared theorem counters differently.
+    def target(page, *keys):
+        labels = set(keys) & internal
+        check(len(labels) == 1, f"missing or ambiguous target for {keys}")
+        check(reader.get_destination_page_number(names[labels.pop()]) == page-1, f"page for {keys}")
+    target(5, "figure.1")
+    for j, page in enumerate((1, 4, 6, 6, 9, 16), 1):
+        target(page, f"table.{j}")
+    for j, page in ((2, 1), (3, 2), (10, 10)):
+        target(page, f"theorem.{j}")
+    for j, page in ((5, 3), (7, 7), (8, 8), (9, 9), (12, 12), (13, 13), (15, 15)):
+        target(page, f"lemma.{j}", f"theorem.{j}")
+    target(15, "corollary.14", "theorem.14")
+    for j, (section, page) in enumerate(((1, 1), (1, 2), (1, 3), (1, 3), (2, 4), (3, 7),
+                                        (4, 9), (5, 10), (6, 13), (6, 13), (6, 14), (7, 15)), 1):
+        target(page, f"equation.{section}.{j}", f"equation.{j}")
     check(len([k for k in internal if k.startswith("cite.")]) == 7, "references")
-    check(len([k for k in internal if k.startswith("equation.")]) == 12, "equations")
 
 
 def negative(pp):
