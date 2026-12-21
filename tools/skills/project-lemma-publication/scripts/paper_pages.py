@@ -350,6 +350,14 @@ def reading_links(folder, revision, paths, current=False):
         links.append(f'<a href="../{other}/">{escape(label)} (Paper {other})</a>')
     if number == "019":
         links.append('<a href="../028/">Sharp erasure bounds for seven progression-free integers (Paper 028)</a>')
+    if number in {"003", "004", "019"}:
+        links.append('<a href="../030/">Lost sums and the sharp all-prime bound (Paper 030)</a>')
+    if number == "030":
+        links.extend((
+            '<a href="../003/">Four-point reflections (Paper 003)</a>',
+            '<a href="../004/">Sharp five-point bounds (Paper 004)</a>',
+            '<a href="../019/">Six-point minima at every prime (Paper 019)</a>',
+        ))
     return " · ".join(links)
 
 

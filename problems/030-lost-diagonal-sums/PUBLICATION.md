@@ -2,7 +2,7 @@
 
 ## Version 1.0.0 · 21 December 2026
 
-**Troy Valiyaparampil.** [Lost diagonal sums and reflections in prime fields](paper/paper.pdf). Project Lemma 030, preprint. [Citation](CITATION.cff) · [Reader’s guide](README.md) · [Proof and reproduction guide](formal/README.md) · [Earlier work](PRIORITY.md)
+**Troy Valiyaparampil.** [Lost diagonal sums and reflections in prime fields](paper/paper.pdf). Project Lemma 030, preprint. [Article](https://troytsv.github.io/project-lemma/papers/030/) · [Citation](CITATION.cff) · [Reader’s guide](README.md) · [Proof and reproduction guide](formal/README.md) · [Earlier work](PRIORITY.md)
 
 For two subsets of the field of prime order $p$, let $e$ count the distinct ordinary sums lost when equal summands are forbidden. Write $u$ for the size of the union.
 
@@ -13,16 +13,24 @@ For two subsets of the field of prime order $p$, let $e$ count the distinct ordi
 | Corollary 5 | At primes at least five, $u+2e\le p+2$. Table 4 lists all excesses over $p$ with $e\ge3$. |
 | Theorem 6 | With $k,n$ the respective sizes, $n\ge3$ and at most $k+n-2$ restricted sums, at least two ordinary sums are missing if $k+2n\le p+1$, if $n\ge6$ and $k+2n\le p+2$, or if $2k+3n+9\le2p$. The inputs may coincide. |
 
-### Evidence in the source edition
+### Checks for this edition
 
-The [statement sheet](Statement.lean) and [inventory](formal/theorem-contracts.json) specify 29 propositions. The [driver](formal/replay.py) builds all 35 modules with Lean 4.36.0 and nine pinned dependencies. The audit compares both sides of each declared type, checks the transitive axioms of the local declarations and rejects [29 altered statements](formal/changed-types.json). Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The [guide](formal/README.md#claim-map) maps the printed results to those checks.
+The [verification workflow](../../.github/workflows/lost-diagonal-sums.yml) ran at [`6e3977e9ad08`](https://github.com/troytsv/project-lemma/commit/6e3977e9ad084b50800246c9a60ae8326c55e350). [All three jobs passed](https://github.com/troytsv/project-lemma/actions/runs/50841940741/attempts/1). The statement inventory passed on the [source revision](https://github.com/troytsv/project-lemma/actions/runs/50841940699/attempts/1) and on the [release tag](https://github.com/troytsv/project-lemma/actions/runs/50843438169/attempts/1).
 
-The [direct finite-set checks](checks/physical.py) count sums before and after the restriction, including at the three ordered equality orbits. They test a shift on just one side and the two-sided symmetry $x\mapsto15-x$. The [finite reductions](checks/windows.py) and [PDF checks](paper/readback.py) reconstruct the numerical tables. The formal proof establishes coverage over every prime without importing a search result as an axiom.
+* The [numerical checks](https://github.com/troytsv/project-lemma/actions/runs/50841940741/job/156916123543) counted sums before and after the restriction on the [original sets](checks/physical.py). They checked every ordered pair at primes through seven, all 171 ordered equality pairs in the three affine orbits at 19, and the examples at the endpoint. The [finite reductions](checks/windows.py) reproduce the 196 triples of Table 2 and the ten rows of Table 3.
+* The [manuscript build](https://github.com/troytsv/project-lemma/actions/runs/50841940741/job/156916354510) checked the source, references and bibliography with XeLaTeX and BibTeX. [Two PDF readers](paper/readback.py) agreed on the ten-page paper after text normalization. The printed formulas preserve the two-dimensional notation that text extraction flattens.
+* The [Lean 4.36.0 replay](https://github.com/troytsv/project-lemma/actions/runs/50841940741/job/156917504401) rebuilt all 35 proof modules from the checked source archive with nine pinned upstream dependencies. The audit covered 805 kernel declarations and matched all 29 exact theorem types to the [statement sheet](Statement.lean) and [inventory](formal/theorem-contracts.json). The only axioms were `Classical.choice`, `Quot.sound` and `propext`. The [29 altered propositions](formal/changed-types.json) each failed at the intended type comparison. The [proof guide](formal/README.md#claim-map) maps the printed results to their checks.
 
-A separate AI reader examined the mathematical argument, the range of the claims and competing results. The checks included the reverse construction, the borderline sizes and affine symmetries. Independent human peer review remains pending. The historical comparisons in Section 10 are separate from the Lean proof. See [Contributions, p. 10](paper/paper.pdf#page=10) and the [AI disclosure](../../AI_DISCLOSURE.md).
+The proof covers arbitrary primes without treating a numerical search as an axiom. The historical comparisons in Section 10 are separate from that proof. A separate AI reader examined the argument, the reverse construction, the boundary cases and the earlier literature. Independent human peer review remains pending. See [Contributions, p. 10](paper/paper.pdf#page=10), [AI disclosure](../../AI_DISCLOSURE.md) and [licensing](../../LICENSING.md).
 
-### Release verification
+### Release files
 
-The source edition fixes the PDF at SHA-256 `32ff8edd6d331a937ba659a8ba1d805d06871d7e4104d4a68e70d52dc91b5d60`. The [verification workflow](../../.github/workflows/lost-diagonal-sums.yml) tests the examples and tables, compiles the manuscript and runs the complete proof from a checked archive. The [archive checker](checks/audit_exact_archive.py) ties the receipt to the exact revision, source ZIP, modules and statement inventory.
+[Release](https://github.com/troytsv/project-lemma/releases/tag/lost-diagonal-sums-v1.0.0) · [Paper](https://github.com/troytsv/project-lemma/releases/download/lost-diagonal-sums-v1.0.0/lost-diagonal-sums-v1.0.0.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/lost-diagonal-sums-v1.0.0/lost-diagonal-sums-v1.0.0-sources.zip) · [Checksums](https://github.com/troytsv/project-lemma/releases/download/lost-diagonal-sums-v1.0.0/SHA256SUMS.txt) · [Delivery record](../../editions/receipts/030-lost-diagonal-sums/v1.0.0.github.release/outcome.json)
 
-At this source revision the release checks are pending. The [current verification record](https://github.com/troytsv/project-lemma/blob/main/problems/030-lost-diagonal-sums/PUBLICATION.md) records subsequent checks and release details.
+The [archive audit](checks/audit_exact_archive.py) matched all 199 files to the tagged revision. The hosted proof receipt matched the local replay. All three anonymous downloads matched the checked release files byte for byte.
+
+| File | SHA-256 |
+| --- | --- |
+| Paper | `32ff8edd6d331a937ba659a8ba1d805d06871d7e4104d4a68e70d52dc91b5d60` |
+| Source archive | `fff2fdd9d2a5c1b7b41fe24c51e1a599e408a75e7e5dfcea8e77a62882a2a599` |
+| Checksum manifest | `ed5aabe67ba4d03eba51c8d10f4acd7e040279ae4c4a160bb4b2d25e9db3451b` |

@@ -93,6 +93,14 @@ class LandingPagesTest(unittest.TestCase):
         self.assertIn(f"/releases/download/{earlier}/{earlier}.pdf",
                       (root / "019/index.html").read_text(encoding="utf-8"))
 
+    def test_prime_field_paper_links(self):
+        root = Path(__file__).resolve().parents[2] / "docs/papers"
+        for neighbour in ("003", "004", "019"):
+            for paper, target in (("030", neighbour), (neighbour, "030")):
+                with self.subTest(paper=paper, target=target):
+                    page = (root / paper / "index.html").read_text(encoding="utf-8")
+                    self.assertEqual(page.count(f'href="../{target}/"'), 1)
+
     def test_candidate_does_not_replace_published_statements(self):
         repo = Path(__file__).resolve().parents[2]
         html = (repo / "docs/papers/020/index.html").read_text("utf-8")
