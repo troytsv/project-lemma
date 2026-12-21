@@ -358,6 +358,18 @@ def reading_links(folder, revision, paths, current=False):
             '<a href="../004/">Sharp five-point bounds (Paper 004)</a>',
             '<a href="../019/">Six-point minima at every prime (Paper 019)</a>',
         ))
+    if number == "002":
+        links.append('<a href="../031/">How the forty-point exclusion settles three capacities (Paper 031)</a>')
+    if number == "022":
+        links.append('<a href="../031/">Why the formula works from 27 onward and fails at 26 (Paper 031)</a>')
+    if number == "027":
+        links.append('<a href="../031/">Where capacity seven fits in the fifteen-block formula (Paper 031)</a>')
+    if number == "031":
+        links.extend((
+            '<a href="../022/">The original formula and its equality cases (Paper 022)</a>',
+            '<a href="../002/">The exclusion on forty points (Paper 002)</a>',
+            '<a href="../027/">The exclusion on twenty-three points (Paper 027)</a>',
+        ))
     return " · ".join(links)
 
 

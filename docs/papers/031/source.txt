@@ -1,0 +1,794 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{031}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkclay{0.6667 0.2235 0.1490}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{clay}{HTML}{AA3926}
+\fi
+\hypersetup{
+  pdftitle={The Maximum Order of a Pair Covering with Fifteen Blocks},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Maximum order for fifteen blocks, the first valid capacity, and the covering numbers C(57,17,2) and C(87,26,2)},
+  pdfkeywords={covering designs, pair coverings, fractional matchings, affine plane}}
+\newcounter{algorithm}
+\newcommand{\introalgo}[2]{\par\medskip\noindent\refstepcounter{algorithm}\label{alg:#1}\textbf{Algorithm \thealgorithm.} \textit{#2}\par\smallskip}
+\newcommand{\tabcap}[2]{\par\smallskip\noindent\refstepcounter{table}\label{#1}{\small\textbf{Table \thetable.} #2\par}\medskip}
+\newcommand{\figcap}[2]{\par\smallskip\noindent\refstepcounter{figure}\label{#1}{\small\textbf{Figure \thefigure.} #2\par}\medskip}
+\newcommand{\paperlink}{https://github.com/troytsv/project-lemma/blob/fifteen-block-maxima-v1.0.0/problems/031-fifteen-block-maxima}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\e}{\varepsilon}
+\setlength{\emergencystretch}{1.2em}
+\title{The Maximum Order of a Pair Covering\\with Fifteen Blocks}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{21 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many points can fifteen sets of size at most \(k\) cover if each pair must occur together? We prove that the known formula for \(k\ge27\) gives the maximum for every \(k\ge2\) except 26, where it gives 87 and the answer is 86. In particular, \(C(57,17,2)=C(87,26,2)=16\). In both cases, moving one place from one block to another lets fifteen blocks suffice. The proof finds eight points of a three-by-three grid among the membership patterns and confines every compatible four-set to its completion. At density \(77/23\) the ninth pattern must meet all positive types. Above it the pattern must occur. Lean verifies the new results, including the formula from capacity thirteen onward. The full list uses two published small cases.
+\end{abstract}
+\PLsubjects{covering designs, pair coverings, fractional matchings, affine plane}{05B40, 05C65, 68V15}
+
+\section{Where the formula starts}\label{start}
+A \emph{pair covering} on \(v\) points is a list of blocks such that each pair of distinct points lies together in some block. Its order is \(v\). Write \(N(k)\) for the largest order with fifteen blocks of size at most \(k\). Empty and repeated blocks are allowed, so this includes shorter lists. Put
+\begin{equation}\label{target}
+ a=\fl{5k/24},\qquad
+ B(k)=\max\{3k+\fl{9a/5},\,4k-3(a+1)\}.
+\end{equation}
+
+\begin{theorem}\label{main}
+For every integer \(k\ge13\), \(N(k)=B(k)\) except that \(N(26)=86\).
+The least \(K\) for which \(N(k)=B(k)\) at every \(k\ge K\) is \(27\).
+\end{theorem}
+
+\begin{corollary}\label{all}
+For \(2\le k\le12\), \(N(k)=B(k)\). Also \(N(0)=N(1)=1\).
+\end{corollary}
+
+\noindent Corollary~\ref{all} uses the published exclusions on forty and twenty-three points~\cite[Theorem~1]{forty}, \cite[Theorem~1]{seven}. Theorem~\ref{main} is independent of both.
+
+\begin{center}
+\small
+\begin{tabular}{@{}c|rrrrrrrrrrrrr@{}}
+\(k\)&2&3&4&5&6&7&8&9&10&11&12&13&14\\
+\(N(k)\)&6&9&13&16&19&22&26&30&33&36&39&43&47\\[2pt]\hline
+\(k\)&15&16&17&18&19&20&21&22&23&24&25&26&27\\
+\(N(k)\)&50&53&\textbf{56}&60&64&67&70&73&77&81&84&\textbf{86}&90
+\end{tabular}
+\end{center}
+\tabcap{small}{Maximum orders with fifteen blocks. The bold entries require ruling out 57 and 87 points.}
+
+\input{points}
+\input{endcase}
+\input{designs}
+\input{geometry}
+\input{prices}
+\input{local}
+\input{ranks}
+\input{quints}
+\input{verification}
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== designs.tex =====
+\section{Coverings that attain the bounds}\label{build}
+We give all multiplicities, including those needed to check the small capacities in Table~\ref{small}. In a coordinate model with \(a,b\in\{0,1,2\}\), take four disjoint classes of labels \(A,B,C,D\), each indexed from 0 to 2. The nine grid types are
+\[
+           P_{ab}=\{A_a,B_b,C_{a+b},D_{a-b}\},
+\]
+with subscripts modulo three. Two different points agree in one label. In a type such as \(AYZ\), the letter \(A\) denotes the \emph{whole} class, so \(AYZ=A\cup\{Y,Z\}\). An entry of zero means to omit the type.
+
+\subsection{One array for most capacities}
+We use the construction of~\cite{fifteen} with additional small instances. Let \(v=B(k)\), except that \(v=86\) for \(k=26\). Set
+\begin{align*}
+ 4k-v &=3x+r,\quad 0\le r<3, &d&=k-3x,\\
+ m&=\max(0,3d+2r-k), &u&=\fl{(d-r-m)/2},\quad w=d-r-m-u .
+\end{align*}
+Use the first row of Table~\ref{weights}. The last column gives the weight on \emph{each} of the three indicated types. They meet \(AYZ\) through \(A\) and any type containing the class \(B\) through \(B_j\). All other intersections follow from a common dummy, a common class or the grid.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l|c|cccccc|c@{}}
+ &each \(P_{ab}\)& \(AYZ\)&\(BYZ\)&\(BXZ\)&\(BXY\)&\(CXZ\)&\(DXY\)&\(AB_jX\)\\ \hline
+General&\(x\)&\(d-3r\)&\(m\)&\(u\)&\(w\)&\(d\)&\(d\)&\(r\)\\
+\(k=5h,\ h=1,2\)&\(h\)&\(2h-1\)&2&\(h-1\)&\(h-1\)&\(2h\)&\(2h\)&0\\
+\(k=17\)&4&5&0&2&3&5&5&0\\
+\(k=26\)&6&8&0&4&4&8&8&0
+\end{tabular}
+\end{center}
+\tabcap{weights}{Memberships for fifteen blocks. The last two rows illustrate the first, giving 56 and 86 points.}
+
+In the first row each line carries \(3x+d=k\) copies. For example \(B_j\) receives \(3x\) grid points, \(m+u+w\) ordinary copies and \(r\) more from \(AB_jX\). The total number of points is \(9x+4d-r=v\). To check feasibility, substitute the integers
+\[
+     k\in\{3,4,7,8,9,12,13,14,15,17,18,19,20,22,23,24,25,26\}
+       \ \text{or}\ 27\le k\le50
+\]
+in the following tests. All have \(x\ge0,\ d\ge 3r,\ d-r-m\ge0\), and the loads of \(X,Y,Z\) satisfy
+\[
+  u+w+2d+3r\le k,\qquad 2d-3r+m+w\le k,\qquad 2d-3r+m+u\le k.
+\]
+For \(k\ge27\), increasing \(k\) by 24 increases \(B(k)\) by 81. Add five copies per grid point and \((9,3,3,3,9,9)\) to the six ordinary columns, leaving the last column alone. This adds 24 to every load and proves attainment for all higher capacities. The second row of Table~\ref{weights} has \(17h-1\) points. Its largest dummy load is \(\max(6h-2,5h)=5h\).
+
+\subsection{The other orders}
+For \(k=5h+1\), \(h=2,3,4\), use \(h\) copies of each grid type. Give
+\[
+     AYZ,\quad BXY,\quad CXZ,\quad DXZ,\quad DYZ
+\]
+multiplicities \(2h,2h,2h-1,h-1,h-2\), respectively. Add one copy each of \(DA_iX\) for \(i=0,1,2\), of \(CD_0Y,CD_1Y\) and of \(BD_2YZ\). Each of the last three types meets every \(DA_iX\) in a line of \(D\), and the last three share \(Y\). Every line carries \(5h+1\) points, as do \(X,Y\). The load of \(Z\) is \(6h-3\le5h+1\). This gives \(17h+2\) points. At \(h=4\) it regroups the 70-point design recorded by IRSI, Meliwat and Canli~\cite{seventy}. The smaller cases use the same labels with different counts.
+
+For \(k=2\) use all fifteen pairs on six points. For \(k=6\) use the first column pair in Table~\ref{old}. The other two column pairs give sixteen-block coverings on 58 and 89 points. Delete one and two points respectively. If necessary fill short blocks with any further points from the retained set until each has the prescribed size. There must be sixteen distinct blocks since fifteen cannot suffice.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}lr|lr|lr@{}}
+\multicolumn{2}{c|}{19 points, \(k=6\)}&
+\multicolumn{2}{c|}{58 points, \(k=17\)}&
+\multicolumn{2}{c}{89 points, \(k=26\)}\\
+Type&Copies&Type&Copies&Type&Copies\\ \hline
+\texttt{01234}&1 & \texttt{01234}&3 & \texttt{0567}&5\\
+\texttt{05678}&2 & \texttt{01567}&5 & \texttt{1589}&5\\
+\texttt{1259A}&2 & \texttt{2589A}&1 & \texttt{378A}&5\\
+\texttt{369BC}&1 & \texttt{08BCD}&5 & \texttt{369C}&5\\
+\texttt{369BD}&1 & \texttt{369BE}&4 & \texttt{279D}&2\\
+\texttt{45BCE}&1 & \texttt{124BC}&3 & \texttt{16ABD}&8\\
+\texttt{17CD}&1 & \texttt{468A}&3 & \texttt{08BCD}&8\\
+\texttt{09CE}&1 & \texttt{1ADE}&3 & \texttt{0123E}&8\\
+\texttt{28BC}&1 & \texttt{189F}&3 & \texttt{479BE}&9\\
+\texttt{26DE}&1 & \texttt{37ACF}&5 & \texttt{25ACE}&8\\
+\texttt{138AE}&1 & \texttt{278E}&3 & \texttt{2468F}&8\\
+\texttt{45BDE}&1 & \texttt{26DF}&3 & \texttt{09AF}&5\\
+\texttt{02347}&1 & \texttt{369CE}&2 & \texttt{17CF}&5\\
+\texttt{4789D}&1 & \texttt{45BEF}&2 & \texttt{345DF}&8\\
+\texttt{1378AE}&1 & \texttt{358CD}&1 & &\\
+\texttt{0ABD}&1 & \texttt{045EF}&3 & &\\
+\texttt{46AC}&1 & \texttt{259AB}&1 & &\\
+& & \texttt{37ABF}&1 & &\\
+& & \texttt{259AD}&1 & &\\
+& & \texttt{479D}&3 & &\\
+& & \texttt{0259A}&1 & &\\
+& & \texttt{259AC}&1 & &\\
+& & \texttt{358BD}&1 & &
+\end{tabular}
+\end{center}
+\tabcap{old}{Each digit is a block label, with \texttt{A} to \texttt{F} denoting 10 to 15 here only. In a column pair, any two strings share a digit. Adding the multiplicities of all strings containing a fixed digit gives its load.}
+
+The first two designs come from Gordon's archive~\cite{ljcr}, the second due to Flavio Perona. The last reweights fourteen types from the 55-point design of Jan de Heer and Steve Muir~\cite{ljcr}, using the capacity-26 specialization of~\cite{fifteen}. Here labels \texttt{4}, \texttt{B} and \texttt{E} have load 25 and the other thirteen have load 26.
+
+\subsection{Moving a single place}
+The small gap in~\eqref{rounded} makes the individual capacities important. Here are two fifteen-block lists written in the grid notation.
+\begin{itemize}
+\item For 57 points, give \(P_{0b}\) weight four and the other grid types weight three. The remaining types and their multiplicities are \(AYZ\) (6), \(BYZ\) (4), \(CXZ\) (7), \(DXY\) (7), \(BA_1X\) (2) and \(BA_2X\) (1). The loads on \(A_0,A_1,A_2\) are \(12+6,9+6+2,9+6+1\). All other loads are 17.
+\item For 87 points, use five copies of each \(P_{ab}\). Give \(AYZ,AXZ,BYZ,CXZ,DXY\) multiplicities \(2,3,10,10,11\). Add one \(AB_jX\) and one \(AC_jY\) for each \(j=0,1,2\). Each line has load 26. The three dummy loads are \(3+10+11+3=27\), \(2+10+11+3=26\) and \(2+3+10+10=25\).
+\end{itemize}
+In the second list an \(AB_jX\) meets \(BYZ\) through \(B_j\) and an \(AC_jY\) meets \(CXZ\) through \(C_j\). Both kinds contain \(A\). The other intersections in the two lists follow in the same way. This proves Theorems~\ref{main} and~\ref{numbers} and Corollary~\ref{all}, subject to Theorem~\ref{shape}.
+
+
+===== endcase.tex =====
+\section{Six exceptional copies cannot fit}\label{exceptions}
+Regard the nine fours in Theorem~\ref{shape} as grid points and the twelve degree-three labels as lines. The remaining three labels are called dummies. Two points determine exactly one line. A line \(L\) meets nine other lines, three at each of its points. Through a point outside \(L\), three lines join it to \(L\), so just one misses \(L\). The two lines disjoint from \(L\) therefore partition its complement. This gives four parallel classes, each of three lines. Lines in different classes cross once. These facts alone suffice.
+
+In the putative covering, each line occurs on \(3\cdot5=15\) copies of fours. That leaves eleven places for quints. Each dummy has all 26 places free. In total the quints use \(12\cdot11=132\) lines, counting copies.
+
+\paragraph{Ordinary quints.}
+The lines in a quint must cover the nine grid points. With three lines this requires a parallel class. Call a quint formed by one whole class and two dummies \emph{ordinary}. There are at least \(4\cdot42-132=36\) ordinary copies. Each direction supplies at most eleven, so all four directions occur.
+
+\paragraph{No triple hit.}
+Add the four loads at one grid point. Its five copies account for fifteen of the \(4\cdot26-87=17\) extra hits. A quint cannot use all four lines there. If it uses three, the two other points of the omitted line are uncovered by these three. The last two labels must be two further lines crossing the omitted line. Thus all five labels are lines, and none is in the omitted direction. This quint misses an ordinary quint of that direction. Hence no quint hits a grid point three times.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(370,86)
+\put(5,10){\makebox(72,65){%
+\begin{picture}(72,65)
+\multiput(5,7)(30,0){3}{\line(0,1){50}}
+\multiput(5,7)(30,0){3}{\makebox(0,0){\(\bullet\)}}
+\multiput(5,32)(30,0){3}{\makebox(0,0){\(\bullet\)}}
+\multiput(5,57)(30,0){3}{\makebox(0,0){\(\bullet\)}}
+\put(0,32){\tone{sea}{\linethickness{1.4pt}\line(1,0){70}}}
+\multiput(5,32)(30,0){3}{\makebox(0,0){\large\(\bigcirc\)}}
+\end{picture}}}
+\put(102,58){\makebox(0,0)[l]{Full class \(A\), secondary line \(B_1\), dummy \(X\)}}
+\put(102,39){\makebox(0,0)[l]{\(\{A_0,A_1,A_2,B_1,X\}\)}}
+\put(102,18){\makebox(0,0)[l]{An ordinary quint omitting \(X\) must use \(A\) or \(B\).}}
+\end{picture}
+\end{center}
+\figcap{tip}{An exceptional quint. The three vertical lines cover the grid. The horizontal line hits each circled point a second time. The dummy is outside the grid.}
+
+\paragraph{Form of an exception.}
+If all five labels of a quint were lines, they would have to represent all four directions to meet the ordinary quints. The distribution \(2,1,1,1\) gives nine crossing pairs. With no triple hit the number of crossing pairs equals the number of extra hits, only \(5\cdot3-9=6\). Similarly, four lines without a whole class give at least four crossing pairs and only three extra hits. Thus every remaining quint is \emph{exceptional}, with one whole class, one line of another class and one dummy, as in Figure~\ref{tip}. The 132 places give exactly \(132-3\cdot42=6\) exceptional copies and 36 ordinary ones.
+
+\paragraph{A dummy fixes two directions.}
+Suppose \(u>0\) exceptions use dummy \(X\). Exactly \(36-(26-u)=10+u\) ordinary copies omit \(X\). Each must have one of the two directions in any such exception. Neither direction can supply more than ten ordinary copies because the exception uses at least one line in it. Both directions occur among the omissions, fixing the same unordered pair for every exception using \(X\).
+
+\paragraph{The secondary direction fixes the full class.}
+In each direction the three lines have equal numbers of secondary uses. Indeed, all have eleven places and whole classes consume the same number on each. So at most two directions can supply the six secondary uses. Consider two exceptions with different secondary lines of the same direction. If the dummies agree, the preceding argument fixes the full class. If the dummies differ, the exceptions would be disjoint unless the full classes agree. For identical secondary lines, compare both with an exception using a different line of that direction, which exists by balance.
+
+Thus the six exceptions involve at most two direction pairs. Distinct pairs intersect, since they use different dummies and the corresponding quints must meet. If \(m\) dummies occur on exceptions, their pairs together use \(r\le\min(m+1,3)\) directions. The ordinary copies omitting one of these dummies number exactly \(10m+6\). There is no double counting because each ordinary copy omits one dummy. These copies and all six exceptions draw their lines from the same \(33r\) places. This requires
+\[
+             3(10m+6)+24\le33r.
+\]
+For \(m=1\) we would need \(72\le66\). For \(m\ge2\) the left side is at least 102 and the right at most 99. This excludes 87 points.
+
+
+===== geometry.tex =====
+\section{Eight rows determine the grid}\label{eight}
+We turn to the proof of Theorem~\ref{shape}. A \emph{row} is a four in the support, counted once regardless of weight. When \(W>3k\), every positive type uses at least four labels by the same load count.
+
+\begin{lemma}\label{enough}
+In an intersecting family of positive weights and loads at most \(k\), suppose \(3W>10k\). If eight linear rows have degrees at most three, then they have the completion and compatibility property in Theorem~\ref{shape}.
+\end{lemma}
+\begin{proof}
+Each row has degree sum \(4+7=11\). Thus its degrees are \(3,3,3,2\). The four degree-two labels form a new four \(V\) meeting each row once. The completed family has twelve active labels, each of degree three. Use the grid description from Section~\ref{exceptions}. Every positive type meets the eight actual rows. We make no assumption that it meets \(V\).
+
+Every such type uses at least three lines. If it uses just three they form a full class, since two crossing lines cover five points and a third crosses at least one of the two. Write \(T\) for the weight of types with just three lines and \(A_4\) for the weight of rows. Counting line places and then all places gives
+\begin{equation}\label{linecost}
+       T\ge4W-12k,\qquad A_4\ge5W-15k .
+\end{equation}
+Suppose a compatible four consists of a class and a dummy \(d\). At least \(T-k\) of the weight in \(T\) avoids \(d\). Every type counted there must contain that same class. Adding the four loads gives at least \(W+2(T-k)>4k\), impossible. So all compatible fours, including all rows, consist entirely of lines.
+
+If a direction contributes weight \(q\) to \(T\), its three lines together carry at least \(3q+A_4\). Thus \(3q\le18k-5W<4W-12k\le T\). All four directions must occur in \(T\). A compatible four must use one line from each direction to meet these types. The four lines are concurrent. Otherwise the six crossing pairs include at most one triple concurrence, so their union has size at most \(12-6+1=7\). This would miss an actual row. Concurrence identifies the four as one of the nine grid points.
+\end{proof}
+
+\subsection{Sharp thresholds for the ninth row}
+A missing row may still be compatible. The two questions have different answers at equality.
+
+\begin{theorem}\label{threshold}
+For an intersecting family as in Theorem~\ref{shape}, if \(23W\ge77k\), all nine grid fours are compatible. If \(23W>77k\), all nine occur. Both thresholds are sharp.
+\end{theorem}
+\begin{proof}
+The density hypothesis implies \(26W>87k\). By Theorem~\ref{shape} we need only examine the case of eight rows. The familiar two counts give
+\[
+          5W-15k\le A_4\le 8(4k-W)/3,
+          \qquad 23W\le77k.
+\]
+At equality the eight weights are \(5k/23\). Adding the four loads of a row leaves no excess beyond its own copies, so every other type meets it exactly once. For any such non-row type \(q\) with \(b\) lines, count incidences with the completed grid. We get \(3b=8+|q\cap V|\), which forces \(q\) to meet \(V\).
+
+For equality take \(k=23\), omit \(V=P_{00}\), give the eight other grid types weight five and use the remaining types in~\eqref{attain77}.
+\begin{equation}\label{attain77}
+\begin{array}{c|rrrrrrr}
+\text{type}&AYZ&BYZ&BXZ&CXZ&CXY&DXY&V\cup\{X\}\\ \hline
+\text{weight}&8&6&2&7&1&8&5
+\end{array}
+\end{equation}
+Every line has eight places filled by the first six types in this display. The last type replaces the missing five copies on each line through \(P_{00}\). The three dummy loads are also 23, and the total is 77.
+
+Now multiply the weights by any integer \(t\ge61\) and add one copy of
+\(U=\{A_1,A_2,B_1,B_2,X,Y\}\). It meets every positive type but misses \(V\). The new weight and capacity satisfy
+\[
+  W=77t+1,\qquad k=23t+1,\qquad
+  26W-87k=t-61,\qquad 77k-23W=54.
+\]
+The density approaches \(77/23\) from below. Only eight fours are compatible by Lemma~\ref{enough}.
+\end{proof}
+
+\subsection{A price for a label of degree four}
+We also need to turn nine linear rows into eight of the required kind. The next estimate concerns only actual rows.
+
+\begin{lemma}\label{nine}
+In an intersecting family of positive weights and loads at most \(k\), if \(3W>10k\), no label occurs in four of any nine linear rows. The strict inequality is necessary.
+\end{lemma}
+\begin{proof}
+Every degree in the nine rows is at most four. Five linear rows on one label require \(1+5\cdot3>15\) labels. Call a label of degree four a centre.
+
+Suppose \(x\) is a centre. Its four rows use thirteen labels. Every other row chooses one label from each of their disjoint triples outside \(x\). All thirteen labels are active, and each active label other than \(x\) lies with \(x\) in exactly one row.
+
+Every type hits the nine rows, so uses at least three active labels. Let \(T\) be the weight of types with just three. As in~\eqref{linecost}, \(T\ge4W-13k>0\). Every hitting triple contains every centre, since otherwise it misses one of the four rows on that centre. A triple through \(x\) must cover the other five rows with its remaining two labels. At least one of these, \(y\), covers three of the five and is a second centre. Now \(x,y\) together hit seven rows. The two remaining rows force a unique third label \(z\), their intersection. Thus all triples have the same active part \(J=\{x,y,z\}\).
+
+No positive four contains \(J\), since its four loads would sum to at least \(W+2T>4k\). If \(z\) were not a centre, it could use at most one row besides the two just found. But \(z\) occurs with each of \(x,y\), so this would put all of \(J\) on one row. Thus all three are centres.
+
+Give an active label of degree \(f\) price \(6+f\), and each of the two other labels price three. There are thirteen active labels, so the total over all fifteen is \(13\cdot6+36+6=120\).
+Each positive type costs at least 36.
+\begin{itemize}
+\item With three active labels it contains the three centres and must have size at least five. Its cost is \(3\cdot10+2\cdot3=36\).
+\item With at least four active labels and size at least five the cost is at least \(5\cdot3+4\cdot3+9=36\), since the type meets all nine rows.
+\item A four with four active labels must contain a centre to meet a type counted by \(T\). It hits the four rows at that centre and the other five. Each of its other three labels also lies on a row through the centre. Its degree sum is therefore at least twelve, giving cost at least \(4\cdot6+12=36\).
+\end{itemize}
+It follows that \(36W\le120k\), a contradiction.
+
+For sharpness label the three perfect matchings of the complete graph on four vertices by three centres. Use as additional labels its six edges, its four vertices and two dummies. For each matching take the other two centres and its two edges with weight one. For each edge take its centre, the edge and its two endpoints with weight two. These nine fours are linear and each centre has degree four. Add the three centres with both dummies, of weight three. For each vertex take that vertex, its three nonincident edges and a dummy, of weight three, assigning two vertices to each dummy. These types intersect. For instance, two vertices have a common nonincident edge, and a vertex and an edge meet either at the vertex or at the edge label. Every load is nine and the total weight is 30.
+\end{proof}
+
+
+===== local.tex =====
+\section{What fits around one label}\label{local}
+Fix a label \(x\). Write \(A\) for the rows through it, \(f=|A|\), \(b=D(A)\), \(g\) for the load supplied there by \(\G\), and \(s=s_x\). Each row through \(x\) has three remaining positions. For \(y\ne x\) let \(n_y\) count occurrences of \(y\) in these positions. Put \(L=\sum_y(n_y-1)_+\). Then \(3f-L\) different labels occur among the fourteen available. We use
+\begin{align}
+ b&=17f-78+g+s,\qquad L\ge3f-14,\label{localmass}\\
+ 3b&\ge M(A)+J(A)+fs,\qquad J(A)\ge (3f-10-L)_+g.\label{localprice}
+\end{align}
+Indeed a type in \(\G\) through \(x\) uses at least four of the fourteen labels. At least \(3f-L-10\) of these positions must already be occupied when this difference is positive. For size at least six replace 10 by 9 in its contribution.
+
+\paragraph{Charging repeated positions.}
+Let \(b_y\) be the sum of \(d_p\) over the \(n_y\) rows. The contribution at \(y\) to \(M(A)\) is \((n_y-1)(17n_y-b_y)\). Hence
+\begin{align}
+ M(A)&\ge(34-b)L,\label{slot}\\
+ M(A)+3b-34L&=\sum_{n_y>0}(n_y-2)\big(17(n_y-1)-b_y\big).\label{fee}
+\end{align}
+The identity uses \(\sum_y b_y=3b\). For \(b\le34\) every summand is nonnegative, even for \(n_y=1\), when it is \(b_y\).
+
+Here are the consequences used below.
+\begin{itemize}
+\item If \(f=4\) and \(L=0\), then \(3b\ge2g+4s\) and \(g+s=b+10\), giving \(b\ge20\). If \(L=1\), \(3b\ge34-b+g+4s\) gives \(3b\ge44\). For \(L\ge2\) use \(3b\ge 2(34-b)\) when \(b\le34\). Thus \(b\ge68/5\) in all cases.
+\item If \(f=5\), then \(g+s=b-7\). Assume \(b\le34\). Here \(L\ge1\), and for \(1\le L\le4\) equations~\eqref{localprice} and~\eqref{slot} give
+\[
+                  (2L-2)b\ge41L-35 .
+\]
+This excludes \(L=1\) and gives \(b\ge21\) for the other three values. For \(L\ge5\), \(6b\ge34L\) by~\eqref{fee}. In particular \(b\ge21\) even without the assumption \(b\le34\).
+\item Consequently \(g+s\ge118/5\) if \(f\le4\), and \(g+s\ge14\) if \(f\le5\). At \(f=6,7,8\) the direct bounds on \(b\) are \(24,41,58\) respectively.
+\end{itemize}
+
+This disposes of \(t=8\). In fact \(D\le1\) by~\eqref{cost}. No edge can occur in the conflict graph, and the bounds above force all degrees at most three.
+
+\begin{lemma}\label{star}
+Suppose \(f\le5\) at every label. In each of the following ranges no eight rows are linear.
+\[
+    (t=9,\ D\le18),\qquad(t=10,\ D\le35),\qquad(t=11,\ D\le299/8).
+\]
+\end{lemma}
+\begin{proof}
+A linear eight must have four rows through some label \(x\), by the assumption at the start of Section~\ref{reduce}. These four rows have disjoint triples off \(x\). Any row avoiding \(x\) meets each of them exactly once, so there cannot be five linear rows avoiding \(x\). Lemma~\ref{peel} gives deficit at least \(17(t-f-4)/2\) outside \(x\). When \(f=4\), add \(b\ge20\). The resulting lower bounds on \(D\) are \(28.5,37,45.5\), all too large.
+
+For \(f=5\) we show \(b>53/2\), again enough. Suppose \(b\le53/2\), so \(g+s\le19.5\). Let \(u\) be the weight of the fifth row. The twelve distinct labels in the four triples use all but two available positions. The fifth row hits exactly \(L\) of the twelve. We know \(2\le L\le3\). The four original rows have combined deficit \(g+u+s-10\). By~\eqref{account},
+\[
+            3(g+u+s-10)\ge L u+2g+4s .
+\]
+Here each larger type on \(x\) uses at least two of the twelve. The case \(L=3\) would imply \(g\ge30+s\). Thus \(L=2\) and \(u+g\ge30+s\). Counting all five rows now gives
+\[
+       3b=3(g+s+7)>2u+3g+5s .
+\]
+The inequality is strict because the two contacts of the fifth row with the original four also cost a positive amount in the opposite direction. It forces \(u<10.5-s\), a contradiction.
+\end{proof}
+
+\begin{lemma}\label{six}
+If \(f=6\), then \(g>0\), even if the label has slack.
+\end{lemma}
+\begin{proof}
+Suppose \(g=0\). The six rows carry \(78-s\) and~\eqref{localmass} gives \(b=24+s\). Allow for slack in~\eqref{account} by replacing 17 by \(a=17-s/3\) and using \(d'_p=a-w_p\) locally. These deficits are nonnegative by that identity. They sum to \(b'=24-s\), so \(a\ge9\). We have \(M(A)\le3b'\). Formula~\eqref{fee} with \(a,b',b'_y\) in place of \(17,b,b_y\) has left side
+\[
+             M(A)+3b'-2aL\le 6(24-s)-8a=8-10s/3
+\]
+since \(L\ge4\). All terms on the right are nonnegative. A position used at least three times contributes at least \(2a-b'\ge10\). Also \(L\ge5\) makes the upper bound negative. Thus exactly four labels are used twice, and the rest once.
+
+For each row \(p\) through \(x\), let \(r_p\) count its doubled positions. Then \(\sum r_p=8\), so \(\sum(3-r_p)=10\). The singly used positions account for the whole right side of~\eqref{fee}. Restoring \(s/3\) at each of the ten single positions gives \(8-10s/3+10s/3=8\) as the bound, so
+\begin{equation}\label{singles}
+                 \sum_{p\in A}(3-r_p)d_p\le8.
+\end{equation}
+A row avoiding \(x\) exists since \(t\ge9\). Its four labels meet all six rows. One label must hit two of them. After removing these two rows, the three other labels must still hit the remaining four. Thus we have two disjoint pairs of rows, each pair sharing a doubled position.
+
+For either pair \(p,q\), we have \(3d_p+d_q\ge17+s\) and \(3d_q+d_p\ge17+s\), so \(d_p+d_q>8\). By~\eqref{singles} at least one row has \(r=3\), and its partner has \(r\ge1\). All eight doubled positions are now accounted for, so the partner has \(r=1\). Name it \(q\). Then
+\[
+             17+s\le d_p+3d_q=(d_p+d_q)+2d_q .
+\]
+Adding for both pairs gives \(34+2s\le b+8=32+s\), impossible.
+\end{proof}
+
+
+===== points.tex =====
+Write \(C(v,k,2)\) for the minimum number of distinct blocks of size exactly \(k\) covering all pairs on \(v\) points. For \(2\le k\le v\), \(C(v,k,2)\le15\) precisely when \(v\le N(k)\). Restrict a larger covering, enlarge any short blocks and discard duplicates.
+
+\begin{theorem}\label{numbers}
+We have \(C(57,17,2)=C(87,26,2)=16\). In each case fifteen blocks suffice with the same total of \(15k\) places if the sizes are \(k+1,k-1\) and thirteen copies of \(k\).
+\end{theorem}
+
+\clearpage
+\paragraph{Related work.}
+Mills studied coverings with a fixed number of blocks~\cite{mills}. The largest ratio of total weight to maximum load in the model below is the reciprocal of the data limit for all-to-all comparison~\cite[Lemmas 3.1(b) and 3.4]{data}. For fifteen blocks, de Heer and Muir's design on 81 points already attains the ratio \(27/8\)~\cite{ljcr}. Theorem~1 of~\cite{fifteen} proves this upper bound and the formula~\eqref{target} for \(k\ge27\). Its proof bounds the number of four-element membership patterns at density at least \(104/31\). At \(v=57,k=17\), that test misses by one, since
+\[
+ 31\cdot57=1767,\qquad 104\cdot17=1768.
+\]
+At \(v=87,k=26\) it misses by seven. We lower the required density to \(87/26\), recover the geometry of the four-element patterns and use the remaining places on its lines. The fourteen-label bound \(v\le23k/7\)~\cite[Theorem~1]{fourteen} already excludes fourteen blocks at both orders. The question is whether fifteen suffice. Sixteen blocks on 57 points were already known~\cite{ljcr,repository}. The construction in~\cite{fifteen} gives even 89 points at capacity 26 with sixteen blocks.
+
+\section{Counting repeated memberships}\label{patterns}
+Label the fifteen blocks. Replace each point by its \emph{type}, the set of block labels containing it. For \(v>1\) these types are nonempty and any two intersect. Conversely, write down any such types, allowing copies. For each label, take the block of points whose types contain it. This covers all pairs. A type of size four is a \emph{four}, one of size five a \emph{quint}. We count distinct types unless we specify copies.
+
+Give each distinct type \(p\) weight \(w_p>0\), initially its multiplicity. Write \(W=\sum_p w_p\). The load at \(i\) is \(\sum_{p\ni i}w_p\), at most \(k\). A four is \emph{compatible} if it meets every positive type. Call a collection of fours \emph{linear} if distinct members meet in exactly one label. Its degrees count members through each label, without weights.
+
+\begin{theorem}\label{shape}
+Let an intersecting family of nonempty subsets of fifteen labels have positive real weights, with loads at most \(k>0\). Suppose \(26W\ge87k\). The family contains eight linear fours with degrees at most three. Adjoining the set of their degree-two labels gives nine linear fours with degree three on twelve labels and zero elsewhere. Every compatible four belongs to these nine.
+\end{theorem}
+
+\paragraph{Plan of proof.}
+We first use Theorem~\ref{shape} to settle the integer problem. Section~\ref{eight} explains why eight rows with degrees at most three suffice. Sections~\ref{reduce}--\ref{five} force those rows. The last case reduces to a short calculation on five weights.
+
+\subsection{Rounding before summing}\label{round}
+Assume \(26v\ge87k\) and \(k>0\). Every point uses at least four labels, since adding the loads on any type gives at least \(v>3k\). On a four \(p\), every copy of \(p\) is counted three extra times. Thus \(v+3w_p\le4k\). If there are no fours, \(5v\le15k\), also impossible. With \(x=\fl{(4k-v)/3}\), Theorem~\ref{shape} gives
+\begin{equation}\label{rounded}
+ 5v-15k\le\sum_{|p|=4}w_p\le 9x.
+\end{equation}
+The left inequality counts places saved relative to five per point. If \(x\le a\), the first branch of~\eqref{target} bounds \(v\). If \(x\ge a+1\), the second does. So \(v\le B(k)\).
+
+To use this argument at the first forbidden order, put \(v=B(k)+1\). Exceeding both branches gives
+\[
+ 5v\ge15k+9a+1,\qquad 3v\ge12k-9a-6,
+ \qquad 8v\ge27k-5.
+\]
+Hence \(26v\ge87k\) for \(k\ge22\). Substitution for \(2\le k\le21\) leaves only \(3,6,7,12\) below the density test. At \(k=12\) the required exclusion is \(v=40\)~\cite[Theorem~1]{forty}. A covering on ten points at capacity three, or twenty at capacity six, would give the same forbidden covering by making four or two copies of every point, respectively. Copies of one point meet since each original point lies in a block. For \(k=7\) we use the exclusion on 23 points~\cite[Theorem~1]{seven}. At capacities zero and one the pair condition is vacuous on one point and fails on two.
+
+\paragraph{Why 87 is different.}
+At capacity 17, a 57-point covering would need at least \(5\cdot57-15\cdot17=30\) copies on fours. Nine distinct fours can carry only \(9\cdot3=27\). At capacity 26 we get \(B(26)=\max\{78+9,104-18\}=87\). A covering of that order would give equality on both sides of~\eqref{rounded},
+\[
+       5\cdot87-15\cdot26=45=9\cdot5.
+\]
+It must use all nine fours, each five times, with 42 quint copies. Every block is full. We have to rule out this particular equality case.
+
+
+===== prices.tex =====
+\section{Reduction to a small family}\label{reduce}
+We must find eight linear rows with degrees at most three. Suppose there is no such choice. Since \(26W\ge87k\) implies \(3W>10k\), Lemma~\ref{nine} also rules out any nine linear rows. Both absences persist on passing to a subset of the support.
+
+\paragraph{Preserving the right information.}
+Rescale the capacity to 78, so the mass is at least 261. Use one incidence column per type and one unit column for each positive slack, with coefficient equal to that slack. The columns, with their coefficients, sum to the vector with every coordinate 78. If there are more than fifteen columns, take a linear dependence. It has both signs because all columns are nonzero and nonnegative. Choose its sign so that the sum of its entries on the type columns is nonnegative. Move the coefficients along it until one reaches zero, and delete zero columns. Iteration leaves at most fifteen positive columns. Dropping slack columns gives another family on a subset of the original types, with at least the original weight. If it has fifteen types then all loads equal 78.
+
+The reduction could change integer multiplicities and lose types. We use it only to force the eight rows. Lemma~\ref{enough} then applies to the original family with its original weights.
+
+\subsection{Two counts and one local identity}\label{charges}
+From now on use this reduced family. Write \(W=261+\delta\), with \(\delta\ge0\). Let \(\F\) be its \(t\) rows and \(\G\) the other, larger types. The slack at label \(i\) is \(s_i=78-\sum_{p\ni i}w_p\). Put
+\[
+ H=\sum_{q\in\G}w_q,\qquad P=\sum_{q\in\G}(|q|-5)w_q,\qquad S=\sum_i s_i.
+\]
+For distinct types put \(\e(p,q)=|p\cap q|-1\), and put \(\e(p,p)=0\). The key identity comes from summing loads and slacks on a single type \(p\), of size \(b\).
+\begin{equation}\label{account}
+ (b-1)w_p+\sum_q\e(p,q)w_q+\sum_{i\in p}s_i
+          =78b-261-\delta .
+\end{equation}
+It follows that \(w_p\le17\) for rows and \(w_p\le Q=(129-\delta)/4\) for quints. Write \(d_p=17-w_p\) on rows, \(D(A)=\sum_{p\in A}d_p\) for \(A\subseteq\F\) and \(D=D(\F)\). Counting total mass and total places gives
+\begin{align}
+ H&=261+\delta-17t+D,\qquad H+P+S+4\delta=126,\label{mass}\\
+ D+P+S+5\delta&=17t-135.\label{cost}
+\end{align}
+In particular \(t\ge8\). For a row subset \(A\) define
+\[
+ M(A)=\sum_{p,q\in A}\e(p,q)w_q,\qquad
+ J(A)=\sum_{p\in A,\,q\in\G}\e(p,q)w_q .
+\]
+Thus a repeated meeting contributes the \emph{other} type's weight to a row. In \(M\) we count both orientations. Omit the argument for \(A=\F\). By~\eqref{account},
+\begin{equation}\label{price}
+ M(A)+J(A)+|A|\delta+\sum_{p\in A}\sum_{i\in p}s_i\le3D(A).
+\end{equation}
+
+\subsection{A cost for missing a linear subfamily}\label{peeling}
+Join two rows by an edge when they meet more than once. An independent set is a linear family. On an edge \(pq\),~\eqref{account} gives \(3d_p+d_q\ge17\), and vice versa. In particular \(d_p+d_q\ge17/2\).
+
+\begin{lemma}\label{peel}
+Suppose every independent set in \(A\subseteq\F\) misses at least \(m\) vertices of \(A\).
+\begin{enumerate}
+\item If \(D(A)\le34\), or if \(m\ge3\) and \(D(A)\le35\), then \(M(A)+D(A)\ge34m\).
+\item If \(m\le4\), then \(D(A)\ge17m/2\) without any upper bound on \(D(A)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Remove isolated vertices, which do not affect the number that must be missed. If there is a leaf, delete it and its neighbour. They contribute at least \(d_p+d_q+w_p+w_q=34\). Any independent set left can be extended by the leaf, so at least \(m-1\) must still be missed. The deletion also reduces the deficit by at least \(17/2\), bringing it below 34 in the second case. Thus it suffices to treat minimum degree at least two and \(m>0\).
+
+With \(n\) vertices left we have \(n\ge m+1\), and counting each weight twice gives \(M(A)+D(A)\ge34n-D(A)\) on this remaining set. This suffices unless \(n=m+1\) and \(34<D(A)\le35\). Then \(n\ge4\) and the graph is complete. Counting each weight three times gives at least \(51n-2D(A)\ge34m\). This proves the first assertion. For the second, \(D(A)>34\) suffices by itself, and otherwise use \(M(A)\le3D(A)\).
+\end{proof}
+
+In particular, \(D\ge17m/2\) for \(0\le m\le4\) and \(t\ge8+m\), since there are no nine linear rows. The stronger assertion will matter at ten rows, where the cost left for \(J\) controls the possible quints.
+
+
+===== quints.tex =====
+\section{Five quints and three repeated meetings}\label{five}
+Here all loads are 78 and \(H=126-4\delta\). The bound \(J\ge0\) in~\eqref{tight} gives \(\delta\le19/15\). In what follows even \(0\le\delta\le9/4\) suffices. Label the quints \(a,b,c,d,e\), with weights \(x_i\).
+
+All labels lie in one to three quints. Indeed \(g\ge14\), and four quints on one label would imply \(H\le78+Q\). Also
+\begin{equation}\label{lowerq}
+                   x_i\ge14-4\delta .
+\end{equation}
+Otherwise the other four quints have weight more than 112, so no three of those four share a label. They miss a label, at which \(x_i\) alone must supply at least 14.
+
+For \(i\ne j\) put \(r_{ij}=|i\cap j|-1\) and \(r_{ii}=0\). Regard \(r_{ij}\) as the number of edges between vertices \(i,j\) of a multigraph. For each quint \(i\), put
+\[
+ e_i=\sum_{p\in\F}\e(p,i),\quad F_i=\sum_{p\in\F}\e(p,i)w_p,\quad
+ E=\sum_i e_i,\quad F=\sum_i F_i .
+\]
+The two orientations in~\eqref{account} give
+\begin{align}
+ 4x_i+\sum_j r_{ij}x_j+F_i&=129-\delta,&
+       0\le3F_i&\le e_i(51-\delta-x_i),\label{rowq}\\
+ \sum_i e_i x_i&=J\le38-30\delta.\label{jq}
+\end{align}
+For the upper bound on \(F_i\), a row meeting \(i\) twice or more spends at least \(x_i\) of its excess allowance. By~\eqref{lowerq} and~\eqref{jq}, \(E\le2\), since \(3(14-4\delta)>38-30\delta\). In particular \(F\le34\).
+
+\subsection{Why the graph has three edges}
+Call a label a single, double or triple according to its quint degree. With \(r\) triples there are \(10-2r\) doubles by counting the 25 incidences. The number of edges is
+\((10-2r)+3r-\binom52=r\). Write
+\(R=\sum_{i<j}r_{ij}(x_i+x_j)\). Summing~\eqref{rowq} gives
+\[
+               R+F=141+11\delta.
+\]
+On any edge, adding its two equations gives \(5(x_i+x_j)\le2(129-\delta)\). Thus two edges would give \(R+F\le 2\cdot258/5+34<141\), and \(r\ge3\).
+
+Let \(Y,Z\) be the sums of quint loads at doubles and triples, respectively. A quint \(i\) sees the other quints \(4+\sum_j r_{ij}\) times along its five labels. Weighting and summing yields
+\[
+                  Y+2Z=4H+R .
+\]
+A row on \(j\ge1\) triples has at least \(4+2j\) hits on quints, at least \(j\) more than the five compulsory hits. Thus the total number of row incidences at triples is at most \(E\), and their total weight at most \(F\). Since the labels are full, \(78r\le Z+F\). Eliminating \(Z,R\) gives
+\[
+                 F\ge156r+Y-645+5\delta .
+\]
+For \(r=5\) this already exceeds 34. For \(r=4\) the two doubles each have quint load at least \(H-3Q\), so \(F\ge37.5-1.5\delta>34\). Therefore \(r=3\).
+
+\subsection{A test on triples of vertices}
+At each triple label the three corresponding quint weights sum to a number \(z\) with
+\[
+               78-F\le z\le78 .
+\]
+If \(E\le1\), then \(z\) must be either \(78-F\) or 78. Indeed, a row through this label spends the only extra hit, so that row's weight is exactly \(F\) and no other row can be there. With three triple labels but at most two row incidences, at least one triple has sum 78.
+
+Call a vertex pair \emph{unrepeated} if \(r_{ij}=0\). Its quints share exactly one label. Forbid a set \(L\) of at most two unrepeated pairs. At least one of the three triple labels avoids all those pairs, even if the triples of vertices repeat. If \(|L|+E\le2\) one such label also has no row, giving \(z=78\).
+
+\introalgo{linear}{Testing the five quint weights.}
+\begin{enumerate}
+\item Take each graph in Table~\ref{graphs}. For each multiset of at most two vertices let \(e_i\) be its multiplicities. Form the system in the six real variables \((x_a,\ldots,x_e,\delta)\) given by \(0\le\delta\le9/4\), \(\sum x_i=126-4\delta\), \eqref{lowerq}, \eqref{rowq} and~\eqref{jq}. Substitute for \(F_i\) using~\eqref{rowq}. Discard infeasible systems.
+\item For each of the ten three-element vertex sets, add the equation that its sum is 78. Keep the feasible systems separately.
+\item For each singleton \(L\) of unrepeated pairs, then each two-element \(L\), test every system still kept. Try every three-element vertex set containing no pair of \(L\), with sum \(z\). Test feasibility after adjoining
+\[
+\begin{cases}
+ z=78 & |L|+E\le2,\\
+ z=78\ \text{or}\ z=78-F & |L|+E>2,\ E\le1,\\
+ 78-F\le z\le78 & \text{otherwise}.
+\end{cases}
+\]
+Try the two equalities separately in the middle case. Discard the system if no test succeeds. Do not retain the added constraints for the next \(L\).
+\end{enumerate}
+
+The test is necessary. A real family supplies a single graph, extra counts and weights, and three triple labels satisfying every test. The calculation even allows different weights for different \(L\) with the same initial choice of a full triple.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{center}
+\small
+\begin{tabular}{@{}l|rrrrr@{}}
+Edges&Initial&Rows&Full triple&One pair&Two pairs\\ \hline
+\(ab,ab,ab\)&21&0&0&0&0\\
+\(ab,ab,ac\)&21&0&0&0&0\\
+\(ab,ab,cd\)&21&5&3&1&0\\
+\(ab,ac,ad\)&21&0&0&0&0\\
+\(ab,ac,bc\)&21&3&0&0&0\\
+\(ab,ac,bd\)&21&7&7&3&0\\
+\(ab,ac,de\)&21&6&0&0&0\\ \hline
+Total&147&21&10&4&0
+\end{tabular}
+\end{center}
+\tabcap{graphs}{Algorithm~\ref{alg:linear}. Count a multiset of extra contacts once at each stage if any of its systems survives. Each initial 21 is \(1+5+\binom62\).}
+\end{minipage}
+
+\paragraph{Reconstruction of the calculation.}
+The graph list is exhaustive. A repeated edge occurs three times or has a third edge adjacent or disjoint. Three distinct edges on five vertices form a star, a triangle, a path or a two-edge path and an isolated edge. Equivalently, form all \(\binom{12}3=220\) multisets of three pairs and take the lexicographically least sorted edge list under the 120 permutations of the vertices.
+
+For each feasibility call, solve one equality with a nonzero coefficient for a variable, substitute and repeat. An inconsistent constant rejects the system. With no equality left, write each inequality involving the next variable \(y\) as \(y\ge l\) or \(y\le u\). Keep the other inequalities and add \(l\le u\) for each lower and upper pair. This eliminates \(y\) exactly, also when only one side is bounded. Continue until the inequalities are constant. Accept if all hold. All arithmetic can use integers by multiplying through by positive denominators. Table~\ref{graphs} gives no survivor.
+
+\paragraph{Why an interval alone fails.}
+Take \(ab,ab,cd\), put the only extra on \(e\), and measure weights in units of \(1/109\). Then
+\[
+    (109x_a,109x_b,109x_c,109x_d,109x_e,109\delta)
+        =(2340,2340,2808,2808,3354,21).
+\]
+This meets the initial constraints and \(109F=624\). The triple \(ace\) has the full sum 8502 in these units. Forbid \(ae,be\). The possible sums are 7488, 7956 and 8970. Only 7956 lies in \([7878,8502]\), and neither endpoint occurs. A single extra forces an endpoint. The example survives every interval test. The full triples are \(ace,ade,bce,bde\). Only \(\{ae,be\}\) or \(\{ce,de\}\) can block all four with at most two pairs. In either case \(acd\) remains available with sum 7956.
+
+This contradiction finishes the reduced-family argument. By Section~\ref{reduce}, the original support contains eight linear rows of maximum degree three. Lemma~\ref{enough} proves Theorem~\ref{shape} and completes the proof.
+
+
+===== ranks.tex =====
+\section{Only ten rows and five quints remain}\label{ranks}
+For reference, the two equations~\eqref{mass} and~\eqref{cost} reduce the cases to Table~\ref{plan}. Let \(h=|\G|\), so \(t+h\le15\), with equality forcing \(S=0\). All types of size at least six together have weight at most \(P\). Thus the quints have weight at least \(H-P\). A type of size \(b\ge7\) has weight at most \(126/(b-4)\le42\) by \(H+P\le126\). A six-set has weight at most \(207/5\) by~\eqref{account}.
+\begin{center}
+\begin{tabular}{@{}c|ccc|l@{}}
+ \(t\)&\(H-D-\delta\)&\(D+P+S+5\delta\)&initial \(D\) bound&obstruction\\ \hline
+ \(9\)&108&18&\(\ge8.5\)&two repeated meetings\\
+ \(10\)&91&35&\(\ge17\)&five quints\\
+ \(11\)&74&52&\(\ge25.5\)&a label missed by quints\\
+ \(12\)&57&69&\(\ge34\)&too few large types\\
+ \(13\)&40&86&\(\ge34\)&too little weight
+\end{tabular}
+\end{center}
+\tabcap{plan}{Initial bounds from Lemma~\ref{peel} and the counts. The ten-row case continues into Section~\ref{five}.}
+
+\subsection{Nine rows}
+Here \(D\le18\), so every degree is at most four. By Lemmas~\ref{star} and~\ref{peel}, \(D\ge17\) and \(M+D\ge68\). Hence \(S\le1\) and \(J\le4D-68\le4\). Write \(K=\sum_{\{p,q\}\subset\F}\e(p,q)\). Deleting any row leaves a conflict, so each row accounts for at most \(K-1\) of these units. Thus
+\[
+        34K-(K-1)D\le M\le3D,\qquad K\le2 .
+\]
+There must be exactly two units, on disjoint pairs. At a label of degree four we have \(g\ge10-s\ge9\), so~\eqref{localprice} and \(J\le4\) force \(L\ge2\). Each unit of \(L\) costs at least one of the two units in \(K\), since \(\binom n2\ge n-1\). Thus both pairs are among these four rows. At most one label has degree four, since a second would belong to the same four rows and create six conflicts.
+
+The degrees \(f_i\) sum to 36, and \(\sum_i\binom{f_i}{2}=\binom92+2=38\). Hence \(\sum_i f_i(f_i-3)=4\). This requires one degree four and all others zero or three. The remaining 32 incidences cannot split into threes.
+
+\subsection{Twelve or more rows}
+Here \(D\ge34\). For \(t=14,15\), the lower bound \(H\ge261-17t+34\) exceeds \(42(15-t)\). For \(t=13\), \(H\ge74,\ P\le52\), so there is a quint. It weighs at most \(129/4\). The one remaining type would have to weigh at least \(41.75\), too much for a quint or six-set. At size seven or more it would cost more than 52 in \(P\).
+
+For \(t=12\), \(H\ge91,\ P\le35\), so there are at least two quints. Two alone are too light. If there are three, every label is tight, so \(D=69-5\delta\), \(H=126-4\delta\). The bound \(H\le3Q\) implies \(\delta\ge9\), contradicting \(D\ge34\).
+
+The remaining possibility is two quints and one type of size at least six. Its weight \(c\) satisfies \(c\ge57+D-2(129/4)=D-7.5\ge26.5\). Hence it is a six-set and \(D\le69-c\le76.5-D\). In particular \(D\le38.25\). These three types have total size 16 and intersect pairwise, so they use at most fourteen labels. But at every label \(s=0\) and \(f\le6\). For \(f\le5\) we have \(g\ge14\), and for \(f=6\) Lemma~\ref{six} gives \(g>0\).
+
+\subsection{An obstruction on fourteen labels}\label{avoid}
+Two different values of \(t\) lead to the same eight types avoiding one label.
+\begin{lemma}\label{off}
+Four rows \(A\) with \(a=D(A)\le11\) and four quints \(B\) of total weight at least \(115+a\) cannot all miss the same label.
+\end{lemma}
+\begin{proof}
+Count excesses \(\e\) on ordered pairs within each side, obtaining \(u\) in \(A\) and \(v\) in \(B\). Let \(c\) be the sum on \(A\times B\), in one direction. The 36 incidences on fourteen labels have degree square sum at least \(5\cdot36-6\cdot14=96\), by \(n^2\ge5n-6\) for integer \(n\). Subtract 36 diagonal and \(8\cdot7\) compulsory terms to get \(u+2c+v\ge4\).
+
+Each quint in \(B\) weighs at least \(115+a-3\cdot129/4=73/4+a\). A pair of rows weighs at least \(34-a\). Doubling~\eqref{price} on \(A\) gives
+\[
+             (73/4)(u+2c)\le6a .
+\]
+If \(v=0\), this implies \(73\le66\). Otherwise sum~\eqref{account} over \(B\). We get \((73/4+a)v\le4\cdot129-4(115+a)=56-4a\). Adding gives \(73\le56+2a-av\le56+a\), again impossible.
+\end{proof}
+
+\subsection{Eleven rows}
+Now \(H\ge99.5\) and \(H-P\ge73\), so \(h=4\), at least three types are quints, and \(S=0\).
+
+\paragraph{Four quints.}
+Here \(H=126-4\delta\) and \(D=52-5\delta\). We have \(\delta<21/5\). Otherwise \(D\le31\), and Lemma~\ref{peel} with \(m=3\) gives
+\(102+11\delta\le M+D+11\delta\le4D\le124\), impossible. Hence \(H>78+Q\). No three quints can use one label. Four pairwise intersecting quints without a triple use at most \(20-6=14\) labels. Choose a missed label \(x\). Then \(g=s=0\), so \(f\ge6\), and \(f\ne6\) by Lemma~\ref{six}. Since \(D\le52\), \(f=7\). The deficit through \(x\) is 41. The four rows off \(x\) have deficit \(a=11-5\delta\le11\), so \(H\ge115+a\), contrary to Lemma~\ref{off}.
+
+\paragraph{Three quints and one larger type.}
+Let the latter weigh \(c\). Then
+\[
+ D-22.75\le H-3\cdot129/4\le c\le P\le52-D,
+ \qquad D\le299/8 .
+\]
+Every label has \(f\le6\). At degree six, \(g>0\) by Lemma~\ref{six}, yet \(g\le D-24\). This is too little even for one type. Indeed \(c>D-24\) and each quint weighs at least
+\[
+        H-c-2\cdot129/4\ge 2D-42.5>D-24.
+\]
+Thus every \(f\le5\). Lemmas~\ref{star} and~\ref{peel} give \(D\ge34\), whence \(c\le18\).
+
+Choose a label missed by the three quints, which together occupy at most thirteen labels. Here \(14\le g=c\le18\) forces \(f=5\), \(b=c+7\le25\). Recall \(b\ge21\). The larger type gives \(J(A)\ge(6-L)c\) by~\eqref{localprice}. If \(L\le3\), then
+\[
+ 3b\ge(34-b)L+(6-L)c\ge3(34-b)+3c=81
+\]
+since \(c=b-7\ge34-b\). If \(L\ge4\), use~\eqref{fee} instead to obtain
+\(6b\ge34L+(6-L)c\ge136+2c\). Both contradict \(b\le25\).
+
+\subsection{Ten rows}
+We have \(D+P+S+5\delta=35\) and \(H=91+D+\delta\). Every degree is at most six. Suppose \(f=6\) at \(x\). By Lemma~\ref{six}, \(g>0\). There are four rows off \(x\), with deficit \(a=D-24-g-s\le11\). At most four larger types miss \(x\), of total weight \(H-g\ge115+a\). Since \(P\le11\), they must be four quints. Three quints and the entire weight of non-quints in \(\G\) give at most \(3\cdot129/4+11<115\). This contradicts Lemma~\ref{off}.
+
+We are down to degrees at most five. By Lemma~\ref{star}, every independent set misses at least three rows. Apply both parts of Lemma~\ref{peel}, using the allowance up to \(D=35\). We get
+\begin{equation}\label{tight}
+ D\ge25.5,\qquad P+S\le9.5,\qquad
+ J\le4D-102-10\delta\le38-30\delta .
+\end{equation}
+At each label \(g+s\ge14\), while \(P+s\le P+S\le9.5<14\). Thus every label is on a quint. The quints weigh at least \(H-P\ge107\), requiring four or five. Four quints covering all labels must have a triple by the six pairwise meetings. Thus if there are four, their total weight is at most \(78+Q\le110.25\). Since \(H\ge116.5\), there is a fifth type in \(\G\), of size at least six, and \(S=0\).
+
+In that case \(91+D+\delta-P\le110.25\) gives \(D\le217/8\). Now \(J\le6.5\), while each quint weighs at least \(107-3\cdot129/4=10.25\). Every row therefore meets each quint just once. The twenty quint incidences have degrees from one to three, since the four quints together weigh more than 78. At least one label has degree two by parity. Its load from \(\G\) is at most \(2\cdot129/4+9.5<78\), so a row contains it. This row meets the quints at least \(2+1+1+1\) times, a contradiction. We conclude that all five larger types are quints.
+
+
+===== references.bib =====
+@misc{repository,
+  author={Acerbi, Giovanni},
+  title={Covering {Repository}},
+  howpublished={\href{https://www.coveringrepository.com/systems.aspx?k=17\&m=2\&t=2}{Table for \(k=17,\ t=m=2\)}},
+  note={Entries \(v=57,58\), accessed 21 December 2026}
+}
+
+@misc{seventy,
+  author={Canli, Arhan},
+  title={Covering design with 15 blocks},
+  howpublished={\href{https://quantavane.com/results/coverings/c-70-21-2/}{Quantavane}},
+  month={22 October},
+  note={See also the \href{https://irsi.ai/tables.html}{Institute for Recursive Self Improvement} tables and
+    \href{https://github.com/Meliwat/covering-hunt/blob/master/records/C70_21_2_b15.txt}{Meliwat's record}},
+  year={2026}
+}
+
+@misc{ljcr,
+  author={Gordon, Daniel M.},
+  title={The {La Jolla} {Coverings} {Repository}},
+  howpublished={\href{https://doi.org/10.5281/zenodo.24119701}{Zenodo, version 1.2.1}},
+  year={2026}
+}
+
+@misc{data,
+  author={Hall, Joanne and Horsley, Daniel and Stinson, Douglas R.},
+  title={Bounds on data limits for all-to-all comparison from combinatorial designs},
+  howpublished={\href{https://arxiv.org/abs/2309.00213v1}{arXiv:2309.00213v1}},
+  year={2023}
+}
+
+@article{mills,
+  author={Mills, W. H.},
+  title={Covering designs {I}: Coverings by a small number of subsets},
+  journal={Ars Combinatoria},
+  volume={8},pages={199--315},year={1979}
+}
+
+@misc{fourteen,
+  author={Valiyaparampil, Troy},
+  title={The first {Mills} number on fourteen vertices: The \(q=3\) case of {F\"uredi}'s conjecture},
+  howpublished={Project Lemma 001, \href{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.4}{version 1.0.4}},
+  year={2026}
+}
+
+@misc{forty,
+  author={Valiyaparampil, Troy},
+  title={Pair coverings at ratio 3/10: The exact value of {$C(40,12,2)$}},
+  howpublished={Project Lemma 002, \href{https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.4}{version 2.0.4}},
+  year={2026}
+}
+
+@misc{fifteen,
+  author={Valiyaparampil, Troy},
+  title={Pair coverings with fifteen blocks and the equality case on fifteen labels},
+  howpublished={Project Lemma 022, \href{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.4}{version 1.0.4}},
+  note={\href{https://hexagonmath.org/2612.04150v2}{Hexagon 2612.04150v2}},
+  year={2026}
+}
+
+@misc{seven,
+  author={Valiyaparampil, Troy},
+  title={Covering all pairs of 23 points with seven-element sets},
+  howpublished={Project Lemma 027, \href{https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.0}{version 1.0.0}},
+  year={2026}
+}
+
+
+===== verification.tex =====
+\section*{Concluding remarks}
+The formula valid from 27 onward fails once among the capacities \(k\ge2\). At capacity 26, rounding the individual four-type weights leaves no slack but also no contradiction. The distribution of the last six quint copies across the four directions supplies the missing obstruction. Moving a single place between blocks removes it.
+
+The value \(77/23\) separates two sharp guarantees about the ninth four. We do not determine the lowest density forcing the eight initial rows. The example at \(10/3\) concerns the degree bound for nine linear rows.
+
+\section*{Verification}
+The \href{\paperlink/Statement.lean}{formal statements} use finite sets and actual indexed blocks. In the namespace \texttt{Stars15.Small}, \href{\paperlink/formal/Spectrum78.lean}{\texttt{from\_thirteen} and \texttt{least\_start}} give Theorem~\ref{main}. The same file proves the maximum except at \(3,6,7,12\) and states the full implication as \texttt{complete}. Its two premises are the exclusions in~\cite{forty,seven}, checked in their respective papers. This build does not rerun those proofs. Theorem~\ref{numbers} includes \href{\paperlink/formal/Minimum78.lean}{the minima for distinct blocks} and \href{\paperlink/formal/TransferOne78.lean}{the two changed size lists}.
+
+The proof of \href{\paperlink/formal/Shape78.lean}{\texttt{shape}} returns to the original weighted family and ignores zero weights. The checks for Theorem~\ref{threshold} include the examples. Lean uses the same rank bounds and handles the seven graphs by explicit linear inequalities. It needs only selected forbidden pairs, whereas Algorithm~\ref{alg:linear} tries every choice of up to two. The intermediate counts are for independent reproduction.
+
+In \texttt{problems/031-fifteen-block-maxima}, run \href{\paperlink/checks/designs.py}{\texttt{python3 checks/designs.py}} for the actual blocks and \href{\paperlink/checks/quints.py}{\texttt{python3 checks/quints.py}} for Table~\ref{graphs}. The \href{\paperlink/README.md}{\texttt{README.md}} gives the clean Lean~4.36.0 build and the statement and axiom checks. The paper and source archive are available at
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-maxima-v1.0.0}
+\par\smallskip\noindent{\footnotesize\ttfamily\href{\releaseurl}{\releaseurl}\par}
+
+The block data of Gordon's archive~\cite{ljcr} and Canli~\cite{seventy} are used under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Section~\ref{build} describes the relabellings and weight changes.
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex developed the proof, wrote and ran the checks, formalized the results in Lean and drafted the manuscript.
+
+
+===== End of source =====

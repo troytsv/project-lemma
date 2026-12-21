@@ -17,4 +17,14 @@ Fifteen blocks of capacity 26 cover all pairs of 86 points. Covering 87 requires
 
 The statements are in the namespace `Stars15.Small`. The [verification workflow](../../.github/workflows/fifteen-block-maxima.yml) checks the examples, PDF and manuscript, compares the source archive with the commit, and builds the Lean proof from the archive. The proof derives the necessary inequalities from the original sets. The [independent elimination](checks/quints.py) reproduces the counts of Table 5. The counts are not premises of the proof.
 
+[Release](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-maxima-v1.0.0) · [Article](https://troytsv.github.io/project-lemma/papers/031/) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-maxima-v1.0.0/fifteen-block-maxima-v1.0.0-sources.zip) · [Checksums](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-maxima-v1.0.0/SHA256SUMS.txt)
+
+### Checks for this edition
+
+The [verification run](https://github.com/troytsv/project-lemma/actions/runs/50849605988/attempts/1) rebuilt the manuscript and proof at [`4c19674e99ab`](https://github.com/troytsv/project-lemma/commit/4c19674e99ab89f8ab1e552411d4d4b59566e154). The [construction check](checks/designs.py) tested the actual blocks and 238,954 pairs across capacities 2–50. [Exact elimination](checks/quints.py) left no survivor among the 147 systems in Table 5. The proof uses direct inequalities for all seven multigraphs.
+
+The [Lean check](https://github.com/troytsv/project-lemma/actions/runs/50849605988/job/156943891088) rebuilt 82 modules from the source archive and audited 1,328 declarations. All [25 statements](https://github.com/troytsv/project-lemma/blob/fifteen-block-maxima-v1.0.0/problems/031-fifteen-block-maxima/Statement.lean) matched their specified propositions. All 25 deliberate changes were rejected. The [statement inventory](https://github.com/troytsv/project-lemma/actions/runs/50849606226/attempts/1) also passed. The only axioms used were `propext`, `Quot.sound` and `Classical.choice`.
+
+The three downloads were checked against their SHA-256 digests. All 259 files in the source archive matched the [tagged source](https://github.com/troytsv/project-lemma/tree/fifteen-block-maxima-v1.0.0).
+
 This preprint has not undergone independent human peer review. Page 17 identifies the data sources and contributions.

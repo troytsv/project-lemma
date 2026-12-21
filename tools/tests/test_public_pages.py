@@ -101,6 +101,14 @@ class LandingPagesTest(unittest.TestCase):
                     page = (root / paper / "index.html").read_text(encoding="utf-8")
                     self.assertEqual(page.count(f'href="../{target}/"'), 1)
 
+    def test_fifteen_block_formula_links(self):
+        root = Path(__file__).resolve().parents[2] / "docs/papers"
+        for neighbour in ("002", "022", "027"):
+            for paper, target in (("031", neighbour), (neighbour, "031")):
+                with self.subTest(paper=paper, target=target):
+                    page = (root / paper / "index.html").read_text(encoding="utf-8")
+                    self.assertEqual(page.count(f'href="../{target}/"'), 1)
+
     def test_candidate_does_not_replace_published_statements(self):
         repo = Path(__file__).resolve().parents[2]
         html = (repo / "docs/papers/020/index.html").read_text("utf-8")
