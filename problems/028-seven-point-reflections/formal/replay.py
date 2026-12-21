@@ -64,7 +64,9 @@ def upstream(binary, packages):
         rel = Path(*mod.split(".")).with_suffix(".olean")
         if not any((p / rel).is_file() for p in [prefix / "lib/lean", *paths]):
             raise ValueError(f"missing upstream module {mod}")
-    return [str(lean), "-j1", "-DElab.async=false", "-M2850"], env, paths
+    # The Linux runner exceeded 2850 MiB while loading the first module.
+    limit = "-M6144" if sys.platform == "linux" else "-M2850"
+    return [str(lean), "-j1", "-DElab.async=false", limit], env, paths
 
 
 def inputs():

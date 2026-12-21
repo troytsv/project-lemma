@@ -1,6 +1,6 @@
 # Reflections and Erasures for Seven Progression-Free Integers
 
-[Paper](paper/paper.pdf) · [Theorem statements](Statement.lean) · [Proof and reproduction guide](formal/README.md) · [Prior work](PRIORITY.md) · [Verification record](PUBLICATION.md)
+[Paper](paper/paper.pdf) · [Article](https://troytsv.github.io/project-lemma/papers/028/) · [Theorem statements](Statement.lean) · [Proof and reproduction guide](formal/README.md) · [Prior work](PRIORITY.md) · [Verification record](PUBLICATION.md)
 
 **Which of seven integers should you erase to make the set of reflections as small as possible?** Reflecting $b$ about $a$ gives $2a-b$. Use all 49 ordered pairs, including the seven choices with $a=b$, and count each result once. Erasing a number removes it from both roles.
 
