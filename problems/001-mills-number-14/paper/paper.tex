@@ -1,18 +1,62 @@
-\documentclass[11pt]{article}
-\usepackage[hmargin=1in,vmargin=.87in]{geometry}
-\usepackage{amsmath,amssymb}
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={The First Mills Number on Fourteen Vertices: The q = 3 Case of F\"uredi's Conjecture},pdfauthor={Troy Valiyaparampil}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill\(\square\)\par}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{001}
+\newcommand{\PLversion}{1.0.5}
+\ifdefined\XeTeXversion\else
+  \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\fi
+\newcommand{\DoNotLoadEpstopdf}{} % All artwork is drawn in the document.
+\newif\ifPGtikz
+\IfFileExists{tikz.sty}{\usepackage{tikz}\PGtikztrue}{\usepackage{xcolor}}
+\ifdefined\stockheight\stockheight=\paperheight\stockwidth=\paperwidth\fi
+\definecolor{oldpoint}{RGB}{24,91,97}
+\definecolor{splitpoint}{RGB}{170,57,38}
+\definecolor{joinline}{RGB}{93,115,121}
+\hypersetup{
+  pdftitle={The First Mills Number on Fourteen Vertices: The q = 3 Case of F\"uredi's Conjecture},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The first Mills number 7/23 on fourteen vertices, the fractional matching maximum 23/7 and sharp bounds for pair coverings.},
+  pdfkeywords={intersecting hypergraphs, fractional matchings, covering designs, Mills numbers, all-to-all comparison, MSC 05B40, 05C65}}
+\newcommand{\fileurl}{https://github.com/troytsv/project-lemma/blob/mills-14-v1.0.5/problems/001-mills-number-14}
 \newcommand{\F}{\mathcal F}
 \newcommand{\G}{\mathcal G}
-\title{The First Mills Number on Fourteen Vertices:\\
-The \(q=3\) Case of F\"uredi's Conjecture}
+\title{The First Mills Number on Fourteen Vertices:\\The \(q=3\) Case of F\"uredi's Conjecture}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{25 November 2026 \enspace$\cdot$\enspace Version 1.0.0}
+\date{21 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -32,9 +76,10 @@ that at least fifteen blocks are required whenever the block size is
 strictly less than \(7/23\) of the number of points. In particular, the
 covering number of seventy points by blocks of size twenty-one is fifteen.
 \end{abstract}
-\noindent\textbf{Keywords}\quad intersecting hypergraphs, fractional matchings,
-covering designs, Mills numbers, all-to-all comparison\\
-\textbf{Mathematics Subject Classification (2020)}\quad 05B40, 05C65
+\begingroup
+\rightskip=10em plus 1fil
+\PLsubjects{intersecting hypergraphs, fractional matchings, covering designs, Mills numbers, all-to-all comparison}{05B40, 05C65}
+\endgroup
 
 \section{Introduction}
 In a pair covering every two points lie together in some block. With a
@@ -80,43 +125,118 @@ most \(1/W\). Hence \(\mu(m)=1/L(m)\).
 \(M_1(14)=L(14)=7/23\), or equivalently \(\mu(14)=23/7\).
 \end{theorem}
 
+\section*{Related work}
 F\"uredi conjectured that \(\mu(q^2+q+2)\le q+2/(2q+1)\), with equality
 when a projective plane of order \(q\) exists
-\cite[Conjecture (6.3)]{furedi90} and restated this in
+\cite[Conjecture (6.3)]{furedi90}, and restated this in
 \cite[Conjecture 4.9]{furedi94}.
-For \(q=3\) the bound is \(23/7\). The known fractional matching bound
-for intersecting 4-uniform hypergraphs is \(13/4\) \cite{furedi}.
-To obtain the sharp value on fourteen vertices we must therefore allow
-edges of different sizes. Barker's archived covering \cite{barker}
-already implies the attainable direction of Theorem~\ref{thm:main}.
-Our contribution is the universal inequality in the other direction.
-A literature search through 25 November 2026 found no earlier proof
-of this inequality. Some older sources were unavailable in full, so
-priority remains subject to independent confirmation.
+For \(q=3\) the predicted \(23/7\) exceeds the bound \(13/4\) for
+intersecting 4-uniform hypergraphs \cite{furedi}. An edge of size at most three meets every edge,
+so its loads would bound the mass by 3. If all edges had size at least
+five, the fourteen loads would bound it by \(14/5\). An optimum must mix
+sizes. Barker's archived covering
+\cite{barker} already gives the attainable direction of Theorem~\ref{thm:main}.
+We prove the reverse inequality for every such family.\footnote{Priority for the fourteen-block inequality remains open.
+We consulted \cite[refs.~31, 34, 35]{gkp} for Todorov's 1985 Sofia
+dissertation \emph{Combinatorial Coverings} and his 1986 paper
+\emph{A table for the coverings of pairs} (pp.~472--481).
+The \href{https://plus.cobiss.net/cobiss/bg/en/bib/1240695268}{COBISS record}
+identifies the volume. The \href{https://www.math.bas.bg/smb/PK/15-1986.pdf}{proceedings contents}
+list the paper on p.~472 and the next on p.~482.
+Reference~34 in \cite{gkp} notes that
+the table's lower-bound methods also appear in \cite{todorov89}.
+The publisher's abstract of \cite{todorov89} reports improved bounds
+for fixed \(n/k\) and sufficiently large \(k\), but does not specify
+the fourteen-block case. We could not consult any of the three full
+texts and cannot rule out an earlier proof.}
 
 \section{A covering attaining the bound}
-The following description recovers Barker's covering up to relabeling.
-In the projective plane of order three, split a point \(p\) into \(x,y\).
-Keep the nine lines avoiding \(p\), each with weight 5. On one chosen
-line through \(p\), retain the other three points and adjoin \(x\) or
-\(y\) separately to obtain two four-sets of weight 3. In each of the
-other three lines through \(p\), replace \(p\) by both new points and
-give the resulting five-set weight 6.
+The following construction recovers Barker's covering up to relabeling.
+In the projective plane of order three, the four lines through a
+point \(p\) partition the other twelve points into triples \(T_0,T_1,T_2,T_3\).
+Split \(p\) into \(x,y\) as in Figure~\ref{fig:split}.
+On the chosen line, adjoin \(x\) and \(y\) separately to \(T_0\), giving
+two four-sets of weight 3. Adjoin both new points to each of the other
+triples, giving three five-sets of weight 6. The nine lines avoiding \(p\)
+each have weight 5.
 
-A retained line intersects every modified line away from \(p\).
-The two split four-sets share their three old points, and the five-sets
-contain both new points, so the entire family intersects. Each old point lies on three retained lines. Its line through \(p\)
-contributes either two weights of 3 or one weight of 6. Thus every old
-point receives \(3\cdot5+6=21\), and each new point receives
-\(3+3\cdot6=21\). The mass is \(9\cdot5+2\cdot3+3\cdot6=69\).
-After normalization all loads equal \(21/69=7/23\). Replacing each
+\begin{figure}[ht]
+\small\begingroup\centering
+% One incidence drawing, with a picture fallback for minimal TeX installations.
+\ifPGtikz
+  \newcommand{\markat}[3]{\node[inner sep=0pt] at (#1,#2) {#3};}
+  \newcommand{\disc}[4]{\fill[#4] (#1,#2) circle[radius={#3*0.5pt}];}
+  \newcommand{\ray}[5]{\draw[joinline,line width=.8pt] (#1,#2)--++(#5,{#5*#4/#3});}
+  \begin{tikzpicture}[x=1pt,y=1pt]
+\else
+  \newcommand{\markat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+  \newcommand{\disc}[4]{\put(#1,#2){\color{#4}\circle*{#3}}}
+  \newcommand{\ray}[5]{\put(#1,#2){\color{joinline}\line(#3,#4){#5}}}
+  \setlength{\unitlength}{1pt}\linethickness{.8pt}
+  \begin{picture}(460,120)
+\fi
+\newcommand{\oldpt}[2]{\disc{#1}{#2}{6}{oldpoint}}
+\newcommand{\splitpt}[3]{\disc{#1}{#2}{14}{splitpoint}\markat{#1}{#2}{\color{white}\(#3\)}}
+\markat{69}{111}{\textbf{(a)} Four lines through \(p\)}
+\markat{222}{111}{\textbf{(b)} Two sets of weight 3}
+\markat{383}{111}{\textbf{(c)} Three sets of weight 6}
+\ray{17}{51}{2}{1}{84}  \oldpt{53}{69}\oldpt{77}{81}\oldpt{101}{93}\markat{119}{93}{\(T_0\)}
+\ray{17}{51}{6}{1}{84}  \oldpt{53}{57}\oldpt{77}{61}\oldpt{101}{65}\markat{119}{65}{\(T_1\)}
+\ray{17}{51}{6}{-1}{84} \oldpt{53}{45}\oldpt{77}{41}\oldpt{101}{37}\markat{119}{37}{\(T_2\)}
+\ray{17}{51}{2}{-1}{84} \oldpt{53}{33}\oldpt{77}{21}\oldpt{101}{9}\markat{119}{9}{\(T_3\)}
+\splitpt{17}{51}{p}
+\newcommand{\chosenrow}[2]{%
+  \markat{174}{#1}{\(T_0\)}\ray{196}{#1}{1}{0}{72}%
+  \oldpt{196}{#1}\oldpt{220}{#1}\oldpt{244}{#1}\splitpt{268}{#1}{#2}}
+\chosenrow{69}{x}\chosenrow{33}{y}
+\newcommand{\otherrow}[2]{%
+  \markat{324}{#1}{\(T_{#2}\)}\ray{346}{#1}{1}{0}{96}%
+  \oldpt{346}{#1}\oldpt{370}{#1}\oldpt{394}{#1}%
+  \splitpt{418}{#1}{x}\splitpt{442}{#1}{y}}
+\otherrow{83}{1}\otherrow{51}{2}\otherrow{19}{3}
+\ifPGtikz\end{tikzpicture}\else\end{picture}\fi
+\par\endgroup\smallskip
+\refstepcounter{figure}\label{fig:split}
+\noindent\textbf{Figure~\thefigure.} Splitting \(p\) in \(\mathrm{PG}(2,3)\).
+The two rows in (b) use the same three old points. Each row in (c) uses
+a different triple and both new points. The nine lines avoiding \(p\) are unchanged.
+\end{figure}
+
+The retained lines meet one another, and each meets every triple once. The two four-sets on \(T_0\)
+share three points, and each five-set contains both \(x\) and \(y\).
+The family therefore intersects. Each old point lies on three retained lines
+and receives another 6 from its triple, either as \(3+3\) or as \(6\).
+Its load is \(3\cdot5+6=21\), and each new point
+receives \(3+3\cdot6=21\) (Table~\ref{tab:loads}).
+
+\begin{table}[ht]
+\small
+\refstepcounter{table}\label{tab:loads}
+\noindent\textbf{Table~\thetable.} Mass and loads before normalization. Each load refers to one vertex of the given kind.\par
+\smallskip
+\noindent\renewcommand{\arraystretch}{1.1}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\hline
+Pattern & Count & Weight & Mass & \(v\in T_0\) & \(v\in T_i,\ i>0\) & \(x\) or \(y\)\\
+\hline
+Unchanged line & 9 & 5 & 45 & 15 & 15 & 0\\
+\(T_0\) with \(x\) or \(y\) & 2 & 3 & 6 & 6 & 0 & 3\\
+\(T_i\) with \(x,y\), \(i>0\) & 3 & 6 & 18 & 0 & 6 & 18\\
+\hline
+Total & 14 & & 69 & 21 & 21 & 21\\
+\hline
+\end{tabular*}
+\end{table}
+
+\noindent The total mass is \(9\cdot5+2\cdot3+3\cdot6=69\). After normalization all
+loads equal \(21/69=7/23\). Replacing each
 pattern by as many distinguishable copies as its integer weight gives
-fourteen blocks of size 21 on 69 points. An explicit relabeling to
-Barker's archived blocks is supplied with the verification code.
+fourteen blocks of size 21 on 69 points. For the relabeling to Barker's blocks,
+see \href{\fileurl/l14/classify/verify_barker.py}{\texttt{l14/classify/verify\_barker.py}}.
 
 \section{A deficit on four-element patterns}
-To prove the other direction, suppose all loads are at most 21 and the
-total weight \(W\) exceeds 69. Any normalized distribution with maximum
+Keep the scale of Table~\ref{tab:loads}. To prove the other direction,
+suppose all loads are at most 21 and the total weight \(W\) exceeds 69. Any normalized distribution with maximum
 load below \(7/23\) can be scaled to these bounds. Discard zero-weight patterns and, on the remaining support, maximize
 total mass subject to the fourteen capacities and nonnegativity. Call the new total \(W\) as well, so \(W>69\). Each
 variable is bounded by 21, so a maximizing extreme point exists. Its
@@ -145,7 +265,12 @@ Define the positive deficits \(\delta_A=5-w_A\) for \(A\in\F\) and
 \[
  D=\sum_{A\in\F}\delta_A=5t-W+H .
 \]
-Equation~\eqref{eq:edge}, applied to any \(A\in\F\), gives
+Thus \(D\) measures how far the four-sets fall short of weight 5 each.
+In the equality example of Table~\ref{tab:loads} the nine retained lines
+contribute nothing to \(D\), but the two sets on \(T_0\) contribute
+\(2(5-3)=4\). Under the strict hypothesis \(W>69\), each deficit
+limits the weight of repeated intersections. Indeed,
+\eqref{eq:edge} applied to \(A\in\F\) gives
 \begin{equation}\label{eq:repeats}
  \sum_{B\ne A} (|A\cap B|-1)w_B < 3\delta_A .
 \end{equation}
@@ -169,6 +294,7 @@ For \(t=11,12,13,14\) the left and right sides are respectively
 \((24,22),(24,12),(16,0),(0,-14)\). In each pair the left side exceeds the right.
 \end{proof}
 
+\newpage
 \begin{lemma}\label{lem:outside}
 Any vertex outside all members of \(\G\) lies in at least five members
 of \(\F\). If \(\G\ne\varnothing\) and \(O\) is a set of such vertices,
@@ -292,61 +418,57 @@ Corollary~\ref{cor:threshold} is strict.
 For example, \(7\cdot33>23\cdot10\) and \(7\cdot43>23\cdot13\).
 The fifteen-block constructions of Michael Dambmann in the La Jolla
 archive \cite{gordon} consequently give \(C(33,10,2)=C(43,13,2)=15\).
-The supplementary table compares Corollary~\ref{cor:threshold} with
-version 1.2.1 of the archive, the bound of Hall, Horsley and Stinson
-\cite[Theorem~1.5]{hhs}, and the \(L(14)>3/10\) argument from the preliminary stage of this project.
-It lists ten parameter pairs for which neither of those two inequalities
-gives fifteen and the archived upper bound is fifteen. These are
-applications of a single inequality. The ten pairs appear in the linked
-\href{https://github.com/troytsv/project-lemma/blob/mills-14-v1.0.0/problems/001-mills-number-14/results/ten-exact.csv}{supplementary table} alongside the full machine-readable comparison. The dated comparison does not
-establish priority for individual covering numbers.
+The supplementary table \href{\fileurl/results/ten-exact.csv}{\texttt{results/ten-exact.csv}} lists
+ten pairs for which the archived upper bound is fifteen and neither
+the bound of Hall, Horsley and Stinson \cite[Theorem~1.5]{hhs} nor our
+preliminary inequality \(L(14)>3/10\) gives fifteen. The full comparison
+in \href{\fileurl/results/pair-coverings.csv}{\texttt{results/pair-coverings.csv}} uses version 1.2.1 of the archive.
+These are applications of a single inequality. The dated comparison
+does not establish priority for individual covering numbers.
 
-\section{Formal verification and data availability}
-Lean~4.24.0 verifies the two forms of Theorem~\ref{thm:main} over
-real-valued weights. The two main declarations, in namespace
-\texttt{L14}, are
-\begin{center}\small\ttfamily
-mills\_eq\_seven\_twentyThree\qquad fractional\_matching\_maximum
-\end{center}
-\noindent
-They fix respectively the infimum over normalized loads and the greatest
-attainable mass at unit capacity. The formal proof includes support
-reduction and both directions of the sharp inequality. A further
-declaration, \texttt{L14.covering\_card\_lower\_bound}, proves
-Corollary~\ref{cor:threshold} for indexed blocks of size at most \(k\).
-Both exact replication families in Corollary~\ref{cor:families} are
-also checked in Lean, including the attaining block systems.
-The transitive dependencies of the principal theorems use only
-propositional extensionality, classical choice, and quotient soundness.
+\section*{Concluding remarks}
+Splitting \(p\) balances the load exactly at the boundary where
+Corollary~\ref{cor:threshold} ceases to exclude fourteen blocks.
+Paper~017 \cite[Theorem~1]{unique} shows that every optimizer
+has this form. Once zero-weight edges are removed, one permutation
+of the vertices identifies both the support of Section~2 and the weights
+of Table~\ref{tab:loads} at the same scale.
 
-\paragraph{Data availability.} The source distribution at
-\url{https://github.com/troytsv/project-lemma}
-contains
-the proof, its pinned library manifest, the covering certificates, and
-instructions for a clean replay. Separate Python verifiers enumerate
-the 2,346 pairs in Barker's covering and the 2,415 pairs in the
-fifteen-block covering of 70 points. The archive and code for the former
-are linked by an explicit permutation of the fourteen block indices.
-The construction search used floating-point linear programs only to
-find supports. The proof of optimality is independent of that search.
+For \(q=4\), F\"uredi's conjecture predicts \(\mu(22)=4+2/9=38/9\),
+or \(M_1(22)=9/38\). The deficit argument here uses the fourteen-vertex
+bound on the support and does not establish the corresponding upper
+bound on \(\mu(22)\).
 
-\section*{Statements and Declarations}
-\paragraph{Contributions and use of AI.}
-Troy Valiyaparampil initiated and directed the project and requested
-formal verification and an investigation of priority. AI systems
-working in OpenAI Codex contributed to problem selection, generated
-and tested hypotheses, developed the mathematical arguments, ran
-computational searches, wrote the Lean formalization, and drafted
-and revised the manuscript. GPT-6.2 Astra coordinated this work;
-GPT-6.2 Sol sessions also audited the reasoning and certificates.
-Lean checked the proof terms. The named historical constructions are
-credited to their published sources.
+\clearpage
+\section*{Verification}
 
-\paragraph{Funding.} No external funding was received for this research. The author used personally funded computing resources and a commercially available AI subscription.
-\paragraph{Competing interests.} The author declares no competing interests.
-\paragraph{Correspondence.} Corrections and inquiries may be posted on the
-\href{https://github.com/troytsv/project-lemma/issues}{project's GitHub Issues page}.
+The Lean~4.24.0 proof of Theorem~\ref{thm:main} covers real weights,
+support reduction and both sharp inequalities. In namespace \texttt{L14},
+\texttt{mills\_eq\_seven\_twentyThree} gives the infimum of the maximum
+normalized load and \texttt{fractional\_matching\_maximum} the greatest
+mass at unit capacity. The declaration \texttt{L14.covering\_card\_lower\_bound}
+proves Corollary~\ref{cor:threshold} for indexed blocks of size at most
+\(k\). Lean also checks both families in Corollary~\ref{cor:families}
+and their attaining coverings. The principal theorems use only propositional
+extensionality, classical choice and quotient soundness.
 
+The source archive includes the Lean~4.36.0 port, the pinned library
+manifest, replay instructions and covering certificates. Separate
+Python verifiers check all 2,346 pairs on 69 points and all 2,415 on
+70 points. A permutation of the fourteen block indices identifies
+Barker's covering with the patterns of Section~2. The search used
+floating-point linear programs to find supports only. The proof of
+optimality is independent of that search.
+
+\medskip\noindent The supplementary tables and verification files are available at
+\par\smallskip\noindent{\small\ttfamily
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.5}%
+\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.} Troy Valiyaparampil directed the project and requested formal verification. AI systems in OpenAI Codex helped select the problem, developed the arguments, ran the searches, wrote the Lean proofs and drafted the paper.
+
+\raggedright
+\PLreferences
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
