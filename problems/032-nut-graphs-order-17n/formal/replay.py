@@ -108,7 +108,7 @@ def main():
     if "version 4.36.0," not in version:
         raise ValueError(f"expected Lean 4.36.0, found {version}")
     print(version, flush=True)
-    limit = "-M2750"
+    limit = "-M6144" if sys.platform == "linux" else "-M2750"
     cmd = [lean, "-j1", "-DElab.async=false", limit]
     if args.output:
         out = args.output.resolve()
