@@ -1,0 +1,381 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{027}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkclay{0.6667 0.2235 0.1490}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{clay}{HTML}{AA3926}
+\fi
+\hypersetup{
+  pdftitle={Covering All Pairs of 23 Points with Seven-Element Sets},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The exact covering number C(23,7,2) and the maximum order for fifteen blocks of size at most seven},
+  pdfkeywords={covering designs, pair coverings, intersecting families, computer-assisted proof}}
+\newcounter{algorithm}
+\newcommand{\introalgo}[2]{\par\medskip\noindent\refstepcounter{algorithm}\label{alg:#1}\textbf{Algorithm \thealgorithm.} \textit{#2}\par\smallskip}
+\newcommand{\tabcap}[2]{\par\smallskip\noindent\refstepcounter{table}\label{#1}{\small\textbf{Table \thetable.} #2\par}\medskip}
+\newcommand{\figcap}[2]{\par\smallskip\noindent\refstepcounter{figure}\label{#1}{\small\textbf{Figure \thefigure.} #2\par}\medskip}
+\newcommand{\rowink}{\rule{7pt}{7pt}}
+\newcommand{\doubleink}{\tone{sea}{\rule{2.6pt}{7pt}\kern2pt\rule{2.6pt}{7pt}}}
+\newcommand{\markink}{\tone{clay}{\rule{9pt}{3pt}}}
+\newcommand{\paperlink}{https://github.com/troytsv/project-lemma/blob/cover-23-7-2-v1.0.0/problems/027-cover-23-7-2}
+\title{Covering All Pairs of 23 Points\\with Seven-Element Sets}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{21 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sixteen seven-element sets suffice to cover every pair of 23 points. We prove that fifteen cannot suffice, so \(C(23,7,2)=16\). Consequently thirteen, fourteen and fifteen blocks of size at most seven all have the same maximum order, 22. Allowing one of the fifteen blocks to have size eight suffices for 23 points. In a hypothetical covering by fifteen seven-element sets, at least ten points occur exactly four times. Each of these points has only two repeated meetings to spare. This leaves 568 incidence patterns to complete. We exclude every completion by a finite recursion and give a second check by integer inequalities. A Lean proof verifies the exclusion and the constructions directly for families of sets.
+\end{abstract}
+\PLsubjects{covering designs, pair coverings, intersecting families, computer-assisted proof}{05B40, 05C65, 68V15}
+
+\section{The jump from 22 points to 23}
+A block of seven points covers 21 pairs. Fifteen such blocks have room for 315 pairs, well above the \(\binom{23}{2}=253\) we need. The difficulty is where the repeated pairs fall. Even a point that occurs only four times must meet some of its partners more than once.
+
+Write \(C(v,k,2)\) for the fewest \(k\)-element subsets of a \(v\)-set needed to cover every pair of distinct points. In the inverse problem, \(N_b(k)\) is the largest \(v\) for which at most \(b\) blocks of size at most \(k\) suffice. We allow repeated and empty blocks in this formulation. Whenever \(v\ge k\), shorter blocks can be enlarged.
+
+\begin{theorem}\label{main}
+No fifteen subsets of a 23-element set, each of size at most seven, cover all pairs. In particular, \(C(23,7,2)=16\).
+\end{theorem}
+
+\begin{corollary}\label{flat}
+We have \(C(22,7,2)=13\) and \(N_{13}(7)=N_{14}(7)=N_{15}(7)=22\). Fourteen blocks of size seven and one of size eight suffice on 23 points.
+\end{corollary}
+On 22 points, each point needs four or more appearances to meet the other 21. Thus \(22\cdot4>12\cdot7\) rules out twelve blocks. Section~\ref{witness} supplies all the constructions. The upper bound on the three maxima follows from Theorem~\ref{main} by restricting any larger covering to 23 points and padding the block list with empty sets.
+
+The difficulty already appears in the sixteen-block covering on the next page. Two blocks have six points in common. Merging them saves one block but needs eight places. Deleting either one instead would leave pairs uncovered. Theorem~\ref{main} says that even redesigning \emph{all} the blocks cannot achieve both savings.
+
+The proof separates the points according to how often they occur. Section~\ref{low} places the points occurring exactly four times. Section~\ref{high} tries to fit the remaining points by a recursion small enough to reproduce without a solver. Sections~\ref{price} and~\ref{check} give a second way to finish the argument by comparing the cost of each possible choice with the total that must be spent.
+
+\newpage
+\section{Two coverings and a merger}\label{witness}
+
+Table~\ref{tab:blocks} gives the known upper bounds. Each list can be checked by crossing out the 21 pairs in each row of that list. The numbers of different pairs crossed out are 231 and 253, respectively. For instance, the blocks containing 23 have indices \(3,7,9,11,14\). Removing 23 from these five blocks and taking their union gives all of \(1,\ldots,22\).
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}r@{\qquad}rrrrrrr@{\qquad}rrrrrrr@{}}
+ &\multicolumn{7}{c}{22 points}&\multicolumn{7}{c}{23 points}\\
+\cline{2-8}\cline{9-15}
+1  & 1& 2& 3& 6&15&21&22 & 1& 2& 3& 4&14&15&16\\
+2  & 1& 3& 4& 5& 7&11&20 & 1& 5& 6&10&15&16&20\\
+3  & 1& 4&10&11&15&18&20 & 1& 7& 8&13&17&18&23\\
+4  & 1& 5& 9&14&15&16&19 & 1& 9&11&12&19&21&22\\
+5  & 1& 7& 8&12&13&15&17 & 2& 5& 7&11&15&17&21\\
+6  & 2& 4&12&14&17&19&22 & 2& 6& 8& 9&16&18&19\\
+7  & 2& 5& 8&10&13&18&22 & 2&10&12&13&20&22&23\\
+8  & 2& 7& 9&11&16&20&22 & 3& 5& 8&12&15&18&22\\
+9  & 3& 8&11&13&14&19&20 & 3& 6&11&13&16&21&23\\
+10 & 3& 9&10&12&16&17&18 & 3& 7& 9&10&17&19&20\\
+11 & 4& 6& 8& 9&13&16&21 & \tone{clay}{\textbf{4}}& 5& 9&13&15&19&23\\
+12 & 5& 6&11&12&17&20&21 & 4& 6& 7&12&16&17&22\\
+13 & 6& 7&10&14&18&19&21 & 4& 8&10&11&18&20&21\\
+14 &\multicolumn{7}{c}{} & 5& 9&13&\tone{clay}{\textbf{14}}&15&19&23\\
+15 &\multicolumn{7}{c}{} & 6& 7&12&14&16&17&22\\
+16 &\multicolumn{7}{c}{} & 8&10&11&14&18&20&21\\
+\end{tabular}
+\end{center}
+\tabcap{tab:blocks}{Each half lists one block per line, in archive order. The first column numbers the blocks. Bold entries mark the exchange between blocks 11 and 14 on the right. Data from Daniel Gordon's La Jolla Coverings Repository~\cite{ljcr}, CC BY 4.0.}
+
+In the right half, blocks 11 and 14 differ only in the choice of 4 or 14. Replace them by their union \(\{4,5,9,13,14,15,19,23\}\). Every pair previously together remains together. This proves the last assertion of Corollary~\ref{flat}. Removing block 11 alone loses exactly the pairs joining 4 to one of \(5,9,13,19,23\). Each other single deletion also loses at least five pairs.
+
+\section*{Related work}
+Gordon, Kuperberg and Patashnik~\cite[Table~2 and key]{gkp} mark the upper bound 16 with a \(v\), crediting a Todorov construction. Gordon and Stinson~\cite[Table~1.33]{gs} mark the neighbouring entries at 22 and 24 as exact and leave this one unmarked. The archived record~\cite{ljcr} and the Covering Repository~\cite{cr} give bounds 15 and 16. The contribution here is the exclusion of fifteen. It does not depend on which construction gives the upper bound.
+
+For these parameters, \(22=4\cdot6-2\), so Horsley's bound~\cite[Theorem~1]{horsley} gives \(\lceil23\cdot5/8\rceil=15\). The fourteen-block formula~\cite[Theorem~1]{fourteen} gives \(N_{14}(7)=22\). The general fifteen-block bound~\cite[Theorem~1]{fifteen} allows \(\lfloor27\cdot7/8\rfloor=23\) points, and its exact formula applies from capacity 27. Neither formula is needed below.
+
+Gippini Requeijo~\cite[Theorem~1]{links} uses the blocks through a minimum-degree point to prove covering numbers 9, 10 and 11 for other parameters. Here we grow the incidence pattern of \emph{all} the minimum-degree points together. A bound on repeated meetings keeps that calculation small.
+
+\newpage
+\section{Points occurring four times}\label{low}
+Suppose fifteen blocks cover all pairs on 23 points. Enlarge each to seven. For the rest of the proof, number their labels \(0,\ldots,14\). The \emph{row} of a point is the set of labels of the blocks containing it. Thus every two rows meet and every label occurs seven times. A point needs at least four labels to meet the other 22, at six partners per label.
+
+Call a row of size four \emph{low}, and any larger row \emph{high}. If there are \(f\) low rows, then
+\[
+ 105=15\cdot7\ \ge\ 4f+5(23-f),\qquad f\ge10.
+\]
+A low row \(R_i\) sees \(4\cdot6\) partners counted with repetition. Hence
+\begin{equation}\label{eq:two}
+   \sum_{a\ne i} (|R_i\cap R_a|-1)=24-22=2.
+\end{equation}
+It may meet two rows twice or one row three times. In particular, two low rows cannot be equal. High rows may repeat. The terms in~\eqref{eq:two} are nonnegative, so the bound of two holds at every stage of placing the low rows.
+
+\introalgo{grow}{Generate the low layouts.}
+A layout on \(n\) points consists of the fifteen columns of the incidence matrix. Encode a column \(S\subseteq\{0,\ldots,n-1\}\) by \(\sum_{i\in S}2^i\) and sort the fifteen integers into nondecreasing order, retaining repeats. Start with fifteen zeros. Apply the following steps at each level until the list is empty.
+\begin{enumerate}
+\item For each current layout, try every four columns of size below seven. Among equal columns use an initial segment, possibly empty, of each run. Put point \(n\) in the four chosen columns.
+\item Keep the extension if the new row meets every old row and the partial sum in~\eqref{eq:two} is at most two on \emph{every} row, including the new one. Sort the updated columns.
+\item Keep one representative under permutations of the \(n+1\) points. To test equality with a previous layout, map points bijectively one at a time. At each step compare the multisets of columns restricted to the points already matched. Discard a proposed map if they differ. Merge layouts only on a complete match.
+\end{enumerate}
+
+\noindent For the second row, the only choice up to symmetry is how many of its labels are shared with the first. The possibilities are one, two and three, giving the three layouts in Table~\ref{tab:width} at \(n=2\).
+
+\begin{center}
+\small\setlength{\tabcolsep}{4.1pt}
+\begin{tabular}{@{}r|rrrrrrrrrrrrrrr@{}}
+\(n\) &0&1&2&3&4&5&6&7&8&9&10&11&12&13&14\\
+Layouts &1&1&3&11&36&141&472&1169&1683&1219&459&93&15&1&0
+\end{tabular}
+\end{center}
+\tabcap{tab:width}{Layouts retained after each step of Algorithm~\ref{alg:grow}. A layout can be a final low part only in the four columns from \(n=10\) through \(n=13\).}
+
+\noindent To see completeness, order the low points of a proposed covering arbitrarily. Given a retained copy of a prefix, permute labels with identical columns so that the labels chosen by the next point come first in each run. The true extension passes step 2. A complete match in step 3 extends to a relabelling of the whole covering, since equal column multisets can be paired occurrence by occurrence. Induction therefore preserves some copy of every realizable prefix. Since no layout survives at fourteen, more than fourteen low rows are impossible as well.
+
+\newpage
+\section{Can the remaining points fit?}\label{high}
+
+Fix one of the \(459+93+15+1=568\) possible low layouts. Put \(h=23-f\) and let \(b_j\) be seven minus the size of column \(j\). The \(h\) high rows must fill these places exactly. Since \(\sum_j b_j=105-4f=5h+(f-10)\), a single high row can use at most \(5+(f-10)=f-5\) labels.
+
+Form a list \(P\) of all subsets \(X\) of the labels with \(b_j>0\) such that
+\begin{equation}\label{eq:candidate}
+ 5\le |X|\le f-5,\qquad
+ 1\le |X\cap R|\le 1+\sum_{j\in R} b_j-h
+   \quad\text{for every low row } R.
+\end{equation}
+The upper bound on the intersection reserves a place on \(R\) for each of the other \(h-1\) high points. For example, at \(f=10\) all thirteen high points have five labels each. There are only \(\binom{15}{5}=3003\) subsets to test.
+
+\introalgo{fill}{Test whether \(h\) rows from \(P\) can fill the vector \(b\).}
+\begin{enumerate}
+\item If \(h=0\), accept precisely when \(b=0\). Reject if a \(b_j\) lies outside \([0,h]\).
+\item Delete any candidate using a label with \(b_j=0\), missing a label with \(b_j=h\), or using more than \(\sum_j b_j-5(h-1)\) labels. Reject if the list is empty.
+\item Choose a label \(j\) with \(b_j>0\). For each \(X\in P\) containing \(j\), take the sublist \(Q\) of surviving rows meeting \(X\), omitting any row \emph{earlier than \(X\)} that contains \(j\). Keep \(X\) itself. Recurse on \(Q,h-1,b-\mathbf1_X\), where \(\mathbf1_X\) is the incidence vector of \(X\).
+\item Accept if at least one call accepts. Otherwise reject.
+\end{enumerate}
+
+\noindent The first two steps enforce necessary conditions. For step 3, any completion uses a row through \(j\). Take the earliest such row used, remove a single copy, and observe that all other rows lie in \(Q\). Conversely, a completion returned by a call works when \(X\) is restored, since every row in \(Q\) meets \(X\). This proves the test by induction on \(h\), including completions with several equal rows.
+
+\begin{center}
+\small
+\begin{tabular}{r|rrrr}
+Low points \(f\)&Layouts&Candidates&Calls&Accepted layouts\\ \hline
+10&459&4975&35318&0\\
+11&93&1910&7507&0\\
+12&15&1662&3698&0\\
+13&1&1638&703&0\\ \hline
+Total&568&10185&47226&0
+\end{tabular}
+\end{center}
+\tabcap{tab:calls}{Direct test by Algorithm~\ref{alg:fill}. Candidates are counted before recursion, with a separate count for each layout. Calls include the first call on each layout.}
+
+\noindent Table~\ref{tab:calls} completes the exclusion in Theorem~\ref{main}. Section~\ref{check} specifies the order used to count calls.
+
+\paragraph{One branch.}
+Consider the ten-point layout with sorted column codes
+\[
+1,\ 2,\ 16,\ 32,\ 63,\ 68,\ 136,\ 226,\ 260,\ 328,\ 401,\ 520,\ 593,\ 644,\ 802 .
+\]
+Block 0 needs six more points. Of the 53 candidates, the only ones using label 0 are
+\[
+ \{0,2,7,8,11\},\quad\{0,2,7,9,13\},\quad
+ \{0,2,5,6,14\},\quad\{0,2,9,13,14\}.
+\]
+These four choices must fill six places, so some row must repeat. Choosing block 0 gives four branches of 17, 10, 8 and 3 calls, respectively, for a total of 39 including the initial call.
+
+\newpage
+\section{Why the high points must meet}\label{price}
+
+A single inequality suffices for most layouts. Assign a price \(a\) to each high point and a price \(c_j\) to each place in block \(j\), allowing negative integers. A row \(X\) costs \(p(X)=a+\sum_{j\in X}c_j\). Any completion costs exactly
+\begin{equation}\label{eq:cost}
+ T=ha+\sum_j b_jc_j .
+\end{equation}
+If \(T>0\) but every candidate costs at most zero, no completion exists. This excludes 564 layouts without testing whether the high rows meet one another.
+
+In each of the other four layouts the places can actually be filled if we drop the requirement that high points meet one another. Thus no choice of these prices alone can work. Instead, suppose we use one copy of \(X\). If all candidates meeting \(X\), including \(X\) itself, cost at most zero and \(T>p(X)\), the other \(h-1\) rows cannot pay the balance. Delete \(X\) and repeat with new prices.
+
+\paragraph{A worked layout.}
+Return to the ten-point layout at the end of Section~\ref{high}. Its code \(401=2^8+2^7+2^4+1\) puts point 0 in block 10. The row \(R\) of point 0 consists of all labels with odd codes. Figure~\ref{fig:pair} shows \(R\) with two candidates from~\eqref{eq:candidate}. Both meet every low row. They are disjoint, so they cannot occur together.
+
+\begin{center}
+\small\setlength{\tabcolsep}{6.1pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}r|*{15}{c}@{}}
+\(j\)&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14\\
+\(b_j\)&6&6&6&6&1&5&5&3&5&4&3&5&3&4&3\\ \hline
+\(R\)&\rowink&&&&\rowink&&&&&&\rowink&&\rowink&&\\
+\(U\)&&&&&\doubleink&\doubleink&\doubleink&&\doubleink&&&\doubleink&&&\\
+\(X\)&\markink&&\markink&&&&&\markink&&\markink&&&&\markink&\\
+\end{tabular}
+\end{center}
+\figcap{fig:pair}{Each mark is a membership. The squares in \(R\) meet the double bars in \(U\) at 4 and the horizontal bars in \(X\) at 0. No column meets both \(U\) and \(X\). The \(b_j\) count places before either candidate is used.}
+
+There are 53 candidates. The following checks only require counting hits on the indicated labels. Write \(u_j\) for a candidate's indicator at \(j\).
+\begin{enumerate}
+\item Suppose \(X=\{0,2,7,9,13\}\) occurs. All 44 candidates meeting \(X\) hit \(\{7,9,14\}\). The other twelve points would have just \((3-1)+(4-1)+3=8\) places there. Delete \(X\).
+\item Suppose \(Y=\{0,2,7,8,11\}\) occurs. The 41 remaining candidates meeting \(Y\) satisfy
+\[
+ u_7+u_8+u_{11}+3u_{14}\ \ge\ 1+2u_0.
+\]
+Summing over the twelve other points gives \(2+4+4+9\ge12+2\cdot5\), or \(19\ge22\). Delete \(Y\).
+\item All 51 surviving candidates hit \(\{4,10,12,14\}\). There are \(1+3+3+3=10\) places there for thirteen points. In~\eqref{eq:cost}, use \(a=1\), \(c_j=-1\) on these four labels and zero elsewhere. Then \(T=3\).
+\end{enumerate}
+
+The order here differs from the branching order. For example, \(Y\) initially meets 42 candidates, including \(X\). The second step uses only 41 because \(X\) has already been excluded. For this second step take \(p(Z)=1+2u_0-u_7-u_8-u_{11}-3u_{14}\), with \(T-p(Y)=3\).
+
+\newpage
+\section{Reconstructing the calculation}\label{check}
+
+Table~\ref{tab:miss} makes the obstruction in Section~\ref{price} concrete. In each case the rows fill all fifteen blocks exactly and cover every pair involving a low point. In the first case the first and ninth high rows are \(U\) and \(X\) from Figure~\ref{fig:pair}. Their disjointness accounts for one of the 28 missed pairs. This is why a check using only the individual candidates and the final block sizes can give the wrong answer.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r@{\quad}lrr@{}}
+\(f\)&Low columns, then high rows&Misses&Steps\\ \hline
+10&\texttt{1 2 16 32 63 68 136 226 260 328 401 520 593 644 802}&28&2\\
+&\multicolumn{3}{l}{\texttt{4568b 0278b 1368c 1368c 1368c 135ab 135ab 135ab 0279d 0279d 029de 029de 0256e}}\\[4pt]
+10&\texttt{0 1 16 31 40 66 132 241 290 324 392 548 584 642 785}&32&6\\
+&\multicolumn{3}{l}{\texttt{125ab 125ab 0368c 0368c 068ce 068ce 0456e 1249d 1249d 1249d 1249d 057ab 057ab}}\\[4pt]
+10&\texttt{0 0 8 15 120 145 162 196 274 292 321 532 545 578 904}&19&10\\
+&\multicolumn{3}{l}{\texttt{1378c 1378c 026ab 026ab 026ab 0134e 0459d 1259d 1259d 078ce 0259d 146ab 178ce}}\\[4pt]
+11&\texttt{0 1 16 31 241 290 324 392 548 584 642 1064 1090 1156 1809}&27&2\\
+&\multicolumn{3}{l}{\texttt{0378c 036ab 06abe 06abe 0478c 0478c 1259d 1259d 1259d 1259d 126ab 01278c}}\\
+\end{tabular}
+\end{center}
+\tabcap{tab:miss}{The four layouts requiring mutual intersections. On the second line of each case, a word lists the block labels of one point, with \texttt{a} through \texttt{e} standing for 10 through 14. Repeated words mean different points. The last column counts conditional deletions in the certificate.}
+
+\paragraph{Finding prices.}
+For the ordinary test solve \(p(Z)\le0\) for all \(Z\in P\) and \(T\ge1\) over the rationals. For a conditional test use only \(Z\) meeting \(X\), and replace the last constraint by \(T-p(X)\ge1\). Clear denominators. If the ordinary test fails, try conditional tests until one succeeds, delete its \(X\) and start again. Deleting more candidates never spoils an inequality on the survivors. The search used the auxiliary problem of the simplex method to propose prices. Checking a proposal needs only integer addition and comparison. No assertion of infeasibility by a solver enters the proof.
+
+\paragraph{Ordering for Tables~\ref{tab:width} and~\ref{tab:calls}.}
+For Algorithm~\ref{alg:grow}, try increasing four-tuples in lexicographic order. Group layouts by the following permutation invariants. Colour a point by the sorted sizes of its four columns, ranking distinct colours in lexicographic order. Mark each column by the sorted list of its points' colour ranks. Give each point a second colour, the sorted list of its four column marks. The key is the pair of sorted colour lists, first and second. Retain groups in order of first appearance and the first representative of each class within each group. In testing permutations match rare second colours first. Agreement of keys alone does not justify a merge.
+
+In Algorithm~\ref{alg:fill}, order the candidates by increasing \(\sum_{j\in X}2^j\). At each call minimize the number of surviving candidates through \(j\) divided by \(b_j>0\), breaking ties by the smaller \(j\). Any choice of a required label gives the same decision.
+
+\paragraph{A separate check of the starting cases.}
+A label used most often among the lows occurs on \(d\) of them with \(4\le d\le7\), since the four labels of any low row have at least \(4+f-1\ge13\) low incidences. Within these \(d\) rows each additional shared label spends some of the excess in~\eqref{eq:two}. A label shared by three uses both units at each of the three points, isolating that triple. Larger groups are impossible. All remaining shared labels form a multigraph of maximum degree two, hence paths and cycles, including isolates and doubled edges. Fill each row to size four with labels used just once among these \(d\) rows, using at most fifteen labels in all. Up to relabelling this gives \(11,18,23,4\) starts for \(d=4,5,6,7\). The separate search extends these rows off the busiest label and finds the same 568 classes.
+
+\newpage
+\section*{Concluding remarks}
+At capacity seven, passing from 22 to 23 points costs three more blocks. With fifteen blocks, one extra place in a single block suffices for 23. The example also distinguishes two tests for fitting the remaining points. In four layouts every place can be filled while covering every pair involving a low point. Only the remaining pairs reveal the obstruction.
+
+Substituting \(k=7\) into the fifteen-block formula of~\cite{fifteen} gives \(\max\{21+\lfloor9/5\rfloor,28-6\}=22\). The agreement at seven gives no general extension below its proved range \(k\ge27\).
+
+\section*{Verification}
+The \href{\paperlink/Statement.lean}{eight formal statements} concern indexed families of finite sets. In Lean~4.36.0 the proof enlarges the blocks, transposes the incidences and proves that a covering would pass through the search. At each of 5,304 nodes the checker rules out stopping and accounts for every eligible next low row. The 42,438 extensions include explicit permutations of points and labels. Each terminal price check verifies that the supplied list contains every eligible high row. Even labels with no free places may occur on the formal list. Giving each such label price \(-500\) leaves~\eqref{eq:cost} unchanged. Lean checks the resulting inequalities.
+
+In \texttt{problems/027-cover-23-7-2}, run \href{\paperlink/checks/verify.py}{\texttt{python3 checks/verify.py}} to replay both algorithms and the prices. The option \texttt{--direct} needs no price file. The C program starts with the cases in Section~\ref{check}. See \href{\paperlink/README.md}{\texttt{README.md}} for that check and the clean build with \href{\paperlink/formal/replay.py}{\texttt{formal/replay.py}}. The formal proof uses the price argument in place of Algorithm~\ref{alg:fill}. The counts in the tables are reported for reproducibility. The source archive is at
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.0}
+\par\smallskip\noindent{\footnotesize\ttfamily\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex devised the proof, wrote the programs and Lean formalization, ran the checks and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@misc{cr,
+  author = {Giovanni Acerbi},
+  title = {Covering {Repository}},
+  howpublished = {\href{https://www.coveringrepository.com/systems.aspx?k=7\&m=2\&t=2}{Table for \(k=7\), \(t=m=2\)}},
+  note = {Entry \(v=23\), accessed 21 December 2026}
+}
+
+@misc{links,
+  author = {Alfonso {Gippini Requeijo}},
+  title = {Links of minimum degree and exact covering numbers},
+  year = {2026},
+  howpublished = {\href{https://arxiv.org/abs/2610.31696v1}{arXiv:2610.31696v1}}
+}
+
+@misc{ljcr,
+  author = {Daniel Gordon},
+  title = {La {Jolla} {Coverings} {Repository}},
+  howpublished = {Version 1.2.1, Zenodo, \href{https://doi.org/10.5281/zenodo.24119701}{doi:10.5281/zenodo.24119701}},
+  year = {2026}
+}
+
+@article{gkp,
+  author = {Daniel M. Gordon and Greg Kuperberg and Oren Patashnik},
+  title = {New constructions for covering designs},
+  journal = {Journal of Combinatorial Designs},
+  volume = {3},
+  number = {4},
+  pages = {269--284},
+  year = {1995},
+  note = {\href{https://arxiv.org/pdf/math/9502238v1}{Preprint, pp.~5--6}}
+}
+
+@incollection{gs,
+  author = {Daniel M. Gordon and Douglas R. Stinson},
+  title = {Coverings},
+  booktitle = {Handbook of Combinatorial Designs},
+  edition = {second},
+  editor = {Charles J. Colbourn and Jeffrey H. Dinitz},
+  publisher = {CRC Press},
+  year = {2007},
+  note = {\href{https://dmgordon.org/papers/hcd.pdf}{Authors' version, p.~4}}
+}
+
+@article{horsley,
+  author = {Daniel Horsley},
+  title = {Generalising {Fisher}'s inequality to coverings and packings},
+  journal = {Combinatorica},
+  volume = {37},
+  pages = {673--696},
+  year = {2017},
+  note = {\href{https://arxiv.org/pdf/1409.0485v3}{Preprint, p.~2}}
+}
+
+@misc{fourteen,
+  author = {Troy Valiyaparampil},
+  title = {Pair coverings with fourteen blocks and the first order requiring fifteen},
+  howpublished = {Project Lemma 018, \href{https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.4}{version 5.0.4}},
+  year = {2026}
+}
+
+@misc{fifteen,
+  author = {Troy Valiyaparampil},
+  title = {Pair coverings with fifteen blocks and the equality case on fifteen labels},
+  howpublished = {Project Lemma 022, \href{https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.4}{version 1.0.4}},
+  year = {2026}
+}
+
+
+===== End of source =====
