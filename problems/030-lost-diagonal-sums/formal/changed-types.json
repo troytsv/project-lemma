@@ -1,0 +1,152 @@
+{
+  "imports": [
+    "Sharp"
+  ],
+  "claims": [
+    {
+      "id": "sharp-loss",
+      "theorem": "Reflection.sharp_loss",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {A B : Finset (ZMod p)},\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nlet e := s.card-t.card;\nlet u := (A ∪ B).card;\nlet S := ({0,1,3,12,14,15} : Finset (ZMod p));\nlet V := insert 16 S;\n5 ≤ e → u + 2*e ≤ p ∧ (u + 2*e = p ↔ p = 19 ∧ ∃ a v : ZMod p, v ≠ 0 ∧ ((A.image (fun x => a+v*x) = S ∧ B.image (fun x => a+v*x) = V) ∨ (A.image (fun x => a+v*x) = V ∧ B.image (fun x => a+v*x) = S) ∨ (A.image (fun x => a+v*x) = V ∧ B.image (fun x => a+v*x) = V)))"
+    },
+    {
+      "id": "sharp-reflections",
+      "theorem": "Reflection.sharp_reflections",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {B : Finset (ZMod p)},\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → 5 ≤ B.card → 3*B.card < R.card ∧ (R.card = 3*B.card ↔ p = 19 ∧ (∃ a u : ZMod p, u ≠ 0 ∧ B.image (fun x => a+u*x) = ({0,1,3,12,14,15} : Finset (ZMod p))))"
+    },
+    {
+      "id": "diagonal-centres",
+      "theorem": "Reflection.transfer",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] (A B : Finset (ZMod p)),\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nlet e := s.card-t.card;\nlet C := (A ∪ B).filter fun b => b+b ∉ t;\n2 < p → e = C.card ∧ (∀ x ∈ C, ∀ y ∈ C, ∀ z ∈ C, x+z=y+y → x=y) ∧ Disjoint (((C ×ˢ C).image fun q => q.1 + q.1 - q.2) \\ C) (A ∪ B) ∧ s \\ t = C.image (fun x => x+x)"
+    },
+    {
+      "id": "reverse-construction",
+      "theorem": "Reflection.realise",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {B : Finset (ZMod p)},\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\nlet O := R \\ B;\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → 2 < p → B ⊆ O ∧ ((Oᶜ ×ˢ B).image fun q => q.1 + q.2).card - (((Oᶜ ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2).card = B.card ∧ p - (Oᶜ ∪ B).card = O.card"
+    },
+    {
+      "id": "strict-loss",
+      "theorem": "Reflection.pair_strict",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {A B : Finset (ZMod p)},\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nlet e := s.card-t.card;\nlet u := (A ∪ B).card;\n4 ≤ e → 3*(e*(e-1)) < (e+2)*(p-u)"
+    },
+    {
+      "id": "linear-loss",
+      "theorem": "Reflection.linear",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] (A B : Finset (ZMod p)),\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nlet e := s.card-t.card;\nlet u := (A ∪ B).card;\nu+3*e ≤ p+10"
+    },
+    {
+      "id": "uniform",
+      "theorem": "Reflection.uniform",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)], 5 ≤ p → ∀ A B : Finset (ZMod p),\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nlet e := s.card-t.card;\nlet u := (A ∪ B).card;\nu + 2*e ≤ p+1"
+    },
+    {
+      "id": "small-exceptions",
+      "theorem": "Reflection.exception_iff",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {A B : Finset (ZMod p)},\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nlet e := s.card-t.card;\nlet u := (A ∪ B).card;\nlet C := (A ∩ B).filter fun b => b+b ∉ t;\n5 ≤ p → 3 ≤ e → (p < u + 2*e ↔ (e = 3 ∧ (∃ a u : ZMod p, u ≠ 0 ∧ C.image (fun x => a+u*x) = ({0,1,3} : Finset (ZMod p))) ∧ ((p = 7 ∧ u = 3) ∨ (11 ≤ p ∧ u + 5 = p))) ∨ (e = 4 ∧ ((p = 11 ∧ (∃ a u : ZMod p, u ≠ 0 ∧ C.image (fun x => a+u*x) = ({0,1,3,4} : Finset (ZMod p))) ∧ u = 4) ∨ (p = 13 ∧ (∃ a u : ZMod p, u ≠ 0 ∧ C.image (fun x => a+u*x) = ({0,1,3,9} : Finset (ZMod p))) ∧ (u = 6 ∨ u = 8)))))"
+    },
+    {
+      "id": "full-at-equality",
+      "theorem": "Reflection.no_missing",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {A B : Finset (ZMod p)},\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nlet e := s.card-t.card;\nlet u := (A ∪ B).card;\n5 ≤ e → u + 2*e = p → s.card + 1 = p"
+    },
+    {
+      "id": "endpoint",
+      "theorem": "Reflection.endpoint",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {A B : Finset (ZMod p)},\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\n2 ≤ B.card → A.card+2*B.card ≤ p+1 → t.card ≤ A.card+B.card-2 → s.card + 2 ≤ p"
+    },
+    {
+      "id": "equal-boundary",
+      "theorem": "Reflection.equal",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {B : Finset (ZMod p)}, 3 ≤ B.card → p = 3*B.card-1 → (((B ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2).card ≤ 2*B.card-2 → ((B ×ˢ B).image fun q => q.1 + q.2).card + 3 ≤ p"
+    },
+    {
+      "id": "extended-endpoint",
+      "theorem": "Reflection.extended",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {A B : Finset (ZMod p)},\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\n5 ≤ B.card → A.card+2*B.card ≤ p+2 → t.card ≤ A.card+B.card-2 → s.card + 2 ≤ p"
+    },
+    {
+      "id": "larger-region",
+      "theorem": "Reflection.wide",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {A B : Finset (ZMod p)},\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\n3 ≤ B.card → 2*A.card+3*B.card+8 ≤ 2*p → t.card ≤ A.card+B.card-2 → s.card + 2 ≤ p"
+    },
+    {
+      "id": "strict-prime",
+      "theorem": "Reflection.strict_bounds",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {B : Finset (ZMod p)},\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\nlet O := R \\ B;\nlet m := B.card * (B.card-1);\nlet D := ((B ×ˢ B).image fun q => q.2 - q.1).erase 0;\nlet r := fun d => (B.filter fun x => x+d ∈ B).card;\nlet E := D.sum (fun d => r d * r (d+d+d));\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → 4 ≤ B.card → 3*E < B.card*m ∧ 3*m < (B.card+3)*O.card"
+    },
+    {
+      "id": "moments",
+      "theorem": "Reflection.group_moments",
+      "type": "∀ {G : Type} [AddCommGroup G] [DecidableEq G] {B : Finset G},\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\nlet O := R \\ B;\nlet m := B.card * (B.card-1);\nlet D := ((B ×ˢ B).image fun q => q.2 - q.1).erase 0;\nlet r := fun d => (B.filter fun x => x+d ∈ B).card;\nlet E := D.sum (fun d => r d * r (d+d));\nlet f := fun t => (B.filter fun x => x+t ∈ B).card;\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → O.sum f = m ∧ O.sum (fun t => f t ^ 2) = m+E ∧ ∀ k : ℕ, (2*k+1)*m ≤ m+E+O.card*(k*(k+1))"
+    },
+    {
+      "id": "packing",
+      "theorem": "Reflection.group_packing",
+      "type": "∀ {G : Type} [AddCommGroup G] [DecidableEq G] {B : Finset G},\nlet m := B.card * (B.card-1);\nlet D := ((B ×ˢ B).image fun q => q.2 - q.1).erase 0;\nlet r := fun d => (B.filter fun x => x+d ∈ B).card;\nlet c := fun t => (B.filter fun x => t-x ∈ B).card;\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → (∀ b ∈ B, ∀ v ∈ B, v ≠ b → 2*r (v-b)+c (b+v) ≤ B.card+2) ∧ (∀ b ∈ B, (B.erase b).sum (fun v => c (b+v)) + 1 = (B.erase b).sum (fun v => r (v-b))+B.card) ∧ (∃ q : ℕ, D.sum (fun d => r d ^ 2) = m + 16*q)"
+    },
+    {
+      "id": "group-correlation",
+      "theorem": "Reflection.group_bound",
+      "type": "∀ {G : Type} [AddCommGroup G] [DecidableEq G] {B : Finset G},\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\nlet O := R \\ B;\nlet m := B.card * (B.card-1);\nlet D := ((B ×ˢ B).image fun q => q.2 - q.1).erase 0;\nlet r := fun d => (B.filter fun x => x+d ∈ B).card;\nlet E := D.sum (fun d => r d * r (d+d));\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → Function.Injective (fun x : G => x+x) → Function.Injective (fun x : G => x+x+x+x) → (∀ d : G, d ≠ 0 → 2*(r d + r (d+d)) ≤ B.card + r (d+d+d)) ∧ 3*E ≤ B.card*m ∧ 3*m ≤ (B.card+3)*O.card ∧ (3*E = B.card*m → ∀ d ∈ D, 3*r d = B.card ∧ r (d+d) = r d ∧ r (d+d+d) = r d)"
+    },
+    {
+      "id": "four",
+      "theorem": "Reflection.four_classification",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {B : Finset (ZMod p)},\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → B.card = 4 → (R.card < 11 ↔ (p = 11 ∧ (∃ a u : ZMod p, u ≠ 0 ∧ B.image (fun x => a+u*x) = ({0,1,3,4} : Finset (ZMod p)))) ∨ (p = 13 ∧ (∃ a u : ZMod p, u ≠ 0 ∧ B.image (fun x => a+u*x) = ({0,1,3,9} : Finset (ZMod p)))))"
+    },
+    {
+      "id": "five",
+      "theorem": "Reflection.five_minimum",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {B : Finset (ZMod p)}, (∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → B.card = 5 → 17 ≤ ((B ×ˢ B).image fun q => q.1 + q.1 - q.2).card"
+    },
+    {
+      "id": "exact-endpoint",
+      "theorem": "Reflection.witness11",
+      "type": "let A : Finset (ZMod 11) := {0,1,2,5};\nlet B : Finset (ZMod 11) := {0,1,2,5};\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nA.card = 4 ∧ B.card = 4 ∧ t.card = 7 ∧ s.card = 9"
+    },
+    {
+      "id": "two-insufficient",
+      "theorem": "Reflection.witness7",
+      "type": "let A : Finset (ZMod 7) := {0,1,3,4};\nlet B : Finset (ZMod 7) := {0,1};\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nA.card = 4 ∧ B.card = 2 ∧ t.card = 5 ∧ s.card = 6"
+    },
+    {
+      "id": "exception-thirteen",
+      "theorem": "Reflection.witness13",
+      "type": "let A : Finset (ZMod 13) := {0,1,3,7,8,9,11};\nlet B : Finset (ZMod 13) := {0,1,3,9};\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nA.card = 7 ∧ B.card = 4 ∧ t.card = 10 ∧ s.card = 13"
+    },
+    {
+      "id": "five-insufficient",
+      "theorem": "Reflection.witness5",
+      "type": "let A : Finset (ZMod 13) := {0,1,3,8,9};\nlet B : Finset (ZMod 13) := {0,1,3,8,9};\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nA.card = 5 ∧ B.card = 5 ∧ t.card = 9 ∧ s.card = 12"
+    },
+    {
+      "id": "extremal-pair",
+      "theorem": "Reflection.witness19",
+      "type": "let A : Finset (ZMod 19) := {0,1,3,12,14,15,17};\nlet B : Finset (ZMod 19) := {0,1,3,12,14,15};\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nA.card = 7 ∧ B.card = 6 ∧ t.card = 14 ∧ s.card = 19"
+    },
+    {
+      "id": "tiny-prime",
+      "theorem": "Reflection.very_small",
+      "type": "let A : Finset (ZMod 3) := {0,1};\nlet B : Finset (ZMod 3) := {0,1};\nlet s := ((A ×ˢ B).image fun q => q.1 + q.2);\nlet t := (((A ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2);\nA.card = 2 ∧ B.card = 2 ∧ t.card = 2 ∧ s.card = 3"
+    },
+    {
+      "id": "five-attained",
+      "theorem": "Reflection.witness17",
+      "type": "let B : Finset (ZMod 17) := {0,1,3,7,9};\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) ∧ ((B ×ˢ B).image fun q => q.1 + q.1 - q.2).card = 16"
+    },
+    {
+      "id": "progression-control",
+      "theorem": "Reflection.need_free",
+      "type": "let B : Finset (ZMod 19) := {0,1,2,3,4};\n(∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) ∧ ((B ×ˢ B).image fun q => q.1 + q.1 - q.2).card = 13"
+    },
+    {
+      "id": "extremal-set",
+      "theorem": "Reflection.seed_facts",
+      "type": "let B : Finset (ZMod 19) := {0,1,3,12,14,15};\nlet W := insert 16 B;\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\nlet O := R \\ B;\nB.card = 6 ∧ (∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) ∧ R.card = 18 ∧ Oᶜ = W ∧ W.card = 7 ∧ ((B ×ˢ W).image fun q => q.1 + q.2).card - (((B ×ˢ W).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2).card = 6 ∧ ((W ×ˢ B).image fun q => q.1 + q.2).card - (((W ×ˢ B).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2).card = 6 ∧ ((W ×ˢ W).image fun q => q.1 + q.2).card - (((W ×ˢ W).filter fun q => q.1 ≠ q.2).image fun q => q.1 + q.2).card = 6"
+    },
+    {
+      "id": "three",
+      "theorem": "Reflection.three_cases",
+      "type": "∀ {p : ℕ} [Fact (Nat.Prime p)] {B : Finset (ZMod p)},\nlet R := ((B ×ˢ B).image fun q => q.1 + q.1 - q.2);\nlet O := R \\ B;\n5 ≤ p → (∀ x ∈ B, ∀ y ∈ B, ∀ z ∈ B, x+z=y+y → x=y) → B.card = 3 → O.card < 2*B.card → (∃ a u : ZMod p, u ≠ 0 ∧ B.image (fun x => a+u*x) = ({0,1,3} : Finset (ZMod p))) ∧ ((p = 7 ∧ O.card = 3) ∨ (11 ≤ p ∧ O.card = 5))"
+    }
+  ]
+}

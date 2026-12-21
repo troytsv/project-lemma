@@ -1,0 +1,773 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{030}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+  \newcommand{\ink}[2]{\special{color push rgb \csname tone#1\endcsname}#2\special{color pop}}
+  \def\tonesea{0.045 0.316 0.346}
+  \def\tonerust{0.592 0.194 0.065}
+\else
+  \usepackage{xcolor}
+  \let\ink\textcolor
+  \definecolor{sea}{rgb}{0.045,0.316,0.346}
+  \definecolor{rust}{rgb}{0.592,0.194,0.065}
+\fi
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\rs}{\dotplus}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\iv}[1]{\mathbf{1}_{#1}}
+\newcommand{\datahead}[2]{\par\medskip\refstepcounter{table}\label{#1}%
+  \noindent{\small\textbf{Table~\thetable.} #2\par}\smallskip}
+\newcommand{\figtext}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
+  \noindent{\small\textbf{Figure~\thefigure.} #2\par}\smallskip}
+\DeclareMathSizes{10}{10}{8}{6}
+\setlength{\emergencystretch}{1.5em}
+\hyphenpenalty=10000
+\hypersetup{
+  pdftitle={Lost diagonal sums and reflections in prime fields},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Sharp bounds for the loss of sums under the restriction to unequal inputs, with all equality cases in prime fields.},
+  pdfkeywords={restricted sumsets, arithmetic progressions, sums of dilates, additive energy, MSC 11B75, 11B25}}
+\title{Lost diagonal sums and reflections in prime fields}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{21 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(A\) and \(B\) be subsets of the field of prime order \(p\). Suppose \(e\) distinct sums disappear when equal summands are forbidden. If \(e\ge 5\), at least \(2e\) field elements lie outside the union of the two sets. Equality occurs only at \(p=19\), in three ordered pairs up to a common affine map. The equivalent reflection bound gives at least \(3n\) distinct values of \(2x-y\) on any progression-free set of \(n\ge 5\) elements. We prove a quantitative refinement by counting how often a difference and its double occur together. We also classify the exceptions with three or four lost sums and give an application to small restricted sumsets.
+\end{abstract}
+\PLsubjects{restricted sumsets, arithmetic progressions, sums of dilates, additive energy}{11B75, 11B25}
+
+\section{How many sums disappear?}\label{sec:main}
+
+Let \(p\) be prime. For \(A,B\subseteq\Fp\) write
+\[
+ A\rs B=\{a+b:a\in A,\ b\in B,\ a\ne b\},\quad
+ e=|A+B|-|A\rs B|,\quad U=A\cup B.
+\]
+A common element \(b\) costs a sum only if \emph{every} representation of \(2b\)
+uses equal summands. Our question is how much space these lost sums force
+outside the original sets. The sets may coincide and their sizes are unrestricted.
+
+\begin{theorem}\label{th:pair}
+If \(e\ge5\), then \(\abs U+2e\le p\). Equality holds precisely when \(p=19\)
+and a common affine map \(g(x)=a+ux\), \(u\ne0\), takes \((A,B)\) to
+\[
+  (S,V),\quad (V,S)\quad\text{or}\quad(V,V),\qquad
+  S=\{0,1,3,12,14,15\},\quad V=S\cup\{17\}.
+\]
+For \(e\ge4\) one also has
+\begin{equation}\label{eq:strict}
+ 3e(e-1)<(e+3)(p-\abs U).
+\end{equation}
+\end{theorem}
+
+For example, \(V+S\) fills the field, but forbidding equal summands removes
+\(0,2,5,6,9,11\), exactly the six doubles of elements of \(S\). This leaves
+thirteen sums, while twelve residues lie outside \(V\). With \(S\) in both
+positions the same six sums disappear. The extra point \(17\) is what makes
+the inequality sharp.
+
+The estimate \eqref{eq:strict} gives more than \(3e-12+36/(e+3)\) unused
+residues. This improves on \(2e\) once \(e\ge9\).
+The threshold of five losses is necessary. Four centres modulo 13
+can leave just six unused residues (Table~\ref{tab:loss}).
+
+\section{The equivalent reflection problem}\label{sec:transfer}
+
+A finite set \(C\) in an abelian group is \emph{progression-free} if
+\(x+z=2y\) in \(C\) implies \(x=y=z\). Put
+\[
+ R(C)=\{2x-y:x,y\in C\},\qquad O(C)=R(C)\setminus C.
+\]
+We include \(x=y\). For progression-free \(C\), \(O(C)\) consists of precisely
+the outputs with \(x\ne y\). Doubling here acts on one element at a time.
+
+\begin{theorem}\label{th:refl}
+Let \(C\subseteq\Fp\) be progression-free, with \(n=|C|\).
+For \(n\ge5\) one has \(|R(C)|\ge3n\). Equality holds precisely for the
+affine copies of \(S\) at \(p=19\). For \(n\ge4\) one has
+\[
+ 3n(n-1)<(n+3)|O(C)|.
+\]
+\end{theorem}
+
+\begin{proof}[Equivalence of the bounds]
+Suppose first that \(p\) is odd. For the given pair take its set of centres
+\[
+ C=\{b\in A\cap B:2b\notin A\rs B\}.
+\]
+The missing diagonal sums are exactly the doubles of \(C\), so \(n=e\).
+Any nonconstant progression in \(C\) would represent the middle double by
+unequal inputs. Further, if \(x,y\in C\), \(x\ne y\), then \(2x-y\)
+lies outside \emph{both} \(A\) and \(B\). Otherwise we could pair it with
+\(y\), which is available on either side. Thus
+\begin{equation}\label{eq:capacity}
+ O(C)\cap U=\varnothing,\qquad |O(C)|\le p-|U|.
+\end{equation}
+This gives both inequalities of Theorem~\ref{th:pair} from
+Theorem~\ref{th:refl}. At \(p=2\) the hypotheses on \(e\) are impossible.
+
+Conversely, take any progression-free \(C\) and let \(W=\Fp\setminus O(C)\).
+For \((W,C)\), each \(2x\) with \(x\in C\) is lost. Indeed \(2x-y\notin W\)
+for \(y\in C\setminus\{x\}\). As \(C\subseteq W\), these are all the losses,
+and \eqref{eq:capacity} is an equality. Thus the pair bounds imply the
+reflection bounds with the same constants.
+
+For equality in the first pair bound we need equality throughout. Once
+\(C\) is normalized to \(S\), direct reflection gives
+\[
+ O(S)=\{2,4,5,6,7,8,9,10,11,13,16,18\}.
+\]
+Hence \(U=V\), with \(S\) contained in both inputs. This leaves exactly
+the three pairs displayed above. Each works, since adding \(17\) to
+both inputs still leaves the six doubles isolated, while
+\(2\cdot17=0+15\) modulo \(19\). Conversely any equality set in the
+reflection problem gives a pair \((W,C)\) with \(|C|=6\) by the three
+listed possibilities and their loss counts. This forces \(C\) to be
+a copy of \(S\).
+\end{proof}
+
+The centre reduction has antecedents in Lev~\cite[Propositions 3.1--3.2]{lev}
+and Li, Long and Liang~\cite[Lemma 3.3 and Theorem 4.8]{lll}.
+We prove Theorem~\ref{th:refl} directly, then return to the pair problem.
+
+\section{Counting a difference and its double}\label{sec:arrows}
+
+Work for now in an abelian group in which doubling and tripling are
+injective. Let \(C\) be finite and progression-free. Write \(O=O(C)\),
+\(D=(C-C)\setminus\{0\}\), \(n=|C|\), \(T=n(n-1)\), and put
+\[
+ r(d)=|\{a\in C:a+d\in C\}|,\quad
+ f(t)=|\{a\in C:2a-t\in C\}|,\quad
+ E=\sum_{d\in D}r(d)r(2d).
+\]
+The count \(E\) measures collisions of reflections. Indeed,
+\begin{equation}\label{eq:moments}
+ \sum_{d\in D}r(d)=\sum_{t\in O} f(t)=T,\qquad
+ \sum_{t\in O}f(t)^2=T+E.
+\end{equation}
+Two representations \(2a-b=2a'-b'\) of the same value are distinct
+exactly when \(d=a'-a\ne0\), and then \(b'-b=2d\).
+No collision occurs on \(C\). Conversely any choices of these two
+ordered differences give such a collision.
+
+\begin{lemma}\label{lem:correlation}
+We have \(3E\le nT\). Equality requires
+\(r(d)=r(2d)=r(3d)=n/3\) for every \(d\in D\).
+\end{lemma}
+\begin{proof}
+Fix \(d\ne0\) and put \(x=r(d),\,y=r(2d),\,z=r(3d)\). Edges
+\(a\to a+d\) have disjoint endpoints, since a chain of two gives
+a progression. Thus \(2x\le n\), and likewise \(2y,2z\le n\).
+Now draw the edges of lengths \(d\) and \(2d\) together.
+Two edges with a common start or end would give a progression.
+At a vertex with both an incoming and an outgoing edge the steps
+differ, so they compose to a step of
+\(3d\). Distinct such vertices have distinct predecessors. Counting
+endpoints, as in Figure~\ref{fig:chains}, therefore gives
+\begin{equation}\label{eq:local}
+                  2(x+y)\le n+z .
+\end{equation}
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(386,55)
+\linethickness{0.55pt}
+\put(8,23){\makebox(0,0){\(\bullet\)}}
+\put(12,23.45){\ink{sea}{\line(1,0){38}}}
+\put(51,23){\makebox(0,0){\ink{sea}{\(\rightarrow\)}}}
+\put(62,23){\makebox(0,0){\(\bullet\)}}
+\put(66,23.45){\ink{rust}{\line(1,0){88}}}
+\put(155,23){\makebox(0,0){\ink{rust}{\(\rightarrow\)}}}
+\put(166,23){\makebox(0,0){\(\bullet\)}}
+\put(218,23){\makebox(0,0){\(\bullet\)}}
+\put(222,23.45){\ink{rust}{\line(1,0){88}}}
+\put(311,23){\makebox(0,0){\ink{rust}{\(\rightarrow\)}}}
+\put(322,23){\makebox(0,0){\(\bullet\)}}
+\put(326,23.45){\ink{sea}{\line(1,0){38}}}
+\put(365,23){\makebox(0,0){\ink{sea}{\(\rightarrow\)}}}
+\put(376,23){\makebox(0,0){\(\bullet\)}}
+\put(8,6){\makebox(0,0){\(0\)}}\put(62,6){\makebox(0,0){\(1\)}}
+\put(166,6){\makebox(0,0){\(3\)}}\put(218,6){\makebox(0,0){\(12\)}}
+\put(322,6){\makebox(0,0){\(14\)}}\put(376,6){\makebox(0,0){\(15\)}}
+\put(35,34){\makebox(0,0){\ink{sea}{\(d\)}}}
+\put(114,34){\makebox(0,0){\ink{rust}{\(2d\)}}}
+\put(270,34){\makebox(0,0){\ink{rust}{\(2d\)}}}
+\put(349,34){\makebox(0,0){\ink{sea}{\(d\)}}}
+\put(8,48){\line(1,0){158}}\put(218,48){\line(1,0){158}}
+\put(8,44){\line(0,1){4}}\put(166,44){\line(0,1){4}}
+\put(218,44){\line(0,1){4}}\put(376,44){\line(0,1){4}}
+\end{picture}
+\end{center}
+\figtext{fig:chains}{The four edges on \(S\) for \(d=1\) modulo 19. Each bracket spans a step of \(3d\).
+The two repeated endpoints \(1,14\) give equality \(8=6+2\) in \eqref{eq:local}.}
+
+\medskip
+To sum \eqref{eq:local}, the key is to keep its \(z\)-term. For
+\(w(t)=2nt-t^2\) we have
+\begin{align*}
+ w(x)+w(y)+2z^2-12xy
+   &=2(x+y)(n+z-2x-2y)\\
+   &\quad+2(x-y)^2+(x-z)^2+(y-z)^2\ge0 .
+\end{align*}
+Sum over \(d\in D\). Reindexing by either injection can only decrease
+the sum of a nonnegative weight of \(r\) that vanishes at zero. Thus
+\[
+ 12E\le 2\sum_{d\in D}\bigl(w(r(d))+r(d)^2\bigr)=4nT .
+\]
+Equality forces \(x=y=z\) and, since \(x>0\) on \(D\), \(4x=n+x\).
+\end{proof}
+
+Cauchy--Schwarz and \eqref{eq:moments} give
+\begin{equation}\label{eq:cs}
+ T^2\le |O|(T+E),\qquad 3T\le(n+3)|O|.
+\end{equation}
+The second inequality is automatic for \(T=0\).
+For every integer \(j\ge0\), summing
+\((f(t)-j)(f(t)-j-1)\ge0\) over \(O\) also gives
+\begin{equation}\label{eq:discrete}
+                 2jT\le E+j(j+1)|O|.
+\end{equation}
+This integer version will save a residue in the small cases.
+
+\section{A second count on the same points}\label{sec:packing}
+
+Let \(c(s)=|\{a\in C:s-a\in C\}|\) and
+\(X=\sum_{d\in D}r(d)^2\). We have \(E\le X\) by Cauchy--Schwarz
+and injectivity of doubling. We need an upper bound on \(X\) that
+takes into account the possible sums at each point.
+
+\begin{lemma}\label{lem:pack}
+For distinct \(b,v\in C\),
+\begin{equation}\label{eq:pack}
+ 2r(v-b)+c(b+v)\le n+2.
+\end{equation}
+For \(b\in C\) and \(n\ge1\),
+\begin{equation}\label{eq:row}
+ \sum_{v\in C\setminus\{b\}} c(b+v)
+ =\sum_{v\in C\setminus\{b\}} r(v-b)+n-1 .
+\end{equation}
+Consequently, with \(L=2\lfloor(n+2)/2\rfloor\),
+\begin{equation}\label{eq:x}
+ X\le n\left\lfloor\frac{(n-1)(L-1)}{3}\right\rfloor,
+ \qquad X\equiv T\pmod{8}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Take all endpoints of edges of difference \(v-b\), and all points
+with a partner of sum \(b+v\). The two collections intersect only at
+\(b,v\). Indeed if \(a,a+v-b,b+v-a\in C\), the last two have midpoint
+\(v\), so \(a=b\). For a step of \(b-v\) the midpoint is \(b\).
+The difference edges are disjoint, proving \eqref{eq:pack}.
+
+Summing over \emph{all} \(v\in C\) gives the same count on each side
+before adding \(n-1\). Both count the triples \((v,x,y)\in C^3\)
+with \(b+v=x+y\), by exchanging \(v\) and \(x\) on the difference
+side. Removing \(v=b\) removes \(1\) from the sum count and \(n\)
+from the difference count. This proves \eqref{eq:row}.
+
+For distinct \(b,v\) the count \(c(b+v)\) is even, since a fixed point
+of the pairing would be a midpoint. We may therefore replace \(n+2\)
+in \eqref{eq:pack} by \(L\). Sum over \(v\ne b\), use \eqref{eq:row}
+and round down the bound on the difference sum before summing over
+\(b\). Each \(d\) occurs \(r(d)\) times, giving the stated bound on \(X\).
+
+Finally, counting equal sums as equal differences gives
+\(\sum_s c(s)^2=n^2+X\). The \(n\) diagonal sums have multiplicity one.
+All other multiplicities are even and sum to \(T\). For even \(c\),
+\(c(c-2)\) is divisible by eight. Hence \(n^2+X\equiv n+2T\pmod8\).
+\end{proof}
+
+\section{From the correlation to three times the size}\label{sec:small}
+
+From now on \(C\subseteq\Fp\) is progression-free, with \(n\ge4\).
+Then \(p\ge5\), so the preceding estimates apply. Put \(o=|O(C)|\).
+Our first goal is \(o\ge2n\) for \(n\ge5\). By \eqref{eq:cs} this is
+already true for \(n\ge9\), with strict inequality for \(n>9\).
+
+For \(5\le n\le8\) we again use \(x=r(d),\,y=r(2d),\,z=r(3d)\).
+A local inequality \(qxy\le w(x)+w(y)+v(z)\) yields
+\begin{equation}\label{eq:weight}
+ qE\le\sum_{d\in D}\bigl(2w(r(d))+v(r(d))\bigr)
+\end{equation}
+for nonnegative weights vanishing at zero. The small entries in
+Table~\ref{tab:weight} suffice. A tuple lists the values starting at
+zero, and \([P]\) denotes the indicator of \(P\).
+
+\datahead{tab:weight}{Weights in \eqref{eq:weight}. The last column is a function of a single multiplicity \(i\).}
+\begin{center}
+\begin{tabular}{ccccc}
+\hline
+\(n\)&\(q\)&\(w(i)\)&\(v(i)\)&\(2w(i)+v(i)\)\\
+\hline
+5 & 4 & \(i^2+i\) & 0 & \(2i^2+2i\)\\
+6 & 2 & \(2i-[i\text{ odd}]\) & 0 & \(4i-2[i\text{ odd}]\)\\
+7 & 2 & \((0,1,4,5)\) & \(3[i=3]\) & \((0,2,8,13)\)\\
+7 & 2 & \((0,3,4,3)\) & \(5[i=3]\) & \((0,6,8,11)\)\\
+8 & 4 & \(5i-3[i=4]\) & \(6[i=4]\) & \(10i\)\\
+\hline
+\end{tabular}
+\end{center}
+
+Here is a direct check of every row. For \(0\le x\le y\le\lfloor n/2\rfloor\)
+take \(z=\max(0,2x+2y-n)\), skipping \(z>\lfloor n/2\rfloor\).
+Substitution gives \(qxy\le w(x)+w(y)+v(z)\). This tests the smallest
+allowed \(z\) and \(v\) is nondecreasing. For example, at \(n=7\)
+the pair \((2,3)\) requires \(z=3\), and the two right sides are
+\(4+5+3\) and \(4+3+5\). Both equal \(2xy=12\).
+
+
+\paragraph{Five.}
+By \eqref{eq:x}, \(X\le30\). Thus \(4E\le2X+2T\le100\).
+With \(T=20\), \eqref{eq:discrete} at \(j=2\) yields \(o\ge10\).
+
+\paragraph{Six.}
+Here \(T=30\). Suppose \(o\le11\), so \(E\ge54\) by
+\eqref{eq:discrete} at \(j=2\). Now \(54\le E\le X\le66\) and
+\(X\equiv30\pmod8\), leaving \(X=54\) or \(62\).
+Let \(J\) be the directions of odd multiplicity and \(H\) those of
+multiplicity three. From the second row and \(i^2=w(i)+4[i=3]\),
+\[
+      E\le60-|J|,\qquad |J|=60-X+4|H|.
+\]
+The set \(H\) is paired by negation. Hence \(0\le|J|\le6\) and
+\(|J|\equiv6\pmod8\), so \(|J|=6\) and the row is tight.
+Equality in its local test requires \(x,y\) of the same parity
+(the allowed pairs have \(x+y\le4\)). Thus \(2J=J\), where \(2J\)
+denotes dilation. Multiplying its six nonzero elements gives
+\(2^6=1\) modulo \(p\). This is impossible since \(p\mid63\)
+but \(3|D|\ge T=30\) forces \(p\ge11\).
+
+\paragraph{Seven.}
+Write \(m\) for the number of directions of multiplicity one. Multiply
+the last column of each seven-point row by three and sum. We obtain
+\[
+       6E+5m\le X+10T,\qquad 6E+X\le14T+5m .
+\]
+Thus \(E\le2T=84\). If \(o\le14\), \eqref{eq:discrete} at \(j=2\)
+forces equality, whence \(X=84+5m\). But \(X\le98\) by
+\eqref{eq:x}, and none of \(84,89,94\) is \(42\) modulo eight.
+Consequently \(o\ge15\).
+
+\paragraph{Eight.}
+The last row gives \(4E\le10T\), so \(E\le140\).
+Inequality~\eqref{eq:discrete} at \(j=3\) gives
+\(336\le140+12o\) and \(o\ge17\).
+
+\section{Why the quantitative inequality is strict}\label{sec:strict}
+
+Suppose \(3E=nT\). By Lemma~\ref{lem:correlation}, every difference
+in \(D\) occurs \(n/3\) times and \(D\) is invariant under both doubling
+and tripling. Thus \(|D|=3(n-1)\). As negation pairs off \(D\), \(n\)
+is odd. In \eqref{eq:pack} the bound can be reduced to \(n+1\),
+so \(c(b+v)\le n/3+1\) for each \(v\ne b\). The average in
+\eqref{eq:row} equals that upper bound. All nondiagonal sums
+therefore have the same multiplicity \((n+3)/3\).
+
+Counting these sums shows \(n+3\mid 3n(n-1)\), hence \(n+3\mid36\).
+The odd possibilities with \(n\ge4\) are \(9,15,33\).
+Multiplication of the elements of \(D\) shows that \(p\) divides
+\(\gcd(2^{3(n-1)}-1,3^{3(n-1)}-1)\). In order, the three gcds are
+\[
+    5\cdot7\cdot13,\qquad
+    7^2\cdot43,\qquad
+    5\cdot7\cdot13\cdot17\cdot97\cdot193 .
+\]
+Since \(p\ge3n\) by Section~\ref{sec:small}, only \(n=33,\ p=193\)
+remains. Modulo \(193\) the powers of \(2\) with exponents \(96,48,32\)
+are \(1,-1,108\), respectively. Thus \(2\) has order \(96=|D|\).
+The single orbit \(D\) is disjoint from its dilate by \(5\), since
+\(5^{96}=-1\). But then \(g(a,b)=a+5b\) is injective on
+\(C^2\). A collision of distinct pairs would give a nonzero
+difference in both sets. This would put \(33^2\) distinct values
+in a field of size \(193\).
+
+We conclude that \(3E<nT\). As \(T>0\), \eqref{eq:cs} gives
+\(3T<(n+3)o\). In particular \(o>2n\) also at nine points. Only
+five and six points still require an equality analysis.
+
+\section{Reducing the small sets to one parameter}\label{sec:forms}
+
+We treat \(|R(C)|<12\) for \(n=4\) as well as \(|R(C)|\le3n\)
+for \(n=5,6\). The four-point calculation will identify the exceptions
+to the pair bound. The least possible primes in these tests are
+\(11,17,19\), respectively, by \eqref{eq:cs} at four and the preceding
+bounds at five and six.
+
+\paragraph{Finding edges.}
+For \(n=4\) we have \(o\le7<T\), hence \(E>0\). Choose a direction
+\(d\) for which both steps \(d,2d\) occur. Normalize the first edge
+to \(0\to1\). If the edges are disjoint we have \(\{0,1,t,t+2\}\).
+If they meet, they form a path. Reversing the path and replacing
+\(d\) by \(-d\) if needed puts the short step first. This gives
+\(\{0,1,3,t\}\) after normalization.
+
+For \(n=6\) we have \(E\ge48\) by \eqref{eq:discrete} at \(j=2\).
+Some direction has \(x=y=2\). Indeed \(x,y\le3,\ x+y\le4\), and
+all other pairs satisfy \(4xy\le3(x+y)\), which would give
+\(4E\le6T=180\).
+
+For \(n=5\) the same estimate at \(j=2\) gives \(E\ge20=T\).
+We want \(x+y\ge3\). If this fails throughout \(D\), then
+\(x\ge1\) and \(y\le1\), so \(xy\le x\). Equality is necessary
+at every direction, forcing \(x=y=1\). We exclude this possibility
+next.
+
+\paragraph{Twenty simple differences.}
+In this case \(D\) has size \(20\), is closed under doubling and
+negation, and after normalization contains \(1\), since \(0,1\in C\).
+Thus \(p\mid2^{20}-1=3\cdot5^2\cdot11\cdot31\cdot41\) and \(p\ge21\).
+Put \(H(a)=\{\pm 2^ia:0\le i<10\}\). At \(31\) the three disjoint
+orbits \(H(1),H(3),H(5)\) each have ten elements. At \(41\) the orbit
+of \(1\) alone has twenty. Each other point \(v\) of \(C\) must have
+\(v,v-1\in D\), and \(v\notin\{-1,2,1/2\}\).
+
+\datahead{tab:sidon}{Candidates for the last three points after fixing \(0,1\).}
+\begin{center}
+\begin{tabular}{cllc}
+\hline
+\(p\) & \(D\) & candidates & triples\\
+\hline
+31 & \(H(1)\cup H(3)\) & \(3,4,7,8,15,17,24,25,28,29\) &120\\
+31 & \(H(1)\cup H(5)\) & \(5,9,10,11,21,22,23,27\) &56\\
+41 & \(H(1)\) & \(5,9,10,32,33,37\) &20\\
+\hline
+\end{tabular}
+\end{center}
+
+For each increasing triple from one row of Table~\ref{tab:sidon},
+adjoin \(0,1\) and form \(P=\{2a-b:a,b\in C,\ a\ne b\}\) modulo \(p\).
+In every case \(P\cap C\ne\varnothing\) or \(|P|\ge11\). This
+excludes the last five-point case with no \(x+y\ge3\).
+
+\paragraph{Where can an extra edge go?}
+For both remaining sizes \(2(x+y)>n\), so two edges meet.
+As before we can use \(0\to1\to3\). Another unit edge
+\(u\to u+1\) can touch this triple only by starting at \(3\).
+Indeed its endpoints cannot meet those of \(0\to1\), and \(2\)
+is forbidden. Similarly another long edge \(v\to v+2\) can touch
+the triple only by ending at \(0\). Five points now give the four
+rows of size five in Table~\ref{tab:lines}.
+
+Six points require both extra edges. If they both touch the triple,
+\(-2,1,4\) form a progression. If just one touches, the other
+must be disjoint from it. Otherwise the path would continue to
+\(6\), giving \(0,3,6\), or begin at \(-3\), giving \(-3,0,3\).
+If neither touches, they must meet among the three remaining
+points. They cannot share a start or an end. Their two possible
+orders give the last two rows of Table~\ref{tab:lines}.
+
+\section{Verifying the ten forms}\label{sec:windows}
+
+In each row of Table~\ref{tab:lines}, substitute every \(t\) at the primes
+\(11,13,17,19\) at or above the stated minimum for that size. Keep a
+row exactly when its entries are distinct, it is progression-free and
+its reflection count is below \(k\). The last column lists every
+surviving \((p,t)\). The other columns give a test for \emph{all}
+\(p\ge23\), explained below.
+
+\datahead{tab:lines}{Each row adjoins the entries in the second column to \(0,1\).
+The number \(f\) counts distinct formal outputs. The column \(h\) counts
+pairs still needing the interval check after the parallel, size and progression tests.}
+\begin{center}
+\begin{tabular}{clrrrl}
+\hline
+Row & Additional points & \(k\)& \(f\)& \(h\)& Small-prime survivors\\
+\hline
+\(4a\)&\(3,t\)&12&15&7&\((11,4),(11,9),(13,9)\)\\
+\(4b\)&\(t,t+2\)&12&15&6&\((11,5),(13,4),(13,8)\)\\
+\(5a\)&\(3,4,t\)&16&22&10&none\\
+\(5b\)&\(3,-2,t\)&16&23&11&none\\
+\(5c\)&\(3,t,t+1\)&16&23&10&none\\
+\(5d\)&\(3,t,t+2\)&16&23&8&none\\
+\(6a\)&\(3,4,t,t+2\)&19&30&8&none\\
+\(6b\)&\(3,-2,t,t+1\)&19&32&9&none\\
+\(6c\)&\(3,t,t+1,t+3\)&19&32&11&none\\
+\(6d\)&\(3,t,t+2,t+3\)&19&32&10&\((19,12)\)\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{A certificate for unbounded primes.}
+Write each input as \(c+dt\). Form all \(2x-y\) symbolically,
+remove repetitions, and sort by increasing slope, then increasing
+constant term. Number this list from one. Keep the first \(k\)
+entries after omitting positions \(7,9,17,19\) in row \(6a\) and
+\(9,17\) in row \(6d\), with no omissions in the other rows.
+These choices can also be found by scanning in order and accepting
+a form whenever it passes the following test against every form
+already kept.
+
+If the actual image has size below \(k\), two retained forms must
+agree. For each unordered pair subtract them to obtain \(a+bt\).
+The following is the full integer calculation.
+\begin{enumerate}
+\item For \(b=0\) check \(0<|a|<23\). Otherwise check
+\(0<|b|<23\) and form the integer set \(Y=\{bc-ad:c+dt\text{ is an input}\}\).
+\item Skip \(Y\) if it has fewer than \(n\) points or contains a
+nonconstant three-term progression. For each remaining \(Y\) form
+the sorted distinct integers \(y_1<\cdots<y_m\) in \(R(Y)\).
+Check that \(y_{i+k-1}-y_i\le22\) for some \(1\le i\le m-k+1\).
+\end{enumerate}
+All tests pass. In fact a parallel pair cannot collide. Otherwise
+multiplication of the original input set by \(b\) gives \(Y\) modulo
+\(p\), since \(bt=-a\) there. With \(n\) distinct inputs, reduction
+on \(Y\) must be injective, so any integer progression would persist.
+The \(k\) outputs in the indicated interval remain distinct modulo
+every \(p\ge23\), contrary to the assumed size.
+
+For example in row \(6d\) the retained outputs \(5\) and \(-2-t\)
+give \(t=-7\). The lift \(Y=\{0,1,3,-7,-5,-4\}\) gives every
+integer in \([-9,13]\) except \(-2,8,12\), hence at least twenty distinct
+residues for \(p\ge23\). At \(19\) the same parameter is \(12\).
+It gives \(S\), with just eighteen reflections.
+
+The four-point survivors reduce to \(Q_{11}=\{0,1,3,4\}\) and
+\(Q_{13}=\{0,1,3,9\}\). At \(11\), apply \(4x\) to row \(4a\) at \(t=9\)
+and \(1+2x\) to row \(4b\) at \(t=5\). At \(13\), apply \(1+2x\) and \(1+8x\) to the two
+survivors in row \(4b\), in order. Both representatives are
+progression-free, with \(o=7,6\), respectively. The five-point
+rows give no survivors. The resulting lower bound of sixteen is
+attained at \(17\) by \(\{0,1,3,7,8\}\). The sole six-point
+survivor proves the equality assertion of Theorem~\ref{th:refl}.
+Theorem~\ref{th:pair} follows by Section~\ref{sec:transfer}.
+
+\section{Small losses and the upper endpoint}\label{sec:endpoint}
+
+\begin{corollary}\label{cor:small}
+For \(p\ge5\) one always has \(|U|+2e\le p+2\).
+When \(e\ge3\), the cases with \(|U|+2e>p\) are exactly the rows of
+Table~\ref{tab:loss}, where \(C\) is the actual set of centres,
+given up to affine equivalence.
+\end{corollary}
+
+\datahead{tab:loss}{All excesses for at least three lost sums.}
+\begin{center}
+\begin{tabular}{ccccc}
+\hline
+\(e\)&\(p\)&\(C\)&\(|O(C)|\)&\(|U|\)\\
+\hline
+3&7&\(\{0,1,3\}\)&4&3\\
+3&\(\ge11\)&\(\{0,1,3\}\)&5&\(p-5\)\\
+4&11&\(Q_{11}\)&7&4\\
+4&13&\(Q_{13}\)&6&6 or 7\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{proof}
+For \(e\le1\) the uniform inequality is immediate. At \(e=2\)
+use \eqref{eq:cs} to get \(|O(C)|\ge2\). An excess requires
+\(|O(C)|<2e\), so Theorem~\ref{th:pair} leaves just three and
+four centres to consider. Four were classified in Section~\ref{sec:windows}.
+For three, \eqref{eq:cs} gives \(|O(C)|\ge3\), hence \(p\ge7\).
+Since \(|O(C)|<6\), two reflections coincide. The resulting
+edges of lengths \(d,2d\) must meet, giving \(\{0,1,3\}\).
+Its off-diagonal outputs are
+\begin{equation}\label{eq:triple}
+                        -3,-1,2,5,6 .
+\end{equation}
+Only at \(7\) is there a repetition among these for primes \(p\ge7\).
+Combine \(e\le|U|\le p-|O(C)|\) with the excess condition to obtain
+the table. The converse follows from the sizes. Each row is realized
+by taking \(B=C\) and enlarging \(A\) from \(C\) within the complement
+of \(O(C)\) to the indicated size.
+At \(p=3\), \(A=B=\{0,1\}\) violates the uniform inequality.
+\end{proof}
+
+\begin{theorem}\label{th:end}
+Let \(k=|A|\), \(n=|B|\ge3\), and \(|A\rs B|\le k+n-2\).
+Then \(|A+B|\le p-2\) under any of the following conditions.
+\begin{enumerate}
+\item \(k+2n\le p+1\).
+\item \(n\ge6\) and \(k+2n\le p+2\).
+\item \(2k+3n+9\le2p\).
+\end{enumerate}
+No ordering of the sizes is required. In particular the first case
+allows \(A=B\) and \(p=3n-1\).
+\end{theorem}
+
+\begin{proof}
+Suppose \(|A+B|\ge p-1\). Then
+\begin{equation}\label{eq:forced}
+           p+1-k-n\le e\le n.
+\end{equation}
+In the first case this forces \(k+2n=p+1\), \(e=n\), \(C=B\subseteq A\)
+and \(|A+B|=p-1\). In particular \(p\ge3n-1\), so \(p\ge11\).
+Now \(|U|+2e=p+1\), and the only possible rows of
+Table~\ref{tab:loss} have \(p\ge11\).
+
+If \(n=3\), then \(A\) is the complement of the five outputs in
+\eqref{eq:triple} after normalization. A missing sum \(m\) would
+require \(m,m-1,m-3\) all to lie in that list. The only consecutive
+pair is \(5,6\), and \(6-3=3\) is absent.
+For \(Q_{11}\) we have \(A=B\) and direct addition gives only nine
+sums. For \(Q_{13}\) a missing sum must be outside \(B+B\), leaving
+\(m=7,8,11\). For each of these
+\[
+ |O(B)\cup(m-B)|=8.
+\]
+Both sets must avoid \(A\), but its complement has size seven.
+
+In the second case, \eqref{eq:forced} gives \(e\ge n-1\ge5\). Hence
+\[
+ p\ge |U|+2e\ge k+2(p+1-k-n)=2p+2-k-2n\ge p.
+\]
+The equality pairs of Theorem~\ref{th:pair} all have full ordinary
+sumset. But equality in \eqref{eq:forced} requires just \(p-1\) sums.
+
+Finally, \eqref{eq:strict} implies \(|U|+3e\le p+11\) by integrality,
+also immediate at \(e\le3\). Thus
+\[
+ 3|A+B|\le3(k+n-2)+p+11-k=2k+3n+p+5\le3p-4
+\]
+in the third case, which is impossible.
+\end{proof}
+
+The conclusion is attained with \(A=B=\{0,1,2,5\}\) modulo \(11\),
+giving six restricted and nine ordinary sums. The hypothesis \(n\ge3\)
+matters. Modulo \(7\) take \((\{0,1,3,4\},\{0,1\})\), giving four
+and six sums, respectively. The second case cannot admit \(n=5\).
+At \(13\) the equal inputs \(\{0,1,3,8,9\}\) give eight and twelve
+sums. For a distinct pair at \(13\) take \(B=Q_{13}\) and
+\(A=B\cup\{7,8,11\}\). Here \(k+2n=p+2\) and the two counts
+are nine and thirteen. Li, Li and Yuan~\cite[Example~4.1]{lly}
+give this pair and count its four lost sums. It is also seven times
+Li, Long and Liang's Example~2.3~\cite{lll}.
+
+\section{Related work}\label{sec:prior}
+
+\paragraph{The arbitrary pair.}
+Lev~\cite[pp.~187--189]{lev} used the lost centres and the
+union--intersection reduction. In an odd prime field, Wang's result
+on a conjecture of Lev~\cite[Corollary~1.2]{wang}, applied to \(U,C\)
+for \(e>0\), gives \(|U|+2e\le p+3\), since \(U\rs C\) misses every
+double of \(C\). Li, Long and Liang used the reflection obstruction at
+ordinary size \(p-1\) for critical pairs~\cite[Theorem~4.8]{lll}.
+Their version 4 is cited for provenance. The preprint was withdrawn on 3 December 2026.
+
+For \(e\ge5\) and \(U\ne C\), the mixed restricted sum theorem
+\cite{anr} gives \(|U\rs C|\ge\min(p,|U|+e-2)\). As
+\(|U\rs C|\le p-e\), we have \(|U|+e\le p-3\). In this interior
+range equality in the mixed lower bound is classified by Zhang and
+Li~\cite[Theorem~1.1, Table~1]{zl}. Every applicable smaller set
+contains a three-term progression. The possibilities are an interval,
+an interval with one point removed, or the specified two deletions
+near one end. Each retains three successive terms when \(e\ge5\).
+Thus \(|U|+2e\le p+1\). The remaining unit matters. A putative
+violation of our bound would lie one \emph{above} the mixed minimum,
+outside that classification. Also, that classification assumes distinct
+sets. The proof here handles \(U=C\) as well.
+
+\paragraph{Reflection growth.}
+The support \(O(C)\) also appears in the study of complete
+\((2,-1)\)-avoiding sets~\cite[Definition~1.1]{cn}, where the objective
+is to cover the whole complement. For general inputs of sufficiently
+low density, Fiz Pontiveros~\cite[Theorem~1.3]{fp} gives an asymptotic
+bound for sums of fixed dilates. For progression-free inputs, even
+\(|R(C)|/n\to\infty\) as \(n\to\infty\) follows from known results.
+Indeed, if \(|R(C)|\le Kn\), Pl\"unnecke's inequality with base
+\(\{2x:x\in C\}\) and increment \(-C\) gives
+\(|C+C|\le K^2n\)~\cite[Theorem~1.1 with \(h=2\)]{petridis}, and Henriot's
+theorem~\cite[Theorem~3 of the preprint]{henriot} bounds \(n\) in
+terms of \(K\).
+
+Earlier papers in this series treated four points at \(p\ge17\)~\cite{p3}
+and classified the six-point minima, including \(S\)~\cite{p19}.
+Paper 004~\cite{p4} gives the five-point bounds of 16 in general and
+17 at \(p\ge19\), and proves \(|R(C)|\ge3n\) for \(n\ge5\) above an
+absolute prime cutoff. Here we prove the needed small cases anew.
+The main steps are the
+joint count at \(d,2d,3d\), the strict prime-field estimate and the
+resulting bounds at every size and prime. We found no earlier proof
+of this combined result. Historical priority remains open to correction.
+
+\paragraph{The endpoint as an application.}
+For distinct input sets \(A\ne B\), the first two cases of Theorem~\ref{th:end}
+also follow from Zhang and Li. At ordinary size at least \(p-1\),
+the losses force \(k\ge n\) or \(k\ge n-1\), respectively.
+Sort the sizes. The mixed bound~\cite{anr,karolyi} forces criticality in
+the interior, where their table excludes equal sizes. The exceptional pair of
+sizes \(7,4\) at \(13\) does not qualify. For gap at least three,
+the two intervals give \(k+n-1\) sums. For gaps one and two,
+containment in a progression of length \(a=\max(k,n)\) gives at most
+\(2a-1\) sums, except in the centrally symmetric case of sizes \(4,3\).
+There two pairs with the same sum give at most nine sums in total.
+These bounds give at most \(p-2\) in the stated ranges.
+
+If \(A=B\) and \(p>34\), any 70 consecutive positions of the periodic
+lift of \(C\) form a progression-free pattern, since any positive
+progression step is at most 34. The interval maximum is 20~\cite[Table~1]{ggk}.
+Averaging gives \(70e\le20p\), contradicting \eqref{eq:forced} for
+\(k=n,\ 3n\le p+2\). At smaller primes a failure of case 1 or 2 requires
+\(p=3n-1\) or \(3n-2\), with \(n\ge6\) in the latter.
+At \(11,13,17,19,23,29,31\) the cyclic maxima are \(4,4,5,6,6,8,8\)
+respectively, as in \href{https://oeis.org/A341584}{Visonà's A341584}
+(fix \(0,1\) and try each larger residue in order).
+Only \(11,19\) remain. At \(11\) four points repeat a nonzero difference,
+so two unordered pairs have the same sum and there are at most nine sums.
+At \(19\) a failure requires \(n=7\) and \(e=6\). By \eqref{eq:capacity},
+\(|R(C)|\le18\), so \(C\) is a copy of \(S\)~\cite{p19}. But \(S+S\)
+fills the field, which would require \(e\ge7\).
+
+\section*{Concluding remarks}
+Six centres modulo \(19\) force the coefficient two. For \(e\ge9\)
+the strict bound is stronger. How close can the number of unused
+residues come to that bound at intermediate sizes?
+
+\paragraph{Verification.}
+In \texttt{problems/030-lost-diagonal-sums/} run
+\texttt{python3 -B checks/windows.py} for the numerical reductions and
+\texttt{python3 -B checks/physical.py} for examples and cyclic maxima.
+Both use the standard library. Lean 4.36.0 verifies the bounds, affine
+classifications and endpoint theorem, including the finite reductions.
+See \texttt{Statement.lean} and \texttt{formal/README.md} for statements
+and replay. Section~\ref{sec:prior} is a separate historical comparison.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/lost-diagonal-sums-v1.0.0}
+\par\smallskip\noindent{\small\ttfamily\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
