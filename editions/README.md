@@ -1,5 +1,17 @@
 # Series editions
 
+## 21 December 2026
+
+**[Paper 001 v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.5)** · [Hexagon](https://hexagonmath.org/abs/2612.04550v1) · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/47983628686/attempts/1)
+
+The related work section now cites Todorov’s 1989 paper and distinguishes the bibliography, proceedings contents and abstract consulted from the three full texts that were unavailable. Priority for the fourteen-block inequality remains open.
+
+**[Paper 002 v2.0.5](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.5)** · [Hexagon](https://hexagonmath.org/abs/2612.04562v1) · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/46665682010)
+
+The note preceding Table 3 credits Arhan Canli (Quantavane) under CC BY 4.0. It distinguishes the original multiplicities at scale 7 from the new multiplicities at scales 3 and 5 after conversion to incidence masks.
+
+The [editorial checks](https://github.com/troytsv/project-lemma/actions/runs/50863575008) at [670ebdf1](https://github.com/troytsv/project-lemma/commit/670ebdf10376e22266a32546b6b6a3bfb0e2325f) compare all 49 statements and the proof inputs with the earlier verified revisions and rebuild both manuscripts. No new Lean run was needed.
+
 ## 19 December 2026
 
 ### Paper 002
