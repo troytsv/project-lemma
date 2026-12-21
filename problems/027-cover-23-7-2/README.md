@@ -1,6 +1,6 @@
 # Covering All Pairs of 23 Points with Seven-Element Sets
 
-[Paper](paper/paper.pdf) · [Article](https://troytsv.github.io/project-lemma/papers/027/) · [Theorem statements](Statement.lean) · [Reproduction guide](checks/README.md) · [Verification record](PUBLICATION.md)
+[Paper](paper/paper.pdf) · [Article](https://troytsv.github.io/project-lemma/papers/027/) · [Theorem statements](Statement.lean) · [Reproduction guide](checks/README.md) · [Prior work](PRIORITY.md) · [Verification record](PUBLICATION.md)
 
 **Covering all 253 pairs of 23 points takes exactly 16 sets of size at most seven**, so $C(23,7,2)=16$. On 22 points, 13 sets suffice. Even with 14 or 15 sets the maximum stays at 22 points.
 
