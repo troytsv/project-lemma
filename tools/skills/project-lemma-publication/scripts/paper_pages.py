@@ -333,6 +333,7 @@ READ_NEXT = {
     "026": ("005", "Twenty-two individual games on interval-generated semigroups"),
     "028": ("019", "Six-point deletion over the integers and prime fields"),
     "029": ("006", "The earlier 19n construction for odd n ≥ 3"),
+    "032": ("029", "A 2,839-vertex example that cannot have the 17 cells"),
 }
 
 
@@ -350,6 +351,12 @@ def reading_links(folder, revision, paths, current=False):
     if number in READ_NEXT:
         other, label = READ_NEXT[number]
         links.append(f'<a href="../{other}/">{escape(label)} (Paper {other})</a>')
+    if number == "006":
+        links.append('<a href="../032/">Sharp degree bounds with 17 equal cells for prime cofactors above 17 (Paper 032)</a>')
+    if number == "029":
+        links.append('<a href="../032/">Why no 2,839-vertex example admits the required 17 cells (Paper 032)</a>')
+    if number == "032":
+        links.append('<a href="../006/">The 19n construction for odd n ≥ 3 (Paper 006)</a>')
     if number == "019":
         links.append('<a href="../028/">Sharp erasure bounds for seven progression-free integers (Paper 028)</a>')
     if number in {"003", "004", "019"}:

@@ -39,6 +39,22 @@ The proof of the full result also uses the following supporting files.
 
 ## Release checks
 
-Candidate under verification. The [archive verifier](checks/audit_exact_archive.py) checks the published inputs against a Git commit and can compare those inputs with the Lean receipt. The [independent graph tests](checks/verify.py) and [two-reader check](paper/readback.py) are separate from the proof replay.
+The [proof workflow](https://github.com/troytsv/project-lemma/blob/8a49632481335685a95948568a1c5914ffa797fd/.github/workflows/nut-graphs-order-17n.yml) [passed all three jobs](https://github.com/troytsv/project-lemma/actions/runs/50898535321/attempts/1) at [`8a4963248133`](https://github.com/troytsv/project-lemma/commit/8a49632481335685a95948568a1c5914ffa797fd). The separate statement inventories on [main](https://github.com/troytsv/project-lemma/actions/runs/50898633665/attempts/1) and [the release tag](https://github.com/troytsv/project-lemma/actions/runs/50899465138/attempts/1) also passed.
+
+- The [graph checks](https://github.com/troytsv/project-lemma/actions/runs/50898535321/job/157112729194) reconstructed ten graphs. At $p=239$ the 4,063 vertices have degrees 16 and 24, the vertex orbits have sizes 717 and 3,346, and the adjacency matrix has rank 4,062 modulo 479. The [independent tests](checks/verify.py) also reconstruct the example at 2,839 from Paper 029.
+- The [manuscript build](https://github.com/troytsv/project-lemma/actions/runs/50898535321/job/157112928926) checked the paper with XeLaTeX and BibTeX. The [two-reader check](paper/readback.py) compared the normalized text of all 17 pages and checked the theorem samples, examples, six tables, links and six drawn edges of Figure 1. It rejected 16 incorrect readings and one incorrect drawing rule.
+- The [Lean 4.36.0 replay](https://github.com/troytsv/project-lemma/actions/runs/50898535321/job/157113872222) built all 15 modules from the extracted source archive. It audited 1,828 kernel declarations, confirmed all 38 exact statement types and rejected all 38 changed types at the intended comparisons. The permitted axioms were `Classical.choice`, `Quot.sound` and `propext`.
+
+An [earlier run](https://github.com/troytsv/project-lemma/actions/runs/50897233207/job/157109348332) stopped when the Lean interpreter hit its Linux memory limit on the eighth module. The [one-line change](https://github.com/troytsv/project-lemma/commit/8a49632481335685a95948568a1c5914ffa797fd) raises the Linux limit. The proofs, contracts and manuscript are unchanged. The successful run used the new archive from the start.
+
+[Release](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-17n-v1.0.0) · [Paper](https://github.com/troytsv/project-lemma/releases/download/nut-graphs-order-17n-v1.0.0/nut-graphs-order-17n-v1.0.0.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/nut-graphs-order-17n-v1.0.0/nut-graphs-order-17n-v1.0.0-sources.zip) · [Checksums](https://github.com/troytsv/project-lemma/releases/download/nut-graphs-order-17n-v1.0.0/SHA256SUMS.txt) · [Delivery record](../../editions/receipts/032-nut-graphs-order-17n/v1.0.0.github.release/outcome.json)
+
+All three anonymous downloads matched the verified draft and hosted build. The [archive verifier](checks/audit_exact_archive.py) matched all 186 members to the tagged commit and the proof receipt to the source ZIP.
+
+| File | SHA-256 |
+| --- | --- |
+| Paper | `50141f3a81336d8305e2d330205b3d724cd8d71c513d6701507299d06636e6d6` |
+| Source archive | `bf61b3f2922549e28d463252715aa6609299324e953444b525c92b37e680e936` |
+| Checksum manifest | `cb3ea883cbbccdf373d30ae8617c0c4d0c142159db6124a9b02b1a47b679c3f6` |
 
 OpenAI Codex performed the mathematical and rendered-page self-review, including reviews by helpers in the same model family. This preprint has not undergone independent human peer review. See [Contributions, p. 16](paper/paper.pdf#page=16), [AI disclosure](../../AI_DISCLOSURE.md) and [licensing](../../LICENSING.md).

@@ -1,0 +1,732 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{032}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkclay{0.6667 0.2235 0.1490}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{clay}{HTML}{AA3926}
+\fi
+\newcommand{\ringmark}{\qbezier(8,0)(8,8)(0,8)\qbezier(0,8)(-8,8)(-8,0)\qbezier(-8,0)(-8,-8)(0,-8)\qbezier(0,-8)(8,-8)(8,0)}
+\newcommand{\paperlink}{https://github.com/troytsv/project-lemma/blob/nut-graphs-order-17n-v1.0.0/problems/032-nut-graphs-order-17n}
+\hypersetup{
+  pdftitle={Sharp Degree Bounds for Nut Graphs of Order 17n with Two Vertex Orbits and Three Edge Orbits},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Seventeen equal cells and sharp maximum degree bounds for nut graphs with two vertex orbits and three edge orbits},
+  pdfkeywords={nut graphs, vertex orbits, edge orbits, circulants, harmonic functions}}
+\newcommand{\tabcap}[2]{\par\smallskip\noindent\refstepcounter{table}\label{#1}{\small\textbf{Table \thetable.} #2\par}\medskip}
+\newcommand{\figcap}[2]{\par\smallskip\noindent\refstepcounter{figure}\label{#1}{\small\textbf{Figure \thefigure.} #2\par}\medskip}
+\DeclareMathSizes{10}{10}{8}{8}
+\DeclareMathSizes{10.95}{10.95}{8}{8}
+\emergencystretch=1.8em
+\widowpenalty=9000
+\clubpenalty=9000
+\title{Sharp Degree Bounds for Nut Graphs of Order \(17n\)\\with Two Vertex Orbits and Three Edge Orbits}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{21 December 2026}
+\newcommand{\subjects}{\PLsubjects{nut graphs, vertex orbits, edge orbits, circulants, harmonic functions}{05C50, 05C25, 20B25}}
+
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\setcounter{MaxMatrixCols}{12}
+\begin{document}
+\maketitle
+\begin{abstract}
+A nut graph has a one-dimensional adjacency kernel with a generator nonzero at every vertex. We study order $17n$ for odd $n\ge3$, requiring two vertex orbits and three undirected edge orbits. We classify existence with seventeen equal cells permuted by a group realizing those orbits. For prime $n = p > 17$ the least possible maximum degree under this condition is the least of $18, 20, 24, 26$ allowed by divisibility of $p-1$ by $3$, by $4$ or $5$, by $7$, or by $13$, respectively. If none applies, no such partitioned example exists. All four bounds are sharp infinitely often even without the partition condition. More precisely, for any fixed degree bound the same classification holds without a partition at all sufficiently large primes, with an explicit cutoff. The proof constructs a coordinate over the prime field from harmonic functions and recovers cells using the adjacency kernel. The results leave unrestricted existence at large degrees open.
+\end{abstract}
+\subjects
+
+\section{Order, symmetry and degree}\label{sec:results}
+All graphs are finite and simple. A \emph{nut graph} has real adjacency kernel spanned by one vector with all entries nonzero. We call a nut graph with exactly two orbits of vertices and three orbits of undirected edges under its full automorphism group a \emph{witness}. Ba\v{s}i\'c, Fowler and Pisanski~\cite[Conjecture~24]{bfp} asked whether there is a witness at every composite order at least nine. Here the order is $17n$ with $n$ odd and at least three. We ask how much degree is necessary and when a partition into seventeen equal parts is possible.
+
+\begin{definition}
+A \emph{cell system} for a witness of order $17n$ consists of seventeen cells of size $n$, each contained in a vertex orbit, and a group of automorphisms permuting the cells. The group must have the same orbits as the full automorphism group on vertices and on undirected edges. There is no prescribed action within or between cells.
+\end{definition}
+
+Write $\A(n)$ for the condition
+\begin{equation}\label{eq:allowed}
+ n\text{ is composite},\qquad n=3,\qquad\text{or}\qquad
+ q\mid n-1\text{ for some }q\in\{3,4,5,7,13\}.
+\end{equation}
+For a prime $p>3$ let $b(p)$ be the least bound in Table~\ref{tab:bounds} whose condition holds. Use $b(p)=\infty$ if there is no such entry.
+\[
+\begin{array}{c|c@{\qquad}c@{\qquad}c@{\qquad}c}
+ \text{condition}&3\mid p-1&4\mid p-1\ \text{or}\ 5\mid p-1&7\mid p-1&13\mid p-1\\ \hline
+ \text{bound}&18&20&24&26
+\end{array}
+\]
+\tabcap{tab:bounds}{Read each column separately. If several apply, take the smallest bound.}
+
+\begin{theorem}[Equal cells]\label{thm:cells}
+For odd $n\ge3$, there is a witness of order $17n$ with a cell system if and only if $\A(n)$ holds. Whenever one exists, one can be chosen with maximum degree at most $26$. For a prime $n=p>17$ and any nonnegative integer $D$, existence with a cell system and maximum degree at most $D$ is equivalent to $b(p)\le D$.
+\end{theorem}
+
+\begin{theorem}[Arbitrary actions]\label{thm:degree}
+Let $p>17$ be a prime and $D$ a nonnegative integer. If
+\begin{equation}\label{eq:large}
+ p>2(2D+1)^{17},
+\end{equation}
+then a witness of order $17p$ with maximum degree at most $D$ exists if and only if $b(p)\le D$. Each finite value of $b(p)$ is the least possible maximum degree at infinitely many primes, and for every $D$ there are infinitely many primes for which the bound $D$ is impossible.
+\end{theorem}
+
+Thus $26$ is the smallest uniform maximum degree sufficient at all orders in~\eqref{eq:allowed}, even allowing arbitrary actions. For fixed $D\ge26$ and odd $n>2(2D+1)^{17}$, existence with maximum degree at most $D$ is equivalent to~\eqref{eq:allowed}. Here~\eqref{eq:large} is a sufficient cutoff. The optimality assertion concerns the degrees, and makes no claim of a best cutoff.
+
+\begin{example}\label{ex:orders}
+For $p=43$ both $3$ and $7$ divide $p-1$. The minimum with cells is $18$. For $p=239$ only $7$ applies, giving $24$, and for $p=443$ only $13$ applies, giving $26$. For $p=167$ none applies. Yet there is a witness on $2839=17\cdot167$ vertices~\cite{sixtysix}. Its two sizes, $2295$ and $544$, are not divisible by $167$. Theorem~\ref{thm:cells} rules out a cell system on \emph{any} witness at that order. The large-prime hypothesis in Theorem~\ref{thm:degree} matters.
+\end{example}
+
+\paragraph{Related work.}
+Ba\v{s}i\'c, Fowler and Pisanski~\cite{bfp} established the conjectured existence for even orders, multiples of three and squares in its range. See also Ba\v{s}i\'c and Damnjanovi\'c~\cite{bd} for prescribed orbit counts. Rozman and \v{S}parl~\cite[Construction~6]{rs} take a common set of indices, with two sets of labels. They specify the three kinds of edges by orbits on ordered pairs. Their Theorem~10 characterizes the case of equal indices across the two sides under nonsingularity assumptions on the internal index relations. Their Corollary~14 already gives $17n$ for odd composite $n$ and for $n\equiv1\bmod4$.
+
+Other existence results here also overlap that work. For $q=3,5,13$ dividing $p-1$ one can use~\cite[Proposition~12 and Corollary~15]{rs}. In their notation take respectively
+\[
+ (m,t,a,\kappa)=(9,8,6,36),\ (5,12,10,10),\ (13,4,26,26).
+\]
+Use label relations $(3K_3,I_8)$, $(C_5,3K_4)$ and $(C_{13},2K_2)$, where $I_j$ is equality on $j$ labels and a multiple denotes disjoint copies. For $q=7$ their general diagonal theorem works with $3$ and $14$ labels, equality and the Heawood graph as label relations, and index valencies $14$ and $1$. Indeed $14\cdot1\cdot1\cdot3=3\cdot14$. The needed facts about the Heawood graph follow below.
+
+The issue is optimality over all actions. The cell condition leaves the internal permutations free and does not require a product group or a matching of indices. We give constructions attaining the sharp bounds by letting the step in the prime field depend on the end of a bipartite label edge. The necessity argument will also apply to graphs given without coordinates. Related examples include a family at every odd $19n$ for $n\ge3$~\cite{nineteen} and witnesses at the 66 orders of~\cite[Table~5]{rs} established individually in~\cite{sixtysix}.
+
+\paragraph{Plan.}
+Section~\ref{sec:make} gives the graphs. Sections~\ref{sec:restrictions} and~\ref{sec:small} classify the equal-cell case. Section~\ref{sec:coordinate} constructs a prime-field coordinate on a graph with bounded degree. Its levels have seventeen vertices each. These levels cross the desired cells, which have $p$ vertices each. Section~\ref{sec:recover} explains how to recover cells in the cases where they are needed. Section~\ref{sec:finish} counts edges moving between levels to finish the degree classification.
+
+\subsection{The two orbits}
+A nut graph of order greater than one is connected. Restricting its spanning null vector to one component and extending by zero would otherwise give a second independent null vector. A permutation preserving the graph acts on its kernel by a scalar of finite order, hence by $1$ or $-1$. At odd order the latter would interchange positive and negative entries. Consequently all automorphisms fix the null vector.
+
+In a witness of odd order the vector is constant on each vertex orbit. Both signs occur, and every vertex sees both by the row equation. Call the two orbits \emph{sides}. The three edge orbits must be the edges internal to each side and the mixed edges. With side sizes $gm,gt$ and $\gcd(m,t)=1$, count mixed edges from both sides. Their valencies are $tc,mc$ for a positive integer $c$. The internal valencies $k,l$ satisfy the familiar balance~\cite[Lemma~4]{rs}
+\begin{equation}\label{eq:balance}
+    kl=mtc^2,\qquad 0<c<g.
+\end{equation}
+Indeed the two null equations have zero determinant and $k<gm$, $l<gt$. Also
+\begin{equation}\label{eq:cap}
+ \max\{k+tc,l+mc\}\ \ge\ (m+t)c,
+\end{equation}
+since either $k\ge mc$ or $l\ge tc$. Both $mk$ and $tl$ are even by counting the internal edges and using that $g$ is odd.
+
+Conversely, in all our constructions a displayed group is transitive on each side and on each of the three edge types. Once we prove that the kernel is a line with opposite nonzero values on the two sides, the full group must preserve the sides by odd order. Thus the counts are exact for the full group, even if the displayed group is smaller.
+
+\section{Constructing the graphs}\label{sec:make}
+
+At each of $n$ indices put the same two sets of $m,t$ labels, where $m+t=17$. A cell is specified by one label. In Sections~\ref{sec:four} and~\ref{sec:oriented}, join all pairs of opposite labels at equal indices and no other mixed pairs.
+
+\subsection{The degree-four index relation}\label{sec:four}
+This is the $17n$ instance of~\cite[Corollary~14]{rs}. Choose a connected, nonbipartite, nonsingular arc-transitive graph of degree four on the indices, with adjacency matrix $D$. Here an arc is an ordered edge and nonsingular refers to adjacency. For $n=uv$ with $u,v$ odd and greater than one, use pairs in $\Z/u\Z\times\Z/v\Z$ with steps $(\pm1,\pm1)$. These generate the product since two is invertible, and repeating $(1,1)$ gives a closed odd walk. The independent reflections and translations suffice. The matrix is the tensor product of two odd-cycle matrices. Their eigenvalues $2\cos(2\pi j/u)$ and $2\cos(2\pi j/v)$ never vanish. For a prime $p=n\equiv1\bmod4$ use the steps in a subgroup of order four of $\F_p^\times$, as in~\cite[Proposition~11]{rs}. Translations and multiplication by steps give arc transitivity. Step one gives an odd spanning cycle. The matrix is nonsingular by the following elementary fact, also used later.
+
+\begin{lemma}\label{lem:sum}
+For prime $p$, nonempty $S\subseteq\F_p^\times$ and $\zeta^p=1$ in $\mathbb C$, we have $\sum_{a\in S}\zeta^a\ne0$.
+\end{lemma}
+\begin{proof}
+For $\zeta\ne1$ the polynomial with these terms has degree at most $p-1$, zero constant term and is nonzero. It cannot be divisible by the minimal polynomial $1+X+\cdots+X^{p-1}$. For $\zeta=1$ the sum is $|S|$.
+\end{proof}
+
+Take $m=1$ and $t=16$. Within each label put one copy of $D$, with no edges between different labels of the same side. Index symmetries and permutations of the sixteen labels preserve cells and give the required transitivity. A null vector has values $f$ on the first label and $g_j$ on the others, viewed as functions of the index. From $Dg_j=-f$ all $g_j$ agree, say with $g$. Then $Df=-16g$ gives $D^2g=16g$. Taking the maximum of $g$ shows it propagates along all two-step walks, hence everywhere by connectedness and the odd walk. Thus $g$ is constant and $f=-4g$. This gives a nut graph of degrees $20,5$.
+
+\subsection{A step from one part to the other}\label{sec:oriented}
+Let $q\in\{3,5,7,13\}$ divide $p-1$, with $p$ an odd prime. Use $\F_p$ as the set of indices, and let $S$ be the multiplicative subgroup of size $q$. Choose the label graphs $R,H$ from Table~\ref{tab:make}. Write $m,t$ for their orders and $r,s$ for their degrees. The right graph $H$ is bipartite, with distinguished parts $U,V$ of size $t/2$ each.
+
+\begin{center}
+\begin{tabular}{c|cc|cc|cc|cc}
+$q$&$R$&$H$&$m$&$t$&$r$&$s$&left degree&right degree\\ \hline
+$3$&$K_9$&$K_{4,4}-4K_2$&9&8&8&3&16&18\\
+$5$&$\mathrm{KG}(6,2)$&$K_2$&15&2&6&1&8&20\\
+$7$&$K_3$&Heawood&3&14&2&3&16&24\\
+$13$&$Q$&$2K_2$&13&4&4&1&8&26
+\end{tabular}
+\tabcap{tab:make}{The left and right degrees in the graph on $17p$ vertices are $r+t$ and $sq+m$. In each row $rsq=mt$. The four deleted edges in the first row form a perfect matching.}
+\end{center}
+
+On the left put $R$ separately at each index. On the right, for $u\in U$ and $v\in V$ adjacent in $H$, put
+\begin{equation}\label{eq:step}
+  \{(i,u),(i+a,v)\}\qquad (i\in\F_p,\ a\in S).
+\end{equation}
+The order of the parts in this formula matters. From $V$ the steps are in $-S$.
+
+\paragraph{Label graphs.}
+Both label matrices are nonsingular. Both graphs are arc transitive, with the motions on $H$ preserving or interchanging the two parts as wholes. For complete graphs these assertions about the matrix and arcs follow from $J-I$ and arbitrary permutations, where $J$ denotes an all-ones matrix. For the crown in the first row the rectangular block between the two parts is $J_4-I_4$. Use simultaneous permutations and part exchange. For matchings use permutations of edges and simultaneous exchange of ends.
+
+In $\mathrm{KG}(6,2)$ the labels are two-subsets of six letters, adjacent when disjoint. Letter permutations act transitively on arcs. If $R$ also denotes its matrix then $R^2=3I-2R+3J$, by counting two-subsets disjoint from both given labels. A kernel vector would have sum zero by regularity, hence vanish by this identity. In $Q$ use differences in $\{1,5,8,12\}$ modulo $13$, the subgroup of order four. The assertions follow as in Section~\ref{sec:four}.
+
+In the Heawood graph take each part to be $\Z/7\Z$ and join $i$ to $j$ when $i+j\in\{1,2,4\}$. Use opposite translations, simultaneous doubling and part exchange. The six nonzero differences of $1,2,4$ are distinct, so the between-parts matrix has Gram matrix $2I+J$ and is invertible.
+
+\paragraph{Transitivity.}
+Use translations on the indices, multiplication by members of $S$, and the independent permutations of the labels described above. Whenever a motion interchanges $U$ and $V$, also negate every index. This preserves~\eqref{eq:step}. The label actions send any ordered label edge to any other. For a right edge the remaining displacement can be prescribed by multiplication, and then the initial index by translation. Mixed edges and left edges only require equal indices. The motions preserve cells and suffice on both sides and all three types of edges.
+
+\paragraph{Kernel.}
+At a fixed index the left null equations have the form $R x+\lambda\mathbf1=0$, so the left entries have a common value $f(i)$. Write $g_u,g_v$ for the right entries as functions of the index. Put
+\[
+ T_\pm h(i)=\sum_{a\in S}h(i\pm a).
+\]
+The right equations say that $H$ applied to the column with entries $T_-g_u(i)$ for $u\in U$ and $T_+g_v(i)$ for $v\in V$ gives $-mf(i)\mathbf1$. Hence each of those entries is $-mf(i)/s$. On the characters $\chi_j(i)=\zeta^{ji}$, with $\zeta$ a primitive $p$th root, $T_+$ and $T_-$ have eigenvalues
+\[
+ z_j=\sum_{a\in S}\zeta^{ja},\qquad \overline{z_j},
+\]
+both nonzero by Lemma~\ref{lem:sum}. Thus the right entries agree within each part, with values $g(i),h(i)$. The left equation becomes
+\[
+ rf+\tfrac t2(g+h)=0,\qquad s T_-g=s T_+h=-mf.
+\]
+Apply $T_+T_-$ and use $rsq=mt$. A nonconstant frequency of $f$ would require
+\[
+ 2|z_j|^2-q(z_j+\overline{z_j})=0\qquad(j\ne0).
+\]
+By conjugacy of the primitive roots the equation would hold for every nonzero $j$, and it holds at zero as well. But summing its left side gives $2pq$, since $\sum_j z_j=0$ and $\sum_j|z_j|^2=pq$ by character orthogonality. Therefore $f$ is constant. The remaining equations give the kernel line with values $(t,-r)$ on the two sides.
+
+\begin{example}\label{ex:seven}
+At $p=7$ take $S=\{1,2,4\}$ for the first row. The left labels have eight neighbours within $K_9$ and eight across. A right label sees three eligible labels at each of three steps and nine neighbours across. The entries $1,-1$ have zero neighbour sums, and the proof gives no other independent null vector. Swapping only the two parts of the crown sends a step of $1$ to one of $-1$ when read from $U$, which is forbidden. Negating the index at the same time restores the edge. Figure~\ref{fig:steps} shows the rule, interchanging the two chosen labels by also swapping their names in both parts.
+\end{example}
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(458,78)
+\linethickness{.7pt}
+\qbezier(43.87,52.00)(53,37)(62.84,20.83)
+\qbezier(47.00,53.43)(67,37)(88.82,19.08)
+\qbezier(47.00,56.71)(95,37)(143.60,17.04)
+\put(15,60){\makebox(0,0){$u$}}
+\put(31,52){\tone{sea}{\framebox(16,16){\small\bfseries 0}}}
+\put(67,60){\makebox(0,0){\small 1}}
+\put(95,60){\makebox(0,0){\small 2}}
+\put(123,60){\makebox(0,0){\small 3}}
+\put(151,60){\makebox(0,0){\small 4}}
+\put(179,60){\makebox(0,0){\small 5}}
+\put(207,60){\makebox(0,0){\small 6}}
+\put(15,14){\makebox(0,0){$v$}}
+\put(39,14){\makebox(0,0){\small 0}}
+\put(67,14){\tone{clay}{\ringmark\makebox(0,0){\small\bfseries 1}}}
+\put(95,14){\tone{clay}{\ringmark\makebox(0,0){\small\bfseries 2}}}
+\put(123,14){\makebox(0,0){\small 3}}
+\put(151,14){\tone{clay}{\ringmark\makebox(0,0){\small\bfseries 4}}}
+\put(179,14){\makebox(0,0){\small 5}}
+\put(207,14){\makebox(0,0){\small 6}}
+\qbezier(282.00,18.38)(316,37)(350.98,56.16)
+\qbezier(282.00,16.63)(344,37)(406.40,57.50)
+\qbezier(282.00,16.19)(358,37)(434.28,57.89)
+\put(250,60){\makebox(0,0){$u$}}
+\put(274,60){\makebox(0,0){\small 0}}
+\put(302,60){\makebox(0,0){\small 1}}
+\put(330,60){\makebox(0,0){\small 2}}
+\put(358,60){\tone{clay}{\ringmark\makebox(0,0){\small\bfseries 3}}}
+\put(386,60){\makebox(0,0){\small 4}}
+\put(414,60){\tone{clay}{\ringmark\makebox(0,0){\small\bfseries 5}}}
+\put(442,60){\tone{clay}{\ringmark\makebox(0,0){\small\bfseries 6}}}
+\put(250,14){\makebox(0,0){$v$}}
+\put(266,6){\tone{sea}{\framebox(16,16){\small\bfseries 0}}}
+\put(302,14){\makebox(0,0){\small 1}}
+\put(330,14){\makebox(0,0){\small 2}}
+\put(358,14){\makebox(0,0){\small 3}}
+\put(386,14){\makebox(0,0){\small 4}}
+\put(414,14){\makebox(0,0){\small 5}}
+\put(442,14){\makebox(0,0){\small 6}}
+\end{picture}
+\figcap{fig:steps}{For one adjacent pair of crown labels $u\in U$, $v\in V$, the numbers are indices modulo seven. The square marks the source and circles its neighbours in the other row. Interchanging rows and negating indices sends the three edges on the left to the three on the right.}
+\end{center}
+
+\newpage
+\subsection{Fifty-one vertices}\label{sec:tiny}
+The order is already covered by the multiples of three in~\cite{bfp}. We need a cell system with cells of size three. The construction comes from the action of $A_5$ on the fifteen matchings of two disjoint pairs and on a conjugacy class of twelve five-cycles. Tables~\ref{tab:tiny} and~\ref{tab:spin} give the full data so that no facts about this action are needed. Number the five left labels and twelve right labels from zero. A vertex is a label with a phase in $\Z/3\Z$. Use the following array $E$ and list $L$.
+\[
+ E=\begin{pmatrix}
+ 1&0&2&0&1&2&2&1&0&1&2&0\\
+ 0&1&2&1&1&0&2&1&2&0&0&2\\
+ 1&1&0&1&0&2&0&0&2&1&2&2\\
+ 0&1&1&1&2&2&1&2&0&0&2&0\\
+ 1&0&1&0&2&0&1&2&2&1&0&2
+ \end{pmatrix},
+\]
+\[
+ L=(422,3205,2099,880,2604,285,1928,1347,233,3160,2754,1558).
+\]
+\tabcap{tab:tiny}{Mixed offsets by left row and right column, followed by the twelve right adjacency masks. The least significant bit is column zero.}
+Join left vertices of distinct labels. On the right, at each phase use the matrix $F_{bc}=\lfloor L_b/2^c\rfloor\bmod2$. Join the left vertex of label $i$ and phase $z$ to the right vertex of label $b$ and phase $y$ if $z=y+E_{ib}$. For example the first right vertex at phase zero meets label zero at phase one.
+
+Use the common phase increment and the following two motions. The lists give images in order, with the middle list an increment $e_i$ at the \emph{source} left label. Right phases stay fixed.
+\[
+\begin{array}{c|c|c}
+ \alpha&e&\beta\\\hline
+ (0,2,3,1,4)&(1,2,1,0,2)&(5,4,3,7,6,8,1,2,0,10,11,9)\\
+ (1,2,3,4,0)&(2,1,2,1,0)&(0,8,7,11,10,1,4,5,2,9,3,6)
+\end{array}
+\]
+\tabcap{tab:spin}{Two motions. Add $e_i$ to the phase at left label $i$ and send the label to $\alpha i$. The map on right labels is $\beta$.}
+For a reproducible transitivity check, verify $F_{\beta b,\beta c}=F_{bc}$ and $E_{\alpha i,\beta b}=E_{ib}+e_i$ by substitution. Start with left vertices of labels $0,1$ at phase one and right vertices of labels $0,1$ at phase zero. Take the left pair, the right pair, and the first vertex of each pair together as three representative edges. From each, repeatedly insert the images of every new unordered pair under the three motions until the set stops growing. The resulting sizes are $90,90,180$, respectively. These are the edge totals, from internal valencies $12,5$ and mixed valencies $12,5$. In particular the mixed orbit covers both sides.
+
+For the kernel write $A,M,B$ for the left, mixed (left rows) and right matrices. The data give
+\[
+ MM^{\top}=12I+4A,\qquad MB=2J-M.
+\]
+Indeed, for each pair of distinct rows of $E$ each phase occurs four times in their difference. Among the five neighbours of $c$ in $F$, the phases in row $i$ occur twice each except $E_{ic}$, which occurs once. Also $F$ is symmetric with zero diagonal and $F^2=3I+2J-2P$, where $P$ is the permutation matrix given by
+\[
+ (9,3,6,1,7,10,2,4,11,0,5,8).
+\]
+These checks use just row counts and pairwise intersections. As $P$ is an involution, $F^2$ is invertible, and so is $B$. If $(x,y)$ is a null vector, multiplying the right equations by $M$ and using $My=-Ax$ gives
+\[
+   (12I+5A)x+2Jy=0.
+\]
+The complete multipartite matrix $A$ has eigenvalues $12,-3,0$, on constants, label constants of total zero, and vectors of sum zero within each label. Hence $x$ is constant, and $y$ is the opposite constant. This proves the assertion with degrees $24,10$.
+
+\section{What an equal-cell action forces}\label{sec:restrictions}
+We now assume a witness has a cell system, with $p>17$ a prime and $p$ vertices per cell. Use the group $G$ supplied by the system. The numbers $m,t$ of cells on the two sides are coprime since $m+t=17$. Thus the two sizes are $pm,pt$ and~\eqref{eq:balance} applies with $g=p$.
+
+Every vertex on one side has exactly $c$ neighbours in each cell on the opposite side. Indeed the group acts transitively on the vertices of the first side and on the cells of the second side. Their sizes $pm,t$ are coprime. Every orbit on the product projects onto each factor with equal fibre sizes, so has size divisible by both, proving transitivity on the product. The same proof applies with sides exchanged.
+
+By transitivity on vertices of a side, $p$ divides $|G|$. An element $P$ of order $p$ fixes all cells setwise since there are fewer than $p$ cells. On at least one cell it is a cycle. A fixed vertex on the opposite side would see either all or none of that cell, contrary to $0<c<p$. Reversing sides shows that $P$ cycles every cell. Choose coordinates in $\F_p$ on each cell so that $P$ adds one. Every matrix between cells, including one cell taken twice, is circulant.
+
+\paragraph{The relation on labels.}
+On the first side mark a cell pair if it contains any edge, including a loop on a label if its cell has an internal edge. This gives a symmetric relation with matrix $R$, transitive on labels and on unordered edges. It has valency $r>0$, counting a loop once. It is either equality or has no loops. All marked pairs carry circulant matrices with the same positive row and column sum $a$, since an edge motion sends the pair of cells to the pair of cells, possibly exchanging ends. Write $S,s,b$ for the corresponding data on the other side. Then
+\begin{equation}\label{eq:loads}
+ k=ra,\qquad l=sb,\qquad rsab=mtc^2 .
+\end{equation}
+Neither $a$ nor $b$ can equal $p$ by~\eqref{eq:loads}.
+
+Both $R$ and $S$ are nonsingular. Indeed a vector in the kernel of $R$ has entries summing to zero by regularity. Lift it constantly on each cell and put zero on the other side. Its neighbour sums vanish on the first side by the common row sum $a$, and on the other by the common mixed count $c$. The kernel line of a nut has no nonzero vector with a zero coordinate.
+
+\begin{lemma}[Prime circulants]\label{lem:burn}
+If a permutation of $\F_p$ preserves the colours of differences, and the colouring is nonconstant on $\F_p^\times$, then the permutation is affine.
+\end{lemma}
+\begin{proof}
+This is the prime-degree result of Burnside in the form of M\"uller~\cite[preprint, Proposition~1]{mueller}. We recall a polynomial proof to prepare for Section~\ref{sec:coordinate}. Choose a nonempty colour class $U$ among the nonzero differences with $2|U|<p$. The permutation preserves the directed relation $y-x\in U$. Write functions on $\F_p$ as polynomials of degree at most $p-1$. Call $h$ harmonic if
+\[
+ \sum_{u\in U}\big(h(X+u)-h(X)\big)=0.
+\]
+Equality on the field suffices by the degree bound. Harmonic polynomials form a vector space closed under taking the difference $h(X+1)-h(X)$, which lowers each positive degree by exactly one. If that space contains a polynomial of degree $d$, it contains all polynomials of degree at most $d$ by triangular elimination. Thus $d<|U|$, since $\prod_{u\in U}(X-u)$ fails the equation at zero.
+
+Let $f$ represent the permutation. The list $f(x+u)-f(x)$ as $u$ ranges over $U$ permutes $U$. Hence $f-X$ is harmonic, and composition on the right by $f$ preserves harmonicity as functions. If $d=\deg f\ge2$, then $f-X$ has degree $d$ and both $X$ and $f$ are harmonic. Whenever $f^j$ is harmonic and $jd<p$, we have $2j\le jd<|U|$. Thus $X^{2j}$ is harmonic and so is $f^{2j}$, of degree $2jd<p$. Repeated doubling contradicts the degree bound. Therefore $f$ is affine.
+\end{proof}
+
+\begin{lemma}[Cell row sums]\label{lem:div}
+In~\eqref{eq:loads}, both $a$ and $b$ divide $p-1$.
+\end{lemma}
+\begin{proof}
+Fix a marked cell pair on the first side, write $M$ for its matrix and $U$ for its set of differences. Thus $|U|=a$. Write $K$ for the kernel of the action of $G$ on all seventeen cells.
+
+\paragraph{Affine restrictions.}
+Suppose the permutations induced by $K$ on each of these two cells are affine. Any element taking the pair to itself, possibly with exchange, acts by affine maps on the two coordinates. Indeed the conjugate of $P$ belongs to $K$ and acts without fixed points on each destination cell, so is a translation there. The map taking a translation by one to a translation is affine. The two slopes agree, since otherwise applying the motion to the $p$ simultaneous translates of one edge gives all differences. Thus edge transitivity induces a transitive action on $U$ by affine maps, absorbing a minus sign on exchange. For a loop on a label, use both orientations of each edge and include negation among the difference maps. These maps fix the mean of $U$ in $\F_p$ since $0<a<p$. With this mean as origin they are multiplications. A transitive set under a subgroup of $\F_p^\times$ has size one or the order of that subgroup, proving the claim.
+
+\paragraph{A nonaffine restriction.}
+Otherwise take the first cell to be one on which an element of $K$ acts nonaffinely, transposing $M$ if necessary. Take any cell on the opposite side, and let $T,V$ be the matrices from the first and second cells to it. All three matrices
+\[
+ MM^{\top},\qquad TT^{\top},\qquad F=MV T^{\top}
+\]
+are circulants on the first cell. They are preserved by the given nonaffine permutation because the intermediate cells are fixed setwise. Lemma~\ref{lem:burn} forces each to be constant off the diagonal. Write $u,v,w$ for their respective coefficients of $I$ when expressed as integer combinations of $I,J$.
+
+On the subspace of coordinate sum zero these matrices act by the scalars $u,v,w$. For a binary circulant of row sum $d$ the trace of its product with its transpose on this subspace is $pd-d^2$, by removing the eigenvalue $d^2$ on constants. All the circulants commute after the chosen numberings. Thus
+\[
+ FF^{\top}=(MM^{\top})(TT^{\top})(VV^{\top}),
+\]
+and the three trace calculations give
+\[
+ (p-1)u=a(p-a),\qquad (p-1)v=c(p-c),\qquad
+ (p-1)w^2=uv\,c(p-c).
+\]
+In particular $v\ne0$ and $u=(w/v)^2$ is an integer, hence an integer square $h^2$, say with $h>0$. Reducing $(p-1)h^2=a(p-a)$ modulo $p$ gives $a\equiv\pm h$. Since $1\le a\le p-1$, both $a$ and $p-a$ bound $h^2$ from above. In particular $0<h<p$, so one of $a,p-a$ equals $h$. Thus $h^2\le h$ and $h=1$. This proves $a=1$ or $p-1$. The argument on the second side gives the claim about $b$.
+\end{proof}
+
+\section{Seventeen labels}\label{sec:small}
+The following short list of tests is enough. A symmetric zero-one relation on $v\ge1$ labels, transitive on labels and unordered edges and with nonsingular matrix, has a positive row sum $r$. If $r>1$ it is a simple graph of degree less than $v$. We call $(v,r)$ \emph{admissible} when these tests and the three following ones hold.
+\begin{enumerate}
+\item If $r>1$ and $h=v-r-1>0$, then $r\le h(h-1)$.
+\item If $v=11$, then $r\mid10$.
+\item If $v=16$, then $r\notin\{4,8\}$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:admissible}
+The three tests are necessary.
+\end{lemma}
+\begin{proof}
+For the first, consider the complement of the simple graph. From a given vertex there are $h(h-1)$ walks of length two ending elsewhere. Each of the $r$ nonneighbours in the complement receives the same number of these walks, by unordered edge transitivity in the original graph and symmetry of the number of common neighbours. If $r>h(h-1)$ the number must be zero. Then the complement is a disjoint union of cliques, giving equal rows in the original matrix since $h>0$.
+
+For prime $v$, a label-transitive group contains a $v$-cycle. Number the labels accordingly. If $1<r<v-1$, applying Lemma~\ref{lem:burn} to the adjacency colours shows that every automorphism is affine. Unordered edge transitivity makes the nonzero step set transitive under the multipliers together with negation. Thus $r\mid v-1$. The other cases $r=1,v-1$ are immediate.
+
+For the last test we prove that a vertex- and edge-transitive simple graph of order a power of two and degree a power of two greater than one is singular. A Sylow $2$-subgroup acts transitively on vertices and on edges. Indeed in a transitive action of degree a power of two, a Sylow subgroup containing a Sylow subgroup of a point stabilizer is transitive by orbit-stabilizer, and all Sylow subgroups are conjugate. Here both orbit lengths are powers of two.
+
+A central involution of this $2$-group on vertices has no fixed point by transitivity, so pairs the vertices. No edge can be within one pair, since then they all would be, with degree at most one. Between adjacent pairs there is a matching or the full bipartite graph, uniformly by edge transitivity. In the full case the two vertices of a pair have equal rows. In the matching case pass to the graph on pairs, still vertex- and edge-transitive with the same degree. By induction on the number of vertices its matrix is singular, and a null vector lifts constantly on each pair. The assertion is vacuous at orders one and two.
+\end{proof}
+
+\subsection{Existence without a degree restriction}
+For positive $m+t=17$ and admissible $(m,r),(t,s)$ we have
+\begin{equation}\label{eq:44}
+                         mt\nmid44rs .
+\end{equation}
+For a direct check let $1\le m\le8$, $t=17-m$, $1\le r\le\max(1,m-1)$ and $1\le s<t$. Among the 31 tuples with $mt\mid44rs$, those satisfying $2\mid mr$ if $r>1$ and $2\mid ts$ if $s>1$ reduce to the alternatives in Table~\ref{tab:remaining}.
+\[
+\begin{array}{c|l}
+ (m,t)&\text{necessary alternative}\\\hline
+ (1,16)&s=4,8,12\\
+ (6,11)&r=3\text{ or }s=6\\
+ (8,9)&s=6
+\end{array}
+\]
+\tabcap{tab:remaining}{Restrictions after the parity test, with the smaller side first. Each row gives a necessary condition on at least one of the two label degrees.}
+Here $(16,12),(6,3),(9,6)$ fail the first test and the others fail the next two. One can also test the three conditions directly on all 31 tuples, dispensing with parity.
+
+\begin{proof}[Proof of the existence assertion in Theorem~\ref{thm:cells}]
+Section~\ref{sec:make} supplies all the positive cases. If $\A(n)$ fails, $n$ is a prime $p>17$ by inspection of the smaller primes. Equations~\eqref{eq:loads} and Lemma~\ref{lem:div} imply $mt\mid rs(p-1)^2$. The only primes dividing $mt$ are among $2,3,5,7,11,13$. At most one factor $11$ can occur in $mt$, and $p-1$ has only one factor two and none of $3,5,7,13$. Hence $mt\mid44rs$, contrary to~\eqref{eq:44}.
+\end{proof}
+
+The same proof shows that when $3,4,5,7$ all fail to divide $p-1$, any cell system at a prime $p>17$ must have $13$ labels on one side and four on the other. Indeed in any other split the factor $13$ is absent from $mt$.
+
+\subsection{The minimum with cells}
+For brevity put
+\[
+ B(w,D)\ \Longleftrightarrow\
+ \left\{\begin{array}{l}
+ 3\mid w\ \text{and}\ D\ge18,\quad\text{or}\\
+ (4\mid w\ \text{or}\ 5\mid w)\ \text{and}\ D\ge20,\quad\text{or}\\
+ 7\mid w\ \text{and}\ D\ge24,\quad\text{or}\\
+ 13\mid w\ \text{and}\ D\ge26 .
+ \end{array}\right.
+\]
+Thus $B(p-1,D)$ is $b(p)\le D$.
+
+\begin{proof}[Proof of the degree assertion in Theorem~\ref{thm:cells}]
+The constructions have the claimed bounds. For $D\ge26$ we are done by the existence assertion. Suppose the maximum degree is at most $25$. Then $c=1$ by~\eqref{eq:cap}. Order the sides so $k\ge m$. We have $l=mt/k\le t$, and the maximum degree is $k+t$. Recall $k=ra$, $l=sb$. The following finite calculation retains a tuple only if $B(\operatorname{lcm}(a,b),k+t)$ fails.
+\begin{enumerate}
+\item Take $m=1,\ldots,16$, $t=17-m$, $k=m,\ldots,m+8$. Require $k\mid mt$, put $l=mt/k$ and require $mk,tl$ even.
+\item Take every divisor $r$ of $k$ and $s$ of $l$ with $(m,r),(t,s)$ admissible. Put $a=k/r$, $b=l/s$. Apply the retention test.
+\end{enumerate}
+The output is
+\[
+ (m,t,k,l)=(1,16,2,8),\qquad
+ (r,s,a,b)=(1,1,2,8)\ \text{or}\ (1,2,2,4).
+\]
+In this case the unique first-side cell is a $p$-cycle, since its two steps are $z,-z$ with $z\ne0$. Each second-side vertex has a unique neighbour on this cycle, and on each second-side cell this projection is bijective since $c=1$. The cycle distance between the projections of the two ends of any second-side edge is constant by edge transitivity. From a fixed vertex this gives at most two possible targets in any one cell, contrary to $b=8$ or $4$.
+
+For every other tuple we have $B(\operatorname{lcm}(a,b),k+t)$. Lemma~\ref{lem:div} gives $\operatorname{lcm}(a,b)\mid p-1$, proving $B(p-1,D)$ whenever $D\ge k+t$.
+\end{proof}
+
+\section{An affine coordinate from bounded degree}\label{sec:coordinate}
+We leave the equal-cell setting. The next theorem concerns arbitrary connected graphs, including irregular ones. Its hypothesis is a single automorphism $P$ whose cycles have length $p$. Nothing requires other automorphisms to preserve the cycles. For comparison, Tessera and Tointon~\cite[preprint, Theorem~2.3]{tt} obtain normal quotients with bounded stabilizers for transitive actions under a growth hypothesis. We use the cyclic motion directly to get an explicit bound.
+
+\begin{theorem}\label{thm:coordinate}
+Let $P$ be an automorphism of a connected graph of maximum degree at most $D$, with $s\ge1$ cycles all of length $p$, a prime. Suppose $D\ge1$ and
+\begin{equation}\label{eq:chart}
+                   p>2(2D+1)^s.
+\end{equation}
+There is a function $f$ on the vertices with values in $\F_p$ such that $f(Px)=f(x)+1$ and for every automorphism $g$ there are $u_g\in\F_p^\times$, $b_g\in\F_p$ with
+\[
+                       f(gx)=u_g f(x)+b_g\quad\text{for all }x.
+\]
+\end{theorem}
+\begin{proof}
+Choose one representative per cycle and write the vertices as $(i,z)$, $1\le i\le s$, $z\in\F_p$, with $P$ adding one to $z$. Call a field-valued function harmonic when
+\[
+              \Delta h(x)=\sum_{y\sim x}(h(y)-h(x))=0
+\]
+at every vertex. Translates by automorphisms and linear combinations remain harmonic. Here $p\ge7$ and $s<p$.
+
+\paragraph{Counting by small integer differences.}
+Put $B=2D+1$. For a field element with ordinary representative $a\in\{0,\ldots,p-1\}$ record $\lfloor Ba/p\rfloor$. Harmonic functions with the same record at every vertex differ by a constant. Indeed the integer differences of their representatives have absolute value less than $p/B$. Their integer Laplacian has absolute value less than $2Dp/B<p$ and vanishes modulo $p$, hence vanishes. The maximum propagates to every neighbour, so the difference is constant.
+
+There are therefore at most $B^{sp}$ harmonic functions vanishing at a chosen vertex. For $P$-invariant ones only $s$ records are needed. Since $B^s<p$, a nonzero $P$-invariant harmonic function vanishing at that vertex would yield too many by scalar multiplication. Every invariant harmonic function is constant.
+
+\paragraph{Finding $f$.}
+For $b\in\F_p^s$ put $h_b(i,z)=b_i+zb_1$. Its Laplacian is $P$-invariant. The sum of its Laplacian values at the $s$ representatives is zero. The term from $(i,0)$ to $(j,z)$ cancels the term from $(j,0)$ to $(i,-z)$. Thus the linear map from $b$ to those $s$ values has a nonzero kernel vector. For such $b$, the function $h_b$ is harmonic, and $b_1\ne0$ since otherwise it is invariant and vanishes at $(1,0)$. Take $f=h_b/b_1$.
+
+\paragraph{Degrees on the cycles.}
+Write the restriction of a harmonic function to each cycle as a polynomial in $z$ of degree at most $p-1$. The difference $\delta h=h\circ P-h$ lowers each positive degree by one and multiplies the top coefficient by the old degree. If the maximum degree is $d>0$, then $\delta^d h$ is invariant and nonzero, hence the same nonzero constant everywhere. Every restriction therefore has degree $d$ and the same leading coefficient.
+
+The $d$ functions $h,\delta h,\ldots,\delta^{d-1}h$, each adjusted by a constant to vanish at a fixed vertex, have distinct positive degrees and are independent. Thus $p^d\le B^{sp}$. In particular $d\le p-3$, since otherwise $p^p\le p^2 B^{sp}$, contradicting $p>2B^s$ and $2^p>p^2$ for $p\ge7$.
+
+\paragraph{A mixed moment.}
+Let $R$ be the highest degree attained by $F=f\circ g$ as $g$ ranges over automorphisms. Choose $g$ attaining it. Suppose $R\ge2$. Set
+\[
+ N=p-1,\qquad j=\lfloor N/R\rfloor,\qquad r=N-jR,\qquad
+ H=\delta^{R-r}F.
+\]
+Then $0\le r<R$. On each cycle the leading coefficients of $F,H$ at degrees $R,r$ are the same nonzero $a,b$, respectively, including when $r=0$. Also $H\circ g^{-1}$ is a linear combination of automorphic translates of $f$, and has degree at most $R$ on each cycle.
+
+We have $j+R<N$. If $2R<N$ use $2j\le N$. If $2R=N$ use $j=2$ and $N\ge6$. Otherwise $j=1$ and $R\le N-2$. Now the sum of a polynomial of degree at most $N$ over $\F_p$ is minus its coefficient at degree $N$, by the power sums in the cyclic group $\F_p^\times$. Summing on all cycles and then changing variables gives
+\[
+     0\ne -s a^j b
+        =\sum_x F(x)^j H(x)
+        =\sum_y f(y)^j(H\circ g^{-1})(y)=0.
+\]
+The first summand has degree $jR+r=N$ on each cycle. In the second expression the degree is at most $j+R<N$. The common leading coefficients and $s<p$ give the strict inequality at the left.
+
+Thus each $f\circ g$ has degree at most one on each cycle. Its first difference is invariant and harmonic, hence a constant $u_g$. This is nonzero since $f\circ g$ is nonconstant. The function $f\circ g-u_g f$ is also invariant and harmonic, proving the theorem.
+\end{proof}
+
+\subsection{Orders that are products of two primes}\label{sec:sp}
+Let $s,p$ be odd primes and let a witness of order $sp$ have maximum degree at most $D$, with~\eqref{eq:chart}. Since the graph is connected, $D\ge1$, so $p>s$ and $p>2D$. If the side sizes are $x,y$ and mixed degrees are $a,b$, then
+\[
+                       x(a+b)=spb .
+\]
+Since $0<a+b<p$, both sizes are divisible by $p$. Write them as $mp,tp$ with $m+t=s$, hence $\gcd(m,t)=1$. Take an automorphism $P$ of order $p$ by Cauchy's theorem. A fixed vertex would have all its neighbours fixed since $D<p$, and by connectivity all vertices would be fixed. Thus $P$ has $s$ cycles of length $p$. We obtain the coordinate $f$ of Theorem~\ref{thm:coordinate}. Call $f^{-1}(z)$ a \emph{level}. Every cycle meets each level once, so each level has $m,t$ vertices in the two sides.
+
+\begin{corollary}\label{cor:regular}
+For odd primes $s,p$ and $p>2(2D+1)^s$ there is no regular witness of order $sp$ and degree at most $D$.
+\end{corollary}
+\begin{proof}
+In the notation of~\eqref{eq:balance} we have $k+tc=l+mc$. Combining this with $kl=mtc^2$ gives $k=mc$, $l=tc$. Indeed $k-mc=l-tc$ cannot be strictly positive or strictly negative. The total degree $sc$ is even and $s$ odd, so $c\ge2$ is even.
+
+On an internal edge $xy$ the difference $f(y)-f(x)$ cannot vanish. Otherwise every edge of this type would have both ends in one level, contradicting $k=mc$ or $l=tc$. The product of these nonzero differences over all ordered internal edges on the first side is unchanged when the edges are permuted by $g$. Each factor gains a multiplier $u_g$, so $u_g^{pcm^2}=1$. Similarly $u_g^{pct^2}=1$. As $u_g$ has order prime to $p$, coprimality gives $u_g^c=1$.
+
+The $c$th power of the difference is now constant on each edge type, even under reversal. From a fixed vertex, neighbours in a given side lie in at most $c$ levels, by counting roots of one polynomial of degree $c$. In the first side this permits $cm$ targets, exactly the required count. Similarly all $ct$ targets on the second side are forced. Thus two vertices on the same side and at the same level have identical rows. Such vertices exist since $m+t=s\ge3$. Their difference of unit vectors would be a nonzero null vector vanishing elsewhere.
+\end{proof}
+
+\section{Recovering cells from levels}\label{sec:recover}
+Let a witness of order $17p$ admit a coordinate $f$ with the affine transformation law of Theorem~\ref{thm:coordinate} and an automorphism $P$ of order $p$ increasing $f$ by one. Suppose $p>16^{16}$ is prime. Write $G$ for the full automorphism group, $H\le\F_p^\times$ for the group of slopes $u_g$, and $K$ for the kernel on levels. Let $P^i$ denote translation by $i$ along the $P$-cycles, for $i\in\F_p$. We do not assume $\langle P\rangle$ normal.
+
+\begin{lemma}[Recovery]\label{lem:recover}
+Suppose either
+\begin{enumerate}
+\item none of $3,4,5,7$ divides $p-1$, or
+\item $H\subseteq\{1,-1\}$.
+\end{enumerate}
+Then the $P$-cycles form a cell system. In fact any motion of one edge to another can be matched on its two ends by an automorphism normalizing $\langle P\rangle$.
+\end{lemma}
+
+We will first see why it suffices to compare pointwise stabilizers. Write $X_x=Kx$, a block contained in one level and one side. On either side the blocks have a common size by normality of $K$. That size divides the number $m$ or $t$ of vertices there per level. Since $\gcd(m,t)=1$, a pair of opposite blocks carries all possible edges or none, by the same coprime product argument as in Section~\ref{sec:restrictions}. For each vertex $x$ put
+\[
+ N_x=\{k\in K:k\text{ fixes }X_x\text{ pointwise}\}.
+\]
+These are normal subgroups of $K$ and $N_{gx}=g N_xg^{-1}$. We will prove
+\begin{equation}\label{eq:kernel}
+               N_x=N_y\quad\text{on every internal edge }xy .
+\end{equation}
+
+\subsection{A small permutation fact}
+\begin{lemma}\label{lem:letters}
+Let $L$ be transitive on at most sixteen letters and let $\alpha$ normalize $L$ and fix a letter $x$. If $\alpha^{143}=1$, then $\alpha$ preserves each orbit of $L_x$.
+\end{lemma}
+\begin{proof}
+It suffices to treat order $q=11$ or $13$, since $\alpha=\alpha^{66}\alpha^{78}$ and the factors have orders dividing $13,11$. If $\alpha$ moves an $L_x$-orbit to another one, $q$ orbits of the same size are permuted cyclically. They must be singletons. Thus $L_x$ fixes at least $q+1$ letters. So does every point stabilizer, by conjugacy. Any two such sets of fixed letters intersect. If $L_x$ fixes $z$ then $L_x\le L_z$ and the orders are the same, so all point stabilizers agree. The action is faithful, hence regular.
+
+Evaluation at $x$ now identifies $L$ with the letter set and conjugation by $\alpha$ with $\alpha$ itself. On $v\le16$ letters there is just one $q$-cycle, so the fixed subgroup has order $v-q$ dividing $v$. This gives $v=q+1$. All nonidentity elements are in one orbit and must have the same order, impossible by Cauchy's theorem for a group of order $12$ or $14$.
+\end{proof}
+
+\subsection{At most two partitions}
+Fix $x$ in one side and write $X=X_x$. For each internal neighbour $y$ of $x$ consider the partition $\Pi_y$ of $X$ into $N_y$-orbits. These partitions are $K$-invariant by normality. Each is determined by its part containing $x$, since $K$ is transitive on $X$. They are the same for neighbours in the same $K$-block.
+
+Under either hypothesis of Lemma~\ref{lem:recover} choose an odd $w$ coprime to $16!/143$ such that $u^w\in\{1,-1\}$ for all $u\in H$. Use $w=(p-1)/2$ in the first case and $w=1$ in the second. This works since $16!/143$ has just the prime factors $2,3,5,7$. Choose a positive $e\equiv1\bmod w$ divisible by $16!/143$.
+
+If $g$ fixes $x$ and $u_g^w=1$, then
+\begin{equation}\label{eq:keep}
+                            \Pi_{gy}=\Pi_y .
+\end{equation}
+Indeed $g^e$ has the same slope as $g$ and agrees with $g$ on the level of $x$ as a permutation of levels. Thus $g^e$ and $g$ differ by an element of $K$. On $X$ the permutation induced by $g^e$ normalizes the transitive group induced by $K$ and has order dividing $143$. Lemma~\ref{lem:letters} fixes every orbit of the point stabilizer on $X$ setwise. The part of $\Pi_y$ containing $x$ is a union of such orbits. It is preserved by $g^e$, which carries $\Pi_y$ to $\Pi_{g^e y}$. This proves~\eqref{eq:keep}.
+
+If no automorphism of slope $-1$ fixes $x$, every element of $G_x$ has $u_g^w=1$, since otherwise its $w$th power would have slope $-1$. There are at most two $G_x$-orbits on internal neighbours. Indeed the two possible orientations of a representative edge give at most two orbits on arcs. Hence at most two partitions occur.
+
+Suppose instead that a motion $\rho$ of slope $-1$ fixes $x$. We may assume $|X|>1$, since otherwise there is only one partition. We claim that $X$ is the whole part of this level in its side. Let $g$ preserve the level. Then $g^e$ induces there a permutation of order dividing $143$, so has the same property on the blocks there. There are at most $16/|X|<11$ blocks, each of size $|X|$. Thus $g^e$ fixes $X$ setwise. Its slope is $u_g$ or $-u_g$, so its action on levels agrees with that of $g$ or $g\rho$. Hence $gx\in X$. As any vertex of this side on the level is $gx$ for such a $g$, the claim follows. Translations give the same conclusion on all levels of that side.
+
+Now every occurring slope can be realized by a motion fixing $x$. Follow a motion of that slope by a translation bringing its image of $x$ to the original level, then adjust in $K$. For neighbours $y,z$ of $x$ the two differences $f(y)-f(x),f(z)-f(x)$ agree up to a slope and possibly a sign, by transitivity on unordered edges. We can supply the sign using $\rho$. Consequently some $g\in G_x$ sends $y$ into $X_z$. If $u_g^w=1$ then $\Pi_z=\Pi_y$. Otherwise $u_{g\rho}^w=1$ and $\Pi_z=\Pi_{\rho^{-1}y}$. This again gives at most two partitions.
+
+\subsection{A null vector on at most four vertices}
+Suppose~\eqref{eq:kernel} fails on an internal edge. It fails on every internal edge of that side by transitivity. The groups $N_x,N_y$ have equal order by conjugacy. Thus $N_y$ moves some point of $X$, and by normality and transitivity some member moves $x$. Choose representatives $y,z$ of the at most two partitions, allowing $y=z$, and take $a\in N_y$, $b\in N_z$ both moving $x$. Consider the vector
+\[
+                  v=\mathbf e_x-\mathbf e_{ax}-\mathbf e_{bx}
+                      +\mathbf e_{abx},
+\]
+where $\mathbf e_t$ is the unit vector at $t$. It is supported on $X$ and is nonzero at $x$.
+
+Every mixed row is constant on $X$. Each internal vertex $t$ adjacent to any vertex of $X$ lies in the $K$-block of some neighbour of $x$, by moving that vertex to $x$ in $K$. Its row on $X$ is constant on each part of $\Pi_t$, because $N_t$ fixes $t$. If $\Pi_t=\Pi_y$, the terms cancel in pairs $(x,ax)$ and $(bx,abx)$. If $\Pi_t=\Pi_z$, use $(x,bx)$ and $(ax,abx)$, since $aba^{-1}\in N_z$. All other rows vanish on $X$. This proves that $v$ is in the kernel, contradicting the nut condition and proving~\eqref{eq:kernel}.
+
+\subsection{Putting the motions together}
+\begin{proof}[Completion of the proof of Lemma~\ref{lem:recover}]
+Fix a motion $g$ carrying the specified edge to its image, and write $u=u_g$. All the motions
+\[
+                   g_i=P^{-ui}gP^i \qquad(i\in\F_p)
+\]
+have the same action on levels and therefore on $K$-blocks. Partition each side separately by equality of $N_x$. Call the parts classes in this paragraph. Each is a union of $K$-blocks, and all motions permute the classes. Internal edges stay in one class by~\eqref{eq:kernel}. Also
+\begin{equation}\label{eq:conj}
+                  g_i P^j=P^{uj}g_{i+j}.
+\end{equation}
+
+On a class $C$ preserved by $P$, all $g_i$ agree. To see this, restrict to one block in $C$. Its images are the same block for all $i$, and there are at most $16^{16}<p$ possible maps between the two blocks. Some $g_i,g_k$ with $i\ne k$ agree there. Their quotient $g_k^{-1}g_i$ belongs to $K$ and fixes that block pointwise, so fixes all of $C$. By~\eqref{eq:conj}, $g_{i+j},g_{k+j}$ agree on $C$ for all $j$, and the difference $i-k$ generates the additive group.
+
+Every other class has $p$ distinct translates. Choose a starting class $C$ in each such orbit, and use $g_{-j}$ on $P^j C$. On invariant classes use $g_0$. If the specified edge meets an orbit of classes, start at its endpoint class. This is consistent since internal edges stay within one class and mixed edges join the two sides.
+
+The assembled map $h$ is a permutation. Each block goes bijectively to its image under $g$. On each class one automorphism is used, so internal edges are preserved, and the full-or-empty property between opposite blocks preserves mixed edges. Hence $h$ is an automorphism. By~\eqref{eq:conj}, $hP^j=P^{uj}h$ on every class, and $h$ agrees with $g$ at the two specified ends. This proves the matching assertion. The normalizer is thus transitive on each edge type, hence on each side by mixed edges. It permutes the seventeen cycles of $P$.
+\end{proof}
+
+\begin{corollary}\label{cor:affine}
+If $p>16^{16}$ and a witness of order $17p$ admits the affine coordinate and the order-$p$ translation of this section, then $b(p)$ is finite, with no degree bound assumed. If none of $3,4,5,7$ divides $p-1$, the sizes are $4p,13p$ and the maximum degree is at least $26$.
+\end{corollary}
+\begin{proof}
+If one of $3,4,5,7$ divides $p-1$, finiteness is immediate. Otherwise apply Lemma~\ref{lem:recover}, Theorem~\ref{thm:cells} and the forced split after~\eqref{eq:44}.
+\end{proof}
+
+\section{The remaining slopes and the sharp degree bound}\label{sec:finish}
+Continue with a witness admitting the affine coordinate at $p>16^{16}$. Let $h=|H|$, so $h\mid p-1$.
+
+\begin{lemma}\label{lem:move}
+We have $h>2$. For the side of size $mp$ and internal valency $k$, at least one of the following conditions holds.
+\begin{enumerate}
+\item $k<m$, with $k\mid10$ if $m=11$.
+\item For some positive $u\mid m$,
+\begin{equation}\label{eq:move}
+                   hu\mid mk,\qquad mk\le 2hu^2.
+\end{equation}
+\end{enumerate}
+The same alternatives hold with $t,l$ in place of $m,k$.
+\end{lemma}
+\begin{proof}
+If $h\le2$, every slope is $1$ or $-1$. Lemma~\ref{lem:recover} gives cells, each meeting each level in just one vertex. The difference in $f$ between the ends of any internal edge is fixed up to sign on each side by edge transitivity. A vertex therefore sees at most two vertices in any particular cell on its own side. Thus $a,b$ in~\eqref{eq:loads} divide two. It follows that $mt\mid4rs$, contradicting~\eqref{eq:44}.
+
+If the internal edges on the first side stay within levels, the induced graph on that side of one level has $m$ vertices and degree $k<m$. Its level stabilizer is transitive on vertices and on unordered edges. When $m=11$ the prime-order argument in Lemma~\ref{lem:admissible} gives $k\mid10$. That argument did not require nonsingularity.
+
+Otherwise every such edge changes level. Fix an arc $(x,y)$ of this type. Its stabilizer in $G$ lies in $K$, since an affine map fixing two field elements is the identity. Also $|G:K|=ph$, since the induced group contains all translations and has slope group $H$. Thus the arc orbit has size $ph$ times the size of its $K$-orbit. Put $u=|X_x|=|X_y|$, a divisor of $m$. The $K$-orbit projects transitively with equal fibres onto $X_x$ and lies in $X_x\times X_y$. Hence its size is a multiple of $u$ and at most $u^2$. The $pmk$ arcs form one such $G$-orbit or two of equal size, interchanged by reversal. This proves~\eqref{eq:move}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degree}]
+Sufficiency follows from Theorem~\ref{thm:cells}. For necessity, take a witness satisfying the bound. Then $D\ge17$ by~\eqref{eq:cap} since the common divisor $g$ of the two sizes is $17$ or $p$. In particular~\eqref{eq:large} implies $p>16^{16}$. Section~\ref{sec:sp} supplies the coordinate and translation. Corollary~\ref{cor:affine} proves the assertion if $D\ge26$.
+
+Suppose then $D\le25$. As before, $c=1$ and we order the sides so $m\le k$. The following is the full parameter check for Lemma~\ref{lem:move}.
+\begin{enumerate}
+\item Take $1\le m\le16$, $t=17-m$ and $m\le k\le m+8$. Require $k\mid mt$, set $l=mt/k$, and keep $mk,tl$ both even. There are 17 tuples.
+\item For each divisor $h>2$ of $mk$, apply the two alternatives to both $(m,k)$ and $(t,l)$ with this same $h$. For the second alternative test all positive divisors $u$ of the size parameter on that side. Discard a tuple and $h$ if either side fails both alternatives.
+\item The number retained with $B(h,k+t)$ false is zero.
+\end{enumerate}
+This checks all possibilities because $k\ge m$ requires the second alternative on that side. To illustrate the need for the test at eleven, the sizes $6,11$ with $k=11$, $l=6$, $h=11$ pass the moving test on the first side. The second has $6<11$ but $6\nmid10$ and fails the moving test. Dropping the divisibility condition would leave this tuple at degree $22$. The calculation gives $B(p-1,D)$ since $h\mid p-1$ and $k+t\le D$.
+
+Finally consider Table~\ref{tab:progressions}. Its five residues
+\[
+ \begin{array}{c|ccccc}
+ p\bmod5460&19&41&239&443&5459\\ \hline
+ b(p)&18&20&24&26&\infty
+ \end{array}
+\]
+are coprime to $5460=4\cdot3\cdot5\cdot7\cdot13$.
+\tabcap{tab:progressions}{One progression for each degree and one where no fixed bound suffices.} Dirichlet's theorem gives arbitrarily large primes in each progression. In the first four take $D=b(p)-1$ in the necessity statement and use the matching construction. In the last progression choose any fixed $D$.
+\end{proof}
+
+\section*{Concluding remarks}
+The degree lower bound $b(p)$ holds already for any witness with the coordinate and translation of Section~\ref{sec:recover}, for $p>16^{16}$ prime. The cutoff~\eqref{eq:large} was used to supply this structure.
+
+For example, if $p\equiv-1\bmod5460$, $p>17$ and a witness of order $17p$ exists with maximum degree $D$, then $p\le2(2D+1)^{17}$. This is a lower bound on the degree of any such graph. The proof does not decide existence when the degree is allowed to grow without restriction.
+
+\section*{Verification}
+Lean~4.36.0 checks the classifications, the constructions, the prime-field coordinate, the recovery argument and the finite exclusions. The statements use real adjacency equations and all automorphisms on vertices and unordered edges. For a given graph, the cell condition asks for a partition and requires the automorphisms permuting its cells to realize every vertex and edge image. An equivalence with a presentation in coordinates lets us impose the degree bound on the same graph.
+
+In \texttt{problems/032-nut-graphs-order-17n} see \href{\paperlink/Statement.lean}{\texttt{Statement.lean}} for the theorem statements and \href{\paperlink/README.md}{\texttt{README.md}} for build instructions. Run \href{\paperlink/checks/verify.py}{\texttt{python3 checks/verify.py}} for the finite tables, graph examples and altered-rule checks. The source archive, including \href{\paperlink/formal/replay.py}{\texttt{formal/replay.py}}, is at
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-17n-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex developed the new constructions and proofs, wrote the Lean formalization and checking programs, ran the checks and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@article{bfp,
+  author = {Ba{\v{s}}i{\'c}, Nino and Fowler, Patrick W. and Pisanski, Toma{\v{z}}},
+  title = {Vertex and edge orbits in nut graphs},
+  journal = {Electronic Journal of Combinatorics},
+  volume = {31},
+  number = {2},
+  pages = {\#P2.38},
+  year = {2024},
+  doi = {10.37236/12619},
+  note = {\href{https://doi.org/10.37236/12619}{doi:10.37236/12619}}
+}
+
+@article{rs,
+  author = {Rozman, Ksenija and {\v{S}}parl, Primo{\v{z}}},
+  title = {On nut graphs with two vertex and three edge orbits},
+  journal = {Discussiones Mathematicae Graph Theory},
+  volume = {46},
+  number = {3},
+  pages = {795--817},
+  year = {2026},
+  doi = {10.7151/dmgt.2634},
+  eprint = {2508.17842v2},
+  archiveprefix = {arXiv},
+  note = {\href{https://doi.org/10.7151/dmgt.2634}{doi:10.7151/dmgt.2634}.
+          Preprint \href{https://arxiv.org/abs/2508.17842v2}{arXiv:2508.17842v2}}
+}
+
+@article{bd,
+  author = {Ba{\v{s}}i{\'c}, Nino and Damnjanovi{\'c}, Ivan},
+  title = {Nut graphs with a prescribed number of vertex and edge orbits},
+  journal = {Journal of Algebraic Combinatorics},
+  volume = {63},
+  number = {1},
+  year = {2026},
+  note = {Article 9. \href{https://doi.org/10.1007/s10801-025-01492-6}{doi:10.1007/s10801-025-01492-6}},
+  doi = {10.1007/s10801-025-01492-6}
+}
+
+
+@misc{nineteen,
+  author = {Valiyaparampil, Troy},
+  title = {Nut Graphs of Order {$19n$} with Two Vertex Orbits and Three Edge Orbits},
+  howpublished = {Project Lemma 006, \href{https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-19n-v1.0.5}{version 1.0.5}},
+  note = {\href{https://hexagonmath.org/2612.04558v1}{Hexagon 2612.04558v1}},
+  year = {2026}
+}
+
+@misc{sixtysix,
+  author = {Valiyaparampil, Troy},
+  title = {Nut Graphs with Two Vertex Orbits and Three Edge Orbits at 66 Prescribed Orders},
+  howpublished = {Project Lemma 029, \href{https://github.com/troytsv/project-lemma/releases/tag/nut-graph-orders-v1.0.0}{version 1.0.0}},
+  year = {2026}
+}
+@article{mueller,
+  author = {M{\"u}ller, Peter},
+  title = {Permutation groups of prime degree, a quick proof of {Burnside}'s theorem},
+  journal = {Archiv der Mathematik}, volume = {85}, number = {1}, pages = {15--17},
+  doi = {10.1007/s00013-005-1421-z},
+  note = {\href{https://doi.org/10.1007/s00013-005-1421-z}{doi:10.1007/s00013-005-1421-z}. Preprint \href{https://arxiv.org/abs/math/0310200v1}{arXiv:math/0310200v1}},
+  year = {2005}
+}
+
+@article{tt,
+  author = {Tessera, Romain and Tointon, Matthew C. H.},
+  title = {A finitary structure theorem for vertex-transitive graphs of polynomial growth},
+  journal = {Combinatorica}, volume = {41}, number = {2}, pages = {263--298},
+  doi = {10.1007/s00493-020-4295-6},
+  note = {\href{https://doi.org/10.1007/s00493-020-4295-6}{doi:10.1007/s00493-020-4295-6}. Preprint \href{https://arxiv.org/abs/1908.06044v3}{arXiv:1908.06044v3}},
+  year = {2021}
+}
+
+
+===== End of source =====
