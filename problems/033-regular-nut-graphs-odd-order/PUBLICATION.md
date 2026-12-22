@@ -40,3 +40,19 @@ The two step parameters determine distinct classes for fixed auxiliary data. The
 The clean replay uses Lean 4.36.0 and the [pinned libraries](formal/lake-manifest.json). Every project module is rebuilt from the source ZIP in a fresh directory. The complete declaration audit permits only `Classical.choice`, `Quot.sound` and `propext`. The replay compares all 41 theorem types to the statement sheet and inventory. It also requires every [altered statement](formal/changed-types.json) to fail for the specified reason.
 
 The separate graph checks cover nine positive examples and three rejected choices. The PDF checks include both text readers and a reading of the edges in Figure 1. See the reproduction guide for commands. Other AI readers from the same model family checked the argument in a prepublication draft and the specifications. This is an AI-assisted preprint without independent human peer review.
+
+## Release verification
+
+[Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/regular-nut-graphs-odd-order-v1.0.0) appeared on GitHub on 22 December 2026 UTC. The manuscript is dated 21 December 2026. The [verification workflow](https://github.com/troytsv/project-lemma/blob/3cf1577a35c2fef83747850deab053aadf9336ac/.github/workflows/regular-nut-graphs-odd-order.yml) [passed on its first attempt](https://github.com/troytsv/project-lemma/actions/runs/50956068930/attempts/1) at [`3cf1577a35c2`](https://github.com/troytsv/project-lemma/commit/3cf1577a35c2fef83747850deab053aadf9336ac). The separate checks of the statement inventories on [main](https://github.com/troytsv/project-lemma/actions/runs/50956069564/attempts/1) and on [the tag](https://github.com/troytsv/project-lemma/actions/runs/50956830247/attempts/1) passed.
+
+- The [graph and reader checks](https://github.com/troytsv/project-lemma/actions/runs/50956068930/job/157306961814) confirmed the examples, the arithmetic, the figure and the printed statements. The [manuscript job](https://github.com/troytsv/project-lemma/actions/runs/50956068930/job/157307108275) rebuilt the paper and bibliography.
+- The [Lean job](https://github.com/troytsv/project-lemma/actions/runs/50956068930/job/157307833734) rebuilt all ten project modules from the exact source ZIP, audited 1,098 kernel declarations, confirmed all 41 theorem types and rejected the 41 altered types at the intended comparisons.
+- The [archive verifier](checks/audit_exact_archive.py) matched all 184 members to the tagged Git tree and checked that the proof record identifies the ZIP. All three anonymous downloads matched the draft files and the verified build byte for byte. [Delivery record](../../editions/receipts/033-regular-nut-graphs-odd-order/v1.0.0.github.release/outcome.json)
+
+| Download | SHA-256 |
+| --- | --- |
+| [Paper](https://github.com/troytsv/project-lemma/releases/download/regular-nut-graphs-odd-order-v1.0.0/regular-nut-graphs-odd-order-v1.0.0.pdf) | `477db9b5875dabe796a15fbd23b1978fff62c5e54f720c3f2ea5c2bd409ca375` |
+| [Source archive](https://github.com/troytsv/project-lemma/releases/download/regular-nut-graphs-odd-order-v1.0.0/regular-nut-graphs-odd-order-v1.0.0-sources.zip) | `06a32d464b744bd2d1d62285dbfcb5fd7790a6400dadf7a2f5ea01d4c663b527` |
+| [Checksums](https://github.com/troytsv/project-lemma/releases/download/regular-nut-graphs-odd-order-v1.0.0/SHA256SUMS.txt) | `c721e02a8fadd2bd48ec0e702a1957a01b09875f265b00580e3b9efca492cc2e` |
+
+[Contributions, p. 11](paper/paper.pdf#page=11) · [AI disclosure](../../AI_DISCLOSURE.md) · [Licensing](../../LICENSING.md)

@@ -350,6 +350,7 @@ READ_NEXT = {
     "028": ("019", "Six-point deletion over the integers and prime fields"),
     "029": ("006", "The earlier 19n construction for odd n ≥ 3"),
     "032": ("029", "A 2,839-vertex example that cannot have the 17 cells"),
+    "033": ("032", "Sharp maximum degree bounds for order 17p under a partition condition"),
 }
 
 
@@ -373,6 +374,11 @@ def reading_links(folder, revision, paths, current=False):
         links.append('<a href="../032/">Why no 2,839-vertex example admits the required 17 cells (Paper 032)</a>')
     if number == "032":
         links.append('<a href="../006/">The 19n construction for odd n ≥ 3 (Paper 006)</a>')
+    if number in {"006", "029", "032"}:
+        links.append('<a href="../033/">The least regular degree at almost every odd order (Paper 033)</a>')
+    if number == "033":
+        links.append('<a href="../006/">The 19n construction for odd n ≥ 3 (Paper 006)</a>')
+        links.append('<a href="../029/">Examples at 66 specified orders (Paper 029)</a>')
     if number == "019":
         links.append('<a href="../028/">Sharp erasure bounds for seven progression-free integers (Paper 028)</a>')
     if number in {"003", "004", "019"}:
