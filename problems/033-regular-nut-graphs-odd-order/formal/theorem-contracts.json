@@ -1,0 +1,213 @@
+{
+  "imports": [
+    "NutDegreeSpec",
+    "NutDegreeLaw"
+  ],
+  "claims": [
+    {
+      "id": "necessary",
+      "theorem": "NutDensity.necessary",
+      "type": "∀ {n d : ℕ}, Odd n → DegreeSpec.existsAt n d → DegreeSpec.arithmetic n d"
+    },
+    {
+      "id": "minimum-bound",
+      "theorem": "NutDensity.degree_lower",
+      "type": "∀ {n d : ℕ}, Odd n → DegreeSpec.existsAt n d → 2*n.minFac ≤ d"
+    },
+    {
+      "id": "no-diagonal",
+      "theorem": "NutDensity.regular_not_diagonal",
+      "type": "∀ {W : Type} [Fintype W] {G : SimpleGraph W} {d : ℕ},\n  Odd (Fintype.card W) → DegreeSpec.nut G → DegreeSpec.vertices G →\n  DegreeSpec.allDegree G d → 0 < d →\n  ¬ ∃ (I : Type) (label : W → I) (part : W → Fin 2),\n    (∀ v w, part v = part w → ∃ f : G ≃g G, f v = w) ∧\n    ∀ v w, part v ≠ part w → (G.Adj v w ↔ label v = label w)"
+    },
+    {
+      "id": "odd-grid",
+      "theorem": "NutDensity.Grid.construct",
+      "type": "∀ {q r : ℕ}, 3 ≤ q → 3 ≤ r → Odd q → Odd r → DegreeSpec.existsAt (3*(q*r)) 6"
+    },
+    {
+      "id": "through-eight",
+      "theorem": "NutDensity.spectrum",
+      "type": "∀ {n d : ℕ}, Odd n → d ≤ 8 →\n  (DegreeSpec.existsAt n d ↔ d=6 ∧ ∃ m : ℕ, n=3*m ∧ Odd m ∧ 3 ≤ m ∧ ¬ Nat.Prime m)"
+    },
+    {
+      "id": "degree-list",
+      "theorem": "NutDensity.possible_degrees",
+      "type": "∀ d : ℕ, (∃ n, Odd n ∧ DegreeSpec.existsAt n d) ↔\n  ∃ h B : ℕ, 3 ≤ h ∧ Odd h ∧ 0 < B ∧ d = 2*h*B"
+    },
+    {
+      "id": "horizons",
+      "theorem": "NutDensity.prescriptions",
+      "type": "∀ D : ℕ, DegreeSpec.typical (fun c n =>\n  ∀ d ≤ D, DegreeSpec.arithmetic n d ↔ DegreeSpec.atLeast n d (c*(n:ℝ)^2))"
+    },
+    {
+      "id": "least-degree",
+      "theorem": "NutDensity.least_degree",
+      "type": "DegreeSpec.typical (fun c n => DegreeSpec.atLeast n (2*n.minFac) (c*(n:ℝ)^2) ∧\n  ∀ d, DegreeSpec.existsAt n d → 2*n.minFac ≤ d)"
+    },
+    {
+      "id": "many-degrees",
+      "theorem": "NutDensity.typical_rich",
+      "type": "∀ k L : ℕ, DegreeSpec.typical (fun c n =>\n  ∃ S : Finset ℕ, S.card=k ∧ ∀ d ∈ S, L < d ∧ DegreeSpec.atLeast n d (c*(n:ℝ)^2))"
+    },
+    {
+      "id": "simultaneous",
+      "theorem": "NutDensity.simultaneous_degrees",
+      "type": "∀ D k L : ℕ, DegreeSpec.typical (fun c n =>\n  DegreeSpec.together D k L n (c*(n:ℝ)^2))"
+    },
+    {
+      "id": "subquadratic",
+      "theorem": "NutDensity.subquadratic",
+      "type": "∀ (D k L : ℕ) (f : ℕ → ℕ),\n  (∀ c : ℝ, 0 < c → ∃ M : ℕ, ∀ n ≥ M, (f n:ℝ) ≤ c*(n:ℝ)^2) →\n  DegreeSpec.almost (fun n => DegreeSpec.together D k L n (f n))"
+    },
+    {
+      "id": "odd-orders",
+      "theorem": "NutDensity.odd_orders",
+      "type": "DegreeSpec.almost (fun n =>\n  ∃ (V : Type) (_ : Fintype V), Fintype.card V = n ∧\n    ∃ G : SimpleGraph V, DegreeSpec.nut G ∧ DegreeSpec.vertices G ∧ DegreeSpec.edges G)"
+    },
+    {
+      "id": "degree-density",
+      "theorem": "NutDensity.degree_density",
+      "type": "∀ {d : ℕ}, 0 < d → Even d →\n  DegreeSpec.onOdd (fun n => DegreeSpec.existsAt n d) (1-2*(d.totient:ℝ)/d)"
+    },
+    {
+      "id": "least-almost",
+      "theorem": "NutDensity.minimum_almost",
+      "type": "DegreeSpec.almost (fun n => DegreeSpec.minimum (2*n.minFac) n)"
+    },
+    {
+      "id": "minimum-tail",
+      "theorem": "NutDensity.cutoff_tail",
+      "type": "∀ D : ℕ, 2 ≤ D → DegreeSpec.onOdd (fun n => ¬DegreeSpec.below (2*D) n)\n  (2*(D.factorial.totient:ℝ) / D.factorial)"
+    },
+    {
+      "id": "minimum-distribution",
+      "theorem": "NutDensity.cutoff_density",
+      "type": "∀ D : ℕ, 2 ≤ D → DegreeSpec.onOdd (DegreeSpec.below (2*D))\n  (1-2*(D.factorial.totient:ℝ) / D.factorial)"
+    },
+    {
+      "id": "prime-multiples",
+      "theorem": "NutDensity.prime_multiples",
+      "type": "∀ {p : ℕ}, Nat.Prime p → Odd p →\n  DegreeSpec.onOdd (fun n => DegreeSpec.minimum (2*p) (p*n))\n    (2*((p-1).factorial.totient:ℝ) / (p-1).factorial)"
+    },
+    {
+      "id": "seventeen-minimum",
+      "theorem": "NutDensity.seventeen_density",
+      "type": "DegreeSpec.onOdd (fun n => DegreeSpec.minimum 34 (17*n)) (384/1001)"
+    },
+    {
+      "id": "fixed-multiple",
+      "theorem": "NutDensity.along_multiples",
+      "type": "∀ {h : ℕ}, Odd h → 3 ≤ h → ∀ {B : ℕ}, 0 < B →\n  DegreeSpec.typical (fun c n => DegreeSpec.atLeast (h*n) (2*h*B) (c*(↑(h*n):ℝ)^2))"
+    },
+    {
+      "id": "seventeen-family",
+      "theorem": "NutDensity.seventeen_family",
+      "type": "DegreeSpec.typical (fun c n => DegreeSpec.atLeast (17*n) 34 (c*(↑(17*n):ℝ)^2))"
+    },
+    {
+      "id": "finite-patterns",
+      "theorem": "NutDensity.pattern_law",
+      "type": "∀ {J : Type} [Fintype J] (D : ℕ) (a b : J → ℕ), (∀ j, 0 < b j) →\n  ∀ test : (J → ℕ → Prop) → Prop,\n    DegreeSpec.frequency (fun i => test (DegreeSpec.table DegreeSpec.existsAt D a b i))\n      (((@Finset.filter ℕ (fun i =>\n        test (DegreeSpec.table DegreeSpec.arithmetic D a b i)) (fun _ => Classical.propDecidable _) (Finset.range D.factorial)).card : ℝ) / D.factorial)"
+    },
+    {
+      "id": "consecutive-odds",
+      "theorem": "NutDensity.adjacent_ten",
+      "type": "DegreeSpec.frequency (fun i =>\n  DegreeSpec.below 10 (2*i+1) ∧ DegreeSpec.below 10 (2*i+3)) (2/15)"
+    },
+    {
+      "id": "seventeen-count",
+      "theorem": "NutDensity.seventeen_count",
+      "type": "∀ r : ℕ, Odd r → 5 ≤ r → DegreeSpec.atLeast (289*r) 34 (DegreeSpec.formula r)"
+    },
+    {
+      "id": "seventeen-square",
+      "theorem": "NutDensity.seventeen_square",
+      "type": "∀ r : ℕ, Odd r → 5 ≤ r → DegreeSpec.atLeast (289*r) 34 ((r:ℝ)^2/40)"
+    },
+    {
+      "id": "order-1445",
+      "theorem": "NutDensity.order_1445",
+      "type": "DegreeSpec.atLeast 1445 34 3"
+    },
+    {
+      "id": "prime-supply",
+      "theorem": "NutDensity.large_primes",
+      "type": "∀ (q L : ℕ) [NeZero q] (A : ℝ), ∃ S : Finset ℕ,\n  (∀ p ∈ S, Nat.Prime p ∧ L < p ∧ q ∣ p-1) ∧ A < ∑ p ∈ S, (p:ℝ)⁻¹"
+    },
+    {
+      "id": "slope-count",
+      "theorem": "NutDensity.exact_choices",
+      "type": "∀ r : ℕ, Odd r → ((DegreeSpec.pairs r).card : ℝ) = DegreeSpec.formula r"
+    },
+    {
+      "id": "slope-bound",
+      "theorem": "NutDensity.lower_choices",
+      "type": "∀ r : ℕ, Odd r → ((r:ℝ)-1)*(r-3)/12 ≤ ((DegreeSpec.pairs r).card : ℝ)"
+    },
+    {
+      "id": "fortieth",
+      "theorem": "NutDensity.usable_choices",
+      "type": "∀ r : ℕ, Odd r → 5 ≤ r → (r:ℝ)^2/40 ≤ ((DegreeSpec.pairs r).card : ℝ)"
+    },
+    {
+      "id": "two-coordinates",
+      "theorem": "NutDensity.counted",
+      "type": "∀ {h q r : ℕ}, 5 ≤ h → Odd h → Nat.Prime q → h-1 ∣ q-1 → Odd r → 5 ≤ r →\n  DegreeSpec.atLeast (h*q*r) (2*h) (DegreeSpec.formula r)"
+    },
+    {
+      "id": "lower-unlifted",
+      "theorem": "NutDensity.abundance",
+      "type": "∀ {h q r : ℕ}, 5 ≤ h → Odd h → Nat.Prime q → h-1 ∣ q-1 → Odd r → 5 ≤ r →\n  DegreeSpec.atLeast (h*q*r) (2*h) ((r:ℝ)^2/40)"
+    },
+    {
+      "id": "three-coordinates",
+      "theorem": "NutDensity.Lift.counted",
+      "type": "∀ {h B q w r : ℕ}, 3 ≤ h → Odd h → 0 < B → Nat.Prime q → Nat.Prime w →\n  h < q → 8*B^2 < w → h-1 ∣ q-1 → B ∣ w-1 → Nat.Coprime q (r*w) →\n  Nat.Coprime w r → Odd r → 5 ≤ r → DegreeSpec.atLeast (h*q*w*r) (2*h*B) (DegreeSpec.formula r)"
+    },
+    {
+      "id": "lower-lifted",
+      "theorem": "NutDensity.Lift.abundance",
+      "type": "∀ {h B q w r : ℕ}, 3 ≤ h → Odd h → 0 < B → Nat.Prime q → Nat.Prime w →\n  h < q → 8*B^2 < w → h-1 ∣ q-1 → B ∣ w-1 → Nat.Coprime q (r*w) →\n  Nat.Coprime w r → Odd r → 5 ≤ r → DegreeSpec.atLeast (h*q*w*r) (2*h*B) ((r:ℝ)^2/40)"
+    },
+    {
+      "id": "label-block",
+      "theorem": "NutDensity.frame",
+      "type": "∀ {p x : ℕ} [Fact p.Prime], 0 < x → Even x → x ∣ p-1 → Nonempty (NutDensity.Frame p x)"
+    },
+    {
+      "id": "field-steps",
+      "theorem": "NutDensity.Lift.make_cosets",
+      "type": "∀ {w B : ℕ} [Fact w.Prime], 0 < B → 8*B^2 < w → B ∣ w-1 →\n  Nonempty (NutDensity.Lift.Cosets w B)"
+    },
+    {
+      "id": "test-two",
+      "theorem": "NutDensity.exact_test",
+      "type": "∀ {q r x : ℕ} [NeZero q] [NeZero r] (F : NutDensity.Frame q x)\n  (P : NutDensity.Slopes r) [Fact q.Prime], Odd q → Odd r → 3 ≤ x →\n    (DegreeSpec.nut (NutDensity.net F P) ↔ DegreeSpec.permitted r P.t P.b)"
+    },
+    {
+      "id": "witness-two",
+      "theorem": "NutDensity.realized_frame",
+      "type": "∀ {q r x : ℕ} [NeZero q] [NeZero r] (F : NutDensity.Frame q x)\n  (P : NutDensity.Slopes r) [Fact q.Prime], Odd q → Odd r → Even x → 3 ≤ x →\n    DegreeSpec.permitted r P.t P.b → DegreeSpec.valid (NutDensity.net F P) (2*(x+1))"
+    },
+    {
+      "id": "recover-two",
+      "theorem": "NutDensity.rigid",
+      "type": "∀ {q r x : ℕ} [NeZero q] [NeZero r] {F : NutDensity.Frame q x}\n  {P Q : NutDensity.Slopes r} [Fact q.Prime], 3 ≤ x → Odd r →\n  DegreeSpec.nut (NutDensity.net F P) → (NutDensity.net F P ≃g NutDensity.net F Q) → P=Q"
+    },
+    {
+      "id": "test-three",
+      "theorem": "NutDensity.Lift.exact_test",
+      "type": "∀ {q r w x B : ℕ} [NeZero q] [NeZero r] [NeZero w] (F : NutDensity.Frame q x) (C : NutDensity.Lift.Cosets w B) (P : NutDensity.Slopes r)\n  [Fact q.Prime] [Fact w.Prime], NutDensity.Lift.Bounds q r w x B →\n    (DegreeSpec.nut (NutDensity.Lift.graph F C P) ↔ DegreeSpec.permitted r P.t P.b)"
+    },
+    {
+      "id": "witness-three",
+      "theorem": "NutDensity.Lift.realized",
+      "type": "∀ {q r w x B : ℕ} [NeZero q] [NeZero r] [Fact w.Prime] (F : NutDensity.Frame q x) (C : NutDensity.Lift.Cosets w B) (P : NutDensity.Slopes r)\n  [Fact q.Prime], NutDensity.Lift.Bounds q r w x B →\n    DegreeSpec.permitted r P.t P.b → DegreeSpec.valid (NutDensity.Lift.graph F C P) (2*(x+1)*B)"
+    },
+    {
+      "id": "recover-three",
+      "theorem": "NutDensity.Lift.rigid",
+      "type": "∀ {r w q x B : ℕ} [NeZero r] [NeZero q] [NeZero w] [Fact q.Prime]\n  {F : NutDensity.Frame q x} {C : NutDensity.Lift.Cosets w B} {P Q : NutDensity.Slopes r},\n  NutDensity.Lift.Bounds q r w x B → 5 ≤ r → DegreeSpec.nut (NutDensity.Lift.graph F C P) →\n  (NutDensity.Lift.graph F C P ≃g NutDensity.Lift.graph F C Q) → P=Q"
+    }
+  ]
+}
