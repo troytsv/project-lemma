@@ -7,10 +7,10 @@ public import Mathlib.Tactic
 namespace SurviveSeven
 open Finset
 
-private def out (q : ℤ × ℤ) : ℤ := 2*q.1-q.2
-private def vals (A : Finset ℤ) := (A ×ˢ A).image out
-private def pairs (A : Finset ℤ) (r : ℤ) := (A ×ˢ A).filter fun q => out q = r
-private def live (A : Finset ℤ) (r : ℤ) := A.filter fun z => r ∈ vals (A.erase z)
+def out (q : ℤ × ℤ) : ℤ := 2*q.1-q.2
+def vals (A : Finset ℤ) := (A ×ˢ A).image out
+def pairs (A : Finset ℤ) (r : ℤ) := (A ×ˢ A).filter fun q => out q = r
+def live (A : Finset ℤ) (r : ℤ) := A.filter fun z => r ∈ vals (A.erase z)
 
 /-- Count all ordered pairs, including the diagonal. If r has exactly one
 representation, its two arguments both matter, except for a diagonal pair. -/

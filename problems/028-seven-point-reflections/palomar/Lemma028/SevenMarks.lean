@@ -27,7 +27,7 @@ private theorem align_pair {α : Type} [DecidableEq α] {a b c d : α} (hne : c 
   · exact Or.inr ⟨hc, hd⟩
   · exact (hne (hc.trans hd.symm)).elim
 
-private def value (q : ℤ × ℤ) := 2*q.1-q.2
+def value (q : ℤ × ℤ) := 2*q.1-q.2
 
 theorem demand {A : Finset ℤ} (hp : Pressure A) (D : Finset Comparison) (size : D.card ≤ 3) :
     ∃ a b x y c d, Fork A a b x y c d ∧ mark a b c d ∉ D ∧ mark x y c d ∉ D := by

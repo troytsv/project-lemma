@@ -54,7 +54,7 @@ def firstData : Fin 45 → Row := ![
   ⟨1, 128, 4194304, 2097152⟩
 ]
 
-private def pairData0 : List PairVote := [
+def pairData0 : List PairVote := [
   .sign 0,
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2097152, 4194304, 8388608, (-65793)⟩,
@@ -101,7 +101,7 @@ private def pairData0 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2129920, 4259840, (-514), (-257)⟩
 ]
 
-private def pairData1 : List PairVote := [
+def pairData1 : List PairVote := [
   .sign 0,
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨4178048, (-32769), 8388865, (-65538)⟩,
@@ -147,7 +147,7 @@ private def pairData1 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨3, 8, (-2), (-1)⟩
 ]
 
-private def pairData2 : List PairVote := [
+def pairData2 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨4177792, 32769, 8388353, (-65538)⟩,
   .sign 0,
   .sign 0,
@@ -192,7 +192,7 @@ private def pairData2 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2129536, 4259843, (-514), (-257)⟩
 ]
 
-private def pairData3 : List PairVote := [
+def pairData3 : List PairVote := [
   .sign 0,
   .witness ⟨1, 0, 1, 1⟩ ⟨3, (-7), (-1), (-2)⟩,
   .sign 0,
@@ -236,7 +236,7 @@ private def pairData3 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-3), 8, 2, 1⟩
 ]
 
-private def pairData4 : List PairVote := [
+def pairData4 : List PairVote := [
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2097280), 32769, (-4194560), 32769⟩,
   .sign 0,
@@ -279,7 +279,7 @@ private def pairData4 : List PairVote := [
   .witness ⟨1, 0, 1, 0⟩ ⟨(-2), 7, 2, 1⟩
 ]
 
-private def pairData5 : List PairVote := [
+def pairData5 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2097280), 8421377, (-4194560), 32257⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2081024), 8388610, (-4194305), 32257⟩,
   .witness ⟨1, 0, 1, 1⟩ ⟨(-5), 7, 4, 1⟩,
@@ -321,7 +321,7 @@ private def pairData5 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-3), 5, 2, 1⟩
 ]
 
-private def pairData6 : List PairVote := [
+def pairData6 : List PairVote := [
   .sign 0,
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨4194432, (-32769), 8388864, (-65538)⟩,
@@ -362,7 +362,7 @@ private def pairData6 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-256), 4259842, (-512), (-256)⟩
 ]
 
-private def pairData7 : List PairVote := [
+def pairData7 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨4161408, 32769, 8388354, (-65538)⟩,
   .sign 0,
   .sign 0,
@@ -402,7 +402,7 @@ private def pairData7 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-384), 4259843, (-512), (-256)⟩
 ]
 
-private def pairData8 : List PairVote := [
+def pairData8 : List PairVote := [
   .sign 0,
   .witness ⟨1, 0, 0, 1⟩ ⟨4, (-5), (-2), (-4)⟩,
   .witness ⟨1, 0, 1, 1⟩ ⟨2, (-5), (-6), 4⟩,
@@ -441,7 +441,7 @@ private def pairData8 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4260096), 4259842, (-508), (-254)⟩
 ]
 
-private def pairData9 : List PairVote := [
+def pairData9 : List PairVote := [
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨32896, (-4194305), (-8388610), 65792⟩,
   .sign 0,
@@ -479,7 +479,7 @@ private def pairData9 : List PairVote := [
   .witness ⟨0, 1, 0, 1⟩ ⟨(-5), 2, (-4), (-2)⟩
 ]
 
-private def pairData10 : List PairVote := [
+def pairData10 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨32640, 4194305, (-8388610), 65280⟩,
   .sign 0,
   .sign 0,
@@ -516,7 +516,7 @@ private def pairData10 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4259712), 4259839, (-508), (-254)⟩
 ]
 
-private def pairData11 : List PairVote := [
+def pairData11 : List PairVote := [
   .sign 0,
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-32768), (-16384), 8388738, (-65536)⟩,
@@ -552,7 +552,7 @@ private def pairData11 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-128), 4259841, (-512), (-256)⟩
 ]
 
-private def pairData12 : List PairVote := [
+def pairData12 : List PairVote := [
   .sign 0,
   .witness ⟨1, 0, 1, 1⟩ ⟨(-2), (-1), 8, (-6)⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4210816), 4177921, 8388737, (-65790)⟩,
@@ -587,7 +587,7 @@ private def pairData12 : List PairVote := [
   .witness ⟨1, 0, 1, 0⟩ ⟨(-4), 5, 4, 2⟩
 ]
 
-private def pairData13 : List PairVote := [
+def pairData13 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-6), (-3), 8, (-2)⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-8405120), (-16383), 8388737, (-65532)⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-8372608), (-49149), 8388991, (-65532)⟩,
@@ -621,7 +621,7 @@ private def pairData13 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4259456), 4259837, (-508), (-254)⟩
 ]
 
-private def pairData14 : List PairVote := [
+def pairData14 : List PairVote := [
   .sign 0,
   .sign 0,
   .sign 0,
@@ -654,7 +654,7 @@ private def pairData14 : List PairVote := [
   .witness ⟨1, 1, 0, 1⟩ ⟨(-2), (-1), 6, 3⟩
 ]
 
-private def pairData15 : List PairVote := [
+def pairData15 : List PairVote := [
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨8388608, 6291456, (-2097152), 15996⟩,
   .sign 0,
@@ -686,7 +686,7 @@ private def pairData15 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2130176), (-2129918), 258, 129⟩
 ]
 
-private def pairData16 : List PairVote := [
+def pairData16 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨8356096, 6275070, (-2097022), 15996⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨6275328, 6275070, 129, (-387)⟩,
   .sign 0,
@@ -717,7 +717,7 @@ private def pairData16 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2130304), (-2129917), 258, 129⟩
 ]
 
-private def pairData17 : List PairVote := [
+def pairData17 : List PairVote := [
   .sign 0,
   .sign 0,
   .sign 0,
@@ -747,7 +747,7 @@ private def pairData17 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-6), (-7), 4, 2⟩
 ]
 
-private def pairData18 : List PairVote := [
+def pairData18 : List PairVote := [
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4226560), (-32772), (-2096894), 16386⟩,
   .sign 0,
@@ -776,7 +776,7 @@ private def pairData18 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-3), (-7), 2, 1⟩
 ]
 
-private def pairData19 : List PairVote := [
+def pairData19 : List PairVote := [
   .witness ⟨1, 0, 1, 0⟩ ⟨(-4), (-7), 4, 1⟩,
   .witness ⟨1, 0, 1, 0⟩ ⟨(-3), (-7), 3, (-1)⟩,
   .sign 0,
@@ -804,7 +804,7 @@ private def pairData19 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2129792), (-2129921), 258, 129⟩
 ]
 
-private def pairData20 : List PairVote := [
+def pairData20 : List PairVote := [
   .sign 0,
   .sign 0,
   .witness ⟨1, 1, 0, 1⟩ ⟨(-4), (-3), (-6), 7⟩,
@@ -831,7 +831,7 @@ private def pairData20 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-6), (-9), 4, 2⟩
 ]
 
-private def pairData21 : List PairVote := [
+def pairData21 : List PairVote := [
   .sign 0,
   .witness ⟨1, 0, 0, 1⟩ ⟨(-5), (-3), (-6), 5⟩,
   .witness ⟨1, 0, 0, 1⟩ ⟨(-5), (-1), (-7), 5⟩,
@@ -857,7 +857,7 @@ private def pairData21 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2129152), (-2129926), 258, 129⟩
 ]
 
-private def pairData22 : List PairVote := [
+def pairData22 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-6225664), (-2097154), (-4194308), 32899⟩,
   .witness ⟨1, 0, 1, 1⟩ ⟨2, (-1), (-7), 5⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2015616), 2113539, (-4194437), 32641⟩,
@@ -882,7 +882,7 @@ private def pairData22 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-3), (-7), 2, 1⟩
 ]
 
-private def pairData23 : List PairVote := [
+def pairData23 : List PairVote := [
   .sign 1,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨8421504, (-1), (-2), (-4)⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨4227200, (-1), (-2), (-2)⟩,
@@ -906,7 +906,7 @@ private def pairData23 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4260096), 2, 4, 2⟩
 ]
 
-private def pairData24 : List PairVote := [
+def pairData24 : List PairVote := [
   .sign 1,
   .sign 1,
   .sign 1,
@@ -929,7 +929,7 @@ private def pairData24 : List PairVote := [
   .witness ⟨1, 1, 0, 1⟩ ⟨(-5), 3, 4, 2⟩
 ]
 
-private def pairData25 : List PairVote := [
+def pairData25 : List PairVote := [
   .sign 1,
   .sign 1,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨8388864, (-2113538), 4194432, (-32644)⟩,
@@ -951,7 +951,7 @@ private def pairData25 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4259712), (-1), 4, 2⟩
 ]
 
-private def pairData26 : List PairVote := [
+def pairData26 : List PairVote := [
   .sign 1,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨8388864, (-16386), 4194432, (-32772)⟩,
   .witness ⟨1, 0, 1, 1⟩ ⟨5, (-3), 1, (-6)⟩,
@@ -972,7 +972,7 @@ private def pairData26 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-6), 1, 4, 2⟩
 ]
 
-private def pairData27 : List PairVote := [
+def pairData27 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨4, (-5), 2, (-6)⟩,
   .witness ⟨1, 0, 1, 1⟩ ⟨7, (-5), 1, (-8)⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨8437632, (-4210687), 4194429, (-32516)⟩,
@@ -992,7 +992,7 @@ private def pairData27 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4259456), (-3), 4, 2⟩
 ]
 
-private def pairData28 : List PairVote := [
+def pairData28 : List PairVote := [
   .sign 0,
   .sign 0,
   .sign 0,
@@ -1011,7 +1011,7 @@ private def pairData28 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨512, (-2129924), 256, 128⟩
 ]
 
-private def pairData29 : List PairVote := [
+def pairData29 : List PairVote := [
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4161024), (-32772), (-2096898), 16386⟩,
   .sign 0,
@@ -1029,7 +1029,7 @@ private def pairData29 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨3, (-7), (-2), (-1)⟩
 ]
 
-private def pairData30 : List PairVote := [
+def pairData30 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-4161024), 2047996, (-2096770), 16258⟩,
   .witness ⟨1, 0, 1, 0⟩ ⟨3, (-7), (-3), 1⟩,
   .sign 0,
@@ -1046,7 +1046,7 @@ private def pairData30 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2130048, (-2129921), 254, 127⟩
 ]
 
-private def pairData31 : List PairVote := [
+def pairData31 : List PairVote := [
   .sign 0,
   .sign 0,
   .witness ⟨1, 0, 0, 1⟩ ⟨2, 6, 3, (-2)⟩,
@@ -1062,7 +1062,7 @@ private def pairData31 : List PairVote := [
   .witness ⟨0, 1, 0, 1⟩ ⟨6, (-1), 2, 1⟩
 ]
 
-private def pairData32 : List PairVote := [
+def pairData32 : List PairVote := [
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-33280), 4194308, 2097154, (-16640)⟩,
   .witness ⟨1, 0, 0, 1⟩ ⟨1, 5, 4, (-1)⟩,
@@ -1077,7 +1077,7 @@ private def pairData32 : List PairVote := [
   .witness ⟨0, 1, 0, 1⟩ ⟨7, (-1), 2, 1⟩
 ]
 
-private def pairData33 : List PairVote := [
+def pairData33 : List PairVote := [
   .witness ⟨1, 0, 0, 1⟩ ⟨(-1), 6, 3, 1⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-49536), 2113539, 2097027, (-16512)⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2097408), 4161538, 2097408, (-16639)⟩,
@@ -1091,7 +1091,7 @@ private def pairData33 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨3, (-7), (-2), (-1)⟩
 ]
 
-private def pairData34 : List PairVote := [
+def pairData34 : List PairVote := [
   .sign 1,
   .sign 1,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2130432, (-4), (-2), (-1)⟩,
@@ -1104,7 +1104,7 @@ private def pairData34 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2130432, (-4), (-2), (-1)⟩
 ]
 
-private def pairData35 : List PairVote := [
+def pairData35 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2047488), (-4), (-3), 1⟩,
   .sign 1,
   .sign 2,
@@ -1116,7 +1116,7 @@ private def pairData35 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2130048, (-1), (-2), (-1)⟩
 ]
 
-private def pairData36 : List PairVote := [
+def pairData36 : List PairVote := [
   .sign 1,
   .witness ⟨1, 1, 0, 1⟩ ⟨(-8), 6, 1, 2⟩,
   .witness ⟨1, 1, 0, 1⟩ ⟨4, (-6), (-5), 2⟩,
@@ -1127,7 +1127,7 @@ private def pairData36 : List PairVote := [
   .witness ⟨1, 0, 0, 1⟩ ⟨1, (-6), (-2), (-1)⟩
 ]
 
-private def pairData37 : List PairVote := [
+def pairData37 : List PairVote := [
   .witness ⟨1, 0, 1, 1⟩ ⟨(-3), 5, 1, 2⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨33024, (-2064386), (-2097410), 16512⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2097408, (-2064386), (-2097408), 16511⟩,
@@ -1137,7 +1137,7 @@ private def pairData37 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2130432, (-4), (-2), (-1)⟩
 ]
 
-private def pairData38 : List PairVote := [
+def pairData38 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨512, (-4210692), 128, 256⟩,
   .witness ⟨1, 0, 1, 1⟩ ⟨3, (-7), (-1), (-2)⟩,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨4211072, (-4210691), 127, 254⟩,
@@ -1146,7 +1146,7 @@ private def pairData38 : List PairVote := [
   .sign 2
 ]
 
-private def pairData39 : List PairVote := [
+def pairData39 : List PairVote := [
   .sign 0,
   .sign 0,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-32768), (-32768), 2097410, (-16384)⟩,
@@ -1154,29 +1154,29 @@ private def pairData39 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨256, (-2129922), 256, 128⟩
 ]
 
-private def pairData40 : List PairVote := [
+def pairData40 : List PairVote := [
   .sign 0,
   .sign 1,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2097408, (-2129922), 2097408, (-16257)⟩,
   .witness ⟨1, 0, 1, 1⟩ ⟨3, (-5), (-2), (-1)⟩
 ]
 
-private def pairData41 : List PairVote := [
+def pairData41 : List PairVote := [
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨(-2097408), (-32766), 2097408, (-16383)⟩,
   .sign 1,
   .sign 2
 ]
 
-private def pairData42 : List PairVote := [
+def pairData42 : List PairVote := [
   .sign 1,
   .witness ⟨1, 128, 16384, 2097152⟩ ⟨2130176, (-2), (-2), (-1)⟩
 ]
 
-private def pairData43 : List PairVote := [
+def pairData43 : List PairVote := [
   .sign 2
 ]
 
-private def pairData44 : List PairVote := [
+def pairData44 : List PairVote := [
 ]
 
 def pairData : Fin 45 → List PairVote := ![pairData0, pairData1, pairData2, pairData3, pairData4, pairData5, pairData6, pairData7, pairData8, pairData9, pairData10, pairData11, pairData12, pairData13, pairData14, pairData15, pairData16, pairData17, pairData18, pairData19, pairData20, pairData21, pairData22, pairData23, pairData24, pairData25, pairData26, pairData27, pairData28, pairData29, pairData30, pairData31, pairData32, pairData33, pairData34, pairData35, pairData36, pairData37, pairData38, pairData39, pairData40, pairData41, pairData42, pairData43, pairData44]

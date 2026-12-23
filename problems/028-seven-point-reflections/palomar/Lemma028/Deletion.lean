@@ -9,7 +9,7 @@ open scoped BigOperators
 
 namespace Reflection019
 
-private def reflectPair (q : ℚ × ℚ) : ℚ := 2 * q.1 - q.2
+def reflectPair (q : ℚ × ℚ) : ℚ := 2 * q.1 - q.2
 
 /-- The reflection values contributed by unequal pairs. -/
 def offReflections (A : Finset ℚ) : Finset ℚ := A.offDiag.image reflectPair
@@ -60,10 +60,10 @@ theorem card_reflections_eq_card_add_offReflections {A : Finset ℚ}
     exact hab (hf b hb a ha r hr (by linarith)).symm
   rw [hsplit, card_union_of_disjoint hd]
 
-private def fiber (A : Finset ℚ) (r : ℚ) : Finset (ℚ × ℚ) :=
+def fiber (A : Finset ℚ) (r : ℚ) : Finset (ℚ × ℚ) :=
   A.offDiag.filter fun q => reflectPair q = r
 
-private def survivingDeletions (A : Finset ℚ) (r : ℚ) : Finset ℚ :=
+def survivingDeletions (A : Finset ℚ) (r : ℚ) : Finset ℚ :=
   A.filter fun z => r ∈ offReflections (A.erase z)
 
 private theorem card_survivingDeletions_le {A : Finset ℚ} (hc : A.card = 6) {r : ℚ}
