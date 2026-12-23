@@ -1,0 +1,92 @@
+version: v0.4
+project:
+  name: Covering All Pairs of 23 Points with Seven-Element Sets
+  description: Covering every pair of 23 points takes exactly 16 blocks of size at most seven. With
+    13, 14 or 15 such blocks the largest possible number of points is 22. Allowing a single eight-point
+    block makes 15 blocks sufficient for 23 points.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05B40
+sources:
+- title: Covering All Pairs of 23 Points with Seven-Element Sets
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/027/
+  note: The covering number at 23 points, the common maximum for three block counts and a mixed-size
+    construction.
+- title: Generalising Fisher's inequality to coverings and packings
+  authors:
+  - Daniel Horsley
+  type: paper
+  relationship: background
+  id: https://arxiv.org/abs/1409.0485v3
+  location: https://arxiv.org/pdf/1409.0485v3#page=2
+  note: Theorem 1 gives the earlier lower bound of 15.
+- title: New constructions for covering designs
+  authors:
+  - Daniel M. Gordon
+  - Greg Kuperberg
+  - Oren Patashnik
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1002/jcd.3180030404
+  location: https://arxiv.org/pdf/math/9502238v1#page=6
+  note: Table 2 records the upper bound of 16 and credits Todorov. The explicit coverings in Project
+    Lemma 027 come from Daniel Gordon’s archived La Jolla Coverings Repository.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/c7afe66f5b839cc629d69517b4913500a5d5a0ca/problems/027-cover-23-7-2/formal
+  relationship: adapts
+  note: The selected Lean proofs are packaged as modules. The comparison statements come from the
+    released Statement.lean.
+status:
+  scope: The covering number at 23 points, the common maximum for three block counts and a mixed-size
+    construction.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Lean 4.36.0 and Mathlib
+  notes: Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex
+    developed the proofs, wrote the Lean formalization and checking programs, ran the checks and drafted
+    the paper.
+fidelity:
+  divergences: The first two statements allow repeated blocks and unused places. Short blocks on 23
+    points can be enlarged to size seven. The separate distinctness assertions for the exhibited uniform
+    coverings are outside the selected claims.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: No human verification or peer review is claimed.
+alignment:
+  namespace: Lemma027Comparator
+  statements:
+  - source: A pair covering on 23 points with m blocks of size at most seven exists exactly when m
+      ≥ 16.
+    lean: Lemma027Comparator.minimum_on_twenty_three
+    module: Lemma027Comparator.Solution
+    status: proved
+  - source: For each m from 13 through 15, a pair covering on n points with m blocks of size at most
+      seven exists exactly when n ≤ 22.
+    lean: Lemma027Comparator.three_equal_maxima
+    module: Lemma027Comparator.Solution
+    status: proved
+  - source: One block of size eight and fourteen blocks of size seven can cover all pairs on 23 points.
+    lean: Lemma027Comparator.one_extra_place
+    module: Lemma027Comparator.Solution
+    status: proved
