@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
