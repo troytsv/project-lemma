@@ -9,10 +9,10 @@ public import Lemma030.ShortWindows
 namespace Reflection
 open Finset
 
-local instance : Fact (Nat.Prime 11) := ⟨by decide⟩
-local instance : Fact (Nat.Prime 13) := ⟨by decide⟩
-local instance : Fact (Nat.Prime 17) := ⟨by decide⟩
-local instance : Fact (Nat.Prime 19) := ⟨by decide⟩
+local instance palomarPrime11 : Fact (Nat.Prime 11) := ⟨by decide⟩
+local instance palomarPrime13 : Fact (Nat.Prime 13) := ⟨by decide⟩
+local instance palomarPrime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
+local instance palomarPrime19 : Fact (Nat.Prime 19) := ⟨by decide⟩
 
 abbrev bad (n k : ℕ) {p : ℕ} (B : Finset (ZMod p)) :=
   B.card = n ∧ Free B ∧ (values B).card < k

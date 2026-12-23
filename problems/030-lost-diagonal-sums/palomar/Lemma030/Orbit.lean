@@ -15,7 +15,7 @@ A dilate disjoint on differences would then give 33² distinct sums.
 namespace Reflection
 open Finset
 
-local instance : Fact (Nat.Prime 193) := ⟨by norm_num⟩
+local instance palomarPrime193 : Fact (Nat.Prime 193) := ⟨by norm_num⟩
 
 private lemma order_two : orderOf (2 : ZMod 193) = 96 := by
   refine orderOf_eq_of_pow_and_pow_div_prime (by decide) ?_
