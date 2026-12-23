@@ -1,0 +1,89 @@
+version: v0.4
+project:
+  name: Reflections and Erasures for Seven Progression-Free Integers
+  description: For seven integers containing no nonconstant three-term arithmetic progression, the
+    image of 2a − b on all ordered pairs has size at least 33. Two families attain equality. The smallest
+    image after deleting one point distinguishes them, and only one family loses at most six values
+    under every deletion.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 11B75
+  - 11B25
+sources:
+- title: Reflections and Erasures for Seven Progression-Free Integers
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/seven-point-reflections-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/028/
+  note: The sharp minimum, its equality cases, the minimum after one deletion from an extremizer and
+    the exceptional family for loss below seven.
+- title: On some sequences of integers
+  authors:
+  - Paul Erdős
+  - Paul Turán
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1112/jlms/s1-11.4.261
+  location: https://www.renyi.hu/~p_erdos/1936-05.pdf#page=2
+  note: The example on page 262 begins with a translate of the first extremizer. Both extremizers
+    already occur in Fausto A. C. Cariboni’s catalogue for OEIS A262347. The classification here concerns
+    the full reflection image.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/30812d05146a6f4e7356e2954e2e74c8c767db99/problems/028-seven-point-reflections/formal
+  relationship: adapts
+  note: The selected Lean proofs are packaged as modules. The comparison statements come from the
+    released Statement.lean.
+- id: https://github.com/troytsv/project-lemma/tree/4335551267d61f05e3c73b91538c36c67274ab4f/problems/019-six-point-reflections/formal
+  relationship: adapts
+  note: The proof uses the earlier reflection machinery and finite six-point certificates.
+status:
+  scope: The sharp minimum, its equality cases, the minimum after one deletion from an extremizer
+    and the exceptional family for loss below seven.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Lean 4.36.0 and Mathlib
+  notes: Troy Valiyaparampil directed the research. OpenAI Codex developed the arguments, wrote the
+    programs, Lean proofs and manuscript, and ran separate computational checks. GPT-6.2 Sol contributed
+    to the earlier six-point proof.
+fidelity:
+  divergences: The image includes diagonal pairs. Deleting a point removes it from both inputs. The
+    selected statements omit the full erasure bounds for larger starting images and the two-step results.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: No human verification or peer review is claimed.
+alignment:
+  namespace: Lemma028Comparator
+  statements:
+  - source: There are at least 33 values. Equality holds precisely for translates of nonzero integral
+      dilates of {0, 1, 3, 4, 9, 10, 12} or {0, 1, 3, 7, 9, 10, 12}.
+    lean: Lemma028Comparator.sharp_minimum
+    module: Lemma028Comparator.Solution
+    status: proved
+  - source: With at most 33 values the set belongs to the first family with minimum remaining count
+      27 or the second with minimum remaining count 26. Both start at 33.
+    lean: Lemma028Comparator.joint_minimum_profile
+    module: Lemma028Comparator.Solution
+    status: proved
+  - source: Every single deletion loses fewer than seven values exactly for translates of nonzero
+      integral dilates of {0, 1, 3, 4, 9, 10, 12}.
+    lean: Lemma028Comparator.loss_exception
+    module: Lemma028Comparator.Solution
+    status: proved
