@@ -1,0 +1,93 @@
+version: v0.4
+project:
+  name: Lost diagonal sums and reflections in prime fields
+  description: Let e count sums lost from A + B when only unequal inputs are allowed in a field of
+    prime order p. For e ≥ 5 at least 2e residues lie outside A ∪ B. A progression-free set of size
+    m ≥ 5 gives at least 3m values of 2x − y. Both bounds have equality only at p = 19.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 11B75
+  - 11B25
+sources:
+- title: Lost diagonal sums and reflections in prime fields
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/lost-diagonal-sums-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/030/
+  note: Two sharp inequalities with complete equality cases and a strict inequality for losses of
+    four or more.
+- title: 'Restricted set addition in Abelian groups: results and conjectures'
+  authors:
+  - Vsevolod F. Lev
+  type: paper
+  relationship: background
+  id: https://doi.org/10.5802/jtnb.485
+  location: https://jtnb.centre-mersenne.org/item/10.5802/jtnb.485.pdf#page=7
+  note: Propositions 3.1 and 3.2 isolate the lost doubles and use the union and intersection.
+- title: On three conjectures of Lev on restricted sumsets
+  authors:
+  - Yu-jie Wang
+  type: paper
+  relationship: background
+  id: https://arxiv.org/abs/2612.06900v1
+  location: https://arxiv.org/pdf/2612.06900v1#page=2
+  note: For odd p and positive loss, applying Corollary 1.2 to the union and the centres of the lost
+    doubles yields |A ∪ B| + 2e ≤ p + 3.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/6e3977e9ad084b50800246c9a60ae8326c55e350/problems/030-lost-diagonal-sums/formal
+  relationship: adapts
+  note: The selected Lean proofs are packaged as modules. The comparison statements come from the
+    released Statement.lean.
+status:
+  scope: Two sharp inequalities with complete equality cases and a strict inequality for losses of
+    four or more.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Lean 4.36.0 and Mathlib
+  notes: Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex
+    developed the proofs, wrote the Lean formalization and checking programs, ran the checks and drafted
+    the paper.
+fidelity:
+  divergences: The loss counts distinct sums that disappear entirely. No criticality or distinctness
+    condition is imposed on the two sets. The selected statements omit further consequences and separate
+    examples below the sharp thresholds.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: No human verification or peer review is claimed.
+alignment:
+  namespace: Lemma030Comparator
+  statements:
+  - source: For e ≥ 5, |A ∪ B| + 2e ≤ p. Equality requires p = 19 and, up to a common invertible affine
+      map and exchange, (A, B) = (S, V) or (V, V), where S = {0, 1, 3, 12, 14, 15} and V = S ∪ {17}.
+      Both cases attain equality.
+    lean: Lemma030Comparator.sharp_loss
+    module: Lemma030Comparator.Solution
+    status: proved
+  - source: For a set B of at least five elements with no nonconstant three-term progression, at least
+      3|B| distinct values 2x − y occur on B × B. Equality holds precisely for affine copies of {0,
+      1, 3, 12, 14, 15} modulo 19.
+    lean: Lemma030Comparator.sharp_reflections
+    module: Lemma030Comparator.Solution
+    status: proved
+  - source: Whenever e ≥ 4, the strict inequality 3e(e − 1) < (e + 3)(p − |A ∪ B|) holds.
+    lean: Lemma030Comparator.strict_loss
+    module: Lemma030Comparator.Solution
+    status: proved
