@@ -1,0 +1,103 @@
+version: v0.4
+project:
+  name: The Maximum Order of a Pair Covering with Fifteen Blocks
+  description: Let N(k) be the maximum number of points whose pairs can be covered by fifteen blocks
+    of size at most k. Put a = ⌊5k/24⌋ and F(k) = max{3k + ⌊9a/5⌋, 4k − 3(a + 1)}. For k ≥ 13, N(k)
+    = F(k) except that N(26) = 86. The unmodified formula holds from 27 onward, and this starting
+    point is optimal.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05B40
+sources:
+- title: The Maximum Order of a Pair Covering with Fifteen Blocks
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-maxima-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/031/
+  note: The maximum for all capacities from 13 onward, the least starting point for the unmodified
+    formula and a conditional extension to all capacities.
+- title: Pair coverings with fifteen blocks and the equality case on fifteen labels
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: background
+  id: https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.4
+  location: https://hexagonmath.org/2612.04150v2
+  note: Project Lemma 022, Theorem 1, gives the earlier formula for k ≥ 27.
+- title: 'Pair coverings at ratio 3/10: The exact value of C(40,12,2)'
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: background
+  id: https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.4
+  location: https://troytsv.github.io/project-lemma/papers/002/
+  note: The first hypothesis in the all-capacity extension is the exclusion of a fifteen-block covering
+    at (40, 12).
+- title: Covering All Pairs of 23 Points with Seven-Element Sets
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: background
+  id: https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/027/
+  note: The second hypothesis in the all-capacity extension is the exclusion of a fifteen-block covering
+    at (23, 7).
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/4c19674e99ab89f8ab1e552411d4d4b59566e154/problems/031-fifteen-block-maxima/formal
+  relationship: adapts
+  note: The selected Lean proofs are packaged as modules. The comparison statements come from the
+    released Statement.lean.
+- id: https://github.com/troytsv/project-lemma/tree/4335551267d61f05e3c73b91538c36c67274ab4f/problems/022-fifteen-block-coverings/formal
+  relationship: adapts
+  note: The proof builds on the earlier fifteen-block upper bound and its incidence calculations.
+status:
+  scope: The maximum for all capacities from 13 onward, the least starting point for the unmodified
+    formula and a conditional extension to all capacities.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Lean 4.36.0 and Mathlib
+  notes: Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex
+    developed the proofs, wrote the Lean formalization and checking programs, ran the checks and drafted
+    the paper.
+fidelity:
+  divergences: Only the extension to all capacities assumes the earlier exclusions for 40 points at
+    capacity 12 and 23 points at capacity seven. The assumptions are explicit implications in Lean.
+    Empty and repeated blocks are allowed.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: No human verification or peer review is claimed.
+alignment:
+  namespace: Lemma031Comparator
+  statements:
+  - source: For k ≥ 13, fifteen blocks of capacity k suffice precisely up to F(k) points, except at
+      k = 26 where the maximum is 86.
+    lean: Lemma031Comparator.thirteen_up
+    module: Lemma031Comparator.Solution
+    status: proved
+  - source: The identity N(k) = F(k) holds for every k ≥ K exactly when K ≥ 27.
+    lean: Lemma031Comparator.first_tail
+    module: Lemma031Comparator.Solution
+    status: proved
+  - source: Assuming the two exclusions at (40, 12) and (23, 7), the same corrected formula holds
+      for every k ≥ 2, and N(0) = N(1) = 1.
+    lean: Lemma031Comparator.small_inputs
+    module: Lemma031Comparator.Solution
+    status: proved
