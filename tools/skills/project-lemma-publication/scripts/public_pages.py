@@ -312,7 +312,7 @@ def main():
             for path, data in papers.items() if path.name == "index.html"}
     papers[ledger], dates = page_dates.update(ledger.read_bytes() if ledger.exists() else None, html, args.changed_on)
     xml = sitemap(entries, dates)
-    papers[docs / "sitemap.xml"] = papers[docs / "sitemap-papers.xml"] = xml
+    papers[docs / "sitemap.xml"] = xml
     verify_site(docs, papers, readme=changes.get(args.repo / "README.md"))
     stale_papers = {path: data for path, data in papers.items() if not path.is_file() or path.read_bytes() != data}
     if args.check and (changes or stale_papers):

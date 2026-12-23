@@ -26,13 +26,15 @@ Use the dated edition in the tagged citation file for the visible date, citation
 
 For a new edition, inspect the embedded PDF title, author, descriptive subject and keywords with the series check. Include the printed keywords. Additional search terms and MSC codes from the paper are welcome. Review the extracted subject for substance. Correct older omissions when revising the paper.
 
-Use the generator from the current public checkout. Replace YYYY-MM-DD in the release command with the reviewed date of the substantive page changes. Review the affected paths in `assets/page_dates.json` and both sitemap files. A build alone cannot supply this date. The helper preserves dates for unchanged pages and omits an unknown date. Omit `--changed-on` for an undated preview or a check. Keep one canonical article per paper in the sitemap with a direct PDF link on the article.
+Use the generator from the current public checkout. Replace YYYY-MM-DD in the release command with the reviewed date of the substantive page changes. Review the affected paths in `assets/page_dates.json` and `docs/sitemap.xml`. A build alone cannot supply this date. The helper preserves dates for unchanged pages and omits an unknown date. Omit `--changed-on` for an undated preview or a check. Keep one canonical article per paper in the sitemap with a direct PDF link on the article.
 
 Check the individual BibTeX file against the visible entry and the catalogue download. Follow both GitHub indexes to the article and the tagged release. Verify highlighted results against the current papers, including any restrictions. Keep the full list usable without JavaScript. After deployment compare the live article, bibliography and PDF to the checked files.
 
 Link the canonical article from each new reader’s guide and release description alongside the versioned source. Check it after Pages deploys. Keep earlier release descriptions intact.
 
 For an authorized ORCID update, check the signed-in works list for existing editions before import. Match by title and release family as well as exact URL. A new tag alone is no reason to create another work. For a batch, preview one entry first, then check title, author, year, type and release link. Reload the record before retrying any missing entries. Apply visibility only to the agreed works, preserve the account default and compare public records to the intended catalogue.
+
+After deployment, verify the [host declaration](https://troytsv.github.io/robots.txt), [single sitemap](https://troytsv.github.io/project-lemma/sitemap.xml), homepage link, self-canonical HTML and indexing directives. Keep the sitemap address stable. Never resubmit it for routine releases. A successful public fetch does not establish Google ingestion.
 
 Record search discovery, crawl, selected canonical and indexing separately. A recrawl request is optional and its acknowledgement proves only receipt. Avoid repeated requests and automatic resubmissions. Treat Scholar, registry deposits and author profiles independently.
 

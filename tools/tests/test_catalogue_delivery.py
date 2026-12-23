@@ -44,6 +44,6 @@ class CatalogueDelivery(unittest.TestCase):
         self.assertEqual((DOCS / "papers.bib").read_bytes(), b"\n".join(bibs))
         self.assertIn('href="papers.bib"', homepage)
         sitemap = (DOCS / "sitemap.xml").read_bytes()
-        self.assertEqual(sitemap, (DOCS / "sitemap-papers.xml").read_bytes())
+        self.assertEqual(sorted(p.name for p in DOCS.glob("sitemap*.xml")), ["sitemap.xml"])
         listed = [loc.text for loc in ElementTree.fromstring(sitemap).iterfind("./{*}url/{*}loc")]
         self.assertCountEqual(listed, urls)

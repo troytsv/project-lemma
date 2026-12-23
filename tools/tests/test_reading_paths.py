@@ -39,7 +39,6 @@ class ReadingPathsTest(unittest.TestCase):
         self.assertEqual((docs / "topics/index.html").read_bytes(), render_topics(topics))
         home = (docs / "index.html").read_text("utf-8")
         sitemap = (docs / "sitemap.xml").read_text("utf-8")
-        self.assertEqual((docs / "sitemap-papers.xml").read_bytes(), (docs / "sitemap.xml").read_bytes())
         self.assertIn(f"<loc>{SITE}topics/</loc>", sitemap)
         for number, row in readers.items():
             with self.subTest(number=number):
