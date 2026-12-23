@@ -1,0 +1,94 @@
+version: v0.4
+project:
+  name: Sharp Degree Bounds for Nut Graphs of Order 17n with Two Vertex Orbits and Three Edge Orbits
+  description: Consider nut graphs of order 17n with exactly two vertex orbits and three edge orbits,
+    for odd n ≥ 3. A divisibility criterion decides when seventeen equal cells can preserve both orbit
+    partitions. For sufficiently large prime n relative to a prescribed degree bound, a second criterion
+    decides existence without any cell assumption.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05C50
+  - 05C25
+sources:
+- title: Sharp Degree Bounds for Nut Graphs of Order 17n with Two Vertex Orbits and Three Edge Orbits
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-17n-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/032/
+  note: Existence with seventeen equal cells, followed by the maximum-degree test for unrestricted
+    actions at large prime multipliers.
+- title: On nut graphs with two vertex and three edge orbits
+  authors:
+  - Ksenija Rozman
+  - Primož Šparl
+  type: paper
+  relationship: background
+  id: https://doi.org/10.7151/dmgt.2634
+  location: https://arxiv.org/abs/2508.17842v2
+  note: The odd-order structure and orbital constructions are due to Rozman and Šparl. Earlier results
+    and substitutions in their constructions already give existence in the positive cases. The present
+    criteria also address necessity and degree bounds.
+- title: Vertex and edge orbits in nut graphs
+  authors:
+  - Nino Bašić
+  - Patrick W. Fowler
+  - Tomaž Pisanski
+  type: paper
+  relationship: background
+  id: https://doi.org/10.37236/12619
+  location: https://www.combinatorics.org/ojs/index.php/eljc/article/download/v31i2p38/pdf/#page=26
+  note: Conjecture 24 concerns all nonprime orders at least nine, without a partition or degree restriction.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/8a49632481335685a95948568a1c5914ffa797fd/problems/032-nut-graphs-order-17n/formal
+  relationship: adapts
+  note: The selected Lean proofs are packaged as modules. The comparison statements come from the
+    released Statement.lean.
+status:
+  scope: Existence with seventeen equal cells, followed by the maximum-degree test for unrestricted
+    actions at large prime multipliers.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Lean 4.36.0 and Mathlib
+  notes: Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex
+    developed the proofs, wrote the Lean formalization and checking programs, ran the checks and drafted
+    the paper.
+fidelity:
+  divergences: Each cell lies in a vertex orbit. The subgroup permuting cells must realize all full-group
+    vertex and edge orbits. The unrestricted statement requires p > 17 and p > 2(2D + 1)¹⁷. The separate
+    minimum-degree-bound theorem with cells and the infinite families attaining the bounds are outside
+    these claims.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: No human verification or peer review is claimed.
+alignment:
+  namespace: Lemma032Comparator
+  statements:
+  - source: The required partition into seventeen cells of size n exists for some such graph exactly
+      when n is composite, n = 3, or at least one of 3, 4, 5, 7 and 13 divides n − 1.
+    lean: Lemma032Comparator.equal_cells
+    module: Lemma032Comparator.Solution
+    status: proved
+  - source: For prime p > 17 with p > 2(2D + 1)¹⁷, a graph of the stated kind on 17p vertices with
+      maximum degree at most D exists exactly when some divisor of p − 1 among 3, 4, 5, 7 and 13 has
+      respective threshold 18, 20, 20, 24 or 26 at most D.
+    lean: Lemma032Comparator.arbitrary_actions
+    module: Lemma032Comparator.Solution
+    status: proved
