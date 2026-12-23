@@ -1,5 +1,7 @@
 # Project Lemma venue and registry audit
 
+This is a dated assessment of venue policies. See [Related records](../README.md#related-records) for the public copies and discussions linked from the papers. Check current venue policies before submitting.
+
 Checked 7 December 2026. The public record describes Codex as doing much of the mathematical work, including proof development and drafting. Individual papers give more precise credit. Treat AI-originated arguments, AI-generated prose, tool-assisted checking, and final editorial eligibility as separate questions. A versioned release, green CI, independent code, or a Lean kernel check establishes specific technical evidence. Independent human peer review remains pending for the recommendations below. [Project disclosure](../AI_DISCLOSURE.md)
 
 ## Editorial route, ranked by fit and present eligibility

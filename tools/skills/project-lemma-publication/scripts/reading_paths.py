@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from paper_pages import SITE, STYLE, paper_path
+from paper_pages import SITE, paper_path
 
 PATHS = Path(__file__).resolve().parents[1] / "assets/reading_paths.json"
 
@@ -77,33 +77,6 @@ def load_paths(entries, releases, path=None):
     return data["topics"], by_number
 
 
-TOPIC_STYLE = """
-.paths { overflow-wrap: anywhere; }
-.paths header { margin: 1.7rem 0 1.2rem; }
-.paths h1 { letter-spacing: -.03em; }
-.paths h2 { font-size: clamp(1.65rem, 4vw, 2.1rem); scroll-margin-top: 1.5rem; }
-.paths h3 { font: 400 1.35rem/1.32 Georgia, serif; margin: 0 0 .5rem; }
-.paths h3 a { text-decoration-thickness: 1px; }
-.paths a:hover { text-decoration-thickness: 2px; }
-.paths .index { display: grid; gap: 0 1.75rem; grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 0; margin: 0; list-style: none; }
-.paths .index li { border-top: 1px solid #c9d0c8; }
-.paths .index a { display: flex; align-items: baseline; justify-content: space-between;
-  gap: .75rem; padding: .65rem 0; line-height: 1.35; text-decoration: none; }
-.paths .index a:hover span:first-child { text-decoration: underline; }
-.paths .index .details { font-size: .85rem; white-space: nowrap; }
-.paths section { margin-top: 2rem; border-color: #809c8e; padding-top: 1.7rem; }
-.paths article { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr);
-  margin-top: 1.3rem; }
-.paths article .details { font-size: .8rem; font-weight: 650; padding-top: .3rem; }
-.paths article p { margin-bottom: 0; }
-.paths .return { display: inline-block; margin-top: 1.2rem; font-size: .9rem; }
-@media (max-width: 45rem) {
-  .paths .index, .paths article { display: block; }
-  .paths article .details { display: block; padding: 0 0 .2rem; }
-}"""
-
-
 def _count(n, noun):
     return f"{n} {noun}" + ("" if n == 1 else "s")
 
@@ -115,6 +88,7 @@ def _article(paper):
         <div>
           <h3><a href="../{paper_path(number)}">{escape(paper["question"])}</a></h3>
           <p>{escape(paper["answer"])}</p>
+          <p class="topic-links"><a href="../{paper_path(number)}#abstract">Abstract</a> · <a href="../{paper_path(number)}#verification">Proof</a> · <a href="../{paper_path(number)}#citation">Cite</a></p>
         </div>
       </article>"""
 
@@ -162,10 +136,8 @@ def render_topics(topics):
   <meta name="description" content="Explore Project Lemma’s preprints on graph labelling, pair coverings, reflections and games through short questions and answers, with links to the Lean proofs.">
   <link rel="canonical" href="{SITE}topics/">
   <meta name="twitter:card" content="summary">
-  <style>
-{STYLE}
-{TOPIC_STYLE}
-  </style>
+  <link rel="stylesheet" href="../journal.css">
+  <link rel="alternate" type="application/json" href="../catalogue.json" title="Editions and proofs">
 </head>
 <body>
   <main class="paths">
@@ -181,7 +153,10 @@ def render_topics(topics):
     </nav>
 
 {body}
-    <footer><a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions and review</a></footer>
+    <footer><a href="../papers.bib">Citations (BibTeX)</a>
+      <a href="https://github.com/troytsv/project-lemma/blob/main/AI_DISCLOSURE.md">AI contributions and review</a>
+      <a href="https://github.com/troytsv/project-lemma/blob/main/CONTRIBUTING.md">Corrections</a>
+    </footer>
   </main>
 </body>
 </html>

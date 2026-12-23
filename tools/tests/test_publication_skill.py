@@ -114,6 +114,9 @@ class PublicationTest(unittest.TestCase):
                                "new", "second", "--title", 'Second "question"')
 
     def test_scaffold_and_index_replay(self):
+        guide = (self.problem / "README.md").read_text(encoding="utf-8")
+        for suffix in ("", "paper.pdf", "#verification", "#citation"):
+            self.assertIn(f"(https://troytsv.github.io/project-lemma/papers/002/{suffix})", guide)
         paper = self.problem / "paper"
         for target, asset in [("paper.tex", "manuscript.tex"), ("references.bib", "references.bib")]:
             expected = (SKILL / "assets" / asset).read_bytes().replace(b"PAPER_NUMBER", b"002")

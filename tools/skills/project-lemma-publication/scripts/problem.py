@@ -16,6 +16,13 @@ RELEASE_ROW = re.compile(
 )
 
 
+def reader_links(number: int) -> str:
+    """Stable destinations for the latest edition, even when this checkout is older."""
+    url = f"https://troytsv.github.io/project-lemma/papers/{number:03d}/"
+    return (f"[**Current edition**]({url}) · [PDF]({url}paper.pdf) · "
+            f"[Verification]({url}#verification) · [Citation]({url}#citation)")
+
+
 def write_changed(path, content):
     if path.exists() and path.read_text(encoding="utf-8") == content:
         return
@@ -131,7 +138,8 @@ def main():
         with tempfile.TemporaryDirectory(dir=directory) as temp:
             draft = Path(temp) / "problem"
             (draft / "paper").mkdir(parents=True)
-            (draft / "README.md").write_text("# " + title + "\n", encoding="utf-8")
+            (draft / "README.md").write_text(
+                f"# {title}\n\n{reader_links(number)}\n", encoding="utf-8")
             citation = (ASSETS / "citation.cff").read_text(encoding="utf-8")
             (draft / "CITATION.cff").write_text(
                 citation.replace("TITLE_JSON", json.dumps(title, ensure_ascii=False)), encoding="utf-8")

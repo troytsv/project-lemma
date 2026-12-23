@@ -1,6 +1,8 @@
 # Project Lemma releases
 
-Each paper has its own version history. The [release list](https://github.com/troytsv/project-lemma/releases) has the published papers, source archives, and release notes. The [research index](problems/README.md) groups them by problem.
+Each paper has its own version history. Choose a [paper](problems/README.md) for its current edition or a [release](https://github.com/troytsv/project-lemma/releases) for its dated notes, PDF and source archive. The [editorial record](editions/README.md) identifies revisions that retain an earlier proof.
+
+The notes below document the first release and the research stages that preceded it.
 
 ## mills-14-v1.0.0 — public preprint, 25 November 2026
 

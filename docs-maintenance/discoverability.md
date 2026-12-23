@@ -1,5 +1,7 @@
 # Finding, checking and citing Project Lemma papers
 
+The findings below describe the site on the audit date. For current editions see the [catalogue](../problems/README.md). The [publication guide](../tools/skills/project-lemma-publication/references/discoverability.md) covers current checks.
+
 ## What the audit found
 
 On 7 December 2026 the anonymous GitHub API returned **30 published releases in 18 numbered paper series**. Public main was `d1047b861957f5cf1bab0d0f57a2c39a92580f71`. The deployed homepage matched that commit byte for byte (SHA-256 `241d19d2996fc45be75082c40e48514839e1fcd12d794747c49b4302a8aec8ce`). It had 18 article cards, a canonical URL and a Search Console verification tag. The Pages tree contained one HTML file. Each card linked to a GitHub release PDF. A fragment such as `#problem-016` sent a crawler back to the same document as the other 17 papers. The repository already had a root CFF and separate per-paper citations. [Audited homepage source](https://github.com/troytsv/project-lemma/blob/d1047b861957f5cf1bab0d0f57a2c39a92580f71/docs/index.html) · [Release history](https://github.com/troytsv/project-lemma/releases)

@@ -3,16 +3,20 @@ import argparse
 from html import escape
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import re
 import subprocess
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
-from audit_release import API, PROJECT, fetch
+from audit_release import PROJECT
+from catalogue_check import verify_site
+from catalogue_inputs import Inputs, check_release_history, public_releases
 from paper_pages import RELATED_RECORDS, SITE, build_paper, paper_path, release_claim
 import page_dates
-from problem import add_article_links, write_changed
+from problem import add_article_links
 from reading_paths import load_paths, render_topics
 
 PUBLIC = "https://github.com/" + PROJECT
@@ -20,16 +24,6 @@ TAG = re.compile(r"([a-z0-9-]+)-v(\d+)\.(\d+)\.(\d+)")
 ROW = re.compile(r"^\| \[(\d+) · (.+?)\]\((?:https://github\.com/troytsv/project-lemma/blob/[\w.-]+/problems/)?([\w-]+)/README\.md\) \| (.+?) \| .+? \|$", re.M)
 START = "<!-- project-lemma public releases -->"
 END = "<!-- end project-lemma public releases -->"
-
-
-def public_releases():
-    page = 1
-    while True:
-        records = json.loads(fetch(f"{API}/releases?per_page=100&page={page}"))
-        yield from records
-        if len(records) < 100:
-            return
-        page += 1
 
 
 def latest_versions(records):
@@ -82,10 +76,10 @@ def blocks(entries, topics=(), *, repo=None):
         <section class="selected" aria-labelledby="results">
           <h2 id="results">Selected results</h2>
           <ul role="list">
-            <li>In <a href="papers/026/">Chomp on ⟨a, …, 2a − 6⟩</a>, opening at 11a − 8 wins for every odd a ≥ 39, disproving Conjecture 8.1 of García-Marco and Knauer.</li>
+            <li>In <a href="papers/026/">Chomp on ⟨a, …, 2a − 6⟩</a>, opening at <span class="term">11a − 8</span> wins for every odd <span class="term">a ≥ 39</span>, disproving Conjecture 8.1 of García-Marco and Knauer.</li>
             <li>The <a href="papers/016/">vertex-gap number of P(n, k)</a> is determined for every generalized Petersen graph with 0 &lt; 2k &lt; n.</li>
             <li>The <a href="papers/001/">first Mills number on fourteen vertices</a> is 7/23. After deleting zero-weight edges, <a href="papers/017/">Barker’s construction is the unique optimum</a> up to relabelling.</li>
-            <li>Fifteen blocks of size 27 can <a href="papers/022/">cover all pairs on at most 90 points</a>, and this bound is sharp.</li>
+            <li>With fifteen blocks of size at most 27, the largest pair covering has <a href="papers/022/">90 points</a>. At capacity 26 the maximum <a href="papers/031/">drops to 86</a>, one below the formula.</li>
             <li>A (2, 3)-leaper can visit at most <a href="papers/024/">117 squares on a 6 × 20 board</a> and <a href="papers/025/">111 on an 8 × 15 board</a> without repetition. Both bounds are attained.</li>
           </ul>
         </section>
@@ -100,6 +94,10 @@ def blocks(entries, topics=(), *, repo=None):
       <div class="catalogue">
         <h2 id="preprints">All papers</h2>
         <p>{len(entries)} papers, ordered by latest release</p>
+        <ul class="links" role="list">
+          <li><a href="papers.bib" download>All citations (BibTeX)</a></li>
+          <li><a href="catalogue.json">Editions and proofs (JSON)</a></li>
+        </ul>
       </div>""")
     for number, title, summary, version, pdf, proof, release in entries:
         tag = release.rsplit("/", 1)[-1]
@@ -112,6 +110,7 @@ def blocks(entries, topics=(), *, repo=None):
             f'        <ul class="links" role="list">\n'
             f'          <li><a href="{path}#verification">Verification</a></li>\n'
             f'          <li><a href="{path}paper.pdf">PDF</a></li>\n'
+            f'          <li><a href="{path}#citation">Cite</a></li>\n'
             f'          <li><a href="{proof}">Lean 4 source</a></li>\n'
             f'          <li><a href="{release}">Release v{version}</a></li>\n'
             f'        </ul>\n'
@@ -123,11 +122,11 @@ def blocks(entries, topics=(), *, repo=None):
 def records_index(published):
     """Index public copies and discussion separately from the current editions."""
     groups = {
-        "hexagonmath.org": "Hexagon preprints",
-        "palomar-registry.org": "Palomar formal proofs",
-        "askully.org": "Askully discussions",
-        "houseofgraphs.org": "House of Graphs data",
-        urlsplit(SITE).netloc: "Graph downloads (graph6)",
+        "hexagonmath.org": "Hexagon · preprints",
+        "palomar-registry.org": "Palomar · registered proofs",
+        "askully.org": "Askully · discussions",
+        "houseofgraphs.org": "House of Graphs · examples",
+        urlsplit(SITE).netloc: "Graph files · graph6",
     }
     rows = {host: [] for host in groups}
     seen = set()
@@ -145,8 +144,12 @@ def records_index(published):
             label = f' ({entry["alternateName"]})' if entry.get("alternateName") else ""
             rows[host].append(f"[{number}]({url}){label}")
             seen.add(url)
-    return "\n".join(f"- {groups[host]} · " + " · ".join(links)
-                     for host, links in rows.items() if links)
+    lines = ["| Source | Paper numbers |", "| --- | --- |"]
+    for host, links in rows.items():
+        if links:
+            lines.append(f"| {groups[host]} | " + " · ".join(links) + " |")
+    return "\n".join(lines) if seen else ""
+
 
 
 def replace_block(content, block, start=START, end=END):
@@ -185,22 +188,103 @@ class ProblemAnchors(HTMLParser):
             self.seen.add(anchor)
 
 
+def install(repo, outputs):
+    """Stage the complete change and its rollback on the same volume."""
+    if not outputs:
+        return
+    root = repo.resolve()
+    for path in outputs:
+        if not path.resolve().is_relative_to(root) or path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"Unexpected output destination: {path}")
+
+    with TemporaryDirectory(prefix=".catalogue-", dir=repo) as scratch:
+        prepared = {}
+        for i, (path, data) in enumerate(outputs.items()):
+            staged = Path(scratch) / str(i)
+            staged.write_bytes(data)
+            backup = None
+            if path.exists():
+                backup = Path(scratch) / "before" / path.relative_to(repo)
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                backup.write_bytes(path.read_bytes())
+            prepared[path] = staged, backup
+        created = []
+        try:
+            for path, (staged, backup) in prepared.items():
+                parent = path.parent
+                missing = []
+                while not parent.exists():
+                    missing.append(parent)
+                    parent = parent.parent
+                for directory in reversed(missing):
+                    directory.mkdir()
+                    created.append(directory)
+                if path.exists() != bool(backup) or (backup and path.read_bytes() != backup.read_bytes()):
+                    raise ValueError(f"Concurrent edit at {path}")
+                os.replace(staged, path)
+        except BaseException as error:
+            blocked = []
+            for path, (staged, backup) in reversed(prepared.items()):
+                if staged.exists():
+                    continue
+                try:
+                    if path.read_bytes() != outputs[path]:
+                        blocked.append(path)
+                    elif backup:
+                        os.replace(backup, path)
+                    else:
+                        path.unlink()
+                except OSError:
+                    blocked.append(path)
+            for directory in reversed(created):
+                try:
+                    directory.rmdir()  # only empty directories created by this call
+                except OSError:
+                    pass
+            if blocked:
+                recovery = Path(scratch + "-recovery")
+                Path(scratch).rename(recovery)
+                raise RuntimeError(f"Rollback incomplete for {blocked}. Saved originals in {recovery}") from error
+            raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--check", action="store_true", help="Report stale pages without writing")
     parser.add_argument("--release-inventory", type=Path, help="Use a saved public release API response")
+    parser.add_argument("--save-inputs", type=Path, help="Save GitHub inputs outside the checkout for replay")
+    parser.add_argument("--offline-inputs", type=Path, help="Use only a pinned capture and local tags")
+    parser.add_argument("--input-sha256", help="Independently retained SHA-256 of --offline-inputs")
     parser.add_argument("--changed-on", help="Reviewed date of significant changes to affected pages (YYYY-MM-DD)")
     args = parser.parse_args()
-    records = json.loads(args.release_inventory.read_text(encoding="utf-8-sig")) if args.release_inventory else public_releases()
-    releases = latest_versions(records)
+    if bool(args.offline_inputs) != bool(args.input_sha256):
+        parser.error("--offline-inputs and --input-sha256 must be supplied together")
+    if args.offline_inputs:
+        if args.release_inventory or args.save_inputs:
+            parser.error("Offline replay cannot be mixed with other input sources")
+        os.environ["GIT_NO_LAZY_FETCH"] = "1"
+        inputs = Inputs.read(args.offline_inputs, args.input_sha256)
+    else:
+        if args.save_inputs and args.save_inputs.resolve().is_relative_to(args.repo.resolve()):
+            parser.error("Keep the input capture outside the public checkout")
+        records = (json.loads(args.release_inventory.read_text(encoding="utf-8-sig"))
+                   if args.release_inventory else list(public_releases()))
+        inputs = Inputs(records)
+    check_release_history(args.repo, inputs.releases, TAG)
+    releases = latest_versions(inputs.releases)
     entries = [catalogue(args.repo, release) for release in releases]
     topics, readers = load_paths(entries, releases)
     content = blocks(entries, topics, repo=args.repo)
     docs = args.repo / "docs"
     papers = {docs / "topics/index.html": render_topics(topics)}
-    for entry, release in zip(entries, releases):
-        papers.update(build_paper(args.repo, entry, release, reader=readers[entry[0]]))
+    catalogue_rows = {}
+    for entry, release in zip(entries, releases, strict=True):
+        papers.update(build_paper(args.repo, entry, release, reader=readers[entry[0]],
+                                  inputs=inputs, catalogue_rows=catalogue_rows))
+    papers[docs / "catalogue.json"] = (json.dumps(
+        {"schema": 1, "papers": dict(sorted(catalogue_rows.items()))},
+        ensure_ascii=False, indent=2) + "\n").encode()
     papers[docs / "papers.bib"] = b"\n".join(
         papers[docs / paper_path(entry[0]) / "citation.bib"] for entry in sorted(entries)
     )
@@ -229,14 +313,13 @@ def main():
     papers[ledger], dates = page_dates.update(ledger.read_bytes() if ledger.exists() else None, html, args.changed_on)
     xml = sitemap(entries, dates)
     papers[docs / "sitemap.xml"] = papers[docs / "sitemap-papers.xml"] = xml
+    verify_site(docs, papers, readme=changes.get(args.repo / "README.md"))
     stale_papers = {path: data for path, data in papers.items() if not path.is_file() or path.read_bytes() != data}
     if args.check and (changes or stale_papers):
         parser.exit(1, "Stale release listings or paper files: " + ", ".join(map(str, [*changes, *stale_papers])) + "\n")
-    for path, new in changes.items():
-        write_changed(path, new)
-    for path, new in stale_papers.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(new)
+    if args.save_inputs:
+        print("Catalogue input SHA-256:", inputs.save(args.save_inputs))
+    install(args.repo, {**{path: value.encode() for path, value in changes.items()}, **stale_papers})
     print(f"{len(releases)} published investigations. {len(changes)} listing(s), {len(stale_papers)} paper file(s) updated.")
 
 

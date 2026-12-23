@@ -2,7 +2,7 @@
 
 If you find a mistake or know of an earlier result, please open an issue with the problem number and the theorem or passage you mean. A short counterexample, a proof, or a page reference can be enough. For a failed Lean check, include the toolchain version, platform, command, and first error message. [Open an issue](https://github.com/troytsv/project-lemma/issues)
 
-To reproduce a result, open the [numbered investigation](problems/README.md) and follow its verification instructions. Use the toolchain pinned for that problem. For a new construction or dataset, include its source, credits, and license. For a proposed change to a proof, say who reviewed the change and describe any material AI assistance.
+To reproduce a result, choose the **Article** link in the [research index](problems/README.md). Under **Formal verification** follow the statement and proof links for that edition. Use the pinned toolchain and the instructions in its source archive. Include the release tag and, for a proof failure, the proof revision. For a new construction or dataset, include its source, credits, and license. For a proposed change to a proof, say who reviewed the change and describe any material AI assistance.
 
 ## Novelty during research
 

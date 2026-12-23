@@ -8,4 +8,4 @@ The AI systems have helped choose questions, proposed and tested mathematical id
 
 The papers are preprints. Each publication record identifies the checks performed on that edition and any independent human peer review. Lean checks the formal statements. Separate AI readers can share assumptions and miss the same error.
 
-[Research index](problems/README.md) · [Corrections and prior work](https://github.com/troytsv/project-lemma/issues)
+[Research index](problems/README.md) · [Editorial revisions](editions/README.md) · [Independent checks](CONTRIBUTING.md) · [Corrections and prior work](https://github.com/troytsv/project-lemma/issues)

@@ -13,6 +13,26 @@ import check_delivery as delivery
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_direct_receipt_matches_a_whole_attempt(self):
+        paper = {"version": "1.0.0", "tag": "example-v1.0.0", "published": "2026-12-21",
+                 "release_commit": "1" * 40, "proof_revision": "1" * 40,
+                 "pdf_sha256": sha256(b"paper").hexdigest(),
+                 "release": delivery.PUBLIC + "/releases/tag/example-v1.0.0",
+                 "pdf": delivery.PUBLIC + "/releases/download/example-v1.0.0/example-v1.0.0.pdf",
+                 "proof": delivery.PUBLIC + "/tree/example-v1.0.0/problems/999-example/formal",
+                 "statement": delivery.PUBLIC + "/blob/" + "1" * 40 + "/problems/999-example/Statement.lean",
+                 "verification": delivery.PUBLIC + "/actions/runs/77/attempts/10"}
+        record = {"key": "v1.0.0.github.release", "outcome": "confirmed",
+                  "evidence": f"{paper['release']} published 2026-12-21T08:00:00Z at "
+                              f"{paper['release_commit']}. Verified by {paper['verification']}."}
+        with patch.object(delivery, "validated_edition", return_value=None), \
+                patch.object(delivery, "git", side_effect=[b"1" * 40, b"paper"] * 2), \
+                patch.object(Path, "read_bytes", return_value=json.dumps(record).encode()):
+            self.assertIsNone(delivery.verify_article("999", paper))
+            paper["verification"] = paper["verification"][:-1]
+            with self.assertRaisesRegex(ValueError, "exact run attempt"):
+                delivery.verify_article("999", paper)
+
     def test_reconcile(self):
         receipt = ROOT / "editions/receipts/019-six-point-reflections/v2.0.2.github.release/delivery.json"
         record = json.loads(receipt.read_bytes())

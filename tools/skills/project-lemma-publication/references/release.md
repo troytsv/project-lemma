@@ -16,13 +16,15 @@ python <skill>/scripts/audit_release.py --repo <checkout> --problem 001-mills-nu
 
 **Tools.** Prefer an authenticated connector or GitHub CLI. Standard CLI equivalents include `gh auth status`, `gh run list --workflow FILE --commit SHA`, `gh run view ID`, `gh release list`, `gh release create TAG --draft --target SHA --notes-file NOTES`, `gh release upload TAG FILES`, and `gh release edit TAG --draft=false`. Supply actual paths and verify owner before mutation. If the CLI is absent, use ordinary Git plus the official GitHub REST release endpoints with existing host-authorized authentication. Keep credentials out of arguments, output, repository and skill. For archives or alternate layouts outside this packager's contract, compare the published assets directly to their documented tagged manifests and record that method.
 
+**Linux replay sizing.** For a large proof or changed runner, inspect one saved attempt with `python <skill>/scripts/replay_resources.py <directory> --workers W --limit-mib M --available-mib B --watch MODULE`. Use the actual number of concurrent compiler processes, Lean’s per-process limit and memory after reserve. Repeat `--watch` for previous failures. Compare first, last and slowest modules with known memory-heavy ones. GNU time reports peak RSS, not total simultaneous use. The larger of that observation and the compiler setting, times workers, only screens obvious overcommitment. Retain the raw log, run attempt and independent checks. Missing timings and unexplained interruptions remain unknown. A sizing estimate never establishes success.
+
 ## Writing for public readers
 
 Lead with the mathematical result and its hypotheses. Put the paper and proof within one click. In the GitHub tables use the version itself as the release link. On the website use the catalogue for results, Topics for short explanations and the article for the complete abstract. Point to guides for background and to verification records for reproducibility. Keep hypotheses, limitations, credit and links to relevant earlier results beside the claims they qualify.
 
 Keep a clearly labelled link to `AI_DISCLOSURE.md` and the paper’s specific contribution statement. Record human review status in the publication record. Avoid repeating general notices, definitions of Lean or instructions for following links. Use this standard for release notes and external listings, respecting venue requirements and preserving historical records. Use the author’s first person only for decisions he made.
 
-Read the affected files as someone arriving directly from GitHub. Check the investigation guide, both research indexes and any earlier problem that calls the question open. If a later paper settles it, name and link that paper. Link each published index status to its release. Date earlier proof stages and link version-specific claims to their tagged evidence. Remove completed plans, chat handoffs and repeated notices from current summaries. Preserve attribution and the evidence for each result.
+At each release trace the claim back to guides that call it open. Link the later result in the current guide and preserve the historical edition. The new-problem scaffold supplies a stable article link. Keep it at the top of the published guide. Mark adjacent local files as the PDF or citation for this revision. In release notes, link the article for the current edition and the exact tag for this one. Check both indexes and remove superseded plans from live summaries. Before changing a guide on main, inspect its workflow paths. A README inside a proof directory can trigger the whole replay. Group such edits with that paper’s authorized update.
 
 For an editorial update to existing releases, check the changed wording against the published papers and verify the links. Publication gates for a new or revised mathematical claim still apply when the claim itself changes. After deployment, open the public README and Pages homepage anonymously. Follow the affected guide, disclosure, paper, proof and release links, and inspect the homepage at phone and desktop widths when its presentation changes.
 
@@ -61,7 +63,7 @@ Keep the anonymous release audit with the receipt. For an editorial update recor
 
 Follow the [subject index and paper checks](discoverability.md) before and after generation. Update `assets/reading_paths.json` in the public checkout’s publication skill for the audited tag. Use the compatibility instructions there for older checkouts.
 
-Verify the author, paper and edition before listing a record. In the public checkout, add Hexagon work IDs to `HEXAGON_WORKS` and other links to `RELATED_RECORDS` in `scripts/paper_pages.py`. Identify the attached edition for Askully discussions and the registered proof version for Palomar. Omit pending submissions. Regenerate the article pages and the root README together.
+Verify the author, paper and edition before listing a record. In the public checkout, add Hexagon work IDs to `HEXAGON_WORKS` and other links to `RELATED_RECORDS` in `scripts/paper_pages.py`. Identify the attached edition for Askully discussions and the registered proof version for Palomar. Omit pending submissions. Regenerate the article pages and the root README together. Repeat this step when a record becomes public between editions. On each release check the latest edition, index row, relevant reading paths and research practice links. Run the generator with --check and run the catalogue link tests before delivery. After deployment compare the README on the default branch and the public article with the expected links.
 
 The repository landing page is `README.md`. GitHub Pages serves `docs/index.html` from public `main`. The `index` command above maintains the two Markdown research tables. The release listing on the homepage and the latest-paper link in the root README come from `public_pages.py`.
 
@@ -69,11 +71,14 @@ After the anonymous release audit, use a checkout of current public main. Fetch 
 
 ```sh
 git fetch origin main --tags
-python <public-checkout>/tools/skills/project-lemma-publication/scripts/public_pages.py --repo <public-checkout> --changed-on YYYY-MM-DD
-python <public-checkout>/tools/skills/project-lemma-publication/scripts/public_pages.py --repo <public-checkout> --check
+python <skill>/scripts/public_pages.py --repo <public-checkout> --changed-on YYYY-MM-DD --save-inputs <new-file-outside-checkout>
+python <skill>/scripts/public_pages.py --repo <public-checkout> --check --offline-inputs <saved-file> --input-sha256 <printed-digest>
+python <public-checkout>/tools/check_delivery.py --catalogue
 ```
 
-For parallel releases coordinate the short main update with Project Lemma Master, reconcile intervening changes, and rerun the helper on the resulting head. Include the landing-page changes in the release receipt update when practical. Check the rendered repository README. Track the exact Pages deployment alongside other work and confirm it passed before reporting the site live. Open the homepage and the new article anonymously. Check the author, publication date, abstract, same-site PDF and original verification links against the released version. Confirm the current-source workflow link and keep its results distinct from the tagged verification. Record the public commit, deployment and both landing URLs. Prepare work stays local; an audit may use `--check` without writing.
+Use the skill in the public checkout. Retain the digest independently while reviewing the change. The snapshot covers the release history and required Actions attempts. It cannot attest to subsequent delivery. Recheck against fresh inputs after intervening releases. If generation fails, fix the source of the discrepancy before publishing. Do not patch generated articles by hand.
+
+Coordinate the main update with Master. Inspect the rendered GitHub README and track the exact Pages deployment. After deployment, run `python <public-checkout>/tools/check_delivery.py --catalogue --live`, then open the homepage and changed articles anonymously. Compare the release, underlying proof, public PDF and citation. Record the public commit, deployment and URLs with the existing receipt. Retire the working capture when the review closes unless a receipt or unresolved discrepancy depends on it.
 
 **Action receipts.** Keep the scientific record in `PUBLICATION.md`. Put new public GitHub receipts in `editions/receipts/<number-slug>/<key>/` outside the proof paths. Check the legacy in-problem directory too. Use a stable key for each version, destination and purpose. Check the service before any external action, including the first local attempt. Keep private submissions and credentials outside public checkouts.
 

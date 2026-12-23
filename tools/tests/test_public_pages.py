@@ -253,7 +253,8 @@ class LandingPagesTest(unittest.TestCase):
             self.assertIn('>PDF</a>', html)
             self.assertIn('>Lean 4 source</a>', html)
             self.assertIn('>Release v1.0.0</a>', html)
-            self.assertEqual(html.count('<li>'), 4)
+            self.assertIn('href="papers/017/#citation">Cite</a>', html)
+            self.assertEqual(html.count('<li>'), 5)
             self.assertNotIn('actions/workflows/', html)
             self.assertIn("/tree/example-v1.0.0/problems/017-example/formal", html)
 

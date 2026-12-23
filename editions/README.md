@@ -1,5 +1,7 @@
 # Series editions
 
+These records describe editorial changes and the proof evidence carried forward. A paper’s release commit identifies its manuscript. The linked verification can belong to an earlier commit. For the full list, including first releases, use the [research index](../problems/README.md) or the [catalogue of editions and proofs](https://troytsv.github.io/project-lemma/catalogue.json).
+
 ## 21 December 2026
 
 **[Paper 001 v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.5)** · [Hexagon](https://hexagonmath.org/abs/2612.04550v1) · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/47983628686/attempts/1)
