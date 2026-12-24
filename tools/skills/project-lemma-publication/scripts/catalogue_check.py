@@ -11,6 +11,26 @@ STATIC = {"journal.css", "papers/002/proof-map.pdf", "papers/002/proof-map.tex",
           "papers/032/nut-graph-323.g6"}
 
 
+def check_datasets(value, page):
+    """Require explicit, reviewed attribution on every embedded Dataset."""
+    if isinstance(value, list):
+        for child in value:
+            check_datasets(child, page)
+    if not isinstance(value, dict):
+        return
+    types = value.get("@type", [])
+    if "Dataset" in ([types] if isinstance(types, str) else types):
+        creator = value.get("creator")
+        if not (isinstance(creator, dict) and creator.get("@type") in ("Person", "Organization")
+                and isinstance(creator.get("name"), str) and creator["name"].strip()):
+            raise ValueError(f"Dataset missing named creator on {page}")
+        license_url = value.get("license")
+        if not isinstance(license_url, str) or not re.fullmatch(r"https://[^/\s]+/\S+", license_url):
+            raise ValueError(f"Dataset missing license URL on {page}")
+    for child in value.values():
+        check_datasets(child, page)
+
+
 class Page(HTMLParser):
     def __init__(self, url, data):
         super().__init__()
@@ -42,6 +62,7 @@ class Page(HTMLParser):
     def handle_data(self, text):
         if self.ld:
             self.record = json.loads(text)
+            check_datasets(self.record, self.url)
 
     def handle_endtag(self, tag):
         if tag == "script":

@@ -60,7 +60,7 @@ RELATED_RECORDS = {
         "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000028&version=1",
     }],
     "006": [{
-        "@type": "Dataset",
+        "@type": "WebPage",
         "name": "House of Graphs · 57-vertex nut graph (Graph 58271)",
         "alternateName": "57-vertex example",
         "url": "https://houseofgraphs.org/graphs/58271",
@@ -88,13 +88,18 @@ RELATED_RECORDS = {
         "url": "https://askully.org/posts/ASK-2612.00009/",
     }],
     "032": [{
-        "@type": "Dataset",
+        "@type": "WebPage",
         "name": "House of Graphs · 119-vertex nut graph (Graph 58301)",
         "alternateName": "119-vertex example",
         "url": "https://houseofgraphs.org/graphs/58301",
         "description": "Figure 1 illustrates the step rule for this graph on 17 × 7 vertices. Its 1,008 edges fall into three orbits of sizes 252, 252 and 504.",
     }, {
         "@type": "Dataset",
+        "creator": {"@type": "Person", "name": "Troy Valiyaparampil",
+                    "sameAs": "https://orcid.org/0009-0009-3573-9175"},
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "distribution": {"@type": "DataDownload", "encodingFormat": "graph6",
+                         "contentUrl": SITE + "papers/032/nut-graph-323.g6"},
         "name": "Download the 323-vertex nut graph (graph6)",
         "alternateName": "323-vertex example",
         "url": SITE + "papers/032/nut-graph-323.g6",
@@ -583,6 +588,11 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
             link = f'<a href="{escape(item["url"])}">{escape(item["name"])}</a>'
             if item.get("description"):
                 link += f'<p>{escape(item["description"])}</p>'
+            if item["@type"] == "Dataset":
+                label = {"https://creativecommons.org/licenses/by/4.0/": "CC BY 4.0"}.get(
+                    item["license"], "Licence")
+                link += (f'<p>{escape(item["creator"]["name"])} · '
+                         f'<a href="{escape(item["license"])}">{label}</a></p>')
             items.append(f"        <li>{link}</li>")
         links = "\n".join(items)
         related = f"""

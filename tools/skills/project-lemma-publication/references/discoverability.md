@@ -34,6 +34,8 @@ Link the canonical article from each new reader’s guide and release descriptio
 
 For an authorized ORCID update, check the signed-in works list for existing editions before import. Match by title and release family as well as exact URL. A new tag alone is no reason to create another work. For a batch, preview one entry first, then check title, author, year, type and release link. Reload the record before retrying any missing entries. Apply visibility only to the agreed works, preserve the account default and compare public records to the intended catalogue.
 
+For each graph or data link, verify who created the file and which licence covers that specific material. Record the source of the grant in LICENSING.md and show the credit and licence alongside the download. Treat external catalogue pages as WebPage links. Never infer rights from an uploader, a manuscript licence or a public download. Run `py -3 -B tools/check_delivery.py --catalogue` in the public checkout before publishing. It checks every nested Dataset for a named creator and licence URL. Confirm the actual terms and file identity separately.
+
 After deployment, verify the [host declaration](https://troytsv.github.io/robots.txt), [single sitemap](https://troytsv.github.io/project-lemma/sitemap.xml), homepage link, self-canonical HTML and indexing directives. Keep the sitemap address stable. Never resubmit it for routine releases. A successful public fetch does not establish Google ingestion.
 
 Record search discovery, crawl, selected canonical and indexing separately. A recrawl request is optional and its acknowledgement proves only receipt. Avoid repeated requests and automatic resubmissions. Treat Scholar, registry deposits and author profiles independently.

@@ -12,9 +12,26 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/project-lemma-publication/scripts"))
 import paper_pages as papers
 import public_pages as pages
+from catalogue_check import Page
 
 
 class LandingPagesTest(unittest.TestCase):
+    def test_dataset_rights_in_rendered_json(self):
+        def parse(item):
+            data = json.dumps({"@graph": [{"subjectOf": [item]}]})
+            Page(papers.SITE, f'<script type="application/ld+json">{data}</script>'.encode())
+
+        good = {"@type": ["Dataset"], "creator": {"@type": "Person", "name": "Example"},
+                "license": "https://creativecommons.org/licenses/by/4.0/"}
+        parse(good)
+        parse({"@type": "WebPage"})
+        for key in ("creator", "license"):
+            with self.assertRaisesRegex(ValueError, key):
+                parse({k: v for k, v in good.items() if k != key})
+        for bad in ({"creator": {"@type": "Person", "name": " "}}, {"license": "CC BY"}):
+            with self.assertRaises(ValueError):
+                parse({**good, **bad})
+
     def test_reading_notes_are_tied_to_exact_releases(self):
         root = Path(__file__).resolve().parents[2]
         for tag, (filename, label) in papers.READING_NOTES.items():
@@ -53,11 +70,21 @@ class LandingPagesTest(unittest.TestCase):
             source = (root / number / "index.html").read_text("utf-8")
             article = json.loads(source.split('<script type="application/ld+json">')[1].split('</script>')[0])
             visible = source.split('<section aria-labelledby="related-records">')[1].split('</section>')[0]
-            records = [r for r in article["subjectOf"] if r["@type"] == "Dataset"]
+            records = [r for r in article["subjectOf"] if r["url"] in links]
             self.assertCountEqual((r["url"] for r in records), links)
             for record in records:
                 url = record["url"]
                 with self.subTest(url=url):
+                    if url.startswith("https://houseofgraphs.org/"):
+                        self.assertEqual(record["@type"], "WebPage")
+                        self.assertNotIn("license", record)
+                    else:
+                        self.assertEqual(record["@type"], "Dataset")
+                        self.assertEqual(record["distribution"]["contentUrl"], url)
+                        self.assertEqual(record["creator"]["name"], "Troy Valiyaparampil")
+                        self.assertEqual(record["license"], "https://creativecommons.org/licenses/by/4.0/")
+                        self.assertIn(record["creator"]["name"], visible)
+                        self.assertIn(f'href="{record["license"]}">CC BY 4.0</a>', visible)
                     self.assertIn(f'{links[url]}-vertex', record["name"])
                     self.assertIn(f'href="{url}">{record["name"]}</a>', visible)
                     description = record["description"].strip()
