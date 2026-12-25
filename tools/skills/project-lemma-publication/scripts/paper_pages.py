@@ -81,11 +81,62 @@ RELATED_RECORDS = {
         "name": "Palomar Registry · formal proof (PALOMAR-2026-12-13-000025)",
         "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-13-000025&version=1",
     }],
+    "018": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-24-000098)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000098&version=1",
+    }],
+    "019": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-24-000099)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000099&version=1",
+    }],
+    "021": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-24-000100)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000100&version=1",
+    }],
+    "022": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-24-000101)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000101&version=1",
+    }],
+    "024": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-24-000103)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000103&version=1",
+    }, {
+        "@type": "WebPage",
+        "name": "Askully · discussion of v1.0.3",
+        "alternateName": "v1.0.3",
+        "url": "https://askully.org/posts/ASK-2612.00026/",
+    }],
+    "025": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-24-000104)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000104&version=1",
+    }],
     "026": [{
+        "@type": "CreativeWork",
+        "name": "Palomar Registry · formal proof (PALOMAR-2026-12-24-000105)",
+        "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-24-000105&version=1",
+    }, {
         "@type": "WebPage",
         "name": "Askully · discussion of v1.0.3",
         "alternateName": "v1.0.3",
         "url": "https://askully.org/posts/ASK-2612.00009/",
+    }],
+    "030": [{
+        "@type": "WebPage",
+        "name": "Askully · discussion of v1.0.0",
+        "alternateName": "v1.0.0",
+        "url": "https://askully.org/posts/ASK-2612.00024/",
+    }],
+    "031": [{
+        "@type": "WebPage",
+        "name": "Askully · discussion of v1.0.0",
+        "alternateName": "v1.0.0",
+        "url": "https://askully.org/posts/ASK-2612.00027/",
     }],
     "032": [{
         "@type": "WebPage",

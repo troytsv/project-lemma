@@ -44,11 +44,34 @@ class LandingPagesTest(unittest.TestCase):
                 self.assertIn(label, link)
                 self.assertEqual(papers.reading_note(tag + "-revised"), "")
 
+    def test_discussions_match_paper_and_posted_edition(self):
+        root = Path(__file__).resolve().parents[2]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        for paper, post, version in (("016", "07", "1.0.2"), ("024", "26", "1.0.3"),
+                                     ("026", "09", "1.0.3"), ("030", "24", "1.0.0"),
+                                     ("031", "27", "1.0.0")):
+            with self.subTest(paper=paper):
+                url = f"https://askully.org/posts/ASK-2612.000{post}/"
+                self.assertIn(f"[{paper}]({url}) (v{version})", readme)
+                self.assertEqual(readme.count(url), 1)
+                html = (root / "docs/papers" / paper / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(html.count(f'href="{url}"'), 1)
+                article = json.loads(html.split('<script type="application/ld+json">')[1].split('</script>')[0])
+                self.assertEqual([r["alternateName"] for r in article["subjectOf"]
+                                  if r["url"] == url], [f"v{version}"])
+
     def test_registry_links_match_the_registered_paper_and_version(self):
         from html import escape
         root = Path(__file__).resolve().parents[2] / "docs/papers"
         expected = {"001": "2026-12-11-000028", "016": "2026-12-08-000054",
-                    "017": "2026-12-13-000025"}
+                    "017": "2026-12-13-000025",
+                    "018": "2026-12-24-000098",
+                    "019": "2026-12-24-000099",
+                    "021": "2026-12-24-000100",
+                    "022": "2026-12-24-000101",
+                    "024": "2026-12-24-000103",
+                    "025": "2026-12-24-000104",
+                    "026": "2026-12-24-000105"}
         for paper, entry in expected.items():
             with self.subTest(paper=paper):
                 url = f"https://palomar-registry.org/entry.html?id=PALOMAR-{entry}&version=1"
