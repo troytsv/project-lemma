@@ -6,6 +6,12 @@ Troy Valiyaparampil, [From Node Kayles to Chomp on numerical semigroups](paper/p
 
 Theorem 1 converts an explicitly listed loopless graph into a dense gap word. The two games agree on the first player's outcome. On the constructed word, playing the multiplicity wins exactly when some positive opening wins. The quantifier over openings has no cutoff. The result covers the empty graph, isolated vertices, and repeated or reversed listings of an edge.
 
+### Release and checksums
+
+[Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/number-chomp-v1.0.0) was published on 26 December 2026 at `8bbe04f4cb7d9d3731469e6188f18ae8927c1881`. The [verification run](https://github.com/troytsv/project-lemma/actions/runs/51977883296/attempts/1) passed the independent game checks, manuscript build and clean Lean replay. The [main](https://github.com/troytsv/project-lemma/actions/runs/51977883316) and [tag](https://github.com/troytsv/project-lemma/actions/runs/51978563720) statement inventories passed.
+
+The public upload was checked anonymously against the tag and all 367 archive entries. The local and hosted builds produced identical release files. The source ZIP has SHA-256 digest `4410cb17d97be9deaa6c744c918878bc15ac622a83de4a39c40b379da4b8e52d`. The [checksum file](https://github.com/troytsv/project-lemma/releases/download/number-chomp-v1.0.0/SHA256SUMS.txt) has digest `aab3eaae397ae2cda2a45efed45ce0a6a0223daff28e30973ef38dc3d152a0e9`. See the [release receipt](../../editions/receipts/034-number-chomp/v1.0.0.github.release/outcome.json).
+
 ### Scope of verification
 
 The formal construction uses the program and cost definitions in [CostCore](formal/CostCore.lean). One fixed program writes the actual word. Its total charge is bounded by a polynomial in the number of listed vertices plus edges. [CostTrace](formal/CostTrace.lean) also bounds polynomial charges on its individual calls. The interpretation by ordinary sequential bit operations in §8 and the use of [Schaefer's Theorem 3.2](https://doi.org/10.1016/0022-0000%2878%2990045-4) are mathematical arguments outside Lean.

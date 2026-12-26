@@ -383,6 +383,8 @@ def citation_fields(cff, tex, release):
 
 # Short, directional reading paths. A related paper need not be a proof dependency.
 READ_NEXT = {
+    "034": (("026", "A counterexample to the interval Chomp conjecture"),
+            ("005", "Twenty-two individual games on interval-generated semigroups")),
     "001": (("017", "Why the optimal arrangement is unique"),),
     "002": (
         ("018", "What changes when the number of blocks is fixed"),
@@ -396,7 +398,8 @@ READ_NEXT = {
         ("019", "Six-point minima and equality cases in prime fields"),
         ("030", "Lost sums and the sharp all-prime bound"),
     ),
-    "005": (("026", "A counterexample to the interval Chomp conjecture"),),
+    "005": (("026", "A counterexample to the interval Chomp conjecture"),
+            ("034", "The complexity of deciding who wins from the gap table")),
     "006": (
         ("029", "A construction on 2,839 vertices and the full list of 66 orders"),
         ("032", "Sharp degree bounds with 17 equal cells for prime cofactors above 17"),
@@ -435,7 +438,8 @@ READ_NEXT = {
         ("025", "What changes at seven and eight rows"),
     ),
     "025": (("024", "Longest zebra paths on six-row boards"),),
-    "026": (("005", "Twenty-two individual games on interval-generated semigroups"),),
+    "026": (("005", "Twenty-two individual games on interval-generated semigroups"),
+            ("034", "The complexity of deciding who wins from the gap table")),
     "027": (("031", "Where capacity seven fits in the fifteen-block formula"),),
     "028": (("019", "Six-point deletion over the integers and prime fields"),),
     "029": (
