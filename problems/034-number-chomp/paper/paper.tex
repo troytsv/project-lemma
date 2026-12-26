@@ -1,0 +1,1435 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{034}
+\newcommand{\PLversion}{1.0.0}
+\hypersetup{
+  pdftitle={From Node Kayles to Chomp on numerical semigroups},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A polynomial reduction from Node Kayles to the unrestricted winner problem for Chomp on numerical semigroups given by explicit gap tables.},
+  pdfkeywords={Chomp, numerical semigroups, Node Kayles, PSPACE-hardness, MSC 91A46, 20M14, 68Q17}}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Ap}{\operatorname{Ap}}
+\newcommand{\edim}{\operatorname{edim}}
+\newcommand{\stype}{\operatorname{type}}
+\newcommand{\LLP}{\mathsf{P}}
+\newcommand{\WWN}{\mathsf{N}}
+\newcommand{\bandA}{\mathcal A}
+\newcommand{\bandB}{\mathcal B}
+\newcommand{\hits}{\longrightarrow}
+\newcommand{\miss}{\nrightarrow}
+\title{From Node Kayles to Chomp\\on numerical semigroups}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{26 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+From the vertex and edge lists of a finite loopless graph we construct
+a numerical semigroup on which the first player wins Chomp exactly
+when the first player wins Node Kayles on the graph. On this board
+the least positive element wins whenever any opening does.
+The construction writes the entire gap table in polynomial time and
+gives even multiplicity \(m\) and conductor strictly between \(m\) and
+\(2m\). A two-level game encodes the graph after the opening \(m\).
+To handle other openings we pair the infinite tail and omit one
+offset per block of four rows. The omission lets the second player
+control the parity of the extra upper points left in play.
+Lean verifies the winner equivalences and polynomial bounds on table
+length and construction cost. With Schaefer's theorem on Node Kayles,
+the reduction gives PSPACE-hardness for the unrestricted winner problem.
+\end{abstract}
+\PLsubjects{Chomp, numerical semigroups, Node Kayles, PSPACE-hardness}{91A46, 20M14, 68Q17}
+
+\section{The winner problem}
+
+A numerical semigroup \(S\) is a cofinite subset of
+\(\NN=\{0,1,\ldots\}\) containing zero and closed under addition.
+Its \emph{multiplicity} \(m\) is its least positive member and its
+\emph{conductor} \(c\) is the least integer with \([c,\infty)\subseteq S\).
+All intervals here are integer intervals. In Chomp, players alternate
+choosing a surviving \(x\in S\) and erasing all survivors in \(x+S\),
+using the original \(S\) throughout. Whoever takes zero loses.
+We omit zero from play, so a player with no move loses. A positive
+opening \(x\) removes every integer from \(x+c\) on.
+
+Garc\'ia-Marco and Knauer \cite[Theorem~6.5 and p.~393]{gmk} prove
+decidability and ask for the complexity of deciding who wins.
+We take as input a \emph{gap table}, a word whose bit at \(j\), starting
+at zero, is 1 exactly when \(j\notin S\). Every integer beyond the word
+belongs to \(S\). We charge for every bit. In the source game, Node Kayles,
+a move selects a remaining vertex of an undirected graph and deletes it
+and all its neighbors. The player with no move loses.
+
+\begin{theorem}\label{thm:main}
+Let \(G\) be an undirected graph given by a list of \(n\) vertices
+and \(e\) pairs of distinct endpoints. Set
+\[
+\begin{aligned}
+ k&=n+10e, & t&=(k+1)^2+(k\bmod 2)+10,\\
+ N&=100(4t+k+17), & J&=50\cdot65536\big((4N+4)^{52}+1\big).
+\end{aligned}
+\]
+For every even \(m\ge80J\) the construction below gives a gap table
+of length \(c=m+54J\) for a numerical semigroup of multiplicity \(m\)
+and conductor \(c<2m\). The first player wins Node Kayles on \(G\)
+if and only if opening at \(m\) wins Chomp, equivalently if and only
+if some positive opening wins Chomp.
+
+For \(m=80J\) the table has \(134J\) bits, bounded by a polynomial of
+degree \(104\) in \(n+e+1\), and is computable in polynomial time.
+\end{theorem}
+
+\paragraph{Complexity consequence.}
+Schaefer proved that Node Kayles is PSPACE-complete
+\cite[Theorem~3.2, pp.~186, 196, 224]{schaefer}.
+His input lists the vertices and edges, so we can
+renumber the vertices in polynomial time. A malformed input may be
+sent to the image of the empty graph, a losing instance.
+Taking \(m=80J\) in Theorem~\ref{thm:main} gives a
+polynomial-time many-one reduction that preserves the winner.
+Thus deciding whether \emph{any} opening wins is PSPACE-hard even for
+tables of length exactly \(c\) with \(m\) even and \(m<c<2m\).
+The same holds for deciding whether \(m\) wins. We derive no PSPACE
+upper bound for the unrestricted problem.
+
+\subsection{Why a prescribed opening is insufficient}
+
+Write \(x\le_S y\) if \(y-x\in S\). After a positive opening \(x\)
+the board, with zero restored, is the Ap\'ery set
+\[
+        \Ap(S,x)=S\setminus(x+S).
+\]
+It contains just the least member of each residue class modulo \(x\).
+Indeed, every class meets \(S\), and one may add any multiple of \(x\)
+to its least member. Thus there are precisely \(x-1\) safe points.
+We write \(\LLP\) for a position losing for the player to move
+and \(\WWN\) for a winning one.
+
+\begin{example}\label{ex:seven}
+The table \texttt{0111001} describes
+\(S=\{0,4,5\}\cup[7,\infty)\).
+Figure~\ref{fig:small} gives two remainders. Opening at 4 loses,
+since the opponent can take 10 and leave two incomparable points.
+Opening at 5 wins. After the opponent takes 4 or 7, take 7 or 4,
+respectively. After 8 take 11, and after 11 take 8.
+In the last two cases the two incomparable points 4 and 7 remain.
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(340,72)
+\put(43,60){\makebox(0,0){\(10\)}}
+\put(43,50){\line(0,-1){19}}
+\put(43,22){\makebox(0,0){\(5\)}}
+\put(103,22){\makebox(0,0){\(7\)}}
+\put(73,2){\makebox(0,0){\small After 4 \(\;(\WWN)\)}}
+\put(221,60){\makebox(0,0){\(8\)}}
+\put(281,60){\makebox(0,0){\(11\)}}
+\put(221,50){\line(0,-1){19}}
+\put(281,50){\line(0,-1){19}}
+\put(234,30){\line(5,3){35}}
+\put(221,22){\makebox(0,0){\(4\)}}
+\put(281,22){\makebox(0,0){\(7\)}}
+\put(251,2){\makebox(0,0){\small After 5 \(\;(\LLP)\)}}
+\end{picture}
+\caption{Safe survivors in Example~\ref{ex:seven}. A move erases the
+chosen point and everything above it. In the right diagram
+\(11-4=7\in S\), whereas \(8-7=1\notin S\).}\label{fig:small}
+\end{figure}
+
+\paragraph{Proof plan.}
+We first encode the graph on a finite board \(X\) in
+Sections~\ref{sec:coins} and~\ref{sec:finite}.
+The order on \(X\) has two levels, so it is enough to prescribe which
+lower points erase which upper points. An extra forced move reverses
+the outcome of Node Kayles. We arrange a further property essential to
+the converse. If \(X\) is winning, removing any one isolated point
+leaves a losing position.
+
+Section~\ref{sec:labels} realizes \(X\) as the safe part of \(\Ap(S,m)\).
+An order relation from \(v\) to \(y\) forces \(y-v\) to be present as
+well. We build these partners into \(X\) from the outset.
+Finally, in a losing graph instance, Section~\ref{sec:strategy}
+gives a second-player strategy even for arbitrarily large openings.
+Consecutive pairs suffice above a cutoff. Below it, the strategy must control the
+additional upper points that \(m\) would have erased. Sections~\ref{sec:omit}
+and~\ref{sec:choice} give the two arithmetic arguments that make this
+possible.
+
+\section*{Related work}
+
+Garc\'ia-Marco and Knauer \cite[\S\S2, 6, 8]{gmk} use Ap\'ery sets
+and bound the first winning move when one exists. See also Galv\'an
+Mart\'in \cite[\S3.4, Theorem~3.31, pp.~39--42]{galvan}. We address the complexity
+question in \cite[\S8, p.~393]{gmk} for explicit gap tables. No interval
+hypothesis on the generators is imposed.
+
+Grier \cite{grier} reduced Node Kayles to finite poset games.
+Hashimoto \cite[Theorem~2 and \S3, pp.~4--9]{hashimoto} proved hardness for
+finite two-level poset games using Avoid True. Hashimoto's use of
+auxiliary positions with controlled game values motivates the finite
+construction below. For numerical semigroups the order must come from
+addition and the first player can choose among infinitely many
+openings. Neither requirement follows from a finite-poset reduction.
+Our intermediate coin game uses the undirected form of Shelton's
+Take Turn \cite{shelton}. Shelton's hardness theorem
+\cite[Theorem~13]{shelton} concerns directed graphs.
+
+\section{Encoding the graph by parity}\label{sec:coins}
+
+A coin is lit or dark. A move spends a lit coin, removing it and
+reversing the status of every remaining neighbor. The links are
+undirected. Dark coins stay in the game until spent.
+
+\begin{lemma}\label{lem:coins}
+From \(G\) one can form a game of \(k=n+10e\) coins with the same
+winner as Node Kayles on \(G\).
+\end{lemma}
+
+\begin{proof}
+Give each vertex a lit coin. No two vertex coins are linked.
+For each edge make two challenge coins, numbered 0 and 1, of which
+only 0 is lit. Over all edges the challenges of each number form a
+clique. Link each challenge to every vertex coin.
+
+For each challenge and each endpoint \(v\) of its edge, make a pair
+\(r_v,t_v\) of dark checkers. The four checkers of this challenge form
+a clique and are linked to the challenge. Link \(r_v\) to vertex \(v\).
+There are no further links. In particular \(t_v\) has no vertex
+neighbor. These rules add two challenges and eight checkers per edge.
+
+Consider a sequence of vertex moves, possibly interspersed with
+the removal of complete checker pairs at spent vertices. All
+unspent vertices remain lit. At each edge the lit challenge has number
+equal to the parity of the number of spent vertices. Each surviving
+pair at a spent vertex has \(r_v\) lit and \(t_v\) dark. Both checkers
+at an unspent vertex are dark. If a lit checker is played now, answer
+by its mate, which has just lit up. Outside this pair their only
+different neighbor was the spent vertex. The exchange therefore
+restores the status of every surviving coin.
+
+Playing a lit challenge darkens all remaining vertices and all other
+lit challenges. Suppose first that both endpoints have been spent.
+At each surviving pair of a spent vertex, exactly one checker is lit,
+even if the challenge just reversed both. There are no other lights.
+Answer each checker by its mate as before. This wins for the challenger.
+
+If an endpoint \(v\) is unspent, its two checkers at the challenge
+have both just lit up. Answer with \(t_v\). This darkens \(r_v\)
+and all checkers of that challenge at other unspent endpoints.
+Every surviving pair at a spent vertex still has one light.
+The same mate strategy now wins for the respondent.
+
+The selected vertices in Node Kayles must form an independent set.
+As soon as a vertex move violates independence, the opponent can win
+by challenging an edge with both ends spent. At an independent prefix
+every challenge loses. Induct on the number of remaining coins at
+such prefixes. A legal winning vertex move in Node Kayles gives a win
+in the coin game by induction. From a losing prefix, a legal vertex
+move gives the opponent a win, an illegal one loses to a challenge,
+and a checker move loses to the mate reply and induction at the same
+vertex set. This includes the case of no legal vertex move.
+\end{proof}
+
+\subsection{A forced first move}
+
+Index the vertex coins first, starting at zero. For edge \(j\) give its
+challenges indices \(n+10j\) and \(n+10j+5\), each followed by its four
+checkers in endpoint order, \(r\) before \(t\). Either order of the
+two endpoints works. Even if an edge is listed twice, each copy tests
+the same forbidden pair and the proof of Lemma~\ref{lem:coins} applies.
+
+Adjoin a participant \(F\), the switch, with index \(k\). The other
+participants are the \(k\) coins. Make
+\[
+                  u=(k+1)^2+(k\bmod 2)
+\]
+slots, an odd number. Use a square of slots indexed by
+\(0,\ldots,k\) in row-major order, with a final empty slot if \(k\)
+is odd. A slot contains at most two participants.
+For \(i<j<k\) put \(i,j\) in \((i,j)\) precisely when they are
+linked. Put \(i,F\) in \((i,k)\) precisely when coin \(i\) starts lit.
+For each \(0\le i\le k\), put \(i\) alone in \((i,i)\) if needed to
+make the number of slots containing \(i\) odd for a coin and even
+for \(F\). Keep all empty slots.
+
+A move spends a remaining participant and removes every surviving
+slot containing it, subject to leaving an odd number of slots.
+Equivalently, the current number of incidences at that participant
+must be even. Initially only \(F\) can move. After \(F\) the playable
+coins are exactly those initially lit. Spending a coin reverses the
+parity at each remaining neighbor. Their unique shared slot could not
+have been erased by a third coin. Thus after the forced move the game
+is exactly that of Lemma~\ref{lem:coins}. A participant incident to
+no remaining slots can still be spent.
+
+\begin{example}\label{ex:one}
+For one vertex and no edges the slots in order are
+\[
+        \varnothing,\quad\{0,F\},\quad\varnothing,\quad
+        \{F\},\quad\varnothing .
+\]
+The diagonal at \(F\) is needed. The switch move leaves three empty
+slots and coin 0, which can move despite having no incidences.
+The first player loses this game and wins the graph game.
+For the graph on no vertices there is just one empty slot and the
+single move \(F\), reversing the two outcomes.
+\end{example}
+
+\section{A two-level board}\label{sec:finite}
+
+Consider a finite downward-closed subset of a numerical semigroup
+in the order \(\le_S\), with zero omitted from play.
+An \emph{atom} of \(S\) is a positive member that cannot be written
+as a sum of two positive members. Call the surviving atoms
+\emph{rows}. The other positive points, called \emph{targets},
+will be pairwise incomparable.
+Section~\ref{sec:labels} verifies these properties for our board.
+A row \emph{hits} the targets above it.
+Playing a row removes it and all targets it hits. Playing a target
+removes only that target. The \emph{support} of a set of targets
+consists of the rows hitting at least one of them. Counts of rows
+always include isolated rows.
+
+\begin{lemma}[Common row]\label{lem:common}
+If one row hits every target, the position is \(\LLP\) exactly when
+the numbers of rows and targets are both even. The same criterion
+holds when there are no targets.
+\end{lemma}
+
+\begin{proof}
+With no targets only the row parity matters. With targets and an odd
+number of rows, play the common row. With an even number of rows and
+an odd number of targets, play a target. Both moves give two even
+counts. From two even counts every move changes at least one parity.
+Whenever targets survive, the common row remains. Induction gives
+the result.
+\end{proof}
+
+\subsection{The incidence list}
+
+Make a target for each slot, forming a set \(C\), and one further
+target forming \(D=\{9\}\). Add nine auxiliary targets
+\[
+ Y=K\cup A\cup B,\qquad K=\{0\},\quad
+ A=\{1,2,3\},\quad B=\{4,5,6,7,8\}.
+\]
+We call \(C,D,K\) the central groups and \(A,B\) the two sides.
+The slots have indices \(10,\ldots,9+u\), giving \(t=u+10\)
+targets in all. Start with one row for each participant, hitting
+just its slots. If \(k\) is even add a row hitting just \(D\).
+Take two copies of each type in Table~\ref{tab:raw}.
+
+\begin{table}[htb]
+\centering
+\caption{Fixed row types. Each entry in the right column specifies one
+type, in order. A letter includes the whole group. A digit string
+includes one target per digit.}\label{tab:raw}
+\smallskip
+\begin{tabular}{@{}ll@{}}
+\hline
+Types & Targets hit \\
+\hline
+\(0,1\) & \(C\), \(D\) \\
+\(2,3\) & \(CDKA\), \(CDKB\) \\
+\(4,\ldots,10\) & \(CD01,\ CD03,\ CD04,\ CD06,\ CD0678,\ CD0458,\ CD0457\) \\
+\(11,12\) & \(CD23,\ CD12\) \\
+\(13,\ldots,18\) & \(CA,\ DA,\ KA,\ CB,\ DB,\ KB\) \\
+\hline
+\end{tabular}
+\end{table}
+
+Provide two additional sets of rows, called the \(A\) and \(B\)
+\emph{panels}, of types 2 and 3 respectively. Each panel consists of
+five families of \(3t+16\) blocks, each block having four rows.
+The reason for these multiplicities will appear in
+Section~\ref{sec:choice}. Call the rows specified so far \emph{raw}.
+
+For each incidence of a raw row with a target add one \emph{private}
+row hitting that target alone. In addition give a private row called
+a \emph{center} to each of \(3,6,7,8\), to \(D\) if \(k\) is even,
+and to each slot with exactly one participant. Complete the board,
+denoted by \(X\), with the positive even number of extra isolated rows
+supplied in Section~\ref{sec:labels}.
+The private rows will realize the complementary summands in the
+semigroup. The centers correct the resulting parities.
+
+Indeed, the raw row count is even, since the extra \(D\) row is
+present exactly when the \(k+1\) participant rows are odd in number.
+At every slot and at \(D\), the number of private rows including
+centers is even. For any \(I\subseteq Y\),
+\begin{equation}\label{eq:support}
+     |\operatorname{supp}(I)|\equiv |I\cap\{3,6,7,8\}|\pmod 2 .
+\end{equation}
+Away from those centers all rows meeting \(Y\) come in identical
+pairs. In particular the support of \(Y\) and the total row count are
+even. Every target has private rows, and no row meets both sides.
+
+\subsection{Protecting the nine auxiliary targets}
+
+While all of \(Y\) remains, so does its entire support. Write \(M\)
+for the current row count and \(c_0,d_0\) for the surviving counts
+in \(C,D\).
+
+\begin{lemma}\label{lem:protect}
+Suppose \(Y\) is intact. If \(M\) is even or \(c_0,d_0\) are both
+odd, every move removing a target of \(Y\) leaves \(\WWN\).
+\end{lemma}
+
+\begin{proof}
+First suppose that the targets split into two groups with disjoint
+supports and that each nonempty group has a common row.
+If at least one group has even size, the position is \(\LLP\)
+exactly when the two sizes and the total row count are all even.
+Indeed, a move from three even counts changes at least one parity
+and leaves one group even. Conversely, if one group is odd, take a
+target there when the row count is even and its common row otherwise.
+With both groups even and the row count odd, clear a nonempty group
+or take an isolate if neither group remains. Induction applies since
+the common row persists whenever any target of its group survives.
+
+We need two further cases with both groups odd and an even number
+of isolated rows. In either case answer an isolate with an isolate.
+\begin{enumerate}
+\item Suppose every supporting row hits an odd number of targets
+in its group. The position is \(\LLP\). Every move other than an
+isolate leaves one group even and the other odd, hence \(\WWN\)
+by the preceding test.
+\item Suppose both groups are triples and in each a row move can
+leave a singleton of either support parity. Again the position is
+\(\LLP\). A move making a group even leaves \(\WWN\).
+The only other nonisolated move is a row cut leaving a singleton.
+Cut the other triple down to a singleton too. Choose the second
+support size so that the sum of the two sizes agrees in parity
+with the remaining row count. The supports are disjoint, so the
+number of isolates is even. The first case applies.
+\end{enumerate}
+
+First consider the loss of a single point of \(Y\), by a target
+move or a private row. Respond according to Table~\ref{tab:replies}.
+Here \(r\) is the parity of the row count \emph{after} the reply,
+which always takes one row. Every indicated row clears \(C,D\) and
+is available since it meets a surviving target. After the reply,
+each group of surviving auxiliary targets still has its original
+support.
+
+\begin{table}[htb]
+\centering
+\caption{Reply after a single auxiliary loss. A digit string denotes
+the row \(CD\) followed by those digits in Table~\ref{tab:raw}.}
+\label{tab:replies}
+\smallskip
+\begin{tabular}{@{}lcc@{}}
+\hline
+Point lost & \(r=0\) & \(r=1\) \\
+\hline
+0 & \(12\) & \(23\) \\
+1 or 2 & \(B\) panel & \(03\) \\
+3 & \(B\) panel & \(01\) \\
+4 or 5 & \(A\) panel & \(06\) \\
+6, 7 or 8 & \(A\) panel & \(04\) \\
+\hline
+\end{tabular}
+\end{table}
+
+A panel reply leaves even counts with a common row.
+In the remaining cases \(K\) is gone and the sides have disjoint
+supports. Each row meeting full \(B\) hits one, three or five
+points of it. After 0 falls, the indicated reply leaves one point
+of \(A\) and all of \(B\). Their support parities sum to \(r\)
+modulo 2 by~\eqref{eq:support}. This leaves an even number of
+isolates, so case 1 gives \(\LLP\).
+After a loss in \(A\) with \(r=1\), the reply leaves a singleton of
+even support and full \(B\) of odd support, again giving \(\LLP\).
+
+After a loss in \(B\) with \(r=1\), the reply leaves full \(A\) and
+a triple in \(B\) with one of \(4,5\) and two of \(6,7,8\). Their
+support parities are 1 and 0, respectively. We apply case 2.
+In \(A\), the rows \(23,12\) can leave 1 or 3. In the other triple
+the row \(0678\) retains the point from \(4,5\), and one of \(0458,0457\)
+retains a single point from \(6,7,8\). For example, losing 6 calls for
+\(04\), leaving \(A\) and \(\{5,7,8\}\). In the latter triple
+\(0678\) retains 5 and \(0458\) retains 7. The isolates again have even
+cardinality.
+
+There remain attacks by the raw rows meeting \(Y\).
+\begin{itemize}
+\item Types 4 through 10 remove \(C,D,K\) and leave an even number of
+targets on one side and the full opposite side. A side with targets
+has a common row. The group sizes have opposite parity, so the
+first test gives \(\WWN\).
+\item Type 11 or 12 leaves \(K\), one point of \(A\) and all of \(B\).
+Remove 0 or a private row under 0, choosing the alternative making
+the remaining row count agree in parity with the combined support
+of the two sides. Case 1 now applies.
+\item A panel row, type 2 or 3, or a type from 13 through 18 leaves
+all surviving targets covered by one row of the opposite panel.
+If \(M\) was even the remaining row count is odd. If \(c_0,d_0\)
+were both odd, the target count is now odd. A panel attack leaves
+one whole side, and a type from 13 through 18 also leaves two odd
+central groups. In either case Lemma~\ref{lem:common} applies.
+\end{itemize}
+This proves the assertion for all attacks on \(Y\).
+\end{proof}
+
+\begin{lemma}\label{lem:even}
+If \(Y\) is intact and at least one of \(c_0,d_0\) is even, the
+position is \(\LLP\) exactly when \(M,c_0,d_0\) are all even.
+\end{lemma}
+
+\begin{proof}
+Proceed by induction on the remaining points. For opposite parities
+of \(c_0,d_0\), take a target of the odd group if \(M\) is even,
+and a row clearing just that group if \(M\) is odd. The pure rows
+of types 0 and 1 remain available whenever their groups are nonempty.
+If both groups have even size and \(M\) is odd, clear one nonempty
+group by a pure row. If both are empty, an isolate exists since
+the support of \(Y\) is even. These moves all give three even counts.
+From three even counts a move touching \(Y\) fails by
+Lemma~\ref{lem:protect}. Every other move changes a required parity
+and leaves at least one group even, since no row avoiding \(Y\)
+hits both groups. Apply induction.
+\end{proof}
+
+\subsection{The outcome on the full board}
+
+\begin{lemma}\label{lem:spare}
+If the first player wins on \(G\), then \(X\) is \(\LLP\).
+Otherwise \(X\) is \(\WWN\), and removing any one isolated row of
+\(X\) leaves \(\LLP\).
+\end{lemma}
+
+\begin{proof}
+Consider positions reached while keeping \(Y\) intact and both
+\(c_0,d_0\) odd. Moves breaking one of these requirements leave
+\(\WWN\), by Lemmas~\ref{lem:protect} and~\ref{lem:even}.
+The remaining moves are exactly the participant moves preserving
+odd slot count and the moves at isolated nonparticipant rows.
+In particular, participants of degree zero still count as
+participants. Pure rows for \(C,D\) cannot be spent while retaining
+the two odd counts.
+
+Compare with the slot game together with the currently isolated
+nonparticipants as independent moves. Whenever a participant erases
+a slot, its private rows become isolated together, in even number.
+None could have been spent while the slot survived. These are the
+only new nonparticipant isolates, since each other nonparticipant
+row still meets \(Y\) or a whole nonempty central group.
+The two games have the same outcome by induction on the size of
+the board. Options excluded from the comparison all leave \(\WWN\).
+The others agree in outcome with their counterparts by induction,
+since the new isolates can be paired. In a winning strategy on the
+rest of the board one can answer each move on such an isolate with
+its mate. The same pairing preserves a losing position.
+
+At the start the extra isolated rows cancel in pairs.
+Without them the comparison game has only the switch move, followed
+by the coin game. It is therefore \(\LLP\) if the graph wins.
+If the graph loses, that sole move leaves \(\LLP\), so \(X\)
+is \(\WWN\). After removing one extra isolate, cancel pairs until
+one remains. Whichever of the switch and this isolate is played,
+reply with the other, leaving the losing coin game. This proves
+the assertion for removal of an extra isolate.
+All isolated rows are interchangeable as points of \(X\), even if
+one of them represents a participant.
+\end{proof}
+
+\section{Realizing the incidences by sums}\label{sec:labels}
+
+For every intended relation \(v<_S y\) we need a partner \(v'\)
+with \(v+v'=y\). We shall use one independent coordinate per target,
+one for each of the raw rows apart from specified shifts, and one
+more per block. Short sums of these coordinates will have no accidental
+equalities. This permits us both to prescribe the exact incidences of
+\(X\) and to control the upper points outside \(X\).
+
+\subsection{Coordinates}
+
+Let \(N,J\) be as in Theorem~\ref{thm:main} and put
+\[
+ f(j)=(4j+4)^{52},\qquad R_* = 65536(f(N)+1),\qquad J=50R_*.
+\]
+Choose integers \(\alpha_j\in[f(j),f(j+1))\), \(0\le j<N\), so
+that equal sums of at most 24 of them on each side, with repetitions,
+have the same multiset of indices. To do so, consider at stage \(j\)
+all ordered pairs of words of length at most 24 on \(0,\ldots,j\).
+There are at most \((j+2)^{48}\) pairs, by padding with a blank
+symbol. An equality with different counts of \(j\) rules out at
+most one choice, and equal counts reduce to the previous stage.
+There is room since
+\[
+       f(j+1)-f(j)>(j+2)^{48}.
+\]
+For instance, factor the difference of the two 52nd powers and keep
+the term \(4(4j+8)^{51}\). Section~\ref{sec:algorithm} fixes the
+choice uniquely, including the rounding convention.
+
+Use the coordinate \(bR_*+1024\alpha_j\) at level \(b\), with a
+different index \(j\) for each independent symbol. Give target \(i\)
+a half-value \(c_i\) at level 50 and write
+\[
+          T_i=2c_i,\qquad T=\{T_i:0\le i<t\}.
+\]
+Give each raw row outside the panels a coordinate at level 51, except
+the second copy of type 18, at level 52. This last label, denoted by
+\(g\), will be the largest row label.
+
+The five families in each panel have widths \(10,12,14,16,18\).
+For a block \(h\) of width \(w\), choose independent coordinates
+\(p_h,q_h\) at level 51 and \(\xi_h\) at level 150. Use the following
+four raw row labels in the block,
+\begin{equation}\label{eq:block}
+                p_h,\quad p_h+w,\quad q_h,\quad q_h+w .
+\end{equation}
+Choose the indices in increasing pairs so that \(p_h+w<q_h\)
+and, at fixed panel and width, the closed intervals
+\([p_h,q_h+w]\) of the blocks are disjoint.
+Table~\ref{tab:indices} below gives explicit indices.
+
+Let \(E\) comprise all raw row labels \(v\), their complements
+\(T_i-v\) for each target \(i\) hit by the row, and \(c_i\) for
+each target with a center. The complements and centers are precisely
+the labels for the private rows. The extra isolates will come from
+the semigroup itself. Write \(E+E=\{v+v':v,v'\in E\}\), allowing
+equal summands. Form
+\begin{equation}\label{eq:W}
+ W=\big((E+E)\setminus T\big)
+       \ \cup\ \bigcup_h\{\xi_h-v:v\in E,\ v\ne p_h\}.
+\end{equation}
+The second part omits one entry per block. It has no effect on the
+incidence list after opening at \(m\). Its purpose is to control
+the parity of other upper points when \(m\) has yet to be played.
+
+\subsection{Reading equalities}
+
+Put \(L=24J\) and \(d=54J\). Define the offset set \(R\) and the
+semigroup by
+\begin{equation}\label{eq:S}
+\begin{aligned}
+ R&=\{0\}\cup(L+E)\cup(2L+W)\cup[d,\infty),\\
+ S&=\{0\}\cup(m+R),\qquad m\text{ even},\quad m\ge80J .
+\end{aligned}
+\end{equation}
+We call \(L+E\) and \(2L+W\) the first and second bands.
+Their locations are chosen so that two first-band offsets sum below
+\(d\), whereas a second-band offset plus any nonzero offset reaches
+the dense interval. We also leave room below \(m\) for the cutoff
+\(d+L+g\) used in Section~\ref{sec:strategy}.
+
+Each label in \(E\) expands into at most three signed coordinates,
+counting multiplicity, and a possible signed width.
+An offset below \(d\), including a temporarily restored omission
+\(2L+\xi_h-p_h\), uses at most six coordinates apart from a multiple
+of \(R_*\). To compare two sums of two such offsets takes at most
+24 coordinate occurrences in total. Comparing two sums of three
+labels takes at most 18. We also allow an error of magnitude at most
+18 in comparing two sums of two labels.
+
+In all these comparisons the total contribution from the \(\alpha_j\)
+in the difference has absolute value at most \(24\cdot1024 f(N)\).
+Even including widths and the allowed error this is less than \(R_*\).
+Thus the level multiples of \(R_*\) must agree. The sum of the
+signed widths and the error has absolute value at most
+\(24\cdot18+18<1024\). It vanishes modulo 1024, hence exactly.
+Moving the negative \(\alpha_j\) across and applying the short-sum
+property gives equality of the signed multiplicity of every
+independent coordinate. In particular, an exact equality survives
+either of the following operations.
+\begin{itemize}
+\item Assign arbitrary integer weights to the independent symbols,
+giving zero weight to widths and to the separate multiples of \(R_*\).
+\item Interchange \(p_h,q_h\) for a block while keeping the widths
+fixed.
+\end{itemize}
+
+Here are the resulting size and incidence facts.
+\begin{enumerate}
+\item The raw labels lie in \([51R_*,53R_*)\), and the half-values
+in \([50R_*,51R_*)\). Since \(1024\alpha_j<R_*/64\),
+the level-52 label \(g\) exceeds the other labels, including all
+complements. We have
+\begin{equation}\label{eq:ranges}
+      E\subset (0.9J,1.1J),\qquad
+      T\cup W\cup\{\xi_h-p_h:h\text{ a block}\}\subset(1.8J,2.2J).
+\end{equation}
+All entries of \(R\) below \(d\) are even.
+\item Distinct rows have labels at least 10 apart. Before adding
+widths, different coordinate expressions differ by at least 1024,
+since all levels are multiples of 1024 and the short-sum property
+detects equality. The only repeated expressions come from two
+rows a width apart in one block, or their complements at the
+same target. Their distance is exactly that width.
+\item The only pairs in \(E\) summing to \(T_i\) are a raw label
+and its complement at \(i\), or the center at \(i\) used twice.
+Indeed the half-coordinate at \(i\) must occur twice. In the
+complement case both the subtracted raw coordinate and the width
+must cancel. In particular every \(T_i\) occurs, by the raw
+incidences.
+\item The fresh coordinate in \(\xi_h-v\) rules out equality with any
+target or ordinary pair sum. Equality with another such difference
+forces the same block and then the same label. Consequently
+\(\xi_h-p_h\notin W\), even after all other blocks are included.
+\end{enumerate}
+
+\subsection{The remainder at the multiplicity}
+
+Since \(m+d<2m\), the sum of two positive members of \(S\) belongs
+to \(S\). Its multiplicity is \(m\) and its conductor is exactly
+\(m+d\), since \(d-1\) is odd and absent from \(R\).
+The sums of two positive members, which we call composites,
+are the \(2m+s\) for \(s\in R+R\).
+By~\eqref{eq:W} and~\eqref{eq:ranges},
+\begin{equation}\label{eq:missing}
+                     (R+R)\setminus R=2L+T .
+\end{equation}
+Indeed, apart from adding zero, only two first-band offsets can sum
+to less than \(d\). All their sums except the target sums lie in \(R\).
+
+The composite survivors of \(m\) are therefore precisely
+\[
+                      y_i=2m+2L+T_i\qquad(0\le i<t).
+\]
+Each lies below \(3m\), so both summands in any decomposition
+into two positive members must be atoms. The two offsets must be
+in the first band. The pair-sum calculation therefore gives exactly
+the \(m+L+v\) with \(v\in E\) incident at \(i\) as its positive
+strict predecessors.
+For example, a participant label \(v\) and its private partner at
+slot \(i\) give
+\[
+    (m+L+v)+(m+L+T_i-v)=y_i .
+\]
+For the one-vertex graph in Example~\ref{ex:one}, slot \((1,1)\)
+has index 13 among the targets. Under \(y_{13}\) the switch has
+such a partner, and \(m+L+c_{13}\) is its own partner. These are
+exactly the two ways in which a prescribed incidence arises.
+
+All atoms except \(m\) survive. Since there are \(m-1\) safe points,
+the board has \(m-1-t\) rows. Those without labels are isolated.
+Their number \(m-1-t-|E|\) is positive by~\eqref{eq:ranges}, which
+gives \(|E|,t\le6J\). It is even since \(m,|E|\) are even and \(t\)
+is odd. This identifies the board with \(X\). By
+Lemma~\ref{lem:spare}, \(m\) wins exactly when the graph wins.
+
+\section{The defense against arbitrary openings}\label{sec:strategy}
+
+It remains to prove that when the graph loses, every opening in
+\(S\) loses. Fix such a graph. By Lemma~\ref{lem:spare}, \(X\) is
+\(\WWN\) and removing an isolate gives \(\LLP\).
+The main issue is play while \(m\) is still present, when there
+are more composites than the \(t\) targets of \(X\).
+
+\subsection{The first move below the cutoff}
+
+Put
+\[
+             H=d+L+g,\qquad Z=2m+H .
+\]
+We have \(H<79.1J<m\). Every member at least \(2m+d\) splits off
+\(m\), so all atoms lie below \(Z\). Call the atoms \(m+L+v\)
+for \(v\in E\) the \emph{labelled rows}. By~\eqref{eq:missing}
+the composites below \(Z\) consist of the targets \(y_i\) and the
+\emph{extra composites}
+\begin{equation}\label{eq:extra}
+                 2m+s,\qquad s\in R,\quad 0\le s<H .
+\end{equation}
+The latter are exactly the composites below \(Z\) erased by \(m\).
+No two distinct composites below \(Z\) are comparable, since their
+difference in absolute value is less than \(m\).
+
+Pair the interval \([Z,\infty)\) consecutively starting at \(Z\).
+Until the first move below \(Z\), answer each move by its mate.
+The two are incomparable since \(1\notin S\). For a pair whose
+first element is \(a\), the union of the two erased translates is
+\[
+                         a+\big(S\cup(1+S)\big).
+\]
+Below the even conductor \(m+d\) all elements of \(S\) are even.
+From the conductor on, all integers belong to \(S\). The displayed
+union thus consists of whole pairs, so each mate remains available.
+Play becomes finite after the first move and the region below \(Z\)
+is untouched by these exchanges. Every move at \(m\) or a labelled
+row clears all remaining points at least \(Z\), since
+\(Z-(m+L+g)=m+d\).
+
+We need two facts about the lower region. Call the panel rows and
+the copies of types 13 through 18 \emph{responders}. Each clears one
+whole side, \(A\) or \(B\).
+\begin{lemma}[Omission]\label{lem:omit}
+For every composite below \(Z\) there is a responder that misses it.
+\end{lemma}
+\begin{lemma}[Parity choice]\label{lem:choice}
+List one labelled row and at most three further atoms other than
+\(m\). Erase their translates and also delete individually at most
+\(t+1\) extra composites. In each panel there are two unused rows
+that leave opposite parities of the number of extra composites
+when played. The same holds with any individual target deletions.
+\end{lemma}
+
+These statements concern the union of the indicated deletions,
+so their order is immaterial. We prove the lemmas in
+Sections~\ref{sec:omit} and~\ref{sec:choice}, respectively.
+First we show how little freedom in the replies suffices.
+
+\subsection{A position reached in either order}
+
+Consider one labelled row and one composite below \(Z\) missed by it.
+They can be played in either order. The row clears the tail, and
+the composite erases just itself below \(Z\).
+After both moves the following two parity conditions hold.
+\begin{enumerate}
+\item The remaining number of atoms is even. Originally there were
+\(m-t\) atoms including \(m\), and one was removed.
+\item The numbers of remaining targets and extra composites have
+the same parity. Put the labelled row first. Its label gives an
+even opening \(x=m+L+v\), so \(\Ap(S,x)\) has an odd number
+\(x-1\) of safe points. The missed composite removes one more.
+Subtract the even number of remaining atoms.
+\end{enumerate}
+The same count holds after earlier exchanges above the cutoff, as
+the row erases that entire region anyway.
+
+We claim that this position is \(\LLP\) whenever playing \(m\)
+from it would leave \(\WWN\). We maintain this test at \(m\)
+alongside the two parity conditions. When no targets remain,
+all extras have the common row \(m\), so the parity conditions
+alone give \(\LLP\) by Lemma~\ref{lem:common}.
+
+\paragraph{When the test is automatic.}
+With an even number of atoms, the test holds whenever at least one
+of \(A,B\) has even size among the survivors.
+If one side is empty, after \(m\) the row count is odd and the
+remaining targets, if any, have a common row of the opposite panel.
+A row hitting a surviving target could not have been spent.
+If both sides are nonempty and, say, \(A\) has even size,
+the player after \(m\) takes a \(B\) panel row. This leaves an even
+number of rows and just the even group in \(A\), with a common row.
+Lemma~\ref{lem:common} applies in both cases. Interchange the sides
+if \(B\) is even.
+
+\paragraph{Maintaining the conditions.}
+While a target remains, give the following replies.
+\begin{itemize}
+\item A move at \(m\) gives the respondent a win by the test.
+\item After an attack at an extra composite, take a target.
+After an attack at a target, take another target if one remains.
+In choosing a target, take it from a side of odd size if possible.
+Both count parities then change together or both stay unchanged.
+Some side is even, restoring the test. If the attack removed the
+last target, the previous extra count was odd. Take one extra
+composite and finish with even counts and the common row \(m\).
+\item After the first attack at an atom other than \(m\), take an
+\(A\) panel row. It clears the central groups and \(A\).
+The remaining target count in \(B\) is independent of the particular
+row chosen. Use Lemma~\ref{lem:choice} to match its parity with the
+remaining extra count. After a second such attack take a \(B\) panel
+row, choosing an even extra count. No targets then remain.
+\end{itemize}
+
+Each continuing exchange removes two atoms or none. Distinct atoms
+cannot erase one another. Each exchange using an individual extra
+composite removes a distinct target, so at most \(t+1\) individual
+extra deletions occur, including a possible initial one. Before the
+last panel choice at most three atoms have been played since the
+initial labelled row, namely two attacks and the first panel reply.
+Thus the hypotheses of Lemma~\ref{lem:choice} suffice throughout.
+The board is finite, so this proves the claim.
+
+\subsection{Completing the strategy}
+
+Table~\ref{tab:low} covers every possible first move below \(Z\).
+The first two replies leave \(X\) minus one isolate, since an
+unlabelled atom other than \(m\) is isolated in \(X\).
+
+\begin{table}[htb]
+\centering
+\caption{Replies after any number of exchanges in \([Z,\infty)\).}
+\label{tab:low}
+\smallskip
+\begin{tabular}{@{}ll@{}}
+\hline
+First move below \(Z\) & Reply \\
+\hline
+\(m\) & An isolate of \(X\) \\
+Unlabelled atom other than \(m\) & \(m\) \\
+Labelled row & \(m\) if this leaves \(\LLP\), otherwise \(2m\) \\
+Target or extra composite & A responder missing it, by Lemma~\ref{lem:omit} \\
+\hline
+\end{tabular}
+\end{table}
+
+For a labelled attack, \(2m\) survives since its difference from
+the row is strictly between 0 and \(m\).
+If the reply is \(2m\), the resulting position passes the test
+at \(m\), since \(m\) would itself erase \(2m\). For a composite
+attack the responder lies below the composite and misses it.
+One side is absent after the response, so the test again holds.
+These are the two orders of play in the preceding claim. In each,
+the respondent has reached \(\LLP\). All branches include \(m\)
+or a labelled move, making the earlier high exchanges irrelevant.
+This proves the unrestricted implication subject to the two lemmas.
+
+\section{A responder missing a prescribed composite}\label{sec:omit}
+
+\begin{proof}[Proof of Lemma~\ref{lem:omit}]
+Choose the first copies of types 13, 14, 16 and 18 as four
+\emph{guards}. They hit, respectively,
+\[
+          C\cup A,\qquad D\cup A,\qquad
+          C\cup B,\qquad K\cup B.
+\]
+A guard can avoid any single target, and even any two targets
+sharing a row. For two central targets choose an unused central
+group. For a side and a central target choose the opposite side
+and avoid that central group. Two targets on one side are avoided
+together. No row hits both sides. This already deals with a target
+attack.
+
+Suppose now that an extra composite \(2m+s\) is hit by every
+responder. Thus \(s-L-v\in R\) for every responder label \(v\).
+For the largest one \(g\) this difference is less than \(d\), by
+\(s<H\). The differences span less than \(0.2J\) by~\eqref{eq:ranges}.
+They cannot all vanish. The separation of zero, the two bands and
+the dense interval \([d,\infty)\) forces all differences to lie in
+the same sparse band.
+
+\paragraph{First band.}
+Write \(s=2L+z\). Then \(z\in v+E\) for every responder \(v\).
+Fix one representation of \(z\) as two labels.
+Each label uses at most one guard coordinate, so some guard
+coordinate is absent. In the representation through this guard,
+its positive coordinate must cancel. The guard has its own
+independent coordinate, so only its complement can do this.
+Thus \(z\in T\), contrary to \(s\in R\) by~\eqref{eq:missing}.
+
+\paragraph{Second band.}
+Now \(s=3L+z\), with \(z\in v+W\) for every responder \(v\).
+Comparing the fresh coordinates in~\eqref{eq:W}, either all
+representations use an ordinary pair sum, or all use the same
+fresh coordinate \(\xi_h\).
+
+In the fresh case write \(z=v+\xi_h-x\) with \(x\in E\).
+Take a guard whose coordinate is absent from \(v,x\). Its own
+representation must subtract that very guard, giving \(z=\xi_h\).
+But \(p_h\) is a responder and \(\xi_h-p_h\notin W\).
+
+In the ordinary case fix a representation of \(z\) by three labels.
+There is a guard absent from these three. In its representation
+it must cancel with its complement, giving
+\[
+                          z=T_i+x,\qquad x\in E .
+\]
+The label \(x\) cannot be a guard, since otherwise \(z-x\in W\)
+would equal \(T_i\). Every guard coordinate therefore has
+nonpositive coefficient in \(z\). Thus \emph{each} guard must use
+its own complement in its representation. In particular each
+guard hits some target \(j\) with \(z-T_j\in E\).
+
+There are at most two such targets, and if there are two they
+share a row. Indeed \(T_i+x=T_j+y\) with \(i\ne j\), \(x,y\in E\),
+requires the two copies of the half-coordinate at \(j\) in \(x\),
+and likewise those at \(i\) in \(y\). Hence
+\(x=T_j-v,\ y=T_i-v\) for the same raw row \(v\), by equality of
+the subtracted coordinates and widths. For fixed \(i,x\) the
+label \(x\) determines \(j\) uniquely. A guard avoiding this whole
+list contradicts the preceding paragraph.
+\end{proof}
+
+\section{Obtaining opposite parities}\label{sec:choice}
+
+We prove Lemma~\ref{lem:choice}. Fix either panel. All its rows have
+the same effect on the targets. Their effects on extra composites
+depend on their labels. We compare the rows of a block in pairs.
+Interchanging the pairs almost preserves the counts of extra
+composites hit. Restoring one omitted entry makes the comparison
+exact on the sparse bands. Removing that entry again changes a
+difference of counts by one.
+
+\subsection{The count to be compared}
+
+Write
+\[
+ \bandA=L+E,\qquad
+ \kappa_h=2L+\xi_h-p_h,\qquad
+ \bandB=(2L+W)\cup\{\kappa_h:h\text{ a block}\}.
+\]
+Thus \(R_0=R\cap[0,d)\) consists of zero, \(\bandA\), and all of
+\(\bandB\) except the \(\kappa_h\). Call the elements of
+\(\{0\}\cup\bandA\cup\bandB\) small offsets. Their ranges, in
+units of \(J\), follow from~\eqref{eq:ranges}.
+\begin{equation}\label{eq:bands}
+\begin{aligned}
+ \bandA/J &\subset (24.9,25.1),&
+ \bandB/J &\subset (49.8,50.2),\\
+ (\bandA+\bandB)/J &\subset (74.7,75.3),&
+ d/J &=54 .
+\end{aligned}
+\end{equation}
+Write \(z\hits s\) if \(s-z\in R\), with negative differences
+excluded. An atom \(m+z\ne m\) has \(z>0\) in \(R\).
+It hits the extra composite \(2m+s\) of~\eqref{eq:extra}
+precisely when \(z\hits s\).
+Indeed the difference is \(m+s-z\). If \(s<z\), this is below \(m\)
+and cannot be zero, since an atom cannot equal a composite.
+
+Let \(\mathcal Z\) be the list of at most four offsets of the atom
+moves in Lemma~\ref{lem:choice}, the first belonging to \(\bandA\).
+Before accounting for individual extra deletions, the surviving
+indices are
+\[
+       U=\{s\in R:z\miss s\text{ for every }z\in\mathcal Z\}.
+\]
+All satisfy \(s<H\), since the first offset \(z\) excludes
+\([d+z,\infty)\). For a panel row with offset \(i\), write
+\[
+                 C(i)=|\{s\in U:i\hits s\}|.
+\]
+Opposite parities of hits give opposite parities of survivors.
+
+An offset \(z\) rules out a width \(w\) if \(z\in\bandA+w\).
+It rules out at most one, since different widths differ by at most
+8 and the elements of \(\bandA\) are at least 10 apart.
+Fix one of the five widths ruled out by no member of \(\mathcal Z\).
+
+\subsection{Four comparisons in one block}
+
+For a block \(h\) of this width let
+\[
+       a=L+p_h,\qquad b=L+q_h,\qquad
+       \kappa=\kappa_h,\qquad V=R_0\cup\{\kappa\}.
+\]
+The four offsets are \(a,a+w,b,b+w\) by~\eqref{eq:block}.
+Interchanging \(p_h,q_h\)
+and retaining all widths defines an involution \(\sigma\) on \(V\).
+Indeed the corresponding raw rows occur in pairs of identical
+incidence, so the swap exchanges their complements as well. It fixes
+target sums, hence preserves the ordinary pair sums outside \(T\).
+In the differences involving \(\xi_h\) it needs the restored entry
+\(\kappa\). The omissions of other blocks are fixed. The short
+equalities of Section~\ref{sec:labels} make the operation well-defined
+even for elements with several representations.
+
+For any single \(z>0\) in \(R\), discard at most three blocks
+of the given panel and width as described below. The remaining blocks
+satisfy the following tests, where \(i=a\) or \(a+w\) and
+\(i'=\sigma(i)\).
+\begin{enumerate}
+\item[(i)] None of the four offsets equals \(z\), and
+\(i\hits z\) if and only if \(i'\hits z\).
+\item[(ii)] For every \(y\in V\),
+\(i+y\in R\) if and only if \(i'+\sigma(y)\in R\).
+Also \(z\hits i+y\) if and only if \(z\hits i'+\sigma(y)\).
+\item[(iii)] For \(0\le j<w\),
+\(z\hits d+a+j\) if and only if \(z\hits d+b+j\).
+\item[(iv)] If \(z\in\bandA\), then \(z\hits a+\kappa\).
+If \(z\notin\bandA+w\), then \(z\) hits none of
+\(a+w+\kappa,\ b+\kappa,\ b+w+\kappa\).
+\end{enumerate}
+Only (iv) uses the width restriction. In particular, (i) will be
+available later with an individual deletion index in place of \(z\).
+
+\paragraph{Weights.}
+In the block being tested give \(p_h,q_h,\xi_h\) weights
+\(4,6,-20\), respectively, and all other coordinates weight zero.
+Ignore widths and separate multiples of \(R_*\).
+By the short equalities the weight is well-defined on all small
+offsets. A label has weight \(0,\pm4\) or \(\pm6\).
+An ordinary pair sum has absolute weight at most 12.
+A difference with a fresh coordinate has the negative of a label
+weight, with an additional \(-20\) just for this block. Consequently
+every small weight is at least \(-26\), none is \(-18\), and
+weight \(-20\) requires a term \(2L+\xi_h-v\) with \(v\in E\).
+The omitted \(\kappa\) has weight \(-24\).
+
+The membership part of (ii) needs no discarded blocks.
+For \(y=0\) both offsets are in the first band.
+For \(y\in\bandA\), membership amounts to avoiding a target sum,
+which the swap preserves. For \(y\in\bandB\), both sums are at
+least \(d\), even when \(y=\kappa\).
+
+\paragraph{Case 1.}
+Suppose \(z\) belongs to \(\bandA\), to \(R_0\cap\bandB\), or to
+\(\bandA+\bandB\). Fix a representation of the indicated kind.
+Discard blocks whose coordinates appear in it. An element of
+\(\bandA\) uses at most one block, an element of \(\bandB\) at
+most two, and a sum at most three. In the first-band case also
+discard the block, if any, with \(z\in[a,b+w]\).
+These intervals are disjoint within the family, so the cost is
+at most three blocks in all. On every retained block \(z\) is
+fixed by the swap and has weight zero. Its weight excludes
+equality with any of the four offsets.
+
+If \(i+y=z+v\) for \(y\in V,\ v\in R\), then \(v\) is small.
+Indeed \(i+y<75.3J\) and \(z>24.9J\), so \(v<d\).
+For \(z\in\bandA+\bandB\) the ranges even force \(v=0\).
+We therefore compare at most four small offsets, expanding \(z\)
+as two of them when necessary. Apply the swap. The only risk is
+that the transformed difference \(\sigma(v)\) is \(\kappa\),
+since the swap preserves \(V\). But its weight is at least
+\(4-26=-22\), exceeding \(-24\).
+This proves the forward hit assertion of (ii). The reverse argument
+has the same bound. For (i), an equality \(z=i+v\) with \(v\in R\)
+again forces \(v<d\). Its transformed weight is \(-4\) or \(-6\),
+so the same argument works in both directions.
+
+For (iii) with \(z\in\bandA\), both differences
+\(d+a+j-z,\ d+b+j-z\) are above all small offsets.
+Only their order relative to \(d\) matters, and the interval
+exclusion makes the answers equal. With \(z\) in the second band,
+both differences lie strictly between the first and second bands.
+With \(z\in\bandA+\bandB\) both lie strictly between zero and
+the first band, by~\eqref{eq:bands}.
+
+For (iv) the sum \(a+\kappa=3L+\xi_h\) is hit by every
+\(z=L+v\in\bandA\) other than \(a\), since \(\xi_h-v\in W\).
+A hit at \(b+\kappa\) or \(b+w+\kappa\) would require a small
+difference of weight \(6-24=-18\), which is impossible.
+A hit at \(a+w+\kappa\) would require weight \(4-24=-20\).
+The difference would be \(2L+\xi_h-v\), forcing
+\(z=L+v+w\in\bandA+w\). This proves all four tests in Case 1.
+
+\paragraph{Case 2.}
+Suppose \(z\ge d\) and \(z\notin\bandA+\bandB\).
+Discard the block, if any, with \(z-d\in[a,b+w]\).
+For \(i+y=z+v\) with \(y\in V,\ v\in R\), the ranges first
+force \(y\in\bandB\) and then \(v=0\), contrary to the exclusion
+on \(z\). Thus there are no hits to compare in (ii) or (iv).
+For (i), \(z-i\) lies above the first band and cannot belong to
+the second, since that would give \(z\in\bandA+\bandB\).
+Thus \(i\hits z\) means \(z\ge d+i\). The interval exclusion
+gives the same answer for all four offsets, each below \(z\).
+
+For (iii), if a hit occurs it has the form
+\begin{equation}\label{eq:witness}
+        z+x=d+r+j,\qquad x\in\bandA,\quad
+        r\in\{a,b\},\quad 0\le j<w .
+\end{equation}
+Indeed a zero difference was excluded by the interval test, and
+the difference is at most \(r+j\), below the second band.
+If there is a hit anywhere in this family of blocks after the
+interval exclusion, fix one witness \(x',r',j'\).
+Discard the at most two blocks used by \(x',r'\).
+For a hit in a retained block, subtract the two instances
+of~\eqref{eq:witness} to get
+\[
+                        r+x'+j=r'+x+j'.
+\]
+This is a comparison of two label-pair sums with error at most 18.
+The swap in the retained block fixes \(r',x',j,j'\), so it gives
+a hit with \(\sigma(r)\) at the same \(j\), using
+\(\sigma(x)\in\bandA\). The converse is identical.
+With no witness both strips have no hits. At most three blocks
+were discarded, completing the tests.
+
+\subsection{Counting the difference}
+
+For each \(z\in\mathcal Z\) discard its at most three exceptional
+blocks. At least
+\[
+                  (3t+16)-12=3(t+1)+1
+\]
+blocks remain. In one of them count the indices \(s=i+y\in U\)
+with \(y\in V\). By (ii) the counts are equal for \(a,b\), and
+equal for \(a+w,b+w\). To restrict to the actual \(y\in R_0\)
+we must subtract the contribution of \(y=\kappa\).
+At \(a\) this contribution was already zero, because the first
+listed offset belongs to \(\bandA\). At the other three offsets
+it was one, since no listed offset rules out this width, by (iv).
+
+For \(y\ge d\) the count at \(i\) is \(|U\cap[d+i,\infty)|\).
+Its drop on shifting \(a\) by \(w\) equals the drop on shifting
+\(b\) by \(w\). Indeed (iii) holds for each listed \(z\) and
+all points of both strips are in \(R\).
+Table~\ref{tab:swap} shows how the two parts combine.
+
+\begin{table}[htb]
+\centering
+\caption{Counts of \(s=i+y\in U\). Write \(P,Q\) for the paired
+counts using \(V\), \(D_a,D_b\) for the two initial tail counts
+and \(\delta\) for their common drop. The last two rows sum to
+\(C(i)\).}\label{tab:swap}
+\smallskip
+\begin{tabular}{@{}lcccc@{}}
+\hline
+Offset \(i\) & \(a\) & \(a+w\) & \(b\) & \(b+w\)\\
+\hline
+\(y\in V\) & \(P\) & \(Q\) & \(P\) & \(Q\)\\
+\(y=\kappa\) & \(0\) & \(1\) & \(1\) & \(1\)\\
+\hline
+\(y\in R_0\) & \(P\) & \(Q-1\) & \(P-1\) & \(Q-1\)\\
+\(y\ge d\) & \(D_a\) & \(D_a-\delta\) & \(D_b\) & \(D_b-\delta\)\\
+\hline
+\end{tabular}
+\end{table}
+
+In particular,
+\begin{equation}\label{eq:count}
+                 C(a)+C(b+w)=C(b)+C(a+w)+1 .
+\end{equation}
+By~\eqref{eq:count} at least one of the pairs \((a,b)\) and
+\((a+w,b+w)\) has opposite hit parities. Keep one such pair in
+every retained block. All these rows are unused by (i).
+
+An individual deletion of a surviving extra composite of index \(s\)
+can spoil a parity difference only if exactly one row in the pair
+hits it. For \(s=0\) neither hits it. For positive \(s\in R\),
+apply (i) with \(z=s\), without a new width restriction.
+At most three blocks can be spoiled. Deleting an already absent
+index has no effect, and individual target deletions change no
+extra count. Even \(t+1\) individual extra deletions leave at least
+one of the \(3(t+1)+1\) pairs. This proves Lemma~\ref{lem:choice}
+and completes the proof of the winner equivalences.
+
+\section{The exact table and its cost}\label{sec:algorithm}
+
+We finish Theorem~\ref{thm:main} by specifying the coordinate indices,
+the greedy choices of \(\alpha_j\) and the output algorithm.
+The game argument allowed any increasing sequence of positive
+integers below \(f(N)\) with the required short-sum property. The
+following choices pin down the actual bits.
+
+\paragraph{Indices.}
+Number all lists from zero. Use the coin order of
+Section~\ref{sec:coins}, the slots in their stated order, and
+the row types of Table~\ref{tab:raw}. For each independent
+coordinate use the index \(100i+5v+b\) from
+Table~\ref{tab:indices}. The three entries specify an index
+uniquely and can be recovered from it, since \(0\le b<5\)
+and \(0\le v<20\). All these triples are distinct and
+\(i<4t+k+17\), so all indices lie below \(N\). Within each panel
+and width the indices of \(p_h,q_h\) increase in pairs. Consecutive
+names at a fixed level differ by at least 1024, giving the
+interval separation used in Section~\ref{sec:choice}.
+
+\begin{table}[htb]
+\centering
+\caption{Index triples for the independent coordinates. Use
+\(w=10+2j\), \(0\le j<5\), and \(a=0,1\) for panels \(A,B\),
+respectively. Block numbers restart in each panel and width.
+Shifting by \(w\) introduces no new name.}\label{tab:indices}
+\smallskip
+\begin{tabular}{@{}llcc@{}}
+\hline
+Coordinate & \(i\) & \(v\) & \(b\) \\
+\hline
+Half-value & target index & 0 & 0 \\
+Participant & participant index & 0 & 1 \\
+Extra \(D\) row, if present & 0 & 1 & 1 \\
+Fixed row & type index & copy index & 2 \\
+\(p_h,\ q_h\) & block number & \(4j+2a,\ 4j+2a+1\) & 3 \\
+\(\xi_h\) & block number & \(2j+a\) & 4 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Greedy choices.}
+Compute \(\alpha_0,\ldots,\alpha_{N-1}\) in order, including
+entries whose names are unused. At step \(j\), for every ordered
+pair of words of length at most 24 on \(0,\ldots,j\), write the
+two sums as \(u'\alpha_j+A'\) and \(v'\alpha_j+B'\).
+For \(u'>v'\) exclude the integer
+\[
+                  \left\lfloor
+                  \frac{\max(B'-A',0)}{u'-v'}
+                  \right\rfloor .
+\]
+For \(v'>u'\) interchange the words, and for equal counts exclude
+zero. Take the least integer at least \(f(j)\) outside this list.
+Even a nonintegral quotient contributes its rounded value to the
+list. This convention matters for reproducing the word.
+The bound in Section~\ref{sec:labels} ensures that this choice is
+below \(f(j+1)\).
+
+\paragraph{Writing the word.}
+Enumerate the raw rows, their incidences and the centers. Make \(E\)
+by adjoining the complements and center labels to the raw labels.
+Use~\eqref{eq:W} for \(W\). By~\eqref{eq:S}, for \(0\le i<m+d\)
+write a zero exactly at
+\[
+           i\in\{0,m\}\cup(m+L+E)\cup(m+2L+W).
+\]
+Write a one at every other index in the range. In particular the
+last bit is one. None of these steps requires a game outcome.
+
+\paragraph{Size and time.}
+The graph input lists all vertices, including isolated ones, and
+each pair of endpoints. Thus \(k=O(n+e)\) and \(N=O((n+e+1)^2)\).
+Schaefer's graph encoding \cite[Appendix, p.~224]{schaefer} has an
+explicit nonempty vertex list followed by endpoints. Indexing that
+list takes polynomial time. The zero-vertex graph, allowed here in
+addition, gives a fixed no instance to which one may send malformed
+source strings. The validity of a gap table is itself easy to check.
+Check that zero belongs to the decoded set and that every sum of two
+members falling inside the table belongs to it. Larger sums belong
+automatically.
+
+At step \(j\) there are at most \((j+2)^{48}\) pairs of words.
+Store the previously computed names. Even scanning that prefix for
+each lookup and scanning the entire list of exclusions for each
+candidate costs polynomial time, since at most one more candidate
+than the list length is needed. The number of raw rows is
+\[
+                 k+1+[k\text{ is even}]+38+40(3t+16),
+\]
+where brackets denote an indicator. Thus \(|E|=O((t+k)t)\).
+Before removing duplicates the description of \(W\) needs at most
+\(|E|^2+10(3t+16)|E|\) entries. Exhaustive scans of the finite lists
+suffice for all membership and incidence tests.
+
+For the canonical choice \(m=80J\), each index, counter and
+arithmetic quantity needs \(O(\log(n+e+2))\) bits.
+The exact word length is \(134J\). Substituting the quadratic
+bound on \(N\) in \((4N+4)^{52}\) gives a bound of degree 104
+in \(n+e+1\). Even a fresh scan of the lists for every output bit
+therefore gives a polynomial-time algorithm, completing the proof
+of Theorem~\ref{thm:main}. For arbitrary even \(m\ge80J\) one must
+also account for the bit length of \(m\) in arithmetic and for
+writing \(m+54J\) bits.
+
+\paragraph{Cost model.}
+For the canonical table use one fixed first-order program on a
+vertex count and a list of indexed edges. Measure natural numbers
+by their unary magnitudes, add volumes in pairs, and charge a unit
+per list cell in addition to its contents. Tags come from fixed
+finite sets. The input volume is
+\[
+           n+\sum_{(i,j)\text{ in the edge list}}(1+i+j)
+              \le n+2ne .
+\]
+This is polynomial in the explicit input length even with binary
+endpoints. Charge each call one plus its input and output volumes
+and the charges of its actual subcalls, including every iteration.
+A loop's initial and successor equations determine its entire
+trajectory. There is no primitive for consulting a game outcome.
+The total charge bounds both the number of calls and the volume
+of every datum. At each fixed type, a datum of volume \(v\) can be
+written in \(O(v+1)\) bits. Each of the finitely many arithmetic,
+list and record operations in the program takes polynomial bit
+time in its input and output volumes. Thus a polynomial bound on
+the charge implies polynomial time on an ordinary deterministic
+machine. This interpretation concerns the algorithm, independently
+of how a proof assistant evaluates expressions.
+
+\begin{table}[htb]
+\centering
+\caption{The two graphs of Example~\ref{ex:one} at \(m=80J\).
+The last column counts bits in the \emph{integer} \(c=134J\).
+The gap table itself has \(c\) bits.}\label{tab:sizes}
+\smallskip
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\hline
+Graph & \(t\) & Blocks & Raw rows & Complements & Centers & Labels & Bits in \(c\) \\
+\hline
+Empty & 11 & 490 & \(2\,000\) & \(13\,897\) & 5 & \(15\,902\) & 787 \\
+One vertex & 15 & 610 & \(2\,480\) & \(27\,131\) & 5 & \(29\,616\) & 806 \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sizes} illustrates the size of the constants.
+For one vertex, each panel and width uses \(3\cdot15+16=61\)
+blocks. Their \(610\cdot4\) rows, the 38 fixed copies and two
+participant rows give \(2\,480\) raw rows. The fifth center is
+at the switch diagonal. Here \(m\) wins, whereas for the empty
+graph no opening wins. Already in these two examples constructing
+the full dense table would be impractical.
+
+\section*{Concluding remarks}
+
+The construction controls some further numerical invariants.
+The embedding dimension, the number of atoms, is
+\(\edim(S)=m-t\). A pseudo-Frobenius number is a gap
+\(z\in\NN\setminus S\) with
+\(z+s\in S\) for every positive \(s\in S\). The type counts these
+gaps. They correspond to the maximal positive points \(z+m\) of
+\(\Ap(S,m)\). Indeed \(z+m\) survives \(m\), and it has a strict
+successor in the Ap\'ery set exactly when some \(z+s\) is a gap.
+Conversely, subtracting \(m\) from a maximal positive point gives
+such a gap. Every nonmaximal positive point lies below a target,
+so there are at most \(|E|\) of them. Hence
+\[
+                   m-6J-1\le\stype(S)\le m-1 .
+\]
+
+For all the constructed inputs, the unrestricted question reduces
+to the fate of a single move. This is a property of the construction.
+Example~\ref{ex:seven} shows its failure even for other inputs with
+even multiplicity and \(m<c<2m\). For general gap tables the
+space required to decide whether some opening wins remains to
+be determined.
+
+\section*{Verification}
+
+The Lean~4.36.0 formalization uses actual histories. After earlier
+choices \(b\), a positive \(y\in S\) is legal exactly when
+\(y-b\notin S\) for each such \(b\le y\). A proposed opening \(x\)
+wins if it is legal and at every sufficiently large remaining
+depth the player to move has no win from the history \([x]\).
+This has the usual game meaning, since there are only \(x-1\)
+safe points after \(x\). The depth can depend on \(x\).
+In Node Kayles, \(n\) moves suffice.
+
+In the source archive start in \texttt{problems/034-number-chomp/}.
+The Lean modules are in \texttt{formal/}. The file
+\texttt{WarpTable.lean} defines the gap word and decoder.
+In the namespace \texttt{Chomp.Loom},
+\texttt{number\_chomp} in \texttt{NumberChomp.lean} gives the two
+winner equivalences and the length bound for the canonical word.
+The theorem \texttt{gap\_reduction} allows every even \(m\ge80J\),
+and \texttt{exactShape} gives the atom and type counts. The proof
+uses only winning and losing positions.
+
+In \texttt{Reduction.lean}, \texttt{Cost.encoded\_reduction}
+joins the winner equivalences to a polynomial bound on the total
+charge of a single program writing the canonical word.
+Section~\ref{sec:algorithm} explains how to run it on an ordinary
+machine. This interpretation and the application of Schaefer's
+theorem are outside Lean. See \texttt{Statement.lean} for the claims
+and \texttt{README.md} for the replay commands.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/number-chomp-v1.0.0}
+\par\smallskip\noindent{\footnotesize\ttfamily\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

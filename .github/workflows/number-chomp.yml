@@ -1,0 +1,161 @@
+name: Problem 034 verification
+on:
+  push:
+    branches: [main, release/number-chomp]
+    paths:
+      - 'problems/034-number-chomp/**'
+      - '!problems/034-number-chomp/PUBLICATION.md'
+      - '!problems/034-number-chomp/publication-actions/**'
+      - '.gitattributes'
+      - '.github/workflows/number-chomp.yml'
+      - 'tools/package_release.py'
+      - 'tools/archive-scope.json'
+      - 'tools/skills/project-lemma-publication/assets/manuscript.tex'
+      - 'tools/skills/project-lemma-publication/scripts/check_edition.py'
+      - 'tools/skills/project-lemma-publication/scripts/audit_release.py'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  PROBLEM_034: problems/034-number-chomp
+  TAG_034: number-chomp-v1.0.0
+jobs:
+  conventional:
+    name: Number Chomp and independent checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check the original games and the reduction
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd "$PROBLEM_034"
+          python3 -u -B verification/verify.py
+      - name: Check the release PDF, edition and printed verification link
+        run: |
+          python3 -m venv "$RUNNER_TEMP/readers"
+          "$RUNNER_TEMP/readers/bin/python" -m pip install --only-binary=:all: --no-deps pypdfium2==5.13.0
+          "$RUNNER_TEMP/readers/bin/python" -B tools/skills/project-lemma-publication/scripts/check_edition.py \
+            "$PROBLEM_034/paper/paper.pdf" --series 034 --version "${TAG_034##*-v}" --release-tag "$TAG_034"
+  manuscript:
+    name: Compile manuscript and bibliography
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_DATE_EPOCH: '1798243200'
+      FORCE_SOURCE_DATE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Extract the manuscript from the checked release sources
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          assets="$RUNNER_TEMP/problem-034-assets"
+          python3 -B tools/package_release.py "$assets" --rev "$GITHUB_SHA" --problem 034-number-chomp --tag "$TAG_034"
+          python3 -B "$PROBLEM_034/verification/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_034" \
+            --assets "$assets" --scratch "$RUNNER_TEMP" --extract "$RUNNER_TEMP/source"
+      - name: Rebuild the manuscript and check citations
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-fonts-recommended fonts-lmodern
+          cd "$RUNNER_TEMP/source/$TAG_034/$PROBLEM_034/paper"
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          bibtex paper
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          test -s paper.pdf
+          test -s paper.bbl
+          test -s paper.blg
+          test -s paper.log
+          if grep -Ei 'LaTeX Warning|undefined references|Citation .* undefined|undefined citations|Underfull|Overfull|Missing character' paper.log; then exit 1; fi
+          if grep -Ei 'Warning--|error message' paper.blg; then exit 1; fi
+  lean:
+    needs: [conventional, manuscript]
+    name: Clean Lean build and theorem audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Package the exact commit and verify the source ZIP before extracting it
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          assets="$RUNNER_TEMP/problem-034-assets"
+          python3 -B tools/package_release.py "$assets" --rev "$GITHUB_SHA" --problem 034-number-chomp --tag "$TAG_034"
+          python3 -B "$PROBLEM_034/verification/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_034" \
+            --assets "$assets" --scratch "$RUNNER_TEMP" --extract "$RUNNER_TEMP/source" \
+            > "$RUNNER_TEMP/candidate-source.json"
+          cat "$RUNNER_TEMP/candidate-source.json"
+      - name: Install the pinned Lean release
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Rebuild from the source ZIP and audit all declarations, contracts and statements
+        run: |
+          cd "$RUNNER_TEMP/source/$TAG_034/$PROBLEM_034/formal"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.36.0'
+          test ! -e "$RUNNER_TEMP/referee-audit.txt"
+          unset LEAN_PATH LEAN_SYSROOT
+          ulimit -c 0
+          set -o pipefail
+          /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
+            -o "$RUNNER_TEMP/lean-resources.txt" python3 -u -B replay.py \
+            2>&1 | tee "$RUNNER_TEMP/lean-replay.log"
+          cat "$RUNNER_TEMP/lean-resources.txt"
+      - name: Preserve diagnostic measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: problem-034-runner-measurements
+          path: |
+            ${{ runner.temp }}/lean-resources.txt
+            ${{ runner.temp }}/lean-replay.log
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Referee proof audit passed
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          receipt="$RUNNER_TEMP/referee-audit.txt"
+          test -s "$receipt"
+          source_digest=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["source_zip_sha256"])' "$RUNNER_TEMP/candidate-source.json")
+          printf 'REPLAY_SOURCE_ZIP_SHA256 %s\n' "$source_digest" >> "$receipt"
+          python3 -B "$PROBLEM_034/verification/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_034" \
+            --assets "$RUNNER_TEMP/problem-034-assets" --scratch "$RUNNER_TEMP" --receipt "$receipt" \
+            > "$RUNNER_TEMP/candidate-audit.json"
+          cat "$RUNNER_TEMP/candidate-audit.json"
+      - name: Upload referee audit receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: referee-audit
+          path: |
+            ${{ runner.temp }}/referee-audit.txt
+            ${{ runner.temp }}/candidate-source.json
+            ${{ runner.temp }}/candidate-audit.json
+            ${{ runner.temp }}/lean-resources.txt
+          if-no-files-found: error
+      - name: Upload the exact release PDF, source ZIP and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: problem-034-candidate-assets
+          path: ${{ runner.temp }}/problem-034-assets/
+          if-no-files-found: error
+          retention-days: 3
