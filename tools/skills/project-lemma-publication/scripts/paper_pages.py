@@ -195,6 +195,9 @@ HEXAGON_WORKS = {
     "032": "2612.06680",
     "033": "2612.06681",
     "034": "2612.08980",
+    "035": "2612.09584",
+    "036": "2612.09586",
+    "037": "2612.09597",
 }
 for number, identifier in HEXAGON_WORKS.items():
     RELATED_RECORDS.setdefault(number, []).append({
@@ -408,7 +411,9 @@ READ_NEXT = {
     "004": (
         ("019", "Six-point minima and equality cases in prime fields"),
         ("030", "Lost sums and the sharp all-prime bound"),
+        ("038", "Four prescribed translates in arbitrary abelian groups"),
     ),
+    "038": (("004", "An earlier sumset bound for progression-free integers"),),
     "005": (("035", "The eventual rule for all interval offsets"),
             ("026", "A counterexample to the interval Chomp conjecture"),
             ("034", "The complexity of deciding who wins from the gap table")),
