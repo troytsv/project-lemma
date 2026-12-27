@@ -219,9 +219,9 @@ def verify(args):
                 require("/.lake/" not in path.lower() and not re.search(r"\.(?:olean|ilean|ir)(?:\.|$)", path, re.I),
                         f"prebuilt Lean output in source ZIP: {path}")
         required = {STATEMENT, CONTRACTS, INVENTORY, PROBLEM + "/verification/examples.py",
-                    PROBLEM + "/verification/engine.c"}
+                    PROBLEM + "/verification/engine.c", PROBLEM + "/verification/ci_controls.py"}
         required.update(FORMAL + name for name in (
-            "lean-toolchain", "replay.py", "proof_inputs.py", "proof_build.py", "proof_audit.py",
+            "lean-toolchain", "replay.py", "proof_inputs.py", "proof_build.py", "proof_audit.py", "ci_groups.py",
             "alterations.json", "audit/entry-controls.json", "audit/Closure.lean.in", "audit/ReplyTests.lean.in",
         ))
         require(required <= members.keys(), f"incomplete source ZIP: {sorted(required - members.keys())}")

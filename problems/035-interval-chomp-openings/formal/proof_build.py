@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import time
 
 from proof_inputs import closure, file_hash, graph, require
@@ -104,7 +105,9 @@ def compile_one(cmd, formal, objects, logs, name, row, heavy):
     require(not obj.exists(), f"{name}: existing object")
     require(file_hash(src) == row["sha256"], f"{name}: changed source")
     start = time.monotonic()
-    limit = 6144 if heavy else 3072
+    # The hosted Linux compiler has a higher resident baseline than on Windows.
+    # Its two light slots together have the same ceiling as one serial audit.
+    limit = (10240 if heavy else 6144) if sys.platform == "linux" else (6144 if heavy else 3072)
     text = run([*cmd, f"-M{limit}", "-R", formal, "-o", obj.name, src], objects,
                logs / (name + ".log"))
     check_reports(text, row["reports"], name)
@@ -129,28 +132,42 @@ def heavy_module(pins, deps, sizes, n):
     return imported > 512*MIB
 
 
-def headroom():
+def headroom(info=Path("/proc/meminfo"), cgroup=Path("/sys/fs/cgroup")):
     """Avoid launching another Linux compiler under memory pressure."""
-    info = Path("/proc/meminfo")
-    if not info.exists():
-        return True
-    for line in info.read_text().splitlines():
-        if line.startswith("MemAvailable:"):
-            return int(line.split()[1]) >= 4*1024*1024
+    if info.is_file():
+        for line in info.read_text().splitlines():
+            if line.startswith("MemAvailable:") and int(line.split()[1]) < 6*1024*1024:
+                return False
+    limit, used = cgroup / "memory.max", cgroup / "memory.current"
+    if limit.is_file() and used.is_file():
+        ceiling = limit.read_text().strip()
+        if ceiling != "max":
+            return int(ceiling) - int(used.read_text()) >= 6144*MIB
     return True
 
 
-def build(cmd, formal, objects, out, pins, jobs):
+def build(cmd, formal, objects, out, pins, jobs, *, restored=None):
     deps = graph(pins)
     height = next_order(deps)
-    sorter = TopologicalSorter(deps)
+    hashes = dict(restored or {})
+    if hashes:
+        require(hashes.keys() <= pins.keys() and closure(deps, hashes) == hashes.keys(),
+                "restored modules are not closed under imports")
+        verify_build(formal, objects, {n: pins[n] for n in hashes}, hashes)
+    # Only the ready queue omits the completed groups. Heavy modules must
+    # still be charged for the full transitive size of their imports.
+    pending = {n: [d for d in parents if d not in hashes]
+               for n, parents in deps.items() if n not in hashes}
+    sorter = TopologicalSorter(pending)
     sorter.prepare()
     light, heavy, active = [], [], {}
-    sizes, hashes = {}, {}
+    sizes = {n: (objects / (n + ".olean")).stat().st_size for n in hashes}
     logs = out / "compile"
     logs.mkdir()
     started = time.monotonic()
-    proof_count = 0
+    proof_count = sum(pins[n]["reports"] for n in hashes)
+    if hashes:
+        print(f"Verified {len(hashes)} previously built modules. Building {len(pending)} here.", flush=True)
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         while sorter.is_active():
             for n in sorter.get_ready():
@@ -174,10 +191,13 @@ def build(cmd, formal, objects, out, pins, jobs):
                 mode = "alone" if single else "light"
                 print(f"{len(hashes)}/{len(pins)} {n} {seconds:.3f}s {mode} {sizes[n]} bytes",
                       flush=True)
+                if len(hashes) % 100 == 0 and os.environ.get("GITHUB_ACTIONS") == "true":
+                    from ci_groups import resources
+                    resources(out)
     require(hashes.keys() == pins.keys(), "incomplete build")
     (out / "objects.json").write_text(json.dumps(hashes, sort_keys=True, indent=2) + "\n",
                                       encoding="utf-8")
-    print(f"Compiled {len(pins)} modules in {time.monotonic()-started:.1f}s, "
+    print(f"Compiled {len(pending)} modules in {time.monotonic()-started:.1f}s, totals "
           f"{sum(sizes.values())} object bytes, {proof_count} axiom reports", flush=True)
     return hashes
 

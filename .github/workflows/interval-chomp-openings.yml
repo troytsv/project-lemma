@@ -8,6 +8,7 @@ on:
       - '!problems/035-interval-chomp-openings/publication-actions/**'
       - '.gitattributes'
       - '.github/workflows/interval-chomp-openings.yml'
+      - '.github/actions/interval-chomp-035/**'
       - 'tools/package_release.py'
       - 'tools/archive-scope.json'
       - 'tools/skills/project-lemma-publication/assets/manuscript.tex'
@@ -34,6 +35,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Check the dependency split and reject altered artifacts
+        run: python3 -I -B "$PROBLEM_035/verification/ci_controls.py"
       - name: Check winning openings, sharpness and the two finite menus
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -49,6 +52,8 @@ jobs:
     name: Compile manuscript and bibliography
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      source: ${{ steps.package.outputs.source }}
     env:
       SOURCE_DATE_EPOCH: '1798329600'
       FORCE_SOURCE_DATE: '1'
@@ -59,6 +64,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Extract the manuscript from the checked release sources
+        id: package
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           assets="$RUNNER_TEMP/problem-035-assets"
@@ -66,10 +72,11 @@ jobs:
           python3 -B "$PROBLEM_035/verification/audit_exact_archive.py" \
             --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_035" \
             --assets "$assets" --scratch "$RUNNER_TEMP" --extract "$RUNNER_TEMP/source"
+          echo "source=$(sha256sum "$assets/$TAG_035-sources.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Rebuild the manuscript and check citations
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-fonts-recommended fonts-lmodern
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends texlive-xetex texlive-fonts-recommended fonts-lmodern
           cd "$RUNNER_TEMP/source/$TAG_035/$PROBLEM_035/paper"
           xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
           bibtex paper
@@ -81,8 +88,53 @@ jobs:
           test -s paper.log
           if grep -Ei 'LaTeX Warning|undefined references|Citation .* undefined|undefined citations|Underfull|Overfull|Missing character' paper.log; then exit 1; fi
           if grep -Ei 'Warning--|error message' paper.blg; then exit 1; fi
-  lean:
+      - name: Upload the exact release PDF, source ZIP and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: problem-035-candidate-assets
+          path: ${{ runner.temp }}/problem-035-assets/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  tables:
     needs: [conventional, manuscript]
+    name: Compile the independent table modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    outputs:
+      seal: ${{ steps.group.outputs.seal }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/interval-chomp-035
+        id: group
+        with:
+          part: tables
+          source: ${{ needs.manuscript.outputs.source }}
+
+  six:
+    needs: [conventional, manuscript]
+    name: Compile the independent SpecSix modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    outputs:
+      seal: ${{ steps.group.outputs.seal }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/interval-chomp-035
+        id: group
+        with:
+          part: six
+          source: ${{ needs.manuscript.outputs.source }}
+
+  lean:
+    needs: [conventional, manuscript, tables, six]
     name: Clean Lean build and theorem audits
     runs-on: ubuntu-24.04
     timeout-minutes: 355
@@ -91,48 +143,17 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Package the exact commit and verify the source ZIP before extracting it
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          assets="$RUNNER_TEMP/problem-035-assets"
-          python3 -B tools/package_release.py "$assets" --rev "$GITHUB_SHA" --problem 035-interval-chomp-openings --tag "$TAG_035"
-          python3 -B "$PROBLEM_035/verification/audit_exact_archive.py" \
-            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_035" \
-            --assets "$assets" --scratch "$RUNNER_TEMP" --extract "$RUNNER_TEMP/source" \
-            > "$RUNNER_TEMP/candidate-source.json"
-          cat "$RUNNER_TEMP/candidate-source.json"
-      - name: Install the pinned Lean release
-        run: |
-          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
-          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
-          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
-          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
-          unlink "$archive"
-          df -h "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
-      - name: Rebuild from the source ZIP and audit all declarations, contracts and statements
-        run: |
-          cd "$RUNNER_TEMP/source/$TAG_035/$PROBLEM_035/formal"
-          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.36.0'
-          test ! -e "$RUNNER_TEMP/referee-audit.txt"
-          unset LEAN_PATH LEAN_SYSROOT
-          ulimit -c 0
-          set -o pipefail
-          /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
-            -o "$RUNNER_TEMP/lean-resources.txt" python3 -u -B replay.py --jobs 3 \
-            2>&1 | tee "$RUNNER_TEMP/lean-replay.log"
-          cat "$RUNNER_TEMP/lean-resources.txt"
-      - name: Preserve diagnostic measurements
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: ./.github/actions/interval-chomp-035
+        id: group
         with:
-          name: problem-035-runner-measurements
-          path: |
-            ${{ runner.temp }}/lean-resources.txt
-            ${{ runner.temp }}/lean-replay.log
-          if-no-files-found: warn
-          retention-days: 3
-      - name: Referee proof audit passed
+          part: join
+          source: ${{ needs.manuscript.outputs.source }}
+          tables: ${{ needs.tables.outputs.seal }}
+          six: ${{ needs.six.outputs.seal }}
+      - name: Check the complete proof and its two parent manifests
+        env:
+          TABLES_SEAL: ${{ needs.tables.outputs.seal }}
+          SIX_SEAL: ${{ needs.six.outputs.seal }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           receipt="$RUNNER_TEMP/referee-audit.txt"
@@ -144,6 +165,11 @@ jobs:
             --assets "$RUNNER_TEMP/problem-035-assets" --scratch "$RUNNER_TEMP" --receipt "$receipt" \
             > "$RUNNER_TEMP/candidate-audit.json"
           cat "$RUNNER_TEMP/candidate-audit.json"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' "$TABLES_SEAL" input-tables/group.json "$SIX_SEAL" input-six/group.json | sha256sum --check
+          for item in referee-audit.txt candidate-source.json candidate-audit.json lean-resources.txt checked-groups.json input-tables/group.json input-six/group.json; do
+            test -s "$item"
+          done
       - name: Upload referee audit receipt
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -153,12 +179,7 @@ jobs:
             ${{ runner.temp }}/candidate-source.json
             ${{ runner.temp }}/candidate-audit.json
             ${{ runner.temp }}/lean-resources.txt
+            ${{ runner.temp }}/checked-groups.json
+            ${{ runner.temp }}/input-tables/group.json
+            ${{ runner.temp }}/input-six/group.json
           if-no-files-found: error
-      - name: Upload the exact release PDF, source ZIP and checksums
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: problem-035-candidate-assets
-          path: ${{ runner.temp }}/problem-035-assets/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1

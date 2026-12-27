@@ -46,6 +46,20 @@ The complete build takes several hours. Allow space for about 0.82 GB of expande
 
 With a retained build, `objects.json` lists the compiled hashes. Under `audit/`, see `referee.log` for individual module and statement results, `dependencies/counts.json` for the cross-check and `negative.json` for named rejection locations. Run `python3 -B audit/test_inputs.py` from this directory for small tests of the archive and diagnostic checks.
 
+## Hosted verification
+
+The commands above build the proof in a single workspace. The [GitHub workflow](../../../.github/workflows/interval-chomp-openings.yml) divides the same fresh build among three runners to keep each job within its time limit. Every runner checks the same source ZIP against the same commit. [The partition](ci_groups.py) follows imports to their ultimate local dependencies.
+
+| Job | Modules compiled | Ultimate dependencies |
+| --- | ---: | --- |
+| Tables | 1,070 | Only `CBulk`, `CTable` or both |
+| Six | 2,009 | Only `SpecSix` |
+| Join | 3,318 | All remaining combinations, including modules based on `FiniteRule` |
+
+The first two jobs can run independently. Each records the source and object hashes, the hashes of direct imports, the compiler, the revision and the workflow run. The last job checks both manifests against digests received from those jobs. It checks all 3,079 objects, including fifteen that the remaining compilation does not import. The size test for a heavy module counts the entire import closure across all three jobs. Each runner uses at most two light compilers. The final runner performs the full audits over the combined set of 6,397 modules.
+
+[Handoff tests](../verification/ci_controls.py) exercise missing objects, changed imports and mismatched runs on small test data. The temporary object files used by the workflow expire. Readers can reproduce the full check from the source ZIP alone.
+
 ## Index of exact propositions
 
 Each identifier links to its proposition in [Statement.lean](../Statement.lean). The last column links to the file declaring its proof. The indices follow the order in the statement file.

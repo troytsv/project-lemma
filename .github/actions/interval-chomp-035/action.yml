@@ -1,0 +1,111 @@
+name: Build one part of the interval Chomp proof
+description: Check the shared archive before compiling an independent group or joining both groups.
+inputs:
+  part:
+    description: tables, six or join
+    required: true
+  source:
+    description: SHA-256 of the source ZIP from the manuscript job
+    required: true
+  tables:
+    description: Digest of the table group manifest
+    default: ''
+  six:
+    description: Digest of the SpecSix group manifest
+    default: ''
+outputs:
+  seal:
+    description: Digest used by the join to authenticate this group's inventory
+    value: ${{ steps.build.outputs.seal }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: problem-035-candidate-assets
+        path: ${{ runner.temp }}/problem-035-assets
+        digest-mismatch: error
+    - name: Match the source ZIP to the commit and the manuscript
+      shell: bash
+      env:
+        ZIP_DIGEST: ${{ inputs.source }}
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$ZIP_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+        assets="$RUNNER_TEMP/problem-035-assets"
+        printf '%s  %s\n' "$ZIP_DIGEST" "$assets/$TAG_035-sources.zip" | sha256sum --check
+        python3 -B "$PROBLEM_035/verification/audit_exact_archive.py" \
+          --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_035" \
+          --assets "$assets" --scratch "$RUNNER_TEMP" --extract "$RUNNER_TEMP/source" \
+          > "$RUNNER_TEMP/candidate-source.json"
+        cat "$RUNNER_TEMP/candidate-source.json"
+    - name: Install the pinned Linux toolchain
+      shell: bash
+      run: |
+        archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+        curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+        printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+        tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+        unlink "$archive"
+        df -h "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+    - if: inputs.part == 'join'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: problem-035-tables
+        path: ${{ runner.temp }}/input-tables
+        digest-mismatch: error
+    - if: inputs.part == 'join'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: problem-035-six
+        path: ${{ runner.temp }}/input-six
+        digest-mismatch: error
+    - name: Compile from the checked sources
+      shell: bash
+      id: build
+      env:
+        GROUP_035: ${{ inputs.part }}
+        SOURCE_035_SHA256: ${{ inputs.source }}
+        TABLES_035_SEAL: ${{ inputs.tables }}
+        SIX_035_SEAL: ${{ inputs.six }}
+      run: |
+        export TMPDIR="$RUNNER_TEMP"
+        cd "$RUNNER_TEMP/source/$TAG_035/$PROBLEM_035/formal"
+        test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.36.0'
+        test ! -e "$RUNNER_TEMP/referee-audit.txt"
+        unset LEAN_PATH LEAN_SYSROOT
+        ulimit -c 0
+        set -o pipefail
+        /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
+          -o "$RUNNER_TEMP/lean-resources.txt" python3 -u -B replay.py --jobs 2 \
+          --ci-part "$GROUP_035" --output "$RUNNER_TEMP/build035" \
+          2>&1 | tee "$RUNNER_TEMP/lean-replay.log"
+        cat "$RUNNER_TEMP/lean-resources.txt"
+    - name: Retain the group for this run only
+      if: inputs.part != 'join'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: problem-035-${{ inputs.part }}
+        path: ${{ runner.temp }}/build035/objects/
+        compression-level: 1
+        if-no-files-found: error
+        retention-days: 1
+    - name: Record final runner conditions
+      if: always()
+      shell: bash
+      run: |
+        df -h "$RUNNER_TEMP"
+        free -m
+        if test -r /sys/fs/cgroup/memory.events; then cat /sys/fs/cgroup/memory.events; fi
+    - name: Keep the group timings and diagnostics
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: problem-035-${{ inputs.part }}-measurements-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/lean-resources.txt
+          ${{ runner.temp }}/lean-replay.log
+          ${{ runner.temp }}/candidate-source.json
+        if-no-files-found: warn
+        retention-days: 3

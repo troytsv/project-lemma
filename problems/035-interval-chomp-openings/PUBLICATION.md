@@ -41,7 +41,7 @@ In `formal/`, `python3 -B replay.py --check` checks the inputs without compiling
 
 The referee compares the declaration inventory with the import closures and checks the 82 exact types against the statement file. The allowed axioms are propositional extensionality, choice and quotient soundness. The test suite changes all 82 statements, adds a separate change admitting the preceding odd size and tests 125 changes at six entry modules. Each of these 208 comparisons has to fail at its intended check. A compiler error elsewhere does not count as a rejection.
 
-The [workflow](../../.github/workflows/interval-chomp-openings.yml) separates the example calculations, typesetting and clean Lean build. The [archive checker](verification/audit_exact_archive.py) compares Git and ZIP contents, decodes the source bundles separately and matches the names, hashes and declaration counts of the compiled modules. Its receipt identifies the exact source ZIP. The 13-page PDF has SHA-256 digest `855ff1967159e0ca9270483ca129dd73f7a1ce6329348c48a73fe6321226010d`.
+The [workflow](../../.github/workflows/interval-chomp-openings.yml) separates the example calculations, typesetting and clean Lean build. [Three jobs](formal/README.md#hosted-verification) build the proof from the same ZIP. The last job checks both earlier groups and audits the complete proof. The [archive checker](verification/audit_exact_archive.py) compares Git and ZIP contents, decodes the source bundles separately and matches the names, hashes and declaration counts of the compiled modules. Its receipt identifies the exact source ZIP. The 13-page PDF has SHA-256 digest `855ff1967159e0ca9270483ca129dd73f7a1ce6329348c48a73fe6321226010d`.
 
 ### Contributions and review
 

@@ -36,7 +36,25 @@ def replay(args, out):
     objects.mkdir()
     shutil.copyfile(formal / "lean-toolchain", objects / "lean-toolchain")
     cmd = compiler(args.lean, objects, pins)
-    hashes = build(cmd, formal, objects, out, pins, args.jobs)
+    restored = None
+    if args.ci_part:
+        import ci_groups
+        parts = ci_groups.partition(pins)
+        identity = ci_groups.identity(cmd)
+        # The sources are expanded and any parent artifacts are on this
+        # filesystem already. Reserve space for the new objects and logs.
+        reserve = {"tables": 800, "six": 1700, "join": 6300}[args.ci_part]
+        require(ci_groups.resources(out) >= reserve * 10**6, "insufficient scratch space")
+        if args.ci_part != "join":
+            group = parts[args.ci_part]
+            hashes = build(cmd, formal, objects, out, group, args.jobs)
+            verify_build(formal, objects, group, hashes)
+            ci_groups.publish(args.ci_part, objects, group, hashes, identity)
+            return
+        restored = ci_groups.restore(objects, parts, identity)
+    hashes = build(cmd, formal, objects, out, pins, args.jobs, restored=restored)
+    if args.ci_part:
+        ci_groups.resources(out)
     work = out / "audit"
     work.mkdir()
     rejected = audit(cmd, work, formal, objects, selected)
@@ -57,7 +75,11 @@ def main():
     parser.add_argument("--jobs", type=int, choices=(1, 2, 3), default=1,
                         help="maximum concurrent Lean processes during light compilation")
     parser.add_argument("--output", type=Path, help="new output directory outside formal, kept after the run")
+    parser.add_argument("--ci-part", choices=("tables", "six", "join"),
+                        help="reserved for the three jobs of the GitHub workflow")
     args = parser.parse_args()
+    if args.ci_part and (args.scope != "All" or args.check or not args.output or args.jobs != 2):
+        parser.error("CI requires full scope, --jobs 2 and an explicit --output")
     if args.output:
         out = args.output.resolve()
         require(out != HERE and HERE not in out.parents, "place output outside formal")

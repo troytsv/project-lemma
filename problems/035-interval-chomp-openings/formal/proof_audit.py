@@ -242,7 +242,8 @@ def referee_checks(cmd, work, formal, objects, selected, counts):
 
 def audit(cmd, work, formal, objects, selected):
     _, pins, imports, claims, primary, entries = selected
-    cmd = [*cmd, "-M7200"]
+    # No compiler is active while all roots and their imports are checked.
+    cmd = [*cmd, "-M12288" if sys.platform == "linux" else "-M7200"]
     counts = dependency_check(cmd, work, pins, imports, claims)
     referee_checks(cmd, work, formal, objects, selected, counts)
     output(work / "ReplyTests.lean", (HERE / "audit/ReplyTests.lean.in").read_bytes())
