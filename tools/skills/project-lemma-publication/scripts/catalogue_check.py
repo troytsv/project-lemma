@@ -37,6 +37,9 @@ class Page(HTMLParser):
         self.url = url
         self.ids = set()
         self.links = set()
+        self.anchors = set()
+        self.in_head = False
+        self.descriptions = []
         self.meta = {}
         self.canonical = None
         self.record = None
@@ -50,8 +53,15 @@ class Page(HTMLParser):
             if a["id"] in self.ids:
                 raise ValueError(f"Duplicate anchor {self.url}#{a['id']}")
             self.ids.add(a["id"])
+        if tag == "head":
+            self.in_head = True
         if tag in ("a", "link") and "href" in a:
-            self.links.add(urljoin(self.url, a["href"]))
+            href = urljoin(self.url, a["href"])
+            self.links.add(href)
+            if tag == "a":
+                self.anchors.add(href)
+            elif self.in_head and a.get("rel") == "describedby" and a.get("type") == "application/json":
+                self.descriptions.append(href)
         if tag == "link" and a.get("rel") == "canonical":
             self.canonical = a["href"]
         if tag == "meta" and "name" in a:
@@ -65,6 +75,8 @@ class Page(HTMLParser):
             check_datasets(self.record, self.url)
 
     def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
         if tag == "script":
             self.ld = False
 
@@ -91,13 +103,17 @@ def verify_site(docs, pending=None, *, readme=None):
     paths = ["", "topics/", "verification/"] + ["papers/" + n + "/" for n in rows]
     pages = {SITE + path: Page(SITE + path, read(path + "index.html")) for path in paths}
     verification = SITE + "verification/"
+    if catalogue.get("verification_index") != verification + "index.json":
+        raise ValueError("Wrong verification index in the catalogue")
     if verification not in pages[SITE].links or not (docs / "verification/filter.js").is_file():
         raise ValueError("Missing verification navigation or filters")
     for n, row in rows.items():
         receipt = "verification/receipts/" + row["tag"] + ".json"
-        if (verification + "#paper-" + n not in pages[row["article"]].links
-                or SITE + receipt not in pages[verification].links
-                or SITE + receipt not in pages[row["article"]].links):
+        article = pages[row["article"]]
+        if (verification + "#paper-" + n not in article.anchors
+                or SITE + receipt not in pages[verification].anchors
+                or SITE + receipt not in article.anchors
+                or article.descriptions != [SITE + receipt]):
             raise ValueError(f"Missing verification links for {n}")
         read(receipt)
     read("verification/index.json")

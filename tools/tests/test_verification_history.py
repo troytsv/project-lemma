@@ -130,7 +130,9 @@ class RetentionTests(unittest.TestCase):
             old = dict(number="034", tag="number-chomp-v1.0.1", release_commit="a"*40,
                        proof_revision="b"*40, pdf_sha256="c"*64, archive={"bytes": 100},
                        published="2026-12-27", release="release", verification="run")
-            current = dict(old, tag="number-chomp-v1.0.2", title="Test", contracts={"claims": []})
+            current = dict(old, tag="number-chomp-v1.0.2", title="Test", contracts={"claims": []},
+                           evidence=dict(scope="Test.", outside="None.", build_kind="fresh",
+                                         kernel_kind="lean", review_kinds=[], controls_kind="unknown"))
             first = dict(old, tag="number-chomp-v1.0.0")
             receipt = "receipts/" + old["tag"] + ".json"
             path = base / receipt

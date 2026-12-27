@@ -156,7 +156,14 @@ class CatalogueTests(unittest.TestCase):
         catalogue = json.loads((docs / "catalogue.json").read_bytes())
         forged = deepcopy(catalogue)
         forged["papers"][number]["pdf_sha256"] = "0" * 64
+        description, = (line for line in before.splitlines() if b'rel="describedby"' in line)
+        bad_index = dict(catalogue, verification_index=catalogue["verification_index"].replace("index.", "history."))
         for path, data, reason in (
+            (docs / "catalogue.json", json.dumps(bad_index).encode(), "verification index"),
+            (page, before.replace(description, description.replace(b".json", b"-old.json")), "verification links"),
+            (page, before.replace(description, description * 2), "verification links"),
+            (page, before.replace(description, b"") + description, "verification links"),
+            (page, before.replace(b'<a href="../../verification/receipts/', b'<a href="../'), "verification links"),
             (page, before.replace(b'id="citation"', b'id="gone"'), "anchor|mismatch"),
             (page, before + b'<a href="index.html#missing">broken</a>', "anchor"),
             (docs / "papers.bib", b"wrong bulk copy", "bibliography"),

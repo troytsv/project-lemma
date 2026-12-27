@@ -9,7 +9,8 @@ from audit_release import PROJECT
 from catalogue_inputs import ACTIONS
 from referee_statements import contract_inventory
 from verification_inputs import checks
-from verification_material import material
+from verification_material import SERIES, _git, material
+from verification_supplements import DIGEST, REV, TAG, attach, evidence_link, fields, paired, require
 
 PUBLIC = "https://github.com/" + PROJECT
 REVIEW = {"ai", "external-ai", "human", "peer"}
@@ -18,9 +19,6 @@ PROSE = {"build", "kernel", "controls", "scope", "outside", "review"}
 NOTE = PROSE | {"tag", "contract_sha256", "build_kind", "kernel_kind",
                 "controls_kind", "control_count", "review_kinds", "sources"}
 BLOB = re.compile(re.escape(PUBLIC) + r"/blob/([0-9a-f]{40})/([\w./-]+)")
-REFERENCE = re.compile(
-    re.escape(PUBLIC) + r"/actions/runs/[0-9]+(?:/attempts/[0-9]+)?"
-    r"|https://palomar-registry\.org/entry\.html\?id=PALOMAR-[0-9-]+&version=[0-9]+")
 PRIVATE = re.compile(r"(?i)://|file:|[a-z]:/|\\|(?:^|[/ ])(?:tmp|home|users|\.codex)/|[\x00-\x1f\x7f]")
 
 
@@ -65,7 +63,7 @@ def validate_note(note, tag, inventory, supplemental):
             or not any(BLOB.fullmatch(url) for url in links)):
         raise ValueError(f"Missing primary evidence for {tag}")
     for url in links:
-        if ".." in url or not (BLOB.fullmatch(url) or REFERENCE.fullmatch(url)):
+        if ".." in url or not (BLOB.fullmatch(url) or evidence_link(url)):
             raise ValueError(f"Unrecognized evidence link for {tag}")
 
 
@@ -164,17 +162,14 @@ def assemble(root, rows, releases, inputs):
         receipts[n] = {"schema": 1, "number": n, "published": row["published"], **package,
                        "basis": "same-commit" if proof == row["release_commit"] else "earlier-proof",
                        "hosted": _attempt(inputs, legacy, ref, proof), "records": ref, "evidence": note}
+        attach(root, receipts[n], read_json, PRIVATE)
     check_sources(root, receipts.values())
     return receipts
 
 
-def prepare(root, tag):
-    """Bind the editor's six short assessments to an immutable release before generation."""
-    if not re.fullmatch(r"[a-z0-9-]+-v\d+\.\d+\.\d+", tag):
+def _tagged(tag, git):
+    if not TAG.fullmatch(tag):
         raise ValueError("Expected a release tag, such as number-chomp-v1.0.1")
-
-    def git(*args):
-        return subprocess.check_output(["git", "--no-replace-objects", "-C", root, *args])
 
     commit = git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}").decode().strip()
     slug = tag.rsplit("-v", 1)[0]
@@ -187,6 +182,55 @@ def prepare(root, tag):
     folder = Path("problems") / matches[0]
     inventory = contract_inventory(folder).as_posix()
     digest = sha256(git("cat-file", "blob", f"{commit}:{inventory}")).hexdigest()
+    return commit, folder, inventory, digest
+
+
+def bind_review(root, tag, export, audit):
+    """Create the paired review once, using the saved audit_release.py result and local tag."""
+    def git(*args):
+        return _git(root, *args)
+
+    fields(export, "pdf_sha256 review")
+    commit, folder, inventory, digest = _tagged(tag, git)
+    require(audit["tag"] == tag and audit["commit"] == commit
+            and audit["release"] == f"{PUBLIC}/releases/tag/{tag}", "Different release audit")
+    pdf = sha256(git("cat-file", "blob", f"{commit}:{folder.as_posix()}/paper/paper.pdf")).hexdigest()
+    hashes = audit["sha256"]
+    archive = hashes[tag + "-sources.zip"]
+    sums = f"{pdf}  {tag}.pdf\n{archive}  {tag}-sources.zip\n".encode()
+    require(pdf == export["pdf_sha256"] == hashes[tag + ".pdf"], "Different final PDF")
+    require(DIGEST.fullmatch(archive) and sha256(sums).hexdigest() == hashes["SHA256SUMS.txt"],
+            "Different source ZIP or release checksums")
+
+    series = json.loads(git("cat-file", "blob", f"{commit}:{SERIES}"), object_pairs_hook=_unique)
+    entry = series.get(tag)
+    require(entry == read_json(root / SERIES).get(tag), "Changed edition record")
+    proof = commit
+    if entry is not None:
+        proof = entry["proof_revision"]
+        require(REV.fullmatch(proof) and entry["folder"] == folder.as_posix()
+                and entry["pdf_sha256"] == pdf and entry["inventory"] == inventory
+                and entry["inventory_sha256"] == digest
+                and sha256(git("cat-file", "blob", f"{proof}:{inventory}")).hexdigest() == digest,
+                "Different proof or contract inventory")
+
+    record = dict(tag=tag, release_commit=commit, proof_revision=proof, contract_sha256=digest,
+                  pdf_sha256=pdf, archive_sha256=archive, review=paired(export["review"], export))
+    directory = root.resolve() / "editions/verification/supplements"
+    require(directory.resolve() == directory, "Redirected supplement directory")
+    directory.mkdir(exist_ok=True)
+    path = directory / (tag + ".json")
+    with path.open("xb") as out:
+        out.write(encode(record))
+    return path
+
+
+def prepare(root, tag):
+    """Bind the editor's six short assessments to an immutable release before generation."""
+    def git(*args):
+        return subprocess.check_output(["git", "--no-replace-objects", "-C", root, *args])
+
+    commit, folder, _, digest = _tagged(tag, git)
     candidates = ["PUBLICATION.md", "formal/README.md", "README.md"]
     paths = [(folder / name).as_posix() for name in candidates]
     present = git("ls-tree", "-r", "--name-only", commit, "--", *paths).decode().splitlines()
@@ -205,7 +249,21 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
-    parser.add_argument("--prepare", metavar="TAG", required=True,
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--prepare", metavar="TAG",
                         help="create the public assessment draft once for this tag")
+    action.add_argument("--bind-review", metavar="TAG", help="create a new paired supplement once")
+    parser.add_argument("--review", type=Path, help="public review export with the final PDF digest")
+    parser.add_argument("--audit", type=Path, help="saved audit_release.py JSON for this release")
     args = parser.parse_args()
-    print("Complete the scope and evidence fields in", prepare(args.repo, args.prepare))
+    if args.prepare:
+        if args.review or args.audit:
+            parser.error("--review and --audit are only for --bind-review")
+        print("Complete the scope and evidence fields in", prepare(args.repo, args.prepare))
+    else:
+        if not args.review or not args.audit:
+            parser.error("--bind-review requires --review and --audit")
+        try:
+            print(bind_review(args.repo, args.bind_review, read_json(args.review), read_json(args.audit)))
+        except (KeyError, OSError, ValueError, TypeError, subprocess.CalledProcessError) as error:
+            parser.exit(1, f"Cannot bind review. {error}\n")

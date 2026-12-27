@@ -10,6 +10,7 @@
   const filters = {
     reused: p => p.dataset.reuse === 'yes',
     replay: p => /^(lean-replay|second-)/.test(p.dataset.kernel),
+    replayed: p => p.dataset.replayed === 'yes',
     observed: p => p.dataset.tests === 'observed',
     unknown: p => p.dataset.tests === 'unknown',
     'external-ai': p => p.dataset.review.includes('external-ai'),
@@ -27,20 +28,52 @@
       if (!p.hidden) ++count;
     });
     empty.hidden = count !== 0;
-    output.value = count + (count === 1 ? ' paper' : ' papers');
+    output.value = key || option ? count + (count === 1 ? ' paper' : ' papers') : '';
   }
   function reset() {
     query.value = evidence.value = '';
     apply();
   }
-  function reveal() {
-    const target = document.getElementById(location.hash.slice(1));
-    if (target && papers.includes(target)) {
-      if (target.hidden) reset();
-      target.open = true;
-      target.scrollIntoView({block: 'start'});
+  function show(target) {
+    const statement = target.matches('.paper .theorems li');
+    const paper = statement ? target.closest('.paper') : target;
+    if (!papers.includes(paper)) return;
+    if (paper.hidden) reset();
+    paper.open = true;
+    if (statement) {
+      target.closest('.theorems').open = true;
+      target.tabIndex = -1;
+      target.focus({preventScroll: true});
     }
+    target.scrollIntoView({block: 'start'});
   }
+  function reveal() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (target && (papers.includes(target) || id.startsWith('stmt-'))) show(target);
+  }
+  query.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+    const key = query.value.trim();
+    if (!key) return;
+    const hits = [...document.querySelectorAll('.paper:not([hidden]) .theorems li')].filter(row =>
+      row.querySelector('code').textContent === key || row.querySelector('small').textContent === key);
+    if (hits.length === 1) {
+      event.preventDefault();
+      show(hits[0]);
+    }
+  });
+  // Only a user opening a disclosure should shift the page to expose its contents.
+  document.addEventListener('click', event => {
+    const summary = event.target.closest('summary');
+    if (!summary || summary.parentElement.open) return;
+    requestAnimationFrame(() => {
+      if (!summary.parentElement.open) return;
+      const bottom = summary.getBoundingClientRect().bottom;
+      if (bottom > innerHeight * .75) window.scrollBy(0, bottom - innerHeight / 2);
+    });
+  });
   document.querySelector('#reset').addEventListener('click', () => { reset(); query.focus(); });
   evidence.addEventListener('change', apply);
   query.addEventListener('input', apply);

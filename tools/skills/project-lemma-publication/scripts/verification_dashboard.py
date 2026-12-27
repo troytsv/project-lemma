@@ -13,7 +13,8 @@ KERNEL = {"lean": "Lean kernel", "lean-replay": "Lean + replay", "second-partial
           "second-full": "Additional kernels", "unknown": "Scope unclear"}
 BUILD = {"fresh": "Clean build", "supplemental": "Supplemental", "documented": "See record",
          "unknown": "Unspecified"}
-REVIEW = {"peer": "Peer review", "human": "Human review", "external-ai": "Cross-model AI", "ai": "AI checks"}
+REVIEW = {"external-ai": "Cross-model AI review", "peer": "Peer review", "human": "Human review", "ai": "AI checks"}
+PALOMAR = {"preflight": "Preflight passed", "verified": "Verification passed", "registered": "Registered"}
 
 
 def label(url):
@@ -40,28 +41,72 @@ def statement_count(item):
     return sum(len(group["claims"]) for group in inventories(item))
 
 
+def quantity(count, noun):
+    return f"{count:d} {noun}{'' if count == 1 else 's'}"
+
+
+def dated(record):
+    day = esc(record["date"])
+    return f'<time datetime="{day}">{day}</time>'
+
+
+def notes(item):
+    evidence, extra = item["evidence"], item.get("supplement", {})
+    rows = [("Proved in Lean", esc(evidence["scope"])), ("Scope and limits", esc(evidence["outside"]))]
+    if "controls" not in extra or evidence["controls_kind"] == "observed":
+        rows.append(("Negative controls", esc(evidence["controls"])))
+    if "controls" in extra:
+        c = extra["controls"]
+        version = esc(c["tested_tag"].rsplit("-v", 1)[1])
+        rows.append((f"Tests on v{version}", f'{esc(c["summary"])} <a href="{esc(c["url"])}">Tests and results</a>'))
+    if "palomar" in extra:
+        p = extra["palomar"]
+        rows.append(("Palomar", f'<a href="{esc(p["url"])}">{PALOMAR[p["status"]]}</a> · '
+                     f'<a href="{esc(p["proof_url"])}">Checked source</a> · '
+                     f'{quantity(p["count"], "comparison")}. {esc(p["summary"])}'))
+    def items(pairs):
+        return "\n".join(f'          <dt>{name}</dt><dd>{body}</dd>' for name, body in pairs)
+
+    return items(rows[:2]), items(rows[2:])
+
+
 def line(item):
     n, tag, title = item["number"], item["tag"], esc(item["title"])
     evidence, links = item["evidence"], item["links"]
     proof, release = item["proof_revision"], item["release_commit"]
     edition = tag.rsplit("-", 1)[1]
     total = statement_count(item)
+    extra = item.get("supplement", {})
     control = evidence["controls_kind"]
     count = evidence["control_count"]
     tests = f"{count} recorded" if count is not None else (
         "Recorded" if control == "observed" else "Unreported")
-    kinds = evidence["review_kinds"]
+    if "controls" in extra:
+        c = extra["controls"]
+        tests_extra = quantity(c["count"], "type test")
+        tests = (f'{tests}<small>{tests_extra} · {dated(c)}</small>' if control == "observed"
+                 else f'{tests_extra}<small>{dated(c)}</small>')
+        control = "observed"
+    kinds = overview(item)["review_kinds"]
     review = next((t for k, t in REVIEW.items() if k in kinds), "Unreported")
-    build, kernel = BUILD[evidence["build_kind"]], KERNEL[evidence["kernel_kind"]]
+    kernel_kind = evidence["kernel_kind"]
+    build, kernel = BUILD[evidence["build_kind"]], KERNEL[kernel_kind]
+    comparison_line = ""
+    replayed = "yes" if kernel_kind == "lean-replay" else "no"
+    if "palomar" in extra:
+        # The filter includes these checks. Keep the original kernel label and statement count.
+        kernel_kind = "second-selected"
+        phase = {"preflight": "preflight", "verified": "verified", "registered": "registered"}
+        comparison = extra["palomar"]
+        comparison_line = (f'<small>Palomar {phase[comparison["status"]]} · '
+                           f'{quantity(comparison["count"], "target")}</small>')
     basis = "Earlier proof" if proof != release else "At release"
     different = "yes" if proof != release else "no"
     hosted = item["hosted"]
     sources = "\n".join(f'            <li><a href="{esc(url)}">{esc(label(url))}</a></li>'
                         for url in evidence["sources"])
-    notes = "\n".join(f'          <dt>{name}</dt><dd>{esc(evidence[key])}</dd>'
-                      for key, name in [("scope", "Proved in Lean"), ("outside", "Scope and limits"),
-                                        ("build", "Rebuild"), ("kernel", "Kernel and audits"),
-                                        ("controls", "Negative controls"), ("review", "Review")])
+    scope, detail = notes(item)
+    definitions = [url for url in evidence["sources"] if url.endswith("/Specification.lean")]
     statements = []
     for i, group in enumerate(inventories(item)):
         if i == 0:
@@ -69,39 +114,50 @@ def line(item):
                        f'<a href="{esc(group["url"])}">Pinned inventory</a>')
         else:
             heading = f'<a href="{esc(group["url"])}">{esc(label(group["url"]))}</a>'
+        if i == 0 and len(definitions) == 1:
+            heading += f' · <a href="{esc(definitions[0])}">Definitions</a>'
         statements.extend([f'          <p>{heading}</p>', '          <ol>'])
         statements.extend(
-            f'            <li><code>{esc(c["theorem"])}</code> <small>{esc(c["id"])}</small>'
+            f'            <li id="stmt-{tag}-{esc(c["id"])}"><code>{esc(c["theorem"])}</code> '
+            f'<a href="#stmt-{tag}-{esc(c["id"])}"><small>{esc(c["id"])}</small></a>'
             f'<pre>{statement(c["type"])}</pre></li>' for c in group["claims"])
         statements.append('          </ol>')
     body = "\n".join(statements)
     return f"""    <details class="paper" id="paper-{n}" data-tests="{control}" data-reuse="{different}"
-        data-kernel="{evidence['kernel_kind']}" data-review="{' '.join(kinds)}">
+        data-kernel="{kernel_kind}" data-replayed="{replayed}" data-review="{' '.join(kinds)}">
       <summary>
         <span class="work"><span class="ref">{n}</span><span>{title}<small>{edition} · {release[:8]}</small></span></span>
-        <span><i>Lean</i>{total} statement{'s' if total != 1 else ''}<small>{kernel}</small></span>
+        <span><i>Lean</i>{quantity(total, "statement")}<small>{kernel}</small>{comparison_line}</span>
         <span><i>Proof run</i>{build}<small>{basis}</small></span>
         <span><i>Controls</i>{tests}</span>
         <span><i>Review</i>{review}</span>
       </summary>
       <div class="record">
+        <dl class="scope">
+{scope}
+        </dl>
         <nav class="links" aria-label="Paper {n}">
           <a href="../papers/{n}/">Read paper {n}</a>
+          <a href="{esc(links['pdf'])}">PDF</a>
           <a href="{esc(links['release'])}">Release {edition}</a>
-          <a href="{esc(hosted['url'])}">Passed run · {len(hosted['jobs'])} jobs</a>
+          <a href="{esc(hosted['url'])}">Passed run · {quantity(len(hosted["jobs"]), "job")}</a>
           <a href="receipts/{tag}.json">Receipt (JSON)</a>
           <a href="#paper-{n}">Permalink</a>
         </nav>
         <dl>
-{notes}
-          <dt>Revisions</dt><dd>Release <a href="{PUBLIC}/commit/{release}"><code>{release[:12]}</code></a> · Proof <a href="{PUBLIC}/commit/{proof}"><code>{proof[:12]}</code></a> · Lean {esc(item['pins']['lean']['pin'].split(':')[-1])}</dd>
+{detail}
         </dl>
         <details class="theorems">
           <summary>Exact Lean statements ({total})</summary>
 {body}
         </details>
         <details>
-          <summary>Supporting records</summary>
+          <summary>Proof run and supporting records</summary>
+          <dl>
+            <dt>Rebuild</dt><dd>{esc(evidence["build"])}</dd>
+            <dt>Kernel and audits</dt><dd>{esc(evidence["kernel"])}</dd>
+            <dt>Revisions</dt><dd>Release <a href="{PUBLIC}/commit/{release}"><code>{release[:12]}</code></a> · Proof <a href="{PUBLIC}/commit/{proof}"><code>{proof[:12]}</code></a> · Lean {esc(item['pins']['lean']['pin'].split(':')[-1])}</dd>
+          </dl>
           <ul>
 {sources}
           </ul>
@@ -137,14 +193,13 @@ def render(receipts, version_count):
   </nav>
   <header>
     <h1>Verification by paper</h1>
-    <p class="intro">Open a paper to see exactly what Lean proves, which claims rely on other arguments and how the result was checked.</p>
     <p class="figures"><strong>{count}</strong> papers <span>·</span> <strong>{total:,}</strong> checked statements <span>·</span> <span class="reuse"><strong>{reused}</strong> editions reuse an earlier proof</span></p>
     <details class="key">
       <summary>How to read the evidence</summary>
-      <p>Each row covers the latest published edition. A statement is an entry in its formal inventory. Several entries can support one printed theorem. The same statement can appear in more than one paper.</p>
-      <p>A clean build compiles the project’s Lean sources. It can reuse pinned library objects. A revised article can cite that build if the proof is unchanged. An audit checks declarations and assumptions. A second kernel is a separate implementation. The record identifies its coverage.</p>
-      <p>Negative controls test whether a check catches a changed statement, invalid input or damaged certificate. Counts cover the tests described in each record and vary in scope. Unreported means the cited records do not establish that check.</p>
-      <p>AI checks can involve the same model family that helped develop the proof. Cross-model AI means a different model family also reviewed the work. Peer review requires separate evidence. A successful run alone cannot certify the translation from the printed claim to its Lean statement.</p>
+      <p>Each row covers the latest edition. Several Lean statements can support one theorem. A clean build compiles the project sources and can reuse pinned libraries. A revised paper can reuse an unchanged proof.</p>
+      <p>Lean + replay repeats the check with Lean’s own kernel. Palomar uses two independent kernels for selected comparisons. The linked source may adapt the proof. Preflight, verification and registration are separate stages.</p>
+      <p>Negative controls test whether a check catches a changed statement, invalid input or damaged certificate.</p>
+      <p>After minor edits, the JSON receipt identifies the earlier PDF the reviewers read.</p>
     </details>
   </header>
   <div class="filters" hidden>
@@ -153,6 +208,7 @@ def render(receipts, version_count):
       <option value="">All evidence</option>
       <option value="reused">Earlier proof revision</option>
       <option value="replay">Additional kernel checks</option>
+      <option value="replayed">Lean replay</option>
       <option value="observed">Recorded negative controls</option>
       <option value="unknown">Controls unreported</option>
       <option value="external-ai">Cross-model AI review</option>
@@ -179,6 +235,18 @@ def render(receipts, version_count):
 """.encode()
 
 
+def overview(item):
+    """Project the same evidence as the row, including checks recorded after release."""
+    e, extra = item["evidence"], item.get("supplement", {})
+    reviews = list(e["review_kinds"])
+    if "review" in extra and "external-ai" not in reviews:
+        reviews.append("external-ai")
+    return {"scope": e["scope"], "outside": e["outside"], "build_kind": e["build_kind"],
+            "kernel_kind": e["kernel_kind"], "review_kinds": reviews,
+            "controls_kind": "observed" if "controls" in extra else e["controls_kind"],
+            "palomar": extra["palomar"]["status"] if "palomar" in extra else None}
+
+
 def generate(root, rows, releases, inputs):
     base = root / "docs/verification"
     issued = assemble(root, rows, releases, inputs)
@@ -194,7 +262,8 @@ def generate(root, rows, releases, inputs):
         data = files[base / path] = encode(entry)
         index.append({"number": n, "title": entry["title"], "tag": tag, "receipt": path,
                       "sha256": sha256(data).hexdigest(), "release_commit": entry["release_commit"],
-                      "proof_revision": entry["proof_revision"], "statements": statement_count(entry)})
+                      "proof_revision": entry["proof_revision"], "statements": statement_count(entry),
+                      **overview(entry)})
     for v in versions:
         name = f"receipts/{v['tag']}.json"
         path = base / name

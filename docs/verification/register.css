@@ -1,18 +1,17 @@
 .register { width: min(100% - 2.5rem, 77rem); }
 .register .crumbs { margin-bottom: 2rem; }
-.register .intro { max-width: 58ch; font: clamp(1.12rem, 2.7vw, 1.32rem)/1.45 var(--serif); }
-.register header { margin-bottom: 2rem; }
+.register header { margin-bottom: 1.35rem; }
 .figures { font-size: .98rem; color: var(--muted); }
 .figures span { padding: 0 .4rem; }
 .figures .reuse { display: inline-block; padding: 0; }
 .figures strong { font-variant-numeric: tabular-nums; color: var(--ink); }
 .key { max-width: 71ch; font-size: .93rem; }
 .filters:not([hidden]) { display: flex; align-items: flex-end; gap: .8rem 1rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
-.filters label { font-size: .875rem; font-weight: 600; color: var(--muted); }
+.filters label { min-width: 0; font-size: .875rem; font-weight: 600; color: var(--muted); }
 .filters label:first-child { flex: 1 1 17rem; max-width: 27rem; }
 .filters input, .filters select, .filters button {
-  height: 2.65rem; border-radius: .2rem; padding: .48rem .68rem;
-  font: 400 1rem system-ui, sans-serif; border: 1px solid #7f958b;
+  min-height: 2.75rem; border-radius: .2rem; padding: .48rem .68rem;
+  font: 400 1rem system-ui, sans-serif; border: 1px solid #748a80;
   background: #fff; color: var(--ink); display: block; margin-top: .3rem; width: 100%;
 }
 .filters button { width: auto; cursor: pointer; color: var(--link); background: transparent; font-weight: 550; padding-inline: 1rem; }
@@ -41,39 +40,59 @@
 .paper > summary:hover .work { text-decoration: underline; text-underline-offset: .16em; }
 .paper .ref { flex: none; font: 600 .875rem/1 system-ui, sans-serif; color: var(--accent); }
 .paper small { display: block; font: 400 .84rem/1.45 system-ui, sans-serif; color: var(--muted); margin-top: .25rem; }
-.paper i { display: none; color: var(--muted); font-style: normal; }
+.paper i { display: block; font-size: .79rem; margin-bottom: .1rem; color: var(--muted); font-style: normal; }
+@media screen and (width > 61rem) {
+  .paper i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .record { padding: 0 3rem 1.4rem; }
 .record .links { padding-block: .75rem; border-block: 1px solid var(--rule); }
 .record dl { display: grid; grid-template-columns: 10rem 1fr; gap: .75rem .6rem; margin: 1.1rem 0; }
+.record .scope { margin-top: 0; padding-top: .8rem; border-top: 1px solid var(--rule); }
 .record dt { color: var(--ink); font-weight: 600; }
 .record dd { margin: 0; max-width: 80ch; }
 .record details { margin: .55rem 0 0; }
 .record pre { padding: .75rem; background: #fffefa; line-height: 1.5; }
 .record summary { font-weight: 550; }
+.theorems li { scroll-margin-top: 1.3rem; }
 #none { margin: 1rem 0; }
-@media (max-width: 61rem) {
+@media (max-width: 61rem), print {
   .columns { display: none; }
   #records { border-top: 1px solid #8ba092; }
   .paper > summary { grid-template-columns: repeat(4,minmax(0,1fr)); gap: .72rem; }
-  .paper .work { grid-column: 1/-1; padding-right: 2rem; }
+  .paper .work { grid-column: 1/-1; grid-row: 1; padding-right: 2rem; }
   .paper > summary::after { grid-column: 4; grid-row: 1; justify-self: end; }
-  .paper i { display: block; font-size: .79rem; margin-bottom: .1rem; }
   .record { padding-inline: 1rem; }
 }
 @media (max-width: 42rem) {
+  .register { width: calc(100% - 2rem); }
+  .register .crumbs { margin-bottom: 1.2rem; }
+  .register header { margin-bottom: 1rem; }
   .register .crumbs a:nth-child(2) { order: initial; width: auto; }
   .register .crumbs span { display: none; }
-  .paper > summary { grid-template-columns: 1fr 1fr; gap: .74rem .52rem; font-size: .9rem; }
-  .paper .work { grid-row: 1; gap: .55rem; }
+  .paper > summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .9rem .65rem; font-size: .9rem; }
+  .paper .work { gap: .55rem; }
   .paper > summary::after { grid-column: 2; }
   .paper small { font-size: .8rem; }
-  .filters:not([hidden]) { gap: .45rem; }
-  .filters label, .filters label:first-child { flex-basis: 100%; max-width: none; }
+  .filters:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; margin-bottom: 1rem; }
+  .filters label:first-child, .filters output { grid-column: 1/-1; grid-row: 1; max-width: none; }
+  .filters output { align-self: start; justify-self: end; margin: 0; font-size: .875rem; }
+  .filters button, .filters select { padding-inline: .55rem; }
+  .record { padding-inline: .65rem; }
   .record dl { display: block; }
-  .record dt { margin-top: .8rem; }
+  .record dt:not(:first-child) { margin-top: .8rem; }
   .figures span { padding-inline: .1rem; }
 }
+@media (max-width: 22rem) {
+  .register { width: calc(100% - 1.5rem); }
+  .filters button, .filters select { padding-inline: .35rem; }
+}
 @media print {
-  .filters, .filters:not([hidden]), .paper > summary::after { display: none; }
-  .paper > summary { break-inside: avoid; }
+  .register { width: 100%; }
+  .filters:not([hidden]) { display: block; }
+  .filters label, .filters button, .paper > summary::after { display: none; }
+  .filters output::before { content: "Showing "; }
+  .paper[open], .paper:target { box-shadow: none; background: white; }
+  .paper > summary, .theorems li { break-inside: avoid; }
+  .paper[open] > summary, .record dt { break-after: avoid; }
+  .record a { text-decoration: underline; }
 }

@@ -36,7 +36,23 @@ The draft in this directory contains the tag, inventory digest and available sup
 * Set `build_kind` to `fresh` for a clean project build, `supplemental` for the documented recovery of Paper 002, `documented` for another described build or `unknown` when the source is silent. Using pinned libraries is compatible with a clean project build.
 * Use `kernel_kind` values `lean`, `lean-replay` for an additional replay through Lean itself, `second-partial` or `second-full` for the stated coverage of a separate implementation, or `unknown`. Describe any limitation, including a proof check that used an earlier source.
 * Use `controls_kind` = `observed` only for a recorded negative test with the expected outcome. Give a positive `control_count` for the specified tests when known. Otherwise leave the count null. Use `unknown` for unreported checks. Scope the count explicitly when tests differ.
-* Use `review_kinds` = `[]` when unreported. Record only supported categories among `ai`, `external-ai` (different model family), `human` and `peer`. Distinguish manuscript review from checking a proof or moderating a submission.
+* Use `review_kinds` = `[]` when unreported. Record only supported categories among `ai`, `external-ai`, `human` and `peer`. Distinguish manuscript review from checking a proof or moderating a submission. The dashboard adds `external-ai` automatically for a paired review. That label requires the supplement below.
+
+### Attach a paired review
+
+For independent reviews by two model families, the editor checks coverage of the mathematics, evidence and rendered pages and resolves material findings. Inspect minor corrections against the reviewed PDF. Renew the review for new claims, substantial proof changes or redesigns.
+
+After the release audit, use the public export (`BINDING.json`) containing the final `pdf_sha256` and `review`, and the saved `audit_release.py` output for this tag (`AUDIT.json`). Substitute the paths to both files. Run once from the public repository root before site generation.
+
+```sh
+python tools/skills/project-lemma-publication/scripts/verification_receipts.py --bind-review TAG --review BINDING.json --audit AUDIT.json
+```
+
+This binds the review to the release, proof revision, inventory, PDF and source archive in `editions/verification/supplements/TAG.json`. It refuses to overwrite an existing file. Reuse a match. Reconcile discrepancies separately, preserving other checks. Keep reports private.
+
+Read `supplement.review.continuity` in the receipt. With `same-pdf` the reviewed and published PDF hashes match. With `checked-editorial-edits` the hash and page count in the review describe the earlier PDF. The editor checked the changes locally.
+
+### Generate and check the site
 
 Follow the [site procedure](../../tools/skills/project-lemma-publication/references/release.md#public-landing-pages). The normal generator produces all current receipts, the indexes, the page and its links together. The offline check uses the same captured release and workflow inputs. Inspect the generated row against the paper before delivery. Preserve prior receipt files when issuing a new tag. Keep corrections to an existing assessment in version control. No additional Lean run is required to display existing evidence.
 

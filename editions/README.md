@@ -4,6 +4,18 @@ Compare the [proofs and reviews](https://troytsv.github.io/project-lemma/verific
 
 These records describe editorial changes and the proof evidence carried forward. A paper’s release commit identifies its manuscript. The linked verification can belong to an earlier commit. For the full list, including first releases, use the [research index](../problems/README.md) or the [catalogue of editions and proofs](https://troytsv.github.io/project-lemma/catalogue.json).
 
+## 27 December 2026
+
+[Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52183593694)
+
+**[Paper 003 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/47983628847/attempts/1)
+
+Table 3 identifies the parameter −6 in Template I. The example follows twelve ordered pairs through ten integer values to eight residues modulo 17.
+
+**[Paper 009 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/zebra-paths-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48882934845/attempts/1)
+
+Section 3 makes the omission limit explicit. The first fifty visits on the 5 × 11 board illustrate why the cut argument needs it.
+
 ## 21 December 2026
 
 **[Paper 001 v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/mills-14-v1.0.5)** · [Hexagon](https://hexagonmath.org/abs/2612.04550v1) · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/47983628686/attempts/1)

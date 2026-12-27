@@ -78,11 +78,11 @@ def blocks(entries, topics=(), *, repo=None):
         <section class="selected" aria-labelledby="results">
           <h2 id="results">Selected results</h2>
           <ul role="list">
+            <li>A zebra jumps two squares along one axis and three along the other. Without revisiting a square it can reach <a href="papers/024/">117 of 120 squares on a 6 × 20 board</a> or <a href="papers/025/">111 of 120 on an 8 × 15 board</a>. Both are best possible.</li>
             <li>In <a href="papers/026/">Chomp on ⟨a, …, 2a − 6⟩</a>, opening at <span class="term">11a − 8</span> wins for every odd <span class="term">a ≥ 39</span>, disproving Conjecture 8.1 of García-Marco and Knauer.</li>
             <li>The <a href="papers/016/">vertex-gap number of P(n, k)</a> is determined for every generalized Petersen graph with 0 &lt; 2k &lt; n.</li>
             <li>The <a href="papers/001/">first Mills number on fourteen vertices</a> is 7/23. After deleting zero-weight edges, <a href="papers/017/">Barker’s construction is the unique optimum</a> up to relabelling.</li>
             <li>With fifteen blocks of size at most 27, the largest pair covering has <a href="papers/022/">90 points</a>. At capacity 26 the maximum <a href="papers/031/">drops to 86</a>, one below the formula.</li>
-            <li>A (2, 3)-leaper can visit at most <a href="papers/024/">117 squares on a 6 × 20 board</a> and <a href="papers/025/">111 on an 8 × 15 board</a> without repetition. Both bounds are attained.</li>
           </ul>
         </section>
         <nav class="subjects" aria-labelledby="subjects">
@@ -287,7 +287,8 @@ def main():
                                   inputs=inputs, catalogue_rows=catalogue_rows))
     papers.update(verification_pages(args.repo, catalogue_rows, releases, inputs))
     papers[docs / "catalogue.json"] = (json.dumps(
-        {"schema": 1, "papers": dict(sorted(catalogue_rows.items()))},
+        {"schema": 1, "verification_index": SITE + "verification/index.json",
+         "papers": dict(sorted(catalogue_rows.items()))},
         ensure_ascii=False, indent=2) + "\n").encode()
     papers[docs / "papers.bib"] = b"\n".join(
         papers[docs / paper_path(entry[0]) / "citation.bib"] for entry in sorted(entries)
