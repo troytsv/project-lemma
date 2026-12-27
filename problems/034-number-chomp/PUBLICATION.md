@@ -53,6 +53,12 @@ The [verification workflow](../../.github/workflows/number-chomp.yml) separates 
 
 Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex developed the proofs, formalization and checking programs, ran the checks and drafted the paper. Separate AI reviews within the same model family examined the reduction, polynomial charge, examples, references and rendered pages. Gemini Neon reviewed the mathematics, exposition and page layout. No independent human mathematical review or peer review is recorded.
 
+### Release checks
+
+[Version 1.0.1](https://github.com/troytsv/project-lemma/releases/tag/number-chomp-v1.0.1) was published at `b7ccb43e7fccdee978743e1d7c8420664664981d` on 27 December 2026. The [clean replay](https://github.com/troytsv/project-lemma/actions/runs/52046233063/attempts/1) passed the game checks, manuscript build and proof audits. It rebuilt all 179 modules, checked 3,978 declarations and verified the 60 exact statements and their negative controls. The [tagged statement inventory](https://github.com/troytsv/project-lemma/actions/runs/52046911420/attempts/1) passed.
+
+The uploaded files matched the hosted build and a local reproduction with Python 3.12. An anonymous download check matched the PDF and all 369 archive entries against Git. The source ZIP has SHA-256 digest `dfcdfdc95a2d7122da4bce014e9583171d22dee66b0a219f46ed10318b1b9f4a`. The [checksum file](https://github.com/troytsv/project-lemma/releases/download/number-chomp-v1.0.1/SHA256SUMS.txt) has digest `91c9e38d0c3a3f85b52736a1befa9fe23d4962a8c13a873a3cba9483a330f707`. See the [release receipt](../../editions/receipts/034-number-chomp/v1.0.1.github.release/outcome.json).
+
 ## Version 1.0.0 · 26 December 2026
 
 The original paper was titled [From Node Kayles to Chomp on numerical semigroups](https://github.com/troytsv/project-lemma/releases/download/number-chomp-v1.0.0/number-chomp-v1.0.0.pdf). Its PDF has SHA-256 digest `e023a2aaf8cb86b6919b9072cd1358d9ec0dffea2fba9948fdd0958083067fff`.
