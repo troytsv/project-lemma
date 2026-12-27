@@ -453,7 +453,10 @@ READ_NEXT = {
         ("009", "Longest zebra paths on four other boards"),
         ("025", "What changes at seven and eight rows"),
     ),
-    "025": (("024", "Longest zebra paths on six-row boards"),),
+    "025": (("024", "Longest zebra paths on six-row boards"),
+            ("037", "Prescribing a jump in a longest path for larger steps")),
+    "037": (("025", "The seven-row argument for the jump position"),
+            ("024", "When equal colour counts force a halfway jump")),
     "026": (("035", "All winning openings and the sharp common threshold at offset six"),
             ("005", "Twenty-two individual games on interval-generated semigroups"),
             ("034", "The complexity of deciding who wins from the gap table")),
@@ -523,6 +526,9 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
                 p = p.replace(expr, plain)
             return p
         abstract = [interval_text(p) for p in abstract]
+    if number == "037":
+        abstract = [p.replace("r-1", "r−1").replace("n-2", "n−2").replace("r=3,4,5,6,8,10", "r = 3, 4, 5, 6, 8, 10")
+                    for p in abstract]
     reference = bibtex(number, title, authors, date, version, release).rstrip()
     article = {
         "@context": "https://schema.org", "@type": "ScholarlyArticle",
