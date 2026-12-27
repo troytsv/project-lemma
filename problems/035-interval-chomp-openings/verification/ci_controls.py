@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "formal"))
 import ci_groups as ci
 from proof_inputs import closure, graph, inventory, require
-from proof_build import LARGE_REDUCTIONS, build, headroom, heavy_module
+from proof_build import LARGE_REDUCTIONS, build, compiler_environment, headroom, heavy_module
 
 
 def reject(label, check, diagnostic):
@@ -22,6 +22,15 @@ def reject(label, check, diagnostic):
     else:
         raise AssertionError(f"allowed {label}")
     print("Rejected", label)
+
+
+def compiler_settings():
+    for system, expected in (("linux", "1"), ("win32", "8"), ("darwin", "8")):
+        with patch.object(sys, "platform", system), patch.dict(os.environ, MALLOC_ARENA_MAX="8"):
+            compiler_environment(Path("objects"))
+            require(os.environ["MALLOC_ARENA_MAX"] == expected, "allocator arena limit")
+            require(os.environ["LEAN_PATH"] == "objects" and os.environ["LEAN_NUM_THREADS"] == "1",
+                    "compiler path and worker count")
 
 
 def plans():
@@ -184,6 +193,7 @@ def fixture(tmp):
 
 
 if __name__ == "__main__":
+    compiler_settings()
     plans()
     with TemporaryDirectory() as directory, patch.dict(os.environ, GITHUB_RUN_ATTEMPT="2"):
         fixture(Path(directory))

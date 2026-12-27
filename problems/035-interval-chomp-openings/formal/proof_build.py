@@ -56,12 +56,20 @@ def run(args, cwd, log, expected=0):
     return text
 
 
-def compiler(lean, objects, pins):
-    exe = shutil.which(lean)
-    require(exe, "Supply --lean or put Lean 4.36.0 on PATH.")
+def compiler_environment(objects):
     os.environ.update(LEAN_PATH=str(objects), LEAN_NUM_THREADS="1", PYTHONUTF8="1")
     for key in ("LEAN_SRC_PATH", "LEAN_SYSROOT", "LAKE_HOME"):
         os.environ.pop(key, None)
+    if sys.platform == "linux":
+        # Lean can use multiple threads even with -j1. On the Ubuntu runner,
+        # one glibc arena brought WCapeT142 below the kernel memory limit.
+        os.environ["MALLOC_ARENA_MAX"] = "1"
+
+
+def compiler(lean, objects, pins):
+    exe = shutil.which(lean)
+    require(exe, "Supply --lean or put Lean 4.36.0 on PATH.")
+    compiler_environment(objects)
     # Resolve any toolchain shim in the directory with the pinned lean-toolchain.
     prefix = Path(subprocess.check_output([Path(exe).absolute(), "--print-prefix"],
                                           cwd=objects, encoding="utf-8").strip())
