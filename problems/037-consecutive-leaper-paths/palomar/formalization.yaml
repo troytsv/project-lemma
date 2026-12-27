@@ -1,0 +1,147 @@
+version: v0.4
+project:
+  name: Longest Paths and Cycles of Consecutive Leapers on Thin Rectangles
+  description: On a rectangular board an (r,r+1)-leaper moves r squares along one axis and r+1
+    along the other. For every integer r ≥ 3 we determine the greatest numbers of distinct squares
+    on a path and on a cycle when the shorter side is 3r+1. With at least three extra columns
+    we also characterize the ordered jumps in the middle r+1 rows and their departure visits on
+    longest paths.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05C38
+  - 00A08
+sources:
+- title: Longest Paths and Cycles of Consecutive Leapers on Thin Rectangles
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/consecutive-leaper-paths-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/037/
+  note: Theorem 1 and the wide-board criterion in Theorem 2. For r ≥ 3, n ≥ 3r+1 the path and
+    cycle maxima on the (3r+1) by n board are attained, and every path and cycle satisfies the
+    corresponding bound. For n ≥ 3r+4, the existence of a path of length 2(r+1)n making a given
+    directed jump within the middle rows at a given visit is equivalent to the position and parity
+    test.
+- title: Leaper Tours
+  authors:
+  - Nikolai Beluhov
+  type: paper
+  relationship: adapts
+  id: https://doi.org/10.19086/aic.2022.4
+  location: https://arxiv.org/pdf/2104.13017#page=7
+  note: The splice in the proof of Lemma 2 of the preprint joins projected cycles. We adapt it
+    to strips with specified joining edges and distinct intervening squares. See Proof/Ports.lean,
+    block_base.
+- title: Longest Zebra Paths on Seven and Eight Rows
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: adapts
+  id: https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.3
+  note: Section 2 uses a middle-row cover on seven rows for steps 2 and 3. We extend the argument
+    to larger consecutive steps. The definitions of a cell and a path and the two cover proofs
+    are reused.
+- title: Longest Zebra Paths on Six-Row Boards
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: background
+  id: https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.3
+  note: The balanced cover for the zebra on six rows gives an earlier example of a forced jump
+    position. The six-row maximum is not an input.
+- title: Leaper graphs
+  authors:
+  - Donald E. Knuth
+  type: paper
+  relationship: background
+  id: https://arxiv.org/abs/math/9411240
+  note: Theorem 2 rules out spanning circuits at these dimensions. It leaves open how many squares
+    can be visited.
+- title: Generalized knight's tours on rectangular chessboards
+  authors:
+  - G. L. Chia
+  - S. H. Ong
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1016/j.dam.2004.11.008
+  note: Exclusions of closed tours, with the relevant cases identified via Theorem 2 of Mohd Yusof,
+    Ong and Wong.
+- title: On (2,3)-Knight's Tours on Rectangular Chessboards
+  authors:
+  - Nur Narimah Mohd Yusof
+  - Siew Hui Ong
+  - Kok Bin Wong
+  type: paper
+  relationship: background
+  id: https://doi.org/10.3390/math14142601
+  note: Theorem 2(iii) and (iv) give the exclusions used for comparison in the introduction.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/317035d3701869bf781a89865e21fcf46c3a6366/problems/037-consecutive-leaper-paths/formal
+  relationship: adapts
+  note: The solution uses the local dependency closure of Compare.all. It relocates the files
+    under Proof and redirects their internal imports. The statement uses the independent absolute
+    coordinate differences from the original specification.
+- id: https://github.com/troytsv/project-lemma/tree/4335551267d61f05e3c73b91538c36c67274ab4f/problems/025-seven-eight-zebra-paths/formal
+  relationship: adapts
+  note: Paper 025 supplies Zebra.Cell, Zebra.IsPath, Zebra.pair_cover and Zebra.mixed_cover in
+    Path.lean and Mixed.lean. See also PALOMAR-2026-12-24-000104.
+- id: https://github.com/troytsv/project-lemma/tree/4335551267d61f05e3c73b91538c36c67274ab4f/problems/024-six-row-zebra-paths/formal
+  relationship: other
+  note: The shared definitions and cover argument already occur in Paper 024. Paper 025 is the
+    immediate source of the reused code. See also PALOMAR-2026-12-24-000103.
+status:
+  scope: Theorem 1 and the wide-board criterion in Theorem 2. For r ≥ 3, n ≥ 3r+1 the path and
+    cycle maxima on the (3r+1) by n board are attained, and every path and cycle satisfies the
+    corresponding bound. For n ≥ 3r+4, the existence of a path of length 2(r+1)n making a given
+    directed jump within the middle rows at a given visit is equivalent to the position and parity
+    test.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Lean 4.36.0, mathlib v4.36.0, Python 3 and GitHub Actions
+  - method: agent
+    framework: Gemini Neon
+    tool_setup: Mathematical and presentation review of the rendered manuscript
+  notes: Troy Valiyaparampil directed the research and set the verification standards. OpenAI
+    Codex developed the proofs, wrote the Lean formalization and checking programs, ran the checks,
+    drafted the manuscript and prepared this comparison.
+fidelity:
+  divergences: The board uses zero-based coordinates with the shorter side first. Length counts
+    distinct visits. The middle-jump statement concerns existence for each ordered pair and visit.
+    It does not separately assert uniqueness of that jump on each maximizing path. The transposed
+    statement and counts of different square constructions are outside this target.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Gemini Neon
+  notes: Separate Codex reviews checked the proof against absolute coordinate differences, the
+    exceptional widths, earlier work, examples and rendered pages. Gemini Neon reviewed the mathematics
+    and presentation of the paper. The comparison was prepared separately. No human peer review
+    is claimed.
+alignment:
+  namespace: Lemma037Comparator
+  statements:
+  - source: Theorem 1 and the wide-board criterion in Theorem 2. For r ≥ 3, n ≥ 3r+1 the path
+      and cycle maxima on the (3r+1) by n board are attained, and every path and cycle satisfies
+      the corresponding bound. For n ≥ 3r+4, the existence of a path of length 2(r+1)n making
+      a given directed jump within the middle rows at a given visit is equivalent to the position
+      and parity test.
+    lean: Lemma037Comparator.table
+    module: Lemma037Comparator.Solution
+    status: proved
