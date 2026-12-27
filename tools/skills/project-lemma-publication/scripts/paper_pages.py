@@ -10,7 +10,8 @@ from string import Template
 
 from audit_release import PROJECT
 from paper_bibtex import bibtex
-from referee_evidence import has_audit_marker, main_receipt, referee_receipt
+from catalogue_inputs import INTERVAL_SOURCE, Inputs, has_tagged_audit
+from referee_evidence import main_receipt, referee_receipt
 from referee_statements import ROOT, check_statement, contract_inventory
 
 PUBLIC = "https://github.com/" + PROJECT
@@ -193,6 +194,7 @@ HEXAGON_WORKS = {
     "031": "2612.06675",
     "032": "2612.06680",
     "033": "2612.06681",
+    "034": "2612.08980",
 }
 for number, identifier in HEXAGON_WORKS.items():
     RELATED_RECORDS.setdefault(number, []).append({
@@ -383,7 +385,11 @@ def citation_fields(cff, tex, release):
 
 # Short, directional reading paths. A related paper need not be a proof dependency.
 READ_NEXT = {
-    "034": (("026", "A counterexample to the interval Chomp conjecture"),
+    "035": (("026", "How offset six refutes the parity conjecture"),
+            ("005", "Twenty-two individual interval games"),
+            ("034", "How hard is the game on general numerical semigroups?")),
+    "034": (("035", "Exact winning openings for interval-generated semigroups"),
+            ("026", "A counterexample to the interval Chomp conjecture"),
             ("005", "Twenty-two individual games on interval-generated semigroups")),
     "001": (("017", "Why the optimal arrangement is unique"),),
     "002": (
@@ -398,7 +404,8 @@ READ_NEXT = {
         ("019", "Six-point minima and equality cases in prime fields"),
         ("030", "Lost sums and the sharp all-prime bound"),
     ),
-    "005": (("026", "A counterexample to the interval Chomp conjecture"),
+    "005": (("035", "The eventual rule for all interval offsets"),
+            ("026", "A counterexample to the interval Chomp conjecture"),
             ("034", "The complexity of deciding who wins from the gap table")),
     "006": (
         ("029", "A construction on 2,839 vertices and the full list of 66 orders"),
@@ -438,7 +445,8 @@ READ_NEXT = {
         ("025", "What changes at seven and eight rows"),
     ),
     "025": (("024", "Longest zebra paths on six-row boards"),),
-    "026": (("005", "Twenty-two individual games on interval-generated semigroups"),
+    "026": (("035", "All winning openings and the sharp common threshold at offset six"),
+            ("005", "Twenty-two individual games on interval-generated semigroups"),
             ("034", "The complexity of deciding who wins from the gap table")),
     "027": (("031", "Where capacity seven fits in the fifteen-block formula"),),
     "028": (("019", "Six-point deletion over the integers and prime fields"),),
@@ -497,6 +505,15 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
                  reader=None, edition=None, identity=None, focus="", repo=ROOT):
     pdf = canonical + pdf_name
     number = folder.split("-", 1)[0]
+    if number == "035":
+        # Keep the short differences in the interval formulas together in print and on phones.
+        def interval_text(p):
+            for expr, plain in (("[a,2a-c]", "[a, 2a−c]"), ("c<a", "c < a"),
+                                ("4c-3", "4c−3"), ("c=2,4", "c = 2, 4"),
+                                ("c/2-1", "c/2−1"), ("a-1", "a−1")):
+                p = p.replace(expr, plain)
+            return p
+        abstract = [interval_text(p) for p in abstract]
     reference = bibtex(number, title, authors, date, version, release).rstrip()
     article = {
         "@context": "https://schema.org", "@type": "ScholarlyArticle",
@@ -854,8 +871,9 @@ def build_paper(repo, entry, release, *, reader=None, inputs=None, catalogue_row
     filename = tag.rsplit("-v", 1)[0] + ".yml"
     if edition:
         receipt, audit = None, None
-    elif inputs is not None:
-        receipt, audit = inputs.tagged_audit(repo, number, filename, revision)
+    elif inputs is not None or (number == "035" and revision == INTERVAL_SOURCE):
+        source = inputs if inputs is not None else Inputs([release])
+        receipt, audit = source.tagged_audit(repo, number, filename, revision)
     else:
         audit = main_receipt(repo, number, filename)
         receipt = referee_receipt(repo, number, revision, filename)
@@ -873,7 +891,7 @@ def build_paper(repo, entry, release, *, reader=None, inputs=None, catalogue_row
                     git(repo, "show", f"{audited_prefix}/{inventory_path}")):
                 audit_sheet = audit[0]
     later_audit = bool(audit and release["published_at"] < audit[2]
-                       and not has_audit_marker(repo, revision, f".github/workflows/{filename}"))
+                       and not has_tagged_audit(repo, revision, f".github/workflows/{filename}"))
     identity = None
     focus = reading_feature(tag)
     if catalogue_rows is not None:

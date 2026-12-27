@@ -11,6 +11,66 @@ ACTIONS = API + "/actions/"
 FORMAT = "project-lemma/catalogue-inputs/1"
 
 
+# The initial 035 workflow used a joint proof check after two parallel builds.
+# Its step names differ from the later single-job marker. Bind this check to
+# that source and test the actual jobs and receipt upload for the same attempt.
+INTERVAL_SOURCE = "9e161407279b502a43895fd53551f091e125023e"
+INTERVAL_WORKFLOW = ".github/workflows/interval-chomp-openings.yml"
+INTERVAL_ATTEMPT = (52102413915, 1)
+INTERVAL_DIGEST = "92d5713a13c423b5ad5108db25df7472df3e8bb78f9c61c381fc53061a224654"
+INTERVAL_BUILD = "Run ./.github/actions/interval-chomp-035"
+INTERVAL_STEPS = {
+    "Interval Chomp and independent checks": (
+        "Check the dependency split and reject altered artifacts",
+        "Check winning openings, sharpness and the two finite menus",
+        "Check the release PDF, edition and printed verification link",
+    ),
+    "Compile manuscript and bibliography": (
+        "Extract the manuscript from the checked release sources",
+        "Rebuild the manuscript and check citations",
+        "Upload the exact release PDF, source ZIP and checksums",
+    ),
+    "Compile the independent table modules": (INTERVAL_BUILD,),
+    "Compile the independent SpecSix modules": (INTERVAL_BUILD,),
+    "Clean Lean build and theorem audits": (
+        INTERVAL_BUILD,
+        "Check the complete proof and its two parent manifests",
+        "Upload referee audit receipt",
+    ),
+}
+
+
+def has_tagged_audit(repo, revision, path):
+    if (revision, path) != (INTERVAL_SOURCE, INTERVAL_WORKFLOW):
+        return has_audit_marker(repo, revision, path)
+    result = subprocess.run(["git", "-C", repo, "show", f"{revision}:{path}"], capture_output=True)
+    return result.returncode == 0 and sha256(result.stdout).hexdigest() == INTERVAL_DIGEST
+
+
+def interval_attempt(run, jobs):
+    def passed(item):
+        return item.get("status") == "completed" and item.get("conclusion") == "success"
+
+    if (run.get("head_sha") != INTERVAL_SOURCE or run.get("path") != INTERVAL_WORKFLOW
+            or run.get("event") != "push" or run.get("head_branch") != "main"
+            or (run.get("head_repository") or {}).get("full_name") != PROJECT
+            or (run.get("repository") or {}).get("full_name") != PROJECT
+            or not passed(run) or (run.get("id"), run.get("run_attempt")) != INTERVAL_ATTEMPT
+            or len(jobs) != len(INTERVAL_STEPS)
+            or {job["name"] for job in jobs} != INTERVAL_STEPS.keys()
+            or len({job["id"] for job in jobs}) != len(jobs)):
+        return False
+    for job in jobs:
+        if (job.get("head_sha") != INTERVAL_SOURCE or not passed(job)
+                or job.get("run_id") != run["id"] or job.get("run_attempt") != run["run_attempt"]):
+            return False
+        expected = INTERVAL_STEPS[job["name"]]
+        checks = [step for step in job["steps"] if step["name"] in expected]
+        if tuple(step["name"] for step in checks) != expected or not all(map(passed, checks)):
+            return False
+    return True
+
+
 def public_releases():
     page = 1
     while True:
@@ -95,7 +155,7 @@ class Inputs:
     def tagged_audit(self, repo, number, filename, revision):
         """Only claim verification of the tagged source. Ignore unrelated runs on main."""
         path = ".github/workflows/" + filename
-        if not has_audit_marker(repo, revision, path):
+        if not has_tagged_audit(repo, revision, path):
             raise ValueError(f"Missing audit marker at {revision}:{path}")
         url = f"{ACTIONS}workflows/{filename}/runs?head_sha={revision}&status=success&per_page=100"
         for run in self.actions_get(url)["workflow_runs"]:
@@ -105,7 +165,11 @@ class Inputs:
             jobs = self.actions_get(f"{ACTIONS}runs/{attempt}/jobs?per_page=100")
             if jobs["total_count"] != len(jobs["jobs"]):
                 raise ValueError(f"Incomplete job list for {attempt}")
-            if verified_attempt(number, revision, path, run, jobs["jobs"]):
+            if (revision, path) == (INTERVAL_SOURCE, INTERVAL_WORKFLOW):
+                accepted = number == "035" and interval_attempt(run, jobs["jobs"])
+            else:
+                accepted = verified_attempt(number, revision, path, run, jobs["jobs"])
+            if accepted:
                 receipt = f"https://github.com/{PROJECT}/actions/runs/{attempt}"
                 main = None
                 if run.get("head_branch") == "main" and subprocess.run(

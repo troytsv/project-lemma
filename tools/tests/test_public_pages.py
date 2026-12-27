@@ -162,6 +162,21 @@ class LandingPagesTest(unittest.TestCase):
         self.assertIn(f"/releases/download/{earlier}/{earlier}.pdf",
                       (root / "019/index.html").read_text(encoding="utf-8"))
 
+    def test_interval_openings_and_related_games(self):
+        root = Path(__file__).resolve().parents[2] / "docs/papers"
+        current = (root / "035/index.html").read_text(encoding="utf-8")
+        for other in ("005", "026", "034"):
+            with self.subTest(number=other):
+                page = (root / other / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(current.count(f'href="../{other}/"'), 1)
+                self.assertEqual(page.count('href="../035/"'), 1)
+        if "interval-chomp-openings-v1.0.0" in current.split("</header>")[0]:
+            # Check the printed abstract separately from the subject guide and metadata.
+            abstract = re.search(r'<section class="abstract".*?</section>', current, re.S)
+            self.assertIsNotNone(abstract)
+            for formula in ("[a, 2a−c]", "1 ≤ c &lt; a", "a ≥ 4c−3", "c/2−1", "a−1"):
+                self.assertIn(formula, abstract.group())
+
     def test_prime_field_paper_links(self):
         root = Path(__file__).resolve().parents[2] / "docs/papers"
         for neighbour in ("003", "004", "019"):
@@ -224,6 +239,40 @@ class LandingPagesTest(unittest.TestCase):
                          papers.RELEASE_CLAIMS[chomp + "1.0.0"])
         self.assertIn("divisible by 48", papers.release_claim("two-row-latin-imbalance-v3.0.1", "Index summary"))
         self.assertEqual(papers.release_claim("two-row-latin-imbalance-v999.0.0", "A new $n$ bound"), "A new n bound")
+
+    def test_joint_interval_audit(self):
+        from catalogue_inputs import (INTERVAL_SOURCE, INTERVAL_STEPS, INTERVAL_WORKFLOW,
+                                      has_tagged_audit, interval_attempt)
+        from referee_evidence import MARKER, PROJECT, verified_attempt
+        sha, workflow = INTERVAL_SOURCE, INTERVAL_WORKFLOW
+        green = dict(status="completed", conclusion="success")
+        run = dict(**green, id=52102413915, run_attempt=1, event="push", head_branch="main", head_sha=sha,
+                   path=workflow, repository=dict(full_name=PROJECT), head_repository=dict(full_name=PROJECT))
+        jobs = [dict(**green, id=i, name=name, head_sha=sha, run_id=52102413915, run_attempt=1,
+                     steps=[dict(**green, name=step) for step in steps])
+                for i, (name, steps) in enumerate(INTERVAL_STEPS.items(), 1)]
+        self.assertTrue(interval_attempt(run, jobs))
+        self.assertFalse(verified_attempt("035", sha, workflow, run, jobs))
+        for field, value in (("head_sha", "f"*40), ("path", "other"), ("event", "pull_request"),
+                             ("head_branch", "side"), ("repository", None), ("head_repository", None),
+                             ("id", 2), ("run_attempt", 2), ("conclusion", "failure")):
+            self.assertFalse(interval_attempt(dict(run, **{field: value}), jobs))
+        for i, job in enumerate(jobs):
+            self.assertFalse(interval_attempt(run, jobs[:i]+jobs[i+1:]))
+            self.assertFalse(interval_attempt(run, jobs+[job]))
+            for field, value in (("head_sha", "f"*40), ("run_id", 1), ("run_attempt", 2),
+                                 ("conclusion", "skipped"), ("status", "pending")):
+                damaged = deepcopy(jobs)
+                damaged[i][field] = value
+                self.assertFalse(interval_attempt(run, damaged))
+            for j, step in enumerate(job["steps"]):
+                for cut in ([], [step, step], [dict(step, conclusion="skipped")], [dict(step, name=MARKER)]):
+                    damaged = deepcopy(jobs)
+                    damaged[i]["steps"][j:j+1] = cut
+                    self.assertFalse(interval_attempt(run, damaged))
+        with patch("catalogue_inputs.subprocess.run", return_value=SimpleNamespace(
+                returncode=0, stdout=MARKER.encode())):
+            self.assertFalse(has_tagged_audit("unused", sha, workflow))
 
     def test_referee_badge_requires_complete_exact_sha_attempt(self):
         from referee_evidence import MARKER, PROJECT, required_jobs, verified_attempt
