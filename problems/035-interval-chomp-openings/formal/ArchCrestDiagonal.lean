@@ -1,0 +1,64 @@
+import ArchRoom
+import ArchCrestTail
+namespace Current.Wide.Arch
+open Interval Watch
+noncomputable section
+variable {a c k n i j r h g m u t x y b : Nat} {P Q : Pos}
+namespace CrestRead
+open Profile
+set_option maxHeartbeats 700000
+
+theorem start (s : Size a c k n) (ev : n%2=0) (f : Room a c b P)
+    (lx : 2*a≤x) (ux : x<b) (ly : 2*a≤y) (uy : y<b) (d : ¬D a c x y)
+    (cover : ∀ z, 4*a<z → D a c x z ∨ D a c y z)
+    (q : ∀ r m, n+(1+2*r)=k → 3+2*m+3=n →
+      inside (joint a k (duo a c P x y)) (tip a (duo a c P x y)) m
+      (header m (joint a k (duo a c P x y)) (outside n (slot a (duo a c P x y)) r 3))=1) :
+    Answer a c P x y := by
+  have :=s.sum;have :=s.offset;have :=s.wide;have :=s.big;have :=s.odd
+  obtain ⟨r,l⟩:∃ r, n+(1+2*r)=k := ⟨(k-n)/2,by omega⟩
+  obtain ⟨m,u⟩:∃ m, 3+2*m+3=n := ⟨(n-(3+3))/2,by omega⟩
+  exact f.pairOn lx ux ly uy d (f.returned s (CrestWord.certify l u) lx ly cover
+    (calculate.mpr (q _ _ l u)))
+
+theorem diagonal (s : Size a c k n) (ev : n%2=0) (f : Room a c b P)
+    (b₀ : 3*a+n≤b) (v : 1≤j) (w : j≤n) :
+    Answer a c P (2*a+j) (2*a+k+j) := by
+  have :=s.sum;have :=s.offset;have :=s.wide;have :=s.big;have :=s.odd
+  refine start s ev f (by omega) (by omega) (by omega) (by omega) (by unfold D;omega)
+    (by intro z u; unfold D;omega) ?_
+  intro r m l u
+  have t : tip a (duo a c P (2*a+j) (2*a+k+j))=right := by
+    simp only [tip,right,Tip.mk.injEq]
+    all_goals repeat' apply And.intro
+    all_goals first | (apply yesPair f <;> try unfold D) | (apply noPair; unfold D)
+    all_goals omega
+  have z : ∀ i, n<i → i≤n+(1+2*r) → slot a (duo a c P (2*a+j) (2*a+k+j)) i=lit := by
+    intro i x y
+    simp only [slot,lit,Slot.mk.injEq]
+    all_goals repeat' apply And.intro
+    all_goals first | (apply yesPair f <;> try unfold D) | (apply noPair; unfold D)
+    all_goals omega
+  rw [t,normal r z]
+  apply through m v (by omega)
+  constructor
+  · intro i x y
+    simp only [joint,pair,Joint.mk.injEq]
+    all_goals repeat' apply And.intro
+    all_goals first | (apply yesPair f <;> try unfold D) | (apply noPair; unfold D)
+    all_goals omega
+  · intro i x y
+    simp only [joint,cross,Joint.mk.injEq]
+    all_goals repeat' apply And.intro
+    all_goals first | (apply yesPair f <;> try unfold D) | (apply noPair; unfold D)
+    all_goals omega
+  intro i x y
+  simp only [joint,first,Joint.mk.injEq]
+  all_goals repeat' apply And.intro
+  all_goals first | (apply yesPair f <;> try unfold D) | (apply noPair; unfold D)
+  all_goals omega
+#print axioms diagonal
+end CrestRead
+end
+end Current.Wide.Arch
+

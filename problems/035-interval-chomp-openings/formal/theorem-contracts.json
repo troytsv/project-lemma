@@ -1,0 +1,423 @@
+{
+  "imports": [
+    "ReadEvery",
+    "ReadCaps",
+    "ReadMenu",
+    "ReadStrand",
+    "ReadRayLengths",
+    "ReadBlind",
+    "PosetReplies"
+  ],
+  "claims": [
+    {
+      "id": "positive-board",
+      "theorem": "Physical.equiv",
+      "type": "∀ {a c x : Nat}, c < a →\n  ((JournalSix.S a c x ∧ x ≠ 0 ∧\n    JournalSix.Wins a c .B (fun y => JournalSix.S a c y ∧\n      ¬ ∃ d, JournalSix.S a c d ∧ y = x+d)) ↔\n  ((0 < x ∧ (∃ parts : List Nat, parts.sum = x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c)) ∧\n    Physical.Lost a c (fun y => (0 < y ∧ Physical.Sum a c y) ∧\n      (y < x ∨ ¬ (∃ parts : List Nat, parts.sum = y - x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c)))))"
+    },
+    {
+      "id": "all-offsets",
+      "theorem": "CheckEvery.raw",
+      "type": "(∀ a c : Nat, 0 < c → c < a → 4*c ≤ a+3 →\n  (JournalSix.Wins a c .A (JournalSix.S a c) ↔\n    (c%2 = 1 ∧ a%2 = 1) ∨ c = 6 ∨ (c = 8 ∧ a%2 = 0) ∨ (c%2 = 0 ∧ 10 ≤ c)) ∧\n  (JournalSix.Wins a c .B (JournalSix.S a c) ↔\n    (c%2 = 1 ∧ a%2 = 0) ∨ c = 2 ∨ c = 4 ∨ (c = 8 ∧ a%2 = 1)) ∧\n  (∀ x : Nat,\n    (0 < x ∧ (∃ parts : List Nat, parts.sum = x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c) ∧\n      Physical.Lost a c (fun y => (0 < y ∧ Physical.Sum a c y) ∧\n        (y < x ∨ ¬ (∃ parts : List Nat, parts.sum = y - x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c)))) ↔\n    (c%2 = 1 ∧ a%2 = 1 ∧ a ≤ x ∧ x ≤ 2*a-c ∧ x%2 = 1) ∨\n    (c = 6 ∧ ((a%2 = 1 ∧ x = 11*a-8) ∨ (a%2 = 0 ∧ x = 16*a-26))) ∨\n    (c%2 = 0 ∧ 8 ≤ c ∧ a%2 = 0 ∧ (x = 15*a-4*c-1 ∨ x = 16*a-4*c-2)) ∨\n    (c%2 = 0 ∧ 10 ≤ c ∧ a%2 = 1 ∧ ∃ j : Nat, j+1 < c/2 ∧ x = 15*a-2*c-2+2*j))) ∧\n(∀ c : Nat, 0 < c →\n  ((∃ b : Nat, ∀ a : Nat, b ≤ a →\n    (JournalSix.Wins a c .A (JournalSix.S a c) ↔ a%2 = 1 ∧ c%2 = 1)) ↔\n    c%2 = 1 ∨ c = 2 ∨ c = 4)) ∧\n(∀ c t : Nat, 6 ≤ c → c%2 = 0 →\n  ((∀ a : Nat, c < a → t ≤ a →\n    (JournalSix.Wins a c .A (JournalSix.S a c) ↔ c ≠ 8 ∨ a%2 = 0)) ↔ 4*c ≤ t+3)) ∧\n(∀ c : Nat, 6 ≤ c → c%2 = 0 →\n  JournalSix.Wins (4*c-4) c .B (JournalSix.S (4*c-4) c) ∧\n  ¬ ∃ x, Physical.start (4*c-4) c x)"
+    },
+    {
+      "id": "sharp-thresholds",
+      "theorem": "Interval.Atlas.sharp",
+      "type": "∀ c t : Nat, 6 ≤ c → c%2 = 0 →\n  ((∀ a : Nat, c < a → t ≤ a →\n    (JournalSix.Wins a c .A (JournalSix.S a c) ↔\n      (c%2 = 1 ∧ a%2 = 1) ∨ c = 6 ∨ (c = 8 ∧ a%2 = 0) ∨ (10 ≤ c ∧ c%2 = 0))) ↔\n    4*c ≤ t+3) ∧\n  ((∀ a : Nat, c < a → t ≤ a → ∀ x : Nat, Physical.start a c x ↔\n    (a%2 = 1 ∧ c%2 = 1 ∧ a ≤ x ∧ x+c ≤ 2*a ∧ x%2 = 1) ∨\n    (c = 6 ∧ ((a%2 = 1 ∧ x+8 = 11*a) ∨ (a%2 = 0 ∧ x+26 = 16*a))) ∨\n    (c%2 = 0 ∧ 8 ≤ c ∧ a%2 = 0 ∧ (x+4*c+1 = 15*a ∨ x+4*c+2 = 16*a)) ∨\n    (c%2 = 0 ∧ 10 ≤ c ∧ a%2 = 1 ∧ 15*a ≤ x+2*c+2 ∧ x+c+6 ≤ 15*a ∧ x%2 = 1)) ↔\n    4*c ≤ t+3)"
+    },
+    {
+      "id": "large-offset-winners",
+      "theorem": "CheckLarge.winner",
+      "type": "∀ {a c : Nat}, 10 ≤ c → 4*c ≤ a+3 →\n  (JournalSix.Wins a c .A (JournalSix.S a c) ↔ c%2 = 0 ∨ a%2 = 1) ∧\n  (JournalSix.Wins a c .B (JournalSix.S a c) ↔ c%2 = 1 ∧ a%2 = 0)"
+    },
+    {
+      "id": "offset-six",
+      "theorem": "CheckSix.raw",
+      "type": "(∀ a x : Nat, (a%2 = 1 ∧ 15 ≤ a) ∨ (a%2 = 0 ∧ 22 ≤ a) →\n  ((0 < x ∧ (∃ parts : List Nat, parts.sum = x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - 6) ∧\n     Physical.Lost a 6 (fun y => (0 < y ∧ Physical.Sum a 6 y) ∧\n       (y < x ∨ ¬ (∃ parts : List Nat, parts.sum = y - x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - 6)))) ↔\n    x = (if a%2 = 1 then 11*a-8 else 16*a-26))) ∧\n(JournalSix.Wins 20 6 .B (JournalSix.S 20 6) ∧ ¬ ∃ x, Physical.start 20 6 x) ∧\n(∀ t : Nat, (∀ a : Nat, 6 < a → t ≤ a → ∃ x, Physical.start a 6 x) ↔ 21 ≤ t)"
+    },
+    {
+      "id": "even-multiplicity",
+      "theorem": "CheckEven.raw",
+      "type": "∀ a c : Nat, 8 ≤ c → 4*c ≤ a+2 → a%2 = 0 → c%2 = 0 → ∀ x : Nat,\n  (0 < x ∧ (∃ parts : List Nat, parts.sum = x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c) ∧\n    Physical.Lost a c (fun y => (0 < y ∧ Physical.Sum a c y) ∧\n      (y < x ∨ ¬ (∃ parts : List Nat, parts.sum = y - x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c)))) ↔\n  x+4*c+1 = 15*a ∨ x+4*c+2 = 16*a"
+    },
+    {
+      "id": "odd-multiplicity",
+      "theorem": "CheckGrowing.raw",
+      "type": "∀ a c : Nat, 10 ≤ c → 3*c+1 ≤ a → a%2 = 1 → c%2 = 0 → ∀ x : Nat,\n  (0 < x ∧ (∃ parts : List Nat, parts.sum = x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c) ∧\n    Physical.Lost a c (fun y => (0 < y ∧ Physical.Sum a c y) ∧\n      (y < x ∨ ¬ (∃ parts : List Nat, parts.sum = y - x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c)))) ↔\n  ∃ j : Nat, j+1 < c/2 ∧ x = 15*a-2*c-2+2*j"
+    },
+    {
+      "id": "preceding-odd-multiplicity",
+      "theorem": "CheckStrand.raw",
+      "type": "∀ a c : Nat, 10 ≤ c → c%2 = 0 → a+1 = 3*c → ∀ x : Nat,\n  (0 < x ∧ (∃ parts : List Nat, parts.sum = x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c) ∧\n    Physical.Lost a c (fun y => (0 < y ∧ Physical.Sum a c y) ∧\n      (y < x ∨ ¬ (∃ parts : List Nat, parts.sum = y - x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c)))) ↔\n  ∃ j : Nat, j+2 < c/2 ∧ x = 12*a-c+2*j"
+    },
+    {
+      "id": "search-bounds",
+      "theorem": "CheckCaps.raw",
+      "type": "(∀ a b : Nat,\n  ((∀ c : Nat, 0 < c → c < a → 4*c ≤ a+3 →\n    JournalSix.Wins a c .A (JournalSix.S a c) → ∃ x, x ≤ b ∧ JournalSix.opening a c x) ↔\n    (if a%2 = 0 then if 22 ≤ a then 16*a-26 else 0\n     else if 37 ≤ a then 15*a-22 else if 21 ≤ a then 11*a-8\n          else if 3 ≤ a then a else 0) ≤ b) ∧\n  ((∀ c : Nat, 0 < c → c < a → 4*c ≤ a+3 →\n    ∀ x, JournalSix.opening a c x → x ≤ b) ↔\n    (if a%2 = 0 then if 22 ≤ a then 16*a-26 else 0\n     else if 37 ≤ a then 15*a-16 else if 21 ≤ a then 11*a-8\n          else if 3 ≤ a then 2*a-1 else 0) ≤ b)) ∧\n(∀ a c x : Nat, 0 < c → c < a → 4*c ≤ a+3 → JournalSix.opening a c x →\n  x+26 ≤ 16*a ∧ (x+26 = 16*a ↔ c = 6 ∧ a%2 = 0))"
+    },
+    {
+      "id": "sum-model",
+      "theorem": "Physical.monoid",
+      "type": "∀ {a c x : Nat}, c < a →\n  (JournalSix.S a c x ↔ ∃ parts : List Nat, parts.sum = x ∧\n    ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c)"
+    },
+    {
+      "id": "interval-elements",
+      "theorem": "Interval.member",
+      "type": "∀ {a c : Nat}, 0 < c ∧ c < a ∧ 2*c ≤ a+1 → ∀ z : Nat,\n  JournalSix.S a c z ↔ z = 0 ∨ (a ≤ z ∧ z+c ≤ 2*a) ∨ 2*a ≤ z"
+    },
+    {
+      "id": "conjecture",
+      "theorem": "Interval.Atlas.resolution",
+      "type": "¬ ∀ c : Nat, 0 < c → ∃ b : Nat, ∀ a, b ≤ a →\n  (JournalSix.Wins a c .A (JournalSix.S a c) ↔ a%2 = 1 ∧ c%2 = 1)"
+    },
+    {
+      "id": "six-opening",
+      "theorem": "CheckSix.exactStart",
+      "type": "∀ {a : Nat}, (a%2 = 1 ∧ 15 ≤ a) ∨ (a%2 = 0 ∧ 22 ≤ a) → ∀ x : Nat,\n  JournalSix.opening a 6 x ↔ x = (if a%2 = 1 then 11*a-8 else 16*a-26)"
+    },
+    {
+      "id": "odd-offsets",
+      "theorem": "CheckOddOffsets.raw",
+      "type": "∀ a c : Nat, c < a → c%2 = 1 →\n  (a%2 = 1 ∨ 4*c ≤ a+3 ∨ (11 ≤ c ∧ 4*c ≤ a+4)) →\n  (JournalSix.Wins a c .A (JournalSix.S a c) ↔ a%2 = 1) ∧\n  (JournalSix.Wins a c .B (JournalSix.S a c) ↔ a%2 = 0) ∧\n  (∀ x, (0 < x ∧ Physical.Sum a c x ∧\n    Physical.Lost a c (Physical.take a c (Physical.Board a c) x)) ↔\n    a%2 = 1 ∧ a ≤ x ∧ x+c ≤ 2*a ∧ x%2 = 1)"
+    },
+    {
+      "id": "common-list",
+      "theorem": "CheckMenu.raw",
+      "type": "∀ a C b : Nat, 10 ≤ C → C%2 = 0 → 4*C ≤ a+3 →\n  ((∃ xs : List Nat, xs.length ≤ b ∧ ∀ c : Nat, 0 < c → c ≤ C →\n      JournalSix.Wins a c .A (JournalSix.S a c) →\n      ∃ x, x ∈ xs ∧ JournalSix.opening a c x) ↔\n    if a%2 = 0 then C ≤ 2*b+4 else 2 ≤ b ∧ C ≤ 8*2^(b-2))"
+    },
+    {
+      "id": "common-list-example",
+      "theorem": "CheckMenu.four",
+      "type": "∀ c : Nat, 0 < c → c ≤ 20 → JournalSix.Wins 77 c .A (JournalSix.S 77 c) →\n  ∃ x, x ∈ [77, 839, 1133, 1117] ∧ JournalSix.opening 77 c x"
+    },
+    {
+      "id": "common-list-minima",
+      "theorem": "CheckMenu.examples",
+      "type": "(∀ xs : List Nat, xs.length ≤ 3 → ¬ ∀ c, 0 < c → c ≤ 20 →\n  JournalSix.Wins 77 c .A (JournalSix.S 77 c) →\n  ∃ x, x ∈ xs ∧ JournalSix.opening 77 c x) ∧\n(∀ xs : List Nat, xs.length ≤ 7 → ¬ ∀ c, 0 < c → c ≤ 20 →\n  JournalSix.Wins 78 c .A (JournalSix.S 78 c) →\n  ∃ x, x ∈ xs ∧ JournalSix.opening 78 c x)"
+    },
+    {
+      "id": "fixed-opening",
+      "theorem": "CheckBlind.raw",
+      "type": "∀ a c x : Nat, 0 < c → c < a →\n  ((0 < x ∧ ∃ parts : List Nat, parts.sum = x ∧ ∀ g ∈ parts, a ≤ g ∧ g ≤ 2*a - c) ∧\n    (∃ f : Nat → Nat, CheckBlind.Always a c f\n      (Physical.take a c (Physical.Board a c) x)) ↔\n    a%2 = 1 ∧ c%2 = 1 ∧ a ≤ x ∧ x+c ≤ 2*a ∧ x%2 = 1)"
+    },
+    {
+      "id": "fixed-initial",
+      "theorem": "CheckBlind.second",
+      "type": "∀ {a c : Nat}, 0 < c → c < a →\n  ((∃ f, CheckBlind.Always a c f (Physical.Board a c)) ↔ a%2 = 0 ∧ c = 1)"
+    },
+    {
+      "id": "fixed-ray",
+      "theorem": "CheckBlind.ray",
+      "type": "∀ {a c : Nat}, 0 < c → c < a →\n  ((∃ f, CheckBlind.Always a c f (fun _ => True)) ↔ a%2 = 0 ∧ (c = 1 ∨ c%2 = 0))"
+    },
+    {
+      "id": "fixed-strategy",
+      "theorem": "CheckBlind.plays",
+      "type": "∀ {a c : Nat} {P : Nat → Prop} {f : Nat → Nat},\n  CheckBlind.Always a c f P → Physical.Lost a c P"
+    },
+    {
+      "id": "fixed-cut",
+      "theorem": "CheckBlind.bridge",
+      "type": "∀ {a c : Nat} {P : Nat → Prop} {f : Nat → Nat}, c < a →\n  (CheckBlind.Always a c f P ↔ Fixed.React a c f P)"
+    },
+    {
+      "id": "fixed-inverse",
+      "theorem": "CheckBlind.involution",
+      "type": "∀ {a c : Nat} {P : Nat → Prop} {f : Nat → Nat}, c < a →\n  CheckBlind.Always a c f P → ∀ x, P x → f (f x) = x"
+    },
+    {
+      "id": "fixed-pairing",
+      "theorem": "Fixed.React.fixed",
+      "type": "∀ {a c : Nat} {P : Nat → Prop} {f : Nat → Nat},\n  Fixed.React a c f P → Fixed.Fixed a c P f"
+    },
+    {
+      "id": "fixed-minimal",
+      "theorem": "Fixed.Fixed.bottom",
+      "type": "∀ {P : Nat → Prop} {a c : Nat} {f : Nat → Nat},\n  Fixed.Fixed a c P f → Fixed.Fixed a c (Fixed.floor a c P) f"
+    },
+    {
+      "id": "fixed-deletion",
+      "theorem": "Fixed.Fixed.minus",
+      "type": "∀ {P Q : Nat → Prop} {a c : Nat} {f : Nat → Nat},\n  Fixed.Fixed a c P f → Fixed.Matching Q f →\n  Fixed.Fixed a c (fun x => P x ∧ ¬ Q x) f"
+    },
+    {
+      "id": "order-pairs",
+      "theorem": "PosetReplies.fixed_pairs",
+      "type": "∀ {α : Type} {L : α → α → Prop} {B : α → Prop} {f : α → α},\n  PosetReplies.Order L →\n  WellFounded (fun x y => B x ∧ B y ∧ L x y ∧ x ≠ y) →\n  PosetReplies.Wins L f B →\n  (∀ x, B x → B (f x) ∧ f (f x) = x ∧ ¬ L x (f x) ∧ ¬ L (f x) x) ∧\n  (∀ n x, PosetReplies.layer L B n x → PosetReplies.layer L B n (f x))"
+    },
+    {
+      "id": "order-layers",
+      "theorem": "PosetReplies.minimal_layers",
+      "type": "∀ {α : Type} {L : α → α → Prop} {B : α → Prop} {f : α → α},\n  PosetReplies.Order L →\n  WellFounded (fun x y => B x ∧ B y ∧ L x y ∧ x ≠ y) →\n  PosetReplies.Wins L f B →\n  ∀ {C : α → Prop}, PosetReplies.Remaining L B C →\n    (∀ x, C x → C (f x)) ∧\n    (∀ x, PosetReplies.Minimal L C x → PosetReplies.Minimal L C (f x))"
+    },
+    {
+      "id": "order-two-rounds",
+      "theorem": "PosetReplies.two_rounds",
+      "type": "∀ {α : Type} {L : α → α → Prop} {B : α → Prop} {f : α → α},\n  Acc (fun D P => ∃ x, P x ∧ D = (fun y => P y ∧ ¬ L x y)) B →\n  (PosetReplies.Wins L f B ↔\n    (∀ x, B x → B (f x) ∧ ¬ L x (f x)) ∧\n    ∀ x, B x → ∀ y, ((B y ∧ ¬ L x y) ∧ ¬ L (f x) y) →\n      ((B (f y) ∧ ¬ L x (f y)) ∧ ¬ L (f x) (f y)) ∧ ¬ L y (f y))"
+    },
+    {
+      "id": "response-tree",
+      "theorem": "IntervalReplies.strategy",
+      "type": "∀ {a c : Nat} {B : Nat → Prop} {f : Nat → Nat}, c < a →\n  (CheckBlind.Always a c f B ↔ PosetReplies.Wins (Fixed.Hit a c) f B)"
+    },
+    {
+      "id": "response-termination",
+      "theorem": "IntervalReplies.terminates",
+      "type": "∀ {a c : Nat}, c < a → ∀ B : Nat → Prop, Acc (PosetReplies.Step (Fixed.Hit a c)) B"
+    },
+    {
+      "id": "response-rounds",
+      "theorem": "IntervalReplies.two_moves",
+      "type": "∀ {a c : Nat} {B : Nat → Prop} {f : Nat → Nat}, c < a →\n  (CheckBlind.Always a c f B ↔\n    (∀ x, B x → Physical.take a c B x (f x)) ∧\n    ∀ x, B x → ∀ y, Physical.take a c (Physical.take a c B x) (f x) y →\n      Physical.take a c (Physical.take a c (Physical.take a c B x) (f x)) y (f y))"
+    },
+    {
+      "id": "response-layers",
+      "theorem": "IntervalReplies.pairs",
+      "type": "∀ {a c : Nat} {B : Nat → Prop} {f : Nat → Nat}, c < a →\n  CheckBlind.Always a c f B →\n  (∀ x, B x → B (f x) ∧ f (f x) = x ∧ ¬ Fixed.Hit a c x (f x) ∧ ¬ Fixed.Hit a c (f x) x) ∧\n  (∀ {C : Nat → Prop}, PosetReplies.Remaining (Fixed.Hit a c) B C →\n    ∀ x, PosetReplies.Minimal (Fixed.Hit a c) C x → PosetReplies.Minimal (Fixed.Hit a c) C (f x))"
+    },
+    {
+      "id": "reduced-openings",
+      "theorem": "Interval.physicalOpen",
+      "type": "∀ {a c x : Nat}, 0 < c ∧ c < a ∧ 2*c ≤ a+1 →\n  (JournalSix.opening a c x ↔ Interval.goodAt a c Interval.off (Physical.Board a c) x)"
+    },
+    {
+      "id": "positive-loss",
+      "theorem": "CheckTail.transfer",
+      "type": "∀ {a c : Nat}, Interval.Region a c → ∀ P : Nat → Prop,\n  Physical.Lost a c P ↔ Interval.Loss a c Interval.off P"
+    },
+    {
+      "id": "exit-recurrence",
+      "theorem": "Interval.recursion",
+      "type": "∀ {a c : Nat} {P : Interval.Board} {J : Interval.Mark},\n  Interval.Loss a c J P ↔ ¬ J P ∧ ¬ ∃ x, P x ∧ Interval.Loss a c J (Interval.cut a c P x)"
+    },
+    {
+      "id": "finite-projection",
+      "theorem": "Interval.Gate.equiv",
+      "type": "∀ {a c b : Nat} {P U : Interval.Board} {I J K : Interval.Mark},\n  Interval.Gate a c J b U K I → I P → (∃ n, ∀ x, P x → x < n) →\n  (Interval.Loss a c J P ↔ Interval.Loss a c K (Interval.slide b U P))"
+    },
+    {
+      "id": "opening-projection",
+      "theorem": "Interval.Gate.moves",
+      "type": "∀ {a c b x : Nat} {P U : Interval.Board} {I J K : Interval.Mark},\n  Interval.Gate a c J b U K I → I P → ¬ K (Interval.slide b U P) →\n  (Interval.goodAt a c J P x ↔\n    ∃ i, x = b+i ∧ Interval.goodAt a c K (Interval.slide b U P) i)"
+    },
+    {
+      "id": "strip-removal",
+      "theorem": "Interval.Local.gate",
+      "type": "∀ {a c b : Nat} {U P : Interval.Board} {J K : Interval.Mark},\n  Interval.Local a c J P b U K → (∀ i, a ≤ i → U i) →\n  Interval.Gate a c J b U K (Interval.Frozen a c P b U)"
+    },
+    {
+      "id": "strip-openings",
+      "theorem": "Interval.Local.openings",
+      "type": "∀ {a c b : Nat} {U P : Interval.Board} {J K : Interval.Mark},\n  Interval.Local a c J P b U K → (∀ i, a ≤ i → U i) →\n  (∀ i, U i → P (b+i)) → ¬ K U → ∀ x,\n  Interval.goodAt a c J P x ↔ ∃ i, x = b+i ∧ Interval.goodAt a c K U i"
+    },
+    {
+      "id": "double-cut",
+      "theorem": "Interval.doubleSilence",
+      "type": "∀ {a c b : Nat}, Interval.Region a c → ∀ {t : Nat}, 2*a ≤ b → 0 < t →\n  Interval.Silent a c (Physical.Board a c) b →\n  Interval.Silent a c (fun _ => True) t → ∀ x, ¬ JournalSix.opening a c x"
+    },
+    {
+      "id": "odd-stages",
+      "theorem": "CheckGrowing.stages",
+      "type": "∀ {a c : Nat}, Rim.Size a c → Rim.Stages a c"
+    },
+    {
+      "id": "odd-translation",
+      "theorem": "Rim.transfer",
+      "type": "∀ {a c : Nat}, Rim.Size a c → Rim.Stages a c → ∀ x,\n  JournalSix.opening a c x ↔ ∃ t, x+2*c+5 = 15*a+t ∧\n    Interval.goodAt a c (Rim.mark a c) (Rim.initial a c) t"
+    },
+    {
+      "id": "special-pair",
+      "theorem": "Rim.Path.special",
+      "type": "∀ {a c t : Nat} {P : Interval.Board}, Rim.Start a c t → Rim.Path a c t P →\n  Rim.Good a c (Interval.duo a c P 1 (2*a))"
+    },
+    {
+      "id": "boundary-pair",
+      "theorem": "Rim.Path.anchor",
+      "type": "∀ {a c t x y : Nat} {P : Interval.Board}, Rim.Start a c t → Rim.Path a c t P →\n  c ≤ x → x < a+4-2*c → Rim.rim a y → (y = a ∨ c+1 ≤ x) →\n  Rim.Good a c (Interval.duo a c P x y)"
+    },
+    {
+      "id": "odd-exclusions",
+      "theorem": "EdgePass.proved",
+      "type": "∀ {a c : Nat}, Rim.Size a c → Rim.boundary a c"
+    },
+    {
+      "id": "even-tests",
+      "theorem": "CheckEven.tests",
+      "type": "∀ {a c : Nat}, EvenCut.Size a c → EvenCut.Guards a c ∧ EvenCut.Tests a c"
+    },
+    {
+      "id": "even-openings",
+      "theorem": "CheckEven.exactTwo",
+      "type": "∀ {a c : Nat}, EvenCut.Size a c → ∀ x,\n  JournalSix.opening a c x ↔ x+4*c+1 = 15*a ∨ x+4*c+2 = 16*a"
+    },
+    {
+      "id": "odd-length",
+      "theorem": "CheckGrowing.enumerate",
+      "type": "∀ {a c : Nat}, Rim.Size a c →\n  (CheckGrowing.moves a c).length = c/2-1 ∧ (CheckGrowing.moves a c).Nodup ∧\n  (∀ x, Physical.start a c x ↔ x ∈ CheckGrowing.moves a c)"
+    },
+    {
+      "id": "preceding-length",
+      "theorem": "CheckStrand.enumerate",
+      "type": "∀ {a c : Nat}, Interval.Strand.Size a c →\n  (CheckStrand.moves a c).length = c/2-2 ∧ (CheckStrand.moves a c).Nodup ∧\n  (∀ x, Physical.start a c x ↔ x ∈ CheckStrand.moves a c)"
+    },
+    {
+      "id": "preceding-endpoints",
+      "theorem": "CheckStrand.endpoints",
+      "type": "∀ {a c : Nat}, Interval.Strand.Size a c →\n  (Physical.start a c (12*a-c) ∧ Physical.start a c (12*a-6)) ∧\n  (¬ Physical.start a c (15*a-2*c-2) ∧ ¬ Physical.start a c (15*a-c-6))"
+    },
+    {
+      "id": "finite-certificate",
+      "theorem": "CheckGame.correct",
+      "type": "∀ {T : CheckGame.Tree} {x : Nat} {g : CheckGame.Game} {P : Nat → Prop},\n  CheckGame.verified g T = true →\n  (∀ z, CheckGame.Known T z → (P z ↔ ¬ g.mark z ∧ ∀ y ∈ g.children z, ¬ P y)) →\n  CheckGame.Known T x → (P x ↔ CheckGame.label T x = 1)"
+    },
+    {
+      "id": "interval-lengths",
+      "theorem": "CheckRayLengths.raw",
+      "type": "∀ a c : Nat, 4 ≤ c → 2*c+1 ≤ a → a%2 = 1 → c%2 = 0 →\n  ∀ b r L : Nat, r = a-(c-1) → L = 2*a+r →\n  (∀ n, Physical.Lost a c (fun j => b ≤ j ∧ j < b+n) ↔ n%L < a ∧ n%L%2 = 0) ∧\n  (∀ p, (∀ n, Physical.Lost a c (fun j => b ≤ j ∧ j < b+(p+n)) ↔\n    Physical.Lost a c (fun j => b ≤ j ∧ j < b+n)) ↔ L ∣ p) ∧\n  (∀ p, (∀ Q : Nat → Prop, (∀ j, j < p → Q j) →\n    (∀ j, Q j → ∀ i, i ≤ j → Physical.Sum a c (j-i) → Q i) →\n    ∀ i, i < p → ∃ y, Physical.take a c Q i y ∧\n      Physical.Lost a c (Physical.take a c (Physical.take a c Q i) y)) ↔ L ∣ p) ∧\n  (∀ n t x : Nat, t = n%L →\n    ((b ≤ x ∧ x < b+n ∧ Physical.Lost a c\n      (Physical.take a c (fun j => b ≤ j ∧ j < b+n) x)) ↔\n     ∃ i, x = b+(n-t+i) ∧\n       ((t < a ∧ i < t ∧ t%2 = 1) ∨\n        (a ≤ t ∧ t < 2*a ∧ i < a ∧ min (t-a) i%2 = 0 ∧\n          (t-a-(r+i))%2 = 0 ∧ (i ≤ r ∨ t-a ≤ r)) ∨\n        (2*a ≤ t ∧ (((c-1 < i ∧ i ≤ r ∧ i%2 = 0) ∧\n          (t-2*a ≤ i-(c-1) ∨ ((t-2*a)%2 = 1 ∧ t-2*a < i))) ∨\n          (i = 2*a ∧ r-(c-1) < t-2*a ∧ (t-2*a)%2 = 0))))))"
+    },
+    {
+      "id": "positive-move",
+      "theorem": "Physical.move",
+      "type": "∀ {a c x : Nat} {P : Nat → Prop}, c < a →\n  Physical.positive (JournalSix.remaining a c P x) =\n    Physical.take a c (Physical.positive P) x"
+    },
+    {
+      "id": "positive-loss-tree",
+      "theorem": "Physical.loses",
+      "type": "∀ {a c : Nat} {P : Nat → Prop}, c < a → P 0 →\n  (JournalSix.Wins a c .B P ↔ Physical.Lost a c (fun y => 0 < y ∧ P y))"
+    },
+    {
+      "id": "poisoned-classification",
+      "theorem": "Interval.Atlas.complete",
+      "type": "∀ a c : Nat, 0 < c → c < a → 4*c ≤ a+3 →\n  ∀ x, JournalSix.opening a c x ↔ Interval.forecast a c x"
+    },
+    {
+      "id": "attained-bounds",
+      "theorem": "Interval.Atlas.extremal",
+      "type": "Interval.classification → ∀ a : Nat,\n  0 < Interval.Atlas.firstCap a ∨ 0 < Interval.Atlas.lastCap a →\n  ∃ c, 0 < c ∧ c < a ∧ 4*c ≤ a+3 ∧\n    JournalSix.opening a c (Interval.Atlas.firstCap a) ∧\n    JournalSix.opening a c (Interval.Atlas.lastCap a) ∧\n    ∀ x, JournalSix.opening a c x → Interval.Atlas.firstCap a ≤ x"
+    },
+    {
+      "id": "first-offsets",
+      "theorem": "Interval.tiny123",
+      "type": "∀ a c : Nat, 0 < c → c < a → 4*c ≤ a+3 → c ≤ 3 →\n  ∀ x, JournalSix.opening a c x ↔ Interval.forecast a c x"
+    },
+    {
+      "id": "maximum",
+      "theorem": "Interval.Tiny.noTop",
+      "type": "∀ {a x : Nat} {P : Interval.Board}, P x → (∀ y, P y → Interval.D a 2 y x) →\n  ¬ Interval.Loss a 2 Interval.off P"
+    },
+    {
+      "id": "two-no-opening",
+      "theorem": "Interval.Tiny.two",
+      "type": "∀ {a : Nat}, 2 < a → ∀ x, ¬ JournalSix.opening a 2 x"
+    },
+    {
+      "id": "three-no-opening",
+      "theorem": "Interval.Tiny.three",
+      "type": "∀ {a : Nat}, 10 ≤ a → a%2 = 0 → ∀ x, ¬ JournalSix.opening a 3 x"
+    },
+    {
+      "id": "four-odd-cut",
+      "theorem": "Interval.Rotor.FourOdd.lower",
+      "type": "∀ {a : Nat}, 13 ≤ a → a%2 = 1 →\n  Interval.Silent a 4 (Physical.Board a 4) (8*a-4)"
+    },
+    {
+      "id": "four-even-cut",
+      "theorem": "Interval.Rotor.FourEven.lower",
+      "type": "∀ {a : Nat}, 14 ≤ a → a%2 = 0 →\n  Interval.Silent a 4 (Physical.Board a 4) (10*a-11)"
+    },
+    {
+      "id": "five-cuts",
+      "theorem": "Interval.fiveCuts",
+      "type": "∀ a : Nat, 18 ≤ a → a%2 = 0 →\n  Interval.Silent a 5 (Physical.Board a 5) (7*a+3) ∧\n  Interval.Silent a 5 (Physical.Board a 5) (9*a+4)"
+    },
+    {
+      "id": "seven-cut",
+      "theorem": "Interval.sevenCut",
+      "type": "∀ a : Nat, 26 ≤ a → a%2 = 0 →\n  Interval.Silent a 7 (Physical.Board a 7) (7*a+7)"
+    },
+    {
+      "id": "nine-cut",
+      "theorem": "Interval.nineCut",
+      "type": "∀ a : Nat, 34 ≤ a → a%2 = 0 →\n  Interval.Silent a 9 (Physical.Board a 9) (7*a+11)"
+    },
+    {
+      "id": "larger-odd-cut",
+      "theorem": "CheckCoast.shield",
+      "type": "∀ {a c : Nat}, 11 ≤ c → 4*c ≤ a+4 → a%2 = 0 → c%2 = 1 →\n  Interval.Silent a c (Physical.Board a c) (7*a+2*c-7)"
+    },
+    {
+      "id": "eight-cut",
+      "theorem": "Interval.Eight.silence",
+      "type": "∀ {a : Nat}, 31 ≤ a → a%2 = 1 →\n  Interval.Silent a 8 (Physical.Board a 8) (20*a-21)"
+    },
+    {
+      "id": "eight-at-twenty-nine",
+      "theorem": "Eight29.cut639",
+      "type": "Interval.Silent 29 8 (Physical.Board 29 8) 639"
+    },
+    {
+      "id": "six-boundary-cut",
+      "theorem": "Twenty.silent",
+      "type": "Interval.Silent 20 6 (Physical.Board 20 6) 249"
+    },
+    {
+      "id": "larger-even-boundary-cut",
+      "theorem": "EvenG.LastFront.Reef.cutAt",
+      "type": "∀ {a c : Nat}, 8 ≤ c → c%2 = 0 → a+4 = 4*c →\n  Interval.Silent a c (Physical.Board a c) (13*a+1-2*c)"
+    },
+    {
+      "id": "larger-even-boundary-loss",
+      "theorem": "EvenG.LastFront.Reef.loses",
+      "type": "∀ {a c : Nat}, 8 ≤ c → c%2 = 0 → a+4 = 4*c →\n  JournalSix.Wins a c .B (JournalSix.S a c) ∧ ¬ ∃ x, Physical.start a c x"
+    },
+    {
+      "id": "ray-translation",
+      "theorem": "Blocks.advance",
+      "type": "∀ {a c b d : Nat} {P : Interval.Board}, Interval.Silent a c P b → (∀ i, P (b+i)) →\n  (Interval.Silent a c P (b+d) ↔ Interval.Silent a c (fun _ => True) d)"
+    },
+    {
+      "id": "odd-ray-cut",
+      "theorem": "Layers.consecutive",
+      "type": "∀ a c : Nat, 7 ≤ c → 3*(c-1) ≤ a → a%2 = 0 → c%2 = 1 →\n  Interval.Silent a c (fun _ => True) (2*a+c-4)"
+    },
+    {
+      "id": "even-ray-cut",
+      "theorem": "Layers.Ray.evenTail",
+      "type": "∀ {a c : Nat}, 4 ≤ c → 2*c+1 ≤ a → a%2 = 1 → c%2 = 0 →\n  Interval.Silent a c (fun _ => True) (3*a-(c-1))"
+    },
+    {
+      "id": "ray-neighbours",
+      "theorem": "Fixed.paired",
+      "type": "∀ {a c : Nat}, 0 < c → c < a → a%2 = 0 → c = 1 ∨ c%2 = 0 →\n  Fixed.Fixed a c (fun _ => True) (fun x => if x%2 = 0 then x+1 else x-1)"
+    },
+    {
+      "id": "column-base",
+      "theorem": "Interval.Rotor.square",
+      "type": "∀ {F : Interval.Rotor.Form} {a j q : Nat}, Interval.Rotor.Fits F a → j < a →\n  (Physical.Board a F.c (q*a+j) ↔ 1 ≤ q ∧ (q = 1 → j+F.c ≤ a))"
+    },
+    {
+      "id": "column-cut",
+      "theorem": "Interval.Rotor.removal",
+      "type": "∀ {F : Interval.Rotor.Form} {a i j p q : Nat}, Interval.Rotor.Fits F a → i < a → j < a →\n  (Interval.D a F.c (q*a+i) (p*a+j) ↔\n    q + (if j = i then 0 else if j < i then (if i-j ≤ F.c-1 then 3 else 2)\n         else (if a+i ≤ j+(F.c-1) then 2 else 1)) ≤ p)"
+    },
+    {
+      "id": "column-range",
+      "theorem": "Interval.Rotor.cap_le",
+      "type": "∀ {F : Interval.Rotor.Form} {a i j : Nat}, Interval.Rotor.cap F a i j ≤ 3"
+    },
+    {
+      "id": "column-update",
+      "theorem": "Interval.Rotor.Represents.play",
+      "type": "∀ {F : Interval.Rotor.Form} {a i q : Nat} {H : Nat → Nat} {P : Interval.Board},\n  Interval.Rotor.Fits F a → Interval.Rotor.Represents F a P H → i < a →\n  Interval.Rotor.Represents F a (Interval.cut a F.c P (q*a+i))\n    (fun j => min (H j) (q + Interval.Rotor.cap F a i j))"
+    },
+    {
+      "id": "column-minimum",
+      "theorem": "Interval.Rotor.Good.play",
+      "type": "∀ {F : Interval.Rotor.Form} {a k i q : Nat} {H : Nat → Nat},\n  Interval.Rotor.Fits F a → Interval.Rotor.Good F a k H → 1 ≤ q → i < a →\n  (q = 1 → i+F.c ≤ a) →\n  Interval.Rotor.Good F a (min k q) (Interval.Rotor.clipped F a q i H)"
+    },
+    {
+      "id": "word-rule",
+      "theorem": "Interval.Rotor.loss_iff",
+      "type": "∀ {F : Interval.Rotor.Form} {a k : Nat} {H : Nat → Nat} {P : Interval.Board}\n  {L : Nat → (Nat → Nat) → Prop}, Interval.Rotor.Fits F a →\n  Interval.Rotor.WordRule F a L → Interval.Rotor.Good F a k H →\n  Interval.Rotor.Represents F a P H → (Interval.Loss a F.c Interval.off P ↔ L k H)"
+    }
+  ]
+}

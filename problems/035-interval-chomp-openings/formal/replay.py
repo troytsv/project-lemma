@@ -1,0 +1,71 @@
+"""Expand the pinned Lean sources, compile in import order and audit every declaration."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from proof_inputs import HERE, prepare, require
+from proof_build import build, compiler, verify_build
+from proof_audit import audit, select
+
+
+def replay(args, out):
+    start = time.monotonic()
+    partial = args.scope == "Fixed"
+    if args.check or partial:
+        # A partial run must never issue a release receipt.
+        os.environ.pop("GITHUB_ACTIONS", None)
+    elif os.environ.get("GITHUB_ACTIONS") == "true":
+        require(not (Path(os.environ["RUNNER_TEMP"]) / "referee-audit.txt").exists(),
+                "existing referee receipt")
+    formal, all_pins = prepare(out)
+    selected = select(formal, all_pins, partial)
+    _, pins, _, claims, primary, entries = selected
+    controls = len(primary) + sum(len(e[2]) for e in entries)
+    print(f"Scope {args.scope} | {len(pins)} modules | {len(claims)} contracts | "
+          f"{controls} alterations", flush=True)
+    if args.check:
+        print("Input checks passed. No Lean compilation or theorem verification requested.")
+        return
+    objects = out / "objects"
+    objects.mkdir()
+    shutil.copyfile(formal / "lean-toolchain", objects / "lean-toolchain")
+    cmd = compiler(args.lean, objects, pins)
+    hashes = build(cmd, formal, objects, out, pins, args.jobs)
+    work = out / "audit"
+    work.mkdir()
+    rejected = audit(cmd, work, formal, objects, selected)
+    verify_build(formal, objects, pins, hashes)
+    require(rejected == controls, "incomplete alteration check")
+    from referee import record
+    label = "Fixed subset only" if partial else "Interval Chomp"
+    record(f"PASS {label} | {len(pins)} modules | {len(claims)} contracts | {rejected} rejections")
+    print(f"Elapsed {time.monotonic()-start:.1f}s", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lean", default="lean", help="Lean 4.36.0 executable")
+    parser.add_argument("--scope", choices=("All", "Fixed"), default="All",
+                        help="Fixed is a partial check of fixed responses only")
+    parser.add_argument("--check", action="store_true", help="expand and check all inputs without Lean")
+    parser.add_argument("--jobs", type=int, choices=(1, 2, 3), default=1,
+                        help="maximum concurrent Lean processes during light compilation")
+    parser.add_argument("--output", type=Path, help="new output directory outside formal, kept after the run")
+    args = parser.parse_args()
+    if args.output:
+        out = args.output.resolve()
+        require(out != HERE and HERE not in out.parents, "place output outside formal")
+        out.mkdir(parents=True, exist_ok=False)
+        replay(args, out)
+    else:
+        with TemporaryDirectory(prefix="interval035-") as directory:
+            replay(args, Path(directory).resolve())
+
+
+if __name__ == "__main__":
+    main()

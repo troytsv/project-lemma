@@ -1,0 +1,106 @@
+import CrestPassLakePlay
+namespace Screen.DuoPass.FifthHigh
+open Interval Layers Current.Wide.Arch
+noncomputable section
+variable {a c r m i b j x y k u v : Nat} {P : Board}
+set_option maxHeartbeats 1500000
+open Current.Wide.Arch.CrestPass
+open Screen.Coast
+
+open Current.Wide.Arch.Profile Current.Wide.Arch.CrestRead
+open Current Current.Wide.Crest Current.Wide.Arch.CrestWord
+set_option maxRecDepth 5000
+namespace Lake
+variable {h n t j : Nat}
+
+
+open Dawn
+
+theorem respond (s : Bounds a c k m) (B : Band a c k (k+i) 3 P)
+    (l : 6≤i) (u : i≤m) (e : i%2=0) (v : ys a k P%2=1)
+    (g : 4*a+k<x) (p : P x) : Answer a c P (3*a+1) x := by
+  have :=s.sum;have :=s.offset;have :=s.l;have :=s.w
+  have q : ¬P (3*a+3):=fun p=>((B.low _ (by omega) (by omega)).mp p).1 rfl
+  let R:=duo a c P (3*a+1) x
+  have f:=after3 s B.toRail B.hsOdd v q g p
+  have cap (j) (y : P j) (z : 4*a+k<j) : 4*a+k+4≤j ∧ j<4*a+k+i := by
+    have :=B.top _ y (by omega)
+    have t:¬D a c (3*a+3) j:=fun d=>q (B.f.toReady.down s.toSize (by omega) y d)
+    have b:¬D a c (3*a+(k+i)) j:=fun d=>((B.low _ (by omega) (by omega)).mp
+      (B.f.toReady.down s.toSize (by omega) y d)).2 rfl
+    unfold D at t b;omega
+  have :=cap _ p g
+  have hi (j) (l : 1≤j) (u : j≤m) : R (3*a+k+j) ↔ j≠i := by
+    unfold R;rw [duo_eq,Nat.add_assoc (3*a) k,B.low _ (by omega) (by omega)]
+    unfold Gone D;omega
+  refine ⟨B.q1,⟨p,by unfold D;omega⟩,
+    State.loss s (h:=i) (r:=m) (P:=R)
+      ⟨f.f.toReady,Nat.le_refl _,⟨l,u,e,s.e,fun p=>(hi _ (by omega) u).mp p rfl,?_,?_⟩,
+       ?_,?_,by intros;omega,fun j y z=>cap j y.1.1 (f.cap _ y z).1,f.high⟩⟩
+  · intro j a b;exact (hi _ a (by omega)).mpr (by omega)
+  · intro j l u d;rw [hi _ (by omega) u,hi _ (by omega) (by omega)];omega
+  · intro j a b;exact iff_of_true (f.f.haveAt _ a b) (by omega)
+  intro j a
+  by_cases j' : j=0
+  · subst j;exact iff_of_true f.zero (by omega)
+  unfold R;rw [duo_eq,B.low _ (by omega) (by omega)];unfold Gone D;omega
+
+theorem even (s : Bounds a c k m) (B : Band a c k (k+i) 3 P)
+    (l : 4≤i) (u : i≤m) (e : i%2=0) (v : ys a k P%2=1) : Loss a c off P := by
+  have :=s.sum;have :=s.offset;have :=s.l;have :=s.w
+  have q : ¬P (3*a+3):=fun p=>((B.low _ (by omega) (by omega)).mp p).1 rfl
+  have cap (j) (y : P j) (z : 4*a+k<j) (b : j<5*a) : 4*a+k+4≤j ∧ j<4*a+k+i := by
+    have t:¬D a c (3*a+3) j:=fun d=>q (B.f.toReady.down s.toSize (by omega) y d)
+    have b:¬D a c (3*a+(k+i)) j:=fun d=>((B.low _ (by omega) (by omega)).mp
+      (B.f.toReady.down s.toSize (by omega) y d)).2 rfl
+    unfold D at t b;omega
+  have d:=v;unfold ys at d
+  obtain ⟨y,g,t,py⟩:=popPoint (P:=P) (l:=4*a+k+1) (r:=5*a) (by omega)
+  have :=cap _ py (by omega) t
+  have l' : 6≤i := by omega
+  have mid:=B.toRail.mid s v
+  refine Interval.recursion.mpr ⟨id,?_⟩
+  rintro ⟨x,p,z⟩
+  by_cases w : x≤3*a
+  · exact Narrow.allLow s B.f B.q0 B.q1 (mid _ (by omega) (by omega)) _ w ⟨p,z⟩
+  by_cases b : 4*a≤x
+  · rcases B.top _ p b with rfl|⟨a',w⟩
+    · exact stepOff s (evenTop s) B.toRail B.hsOdd mid ⟨3,by omega,by omega,q⟩ ⟨p,z⟩
+    exact ((respond s B l' u e v a' p).flip (by unfold D;omega)).reject ⟨p,z⟩
+  obtain ⟨j,rfl⟩:=Nat.exists_eq_add_of_le (by omega : 3*a≤x)
+  by_cases a' : j=1
+  · subst j;exact (respond s B l' u e v (by omega) py).reject ⟨p,z⟩
+  by_cases f : ys a k (cut a c P (3*a+j))%2=0
+  · exact (aimAny s (evenTop s) B.toRail B.hsOdd mid ⟨3,by omega,by omega,q⟩
+      (by omega) (by omega) p f).reject ⟨p,z⟩
+  let R:=cut a c P (3*a+j)
+  have rail:=B.toRail.trim s (by omega : 3*a+2≤3*a+j) (by omega) (.inl (by omega))
+  have par : hs a R%2=0 := by unfold R;rw [dual s p (by omega) (by omega)];have :=B.hsOdd;omega
+  have odd : ys a k R%2=1:=by unfold R;omega
+  by_cases n : R (3*a+(k+m))
+  · have eq : ys a k (cut a c R (3*a+(k+m)))=ys a k R := by
+      apply popEq;intro x t u;apply and_iff_left_of_imp;intro p
+      have :=cap _ p.1 (by omega) u;unfold D;omega
+    exact (Interval.recursion.mp z).2 ⟨_,n,fall s (evenTop s) (closeBoth s).1 (closeBoth s).2
+      (rail.trim s (by omega) (by omega) (.inl (by omega)))
+      (by rw [dual s n (by omega) (by omega)];omega) (by rwa [eq])
+      (fun p=>q p.1.1) (fun p=>p.2 (.inl rfl))⟩
+  by_cases d : R (3*a+2)
+  · have eq : ys a k (cut a c R (3*a+2))=ys a k R := by
+      apply popEq;intro x t u;apply and_iff_left_of_imp;intro p
+      have :=cap _ p.1 (by omega) u;unfold D;omega
+    exact (Interval.recursion.mp z).2 ⟨_,d,Odd.loss s (evenTop s) (closeBoth s).1
+      ⟨rail.trim s (by omega) (by omega) (.inl (by omega)),fun p=>p.2 (.inl rfl),
+        by rw [dual s d (by omega) (by omega)];omega,by rwa [eq]⟩ (fun p=>n p.1)⟩
+  obtain ⟨j,q,r⟩:=bounce s rail par odd d
+  refine (Interval.recursion.mp z).2 ⟨_,q,?_⟩
+  rcases r with r|⟨r,_⟩
+  · exact r
+  exact r.loss s (evenTop s) (closeBoth s).1 (fun p=>n p.1)
+
+#print axioms even
+
+end Lake
+
+end
+end Screen.DuoPass.FifthHigh

@@ -1,0 +1,37 @@
+import TinySixEvenDataV0808
+set_option maxRecDepth 500000
+set_option maxHeartbeats 0
+namespace Interval.Rotor.SixEven
+open Verify
+namespace V0808
+theorem ok0 : node model 8 8 B08 B08 R J 0 := by unfold node; decide +kernel
+theorem ok1 : node model 8 8 B08 B08 R J 1 := by unfold node; decide +kernel
+theorem ok2 : node model 8 8 B08 B08 R J 2 := by unfold node; decide +kernel
+theorem ok3 : node model 8 8 B08 B08 R J 3 := by unfold node; decide +kernel
+theorem ok4 : node model 8 8 B08 B08 R J 4 := by unfold node; decide +kernel
+theorem ok5 : node model 8 8 B08 B08 R J 5 := by unfold node; decide +kernel
+theorem ok6 : node model 8 8 B08 B08 R J 6 := by unfold node; decide +kernel
+theorem ok7 : node model 8 8 B08 B08 R J 7 := by unfold node; decide +kernel
+theorem ok8 : node model 8 8 B08 B08 R J 8 := by unfold node; decide +kernel
+theorem ok9 : node model 8 8 B08 B08 R J 9 := by unfold node; decide +kernel
+theorem ok10 : node model 8 8 B08 B08 R J 10 := by unfold node; decide +kernel
+theorem ok11 : node model 8 8 B08 B08 R J 11 := by unfold node; decide +kernel
+theorem ok12 : node model 8 8 B08 B08 R J 12 := by unfold node; decide +kernel
+theorem ok13 : node model 8 8 B08 B08 R J 13 := by unfold node; decide +kernel
+theorem ok14 : node model 8 8 B08 B08 R J 14 := by unfold node; decide +kernel
+theorem ok15 : node model 8 8 B08 B08 R J 15 := by unfold node; decide +kernel
+theorem ok16 : node model 8 8 B08 B08 R J 16 := by unfold node; decide +kernel
+theorem ok17 : node model 8 8 B08 B08 R J 17 := by unfold node; decide +kernel
+theorem ok18 : node model 8 8 B08 B08 R J 18 := by unfold node; decide +kernel
+theorem ok19 : node model 8 8 B08 B08 R J 19 := by unfold node; decide +kernel
+theorem ok20 : node model 8 8 B08 B08 R J 20 := by unfold node; decide +kernel
+theorem ok21 : node model 8 8 B08 B08 R J 21 := by unfold node; decide +kernel
+theorem ok22 : node model 8 8 B08 B08 R J 22 := by unfold node; decide +kernel
+theorem ok23 : node model 8 8 B08 B08 R J 23 := by unfold node; decide +kernel
+theorem ok24 : node model 8 8 B08 B08 R J 24 := by unfold node; decide +kernel
+theorem ok25 : node model 8 8 B08 B08 R J 25 := by unfold node; decide +kernel
+theorem ok26 : node model 8 8 B08 B08 R J 26 := by unfold node; decide +kernel
+theorem ok27 : node model 8 8 B08 B08 R J 27 := by unfold node; decide +kernel
+theorem ok28 : node model 8 8 B08 B08 R J 28 := by unfold node; decide +kernel
+end V0808
+end Interval.Rotor.SixEven

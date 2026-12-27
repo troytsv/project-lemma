@@ -1,0 +1,50 @@
+import PosetReplies
+set_option warningAsError true
+
+namespace Controls
+open PosetReplies
+
+-- A pair of incomparable points.
+example : Wins Eq Bool.not (fun _ => True) := by
+  refine .play (fun x _ => ⟨trivial, by cases x <;> decide⟩) ?_
+  intro x _
+  have empty : ∀ y, ¬ pair Eq Bool.not (fun _ => True) x y := by
+    intro y
+    cases x <;> cases y <;> simp [pair, cut]
+  exact .play (fun y hy => False.elim (empty y hy)) (fun y hy => False.elim (empty y hy))
+
+-- A three-cycle passes the first test alone. The second attack has lost its reply.
+inductive Point where | a | b | c
+open Point
+def rotate : Point → Point | a => b | b => c | c => a
+example : Legal Eq rotate (fun _ => True) ∧ ¬ TwoRounds Eq rotate (fun _ => True) := by
+  constructor
+  · intro x _
+    refine ⟨trivial, ?_⟩
+    cases x <;> simp [rotate]
+  · intro test
+    have attack : pair Eq rotate (fun _ => True) a c := by simp [pair, cut, rotate]
+    exact (test.2 a trivial c attack).1.1.2 rfl
+
+-- An empty board has no legal move, hence both tests and the response tree are vacuous.
+example : Wins Eq id (fun _ : Bool => False) := by
+  apply (two_rounds _).2
+  · exact ⟨fun _ h => False.elim h, fun _ h => False.elim h⟩
+  · refine .intro _ ?_
+    rintro _ ⟨_, h, _⟩
+    exact False.elim h
+
+end Controls
+
+open PosetReplies
+-- The first limit after all finite stages.
+example {α : Type} {L : α → α → Prop} {B : α → Prop} {f : α → α}
+    (ord : Order L) (wf : WellFounded (strict L B)) (win : Wins L f B) :
+    ∀ x, Minimal L (fun y => B y ∧ ∀ n, peel L B n y) x →
+      Minimal L (fun y => B y ∧ ∀ n, peel L B n y) (f x) := by
+  have stages : ∀ n, Remaining L B (peel L B n) := by
+    intro n
+    induction n with
+    | zero => exact .start
+    | succ _ ih => exact .strip ih
+  exact (minimal_layers ord wf win (.inf (peel L B) stages)).2

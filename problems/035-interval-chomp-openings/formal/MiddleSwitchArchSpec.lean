@@ -1,0 +1,28 @@
+import MiddleSwitchOddSpec
+namespace MiddlePass.Switch
+open Interval Rim Hall Band
+noncomputable section
+variable {a c i j t b l m r x y z d w v h q : Nat} {P Q : Board} {I : Mark}
+set_option maxHeartbeats 1000000
+
+structure Arch (a c h y t : Nat) (P : Board) extends Frame a c P where
+  low : 3≤h
+  odd : h%2=1
+  span : h<y
+  parity : y%2=1
+  lt : y<t
+  top : t<c-3
+  prefixB : ∀ i,i<h → P (a+i)
+  first : ¬P (a+h)
+  mid : pairs P (a+(h+1)) (a+(y-1))
+  pre : P (a+(y-1))
+  second : ¬ P (a+y)
+  endB : ∀ i,y<i → i<c-2 → P (a+i)
+  high : ∀ z,a+(c-3)≤z → z<2*a → (P z ↔ z≠a+k a c+t ∧ z≠2*a-1)
+  near : ∀ z,2*a≤z → z<2*a+k a c → (P z ↔ z<2*a+h)
+  far : ∀ z,2*a+k a c≤z → P z → 2*a+k a c+(y+1)≤z ∧ z<2*a+k a c+t
+  count : Anchor.far a c P%2=1
+
+def ArchLaw (a c : Nat) := ∀ {h y t P}, Arch a c h y t P → Loss a c off P
+end
+end MiddlePass.Switch

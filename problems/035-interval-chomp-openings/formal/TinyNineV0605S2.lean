@@ -1,0 +1,14 @@
+import TinyNineV0605Data
+open Interval.Rotor (Form Fits Matrix norm)
+namespace Interval.Crank.Nine.V0605
+open Interval.Rotor.Verify (Space Hop every subcheck base upto)
+open Interval.Crank.Verify
+set_option maxHeartbeats 0
+set_option maxRecDepth 500000
+theorem ok15 : node model 6 5 B06 B05 R J 15 := by unfold node; decide +kernel
+theorem ok16 : node model 6 5 B06 B05 R J 16 := by unfold node; decide +kernel
+theorem ok17 : node model 6 5 B06 B05 R J 17 := by unfold node; decide +kernel
+theorem ok18 : node model 6 5 B06 B05 R J 18 := by unfold node; decide +kernel
+theorem ok19 : node model 6 5 B06 B05 R J 19 := by unfold node; decide +kernel
+theorem ok20 : node model 6 5 B06 B05 R J 20 := by unfold node; decide +kernel
+end Interval.Crank.Nine.V0605
