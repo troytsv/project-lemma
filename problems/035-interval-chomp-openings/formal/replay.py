@@ -45,16 +45,23 @@ def replay(args, out):
         # filesystem already. Reserve space for the new objects and logs.
         reserve = {"tables": 800, "six": 1700, "join": 6300}[args.ci_part]
         require(ci_groups.resources(out) >= reserve * 10**6, "insufficient scratch space")
-        if args.ci_part != "join":
-            group = parts[args.ci_part]
-            hashes = build(cmd, formal, objects, out, group, args.jobs)
-            verify_build(formal, objects, group, hashes)
-            ci_groups.publish(args.ci_part, objects, group, hashes, identity)
-            return
-        restored = ci_groups.restore(objects, parts, identity)
+        if args.ci_part == "join":
+            restored = ci_groups.restore(objects, parts, identity)
+        else:
+            pins = parts[args.ci_part]
+        early = out / "early"
+        early.mkdir()
+        first = ci_groups.early_inputs(args.ci_part, pins, restored or {})
+        print(f"First compilation targets: {', '.join(ci_groups.EARLY[args.ci_part])}", flush=True)
+        restored = build(cmd, formal, objects, early, first, args.jobs, restored=restored)
+        ci_groups.resources(out)
     hashes = build(cmd, formal, objects, out, pins, args.jobs, restored=restored)
     if args.ci_part:
         ci_groups.resources(out)
+        if args.ci_part != "join":
+            verify_build(formal, objects, pins, hashes)
+            ci_groups.publish(args.ci_part, objects, pins, hashes, identity)
+            return
     work = out / "audit"
     work.mkdir()
     rejected = audit(cmd, work, formal, objects, selected)

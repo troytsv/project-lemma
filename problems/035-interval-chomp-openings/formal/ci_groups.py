@@ -6,12 +6,21 @@ from pathlib import Path
 import re
 import shutil
 
-from proof_inputs import (PIN, VERSION, checked_json, file_hash, graph, output, require)
+from proof_inputs import (PIN, VERSION, checked_json, closure, file_hash, graph, output, require)
 
 
 STARTS = {"tables": {"CBulk", "CTable"}, "six": {"SpecSix"}}
 COUNTS = {"tables": 1070, "six": 2009, "join": 3318}
 RECORD = "group.json"
+
+# Real tasks in the proof. Run these as soon as their prerequisites permit.
+EARLY = {"tables": ("CCoveData",), "six": ("TinyNineV0607Data", "TinySixShortOddRule"),
+         "join": ("ReadSix", "EightJetKeys", "TinyEightHeadLedger", "TinyEightPortSpec")}
+
+
+def early_inputs(group, pins, restored):
+    first = closure(graph(pins), EARLY[group]) | set(restored)
+    return {n: row for n, row in pins.items() if n in first}
 
 
 def partition(pins):

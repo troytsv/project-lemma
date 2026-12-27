@@ -76,7 +76,15 @@ runs:
         test ! -e "$RUNNER_TEMP/referee-audit.txt"
         unset LEAN_PATH LEAN_SYSROOT
         ulimit -c 0
+        echo "Open files limit: $(ulimit -n)"
         set -o pipefail
+        if [[ "$GROUP_035" == six ]]; then
+          # Exercise the verifier and the expected diagnostic locations before
+          # the long compile. No output directory or receipt is shared.
+          /usr/bin/time -v python3 -u -B replay.py --scope Fixed --jobs 2 \
+            2>&1 | tee "$RUNNER_TEMP/fixed.log"
+          test ! -e "$RUNNER_TEMP/referee-audit.txt"
+        fi
         /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
           -o "$RUNNER_TEMP/lean-resources.txt" python3 -u -B replay.py --jobs 2 \
           --ci-part "$GROUP_035" --output "$RUNNER_TEMP/build035" \
@@ -106,6 +114,7 @@ runs:
         path: |
           ${{ runner.temp }}/lean-resources.txt
           ${{ runner.temp }}/lean-replay.log
+          ${{ runner.temp }}/fixed.log
           ${{ runner.temp }}/candidate-source.json
         if-no-files-found: warn
         retention-days: 3

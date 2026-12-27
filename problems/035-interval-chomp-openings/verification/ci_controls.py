@@ -32,6 +32,17 @@ def plans():
     require(len(restored) == 3079 and len(needed & restored) == 3064,
             "coverage must include the fifteen parents outside the final compilation path")
     require(restored | parts["join"].keys() == all_pins.keys(), "group partition")
+    for group, count in (("tables", 7), ("six", 96), ("join", 44)):
+        imported = restored if group == "join" else set()
+        inputs = all_pins if imported else parts[group]
+        first = ci.early_inputs(group, inputs, imported)
+        require(len(first) == len(imported) + count and imported <= first.keys()
+                and closure(deps, first) == first.keys(), "early import coverage")
+        require(set(ci.EARLY[group]) <= first.keys() - imported, "missing early compile")
+    require(len(closure(deps, ["ReadSix"])) == 1050, "large import control")
+    for name in ("EightJetKeys", "TinyEightHeadLedger", "TinyEightPortSpec"):
+        require(all(set(deps[name]) & parts[g].keys() for g in ("six", "tables")),
+                f"{name}: cross-group import control")
     # Forgetting the size of an already built dependency makes the child light.
     small = {"Child": {"bytes": 512}}
     imported = {"Parent": 512 * 2**20 + 1}

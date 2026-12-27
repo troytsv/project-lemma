@@ -58,6 +58,8 @@ The commands above build the proof in a single workspace. The [GitHub workflow](
 
 The first two jobs can run independently. Each records the source and object hashes, the hashes of direct imports, the compiler, the revision and the workflow run. The last job checks both manifests against digests received from those jobs. It checks all 3,079 objects, including fifteen that the remaining compilation does not import. The size test for a heavy module counts the entire import closure across all three jobs. Each runner uses at most two light compilers. The final runner performs the full audits over the combined set of 6,397 modules.
 
+The tables job first builds the largest source, `CCoveData`, and its prerequisites. The six job first runs the fixed-response checks in an isolated temporary directory. Its main build starts with the 96 modules needed for `TinyNineV0607Data` and `TinySixShortOddRule`. The latter checks a type that Lean prints over multiple lines. The join starts with 44 new modules, including `ReadSix` with 1,049 direct and indirect imports and three modules using objects from both jobs. These early compilations count toward the full build. The separate fixed-response check supplies no objects or receipt to it.
+
 [Handoff tests](../verification/ci_controls.py) exercise missing objects, changed imports and mismatched runs on small test data. The temporary object files used by the workflow expire. Readers can reproduce the full check from the source ZIP alone.
 
 ## Index of exact propositions
