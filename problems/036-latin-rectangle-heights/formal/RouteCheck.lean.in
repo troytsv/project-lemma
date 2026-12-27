@@ -1,0 +1,120 @@
+import Lean
+import PhysicalControl
+import LimitControl
+set_option warningAsError true
+#check @LatinFloor.cubic_on_entries
+#print axioms LatinFloor.cubic_on_entries
+#check @LatinFloor.uniform_cubic
+#print axioms LatinFloor.uniform_cubic
+#check @LatinFloor.rounded_cubic
+#print axioms LatinFloor.rounded_cubic
+#check @LatinFloor.floor_boundary
+#print axioms LatinFloor.floor_boundary
+#check @LatinFloor.finite_lower
+#print axioms LatinFloor.finite_lower
+#check @LatinGrid.broad_entries
+#print axioms LatinGrid.broad_entries
+#check @LatinLimit.fixed_height
+#print axioms LatinLimit.fixed_height
+#check @LatinLimit.arbitrary_infimum
+#print axioms LatinLimit.arbitrary_infimum
+#check @LatinLimit.converges
+#print axioms LatinLimit.converges
+#check @LatinLimit.comparison
+#print axioms LatinLimit.comparison
+#check @LatinLimit.finite_rational
+#print axioms LatinLimit.finite_rational
+#check @LatinLimit.drawn_total
+#print axioms LatinLimit.drawn_total
+#check @LatinFloor.cubic_constants
+#print axioms LatinFloor.cubic_constants
+#check @LatinFloor.ceiling_window
+#print axioms LatinFloor.ceiling_window
+#check @LatinFloor.endpoint_bound
+#print axioms LatinFloor.endpoint_bound
+#check @LatinFloor.prefix_half
+#print axioms LatinFloor.prefix_half
+#check @LatinFloor.signed_real
+#print axioms LatinFloor.signed_real
+#check @LatinFloor.wave_norm
+#print axioms LatinFloor.wave_norm
+#check @LatinFloor.room_four
+#print axioms LatinFloor.room_four
+#check @LatinLimit.before_mean
+#print axioms LatinLimit.before_mean
+#check @LatinLimit.rank_error
+#print axioms LatinLimit.rank_error
+#check @LatinLimit.repair_layout
+#print axioms LatinLimit.repair_layout
+#check @LatinLimit.latinize
+#print axioms LatinLimit.latinize
+#check @LatinLimit.mean_rectangle
+#print axioms LatinLimit.mean_rectangle
+#check @LatinLimit.against_layout
+#print axioms LatinLimit.against_layout
+#check @LatinLimit.parent_witness
+#print axioms LatinLimit.parent_witness
+#check @LatinLimit.minimizer
+#print axioms LatinLimit.minimizer
+#check @LatinLimit.lower_constant
+#print axioms LatinLimit.lower_constant
+#check @LatinLimit.upper_constant
+#print axioms LatinLimit.upper_constant
+#check @LatinLimit.sandwich
+#print axioms LatinLimit.sandwich
+#check @LatinLimit.best_entries
+#print axioms LatinLimit.best_entries
+#check @LatinLimit.tiny_score
+#print axioms LatinLimit.tiny_score
+#check @LatinLimit.wrong_width
+#print axioms LatinLimit.wrong_width
+#print LatinLimit.rankRow
+#print LatinLimit.before
+#print LatinLimit.move
+#print LatinLimit.paint
+#print LatinLimit.loss
+#print LatinLimit.scaled
+#print LatinLimit.value
+#print LatinLimit.error
+#print LatinLimit.candidates
+#print LatinLimit.constant
+#print LatinGrid.raw
+#print LatinGrid.rowDist
+#print LatinGrid.sorted
+#print LatinGrid.avg
+#print LatinRectangle.Rectangle
+#print LatinRectangle.imbalance
+#print LatinRectangle.distance
+#print LatinRectangle.center
+#print LatinFloor.entry_score
+#print LatinFloor.energy
+#print LatinFloor.weights
+#print LatinFloor.wave
+#print LatinFloor.pitch
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let modules : List Name := [`Classes, `Pair, `Bands, `Spread, `Correlation, `Mass, `Totient, `Quadratic, `Variance, `Independent, `LiteralGrid, `Checks, `Average, `Resample, `Split, `Arc, `Williams, `Fold, `GcdMean, `Ideal, `IdealDistance, `Sorted, `Cut, `Moments, `RankError, `GroupScore, `Stack, `Readback, `LatinSpec, `Travel, `Spare, `Repair, `Leap, `LeapMean, `GapBudget, `ShakeScore, `Mark, `MarkCost, `Spacing, `RankBit, `GridMass, `Centers, `Physical, `Display, `Odds, `Factor, `Tangent, `PowerBound, `Growth, `Decay, `Overload, `Subset, `Conditional, `Spill, `Distant, `Rush, `Window, `Sparse, `Strip, `Assign, `Sections, `Pieces, `Margin, `Capacity, `CenterBounds, `Smooth, `Bill, `ShiftCost, `FiniteHall, `Color, `Painting, `Palette, `Repaint, `Joint, `Trivial, `Broad, `Boundary, `Stress, `RealCuts, `Wave, `SinePrice, `PrefixHalf, `SignedReal, `FirstRow, `Proportions, `WindowBounds, `Cubic, `Roundings, `EntryCubic, `FloorEdge, `AngleControl, `PhysicalControl, `LimitRank, `LimitBins, `LimitRows, `LimitParent, `LimitPair, `LimitFinite, `LimitReal, `LimitConstant, `LimitEntries, `LimitControl]
+  let mut home : NameSet := {}
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "not imported: {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing: {mod}"
+    for decl in data.constNames do
+      home := home.insert decl
+  let mut printed : NameSet := {}
+  for root in [`LatinFloor.cubic_on_entries, `LatinFloor.uniform_cubic, `LatinFloor.rounded_cubic, `LatinFloor.floor_boundary, `LatinFloor.finite_lower, `LatinGrid.broad_entries, `LatinLimit.fixed_height, `LatinLimit.arbitrary_infimum, `LatinLimit.converges, `LatinLimit.comparison, `LatinLimit.finite_rational, `LatinLimit.drawn_total] do
+    let mut pending : List Name := [root]
+    let mut seen : NameSet := {}
+    repeat
+      let d :: rest := pending | break
+      pending := rest
+      if seen.contains d then continue
+      seen := seen.insert d
+      let some obj := env.find? d | throwError "missing: {d}"
+      let clues := obj.getUsedConstantsAsSet.toList.filter (fun t => home.contains t)
+      pending := clues ++ pending
+      if !printed.contains d then
+        printed := printed.insert d
+        IO.println ("EDGE\t" ++ toString d ++ "\t" ++ String.intercalate "\t" (clues.map toString))
+    IO.println s!"ROOT {root} {seen.toList.length}"
+  IO.println s!"UNION {printed.toList.length}"

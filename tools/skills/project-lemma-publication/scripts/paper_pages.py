@@ -336,6 +336,7 @@ def abstract_text(tex):
     replacements = {
         "\\'{i}": "í", r'\"uredi': "üredi", r"\v{S}": "Š",
         r"\in": " ∈ ", r"\subseteq": " ⊆ ", r"\Fp": "𝔽ₚ", r"\Z": "ℤ", r"\Phi": "Φ", r"\lim": "lim ",
+        r"\alpha": "α", r"\pi": "π",
         r"\bmod": " mod ", r"\mid": " divides ", r"\times": "×",
         r"\ge": " ≥ ", r"\le": " ≤ ", r"\lfloor": "⌊", r"\rfloor": "⌋",
         r"\sqrt": "√", r"\{": "{", r"\}": "}", r"\(": "", r"\)": "",
@@ -343,7 +344,11 @@ def abstract_text(tex):
     }
     for source, target in replacements.items():
         if re.fullmatch(r"\\[A-Za-z]+", source):
-            abstract = re.sub(re.escape(source) + r"(?![A-Za-z])", lambda _: target, abstract)
+            pattern = re.escape(source) + r"(?![A-Za-z])"
+            if source in (r"\times", r"\alpha", r"\pi"):
+                # Drop a TeX delimiter before one variable, as in k\times n.
+                pattern += r"(?:[ \t]+(?=[A-Za-z]\b))?"
+            abstract = re.sub(pattern, lambda _: target, abstract)
         else:
             abstract = abstract.replace(source, target)
     if "\\" in abstract:

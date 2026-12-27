@@ -16,6 +16,19 @@ from catalogue_check import Page
 
 
 class LandingPagesTest(unittest.TestCase):
+    def test_inline_dimensions_and_greek_letters(self):
+        sample = (r"\begin{abstract}For \(k\times n\), \(2\le k\le\alpha n\) "
+                  r"and \(0<\alpha<6/\pi^2\). Fix \(\alpha\) and vary \(k\).\end{abstract}")
+        self.assertEqual(papers.abstract_text(sample), [
+            "For k×n, 2 ≤ k ≤ αn and 0<α<6/π². Fix α and vary k."
+        ])
+        self.assertEqual(papers.abstract_text(
+            r"\begin{abstract}With \(\alpha\) a constant, take \(\pi x\).\end{abstract}"
+        ), ["With α a constant, take πx."])
+        for prefix in (r"\alpha", r"\pi", r"\times"):
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
+                papers.abstract_text(sample.replace(prefix, prefix + "x"))
+
     def test_dataset_rights_in_rendered_json(self):
         def parse(item):
             data = json.dumps({"@graph": [{"subjectOf": [item]}]})
