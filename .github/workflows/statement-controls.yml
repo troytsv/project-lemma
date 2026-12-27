@@ -1,0 +1,162 @@
+name: Paper 012 statement controls
+on:
+  push:
+    branches: [release/statement-controls-qualified-20261227]
+    paths:
+      - .github/workflows/statement-controls.yml
+      - tools/verification/statements-20261227/README.md
+      - tools/verification/statements-20261227/changes.json
+      - tools/verification/statements-20261227/check.py
+      - tools/verification/statements-20261227/pins.json
+      - tools/verification/statements-20261227/results.json
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    name: Compare 14 statements with the original proofs
+    if: >-
+      github.repository == 'troytsv/project-lemma' &&
+      github.event.repository.private == false &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      BASE: 1bfd6819c9af9c98c708f08e4e6ac7e2e3be47f5
+      PROOF: debb65bd08e84fb951c21b0843badb8411fd8162
+      TOOLS: tools/verification/statements-20261227
+      FORMAL: proof012/problems/012-simple-four-design/formal
+    steps:
+      - name: Check out the candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out the historical proof
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: debb65bd08e84fb951c21b0843badb8411fd8162
+          path: proof012
+          persist-credentials: false
+      - name: Check both revisions and the six added files
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/release/statement-controls-qualified-20261227
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $BASE"
+          test "$(git -C proof012 rev-parse HEAD)" = "$PROOF"
+          python3 -I -B - <<'PY'
+          import os, subprocess
+          names = ("README.md", "changes.json", "check.py", "pins.json", "results.json")
+          paths = [os.environ["TOOLS"] + "/" + n for n in names]
+          paths.append(".github/workflows/statement-controls.yml")
+          change = subprocess.check_output(["git", "diff", "--name-status", "--no-renames",
+                                           os.environ["BASE"], "HEAD", "--"], text=True)
+          if sorted(change.splitlines()) != sorted("A\t" + p for p in paths):
+              raise SystemExit("Expected exactly the six proposed additions")
+          PY
+          (cd "$TOOLS" && sha256sum --strict --check <<'SUMS'
+          ca2e0b346cb2d2a51ae263e67b869dcdd2b539c09f417a30f3746cc0f2a252aa  README.md
+          4e33241be4d3dad3df2d409cdab11f97ad1d319d8ecd666ed65f975c40f2f6b9  changes.json
+          726e1bd028883870dc02cbf508c7ba98ef50911554b5f89d12b3dca14d6b5033  check.py
+          13056442c79f7c6ef6b3fbac55ddb07d09516aeff5153a606f7303bb5fece261  pins.json
+          01fe70235d0b1993360160bbc634becd2633a9c95442c853f493036f5efd2314  results.json
+          SUMS
+          )
+          (cd "$FORMAL" && sha256sum --strict --check <<'SUMS'
+          607cd94c7a245f2c909a7ae537b60ae6b54d85a22f07c657e25a83c1d756d490  lakefile.toml
+          43e3d08e78a7dd071e2bd23fdc9b4eb61454c45e99670e452177b00df069f974  lake-manifest.json
+          582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+          fc3f9c80257a196c63718da3559d49e7b7e4d3f72bde5c155d1415665ae4079a  theorem-contracts.json
+          a80af4b1b170d5536246e071c1bbd02844555c5a559541d15da13924ca091b1d  EightMask.lean
+          SUMS
+          )
+      - name: Prepare the pinned Linux toolchain and libraries
+        run: |
+          set -euo pipefail
+          cd "$FORMAL"
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.36.0-linux/bin:$PATH"
+          lake exe cache get Mathlib.Tactic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Fintype.Powerset Mathlib.Data.Finset.Powerset Mathlib.GroupTheory.Perm.Cycle.Type Mathlib.GroupTheory.Perm.List Mathlib.Data.Fintype.EquivFin
+          git diff --exit-code HEAD -- lakefile.toml lake-manifest.json lean-toolchain
+      - name: Run all six batches and record the comparisons
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/statement-controls-012"
+          printf 'PL012 BEGIN %s %s %s %s %s\n' "$GITHUB_SHA" "$BASE" "$PROOF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          rc=0
+          python3 -I -B -X utf8 "$TOOLS/check.py" 012 --repo proof012 \
+            --packages "$FORMAL/.lake/packages" \
+            --lean "$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" --work "$work" || rc=$?
+          if (( rc != 0 )); then
+            printf 'PL012 FAILURE checker exit %s\n' "$rc"
+            python3 -I -B - "$work" <<'DIAG'
+          import hashlib, json, sys
+          from pathlib import Path
+          work = Path(sys.argv[1])
+          # Only the last attempted comparison. Never echo paths or arbitrary stderr.
+          for n in range(6, 0, -1):
+              for prefix in ("Altered", "Baseline"):
+                  sheet = work / f"{prefix}{n}.lean"
+                  if not sheet.is_file():
+                      continue
+                  log = sheet.with_suffix(".log")
+                  print("PL012 FAILED SHEET", sheet.name, hashlib.sha256(sheet.read_bytes()).hexdigest())
+                  if not log.is_file():
+                      print("PL012 NO DIAGNOSTIC LOG")
+                      sys.exit(0)
+                  with log.open("rb") as f:
+                      raw = f.read(65536)
+                  print("PL012 LOG BYTES", log.stat().st_size, "READ", len(raw))
+                  for line in raw.splitlines()[:8]:
+                      try:
+                          item = json.loads(line)
+                          out = {k: item[k] for k in ("severity", "kind", "pos", "endPos", "data")}
+                          out["data"] = out["data"].replace(str(work), "<work>")[:2000]
+                      except (ValueError, KeyError, TypeError, AttributeError):
+                          print("PL012 NONSTANDARD ROW", hashlib.sha256(line).hexdigest())
+                          continue
+                      safe = json.dumps(out, ensure_ascii=True).replace("##[", r"\u0023\u0023[").replace("::", r"\u003a\u003a")
+                      print("PL012 DIAGNOSTIC", safe)
+                  sys.exit(0)
+          print("PL012 NO COMPARISON STARTED")
+          DIAG
+            exit "$rc"
+          fi
+          python3 -I -B - "$work" <<'PY'
+          import base64, hashlib, json, sys
+          from pathlib import Path
+          work = Path(sys.argv[1])
+          def digest(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          for batch, size in enumerate([4, 1, 2, 2, 3, 2], 1):
+              base = work / f"Baseline{batch}.lean"
+              alt = work / f"Altered{batch}.lean"
+              log = alt.with_suffix(".log")
+              raw = log.read_bytes()
+              if base.with_suffix(".log").read_bytes() or len(raw.splitlines()) != size or len(raw) > 65536:
+                  raise SystemExit("Unexpected batch record")
+              # Keep the public diagnostic text, stripping any runner path from the filename.
+              lines = []
+              for row in raw.splitlines():
+                  item = json.loads(row)
+                  if (work / item["fileName"]).resolve() != alt.resolve():
+                      raise SystemExit("Unexpected diagnostic filename")
+                  item["fileName"] = alt.name
+                  lines.append(json.dumps(item, ensure_ascii=False, separators=(",", ":")))
+              evidence = ("\n".join(lines) + "\n").encode()
+              print("PL012 SHEETS", batch, digest(base), digest(alt), hashlib.sha256(evidence).hexdigest())
+              data = base64.b64encode(evidence).decode("ascii")
+              for start in range(0, len(data), 2048):
+                  print("PL012 DATA", batch, start, data[start:start+2048])
+          PY
+          printf 'PL012 END %s %s %s %s\n' "$GITHUB_SHA" "$PROOF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
