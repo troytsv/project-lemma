@@ -1,5 +1,49 @@
 # Publication record
 
+## Version 1.0.6 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.6/petersen-gap-step-four-v1.0.6.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.6/petersen-gap-step-four-v1.0.6-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.5)
+
+In the comparison with earlier constructions, let $S$ be a finite set of primes greater than 29 and congruent to 1 modulo 8. Taking $M=34\prod_{p\in S}p$ excludes 2, 17 and all primes in $S$ as divisors of $M^4+1$. For the empty set this gives $M=34$. For each prime divisor $q$ of $M^4+1$, the multiplicative order of $M$ modulo $q$ is eight. Hence $q$ is 1 modulo 8, and 17 is the only prime in that class at most 29.
+
+In the insertion example, 18 and 23 count the columns. The two graphs have 36 and 46 vertices.
+
+Gemini Neon and OpenAI Codex reviewed v1.0.5 independently. The step-four theorem, insertion lemma and five Lean statements are unchanged.
+
+[Lean sources at debb65bd08e8](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal) · [Earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1)
+
+[Original PDF for v1.0.1](https://github.com/troytsv/project-lemma/blob/petersen-gap-step-four-v1.0.1/problems/015-petersen-gap-step-four/paper/paper.pdf)
+
+## Version 1.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.5/petersen-gap-step-four-v1.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.5/petersen-gap-step-four-v1.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.4)
+
+Figure 1 shows how the five-column insertion extends a word from 18 to 23 columns. The tables and a local gap calculation give the finite checks. The results and Lean proofs are unchanged from v1.0.4.
+
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.4/petersen-gap-step-four-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.4/petersen-gap-step-four-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 5 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.3/petersen-gap-step-four-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.3/petersen-gap-step-four-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 5 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.2/petersen-gap-step-four-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.2/petersen-gap-step-four-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision debb65bd](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 **Editorial revision.** The manuscript illustrates how the base word at order 18 extends to order 23. The scope section links the later [complete classification](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.1) and notes its use of the insertion lemma for step two. The exact step-four result, constant-outer construction and five Lean contracts retain their original statements. [Manuscript](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Citation metadata](CITATION.cff)

@@ -2,6 +2,20 @@
 
 These records describe editorial changes and the proof evidence carried forward. A paper’s release commit identifies its manuscript. The linked verification can belong to an earlier commit. For the full list, including first releases, use the [research index](../problems/README.md) or the [catalogue of editions and proofs](https://troytsv.github.io/project-lemma/catalogue.json).
 
+## 28 December 2026
+
+**[Paper 008 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48892851723/attempts/1)
+
+The parity condition concerns the layer size n. The graph has 2n vertices. The insertion lemma preserves the prescribed alternating columns.
+
+**[Paper 015 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1)
+
+The comparison of step-four constructions now excludes the prime 17 explicitly, including when the initial prime list is empty.
+
+**[Paper 016 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1)
+
+The classification uses the parity of the layer size and the inner step. Failure of the multiplier test still allows other labellings.
+
 ## 27 December 2026
 
 **[Paper 003 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/four-point-restricted-sums-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/47983628847/attempts/1)

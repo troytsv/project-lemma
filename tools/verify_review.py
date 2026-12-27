@@ -24,8 +24,8 @@ from referee_statements import check_statement
 import check_edition as edition
 
 
-BATCH = ("1bfd6819c9af9c98c708f08e4e6ac7e2e3be47f5", ("003", "009"),
-         "9743976636625079dbac49704c9f252ea1b29568fc02ec46f6caaa5e92dceb93")
+BATCH = ("824641871c1c5a638797ebffd803322a22ce9694", ("008", "015", "016"),
+         "d6a5673c475ddf9bf142d1d4798e35cbdd4852ec63472f9cf72c4ef136a70656")
 BASE, PAPERS, REVIEWED = BATCH
 GATE = "tools/verify_review.py"
 WORKFLOW = ".github/workflows/review-editions.yml"
