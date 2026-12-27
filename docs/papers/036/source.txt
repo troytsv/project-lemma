@@ -1,0 +1,1003 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{036}
+\newcommand{\PLversion}{1.0.0}
+\hypersetup{
+  pdftitle={Imbalance of Latin Rectangles at Fixed and Growing Height},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Uniform extremal bounds for the sum of pairwise distance deviations in Latin rectangles},
+  pdfkeywords={Latin rectangles, imbalance, permutations, spatial balance}}
+\title{Imbalance of Latin Rectangles\\at Fixed and Growing Height}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{27 December 2026}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sum the distances between two symbols across the rows of a Latin
+rectangle. Its imbalance is the sum over all pairs of the absolute
+deviations of these totals from their mean. We prove that the minimum
+for \(k\times n\) rectangles has order \(n^3\) uniformly for
+\(2\le k\le\alpha n\), for every fixed \(0<\alpha<6/\pi^2\).
+A cubic upper bound with a coefficient depending on \(\alpha\)
+holds for every \(0<\alpha<1\). We rank points on cyclic paths
+and repair columns by matchings. The lower bound uses the cosine weights of Ma and Zhang.
+At each fixed height \(k\ge2\), the normalized minimum converges.
+Combined with an earlier lower bound, our estimates put the limit
+between \(1/12\) and \(38\). We give an explicit error bound and
+an infimum formula over lists of permutations.
+\end{abstract}
+\PLsubjects{Latin rectangles, imbalance, permutations, spatial balance}{05B15, 05D40, 05C70}
+
+\section{How the minimum depends on height}
+
+Let \([n]=\{0,\ldots,n-1\}\). In a \(k\times n\) Latin rectangle
+each row is a permutation of \([n]\), and each symbol occurs at most
+once in each column. Write \(P_j(x)\) for the column of symbol \(x\)
+in row \(j\), with \(j\in[k]\). Put
+\[
+ D_{xy}=\sum_{j\in[k]}|P_j(x)-P_j(y)|,\qquad
+ I(P)=\sum_{x<y}\left|D_{xy}-\frac{k(n+1)}3\right|.
+\]
+For \(n\ge2\), each row has \(n-d\) pairs at each distance \(1\le d<n\),
+giving the indicated mean. The score applies to arbitrary permutation
+rows, with \(I=0\) at \(n=1\). Its minimum over Latin rectangles is
+\(A(k,n)\). Cyclic shifts give such a rectangle whenever \(1\le k\le n\).
+
+Li and Ganesh~\cite[Theorem~5 and \S10(4)]{LiGanesh} proved cubic
+growth at fixed height and asked how the constants vary with height
+and how the order changes on the way to squares. Our estimates are
+uniform up to any fixed proportion below \(\tau=6/\pi^2\).
+
+\begin{theorem}\label{thm:main}
+Let \(0<\alpha<\tau\). For
+\(n\ge\max\{9,\lceil3/\alpha\rceil\}\) and every integer
+\(2\le k\le\alpha n\),
+\[
+       \frac{\tau-\alpha}{12}\,n^3
+       \le A(k,n)\le 2^{54}n^3 .
+\]
+\end{theorem}
+
+Taking \(\alpha=3/5\) covers \(n\ge9\) and \(2\le k\le 3n/5\).
+For fixed \(k\), we can also estimate the limit.
+
+\begin{theorem}[Fixed height]\label{thm:limit}
+For each integer \(k\ge2\), the numbers \(f_k(n)=A(k,n)/n^3\)
+converge to a number \(L_k\) satisfying
+\[
+        \frac{1}{12}\le
+        L_k=\inf_{N,P}\left(\frac{I(P)}{N^3}+\frac{k}{N}\right)\le 38,
+\]
+where \(N\) is any positive integer and \(P\) consists of \(k\)
+permutations of \([N]\), with no column condition. For every \(n\ge k\),
+\[
+        -\frac{k}{n}\le f_k(n)-L_k
+                  \le\frac{k}{2\sqrt n}+\frac{2k(k+1)}{n}.
+\]
+\end{theorem}
+
+The error bound gives \(f_k(n)-L_k=o(1)\) even when \(k\)
+varies with \(n\), provided \(k=o(\sqrt n)\). The lower constant
+in Theorem~\ref{thm:limit} comes from~\cite{PL010}.
+
+Any list of permutation rows certifies an upper bound for \(L_k\).
+The correction depends on the width of that list. For example, the
+two rows \(01,10\) have zero imbalance. Omitting the correction
+would force \(L_2=0\).
+
+\subsection{Two finite estimates}
+\begin{proposition}\label{prop:cosine}
+For a Latin rectangle with \(2\le k\le n\),
+\[
+                 I(P)\ge \frac{n^3}{12}\left(\tau-\frac{k}{n}\right)
+                             +\frac{n(k-3)}{24}.
+\]
+At \(k=\lfloor \tau n\rfloor\) and \(n\ge24\) this gives
+\(A(k,n)\ge n^2/96\).
+\end{proposition}
+
+\begin{proposition}\label{prop:upper}
+For integers \(k,q\ge2\) with \(qk\le(q-1)(n-1)\),
+\[
+                            A(k,n)\le 2^{46}q^4 n^3 .
+\]
+\end{proposition}
+For \(0<\beta<1\), take \(q>1/(1-\beta)\). The condition then holds
+for all \(2\le k\le\beta n\) once \(n\ge(q-1)/(q(1-\beta)-1)\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from the propositions]
+The excess of the first lower bound over the desired one equals
+\[
+             \frac{n}{24}\big((2n-1)(\alpha n-k)+\alpha n-3\big)
+             \ge 0 .
+\]
+Since \(\tau<2/3\), we have \(4k\le 3(n-1)\) when \(n\ge9\).
+Use \(q=4\) in Proposition~\ref{prop:upper}.
+\end{proof}
+
+The lower coefficient can be halved to cover both roundings of
+\(\alpha n\). If also \(n\ge\lceil 2/(\tau-\alpha)\rceil\), then
+\(\lceil\alpha n\rceil\le (\alpha+\tau)n/2\), and we can apply
+Theorem~\ref{thm:main} with \((\alpha+\tau)/2\).
+
+\subsection{Why column repair matters}
+Each row lists symbols in column order, so \(0231\) has position list
+\(0,3,1,2\). The rows \(0123\) and \(0231\) start with the same symbol.
+Rearrange the first two entries of each row. Putting \(1,2\) in
+column zero forces \(0,0\) in column one. Choosing \(0,2\) instead gives the Latin rows
+\(0123\) and \(2031\). In lexicographic pair order their six
+distances \(D_{xy}\) are \(3,3,4,4,3,3\), so \(I=8/3\).
+We return to this example in the comparison with earlier designs.
+
+Our construction has two tasks. First we make the distances close
+to their target for permutation rows. We need the same rows to
+spread the occurrences of every symbol across the width. This lets
+us enforce the column condition inside intervals of length about
+\(\sqrt n\) for fixed \(q\). Second we must bound the change in score.
+Charging every displacement in absolute value could cost order
+\(n^{7/2}\) at linear height. We retain the order of each pair as a
+sign, allowing cancellation over rows. Pairs close enough to reverse
+order are few enough to pay for separately.
+
+\section{A cosine test for imbalance}\label{sec:cosine}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cosine}]
+Only the row permutations enter this estimate. We use Ma and Zhang's
+top direction for perfect balance~\cite[Theorem~1]{MaZhang}, a sine
+in cut coordinates and a cosine in symbol weights. We retain the
+exact diagonal term in the signed estimate of~\cite{PL010}.
+
+For real weights \(w_x\) with \(\sum_x w_x=0\) and \(|w_x|\le1\), put
+\[
+ E_j=-\sum_{x,y}w_xw_y|P_j(x)-P_j(y)|,\qquad
+ S_j(r)=\sum_{P_j(x)<r}w_x .
+\]
+Write \(D_{xy}=\sum_j|P_j(x)-P_j(y)|\) and \(c=k(n+1)/3\).
+Subtracting \(c\) from every \(D_{xy}\) leaves the total energy
+unchanged. Since \(D_{xx}=0\), separating the diagonal gives
+\begin{equation}\label{eq:cos-diagonal}
+ \sum_j E_j
+ =c\sum_x w_x^2-2\sum_{x<y}w_xw_y(D_{xy}-c)
+ \le c\sum_x w_x^2+2I(P).
+\end{equation}
+
+Each distance counts the cuts separating its endpoints. At cut \(r\)
+the two sides have weights \(S_j(r)\) and \(-S_j(r)\), so counting
+both orders gives the cut identity of~\cite{trureturing}, used in~\cite{PL010},
+\[
+ E_j=2\sum_{r=1}^{n-1}S_j(r)^2 .
+\]
+The successive differences of \(S_j\) are the weights in row order.
+Since \(S_j(0)=S_j(n)=0\),
+\[
+ \sum_x w_x^2
+ =\sum_{r=0}^{n-1}\bigl(S_j(r+1)-S_j(r)\bigr)^2
+ \le 4\sum_{r=1}^{n-1}S_j(r)^2=2E_j .
+\]
+
+Fix a row \(a\), set \(\theta=\pi/n\), and take
+\(w_x=\cos((P_a(x)+\tfrac12)\theta)\).
+The differences
+\(\mbox{$\sin((r+1)\theta)$}-\sin(r\theta)\) telescope, giving
+\[
+ S_a(r)=\frac{\sin(r\theta)}{2\sin(\theta/2)} ,
+\]
+so the weights sum to zero. The same telescoping at twice the angle
+gives \(\sum_{r=0}^{n-1}\cos(2r\theta+b)=0\) for every \(b\), since
+\(\sin\theta\ne0\) even for \(n=2\). Taking \(b=\theta\) and \(b=0\)
+and using \(2\sin(\theta/2)\le\theta\), we obtain
+\[
+ \sum_x w_x^2=\sum_{r=1}^{n-1}\sin^2(r\theta)=\frac n2,\qquad
+ E_a=\frac{n}{4\sin^2(\theta/2)}\ge\frac{n^3}{\pi^2}.
+\]
+Using \(E_j\ge n/4\) for the other rows in~\eqref{eq:cos-diagonal}
+yields
+\[
+ 2I(P)\ge\frac{n^3}{\pi^2}+\frac{(k-1)n}{4}-\frac{kn(n+1)}6 .
+\]
+Dividing by two and collecting powers of \(n\) gives the first claim.
+For the second, \(k=\lfloor \tau n\rfloor\) gives
+\(I(P)\ge n(\tau n-3)/24\) by the same calculation used in the proof of
+Theorem~\ref{thm:main} with \(\alpha=\tau\). Since \(\tau\ge 3/8\), this is
+at least \(n^2/96\) for \(n\ge24\).
+\end{proof}
+
+\section{Two cyclic grids}\label{sec:grid}
+
+We first construct permutation rows, allowing a symbol to occupy the
+same column in different rows. Each symbol follows an arithmetic
+progression on a cyclic grid. Folding the grid controls the total
+distance between two progressions. Sorting then turns the ranks into
+positions. To estimate the cost of sorting we keep the signs of the
+position errors until we have summed over the rows.
+
+\paragraph{Choosing the grids.}
+Write $\sigma_{-1}(m)=\sum_{d\mid m}1/d$ for $m\ge1$. Counting multiples gives
+\[
+ \frac{1}{k-1}\sum_{i=1}^{k-1}\sigma_{-1}(i)
+ =\frac{1}{k-1}\sum_{d=1}^{k-1}\frac{\lfloor(k-1)/d\rfloor}{d}
+ \le \sum_{d=1}^{k-1}\frac1{d^2}\le 2,
+\]
+where for $d\ge2$ we use $1/d^2\le 1/(d-1)-1/d$.
+Choose positive integers $a,b$ with $a+b=k$ minimizing
+$\sigma_{-1}(a)+\sigma_{-1}(b)$. By averaging, this sum is at most four.
+Splitting the rows into groups of sizes $a,b$ thus gives two useful
+bounds for each group size $m$. With $\phi$ denoting Euler's totient,
+\begin{equation}\label{eq:grid-divisors}
+ \frac{m}{\phi(m)}\le 2\sigma_{-1}(m)\le 8,\qquad
+ \sum_{\ell=0}^{m-1}\frac{\gcd(m,\ell)^2}{m^2}
+ =\sum_{M\mid m}\frac{\phi(M)}{M^2}\le \sigma_{-1}(m)\le 4.
+\end{equation}
+Indeed, by inclusion-exclusion the first ratio is the product of
+$(1+1/p)/(1-1/p^2)$ over primes dividing $m$. The numerators expand
+over the squarefree divisors, and the product of the denominators is
+at least $\prod_{i=2}^m(1-1/i^2)=(m+1)/(2m)$. For the second estimate,
+exactly $\phi(M)$ residues have $\gcd(m,\ell)=m/M$.
+At $m=1$ the sole residue $0$ is a unit and $\phi(1)=1$.
+
+\paragraph{The rows.}
+In each group choose for every $x\in[n]$ a uniform residue $U_x$
+and a uniform unit $V_x$ modulo $m$, all choices independent within
+and across groups. Use representatives in $[m]$ and put
+\begin{equation}\label{eq:grid-layout}
+ \begin{aligned}
+ Z_j(x)&=(U_x+jV_x)\bmod m &&(0\le j<m),\\
+ F(z)&=2\min(z,m-z), & W(z)&=F(z)-\mathbf{1}_{\{2z\ge m\}},\\
+ r_j(x)&=W(Z_j(x)), & T_j(x)&=\frac{n}{m}r_j(x).
+ \end{aligned}
+\end{equation}
+We use the permutation $W$ of Williams~\cite{Williams} and the modified form
+$F$ as given by Wang, Xiao and Xu \cite[(2.1)--(2.2)]{WangXiaoXu}.
+The values of $W$ run through the evens in increasing
+order and then the odds in decreasing order. Each symbol therefore
+visits every rank once in its group, since $V_x$ is a unit.
+In row $j$ sort the symbols by $(r_j(x),x)$ in lexicographic order.
+Write $P_j(x)$ for the resulting position and $T_j(x)$ for the ideal
+position in \eqref{eq:grid-layout}.
+
+\begin{lemma}\label{lem:grid}
+For $2\le k\le n$, there is a split $k=a+b$ into positive
+integers with $\sigma_{-1}(a),\sigma_{-1}(b)\le4$ for which the two groups
+together satisfy $\E I(P)\le 38n^3$.
+\end{lemma}
+
+\begin{proof}
+Fix distinct symbols $x,y$. Within one group write
+$D_T=\sum_{j=0}^{m-1}|T_j(x)-T_j(y)|$ and define $D_P$ similarly.
+
+\emph{Ideal distances.}
+Put $B(z)=z(m-z)$, reducing arguments modulo $m$.
+For $d=\gcd(m,v)$ and $t=u\bmod d$ we have
+\[
+ \begin{aligned}
+ m|F(u)-F(v)|&=2B(u+v)+2B(u-v)-B(2u)-B(2v),\\
+ \frac1m\sum_{j=0}^{m-1} B(u+jv)&=\frac{m^2-d^2}{6}+t(d-t).
+ \end{aligned}
+\]
+For the first identity change signs and interchange the arguments
+to reduce to $0\le v\le u\le m/2$, then expand. For the second,
+each $t+di$ with $0\le i<m/d$ occurs $d$ times, so summing the
+quadratic gives the formula. The mean differs from $m^2/6$ by at
+most $d^2/6$ since $0\le t(d-t)\le d^2/4$.
+
+Hold the path of $x$ fixed. For either sign, \eqref{eq:grid-divisors}
+gives
+\[
+ \E\gcd(m,V_x\pm V_y)^2
+ \le \frac{1}{\phi(m)}\sum_{\ell=0}^{m-1}\gcd(m,\ell)^2\le 32m.
+\]
+This includes zero differences. A doubled unit has gcd at most two
+with $m$. Summing the first identity over the two paths and dividing
+by $m$ expresses the sum of folded distances as a combination of four
+means with coefficients $2,2,-1,-1$. Thus its expected absolute
+deviation from $m^2/3$ is at most $(128m+8)/6$. Replacing $F$ by $W$
+changes each distance by at most one. Scaling by $n/m$ and adjusting
+the target gives
+\begin{equation}\label{eq:grid-ideal}
+ \E\left|D_T-\frac{m(n+1)}{3}\right|
+ \le \frac{n}{m}\frac{128m+8}{6}+n+\frac m3\le 24n.
+\end{equation}
+
+\emph{Dependence across rows.}
+For a fresh path $Z_j=(U+jV)\bmod m$, let $X_j=\mathbf{1}_{\{Z_j\in S_j\}}$,
+where each $S_j$ is a fixed union of at most two disjoint intervals in
+$[m]$. For rational weights $c_j$ we claim
+\begin{equation}\label{eq:grid-variance}
+ \Var\left(\sum_j c_jX_j\right)\le 32\sum_j c_j^2.
+\end{equation}
+First take $V$ uniform on all residues. For rows $j,\ell$ put
+$d=\gcd(m,j-\ell)$ and $M=m/d$. The pair $(Z_j,Z_\ell)$ is uniform
+over ordered pairs congruent modulo $d$. Indeed $Z_j$ is independent
+of $V$ and $(\ell-j)V$ is uniform on the multiples of $d$.
+Under this all-residue law, given the common class, the two residues
+are independent and uniform there. This also covers $j=\ell$, when the
+class is a singleton.
+
+Each interval meets any two classes in counts differing by at most
+one. Hence the conditional means of $X_j$ as the class varies lie
+in an interval of length at most $2/M$. Their variance is at most
+$1/M^2$, by measuring squared deviations from the midpoint.
+The same holds for $X_\ell$. By conditional independence their
+covariance is the covariance of the conditional means, of absolute
+value at most $1/M^2$ by Cauchy--Schwarz. For fixed $j$ these bounds
+sum to at most four by \eqref{eq:grid-divisors}. Expanding the
+variance and using $2|c_jc_\ell|\le c_j^2+c_\ell^2$ gives the bound
+$4\sum_j c_j^2$. Every $Z_j$ is uniform for each fixed slope.
+Conditioning on the event $\gcd(V,m)=1$ preserves the mean and
+multiplies the expectation of the nonnegative centered square by
+at most $m/\phi(m)\le8$. This proves \eqref{eq:grid-variance}.
+For independent groups the variances add.
+
+\emph{Sorting.}
+Now condition on both endpoint paths. Let $c_j$ be $1$ if the key
+of $x$ follows that of $y$ in row $j$, and $-1$ otherwise. This sign
+agrees with that of $T_j(x)-T_j(y)$ whenever the latter is nonzero.
+Even at tied ranks we thus have
+\[
+ D_P-D_T=\Delta_x-\Delta_y,\qquad
+ \Delta_w=\sum_j c_j\bigl(P_j(w)-T_j(w)\bigr).
+\]
+For $w=x$ or $y$, $P_j(w)$ counts the symbols $z$ with $r_j(z)<t_{j,z}$,
+where $t_{j,z}=r_j(w)+\mathbf{1}_{\{z<w\}}$. Keep these thresholds
+fixed and draw fresh paths for all $n$ symbols, with ranks
+$\widetilde r_j(z)$. Put
+\[
+ Y_z=\sum_j c_j\mathbf{1}_{\{\widetilde r_j(z)<t_{j,z}\}}.
+\]
+The inverse image under $W$ of an initial segment of ranks consists
+of at most two intervals, one on each branch. Thus the $Y_z$ are
+independent with variance at most $32m$ each by \eqref{eq:grid-variance}.
+Uniformity of each rank gives
+\[
+ \left|\E Y_z-\sum_j c_j r_j(w)/m\right|
+ =\left|\sum_j c_j\mathbf{1}_{\{z<w\}}/m\right|\le 1.
+\]
+Consequently $\sum_z Y_z$ has mean within $n$ of $\sum_j c_jT_j(w)$
+and mean absolute deviation from its mean at most
+$\sqrt{32nm}\le 3(n+m)$. Restoring the two fixed paths turns this
+sum into $\sum_j c_jP_j(w)$ with its conditional law. Each restored
+path changes at most one indicator per row, so the total change is
+at most $2m$. Hence $\E|\Delta_w|\le 4n+5m$ under the conditioning.
+
+Averaging and applying \eqref{eq:grid-ideal} bounds the expected
+absolute deviation of $D_P$ from $m(n+1)/3$ by
+$24n+2(4n+5m)=32n+10m$. The two targets add, so the triangle
+inequality gives at most $64n+10k\le74n$ per pair. Summing over
+the $n(n-1)/2$ unordered pairs gives the claimed bound.
+\end{proof}
+
+\section{Occurrences of a symbol in an interval}\label{sec:interval}
+
+For a fixed symbol the conditional mean positions in each group form
+a regular grid. An interval can gain too many entries only if many
+of them cross an endpoint from far away.
+
+\begin{lemma}\label{lem:sparse}
+Let $2\le k<n$ and put $s=\lfloor\sqrt n\rfloor+1$.
+There is a layout $P$ of $k$ row permutations with $I(P)\le 76n^3$
+such that for every $x\in[n]$ and all integers $0\le l\le r\le n$,
+\[
+  \#\{j\in[k]:l\le P_j(x)<r\}
+    \le \frac{k(r-l)}{n-1}+1300s .
+\]
+The columns may still contain repetitions.
+\end{lemma}
+
+\begin{proof}
+\emph{A tail estimate.}
+Let $Y=\sum_i Y_i$ be a finite sum of
+independent random variables taking values in $\{0,\ldots,d\}$,
+where $d$ is a positive integer. Write $\rho_d=1+1/d$, so
+$2\le \rho_d^d\le3$ by the binomial theorem.
+For either sign $\varepsilon\in\{-1,1\}$ and $h\ge0$,
+\begin{equation}\label{eq:interval-tail}
+  \Prob\{\varepsilon(Y-\E Y)\ge h\}
+  \le \rho_d^{-h}
+      \exp\left(\frac{9}{d^2}\sum_i\Var Y_i\right).
+\end{equation}
+Indeed, let $(Y_i')_i$ be an independent copy of $(Y_i)_i$ and put
+$Y'=\sum_i Y_i'$. By convexity in $Y'$,
+$\E\rho_d^{\varepsilon(Y-\E Y)}\le\E\rho_d^{\varepsilon(Y-Y')}$.
+The latter expectation factors. For $Z=Y_i-Y_i'$ symmetry gives
+\[
+  \E\rho_d^{\varepsilon Z}
+  =1+\frac12\E\left[\frac{(\rho_d^{|Z|}-1)^2}{\rho_d^{|Z|}}\right]
+  \le 1+\frac{9}{d^2}\Var Y_i ,
+\]
+since $\rho_d^u-1\le 3u/d$ by geometric summation for integers
+$0\le u\le d$, and $\E Z^2=2\Var Y_i$. Now use $1+v\le e^v$ on each
+factor and apply Markov's inequality to obtain \eqref{eq:interval-tail}.
+
+\emph{Crossings of one endpoint.}
+In one group of $m$ rows from Section~\ref{sec:grid}, fix $x$ and
+condition on $U_x,V_x$. All expectations and probabilities for this
+group are now conditional. Each $y\ne x$ precedes $x$ in row $j$
+with probability $(r_j(x)+\mathbf{1}_{\{y<x\}})/m$. Hence
+\[
+  \mu_j=\E P_j(x)=\frac{(n-1)r_j(x)+x}{m}.
+\]
+The $m$ means have spacing $(n-1)/m\ge1$, since the ranks of $x$
+run through $[m]$.
+
+Fix $t\in[n]$ and a sign $\varepsilon$. Among the rows in
+$A=\{j:\varepsilon(t-\mu_j)\ge640s\}$, count a crossing if
+$\varepsilon(P_j(x)-t)\ge0$. We bound the probability of at least
+$s$ crossings. If $|A|<s$ this is zero. Otherwise take $i\in A$
+with $\mu_i$ closest to $t$. Its rank is extreme among the ranks
+in $A$, so the differences $D_j=|r_j(x)-r_i(x)|$ for $j\in A$
+are distinct nonnegative integers. By spacing, a crossing in row $j$
+requires $\varepsilon(P_j(x)-\mu_j)\ge640s+D_j$.
+
+For a fixed $E\subseteq A$ of size $s$, let $Y_y$ count the rows of
+$E$ in which $y$ precedes $x$. Then
+\[
+  Y=\sum_{y\ne x}Y_y=\sum_{j\in E}P_j(x),
+  \qquad \E Y=\sum_{j\in E}\mu_j .
+\]
+The $Y_y$ are independent across symbols. Each comparison tests
+an initial segment of ranks, whose inverse image under $W$ is a union
+of at most two intervals. Thus \eqref{eq:grid-variance} with weights
+$\mathbf{1}_E$ gives $\Var Y_y\le32s$, even though the comparisons
+across rows can be dependent. If all rows of $E$ cross, the signed
+deviation of $Y$ is at least $640s^2+\sum_{j\in E}D_j$. Applying
+\eqref{eq:interval-tail} with $d=s$ and using $n\le s^2$ gives
+\[
+  \Prob\{\text{all rows of }E\text{ cross}\}
+  \le e^{288s}2^{-640s}\prod_{j\in E}\rho_s^{-D_j}
+  \le 2^{-20s}\prod_{j\in E}\rho_s^{-D_j}.
+\]
+The distinct exponents give $\sum_{j\in A}\rho_s^{-D_j}\le s+1$.
+Sum over $E$ and expand the product to get
+\[
+  \Prob\{\text{at least }s\text{ crossings}\}
+  \le 2^{-20s}\prod_{j\in A}(1+\rho_s^{-D_j})
+  \le 2^{-20s}e^{s+1}\le 2^{-12s}.
+\]
+
+\emph{Simultaneous choice.}
+The bound holds after averaging over $U_x,V_x$. The probability of any
+failure over both groups, both signs and all $x,t$ is at most
+$4n^2 2^{-12s}\le1/4$, since $n\le s^2$ and $s\le2^s$.
+By Lemma~\ref{lem:grid} and Markov's inequality,
+$\Prob\{I(P)>76n^3\}\le1/2$. Choose one outcome avoiding both failures.
+
+For $l<r$ use the positive sign at $l$ and the negative sign at $r-1$.
+In each group fewer than $2s$ occurrences in $[l,r)$ have means outside
+$[l-640s,r+640s]$. By spacing, the enlarged interval contains at most
+$1+m(r-l+1280s)/(n-1)$ means. Adding the two groups gives at most
+\[
+  2+4s+\frac{k}{n-1}(r-l+1280s)
+  \le \frac{k(r-l)}{n-1}+1300s
+\]
+occurrences, since $k\le n-1$. The empty interval has load zero.
+\end{proof}
+
+\section{Assigning entries to bins}\label{sec:bins}
+
+Fix the layout \(P\) from Lemma~\ref{lem:sparse}. We first assign each
+entry to an interval of columns, leaving its precise position for the
+next step. Rounding all positions to the centers of their intervals
+could introduce a systematic error in the distances. We exchange
+entries between adjacent intervals so that, away from the ends, each
+assigned center has mean equal to the old position.
+
+For a displacement array \(D\), put
+\begin{equation}\label{eq:bins-cost}
+  B_P(D)=\sum_{x,y\in[n]}
+     \left|\sum_{j\in[k]}\epsilon_j(x,y)D_j(x)\right|,
+  \quad
+  \epsilon_j(x,y)=
+  \begin{cases}
+    -1 & P_j(x)<P_j(y),\\
+     1 & P_j(x)\ge P_j(y).
+  \end{cases}
+\end{equation}
+The sum is over ordered pairs, including the diagonal. For a pair
+that keeps its order, the change in distance is linear in the two
+displacements, with coefficients given by the old order in \(P\).
+
+Take an integer \(q\ge2\) with \(qk\le(q-1)(n-1)\) and set
+\(w=2^{18}q^2s\), where \(s=\lfloor\sqrt n\rfloor+1\). Suppose
+\(4w\le n\), and write \(M=\lfloor n/w\rfloor-1\). Partition \([n]\)
+into \(M\) ordinary bins \([iw,(i+1)w)\), \(i\in[M]\), and a final
+bin \([Mw,n)\) of length in \([w,2w)\). The center of a bin
+\([l,r)\) is \((l+r-1)/2\), the mean of its integer columns.
+
+\begin{lemma}\label{lem:assign}
+There is an assignment of entries to bins such that each bin of
+length \(\ell\) receives exactly \(\ell\) entries from every row and
+at most \(\ell\) occurrences of each symbol in total. With \(c_j(x)\)
+the center assigned to symbol \(x\) in row \(j\), we have
+\[
+   |c_j(x)-P_j(x)|\le 2w,
+   \qquad B_P(c-P)\le 4n^2sw+24knw^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Choose \(u_j\) independently and uniformly from \([2w]\) for each row.
+In a row with choice \(u\), put
+\[
+   h(u)=\left\lfloor\frac{\max\{w-u,0\}}{2}\right\rfloor .
+\]
+At each boundary between ordinary bins exchange the \(h(u)\) entries
+nearest the boundary on each side. The exchanges are disjoint since
+\(2h(u)\le w\). Even when \(w\mid n\), the final bin takes no part.
+
+For a bin \([l,r)\), let \(a,b\) be the exchange sizes at its left and
+right ends, respectively, taking zero at inactive ends. The old
+positions sent to this bin form the disjoint union
+\begin{equation}\label{eq:bins-pieces}
+   [l-a,l)\ \cup\ [l+a,r-b)\ \cup\ [r,r+b).
+\end{equation}
+Their number is \(r-l=\ell\). Each lies within \(2w\) of the center,
+since the bin has length at most \(2w\) and the outer pieces have
+length at most \(w/2\).
+
+\emph{Capacity.}
+Fix a symbol \(x\) and a bin, and let \(Y\) count its occurrences
+assigned to that bin. For a fixed value \(u\) used in every row,
+Lemma~\ref{lem:sparse} applied to the three intervals
+in~\eqref{eq:bins-pieces} bounds this count by
+\(k\ell/(n-1)+3900s\). Averaging over this common \(u\) gives the
+mean for independent choices as well, since each row has the same
+marginal law. Thus
+\[
+  \E Y\le (1-1/q)\ell+3900s\le\ell-2^{17}qs,
+\]
+using \(qk\le(q-1)(n-1)\) and \(\ell\ge 2^{18}q^2s\).
+With independent choices \(Y\) is a sum of independent indicators,
+so \(\Var Y\le\E Y\le 2w\). Apply~\eqref{eq:interval-tail} with
+\(d=128q\) and deviation \(2^{17}qs=1024sd\). Since
+\(9(2w)/d^2=288s\) and \((1+1/d)^d\ge2\), we get
+\[
+   \Prob\{Y>\ell\}\le e^{288s}2^{-1024s}\le 2^{-12s}.
+\]
+There are at most \(n^2\) choices of symbol and bin. The probability
+of any overload is at most \(n^2 2^{-12s}\le 1/4\), since
+\(n\le s^2\) and \(s\le 2^s\).
+
+\emph{Mean displacement.}
+Suppose the old position \(p\) lies in an ordinary bin with ordinary
+neighbors on both sides. Let \(a,b\) now count the columns of that bin
+strictly to the left and right of \(p\). Thus \(a+b=w-1\), and its
+center is \(p+(b-a)/2\). A move left occurs when \(h(u)>a\), or
+equivalently \(u<w-1-2a=b-a\). This gives \(\max\{b-a,0\}\) choices
+out of \(2w\), each decreasing the center by \(w\).
+The \(\max\{a-b,0\}\) choices that move right each increase the
+center by \(w\). Hence the assigned center \(C(p)\) satisfies
+\[
+  \E[C(p)-p]
+  =\frac{b-a}{2}
+   -\frac{\max\{b-a,0\}}{2}
+   +\frac{\max\{a-b,0\}}{2}=0 .
+\]
+To illustrate the exchange rule alone, take \(n=19\)
+and \(w=4\). The entries in columns \(4\) and \(7\) leave their bin
+for \(u=0,1,2\) out of eight choices, to the left and right
+respectively. Their mean centers are \(4\) and \(7\). Columns \(11\)
+and \(12\) stay on opposite sides of the inactive boundary and have
+centers \(19/2\) and \(15\).
+
+Every \(p\) with \(3w\le p\) and \(p+3w<n\) has the required
+neighbors, since the last ordinary bin and the final bin together
+occupy at most \(3w\) columns. Outside this range we use
+\(|C(p)-p|\le 2w\). There are at most \(6w\) such positions per row,
+even if the two end intervals overlap.
+
+\emph{Signed cost.}
+Write \(D=c-P\), and let \(e_x\) count the rows in which \(P_j(x)\)
+lies outside the indicated range. For fixed \(x,y\), the sum
+\(Z=\sum_j\epsilon_j(x,y)D_j(x)\) has \(|\E Z|\le 2we_x\).
+Its summands are independent across rows and bounded in absolute
+value by \(2w\). Consequently
+\[
+   \E|Z|\le |\E Z|+\sqrt{\Var Z}
+      \le 2we_x+2w\sqrt{k}\le 2we_x+2ws .
+\]
+Each row is a permutation, so \(\sum_x e_x\le 6kw\). Summing over
+the ordered pairs gives
+\[
+   \E B_P(c-P)\le 2n^2sw+12knw^2 .
+\]
+By Markov's inequality the probability of exceeding twice this bound
+is at most \(1/2\). Together with the overload estimate this leaves
+positive probability that both requirements hold.
+\end{proof}
+
+\section{Filling the bins}\label{sec:finish}
+
+We now turn the assignment of Lemma~\ref{lem:assign} into a Latin
+rectangle. The order of operations matters. First we avoid repetitions
+in each column. Then we permute whole columns within each bin to make
+the signed error small.
+
+\subsection{One matching per column}
+Fix a bin of length \(d\). Join row \(j\) to symbol \(x\) if that row
+assigns \(x\) to the bin. Every row has degree \(d\), and every symbol
+has degree at most \(d\). Add \(n-k\) auxiliary rows of degree \(d\),
+using repeated edges if needed, to fill the \(d(n-k)\) unused incidences
+on the symbol side. The resulting regular bipartite multigraph has a
+perfect matching by Hall's theorem, since counting incident edges gives
+at least as many neighbours as rows in any set of rows. Remove a perfect
+matching and repeat. Use the \(d\) matchings as the columns, discarding
+the auxiliary rows. Doing this in every bin puts each symbol once in
+each row and at most once in each column.
+
+\subsection{A common permutation}
+Independently in each bin, permute its \(d\) columns uniformly, using
+the same permutation in all rows. Write \(Q_j(x)\) for the resulting
+positions and \(D_j(x)=Q_j(x)-c_j(x)\). Every offset has mean zero
+and absolute value at most \(w\).
+
+Fix a symbol \(x\). Within one bin the occurrences of \(x\) occupy
+distinct columns, so their offsets form a sample without replacement.
+If \(d>1\) and the population variance of the offsets is \(v\), the
+covariance of two draws is \(-v/(d-1)\), since the sum of all \(d\)
+draws is zero. For any weights \(u_j\) of absolute value at most one
+and the rows \(J\) assigning \(x\) to this bin,
+\[
+ \E\left(\sum_{j\in J}u_jD_j(x)\right)^2
+ =\frac{v}{d-1}\left(d\sum_{j\in J}u_j^2
+                     -\left(\sum_{j\in J}u_j\right)^2\right)
+ \le 2w^2 |J|.
+\]
+For a singleton bin all offsets vanish. Sum over independent bins,
+take \(u_j=\epsilon_j(x,y)\), then use Cauchy--Schwarz. The expected
+absolute value of this signed sum over all rows is at most
+\(\sqrt{2k}\,w\le 2sw\). Summing over \(x,y\), we can fix a Latin
+rectangle \(Q\) with
+\[
+                         B_P(D)\le 2n^2sw .
+\]
+
+\subsection{Pairs that change order}
+Each position moves by at most \(4w\) from \(P\) to \(Q\). Indeed the
+bin assignment only crosses boundaries between adjacent ordinary bins,
+and the final bin has length at most \(2w\). Write \(\Delta=Q-P\).
+For distinct \(x,y\), the change in their distance in row \(j\) is
+\[
+ \epsilon_j(x,y)\Delta_j(x)+\epsilon_j(y,x)\Delta_j(y)
+\]
+unless they reverse order. A reversal requires old distance at most
+\(8w\), and the error in the display is then at most \(16w\).
+In one row there are at most \(n(16w+1)/2\) such unordered pairs.
+Summing first over rows for each pair, then taking absolute values
+and using \(\Delta=(c-P)+D\), gives
+\begin{align*}
+ I(Q)&\le I(P)+B_P(c-P)+B_P(D)+136knw^2 \\
+     &\le 76n^3+160knw^2+6n^2sw
+      \le 76n^3+166n^2w^2 .
+\end{align*}
+Here \(s\le w\) and \(k\le n\). Since \(s^2\le 4n\), we have
+\(w^2\le 2^{38}q^4n\). This proves the bound \(2^{46}q^4 n^3\)
+when \(4w\le n\).
+
+If \(n<4w\), use \(k\) consecutive cyclic shifts of a single row.
+Each pair contributes at most \(kn\), so
+\(I\le n^4\le 16n^2w^2\le 2^{46}q^4n^3\). This finishes the proof of
+Proposition~\ref{prop:upper}.
+
+\clearpage
+\section{Comparing widths at fixed height}\label{sec:limit}
+
+\begin{proof}[Proof of Theorem~\ref{thm:limit}]
+Fix \(n\ge k\) and a list \(P\) as in the infimum. For each new
+symbol \(x\in[n]\), draw an old symbol \(g(x)\) independently and
+uniformly from \([N]\). In row \(j\), sort the new symbols by
+\((P_j(g(x)),x)\), breaking ties by the new symbol. Write \(R_j(x)\)
+for the resulting position, starting at zero. Put \(a=n/N\).
+
+\emph{Positions.}
+Condition on \(P_j(g(x))=p\). The rank \(R_j(x)\) counts how many
+other symbols precede \(x\). The \(n-1\) indicators are independent
+and their success probabilities are \((p+1)/N\) for symbols below
+\(x\), and \(p/N\) for symbols above it. The mean is
+\(((n-1)p+x)/N\) and the variance is at most \(n/4\). The mean is
+within \(1+a/2\) of \(a(p+1/2)\). By Cauchy--Schwarz,
+\[
+ \E\bigl|R_j(x)-a(P_j(g(x))+1/2)\bigr|\le 1+a/2+\sqrt{n}/2.
+\]
+Split the columns into intervals of length \(k\), merging any remainder
+with the last full interval. In each interval of length \(d\ge k\)
+every symbol occurs at most \(k\) times. The matching argument
+of Section~\ref{sec:finish} gives a Latin rectangle \(Q\) by moving
+each entry within its own interval, hence by at most \(2k\).
+
+\emph{Distances.}
+Put \(c_m=k(m+1)/3\). For distinct \(x,y\), the ordered pair
+\((g(x),g(y))\) is uniform on \([N]^2\). The diagonal has probability
+\(1/N\) and distance zero. Thus
+\[
+  \E\bigl|D_{g(x)g(y)}(P)-c_N\bigr|
+        =\frac{2I(P)}{N^2}+\frac{c_N}{N}.
+\]
+Within a row the midpoint corrections cancel in the difference of
+two positions. Bounding the change in distance by the sum of the two
+position errors, we get
+\begin{align*}
+ \E|D_{xy}(Q)-c_n|
+ &\le a\left(\frac{2I(P)}{N^2}+\frac{c_N}{N}\right)
+       +|ac_N-c_n|+2k(2k+1+a/2+\sqrt n/2)\\
+ &\le \frac{2n I(P)}{N^3}+k(\sqrt n+4k+3+2a).
+\end{align*}
+Here \(c_N/N\le 2k/3\) and \(|ac_N-c_n|=k|a-1|/3\).
+Sum over the \(\binom n2\) pairs and take an outcome at most the
+average. Dividing by \(n^3\) gives
+\[
+ f_k(n)\le\frac{I(P)}{N^3}+\frac{k}{N}
+            +\frac{k}{2\sqrt n}+\frac{2k(k+1)}{n}.
+\]
+Take the infimum in \(N,P\). The reverse estimate follows by using
+\(N=n\) and a minimizing Latin rectangle in the infimum. Both errors
+tend to zero. Finally, by Lemma~\ref{lem:grid} there are permutation
+rows with \(I(P)\le38N^3\) at every \(N>k\). Sending \(N\) to infinity
+gives \(L_k\le38\). For the other direction, apply the bound
+\(12A(k,n)\ge n^3-n-2kn(n+1)\) of~\cite{PL010}. Dividing by
+\(12n^3\) and taking the limit at fixed \(k\) gives \(L_k\ge1/12\).
+\end{proof}
+
+
+\begin{corollary}\label{cor:slow}
+Let \(U(k,n)\) be the minimum of \(I\) over all lists of \(k\)
+permutations of \([n]\), allowing repetitions in a column. If
+\(k=k(n)\ge2\) and \(k=o(\sqrt n)\), then
+\[
+       \frac{U(k,n)}{n^3}-L_k\longrightarrow0,
+       \qquad
+       \frac{A(k,n)}{n^3}-L_k\longrightarrow0.
+\]
+\end{corollary}
+\begin{proof}
+Taking \(N=n\) in the infimum gives \(L_k-k/n\le U(k,n)/n^3\).
+The Latin minimizer is among the admissible lists once \(n\ge k\).
+Thus both ratios lie between the same bounds in Theorem~\ref{thm:limit},
+and the two errors tend to zero.
+\end{proof}
+
+\paragraph{A finite comparison.}
+Take three rows of width four. The table gives the symbols in column
+order and the deviations in pair order \(01,02,03,12,13,23\).
+\[
+\begin{array}{c|c|c}
+ \text{rows} & (D_{xy}-5)_{x<y} & I\\ \hline
+ 0123,\ 0312,\ 2031 & (0,1,0,0,-1,0) & 2\\
+ 0123,\ 3012,\ 2301 & (-2,1,0,0,1,0) & 4
+\end{array}
+\]
+The first list repeats \(0\) in its first column. The second is Latin.
+Of the \(24^3\) lists with named symbols, 576 are Latin. Checking one
+representative per relabeling class gives minima 2 overall and 4
+among Latin rectangles.
+
+\section*{Related work}
+
+The spatial balance problem asks for all the \(D_{xy}\) to agree
+\cite{diaz}. The size of the least possible total discrepancy
+carries information even when perfect balance is impossible.
+Li and Ganesh~\cite[Proposition~6 and Remark~7]{LiGanesh} draw
+independent row permutations and then repair column clashes. Their
+upper coefficient grows on the scale \(\sqrt{k}\).
+In our initial rows the occurrences of one symbol are dependent
+within each group. That dependence lets the folded distances average
+accurately over the group. The variance estimate in
+\eqref{eq:grid-variance} controls how much of the gain survives
+sorting, and supplies the interval estimate for the repair.
+
+Wang, Xiao and Xu~\cite{WangXiaoXu} use Williams transformations
+to maximize the minimum distance in Latin hypercubes. In that language symbols are design points and
+rows are coordinates. A close earlier construction is due to Yuan,
+Yin, Xu and Liu~\cite[Algorithm~1 and Corollary~2]{Yuan}.
+They take the first \(n/2\) columns of a Latin square. Reading each
+design column as the positions in one row gives a Latin rectangle,
+since a design point has distinct entries. At \(n=4\) their modulus
+\(16\) gives the position lists \(0123,1302\), hence exactly the
+displayed rows \(0123,2031\) of our example.
+
+For powers of two \(n\ge4\) and \(n=p-1\) with \(p\ge5\) prime,
+their minimum distance is at least \(n^2/6\). At this height the
+mean is \(n(n+1)/6\). Since total excess equals total deficit, their
+bound already gives \(I\le n^2(n-1)/6\). The new construction covers
+the full range of heights in Theorem~\ref{thm:main}
+at every eligible width.
+
+Li and Ganesh~\cite[Proposition~10]{LiGanesh} proved convergence
+for two rows and gave a formula for the limit in terms of permutons.
+Sampling and ranking at fixed height is familiar in permutation limits. Borga and Lin~\cite[Propositions~2.6--2.7]{BorgaLin}
+use this operation to approximate high-dimensional permutons.
+Section~\ref{sec:limit} compares two finite widths directly. It
+allows repeated draws and bounds the cost of imposing the column
+condition.
+
+For fixed \(k\), the earlier estimate
+\(12I\ge n^3-n-2kn(n+1)\) of~\cite{PL010} gives a stronger leading
+lower constant than Proposition~\ref{prop:cosine}. For two rows,
+\cite{PL011} gives sharper specialized estimates. The distinction is
+visible at \(k=3n/5\) with \(5\mid n\). The right side of the earlier
+inequality is negative, whereas Theorem~\ref{thm:main} gives a
+positive multiple of \(n^3\) from \(n=10\).
+Ma and Zhang~\cite{MaZhang} established the coefficient \(6/\pi^2\)
+in a necessary height bound for perfect balance. The cosine argument
+above uses their direction to quantify the imbalance below this
+ratio.
+
+\paragraph{Concluding remarks.}
+The upper estimate loses a factor \(q^4\) as the available space in
+each bin decreases. The lower coefficient tends to zero as the height
+ratio approaches \(6/\pi^2\). Thus the estimates do not determine the
+order at that ratio. Even at a fixed ratio below it, the best cubic
+coefficient remains a separate question.
+
+\clearpage
+\section*{Verification}
+
+The main statements are in \path{Statement.lean}. For Theorem~\ref{thm:main},
+\path{formal/Cubic.lean} gives the explicit constants using symbol
+positions. See \path{formal/EntryCubic.lean} for the equivalent column
+condition and uniform order on displayed entries. Lean also checks
+attainment, both roundings and the lower bound at the critical floor.
+
+The finite estimates are in \path{formal/FirstRow.lean} and
+\path{formal/Broad.lean}. The formal construction uses finite averages.
+For \eqref{eq:interval-tail} Lean uses integer powers of rationals
+for both crossing directions at \(d=s\) and for overload at
+\(d=128q\). See \path{formal/StripWitness.lean} for Lemma~\ref{lem:assign}.
+
+For Theorem~\ref{thm:limit} see \path{formal/LimitEntries.lean} and
+\path{formal/MedianLimit.lean}, which incorporates the bound
+from~\cite{PL010}. The formal proof replaces one comparison by an
+independent draw to bound a rank. Section~\ref{sec:limit} uses its
+conditional mean. See \path{formal/LimitTracks.lean} for
+Corollary~\ref{cor:slow}.
+
+The examples and historical comparisons are separate.
+\path{verification/examples.py} checks the finite examples,
+including all \(3\times4\) lists up to relabeling.
+
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-heights-v1.0.0}
+\par\smallskip\noindent{\small\hfill\ttfamily\href{\releaseurl}{\releaseurl}\hfill\null\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+Gemini Neon reviewed the mathematics and presentation.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@misc{BorgaLin,
+  author = {Borga, Jacopo and Lin, Andrew},
+  title = {High-dimensional permutons: theory and applications},
+  year = {2025},
+  note = {\href{https://arxiv.org/abs/2412.19730v3}{arXiv:2412.19730v3}}
+}
+
+@inproceedings{diaz,
+  author = {D{\'i}az, Mateo and Le Bras, Ronan and Gomes, Carla P.},
+  title = {In Search of Balance: The Challenge of Generating Balanced {Latin} Rectangles},
+  booktitle = {Integration of {AI} and {OR} Techniques in Constraint Programming},
+  editor = {Salvagnin, Domenico and Lombardi, Michele},
+  series = {Lecture Notes in Computer Science},
+  volume = {10335},
+  pages = {68--76},
+  publisher = {Springer},
+  year = {2017},
+  doi = {10.1007/978-3-319-59776-8_6},
+  note = {\href{https://link.springer.com/chapter/10.1007/978-3-319-59776-8_6}{doi:10.1007/978-3-319-59776-8\_6}. \href{https://www.cs.cornell.edu/gomes/pdf/2017_diaz_cpaior_balance.pdf}{Author-hosted paper}}
+}
+
+@unpublished{LiGanesh,
+  author = {Li, Zhengyu and Ganesh, Vijay},
+  title = {How Unbalanced Must a {Latin} Rectangle Be?},
+  month = nov,
+  year = {2026},
+  note = {\href{https://arxiv.org/abs/2611.06003v1}{arXiv:2611.06003v1}}
+}
+
+@misc{trureturing,
+  author = {{The Omega Institute}},
+  title = {Perfect Balance Forces the {Latin}-Rectangle Dimension Bound},
+  year = {2026},
+  note = {{trureturing}. \href{https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Combinatorics/Latin/PerfectBalanceDimension.html}{Blueprint} and \href{https://github.com/the-omega-institute/trureturing/blob/687878cf845802aba2692eeb304cb960d1306431/D5/S3/Combinatorics/Latin/PerfectBalanceDimension.lean#L22-L75}{pinned Lean source}}
+}
+
+@misc{PL010,
+  author = {Valiyaparampil, Troy},
+  title = {A Uniform Cubic Lower Bound for {Latin} Rectangle Imbalance},
+  year = {2026},
+  note = {Project Lemma 010, \href{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-imbalance-v1.0.4}{version 1.0.4}}
+}
+
+@misc{PL011,
+  author = {Valiyaparampil, Troy},
+  title = {Finite Bounds for Two-Row {Latin} Rectangle Imbalance},
+  year = {2026},
+  note = {Project Lemma 011, \href{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.5}{version 3.0.5}}
+}
+
+@misc{MaZhang,
+  author = {Ma, Haobo and Zhang, Wenlin},
+  title = {A spectral answer to {Li} and {Ganesh}'s row-bound question for perfectly balanced {Latin} rectangles},
+  year = {2026},
+  note = {Version 2. \href{https://doi.org/10.5281/zenodo.24637833}{doi:10.5281/zenodo.24637833}}
+}
+
+@article{WangXiaoXu,
+  author = {Wang, Lin and Xiao, Qian and Xu, Hongquan},
+  title = {Optimal maximin {$L_1$}-distance {Latin} hypercube designs based on good lattice point designs},
+  journal = {The Annals of Statistics},
+  volume = {46},
+  number = {6B},
+  pages = {3741--3766},
+  year = {2018},
+  note = {\mbox{\href{https://doi.org/10.1214/17-AOS1674}{doi:10.1214/17-AOS1674}}}
+}
+
+@article{Williams,
+  author = {Williams, E. J.},
+  title = {Experimental designs balanced for the estimation of residual effects of treatments},
+  journal = {Australian Journal of Scientific Research Series A: Physical Sciences},
+  volume = {2},
+  number = {2},
+  pages = {149--168},
+  year = {1949},
+  note = {\href{https://doi.org/10.1071/CH9490149}{doi:10.1071/CH9490149}}
+}
+
+@article{Yuan,
+  author = {Yuan, Ru and Yin, Yuhao and Xu, Hongquan and Liu, Min-Qian},
+  title = {A construction method for maximin {$L_1$}-distance {Latin} hypercube designs},
+  journal = {Statistica Sinica},
+  volume = {35},
+  number = {1},
+  pages = {249--272},
+  year = {2025},
+  note = {\href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A35n112.pdf}{doi:10.5705/ss.202022.0263}}
+}
+
+
+===== End of source =====
