@@ -9,7 +9,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from proof_inputs import HERE, prepare, require
-from proof_build import build, compiler, verify_build
+from proof_build import build, check_report_parser, compiler, verify_build
 from proof_audit import audit, select
 
 
@@ -22,6 +22,7 @@ def replay(args, out):
     elif os.environ.get("GITHUB_ACTIONS") == "true":
         require(not (Path(os.environ["RUNNER_TEMP"]) / "referee-audit.txt").exists(),
                 "existing referee receipt")
+    check_report_parser()
     formal, all_pins = prepare(out)
     selected = select(formal, all_pins, partial)
     _, pins, _, claims, primary, entries = selected

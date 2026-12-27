@@ -1,6 +1,7 @@
 """Fresh, import-ordered compilation. Each Lean process builds exactly one module."""
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from graphlib import TopologicalSorter
+import hashlib
 import heapq
 import json
 import os
@@ -17,6 +18,25 @@ MIB = 2**20
 LEAN_COMMIT = "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
 FLAGS = ["-j1", "-DwarningAsError=true"]
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+# These 13 modules print 15 types before their axiom reports. Each digest
+# covers all the leading #check lines of one module, joined with a single LF.
+PRINTED_TYPES = {
+    "GapPassArcPlay": "8d3fb4b204a570bb24cd2939041cc7631ff5acf45afc79422275eae257ca17b7",
+    "GapPassBig": "93cc78a1b7973e73dcf71fac6ae191a782cfd037edb803e6dfcfc747ea1c3d33",
+    "GapPassBlock": "25cd147f929cf448c5ca77b5701ec8b0791c0876056af9726ca5c648b3c54ffa",
+    "GapPassFilm": "5fb59306090308070127af08b1f59115fc7e5d0595da79a47d1c8692dbe113a9",
+    "GapPassHome": "b3421d4513699200ccd78386d99e10e406b1e5b1d60a60aa794fd95216e4d80f",
+    "GapPassNestPlay": "a2838b2b943897a78283a6a1c3c680ea7ee729668dfff7fd90fb28ac7c91ad48",
+    "MiddlePass": "904b62f00e5fa6e69754ade5aada99ab1eb0fd7853e43b1c51cdb04618b7896f",
+    "NearLineLaw": "bd39d6783e0001b7b7854e3f6cd154595a80c154fb442dfcbcf63323313c7761",
+    "NearLineMiddlePass": "5fe84b362f59b9b52c90ff82e463968c728276479cf2bc8760a134a5e5342a4f",
+    "RotorFour": "59276828a99403e99e2e44e9a7608e2bbdfc29be7dd96e7e5e5cb7fe6b24ab55",
+    "TinySixEvenRule": "e394179896e03a8e1b9de1e4254ed42c35b15428ece5e2f0a947f15e3eefb363",
+    "TinySixShortOddRule": "3faef2eb78d1083960a40b372db7e01f5bc02ce1d510792016d379f4e095e9df",
+    "WetEnd": "c4f2f3a8f7152dc522a21875f74e78146cdcfb61cf6a999f31cbaf560702b02b"
+}
 
 
 def run(args, cwd, log, expected=0):
@@ -49,11 +69,33 @@ def compiler(lean, objects, pins):
 
 def check_reports(text, count, name):
     lines = text.splitlines()
+    if name in PRINTED_TYPES:
+        prefix = len(lines) - count
+        require(prefix > 0 and hashlib.sha256("\n".join(lines[:prefix]).encode("utf-8")).hexdigest()
+                == PRINTED_TYPES[name], f"{name}: missing or changed #check output\n{text[:1500]}")
+        lines = lines[prefix:]
     require(len(lines) == count, f"{name}: unexpected compiler output\n{text[-1500:]}")
     for line in lines:
         match = re.fullmatch(r"'[^']+' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])", line)
         require(match and (not match[1] or set(match[1].split(", ")) <= AXIOMS),
                 f"{name}: unexpected axiom report {line}")
+
+
+def check_report_parser():
+    # A real, wrapped #check and the two subsequent #print axioms commands.
+    text = ("Interval.Rotor.SixShortOdd.exactOpening {a : Nat} (low : 15 ≤ a) (par : a % 2 = 1) (x : Nat) :\n"
+            "  JournalSix.opening a 6 x ↔ x = 11 * a - 8\n"
+            "'Interval.Rotor.SixShortOdd.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+            "'Interval.Rotor.SixShortOdd.exactOpening' depends on axioms: [propext, Classical.choice, Quot.sound]\n")
+    name = "TinySixShortOddRule"
+    check_reports(text, 2, name)
+    for bad in (text.replace("11 * a - 8", "11 * a - 7"), text.split("\n", 2)[2],
+                text.replace("propext", "admitted", 1), text + "extra message\n"):
+        try:
+            check_reports(bad, 2, name)
+        except ValueError:
+            continue
+        raise ValueError("accepted a changed compiler report")
 
 
 def compile_one(cmd, formal, objects, logs, name, row, heavy):
