@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from subprocess import CompletedProcess
 import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -9,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "formal"))
 import ci_groups as ci
 from proof_inputs import closure, graph, inventory, require
-from proof_build import headroom, heavy_module
+from proof_build import LARGE_REDUCTIONS, build, headroom, heavy_module
 
 
 def reject(label, check, diagnostic):
@@ -32,13 +33,22 @@ def plans():
     require(len(restored) == 3079 and len(needed & restored) == 3064,
             "coverage must include the fifteen parents outside the final compilation path")
     require(restored | parts["join"].keys() == all_pins.keys(), "group partition")
-    for group, count in (("tables", 7), ("six", 96), ("join", 44)):
+    for group, count in (("tables", 49), ("six", 136), ("join", 104)):
         imported = restored if group == "join" else set()
         inputs = all_pins if imported else parts[group]
         first = ci.early_inputs(group, inputs, imported)
         require(len(first) == len(imported) + count and imported <= first.keys()
                 and closure(deps, first) == first.keys(), "early import coverage")
         require(set(ci.EARLY[group]) <= first.keys() - imported, "missing early compile")
+    steps = {n for n in all_pins if n.startswith("CCoveStep")}
+    require(len(steps) == 53 and "CCoveStep23" in ci.EARLY["tables"], "missing table steps")
+    solo = steps | LARGE_REDUCTIONS
+    require(solo <= all_pins.keys() and all(heavy_module(all_pins, deps, {}, n) for n in solo),
+            "missing or parallel large reduction")
+    require([len(solo & parts[g].keys()) for g in ("tables", "six", "join")] == [108, 8, 11],
+            "large reduction assignment")
+    require({"WCapeT142", "WCrestT66"} <= solo.intersection(ci.EARLY["tables"]),
+            "late wide-table stress check")
     require(len(closure(deps, ["ReadSix"])) == 1050, "large import control")
     for name in ("EightJetKeys", "TinyEightHeadLedger", "TinyEightPortSpec"):
         require(all(set(deps[name]) & parts[g].keys() for g in ("six", "tables")),
@@ -48,6 +58,62 @@ def plans():
     imported = {"Parent": 512 * 2**20 + 1}
     require(heavy_module(small, {"Child": ["Parent"], "Parent": []}, imported, "Child")
             and not heavy_module(small, {"Child": []}, imported, "Child"), "lost heavy ancestry")
+
+
+def kernel_limit(tmp, fault):
+    """A dependency must wait for a fresh clean compile after a memory error."""
+    root = tmp / fault
+    root.mkdir()
+    objects = root / "objects"
+    objects.mkdir()
+    pins = {}
+    for name, imports in (("Base", []), ("First", ["Base"]), ("Peer", ["Base"]),
+                          ("Next", ["First"])):
+        src = root / (name + ".lean")
+        src.write_text(name, encoding="utf-8")
+        pins[name] = dict(imports=imports, sha256=ci.file_hash(src), reports=1, bytes=len(name))
+    base = objects / "Base.olean"
+    base.write_bytes(b"Base")
+    restored = {"Base": ci.file_hash(base)}
+    calls = []
+    failed = b"First.lean:18:8: error: (kernel) excessive memory consumption detected\n"
+
+    def process(args, cwd, **kwargs):
+        name = args[-1].stem
+        target = cwd / args[-2]
+        calls.append((name, args[1]))
+        if len(calls) == 1 or fault == "again":
+            if fault == "partial":
+                target.write_bytes(b"unverified")
+            if fault == "changed":
+                args[-1].write_bytes(b"changed")
+            message = b"type mismatch" if fault == "ordinary" else failed
+            return CompletedProcess(args, 1, message)
+        if name == "Next":
+            require((objects / "First.olean").read_bytes() == b"First", "early import")
+        target.write_bytes(name.encode())
+        report = b"'ok' depends on axioms: [propext]\n"
+        if fault == "axiom":
+            report = report.replace(b"propext", b"sorryAx")
+        return CompletedProcess(args, 0, report)
+
+    with patch.object(sys, "platform", "linux"), patch("proof_build.subprocess.run", process):
+        try:
+            hashes = build(["lean"], root, objects, root, pins, 1, restored=restored)
+        finally:
+            if fault != "pass":
+                if fault in {"again", "partial"}:
+                    require((root / "compile/First.terminal.memory.log").read_bytes() == failed,
+                            "lost terminal memory failure")
+                attempts = 2 if fault in {"again", "axiom"} else 1
+                require(len(calls) == attempts and not (root / "objects.json").exists(),
+                        "wrong retry count or premature manifest")
+    require(calls == [("First", "-M6144"), ("First", "-M12288"),
+                      ("Next", "-M6144"), ("Peer", "-M12288")],
+            "retry or release order")
+    require((root / "compile/First.memory.log").read_bytes() == failed, "lost memory failure")
+    require(all(hashes[n] == ci.file_hash(objects / (n + ".olean")) for n in pins),
+            "bad recovered manifest")
 
 
 def fixture(tmp):
@@ -121,4 +187,9 @@ if __name__ == "__main__":
     plans()
     with TemporaryDirectory() as directory, patch.dict(os.environ, GITHUB_RUN_ATTEMPT="2"):
         fixture(Path(directory))
+        kernel_limit(Path(directory), "pass")
+        for fault, why in (("again", "Lean memory limit"), ("partial", "Lean memory limit"),
+                           ("ordinary", "type mismatch"), ("changed", "changed source"),
+                           ("axiom", "unexpected axiom")):
+            reject(fault, lambda: kernel_limit(Path(directory), fault), why)
     print("Partition and artifact controls passed.")

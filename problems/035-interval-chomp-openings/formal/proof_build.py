@@ -40,11 +40,17 @@ PRINTED_TYPES = {
 }
 
 
+class KernelMemoryLimit(ValueError):
+    """A failed compiler process hit Lean's resident memory limit."""
+
+
 def run(args, cwd, log, expected=0):
     job = subprocess.run(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          timeout=1800)
     log.write_bytes(job.stdout)
     text = job.stdout.decode("utf-8").replace("\r\n", "\n")
+    if expected == 0 and job.returncode == 1 and "(kernel) excessive memory consumption detected" in text:
+        raise KernelMemoryLimit(f"{log.name}: Lean memory limit\n{text[-4000:]}")
     require(job.returncode == expected,
             f"{log.name}: exit {job.returncode}, expected {expected}\n{text[-4000:]}")
     return text
@@ -107,7 +113,7 @@ def compile_one(cmd, formal, objects, logs, name, row, heavy):
     start = time.monotonic()
     # The hosted Linux compiler has a higher resident baseline than on Windows.
     # Its two light slots together have the same ceiling as one serial audit.
-    limit = (10240 if heavy else 6144) if sys.platform == "linux" else (6144 if heavy else 3072)
+    limit = (12288 if heavy else 6144) if sys.platform == "linux" else (6144 if heavy else 3072)
     text = run([*cmd, f"-M{limit}", "-R", formal, "-o", obj.name, src], objects,
                logs / (name + ".log"))
     check_reports(text, row["reports"], name)
@@ -125,8 +131,26 @@ def next_order(deps):
     return height
 
 
+# These reductions can use much more memory than their short source and
+# import lists suggest. The wide tables shift entire transition integers.
+LARGE_REDUCTIONS = {
+    *(f"CFanStep{i}" for i in (18, 19, 29, 30, 31, 40, 41)),
+    *(f"WCapeT{i}" for a in (5, 35, 65, 89, 113, 142, 172, 198, 223)
+      for i in range(a, a + 4)),
+    *(f"WCrestT{i}" for i in (2, 16, 30, 42, 53, 66, 80, 93, 105)),
+    "WCapeV26g0", "WCrestV24g0", "WPeakT245",
+    "Eight29Proof148", "TinyFiveSevenV0403S1", "TinyNineV0403S4", "TinyNineV0607S5",
+    "WeftDomain01", "TinySixShortOddRun19", "Narrow", "StrandWeave",
+    "CFanFlagC", "CFanFlagD", "EightQuietRearFirst", "EightQuietRearLater",
+    "EightHeadRiverEast1", "EightHeadRiverEast2", "EightHeadRiverWest1",
+    "EightHeadRiverWest2", "WBaySort", "WPeakSort", "CCoveSort",
+}
+
+
 def heavy_module(pins, deps, sizes, n):
-    if pins[n]["bytes"] > MIB:
+    # Repeated kernel reductions on a single large integer can dominate
+    # source and import sizes. CCoveStep23 exhausted 6 GiB on Linux.
+    if n.startswith("CCoveStep") or n in LARGE_REDUCTIONS or pins[n]["bytes"] > MIB:
         return True
     imported = sum(sizes[d] for d in closure(deps, deps[n]))
     return imported > 512*MIB
@@ -160,7 +184,7 @@ def build(cmd, formal, objects, out, pins, jobs, *, restored=None):
                for n, parents in deps.items() if n not in hashes}
     sorter = TopologicalSorter(pending)
     sorter.prepare()
-    light, heavy, active = [], [], {}
+    light, heavy, active, retry = [], [], {}, []
     sizes = {n: (objects / (n + ".olean")).stat().st_size for n in hashes}
     logs = out / "compile"
     logs.mkdir()
@@ -173,19 +197,43 @@ def build(cmd, formal, objects, out, pins, jobs, *, restored=None):
             for n in sorter.get_ready():
                 queue = heavy if heavy_module(pins, deps, sizes, n) else light
                 heapq.heappush(queue, (-height[n], n))
-            while (light or heavy) and len(active) < jobs:
-                if active and (any(is_heavy for _, is_heavy in active.values()) or
-                               not light or not headroom()):
+            while (light or heavy or retry) and len(active) < jobs:
+                if active and (retry or any(is_heavy for _, is_heavy in active.values())
+                               or not light or not headroom()):
                     break
-                single = bool(heavy and not active and (not light or heavy[0] < light[0]))
-                _, n = heapq.heappop(heavy if single else light)
+                if retry:
+                    n, single = retry.pop(), True
+                else:
+                    single = bool(heavy and not active and (not light or heavy[0] < light[0]))
+                    _, n = heapq.heappop(heavy if single else light)
                 future = pool.submit(compile_one, cmd, formal, objects, logs, n, pins[n], single)
                 active[future] = (n, single)
             require(active, "dependency scheduler stalled")
             done, _ = wait(active, return_when=FIRST_COMPLETED)
             for future in done:
                 n, single = active.pop(future)
-                hashes[n], sizes[n], seconds = future.result()
+                try:
+                    hashes[n], sizes[n], seconds = future.result()
+                except KernelMemoryLimit:
+                    # Never mark a failed module done or import any of its output.
+                    # One fresh exclusive process must pass every ordinary check.
+                    failure = logs / (n + ".log")
+                    if sys.platform != "linux" or single or any(objects.glob(n + ".olean*")):
+                        failure.rename(logs / (n + ".terminal.memory.log"))
+                        raise
+                    failure.rename(logs / (n + ".memory.log"))
+                    print(f"{n} reached the light memory limit. Rebuilding alone.", flush=True)
+                    retry.append(n)
+                    # Identical direct imports become ready together. Move the
+                    # unscheduled siblings to the exclusive queue as well.
+                    if deps[n]:
+                        same = [e for e in light if set(deps[e[1]]) == set(deps[n])]
+                        if same:
+                            light = list(set(light) - set(same))
+                            heapq.heapify(light)
+                            for entry in same:
+                                heapq.heappush(heavy, entry)
+                    continue
                 proof_count += pins[n]["reports"]
                 sorter.done(n)
                 mode = "alone" if single else "light"

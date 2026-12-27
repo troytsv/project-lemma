@@ -14,8 +14,16 @@ COUNTS = {"tables": 1070, "six": 2009, "join": 3318}
 RECORD = "group.json"
 
 # Real tasks in the proof. Run these as soon as their prerequisites permit.
-EARLY = {"tables": ("CCoveData",), "six": ("TinyNineV0607Data", "TinySixShortOddRule"),
-         "join": ("ReadSix", "EightJetKeys", "TinyEightHeadLedger", "TinyEightPortSpec")}
+EARLY = {
+    "tables": ("CCoveData", "CCoveStep23", "CCoveStep32", "CCoveStep41", "CCoveStep50",
+               "CFanStep30", "WCapeT27", "WCrestT97", "WPeakT176", "WBayT53",
+               "WCapeT142", "WCrestT66", "WCapeT5", "WCapeV26g0", "WCrestV24g0", "WPeakT245"),
+    "six": ("TinyNineV0607Data", "TinySixShortOddRule", "Eight29Proof148",
+            "TinyNineV0403S4", "TinyNineV0607S5", "TinyFiveSevenV0403S1",
+            "WeftDomain01", "Narrow", "StrandWeave"),
+    "join": ("ReadSix", "EightJetKeys", "TinyEightHeadLedger", "TinyEightPortSpec",
+             "EightQuietRearFirst", "WBaySort", "CFanFlagC", "EightHeadRiverEast1"),
+}
 
 
 def early_inputs(group, pins, restored):
