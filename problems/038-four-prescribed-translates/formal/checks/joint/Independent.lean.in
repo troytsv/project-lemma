@@ -1,0 +1,52 @@
+import JointStability
+namespace JoinedRaw
+
+universe u
+
+def Expands : Prop :=
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    4 ≤ T.card →
+    (¬ ∃ t a b : G, T = {t, t + a, t + b, t + a + b} ∧
+      (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a + a + a = 0 ∧ b + b + b = 0)) →
+    49 * S.card ≤ 24 * ((S ×ˢ T).image fun p => p.1 + p.2).card
+
+def Remainder : Prop :=
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    4 ≤ T.card →
+    24 * (((S ×ˢ T).image fun p => p.1 + p.2).card - 2 * S.card) < S.card →
+    T.card = 4 ∧
+    ∃ t a b : G, T = {t, t + a, t + b, t + a + b} ∧
+      (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a + a + a = 0 ∧ b + b + b = 0) ∧
+      ∃ R : Finset G, R ⊆ S ∧ R.Nonempty ∧
+        S.card - R.card ≤ 4 * (((S ×ˢ T).image fun p => p.1 + p.2).card - 2 * S.card) ∧
+        ((R ×ˢ T).image fun p => p.1 + p.2).card = 2 * R.card ∧
+        (∀ U : Finset G, U ⊆ S →
+          ((U ×ˢ T).image fun p => p.1 + p.2).card = 2 * U.card → U ⊆ R) ∧
+        (∀ x ∈ R, ∃ z : G,
+          (x - z = a ∨ x - z = -a ∨ x - z = b ∨ x - z = -b) ∧
+          ∀ y : G,
+            (y - z = 0 ∨ (y - z = a ∨ y - z = -a ∨ y - z = b ∨ y - z = -b) ∨
+              y - z = a + b ∨ y - z = a - b ∨ y - z = -a + b ∨ y - z = -a - b) →
+            (y ∈ R ↔ y - z = a ∨ y - z = -a ∨ y - z = b ∨ y - z = -b)) ∧
+        (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,
+          (x + z - (y + y) = 0 ∨
+            (x + z - (y + y) = a ∨ x + z - (y + y) = -a ∨
+             x + z - (y + y) = b ∨ x + z - (y + y) = -b) ∨
+            x + z - (y + y) = a + b ∨ x + z - (y + y) = a - b ∨
+            x + z - (y + y) = -a + b ∨ x + z - (y + y) = -a - b) →
+          (x - y = 0 ∨ (x - y = a ∨ x - y = -a ∨ x - y = b ∨ x - y = -b) ∨
+            x - y = a + b ∨ x - y = a - b ∨ x - y = -a + b ∨ x - y = -a - b) ∧
+          (y - z = 0 ∨ (y - z = a ∨ y - z = -a ∨ y - z = b ∨ y - z = -b) ∨
+            y - z = a + b ∨ y - z = a - b ∨ y - z = -a + b ∨ y - z = -a - b))
+
+end JoinedRaw
+
+universe v
+example : JoinedRaw.Expands.{v} := @AbelianFour.Stability.Joint.expansion.{v}
+example : JoinedRaw.Remainder.{v} := @AbelianFour.Stability.Joint.stability.{v}
+#print axioms JoinedRaw.Expands
+#print axioms JoinedRaw.Remainder

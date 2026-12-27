@@ -1,0 +1,358 @@
+{
+  "imports": [
+    "AbelianClaims",
+    "AbelianWitness",
+    "GridCases",
+    "FourFibresLiteral",
+    "FourClaims",
+    "FourTrap",
+    "StableClaims",
+    "StableLiteral",
+    "PlaneCases",
+    "StableFibreKeep",
+    "StableFive",
+    "StableFibreFault",
+    "StableFibreLiteral",
+    "StableFiveLiteral",
+    "StableFiveEndpoint",
+    "JointClaims",
+    "RecClaims"
+  ],
+  "claims": [
+    {
+      "id": "triple-sum-bound",
+      "theorem": "AbelianTriple.Checked.sum_bound",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →\n  T.card = 3 →\n  2 * S.card ≤ ((S ×ˢ T).image fun p => p.1 + p.2).card"
+    },
+    {
+      "id": "triple-integer-specialization",
+      "theorem": "AbelianTriple.integer_sum",
+      "type": "∀ S T : Finset ℤ, (∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, i+k=2*j → i=j) → (∀ i ∈ T, ∀ j ∈ T, ∀ k ∈ T, i+k=2*j → i=j) → T.card = 3 → 2*S.card ≤ ((S ×ˢ T).image fun xy => xy.1+xy.2).card"
+    },
+    {
+      "id": "triple-connected-excess",
+      "theorem": "AbelianTriple.Checked.connected_excess",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →\n  T.card = 3 →\n  (S.Nonempty ∧ ∀ A ⊆ S, A.Nonempty → A ≠ S → ¬ Disjoint ((A ×ˢ T).image fun p => p.1 + p.2) (((S \\ A) ×ˢ T).image fun p => p.1 + p.2)) →\n  (((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card ∨ ((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + 1) ∧\n  (((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + 1 ↔ ∀ B ⊆ S, B.Nonempty → ∃ x ∈ B, (((( {x} : Finset G) ×ˢ T).image fun p => p.1 + p.2) ∩ (((B.erase x) ×ˢ T).image fun p => p.1 + p.2)).card ≤ 1)"
+    },
+    {
+      "id": "triple-tree-count",
+      "theorem": "AbelianTriple.Checked.tree_count",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →\n  T.card = 3 →\n  ∃ F : Finset (Finset G),\n  (∀ C : Finset G, C ∈ F ↔ C ⊆ S ∧ (C.Nonempty ∧ ∀ A ⊆ C, A.Nonempty → A ≠ C → ¬ Disjoint ((A ×ˢ T).image fun p => p.1 + p.2) (((C \\ A) ×ˢ T).image fun p => p.1 + p.2)) ∧\n    Disjoint ((C ×ˢ T).image fun p => p.1 + p.2) (((S \\ C) ×ˢ T).image fun p => p.1 + p.2) ∧\n    (∀ B ⊆ C, B.Nonempty → ∃ x ∈ B, (((( {x} : Finset G) ×ˢ T).image fun p => p.1 + p.2) ∩ (((B.erase x) ×ˢ T).image fun p => p.1 + p.2)).card ≤ 1)) ∧\n  ((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + F.card"
+    },
+    {
+      "id": "triple-two-representatives",
+      "theorem": "AbelianTriple.Checked.two_representatives",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →\n  T.card = 3 →\n  ∃ f : {x // x ∈ S} × Fin 2 → G, Function.Injective f ∧\n    ∀ z, ∃ t ∈ T, f z = z.1.val + t"
+    },
+    {
+      "id": "triple-cyclic-equality",
+      "theorem": "AbelianTriple.cyclic_equality",
+      "type": "let S : Finset (ZMod 8) := {0,1,3};\nS.card = 3 ∧ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) ∧ ((S ×ˢ S).image fun p => p.1 + p.2) = {0,1,2,3,4,6} ∧ ((S ×ˢ S).image fun p => p.1 + p.2).card = 6"
+    },
+    {
+      "id": "triple-weak-fails",
+      "theorem": "AbelianTriple.weak_fails",
+      "type": "let S : Finset (ZMod 2 × ZMod 2) := {(0,0),(1,0),(0,1)};\nS.card = 3 ∧ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = z) ∧ ¬ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) ∧ ((S ×ˢ S).image fun p => p.1 + p.2).card = 4"
+    },
+    {
+      "id": "triple-ternary-equality",
+      "theorem": "AbelianTriple.ternary_equality",
+      "type": "let S : Finset (ZMod 3 × ZMod 3) := {(1,0),(2,0),(0,1),(0,2)};\nlet T : Finset (ZMod 3 × ZMod 3) := {(0,0),(1,0),(0,1)};\nS.card = 4 ∧ T.card = 3 ∧ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) ∧\n((S ×ˢ T).image fun p => p.1 + p.2).card = 8 ∧\nlet a : ZMod 3 × ZMod 3 := (1,0); let b : ZMod 3 × ZMod 3 := (2,0);\nlet c : ZMod 3 × ZMod 3 := (0,1); let d : ZMod 3 × ZMod 3 := (0,2);\na + a = b ∧ c + c = d ∧ a + c = c + a ∧ b + a = d + c"
+    },
+    {
+      "id": "triple-no-integer-model",
+      "theorem": "AbelianTriple.columns_collapse",
+      "type": "∀ a b c d p q : ℤ, a+p=b → c+q=d → a+q=c+p → b+p=d+q → p=q"
+    },
+    {
+      "id": "grid-grid",
+      "theorem": "AbelianFour.GridChecks.checked",
+      "type": "∀ (G : Type) [AddCommGroup G] (S : Finset G) (a b : G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) →\n  (∃ x, x ∈ S) → a ≠ 0 → b ≠ 0 → a ≠ b → a ≠ -b →\n  a+a ≠ 0 → b+b ≠ 0 →\n  (∀ x : G, ((x ∈ S ↔ x+a ∈ S) ↔ (x+b ∈ S ↔ x+a+b ∈ S))) →\n  AbelianFour.Plane a b ∧\n  (∀ x ∈ S, ∃ z : G, (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧\n    ∀ y : G,\n    (y-z = 0 ∨ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b) ∨\n       y-z = a+b ∨ y-z = a-b ∨ y-z = -a+b ∨ y-z = -a-b) →\n    (y ∈ S ↔ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b)))"
+    },
+    {
+      "id": "grid-two-torsion",
+      "theorem": "AbelianFour.GridChecks.four",
+      "type": "let S : Finset (ZMod 4) := {0,1}\nlet a : ZMod 4 := 1\nlet b : ZMod 4 := 2\nlet T : Finset (ZMod 4) := {0,1,2,3}\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧ (∃ x, x ∈ S) ∧ T.card = 4 ∧\na ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ b ≠ -a ∧ a+a ≠ 0 ∧ b+b = 0 ∧\n(∀ x, ((x ∈ S ↔ x+a ∈ S) ↔ (x+b ∈ S ↔ x+a+b ∈ S))) ∧\n(∀ x, ((x ∈ S ↔ x+b ∈ S) ↔ (x+a ∈ S ↔ x+b+a ∈ S))) ∧\na+a+a ≠ 0 ∧ b+b+b ≠ 0 ∧\n((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card ∧\n¬ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z)"
+    },
+    {
+      "id": "grid-occupied-line",
+      "theorem": "AbelianFour.GridChecks.line",
+      "type": "let S : Finset (ZMod 3 × ZMod 4) := {(0,0),(1,0),(2,0)}\nlet a : ZMod 3 × ZMod 4 := (1,0)\nlet b : ZMod 3 × ZMod 4 := (0,1)\nlet T : Finset (ZMod 3 × ZMod 4) := {(0,0),(1,0),(0,1),(1,1)}\n¬ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n(∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ (∃ x, x ∈ S) ∧ T.card = 4 ∧\na ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a ≠ 0 ∧ b+b ≠ 0 ∧\n(∀ x, ((x ∈ S ↔ x+a ∈ S) ↔ (x+b ∈ S ↔ x+a+b ∈ S))) ∧\nb+b+b ≠ 0 ∧ ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card"
+    },
+    {
+      "id": "grid-product",
+      "theorem": "AbelianFour.GridChecks.eighteen",
+      "type": "let S : Finset (ZMod 3 × ZMod 3 × ZMod 2) := {(2,1,1),(0,1,1),(1,2,1),(1,0,1)}\nlet a : ZMod 3 × ZMod 3 × ZMod 2 := (1,0,0)\nlet b : ZMod 3 × ZMod 3 × ZMod 2 := (0,1,0)\nlet T : Finset (ZMod 3 × ZMod 3 × ZMod 2) := {(1,1,1),(2,1,1),(1,2,1),(2,2,1)}\nS.card = 4 ∧ T.card = 4 ∧\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n(∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ (∃ x, x ∈ S) ∧\na ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a ≠ 0 ∧ b+b ≠ 0 ∧\n(∀ x, ((x ∈ S ↔ x+a ∈ S) ↔ (x+b ∈ S ↔ x+a+b ∈ S))) ∧\n((S ×ˢ T).image fun p => p.1+p.2).card = 8 ∧ (1,1,0) ∉ ((S ×ˢ T).image fun p => p.1+p.2)"
+    },
+    {
+      "id": "grid-live",
+      "theorem": "AbelianFour.GridChecks.live",
+      "type": "let S : Finset (ZMod 3 × ZMod 3 × ZMod 2) := {(2,1,1),(0,1,1),(1,2,1),(1,0,1)}\nlet a : ZMod 3 × ZMod 3 × ZMod 2 := (1,0,0)\nlet b : ZMod 3 × ZMod 3 × ZMod 2 := (0,1,0)\nAbelianFour.Plane a b ∧\n  (∀ x ∈ S, ∃ z : ZMod 3 × ZMod 3 × ZMod 2, (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧\n    ∀ y : ZMod 3 × ZMod 3 × ZMod 2,\n    (y-z = 0 ∨ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b) ∨\n       y-z = a+b ∨ y-z = a-b ∨ y-z = -a+b ∨ y-z = -a-b) →\n    (y ∈ S ↔ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b)))"
+    },
+    {
+      "id": "equality-equality",
+      "theorem": "AbelianFour.Checked.equality",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  S.Nonempty →\n  (((∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n   (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ T.card = 4 ∧ ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card) ↔\n  ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ AbelianFour.Plane a b ∧\n  (let inside := fun v : G =>\n    v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n    v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n  (∀ x ∈ S, ∃ z : G,\n    (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧\n    ∀ y : G, inside (y-z) → (y ∈ S ↔ y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b)) ∧\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, inside (x+z-(y+y)) → inside (x-y) ∧ inside (y-z))))"
+    },
+    {
+      "id": "equality-full-classification",
+      "theorem": "AbelianFour.Checked.physical_equality",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n    S.Nonempty → T.card = 4 →\n    (((∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ ((S ×ˢ T).image fun p => p.1+p.2).card = 2 * S.card) ↔\n      ∃ t a b : G,\n        T = {t, t+a, t+b, t+a+b} ∧\n        (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0) ∧\n        (let inside := fun v : G =>\n           v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n           v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n         (∀ x ∈ S, ∃ z : G,\n           (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧\n           ∀ y : G, inside (y-z) →\n             (y ∈ S ↔ y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b)) ∧\n         (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, inside (x+z-(y+y)) →\n           inside (x-y) ∧ inside (y-z))))"
+    },
+    {
+      "id": "equality-all-centers",
+      "theorem": "AbelianFour.Checked.parametrization",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (S.Nonempty ∧ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n   (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ T.card = 4 ∧ ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card) ↔\n  ∃ (t a b : G) (Z : Finset G), T = {t,t+a,t+b,t+a+b} ∧ AbelianFour.Plane a b ∧ Z.Nonempty ∧\n  (let inside := fun v : G =>\n    v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n    v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n  (∀ x ∈ Z, ∀ y ∈ Z, inside (x-y) → x = y) ∧ (let H := AddSubgroup.closure ({a,b} : Set G)\n  let Q : Finset (G ⧸ H) := by classical exact Z.image (QuotientAddGroup.mk' H)\n  (∀ x ∈ Q, ∀ y ∈ Q, ∀ z ∈ Q, x+z = y+y → x = y ∧ y = z)) ∧ S = Z.biUnion fun z => {z+a,z-a,z+b,z-b})"
+    },
+    {
+      "id": "equality-construct",
+      "theorem": "AbelianFour.Checked.construction",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (Z : Finset G) (t a b : G),\n    Z.Nonempty →\n    (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0) →\n    let inside := fun v : G =>\n      v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n      v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n    (∀ x ∈ Z, ∀ y ∈ Z, inside (x-y) → x = y) →\n    (∀ x ∈ Z, ∀ y ∈ Z, ∀ z ∈ Z, inside (x+z-(y+y)) →\n      inside (x-y) ∧ inside (y-z)) →\n    let S : Finset G := Z.biUnion fun z => {z+a, z-a, z+b, z-b}\n    let T : Finset G := {t, t+a, t+b, t+a+b}\n    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ T.card = 4 ∧ S.card = 4 * Z.card ∧\n      ((S ×ˢ T).image fun p => p.1+p.2).card = 2 * S.card"
+    },
+    {
+      "id": "equality-change-centers",
+      "theorem": "AbelianFour.Checked.choose_centers",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (Z : Finset G) (t a b : G),\n  AbelianFour.Plane a b →\n  let inside := fun v : G =>\n    v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n    v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n  (∀ x ∈ Z, ∀ y ∈ Z, inside (x-y) → x = y) → ∀ c : G → G, (∀ x ∈ Z, inside (c x-x)) →\n  let R : Finset G := (Z.image c).biUnion fun z => {z+a,z-a,z+b,z-b}\n  let T : Finset G := {t,t+a,t+b,t+a+b}\n  ((∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R, x+z = y+y → x = y ∧ y = z) ↔ (∀ x ∈ Z, ∀ y ∈ Z, ∀ z ∈ Z, inside (x+z-(y+y)) → inside (x-y) ∧ inside (y-z))) ∧ R.card = 4*Z.card ∧ ((R ×ˢ T).image fun p => p.1+p.2).card = 8*Z.card"
+    },
+    {
+      "id": "equality-same-cosets",
+      "theorem": "AbelianFour.Checked.occupied_iff",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (Z : Finset G) (a b : G), AbelianFour.Plane a b →\n  let inside := fun v : G =>\n    v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n    v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n  ∀ c : G → G, (∀ x ∈ Z, inside (c x-x)) → ∀ u : G,\n  let R : Finset G := (Z.image c).biUnion fun z => {z+a,z-a,z+b,z-b}\n  (∃ y ∈ R, inside (u-y)) ↔ ∃ x ∈ Z, inside (u-x)"
+    },
+    {
+      "id": "equality-nine-points",
+      "theorem": "AbelianFour.Checked.order_nine",
+      "type": "∀ (G : Type) [AddCommGroup G] (a b : G), AbelianFour.Plane a b →\n  ∃ K : Finset G, K.card = 9 ∧ ∀ x, x ∈ K ↔ x ∈ AddSubgroup.closure ({a,b} : Set G)"
+    },
+    {
+      "id": "equality-actual-quotient",
+      "theorem": "AbelianFour.Checked.actual_quotient",
+      "type": "∀ (G : Type) [AddCommGroup G] (a b : G) (S : Finset G), AbelianFour.Plane a b →\n  let inside := fun v : G =>\n    v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n    v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n  (∀ x ∈ S, ∃ z : G,\n    (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧\n    ∀ y : G, inside (y-z) → (y ∈ S ↔ y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b)) → ((∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ↔\n  (let H := AddSubgroup.closure ({a,b} : Set G)\n  let Q : Finset (G ⧸ H) := by classical exact S.image (QuotientAddGroup.mk' H)\n  (∀ x ∈ Q, ∀ y ∈ Q, ∀ z ∈ Q, x+z = y+y → x = y ∧ y = z)))"
+    },
+    {
+      "id": "equality-two-representations",
+      "theorem": "AbelianFour.Checked.pair_count",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) → T.card = 4 → ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card →\n  ∀ z ∈ ((S ×ˢ T).image fun p => p.1+p.2), ((S ×ˢ T).filter fun p => p.1+p.2 = z).card = 2"
+    },
+    {
+      "id": "equality-five-shifts",
+      "theorem": "AbelianFour.Checked.above_four",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) → S.Nonempty → 5 ≤ T.card → 2*S.card < ((S ×ˢ T).image fun p => p.1+p.2).card"
+    },
+    {
+      "id": "equality-eight-sums",
+      "theorem": "AbelianFour.Literal.eight_sums",
+      "type": "let S : Finset (ZMod 3 × ZMod 3) := {(0,0),(0,1),(1,0),(1,1)}\nlet T : Finset (ZMod 3 × ZMod 3) := {(0,0),(0,1),(1,2),(2,2)}\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n   (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ S.card = 4 ∧ T.card = 4 ∧\n((S ×ˢ T).image fun p => p.1+p.2) = {(0,0),(0,1),(0,2),(1,0),(1,1),(1,2),(2,0),(2,2)} ∧\n((S ×ˢ T).image fun p => p.1+p.2).card = 8 ∧ ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card"
+    },
+    {
+      "id": "equality-nine-sums",
+      "theorem": "AbelianFour.Literal.nine_sums",
+      "type": "let S : Finset (ZMod 3 × ZMod 3) := {(0,0),(0,1),(1,0),(1,1)}\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧ S.card = 4 ∧\n((S ×ˢ S).image fun p => p.1+p.2) = {(0,0),(0,1),(0,2),(1,0),(1,1),(1,2),(2,0),(2,1),(2,2)} ∧\n((S ×ˢ S).image fun p => p.1+p.2).card = 9 ∧ ((S ×ˢ S).image fun p => p.1+p.2).card ≠ 2*S.card"
+    },
+    {
+      "id": "equality-bad-quotient",
+      "theorem": "AbelianFour.Literal.center_trap",
+      "type": "let a : (ZMod 6 × ZMod 3) := (2,0)\nlet b : (ZMod 6 × ZMod 3) := (0,1)\nlet Z : Finset (ZMod 6 × ZMod 3) := {0,(1,0)}\nlet S : Finset (ZMod 6 × ZMod 3) := Z.biUnion fun z => {z+a,z-a,z+b,z-b}\nlet T : Finset (ZMod 6 × ZMod 3) := {0,0+a,0+b,0+a+b}\nlet inside := fun v : (ZMod 6 × ZMod 3) =>\n    v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨\n    v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;\n  (∀ x ∈ Z, ∀ y ∈ Z, ∀ z ∈ Z, x+z = y+y → x = y ∧ y = z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧ Z.card = 2 ∧\n  (∀ x ∈ Z, ∀ y ∈ Z, inside (x-y) → x = y) ∧ ¬ (∀ x ∈ Z, ∀ y ∈ Z, ∀ z ∈ Z, inside (x+z-(y+y)) → inside (x-y) ∧ inside (y-z)) ∧ S.card = 8 ∧ T.card = 4 ∧ ((S ×ˢ T).image fun p => p.1+p.2).card = 16 ∧\n  (2,0) ∈ S ∧ (5,0) ∈ S ∧ ((2,0) : (ZMod 6 × ZMod 3)) + (2,0) = ((5,0) : (ZMod 6 × ZMod 3)) + (5,0) ∧\n  ¬ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z)"
+    },
+    {
+      "id": "charges-uniform-floor",
+      "theorem": "AbelianFour.Stability.Checked.uniform_floor",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  2*S.card ≤ ((S ×ˢ T).image fun r => r.1+r.2).card"
+    },
+    {
+      "id": "charges-multiplicities",
+      "theorem": "AbelianFour.Stability.Checked.multiplicities",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 1).card ≤ 4*(((S ×ˢ T).image fun r => r.1+r.2).card - 2*S.card) ∧\n  (((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 3).card ≤ 2*(((S ×ˢ T).image fun r => r.1+r.2).card - 2*S.card)"
+    },
+    {
+      "id": "charges-odd-counts",
+      "theorem": "AbelianFour.Stability.Checked.odd_counts",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 1).card +\n  (((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 3).card ≤ 6*(((S ×ˢ T).image fun r => r.1+r.2).card - 2*S.card)"
+    },
+    {
+      "id": "charges-all-charges",
+      "theorem": "AbelianFour.Stability.Checked.all_charges",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (∀ i ∈ T, ∀ j ∈ T, ∀ k ∈ T, ∀ l ∈ T, i ≠ j → i-j=k-l → i=k ∧ j=l) →\n  S.card ≤ 5*(((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 1).card +\n    2*(((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 3).card"
+    },
+    {
+      "id": "charges-by-differences",
+      "theorem": "AbelianFour.Stability.Checked.by_differences",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (∀ i ∈ T, ∀ j ∈ T, ∀ k ∈ T, ∀ l ∈ T, i ≠ j → i-j=k-l → i=k ∧ j=l) →\n  S.card ≤ 24*(((S ×ˢ T).image fun r => r.1+r.2).card - 2*S.card)"
+    },
+    {
+      "id": "charges-by-shape",
+      "theorem": "AbelianFour.Stability.Checked.by_shape",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (¬ ∃ t a b : G, T = {t, t+a, t+b, t+a+b}) →\n  S.card ≤ 24*(((S ×ˢ T).image fun r => r.1+r.2).card - 2*S.card)"
+    },
+    {
+      "id": "charges-ratio",
+      "theorem": "AbelianFour.Stability.Checked.ratio",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (¬ ∃ t a b : G, T = {t, t+a, t+b, t+a+b}) →\n  49*S.card ≤ 24*((S ×ˢ T).image fun r => r.1+r.2).card"
+    },
+    {
+      "id": "charges-forces-rectangle",
+      "theorem": "AbelianFour.Stability.Checked.forces_rectangle",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  24*(((S ×ˢ T).image fun r => r.1+r.2).card - 2*S.card) < S.card →\n  ∃ t a b : G, T = {t, t+a, t+b, t+a+b}"
+    },
+    {
+      "id": "charges-cyclic",
+      "theorem": "AbelianFour.Stability.Literal.cyclic",
+      "type": "let S : Finset (ZMod 14) := {0,13,10}\nlet T : Finset (ZMod 14) := {0,1,4,6}\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) ∧\n(∀ i ∈ T, ∀ j ∈ T, ∀ k ∈ T, ∀ l ∈ T, i ≠ j → i-j=k-l → i=k ∧ j=l) ∧ S.card = 3 ∧ T.card = 4 ∧\n((S ×ˢ T).image fun r => r.1+r.2).card = 10 ∧ (((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 1).card = 9 ∧\n(((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 3).card = 1 ∧ (0 : ZMod 14) ∈ (((S ×ˢ T).image fun r => r.1+r.2).filter fun z => (T.filter fun i => z-i ∈ S).card = 3)"
+    },
+    {
+      "id": "charges-repeated",
+      "theorem": "AbelianFour.Stability.Literal.repeated",
+      "type": "let S : Finset (ZMod 6 × ZMod 3) := {(2,0),(5,0),(4,0),(1,0),(0,1),(3,1),(0,2),(3,2)}\nlet T : Finset (ZMod 6 × ZMod 3) := {(0,0),(2,0),(0,1),(5,1)}\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x=y ∨ x=z ∨ y=z) ∧\n¬ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) ∧ (∀ i ∈ T, ∀ j ∈ T, ∀ k ∈ T, ∀ l ∈ T, i ≠ j → i-j=k-l → i=k ∧ j=l) ∧\nS.card = 8 ∧ T.card = 4 ∧ ((S ×ˢ T).image fun r => r.1+r.2).card = 16 ∧ 24*((S ×ˢ T).image fun r => r.1+r.2).card < 49*S.card"
+    },
+    {
+      "id": "plane-raw",
+      "theorem": "AbelianFour.Stability.Checks.checked",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →\n    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →\n    T.card = 4 →\n    (∃ t a b : G, T = {t, t+a, t+b, t+a+b}) →\n    (¬ ∃ t a b : G, T = {t, t+a, t+b, t+a+b} ∧\n      a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0) →\n    (((S ×ˢ T).image fun p => p.1 + p.2).filter fun z =>\n      ((S ×ˢ T).filter fun p => p.1 + p.2 = z).card = 1).card +\n    (((S ×ˢ T).image fun p => p.1 + p.2).filter fun z =>\n      ((S ×ˢ T).filter fun p => p.1 + p.2 = z).card = 3).card ≤\n      6 * (((S ×ˢ T).image fun p => p.1 + p.2).card - 2 * S.card) →\n    S.card ≤ 24 * (((S ×ˢ T).image fun p => p.1 + p.2).card - 2 * S.card)"
+    },
+    {
+      "id": "plane-four",
+      "theorem": "AbelianFour.Stability.Checks.four",
+      "type": "let S : Finset (ZMod 4 × ZMod 3) := {(0,0),(1,0),(2,1),(3,1)}\nlet T : Finset (ZMod 4 × ZMod 3) := {(1,2),(2,2),(1,0),(2,0)}\nlet a : ZMod 4 × ZMod 3 := (1,0)\nlet b : ZMod 4 × ZMod 3 := (0,1)\nlet U := (S ×ˢ T).image fun p => p.1+p.2\nlet X := (S ∪ S.image (fun x => x-b)).filter fun y => ¬ (y ∈ S ↔ y+b ∈ S)\nlet Y := (X ∪ X.image (fun x => x-a)).filter fun y => ¬ (y ∈ X ↔ y+a ∈ X)\n(¬ ∃ t u v, T = {t,t+u,t+v,t+u+v} ∧ AbelianFour.Plane u v) ∧\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n(∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧\nS.card = 4 ∧ T.card = 4 ∧ U.card = 10 ∧\n(U.filter fun z => (T.filter fun j => z-j ∈ S).card = 1).card = 4 ∧\n(U.filter fun z => (T.filter fun j => z-j ∈ S).card = 3).card = 0 ∧\n(∀ j : ZMod 4, (j,0) ∈ X) ∧\nX.card = 8 ∧ Y.card = 4"
+    },
+    {
+      "id": "plane-five",
+      "theorem": "AbelianFour.Stability.Checks.five",
+      "type": "let S : Finset (ZMod 3 × ZMod 5) := {(0,0),(1,0),(0,1)}\nlet T : Finset (ZMod 3 × ZMod 5) := {(2,4),(0,4),(2,0),(0,0)}\nlet a : ZMod 3 × ZMod 5 := (1,0)\nlet b : ZMod 3 × ZMod 5 := (0,1)\nlet U := (S ×ˢ T).image fun p => p.1+p.2\nlet X := (S ∪ S.image (fun x => x-a)).filter fun y => ¬ (y ∈ S ↔ y+a ∈ S)\nlet Y := (X ∪ X.image (fun x => x-b)).filter fun y => ¬ (y ∈ X ↔ y+b ∈ X)\n(¬ ∃ t u v, T = {t,t+u,t+v,t+u+v} ∧ AbelianFour.Plane u v) ∧\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n(∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧\nS.card = 3 ∧ T.card = 4 ∧ U.card = 8 ∧\n(U.filter fun z => (T.filter fun j => z-j ∈ S).card = 1).card = 5 ∧\n(U.filter fun z => (T.filter fun j => z-j ∈ S).card = 3).card = 1 ∧\nX.card = 4 ∧ Y.card = 6"
+    },
+    {
+      "id": "plane-lifted",
+      "theorem": "AbelianFour.Stability.Checks.lifted",
+      "type": "let S : Finset (ZMod 6 × ZMod 3) := {(1,0),(4,0),(2,0),(5,0),(0,1),(3,1),(0,2),(3,2)}\nlet T : Finset (ZMod 6 × ZMod 3) := {(0,0),(1,0),(0,1),(1,1)}\nlet a : ZMod 6 × ZMod 3 := (1,0)\nlet b : ZMod 6 × ZMod 3 := (0,1)\nlet U := (S ×ˢ T).image fun p => p.1+p.2\nlet X := (S ∪ S.image (fun x => x-b)).filter fun y => ¬ (y ∈ S ↔ y+b ∈ S)\nlet Y := (X ∪ X.image (fun x => x-a)).filter fun y => ¬ (y ∈ X ↔ y+a ∈ X)\n(¬ ∃ t u v, T = {t,t+u,t+v,t+u+v} ∧ AbelianFour.Plane u v) ∧\n(∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = z) ∧\n¬ (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) ∧\n(∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z = y+y → x = y ∧ y = z) ∧\nS.card = 8 ∧ T.card = 4 ∧ U.card = 16 ∧\n(∀ z ∈ U, (T.filter fun j => z-j ∈ S).card = 2) ∧\nY.card = 0"
+    },
+    {
+      "id": "joint-floor-bound",
+      "theorem": "AbelianFour.Stability.Joint.Checked.floor_bound",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  2*S.card ≤ ((S ×ˢ T).image fun pair => pair.1+pair.2).card"
+    },
+    {
+      "id": "joint-five-shifts",
+      "theorem": "AbelianFour.Stability.Joint.Checked.five_shifts",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  5 ≤ T.card →\n  S.card ≤ 7*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card)"
+    },
+    {
+      "id": "joint-gap",
+      "theorem": "AbelianFour.Stability.Joint.Checked.gap",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  (¬ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) →\n  S.card ≤ 24*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card)"
+    },
+    {
+      "id": "joint-expansion",
+      "theorem": "AbelianFour.Stability.Joint.Checked.expansion",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  (¬ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) →\n  49*S.card ≤ 24*((S ×ˢ T).image fun pair => pair.1+pair.2).card"
+    },
+    {
+      "id": "joint-must-plane",
+      "theorem": "AbelianFour.Stability.Joint.Checked.must_plane",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  24*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card) < S.card →\n  T.card = 4 ∧ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)"
+    },
+    {
+      "id": "joint-only-empty",
+      "theorem": "AbelianFour.Stability.Joint.Checked.only_empty",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  (¬ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) →\n  ∀ U : Finset G, U ⊆ S → (((U ×ˢ T).image fun pair => pair.1+pair.2).card = 2*U.card ↔ U = ∅)"
+    },
+    {
+      "id": "joint-on-plane",
+      "theorem": "AbelianFour.Stability.Joint.Checked.on_plane",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  ∀ t a b : G, T = {t,t+a,t+b,t+a+b} → (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) →\n  ∃ R : Finset G, R ⊆ S ∧\n      (∀ x : G, x ∈ R ↔ ∃ z : G, x ∈ ({z+a,z-a,z+b,z-b} : Finset G) ∧ ({z+a,z-a,z+b,z-b} : Finset G) ⊆ S) ∧\n      S.card - R.card ≤ 4*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card) ∧\n      ((R ×ˢ T).image fun pair => pair.1+pair.2).card = 2*R.card ∧\n      (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun pair => pair.1+pair.2).card = 2*U.card → U ⊆ R) ∧\n      (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧\n      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧\n      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,\n        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →\n        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b))"
+    },
+    {
+      "id": "joint-greatest",
+      "theorem": "AbelianFour.Stability.Joint.Checked.greatest",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  ∃! R : Finset G, R ⊆ S ∧ ((R ×ˢ T).image fun pair => pair.1+pair.2).card = 2*R.card ∧\n    ∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun pair => pair.1+pair.2).card = 2*U.card → U ⊆ R"
+    },
+    {
+      "id": "joint-stability",
+      "theorem": "AbelianFour.Stability.Joint.Checked.stability",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  24*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card) < S.card →\n  T.card = 4 ∧ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) ∧\n    ∃ R : Finset G, R ⊆ S ∧ R.Nonempty ∧\n      S.card - R.card ≤ 4*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card) ∧\n      ((R ×ˢ T).image fun pair => pair.1+pair.2).card = 2*R.card ∧\n      (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun pair => pair.1+pair.2).card = 2*U.card → U ⊆ R) ∧\n      (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧\n      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧\n      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,\n        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →\n        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b))"
+    },
+    {
+      "id": "joint-exact-cost",
+      "theorem": "AbelianFour.Stability.Joint.exact_cost",
+      "type": "∀ r : ℕ, let T : Finset ((ZMod 3 × ZMod 3) × ℤ) := {((0,0),0),((0,1),0),((1,0),0),((1,1),0)};\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) ∧ T.card = 4 ∧\n  ∃ S R : Finset ((ZMod 3 × ZMod 3) × ℤ), (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧ S.card = 4*(r+1) ∧\n    ((S ×ˢ T).image fun pair => pair.1+pair.2).card = 2*S.card+1 ∧ R ⊆ S ∧ R.card = 4*r ∧\n    ((R ×ˢ T).image fun pair => pair.1+pair.2).card = 2*R.card ∧\n    ∀ U : Finset ((ZMod 3 × ZMod 3) × ℤ), U ⊆ S → ((U ×ˢ T).image fun pair => pair.1+pair.2).card = 2*U.card → U ⊆ R ∧ 4 ≤ S.card-U.card"
+    },
+    {
+      "id": "joint-sharp",
+      "theorem": "AbelianFour.Stability.Joint.sharp",
+      "type": "∀ N : ℕ, let T : Finset ((ZMod 3 × ZMod 3) × ℤ) := {((0,0),0),((0,1),0),((1,0),0),((1,1),0)};\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) ∧ T.card = 4 ∧\n  ∃ S R : Finset ((ZMod 3 × ZMod 3) × ℤ), (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧ N < S.card ∧\n    ((S ×ˢ T).image fun pair => pair.1+pair.2).card = 2*S.card+1 ∧ 24*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card) < S.card ∧\n    R ⊆ S ∧ R.Nonempty ∧ S.card-R.card = 4 ∧ ((R ×ˢ T).image fun pair => pair.1+pair.2).card = 2*R.card ∧\n    ∀ U : Finset ((ZMod 3 × ZMod 3) × ℤ), U ⊆ S → ((U ×ˢ T).image fun pair => pair.1+pair.2).card = 2*U.card → U ⊆ R ∧ 4 ≤ S.card-U.card"
+    },
+    {
+      "id": "joint-empty-boundary",
+      "theorem": "AbelianFour.Stability.Joint.empty_boundary",
+      "type": "let S : Finset ((ZMod 3 × ZMod 3) × ℤ) := ∅;\n  let T : Finset ((ZMod 3 × ZMod 3) × ℤ) := {((0,0),0),((0,1),0),((1,0),0),((1,1),0)};\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) ∧ T.card = 4 ∧\n  24*(((S ×ˢ T).image fun pair => pair.1+pair.2).card - 2*S.card) = S.card ∧ ¬ ∃ R : Finset ((ZMod 3 × ZMod 3) × ℤ), R ⊆ S ∧ R.Nonempty"
+    },
+    {
+      "id": "recognition-singleton-bound",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.singleton_bound",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  2*S.card ≤ ((S ×ˢ T).image fun p => p.1+p.2).card ∧ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ≤ 4*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card)"
+    },
+    {
+      "id": "recognition-outside",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.outside",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (¬ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) →\n  S.card ≤ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card"
+    },
+    {
+      "id": "recognition-square-pass",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.square_pass",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  ∀ t a b : G, T = {t,t+a,t+b,t+a+b} → (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) →\n  let R := (AbelianFour.Stability.Recognition.survivors S T);\n    R ⊆ S ∧ (∀ x : G, x ∈ R ↔ x ∈ S ∧ ∀ i ∈ T, x+i ∉ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1)) ∧\n    (∀ x : G, x ∈ R ↔ ∃ z : G, x ∈ ({z+a,z-a,z+b,z-b} : Finset G) ∧ ({z+a,z-a,z+b,z-b} : Finset G) ⊆ S) ∧\n    S.card-R.card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ∧\n    ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧\n    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧\n    (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧\n      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧\n      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,\n        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →\n        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b))"
+    },
+    {
+      "id": "recognition-trigger",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.trigger",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∨ 20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) < S.card) →\n  let R := (AbelianFour.Stability.Recognition.survivors S T);\n    5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∧ R.Nonempty ∧\n    ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) ∧ R ⊆ S ∧\n    S.card-R.card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ∧\n    ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧\n    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧\n    (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧\n      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧\n      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,\n        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →\n        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b))"
+    },
+    {
+      "id": "recognition-excess-trigger",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.excess_trigger",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) < S.card →\n  T.card = 4 ∧ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∧ (AbelianFour.Stability.Recognition.survivors S T).Nonempty ∧ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)"
+    },
+    {
+      "id": "recognition-no-singletons",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.no_singletons",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  T.card = 4 →\n  (((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card ↔ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1) = ∅)"
+    },
+    {
+      "id": "recognition-loss",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.loss",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  S.card-(AbelianFour.Stability.Recognition.survivors S T).card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card"
+    },
+    {
+      "id": "recognition-test-correct",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.test_correct",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (T : Finset G),\n  AbelianFour.Stability.Recognition.squareTest T = true ↔ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)"
+    },
+    {
+      "id": "recognition-recovery",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.recovery",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (S T : Finset G),\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →\n  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →\n  4 ≤ T.card →\n  let R := (AbelianFour.Stability.Recognition.recover S T);\n    R ⊆ S ∧ ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧\n    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧\n    ∀ x : G, x ∈ R ↔ x ∈ S ∧ (∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) ∧ ∀ i ∈ T, x+i ∉ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1)"
+    },
+    {
+      "id": "recognition-empty-board",
+      "theorem": "AbelianFour.Stability.Recognition.Checked.empty_board",
+      "type": "∀ (G : Type) [AddCommGroup G] [DecidableEq G] (T : Finset G),\n  let S : Finset G := ∅;\n    ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card ∧ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card = S.card ∧\n    20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) = S.card ∧ (AbelianFour.Stability.Recognition.survivors S T) = ∅ ∧ (AbelianFour.Stability.Recognition.recover S T) = ∅ ∧\n    ¬ ∃ R : Finset G, R ⊆ S ∧ R.Nonempty"
+    },
+    {
+      "id": "recognition-exact-family",
+      "theorem": "AbelianFour.Stability.Recognition.exact_family",
+      "type": "∀ r : ℕ, let S := AbelianFour.Stability.Recognition.board r; let T := AbelianFour.Stability.Recognition.Q;\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) ∧ T.card = 4 ∧\n  S.card = 4*(r+1) ∧ ((S ×ˢ T).image fun p => p.1+p.2).card = 8*r+9 ∧\n  (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card = 4 ∧ (AbelianFour.Stability.Recognition.survivors S T) = (AbelianFour.Stability.Recognition.tower r) ∧ (AbelianFour.Stability.Recognition.recover S T) = (AbelianFour.Stability.Recognition.tower r) ∧\n  (AbelianFour.Stability.Recognition.tower r).card = 4*r ∧ (((AbelianFour.Stability.Recognition.tower r) ×ˢ T).image fun p => p.1+p.2).card = 2*(AbelianFour.Stability.Recognition.tower r).card ∧\n  ∀ U : Finset ((ZMod 3 × ZMod 3) × ℤ), U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ (AbelianFour.Stability.Recognition.tower r) ∧\n  (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ≤ S.card-U.card"
+    },
+    {
+      "id": "recognition-twenty-four",
+      "theorem": "AbelianFour.Stability.Recognition.twenty_four",
+      "type": "let S := AbelianFour.Stability.Recognition.board 5;\n  AbelianTriple.Free S ∧ AbelianTriple.Free AbelianFour.Stability.Recognition.Q ∧ AbelianFour.Stability.Recognition.Q.card = 4 ∧\n  S.card = 24 ∧ (AbelianTriple.sums S AbelianFour.Stability.Recognition.Q).card = 49 ∧ (AbelianFour.Stability.Recognition.singles S AbelianFour.Stability.Recognition.Q).card = 4 ∧ (AbelianFour.Stability.Recognition.recover S AbelianFour.Stability.Recognition.Q) = (AbelianFour.Stability.Recognition.tower 5) ∧ (AbelianFour.Stability.Recognition.recover S AbelianFour.Stability.Recognition.Q).card = 20 ∧\n  5*(AbelianFour.Stability.Recognition.singles S AbelianFour.Stability.Recognition.Q).card < S.card ∧ 20*((AbelianTriple.sums S AbelianFour.Stability.Recognition.Q).card-2*S.card) < S.card ∧ 6*(AbelianFour.Stability.Recognition.singles S AbelianFour.Stability.Recognition.Q).card = S.card ∧ 24*((AbelianTriple.sums S AbelianFour.Stability.Recognition.Q).card-2*S.card) = S.card"
+    },
+    {
+      "id": "recognition-twenty",
+      "theorem": "AbelianFour.Stability.Recognition.twenty",
+      "type": "let S := AbelianFour.Stability.Recognition.board 4;\n  AbelianTriple.Free S ∧ AbelianTriple.Free AbelianFour.Stability.Recognition.Q ∧ AbelianFour.Stability.Recognition.Q.card = 4 ∧\n  S.card = 20 ∧ (AbelianTriple.sums S AbelianFour.Stability.Recognition.Q).card = 41 ∧ 5*(AbelianFour.Stability.Recognition.singles S AbelianFour.Stability.Recognition.Q).card = S.card ∧ 20*((AbelianTriple.sums S AbelianFour.Stability.Recognition.Q).card-2*S.card) = S.card ∧ (AbelianFour.Stability.Recognition.recover S AbelianFour.Stability.Recognition.Q).card = 16"
+    },
+    {
+      "id": "recognition-filter-alone",
+      "theorem": "AbelianFour.Stability.Recognition.filter_alone",
+      "type": "let S : Finset ℤ := {-88,-7,1,2,102}; let T : Finset ℤ := {0,1,10,100};\n  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧ (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) ∧ T.card = 4 ∧ AbelianFour.Stability.Recognition.squareTest T = false ∧ (AbelianFour.Stability.Recognition.survivors S T) = {2} ∧\n  (((AbelianFour.Stability.Recognition.survivors S T) ×ˢ T).image fun p => p.1+p.2).card = 4 ∧ (AbelianFour.Stability.Recognition.recover S T) = ∅"
+    }
+  ]
+}

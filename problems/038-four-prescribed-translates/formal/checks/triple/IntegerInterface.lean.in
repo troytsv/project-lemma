@@ -1,0 +1,25 @@
+import Lean
+import AbelianClaims
+import AbelianWitness
+
+namespace IntegerModel
+
+def ProgressionFree (A : Finset ℤ) : Prop :=
+  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a + c = 2 * b → a = b
+
+def target : Prop := ∀ (S T : Finset ℤ) (_ap : ProgressionFree S)
+    (_f : ProgressionFree T) (_n : T.card=3),
+    2*S.card ≤ ((S ×ˢ T).image fun p => p.1+p.2).card
+
+example (A : Finset ℤ) : AbelianTriple.Free A ↔ ProgressionFree A :=
+  AbelianTriple.free_integers A
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let reference := Lean.mkConst ``target
+  let a ← Lean.getConstInfo ``AbelianTriple.integer_sum
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq reference a.type) do
+    throwError "legacy theorem type mismatch"
+example : (∀ S T : Finset ℤ, (∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, i+k=2*j → i=j) → (∀ i ∈ T, ∀ j ∈ T, ∀ k ∈ T, i+k=2*j
+    → i=j) → T.card = 3 → 2*S.card ≤ ((S ×ˢ T).image fun xy => xy.1+xy.2).card) := @AbelianTriple.integer_sum
+#print axioms AbelianTriple.integer_sum
+
+end IntegerModel

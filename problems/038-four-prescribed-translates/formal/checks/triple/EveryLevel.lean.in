@@ -1,0 +1,127 @@
+import Lean
+import AbelianClaims
+import AbelianWitness
+
+universe u
+
+def ArbitraryLevel0 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  2 * S.card ≤ ((S ×ˢ T).image fun p => p.1 + p.2).card)
+def Restricted0 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] [Finite G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  2 * S.card ≤ ((S ×ˢ T).image fun p => p.1 + p.2).card)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianTriple.sum_bound | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel0
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel0 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianTriple.sum_bound"
+  let bad := Lean.mkConst ``Restricted0 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianTriple.sum_bound"
+example : ArbitraryLevel0.{u} := @AbelianTriple.sum_bound.{u}
+#print axioms AbelianTriple.sum_bound
+#print axioms ArbitraryLevel0
+
+def ArbitraryLevel2 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  (S.Nonempty ∧ ∀ A ⊆ S, A.Nonempty → A ≠ S → ¬ Disjoint ((A ×ˢ T).image fun p => p.1 + p.2) (((S \ A) ×ˢ T).image fun p => p.1 + p.2)) →
+  (((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card ∨ ((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + 1) ∧
+  (((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + 1 ↔ ∀ B ⊆ S, B.Nonempty → ∃ x ∈ B, (((( {x} : Finset G) ×ˢ T).image fun p => p.1 + p.2) ∩ (((B.erase x) ×ˢ T).image fun p => p.1 + p.2)).card ≤ 1))
+def Restricted2 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] [Finite G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  (S.Nonempty ∧ ∀ A ⊆ S, A.Nonempty → A ≠ S → ¬ Disjoint ((A ×ˢ T).image fun p => p.1 + p.2) (((S \ A) ×ˢ T).image fun p => p.1 + p.2)) →
+  (((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card ∨ ((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + 1) ∧
+  (((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + 1 ↔ ∀ B ⊆ S, B.Nonempty → ∃ x ∈ B, (((( {x} : Finset G) ×ˢ T).image fun p => p.1 + p.2) ∩ (((B.erase x) ×ˢ T).image fun p => p.1 + p.2)).card ≤ 1))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianTriple.connected_excess | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel2
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel2 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianTriple.connected_excess"
+  let bad := Lean.mkConst ``Restricted2 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianTriple.connected_excess"
+example : ArbitraryLevel2.{u} := @AbelianTriple.connected_excess.{u}
+#print axioms AbelianTriple.connected_excess
+#print axioms ArbitraryLevel2
+
+def ArbitraryLevel3 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  ∃ F : Finset (Finset G),
+  (∀ C : Finset G, C ∈ F ↔ C ⊆ S ∧ (C.Nonempty ∧ ∀ A ⊆ C, A.Nonempty → A ≠ C → ¬ Disjoint ((A ×ˢ T).image fun p => p.1 + p.2) (((C \ A) ×ˢ T).image fun p => p.1 + p.2)) ∧
+    Disjoint ((C ×ˢ T).image fun p => p.1 + p.2) (((S \ C) ×ˢ T).image fun p => p.1 + p.2) ∧
+    (∀ B ⊆ C, B.Nonempty → ∃ x ∈ B, (((( {x} : Finset G) ×ˢ T).image fun p => p.1 + p.2) ∩ (((B.erase x) ×ˢ T).image fun p => p.1 + p.2)).card ≤ 1)) ∧
+  ((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + F.card)
+def Restricted3 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] [Finite G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  ∃ F : Finset (Finset G),
+  (∀ C : Finset G, C ∈ F ↔ C ⊆ S ∧ (C.Nonempty ∧ ∀ A ⊆ C, A.Nonempty → A ≠ C → ¬ Disjoint ((A ×ˢ T).image fun p => p.1 + p.2) (((C \ A) ×ˢ T).image fun p => p.1 + p.2)) ∧
+    Disjoint ((C ×ˢ T).image fun p => p.1 + p.2) (((S \ C) ×ˢ T).image fun p => p.1 + p.2) ∧
+    (∀ B ⊆ C, B.Nonempty → ∃ x ∈ B, (((( {x} : Finset G) ×ˢ T).image fun p => p.1 + p.2) ∩ (((B.erase x) ×ˢ T).image fun p => p.1 + p.2)).card ≤ 1)) ∧
+  ((S ×ˢ T).image fun p => p.1 + p.2).card = 2 * S.card + F.card)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianTriple.tree_count | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel3
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel3 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianTriple.tree_count"
+  let bad := Lean.mkConst ``Restricted3 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianTriple.tree_count"
+example : ArbitraryLevel3.{u} := @AbelianTriple.tree_count.{u}
+#print axioms AbelianTriple.tree_count
+#print axioms ArbitraryLevel3
+
+def ArbitraryLevel4 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  ∃ f : {x // x ∈ S} × Fin 2 → G, Function.Injective f ∧
+    ∀ z, ∃ t ∈ T, f z = z.1.val + t)
+def Restricted4 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] [Finite G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+  T.card = 3 →
+  ∃ f : {x // x ∈ S} × Fin 2 → G, Function.Injective f ∧
+    ∀ z, ∃ t ∈ T, f z = z.1.val + t)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianTriple.two_representatives | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel4
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel4 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianTriple.two_representatives"
+  let bad := Lean.mkConst ``Restricted4 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianTriple.two_representatives"
+example : ArbitraryLevel4.{u} := @AbelianTriple.two_representatives.{u}
+#print axioms AbelianTriple.two_representatives
+#print axioms ArbitraryLevel4

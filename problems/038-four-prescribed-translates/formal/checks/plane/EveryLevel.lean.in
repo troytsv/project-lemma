@@ -1,0 +1,81 @@
+import Lean
+import PlaneCases
+
+universe u
+
+def ExpectedDirect : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] {S T : Finset G},
+  AbelianTriple.Free S → AbelianTriple.Free T → T.card = 4 → AbelianFour.Rectangle T →
+  (¬ ∃ t a b, T = AbelianFour.square t a b ∧ AbelianFour.Plane a b) →
+  ((AbelianTriple.sums S T).filter fun z => (AbelianFour.columns S T z).card = 1).card +
+  ((AbelianTriple.sums S T).filter fun z => (AbelianFour.columns S T z).card = 3).card ≤
+  6 * ((AbelianTriple.sums S T).card - 2 * S.card) →
+  S.card ≤ 24 * ((AbelianTriple.sums S T).card - 2 * S.card))
+def ExpectedRaw : Prop := (
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    T.card = 4 →
+    (∃ t a b : G, T = {t, t+a, t+b, t+a+b}) →
+    (¬ ∃ t a b : G, T = {t, t+a, t+b, t+a+b} ∧
+      a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0) →
+    (((S ×ˢ T).image fun p => p.1 + p.2).filter fun z =>
+      ((S ×ˢ T).filter fun p => p.1 + p.2 = z).card = 1).card +
+    (((S ×ˢ T).image fun p => p.1 + p.2).filter fun z =>
+      ((S ×ˢ T).filter fun p => p.1 + p.2 = z).card = 3).card ≤
+      6 * (((S ×ˢ T).image fun p => p.1 + p.2).card - 2 * S.card) →
+    S.card ≤ 24 * (((S ×ˢ T).image fun p => p.1 + p.2).card - 2 * S.card))
+def ExpectedBridge : Prop := ExpectedDirect.{u} ↔ ExpectedRaw.{u}
+def FiniteOnly : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] {S T : Finset G},
+  AbelianTriple.Free S → AbelianTriple.Free T → T.card = 4 → AbelianFour.Rectangle T →
+  (¬ ∃ t a b, T = AbelianFour.square t a b ∧ AbelianFour.Plane a b) →
+  ((AbelianTriple.sums S T).filter fun z => (AbelianFour.columns S T z).card = 1).card +
+  ((AbelianTriple.sums S T).filter fun z => (AbelianFour.columns S T z).card = 3).card ≤
+  6 * ((AbelianTriple.sums S T).card - 2 * S.card) →
+  S.card ≤ 24 * ((AbelianTriple.sums S T).card - 2 * S.card))
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.rectangle_gap | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``ExpectedDirect
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ExpectedDirect [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.rectangle_gap"
+  let bad := Lean.mkConst ``FiniteOnly [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "finite-only mutation accepted"
+example : ExpectedDirect.{u} := @AbelianFour.Stability.rectangle_gap.{u}
+#print axioms AbelianFour.Stability.rectangle_gap
+#print axioms ExpectedDirect
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Checks.actual | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``ExpectedRaw
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ExpectedRaw [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Checks.actual"
+  let bad := Lean.mkConst ``FiniteOnly [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "finite-only mutation accepted"
+example : ExpectedRaw.{u} := @AbelianFour.Stability.Checks.actual.{u}
+#print axioms AbelianFour.Stability.Checks.actual
+#print axioms ExpectedRaw
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Checks.raw_iff | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``ExpectedBridge
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ExpectedBridge [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Checks.raw_iff"
+  let bad := Lean.mkConst ``FiniteOnly [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "finite-only mutation accepted"
+example : ExpectedBridge.{u} := @AbelianFour.Stability.Checks.raw_iff.{u}
+#print axioms AbelianFour.Stability.Checks.raw_iff
+#print axioms ExpectedBridge

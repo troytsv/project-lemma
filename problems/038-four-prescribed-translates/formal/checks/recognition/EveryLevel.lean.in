@@ -1,0 +1,312 @@
+import Lean
+import RecClaims
+
+universe u
+
+def ArbitraryLevel0 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  2*S.card ≤ ((S ×ˢ T).image fun p => p.1+p.2).card ∧ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ≤ 4*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card))
+def Restricted0 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  2*S.card ≤ ((S ×ˢ T).image fun p => p.1+p.2).card ∧ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ≤ 4*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.singleton_bound | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel0
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel0 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.singleton_bound"
+  let bad := Lean.mkConst ``Restricted0 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.singleton_bound"
+example : ArbitraryLevel0.{u} := @AbelianFour.Stability.Recognition.singleton_bound.{u}
+#print axioms AbelianFour.Stability.Recognition.singleton_bound
+#print axioms ArbitraryLevel0
+
+def ArbitraryLevel1 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  (¬ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) →
+  S.card ≤ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card)
+def Restricted1 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  (¬ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) →
+  S.card ≤ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.outside | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel1
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel1 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.outside"
+  let bad := Lean.mkConst ``Restricted1 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.outside"
+example : ArbitraryLevel1.{u} := @AbelianFour.Stability.Recognition.outside.{u}
+#print axioms AbelianFour.Stability.Recognition.outside
+#print axioms ArbitraryLevel1
+
+def ArbitraryLevel2 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  ∀ t a b : G, T = {t,t+a,t+b,t+a+b} → (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) →
+  let R := (AbelianFour.Stability.Recognition.survivors S T);
+    R ⊆ S ∧ (∀ x : G, x ∈ R ↔ x ∈ S ∧ ∀ i ∈ T, x+i ∉ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1)) ∧
+    (∀ x : G, x ∈ R ↔ ∃ z : G, x ∈ ({z+a,z-a,z+b,z-b} : Finset G) ∧ ({z+a,z-a,z+b,z-b} : Finset G) ⊆ S) ∧
+    S.card-R.card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ∧
+    ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧
+    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧
+    (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧
+      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧
+      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,
+        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →
+        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b)))
+def Restricted2 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  ∀ t a b : G, T = {t,t+a,t+b,t+a+b} → (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) →
+  let R := (AbelianFour.Stability.Recognition.survivors S T);
+    R ⊆ S ∧ (∀ x : G, x ∈ R ↔ x ∈ S ∧ ∀ i ∈ T, x+i ∉ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1)) ∧
+    (∀ x : G, x ∈ R ↔ ∃ z : G, x ∈ ({z+a,z-a,z+b,z-b} : Finset G) ∧ ({z+a,z-a,z+b,z-b} : Finset G) ⊆ S) ∧
+    S.card-R.card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ∧
+    ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧
+    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧
+    (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧
+      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧
+      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,
+        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →
+        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.square_pass | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel2
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel2 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.square_pass"
+  let bad := Lean.mkConst ``Restricted2 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.square_pass"
+example : ArbitraryLevel2.{u} := @AbelianFour.Stability.Recognition.square_pass.{u}
+#print axioms AbelianFour.Stability.Recognition.square_pass
+#print axioms ArbitraryLevel2
+
+def ArbitraryLevel3 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  (5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∨ 20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) < S.card) →
+  let R := (AbelianFour.Stability.Recognition.survivors S T);
+    5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∧ R.Nonempty ∧
+    ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) ∧ R ⊆ S ∧
+    S.card-R.card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ∧
+    ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧
+    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧
+    (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧
+      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧
+      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,
+        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →
+        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b)))
+def Restricted3 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  (5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∨ 20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) < S.card) →
+  let R := (AbelianFour.Stability.Recognition.survivors S T);
+    5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∧ R.Nonempty ∧
+    ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0) ∧ R ⊆ S ∧
+    S.card-R.card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card ∧
+    ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧
+    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧
+    (∀ x ∈ R, ∃ z : G, (x-z=a ∨ x-z= -a ∨ x-z=b ∨ x-z= -b) ∧
+      ∀ y : G, (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b) → (y ∈ R ↔ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b))) ∧
+      (∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,
+        (x+z-(y+y)=0 ∨ (x+z-(y+y)=a ∨ x+z-(y+y)= -a ∨ x+z-(y+y)=b ∨ x+z-(y+y)= -b) ∨ x+z-(y+y)=a+b ∨ x+z-(y+y)=a-b ∨ x+z-(y+y)= -a+b ∨ x+z-(y+y)= -a-b) →
+        (x-y=0 ∨ (x-y=a ∨ x-y= -a ∨ x-y=b ∨ x-y= -b) ∨ x-y=a+b ∨ x-y=a-b ∨ x-y= -a+b ∨ x-y= -a-b) ∧ (y-z=0 ∨ (y-z=a ∨ y-z= -a ∨ y-z=b ∨ y-z= -b) ∨ y-z=a+b ∨ y-z=a-b ∨ y-z= -a+b ∨ y-z= -a-b)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.trigger | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel3
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel3 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.trigger"
+  let bad := Lean.mkConst ``Restricted3 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.trigger"
+example : ArbitraryLevel3.{u} := @AbelianFour.Stability.Recognition.trigger.{u}
+#print axioms AbelianFour.Stability.Recognition.trigger
+#print axioms ArbitraryLevel3
+
+def ArbitraryLevel4 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  4 ≤ T.card →
+  20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) < S.card →
+  T.card = 4 ∧ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∧ (AbelianFour.Stability.Recognition.survivors S T).Nonempty ∧ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0))
+def Restricted4 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  4 ≤ T.card →
+  20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) < S.card →
+  T.card = 4 ∧ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card < S.card ∧ (AbelianFour.Stability.Recognition.survivors S T).Nonempty ∧ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.excess_trigger | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel4
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel4 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.excess_trigger"
+  let bad := Lean.mkConst ``Restricted4 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.excess_trigger"
+example : ArbitraryLevel4.{u} := @AbelianFour.Stability.Recognition.excess_trigger.{u}
+#print axioms AbelianFour.Stability.Recognition.excess_trigger
+#print axioms ArbitraryLevel4
+
+def ArbitraryLevel5 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  (((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card ↔ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1) = ∅))
+def Restricted5 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  T.card = 4 →
+  (((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card ↔ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1) = ∅))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.no_singletons | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel5
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel5 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.no_singletons"
+  let bad := Lean.mkConst ``Restricted5 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.no_singletons"
+example : ArbitraryLevel5.{u} := @AbelianFour.Stability.Recognition.no_singletons.{u}
+#print axioms AbelianFour.Stability.Recognition.no_singletons
+#print axioms ArbitraryLevel5
+
+def ArbitraryLevel6 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  S.card-(AbelianFour.Stability.Recognition.survivors S T).card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card)
+def Restricted6 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  S.card-(AbelianFour.Stability.Recognition.survivors S T).card ≤ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.loss | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel6
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel6 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.loss"
+  let bad := Lean.mkConst ``Restricted6 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.loss"
+example : ArbitraryLevel6.{u} := @AbelianFour.Stability.Recognition.loss.{u}
+#print axioms AbelianFour.Stability.Recognition.loss
+#print axioms ArbitraryLevel6
+
+def ArbitraryLevel7 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (T : Finset G),
+  AbelianFour.Stability.Recognition.squareTest T = true ↔ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0))
+def Restricted7 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (T : Finset G),
+  AbelianFour.Stability.Recognition.squareTest T = true ↔ ∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.test_correct | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel7
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel7 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.test_correct"
+  let bad := Lean.mkConst ``Restricted7 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.test_correct"
+example : ArbitraryLevel7.{u} := @AbelianFour.Stability.Recognition.test_correct.{u}
+#print axioms AbelianFour.Stability.Recognition.test_correct
+#print axioms ArbitraryLevel7
+
+def ArbitraryLevel8 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  4 ≤ T.card →
+  let R := (AbelianFour.Stability.Recognition.recover S T);
+    R ⊆ S ∧ ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧
+    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧
+    ∀ x : G, x ∈ R ↔ x ∈ S ∧ (∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) ∧ ∀ i ∈ T, x+i ∉ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1))
+def Restricted8 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] [DecidableEq G] (S T : Finset G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) →
+  (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z) →
+  4 ≤ T.card →
+  let R := (AbelianFour.Stability.Recognition.recover S T);
+    R ⊆ S ∧ ((R ×ˢ T).image fun p => p.1+p.2).card = 2*R.card ∧
+    (∀ U : Finset G, U ⊆ S → ((U ×ˢ T).image fun p => p.1+p.2).card = 2*U.card → U ⊆ R) ∧
+    ∀ x : G, x ∈ R ↔ x ∈ S ∧ (∃ t a b : G, T = {t,t+a,t+b,t+a+b} ∧ (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a=0 ∧ b+b+b=0)) ∧ ∀ i ∈ T, x+i ∉ (((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.recovery | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel8
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel8 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.recovery"
+  let bad := Lean.mkConst ``Restricted8 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.recovery"
+example : ArbitraryLevel8.{u} := @AbelianFour.Stability.Recognition.recovery.{u}
+#print axioms AbelianFour.Stability.Recognition.recovery
+#print axioms ArbitraryLevel8
+
+def ArbitraryLevel9 : Prop := (
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (T : Finset G),
+  let S : Finset G := ∅;
+    ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card ∧ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card = S.card ∧
+    20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) = S.card ∧ (AbelianFour.Stability.Recognition.survivors S T) = ∅ ∧ (AbelianFour.Stability.Recognition.recover S T) = ∅ ∧
+    ¬ ∃ R : Finset G, R ⊆ S ∧ R.Nonempty)
+def Restricted9 : Prop := (
+  ∀ (G : Type u) [AddCommGroup G] [Finite G] [DecidableEq G] (T : Finset G),
+  let S : Finset G := ∅;
+    ((S ×ˢ T).image fun p => p.1+p.2).card = 2*S.card ∧ 5*(((S ×ˢ T).image fun p => p.1+p.2).filter fun z => ((S ×ˢ T).filter fun p => p.1+p.2=z).card = 1).card = S.card ∧
+    20*(((S ×ˢ T).image fun p => p.1+p.2).card-2*S.card) = S.card ∧ (AbelianFour.Stability.Recognition.survivors S T) = ∅ ∧ (AbelianFour.Stability.Recognition.recover S T) = ∅ ∧
+    ¬ ∃ R : Finset G, R ⊆ S ∧ R.Nonempty)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.Stability.Recognition.empty_board | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected exactly one arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel9
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel9 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.Stability.Recognition.empty_board"
+  let bad := Lean.mkConst ``Restricted9 [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "failed to distinguish a finite ambient group for AbelianFour.Stability.Recognition.empty_board"
+example : ArbitraryLevel9.{u} := @AbelianFour.Stability.Recognition.empty_board.{u}
+#print axioms AbelianFour.Stability.Recognition.empty_board
+#print axioms ArbitraryLevel9

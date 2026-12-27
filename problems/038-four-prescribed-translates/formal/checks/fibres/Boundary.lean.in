@@ -1,0 +1,69 @@
+import FourFibresLiteral
+
+/-! Boundary probes independent of the proof of the constructive direction. -/
+
+namespace DistinctProbe
+open AbelianTriple AbelianFour
+variable {G : Type*} [AddCommGroup G]
+
+theorem axes {a b : G} : Plane a b ↔
+    a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0 :=
+  ⟨fun p => ⟨p.a0,p.b0,p.ab,p.anb,p.a3,p.b3⟩,
+    fun ⟨a0,b0,ab,anb,ea,eb⟩ => ⟨a0,b0,ab,anb,ea,eb⟩⟩
+
+theorem objects [DecidableEq G] (R Z : Finset G) (t a b : G) :
+    (Free R ↔ ∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R, x+z=y+y → x=y ∧ y=z) ∧
+    (QuotFree R a b ↔ ∀ x ∈ R, ∀ y ∈ R, ∀ z ∈ R,
+      InH a b (x+z-(y+y)) → InH a b (x-y) ∧ InH a b (y-z)) ∧
+    (Crosses R a b ↔ ∀ x ∈ R, ∃ c : G, Arm a b (x-c) ∧
+      ∀ y, InH a b (y-c) → (y ∈ R ↔ Arm a b (y-c))) ∧
+    (∀ v : G, InH a b v ↔ v=0 ∨ Arm a b v ∨ v=a+b ∨ v=a-b ∨ v= -a+b ∨ v= -a-b) ∧
+    (∀ v : G, Arm a b v ↔ v=a ∨ v= -a ∨ v=b ∨ v= -b) ∧
+    (CentersDistinct Z a b ↔ ∀ x ∈ Z, ∀ y ∈ Z, InH a b (x-y) → x=y) ∧
+    crossesAt Z a b = Z.biUnion (fun z => ({z+a,z-a,z+b,z-b} : Finset G)) ∧
+    square t a b = {t,t+a,t+b,t+a+b} ∧
+    sums R (square t a b) = (R ×ˢ ({t,t+a,t+b,t+a+b} : Finset G)).image
+      (fun p => p.1+p.2) :=
+  ⟨Iff.rfl,Iff.rfl,Iff.rfl,fun _ => Iff.rfl,fun _ => Iff.rfl,Iff.rfl,rfl,rfl,rfl⟩
+
+/-- Two different centers can agree in the quotient, even with good quotient.
+Here all four claims about cardinalities can be checked by kernel reduction. -/
+theorem collision :
+    let a : ZMod 3 × ZMod 3 := (1,0)
+    let b : ZMod 3 × ZMod 3 := (0,1)
+    let Z : Finset (ZMod 3 × ZMod 3) := {0,a}
+    let S := crossesAt Z a b
+    let U := crossesAt {0} a b
+    let T := square 0 a b
+    Plane a b ∧ QuotFree Z a b ∧ ¬ CentersDistinct Z a b ∧
+    S.card = 7 ∧ (sums S T).card = 9 ∧ ¬ Free S ∧
+    U.card = 4 ∧ (sums U T).card = 8 ∧ Free U := by
+  intro a b Z S U T
+  have pl : Plane a b := by dsimp only [a,b]; constructor <;> decide +kernel
+  have h : QuotFree Z a b := by
+    intro x hx y hy z hz _
+    simp only [Z,Finset.mem_insert,Finset.mem_singleton] at hx hy hz
+    rcases hx with rfl|rfl <;> rcases hy with rfl|rfl <;> rcases hz with rfl|rfl <;>
+      dsimp only [InH,Arm,a,b] <;> decide +kernel
+  have no : ¬ CentersDistinct Z a b := by
+    intro hd
+    exact pl.a0 (hd a (by simp [Z]) 0 (by simp [Z]) (by rw [sub_zero]; exact Or.inr (Or.inl (Or.inl rfl))))
+  have bad : ¬ Free S := by
+    have ha : a ∈ S := by dsimp only [S,Z,a,b]; decide +kernel
+    have hn : -a ∈ S := by dsimp only [S,Z,a,b]; decide +kernel
+    have ho : 0 ∈ S := by dsimp only [S,Z,a,b]; decide +kernel
+    exact fun hs => pl.a0 (hs _ ha _ ho _ hn (by simp)).1
+  have good : Free U := by
+    apply (centers_free {0} pl (by simp [CentersDistinct])).mpr
+    simp [QuotFree,InH]
+  refine ⟨pl,h,no,?_,?_,bad,?_,?_,good⟩
+  · dsimp only [S,Z,a,b]; decide +kernel
+  · dsimp only [S,T,Z,a,b]; decide +kernel
+  · dsimp only [U,a,b]; decide +kernel
+  · dsimp only [U,T,a,b]; decide +kernel
+
+end DistinctProbe
+
+#print axioms DistinctProbe.axes
+#print axioms DistinctProbe.objects
+#print axioms DistinctProbe.collision

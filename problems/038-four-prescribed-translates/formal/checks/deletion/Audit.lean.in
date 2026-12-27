@@ -1,0 +1,76 @@
+import Lean
+import AbelianArms
+import AbelianBound
+import AbelianCount
+import AbelianRows
+import FourArrows
+import FourClaims
+import FourCounts
+import FourCycle
+import FourEquality
+import FourFibres
+import FourFibresCenters
+import FourFibresChoice
+import FourFibresEight
+import FourFibresFree
+import FourFibresNine
+import FourFibresPlane
+import FourFibresQuot
+import FourFork
+import FourForward
+import FourGrid
+import FourImage
+import FourLiteral
+import FourQuotient
+import FourRectangle
+import FourShape
+import FourTrap
+import StableFibreBounds
+import StableFibreAxes
+import StableFibreParts
+import StableFibre
+import StableFibreKeep
+import StableFiveLocal
+import StableFive
+import StableFibreLevel
+import StableFibreFault
+import StableFibreLiteral
+import StableFiveLiteral
+import StableFiveEndpoint
+
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [`Classical.choice, `Quot.sound, `propext]
+  let forbidden : List Name := [`AbelianPacking, `AbelianClaims, `IntegerReflection, `TripleLocal]
+  for mod in forbidden do
+    if (env.getModuleIdx? mod).isSome then
+      throwError "excluded exercise imported: {mod}"
+  for mod in [`AbelianArms, `AbelianBound, `AbelianCount, `AbelianRows, `FourArrows, `FourClaims, `FourCounts, `FourCycle, `FourEquality, `FourFibres, `FourFibresCenters, `FourFibresChoice, `FourFibresEight, `FourFibresFree, `FourFibresNine, `FourFibresPlane, `FourFibresQuot, `FourFork, `FourForward, `FourGrid, `FourImage, `FourLiteral, `FourQuotient, `FourRectangle, `FourShape, `FourTrap, `StableFibreBounds, `StableFibreAxes, `StableFibreParts, `StableFibre, `StableFibreKeep, `StableFiveLocal, `StableFive, `StableFibreLevel, `StableFibreFault, `StableFibreLiteral, `StableFiveLiteral, `StableFiveEndpoint] do
+    let some idx := env.getModuleIdx? mod | throwError "missing compiled module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing kernel data for {mod}"
+    for decl in data.constNames do
+      unless (env.find? decl).isSome do
+        throwError "missing kernel declaration {decl} in {mod}"
+      let used ← collectAxioms decl
+      let unexpected := used.filter (fun name => !allowed.contains name)
+      unless unexpected.isEmpty do
+        throwError "{mod}/{decl}: disallowed axioms {unexpected}"
+    logInfo m!"REFEREE_MODULE {mod} {data.constNames.size}"
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut home : NameSet := {}
+  for mod in [`AbelianArms, `AbelianBound, `AbelianCount, `AbelianRows, `FourArrows, `FourClaims, `FourCounts, `FourCycle, `FourEquality, `FourFibres, `FourFibresCenters, `FourFibresChoice, `FourFibresEight, `FourFibresFree, `FourFibresNine, `FourFibresPlane, `FourFibresQuot, `FourFork, `FourForward, `FourGrid, `FourImage, `FourLiteral, `FourQuotient, `FourRectangle, `FourShape, `FourTrap, `StableFibreBounds, `StableFibreAxes, `StableFibreParts, `StableFibre, `StableFibreKeep, `StableFiveLocal, `StableFive, `StableFibreLevel, `StableFibreFault, `StableFibreLiteral, `StableFiveLiteral, `StableFiveEndpoint] do
+    let some idx := env.getModuleIdx? mod | throwError "module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "data {mod}"
+    for c in data.constNames do
+      logInfo m!"LISTED {mod} {c}"
+      home := home.insert c
+  for c in home.toList do
+    let some d := env.find? c | throwError "missing {c}"
+    let deps := d.getUsedConstantsAsSet.toList.filter (fun n => home.contains n)
+    logInfo m!"LINK {c} {String.intercalate "," (deps.map toString)}"

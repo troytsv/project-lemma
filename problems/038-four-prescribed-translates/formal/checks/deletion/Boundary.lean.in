@@ -1,0 +1,73 @@
+import StableFibreKeep
+import StableFive
+import StableFibreFault
+import StableFibreLiteral
+import StableFiveLiteral
+import StableFiveEndpoint
+
+namespace StableProbe
+open AbelianTriple AbelianFour AbelianFour.Stability
+variable {G : Type*} [AddCommGroup G] [DecidableEq G]
+
+/-- Expand the finite-set and quotient definitions without a global choice of representatives. -/
+theorem objects (S T : Finset G) (t a b : G) :
+    (Free S ↔ ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z) ∧
+    sums S T = (S ×ˢ T).image (fun p => p.1+p.2) ∧
+    square t a b = {t,t+a,t+b,t+a+b} ∧
+    (Plane a b ↔ a≠0 ∧ b≠0 ∧ a≠b ∧ a≠ -b ∧ a+a+a=0 ∧ b+b+b=0) ∧
+    (QuotFree S a b ↔ ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, InH a b (x+z-(y+y)) →
+      InH a b (x-y) ∧ InH a b (y-z)) ∧
+    (Crosses S a b ↔ ∀ x ∈ S, ∃ c : G, Arm a b (x-c) ∧
+      ∀ y : G, InH a b (y-c) → (y ∈ S ↔ Arm a b (y-c))) ∧
+    (∀ v : G, Arm a b v ↔ v=a ∨ v= -a ∨ v=b ∨ v= -b) ∧
+    (∀ v : G, InH a b v ↔ v=0 ∨ Arm a b v ∨ v=a+b ∨ v=a-b ∨ v= -a+b ∨ v= -a-b) ∧
+    (let H := AddSubgroup.closure ({a,b} : Set G)
+     ∀ q : G ⧸ H, q ∈ occupiedCosets S a b ↔ ∃ x ∈ S, (QuotientAddGroup.mk' H) x = q) := by
+  refine ⟨Iff.rfl,rfl,rfl,AbelianFour.axes,Iff.rfl,Iff.rfl,fun _ => Iff.rfl,
+    fun _ => Iff.rfl,?_⟩
+  classical
+  intro H q
+  exact Finset.mem_image
+
+theorem deletion (S : Finset G)
+    (ap : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z)
+    (t a b : G) (ax : a≠0 ∧ b≠0 ∧ a≠b ∧ a≠ -b ∧ a+a+a=0 ∧ b+b+b=0) :
+    let T := ({t,t+a,t+b,t+a+b} : Finset G)
+    let B := fun R : Finset G => ((R ×ˢ T).image fun p => p.1+p.2).card
+    ∃ R ⊆ S, S.card - R.card ≤ 4*(B S - 2*S.card) ∧ B R = 2*R.card :=
+  plane_delete ap t (AbelianFour.axes.mpr ax)
+
+theorem five (S T : Finset G)
+    (ap : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z=y+y → x=y ∧ y=z)
+    (ft : ∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x+z=y+y → x=y ∧ y=z)
+    (n : 5 ≤ T.card) :
+    S.card ≤ 7 * (((S ×ˢ T).image fun p => p.1+p.2).card - 2*S.card) :=
+  five_gap ap ft n
+
+open AbelianFour.Literal
+theorem recipe :
+    wholeCrosses rows (0,1) (1,0) = ∅ ∧ wholeCrosses rows (1,2) (2,2) = rows ∧
+    wholeCrosses (∅ : Finset Point) (0,1) (1,0) = ∅ ∧
+    (∀ r : ℕ, let T := Level.layer 0 rows
+      ∃ S : Finset Level.Board, Free S ∧ S.card=4*(r+1) ∧
+        (sums S T).card=2*S.card+1 ∧
+        S.card-(wholeCrosses S Level.A Level.B).card=4) := by
+  refine ⟨by decide +kernel,by decide +kernel,by decide +kernel,?_⟩
+  intro r T
+  obtain ⟨pl,sq,_,_,S,R,ap,n,e,rs,nr,eq,g⟩ := Level.sharp_family r
+  have ht : T = square 0 Level.A Level.B := sq
+  have h := keep_crosses ap 0 pl
+  rw [← ht] at h
+  have l := h.greatest R rs eq
+  have h1 := (g _ h.sub h.same).1
+  have same := Finset.Subset.antisymm l h1
+  refine ⟨S,ap,n,e,?_⟩
+  rw [← same,n,nr]
+  omega
+
+end StableProbe
+
+#print axioms StableProbe.objects
+#print axioms StableProbe.deletion
+#print axioms StableProbe.five
+#print axioms StableProbe.recipe

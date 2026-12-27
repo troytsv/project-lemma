@@ -1,0 +1,12 @@
+import Lean
+import FourFibresFree
+open Lean in
+run_cmd do
+  let env ← getEnv
+  if (env.getModuleIdx? `FourFibresEight).isSome then throwError "unwanted peer module"
+  let .thmInfo _ ← getConstInfo ``AbelianFour.square.eq_1 | throwError "expected theorem"
+example : ∀ {G : Type*} [AddCommGroup G] [DecidableEq G] (t a b : G),
+    AbelianFour.square t a b = ({t,t+a,t+b,t+a+b} : Finset G) :=
+  @AbelianFour.square.eq_1
+#print AbelianFour.square.eq_1
+#print axioms AbelianFour.square.eq_1

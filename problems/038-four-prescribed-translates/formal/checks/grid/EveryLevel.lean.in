@@ -1,0 +1,62 @@
+import Lean
+import GridCases
+
+universe u
+
+def ArbitraryLevel : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] (S : Finset G) (a b : G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) →
+  (∃ x, x ∈ S) → a ≠ 0 → b ≠ 0 → a ≠ b → a ≠ -b →
+  a+a ≠ 0 → b+b ≠ 0 →
+  (∀ x : G, ((x ∈ S ↔ x+a ∈ S) ↔ (x+b ∈ S ↔ x+a+b ∈ S))) →
+  AbelianFour.Plane a b ∧
+  (∀ x ∈ S, ∃ z : G, (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧
+    ∀ y : G,
+    (y-z = 0 ∨ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b) ∨
+       y-z = a+b ∨ y-z = a-b ∨ y-z = -a+b ∨ y-z = -a-b) →
+    (y ∈ S ↔ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b))))
+def FiniteOnly : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] [Finite G] (S : Finset G) (a b : G),
+  (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x+z = y+y → x = y ∧ y = z) →
+  (∃ x, x ∈ S) → a ≠ 0 → b ≠ 0 → a ≠ b → a ≠ -b →
+  a+a ≠ 0 → b+b ≠ 0 →
+  (∀ x : G, ((x ∈ S ↔ x+a ∈ S) ↔ (x+b ∈ S ↔ x+a+b ∈ S))) →
+  AbelianFour.Plane a b ∧
+  (∀ x ∈ S, ∃ z : G, (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧
+    ∀ y : G,
+    (y-z = 0 ∨ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b) ∨
+       y-z = a+b ∨ y-z = a-b ∨ y-z = -a+b ∨ y-z = -a-b) →
+    (y ∈ S ↔ (y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b))))
+def PlaneFields : Prop :=
+  ∀ {G : Type u} [AddCommGroup G] (a b : G),
+    AbelianFour.Plane a b ↔ a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.grid | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``ArbitraryLevel
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``ArbitraryLevel [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.grid"
+  let bad := Lean.mkConst ``FiniteOnly [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "finite-only mutation accepted"
+example : ArbitraryLevel.{u} := @AbelianFour.grid.{u}
+#print axioms AbelianFour.grid
+#print axioms ArbitraryLevel
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``AbelianFour.GridChecks.fields | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``PlaneFields
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``PlaneFields [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for AbelianFour.GridChecks.fields"
+  let bad := Lean.mkConst ``FiniteOnly [.param v]
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type bad) then
+    throwError "finite-only mutation accepted"
+example : PlaneFields.{u} := @AbelianFour.GridChecks.fields.{u}
+#print axioms AbelianFour.GridChecks.fields
+#print axioms PlaneFields

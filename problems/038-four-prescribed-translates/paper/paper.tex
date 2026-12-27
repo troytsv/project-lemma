@@ -1,0 +1,1176 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\PLnumber}{038}
+\newcommand{\PLversion}{1.0.0}
+\hypersetup{
+  pdftitle={Four prescribed translates of a progression-free set},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Equality and stability for small sumsets in arbitrary abelian groups},
+  pdfkeywords={sumsets, prescribed translates, arithmetic progressions, unique sums, stability}}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\iso}{\cong}
+\newcommand{\tref}[1]{Theorem~\ref{#1}}
+\newcommand{\lref}[1]{Lemma~\ref{#1}}
+\newcommand{\sref}[1]{Section~\ref{#1}}
+\newcommand{\pt}{\mathord{\bullet}}
+\newcommand{\blank}{\mathord{\cdot}}
+\newcommand{\smallgrid}[9]{%
+ \begin{array}{c|ccc}
+   2 & #7 & #8 & #9\\
+   1 & #4 & #5 & #6\\
+   0 & #1 & #2 & #3\\ \hline
+     & 0 & 1 & 2
+ \end{array}}
+\title{Four prescribed translates\\of a progression-free set}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $S$ and $T$ be finite subsets of an abelian group. In each set suppose
+that $x+z=2y$ forces $x=y=z$, even when the endpoints coincide.
+Put $n=|S|$ and $B=|S+T|$. For three or more shifts we have $B\ge 2n$.
+For four shifts, equality holds exactly when no sum has a unique
+representation. If $|T|=4$ and $S$ is nonempty, equality forces $T$ to be
+a square in a coset of a subgroup of order nine and exponent three.
+Within each occupied coset the points of $S$ form a cross in the same
+directions. The occupied cosets satisfy the same progression condition
+in the quotient. These conditions suffice. For four shifts, fewer than
+$n/5$ unique sums force a square. Outside the square case we prove
+$20B\ge 41n$ for four or more shifts, and $7B\ge 15n$ for five or more.
+If $T$ is a square, remove in one round every $x\in S$ for which $x+T$
+contains a unique sum. This leaves the greatest subset attaining equality. The number
+deleted is at most the number of unique sums and at most $4(B-2n)$.
+Both bounds are sharp.
+\end{abstract}
+\PLsubjects{sumsets, prescribed translates, arithmetic progressions, unique sums, stability}
+{11B13, 11B25, 05D10}
+
+\section{The four-shift problem}\label{sec:intro}
+How small can the union of four translates of a set be when both the
+set and the shifts avoid arithmetic progressions? Write the union as
+$S+T=\{x+t:x\in S,\ t\in T\}$. Think of $x+T$ as the row indexed by
+$x$. Each row has four entries. The multiplicity $\nu(s)$ counts
+ordered pairs $(x,t)\in S\times T$ with $x+t=s$.
+A sum is \emph{unique} if $\nu(s)=1$.
+
+\begin{figure}[ht]
+\centering
+\[
+\underbrace{\smallgrid{\blank}{\pt}{\pt}{\pt}{\blank}{\blank}{\pt}{\blank}{\blank}}_{C}
+\qquad+\qquad
+\underbrace{\smallgrid{\pt}{\pt}{\blank}{\pt}{\pt}{\blank}{\blank}{\blank}{\blank}}_{Q}
+\qquad\longrightarrow\qquad
+\underbrace{\smallgrid{2}{2}{2}{2}{2}{2}{2}{2}{0}}_{\text{representation counts}}
+\]
+\caption{Four rows and four shifts in $\F_3^2$. Add coordinates modulo three,
+with the first coordinate horizontal. Bullets mark occupied points.}
+\label{fig:plane}
+\end{figure}
+
+In Figure~\ref{fig:plane}, $(1,1)$ comes from $(1,0)+(0,1)$ and
+$(0,1)+(1,0)$. Every sum that occurs has two representations.
+The missing point $(2,2)$ would require a row with both coordinates
+nonzero. We will see why this little array governs equality even when
+the ambient group is infinite.
+
+\subsection{Results}
+Let $S,T$ be finite subsets of an abelian group $G$.
+Call $A$ \emph{progression-free} if
+\begin{equation}\label{eq:free}
+  x,y,z\in A,\quad x+z=2y\quad\Longrightarrow\quad x=y=z .
+\end{equation}
+\textbf{Standing assumption.} Both $S$ and $T$ satisfy \eqref{eq:free}.
+In particular $2x=2y$ forces $x=y$ in either set. Three points in
+$\F_2^2$ contain no progression with three distinct terms, yet
+adding that set to itself gives only four sums. Put
+\[
+ n=|S|,\qquad B=|S+T|,\qquad \Delta=B-2n .
+\]
+
+\begin{theorem}[Prescribed shifts]\label{thm:floor}
+For $|T|\ge3$ we have $\Delta\ge0$. Two distinct sums can be chosen in
+each row so that all $2n$ choices are different. If $|T|\ge5$, then
+$n\le7\Delta$.
+\end{theorem}
+
+For nonzero $a,b$ satisfying $3a=3b=0$ and $a\ne\pm b$, write
+\begin{equation}\label{eq:plane}
+ H=\langle a,b\rangle\iso\F_3^2,\qquad
+ Q=\{0,a,b,a+b\},\qquad C=\{a,-a,b,-b\}.
+\end{equation}
+We call $t+Q$ a \emph{square} and $z+C$ a \emph{cross} for these
+directions. This is the configuration of Figure~\ref{fig:plane} in the basis
+$a,b$.
+
+\begin{theorem}[Four shifts]\label{thm:equal}
+Let $|T|=4$. Then $\Delta=0$ if and only if there is no unique sum.
+Every sum present in this case occurs exactly twice.
+For $S\ne\varnothing$, equality holds if and only if all of the following
+conditions hold for some $a,b$ as in \eqref{eq:plane}.
+\begin{enumerate}
+\item $T=t+Q$ for some $t\in G$.
+\item In each coset of $H$ that meets $S$, the intersection is a single
+cross $z+C$.
+\item The set of these cosets satisfies \eqref{eq:free} in $G/H$.
+\end{enumerate}
+Conversely, start with any finite progression-free set in $G/H$ and
+choose a centre $z$ independently in each of its cosets. The resulting
+union of crosses is progression-free and gives equality for $t+Q$.
+\end{theorem}
+
+If $S$ is empty, equality and the absence of unique sums hold for
+every four shifts satisfying our hypotheses. No square is forced.
+
+\begin{theorem}[Stability and deletion]\label{thm:stable}
+Suppose $|T|\ge4$. There is a greatest member $R$ under inclusion
+among all subsets $U\subseteq S$ satisfying $|U+T|=2|U|$.
+\begin{enumerate}
+\item If $T$ is not a square as in \eqref{eq:plane}, then $R=\varnothing$
+and $n\le20\Delta$, or equivalently $20B\ge41n$. For $|T|\ge5$,
+\tref{thm:floor} gives the stronger $n\le7\Delta$.
+\item If $T=t+Q$, then $R$ is the union of all crosses $z+C$ contained
+in $S$, and $|S\setminus R|\le4\Delta$.
+\end{enumerate}
+Thus $20\Delta<n$ forces a square and a nonempty $R$. Even under this
+strict inequality the coefficient four in the deletion bound cannot
+be decreased.
+\end{theorem}
+
+Greatest means that \textit{every} equality subset lies in $R$. Thus a
+choice of coordinates for the square cannot affect which rows survive.
+The quotient condition in \tref{thm:equal} applies to the occupied cosets of
+$R$. Example~\ref{ex:73} shows what can go wrong for $S$ itself.
+
+For example, $24$ rows and $49$ sums give $\Delta=1$.
+With at least four shifts this forces exactly four, forming a square.
+At least $20$ rows survive as disjoint crosses with common directions.
+The example in \sref{sec:deletion} shows why a twenty-first row
+need not be recoverable.
+
+\paragraph{Proof outline.}
+With three shifts the incidence graph has at most one cycle per
+component. Deleting shifts then controls the frequencies of sums
+(\sref{sec:counts}). For four shifts there are two possibilities.
+A repeated difference arranges the shifts in a parallelogram.
+Parity on its unit squares determines the equality cases, and counting
+changes in parity gives a gap in all other parallelograms
+(\sref{sec:rect}). When all differences are distinct, a local counting
+argument bounds how many rows can be supported by the few sums of odd
+multiplicity (\sref{sec:charges}). In \sref{sec:deletion} this gives a first
+bound $n\le24\Delta$ outside the square and a sharp deletion bound
+on the square. Counting unique sums in \sref{sec:unique} lowers $24$
+to $20$ and identifies the surviving rows in one round.
+
+\section*{Related work}
+\paragraph{Choosing shifts.}
+Bollobás, Leader and Tiba~\cite[Theorem~1]{blt} show that for finite
+sets $A,D$ of integers with $|A|\ge|D|\ge3$, three suitably chosen
+elements of $D$ give at least $|A|+|D|-1$ sums with $A$. When
+$|D|=3$, this gives $|A|+2$. An ordered argument in~\cite[Section~3]{ordered}
+gives $|A+D|\ge |A|+|D|+1$ for finite progression-free $A\subseteq\Z$
+with $|A|\ge5$ and any finite $D\subseteq\Z$ with $|D|\ge2$,
+even when $D$ contains a progression. Here we impose \eqref{eq:free}
+on both sets. Any prescribed triple then gives at least $2|A|$
+sums in any abelian group. The author's work in preparation on
+reflections shares the three-shift argument, which we give in full below.
+
+Sanders~\cite[Theorem~1.4]{sanders} uses the convention
+\eqref{eq:free} to study growth of the self-sum $S+S$.
+Elsholtz, Ruzsa and Wurzinger~\cite{erw} restrict progressions
+in the sumset. Here the summands satisfy \eqref{eq:free} even
+when their sumset contains a whole line, as in Figure~\ref{fig:plane}.
+
+\paragraph{The configuration of order nine.}
+The array in Figure~\ref{fig:plane} is known. Let $y=-a-b$ be its missing
+sum. Then $C$ and $y-Q$ partition $H\setminus\{0\}$, and each nonzero
+element occurs exactly twice as a difference from the first part to
+the second. These are the two blocks of the $(9,2,4,2)$ strong external
+difference family in Huczynska and Paterson~\cite[Example~3.3, preprint]{hp}.
+Huczynska, Jefferson and Nepšinská~\cite[Table~2]{hjn} list one
+equivalence class in $\F_3^2$ and none in $\Z/9\Z$.
+The pair $(C,Q-y)$ is also a two-fold near-factorization of $H$
+in the terminology of Kreher, Li and Stinson~\cite{kls}.
+\tref{thm:equal} forces this array and determines how its copies
+fit together without prescribing the group, $|S|$ or the missing sums.
+
+\paragraph{Unique sums and small sumsets.}
+Leung and Schmidt~\cite[Theorem~7]{ls} obtain structural information
+for pairs without a unique sum in a finite abelian group generated by
+the two sets, each containing zero, under a group-size hypothesis.
+Their threshold $|G|>12^{(|S|+|T|-2)/4}$ already excludes the case
+of four rows and four shifts in a group of order nine.
+Grynkiewicz's inverse theorem~\cite[Theorem~4.1]{gry} treats
+$B=n+|T|$, which at four shifts and $B=2n$ means $n=4$. Two
+crosses at distinct integer heights already have $n=8$ and $B=16$.
+
+There is also a direct comparison with the popular-sums theorem of
+Grynkiewicz and Wang~\cite[Theorem~1.8]{gw}. If every sum occurs twice and
+$|T|=4$, the truncated sum $\sum_s\min(\nu(s),t)$ equals $4n$ for
+$t=2,3,4$. Their strict upper thresholds at these values are
+$2n+4,3n+2,4n-2$, respectively. None applies for $n\ge4$.
+Here \eqref{eq:free} controls the distance
+to equality while the shifts stay fixed.
+
+\section{Three shifts and representation counts}\label{sec:counts}
+\subsection{A sparse incidence graph}
+For $T=\{a,b,c\}$ join each $x\in S$ to its three sums in $x+T$,
+keeping row and sum vertices distinct. A sum in at least two
+rows is \emph{shared}.
+
+\begin{lemma}\label{lem:three}
+For three shifts, $B\ge2n$. More precisely, $\Delta$ is the number of
+tree components of the incidence graph. Every other component has
+exactly one cycle.
+\end{lemma}
+
+\begin{proof}
+First prove $B\ge2n$ by induction, starting with the empty set.
+If a row has at most one shared sum, delete it. Restoring it restores
+at least two sums, as required. Hence we may assume that every row
+has at least two shared sums.
+
+Write $u=b-a$, $v=c-b$ and $w=a-c$, so that $u+v+w=0$.
+The six signed differences are distinct. Otherwise two different
+ordered pairs with the same difference would have to share an
+endpoint in opposite positions, violating \eqref{eq:free} for $T$. Two rows therefore share
+at most one sum and meet precisely at one of these six displacements.
+Opposite neighbours at any row violate \eqref{eq:free} for $S$.
+
+\newpage
+\emph{With at least two shared sums in every row, no sum occurs
+three times.}
+Suppose instead that $s$ occurs three times. The rows $s-b,s-a,s-c$ translate to
+$0,u,-v$. Each needs a neighbour outside this triangle. In each
+row the two internal displacements and their negatives leave just
+the following possibilities.
+\[
+\begin{array}{c|ccc}
+ \text{row}&0&u&-v\\ \hline
+ \text{candidates}&w,-w&-w,u-v&u-v,w
+\end{array}
+\]
+Among the three candidates every pair has a midpoint in the
+triangle. The pairs $(w,-w)$, $(w,u-v)$ and $(-w,u-v)$ have
+midpoints $0,-v,u$, respectively. The steps are nonzero, so at most
+one candidate is present. None serves all three rows.
+
+\emph{No row has three shared sums.}
+Place such a row at $0$, and draw an arrow $i\to j$ between distinct
+shifts if $i-j$ is a row. Each vertex now emits exactly one arrow, and there
+are no opposite arrows. This gives a directed triangle, so we can
+label the shifts to make $u,v,w$ rows.
+
+At $u$ a second neighbour besides $0$ must be $u-v$ or $u-w$.
+The other possibilities $2u,-w,-v$ are forbidden by reflection in
+$u$ or $0$. Suppose $u-v$ occurs. To find its next neighbour, exclude
+the following four possibilities using the indicated rows.
+\[
+\begin{array}{c|cccc}
+ \text{forbidden row} & 2u-v & -v & u-2v & 2u\\ \hline
+ \text{opposite endpoint} &v&v&u&0\\
+ \text{midpoint} &u&0&u-v&u
+\end{array}
+\]
+The only remaining neighbour besides $u$ is $-2v$. The choice $u-w$
+similarly forces $-2w$. Thus we may suppose that $-2v$ is present.
+Applying the argument at $v$ gives $-2w$ or $-2u$. But
+$(-2v)+(-2w)=2u$ forces $-2v=u=-v-w$, hence $v=w$. The other
+case similarly gives $v=u$. Both are impossible. This step needs
+\eqref{eq:free} even when the two negative doubles coincide.
+
+Every row now has one private and two shared sums, with exactly two
+rows at each shared sum. This gives $n+2n/2=2n$ sums and completes
+the induction.
+
+A component with $r$ rows and $s$ sums has $s\ge2r$ by the bound
+just proved on its row set. Of its $3r$ edges, a spanning tree uses
+$r+s-1$, leaving $2r+1-s$ edges. Hence $s=2r+1$ for a tree and
+$s=2r$ otherwise, with just one extra edge in the latter case.
+Sum over components.
+\end{proof}
+
+In hypergraph terms the triples $x+T$ have nonpositive excess on
+every subfamily, using the convention of Loh and Pagh
+\cite[Definition~2.1]{loh}. Equality occurs, for instance, at
+$S=T=\{0,1,3\}$ in $\Z/8\Z$, with sums $\{0,1,2,3,4,6\}$.
+
+\begin{proof}[Proof of \tref{thm:floor}]
+Fix three shifts and give each row two copies of its
+list of sums. A collection of copies from $k$ rows has size at most
+$2k$ and union of size at least $2k$. Hall's theorem~\cite{hall}
+gives distinct representatives. More shifts can only increase the union.
+
+\subsection{Deleting columns}\label{sec:columns}
+For $i\ge1$ let $m_i$ count the sums occurring in exactly $i$ rows.
+Call sums of multiplicity two and three double and triple sums,
+respectively.
+When $|T|=4$, the four possible deletions of one shift each lose at
+most $\Delta$ sums by \lref{lem:three}, and between them they lose each
+unique sum just once. Also $\sum_i i m_i=4n$ and $\sum_i m_i=B$.
+It follows that
+\begin{equation}\label{eq:mult}
+ m_1=2\Delta+m_3+2m_4,\qquad
+ 2\Delta\le m_1\le4\Delta,\qquad
+ m_3\le2\Delta,\qquad m_1+m_3\le6\Delta .
+\end{equation}
+In particular $m_1=0$ is equivalent to equality, in which case
+$m_3=m_4=0$. This proves the unique-sum assertions in
+\tref{thm:equal}, including the case $n=0$.
+
+Now take exactly five shifts. For each of the ten pairs of deleted
+shifts, the loss is again at most $\Delta$. A unique sum is lost four
+times and a double sum once. Consequently
+\[
+ n+3\Delta=3B-5n=\sum_{i=1}^{5}(3-i)m_i
+ \le 2m_1+m_2 \le 4m_1+m_2 \le 10\Delta .
+\]
+This gives $n\le7\Delta$. For more shifts use any five of them
+and then restore the rest.
+\end{proof}
+
+\section{Parallelograms and parity}\label{sec:rect}
+We now assume that $|T|=4$. If two distinct ordered pairs of
+distinct shifts have the same difference, they have four different
+entries. A common entry would give cancellation or a forbidden
+progression. Thus after translation
+\begin{equation}\label{eq:rect}
+ T=\{0,a,b,a+b\}
+\end{equation}
+with $a,b$ nonzero and $a\ne\pm b$. Also $2a,2b\ne0$ by
+\eqref{eq:free} for $T$. We first analyse this case.
+
+\subsection{What parity forces}
+\begin{lemma}\label{lem:grid}
+Suppose \eqref{eq:rect} holds, $S\ne\varnothing$ and every sum occurs
+twice. Then $3a=3b=0$ and each occupied coset of $\langle a,b\rangle$
+meets $S$ in a cross.
+\end{lemma}
+\begin{proof}
+Choose a row $x$ in one such coset. Write
+\[
+ f(i,j)=\ind_S(x+ia+jb),
+\]
+where both indices range over the cyclic groups of the orders of
+$a,b$, respectively, using $\Z$ for an infinite order. This map from
+the grid to the coset may initially have repetitions. Each unit square
+has even total since its four values count the representations of its
+upper right corner. Sum modulo two over a rectangle in the integer
+lattice, before identifying cyclic indices. Every vertex other than a
+corner occurs twice or four times. The four corners give
+\[
+ f(i,j)=r(i)+c(j)\pmod 2,\qquad
+ r(i)=f(i,0),\quad c(j)=f(0,j)+f(0,0)\pmod 2 .
+\]
+Both binary sequences are nonconstant. Otherwise an occupied site
+gives a full line in one direction, contrary to \eqref{eq:free}.
+
+If a bit repeats in $r$ and the opposite bit repeats in $c$, their
+four crossings are occupied. Write these points as
+$z,z+p,z+q,z+p+q$, where $p,q$ are nonzero steps on the two axes.
+The points $z-p,z-q$ are absent by \eqref{eq:free}. Even parity on
+the opposite rectangle through $z$ forces $z-p-q$ to be present.
+Now $p+q\ne0$, since $z+p$ is present and $z-q$ absent. The two
+opposite corners $z\pm(p+q)$ contradict \eqref{eq:free} at $z$.
+
+Each axis has at least three indices. Thus exactly one bit repeats
+on each, the same bit on both axes. The other bit occurs once on
+each. An axis with at least four indices would contain three
+consecutive repeated bits. Crossing them with the exceptional bit
+on the other axis gives three occupied points in progression.
+Both orders must therefore be three. The vectors $a,b$ are independent
+since $a\ne\pm b$. At the intersection of the exceptional indices
+the entry is zero and its four axial neighbours are all the occupied
+sites. The argument works in every occupied coset.
+\end{proof}
+
+\subsection{Putting the cosets together}
+In \eqref{eq:plane}, both $C$ and $Q$ satisfy \eqref{eq:free}.
+For $Q$ this follows coordinatewise. For $C$ the third point on the
+line through two distinct arms is the origin or has both coordinates
+nonzero. The array in Figure~\ref{fig:plane} proves $|C+Q|=8$. Distinct
+cosets give disjoint outputs, so any union of whole crosses, one per
+occupied coset, gives equality in the count.
+
+There is one further condition for this union to be progression-free.
+We have $C+C=H$ since opposite arms give zero, equal arms give the
+four axial points, and perpendicular arms give the four remaining
+points. Suppose the occupied cosets form a nonconstant progression
+$X+Z=2Y$ in the quotient. Fix \emph{any} middle row $y$ in $Y$. Write
+$z_X,z_Z$ for the two endpoint centres. Because $2y-z_X-z_Z\in H=C+C$, the double
+$2y$ is the sum of two rows in the endpoint cosets. This works
+also when $X=Z\ne Y$. In the other direction, progression-freeness
+of the set of occupied cosets forces the three rows of any progression
+into one coset, where the cross is progression-free. This proves
+the classification and the construction in the parallelogram case.
+
+\subsection{A gap away from order three}
+\begin{lemma}\label{lem:rectgap}
+If \eqref{eq:rect} holds and at least one of $3a,3b$ is nonzero,
+then $n\le24\Delta$.
+\end{lemma}
+\begin{proof}
+First suppose, interchanging axes if needed, that $ka\ne0$ for
+$1\le k\le4$. Let $h(z)=1$ if exactly one of $z,z+b$ lies in $S$,
+and $h(z)=0$ otherwise. Among the pairs $z,z+b$ with both entries
+in $S$ no two share a point, by \eqref{eq:free} and $2b\ne0$.
+Counting the $2n$ occupied incidences in all pairs gives
+$|\operatorname{supp}h|\ge n$. Moreover,
+\[
+ \card{\{z:h(z)\ne h(z+a)\}}=m_1+m_3 .
+\]
+Indeed a change means precisely that $z+a+b$ has an odd number of
+representations.
+
+No nine consecutive sites on an $a$-line can all have $h=1$.
+Colour them by which of the two points is occupied. A monochromatic
+three-term progression of indices has common difference $k$ with
+$1\le k\le4$, and so produces a forbidden progression of step $ka$.
+On a cyclic line the endpoints can coincide, for instance at step
+$3a$ in order six or $4a$ in order eight. Condition~\eqref{eq:free}
+still forbids the progression.
+
+For completeness, colour $1,\ldots,9$ red and blue with $5$ red and
+suppose there is no monochromatic progression. If $4,6$ are blue
+then $2,8$ are red, impossible. They cannot both be red. Reflect to
+make $4$ blue and $6$ red. The pairs
+$(5,6),(4,7),(1,5),(7,9),(5,8),(2,4)$ successively force
+$7,1,9,8,2,3$ to be blue, red, blue, red, blue, red. Now $1,3,5$
+are red.
+
+Each run of ones has length at most eight and two boundary changes.
+The support is finite, and no finite line is entirely ones. Hence
+$n\le|\operatorname{supp}h|\le4(m_1+m_3)\le24\Delta$ by
+\eqref{eq:mult}.
+
+Otherwise both orders are three or four, one of them four. The
+subgroup they generate has at most sixteen elements. On each
+occupied coset the three-shift bound gives nonnegative integral
+excess, and zero excess is impossible by \eqref{eq:mult} and
+\lref{lem:grid}. As different cosets give disjoint sums, adding
+the bounds on the cosets even gives $n\le16\Delta$.
+\end{proof}
+
+The short axes need separate treatment. In $\Z/4\times\Z/3$ take
+$S=\{(0,0),(1,0),(2,1),(3,1)\}$ and $T=\{0,a,b,a+b\}$ for the
+coordinate vectors $a,b$. Both sets satisfy \eqref{eq:free}, but
+$h(j,0)=1$ for every $j$. This line has no boundary changes.
+
+\section{Twelve distinct differences}\label{sec:charges}
+\begin{lemma}\label{lem:distinct}
+Suppose the twelve ordered differences of distinct shifts are all
+different. Then
+\begin{equation}\label{eq:charge}
+ n\le5m_1+2m_3\le24\Delta .
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of \lref{lem:distinct}]
+We charge every row to a unique or triple sum, at most five rows
+to each unique sum and two to each triple sum. Then \eqref{eq:mult}
+gives the coefficient $5\cdot4+2\cdot2=24$.
+
+\subsection{Which rows need to be assigned?}
+At row $x$ put an arrow $i\to j$ on the four shifts when $i\ne j$
+and $x+i-j\in S$. Thus $i$ emits $\nu(x+i)-1$ arrows. Opposite
+arrows are impossible. Call a row \emph{full} if it has no unique
+sum. Among full rows, call one a \emph{fork} if some shift receives
+at least two arrows. Every other full row has exactly one arrow
+entering and one leaving each shift, since the four positive
+outdegrees sum to at most four. Call it a \emph{cycle row}. Its
+arrows form a directed four-cycle because shorter cycles would
+leave a loop or a pair of opposite arrows.
+
+Each nonfull row chooses a unique sum to pay for itself. Each cycle
+row will pass its cost to a nonfull neighbour or a fork. A fork
+will charge its cost, including at most one cycle, to a unique or
+triple sum. The final count bounds the total reaching each sum.
+
+\subsection{Cycle rows}\label{sec:cycle}
+In a cycle $i\to j\to k\to l\to i$ at $x$, take the nonadjacent
+edges with displacements $u=i-j$ and $v=k-l$. We have $u+v\ne0$
+since $i-j\ne l-k$. The other two edges have total displacement
+$-u-v$. Choose the pair so that $x+u+v$ is absent, as
+\eqref{eq:free} permits. Also $u-v\ne0$, so we may exchange the
+two chosen edges to make $x+u-v$ absent.
+
+Assign $x$ to the shift $j$ at the neighbouring row $y=x+u$.
+Three properties will be useful.
+\begin{enumerate}
+\item The sole arrow out of $j$ at $y$ is $j\to i$, since
+$y+j=x+i$ occurs exactly twice. In particular $x=y+j-i$ is
+recovered.
+\item No other arrow enters $i$ at $y$. For example,
+$y+k-i=x+k-j$ is absent since $k\to j$ is absent at $x$.
+The same calculation works for $l$.
+\item There is no arrow between $k$ and $l$ at $y$, by the two
+absences used to choose $u,v$.
+\end{enumerate}
+If $y$ is full, $k,l$ must therefore both point to $j$. In particular
+$y$ is a fork. Every such assignment to $y$ must land at a shift receiving at least two
+arrows, so it cannot land at $i$. It cannot land at $k$ or $l$
+since their common target $j$ violates item~2. Thus at most one
+cycle reaches this fork.
+
+If $y$ has a unique sum, assign the cycle directly to the one
+chosen by $y$ for itself. Its shift emits no arrow, leaving at most
+three possible receiving shifts. Each receives at most one cycle by
+item~1. We refine this count in \sref{sec:bill}.
+
+In Table~\ref{tab:cycle} the second occurrences of the sums in
+row $0$ give $0\to1\to4\to16\to0$. Take $u=-1$ and $v=-12$.
+Neither $-13$ nor $11$ is a row. At $y=-1$ the only arrow is
+$1\to0$, so the unique sum $-1$ can pay for rows $-1$ and $0$.
+
+\begin{table}[!ht]
+\caption{A cycle row in $\Z$. Underlines track the four sums from row $0$.}
+\label{tab:cycle}
+\centering\small
+\smallskip
+\begin{tabular}{r|rrrr}
+$x$ & $x+0$ & $x+1$ & $x+4$ & $x+16$\\ \hline
+$0$ & $0$ & $1$ & $4$ & $16$\\
+$-1$ & $-1$ & $\underline{0}$ & $3$ & $15$\\
+$-3$ & $-3$ & $-2$ & $\underline{1}$ & $13$\\
+$-12$ & $-12$ & $-11$ & $-8$ & $\underline{4}$\\
+$16$ & $\underline{16}$ & $17$ & $20$ & $32$
+\end{tabular}
+\end{table}
+
+\newpage
+\subsection{Forks}\label{sec:fork}
+Choose arrows $j\to i$, $k\to i$ at a fork. Translate the fourth
+shift $d$ to zero and independently the fork row to $i$.
+These translations relabel the sums. The arrows give
+\[
+ T=\{0,i,j,k\},\qquad i,j,k\in S .
+\]
+For $s\in\{i,j,k\}$ a second occurrence of $2s=s+s$ can use only
+shift $0$. A different shift $v$ among $i,j,k$ would require the row
+$2s-v$, contradicting \eqref{eq:free} at $s$. Since the fork is full, $2i$ is a row. Thus
+$0$ is absent by \eqref{eq:free} at $i$.
+
+For a unique sum $r+s$ in row $r$, the other three shifts $p\ne s$
+serve as \emph{slots} for charges. A fork with its possible cycle
+charges at most two units. First inspect $2j,2k$.
+
+\paragraph{Case A.}
+If $2j$ or $2k$ is unique, choose one such $2s$ and charge it at slot $p=i$.
+The arrow $i\to s$ in row $s$ recovers the fork row.
+
+\paragraph{A triple sum.}
+Otherwise $2j,2k$ are also rows. The sum $i=i+0$ occurs at least
+twice and cannot occur at shift $i$, so at least one of $i-j,i-k$
+is present. If both are present, charge
+the triple $i=i+0=(i-j)+j=(i-k)+k$. Its missing shift $i$
+determines the shift receiving the two arrows. In general, if a
+fork at $x$ charges a triple $x+d$ with missing shift $t$, the row $x+t-d$
+must be present. Indeed $x+t$ has a second occurrence at shift $d$,
+by the argument for $2i$ above with the translations undone.
+
+Neither of the other rows can charge this triple. For $p\in\{j,k\}$,
+the assignment from $i-p$ at shift $p$ requires $(i-p)+i-p=2i-2p$.
+But $2p$ is a row, and $2p\ne i$ by \eqref{eq:free} on $0,p,i$
+in $T$. Thus $2i-2p$ is absent by \eqref{eq:free} at $i$ in $S$.
+A triple therefore pays at most two units.
+
+\paragraph{Cases B and D.}
+Suppose $i-j$ is present and $i-k$ absent, exchanging $j,k$ if
+necessary. Put $w=2i-j-k$. List the candidates before testing row membership.
+\[
+\begin{array}{c|cc}
+ \text{sum} &\text{row at shift }i&\text{other possible row and shift}\\ \hline
+ 2i-j & i-j & w\text{ at }k\\
+ 2i-k & i-k & w\text{ at }j
+\end{array}
+\]
+For $p=j,k$, the rows $2i-p$ and $2i-2p$ are excluded by
+$i,p$ and $i,2p$, respectively. As above $2p\ne i$.
+\begin{itemize}
+\item[B.] If $w$ is absent, charge the unique sum $2i-j$ with row
+$i-j$, shift $i$ and slot $j$. The only arrow out of $j$ there points
+to $0$, since the sum $i$ is double.
+\item[D.] If $w$ is present, charge the unique sum $2i-k$ with row
+$w$, shift $j$ and slot $k$. The only arrow out of $k$ there points
+to $i$, since $2i-j$ is double.
+\end{itemize}
+
+\paragraph{Recovering the row.}
+Fix a unique sum $r+s$ and a slot $p\ne s$. These data can pay for
+at most one fork. In A, the arrow $p\to s$ recovers the row $r+p-s$.
+In B and D the sole arrow from $p$ has target $q\ne s$. Let
+$t$ be the fourth shift besides $p,q,s$, and put $y=r+p-q$.
+The following test distinguishes the two cases, independently of
+translations.
+\[
+\begin{array}{c|cc}
+ & y+s-q & \text{fork row}\\ \hline
+ \mathrm B & \text{present} & y\\
+ \mathrm D & \text{absent} & y+s-t
+\end{array}
+\]
+In the coordinates with $d=0$ and fork row $i$, B has
+$(r,s,p,q,t)=(i-j,i,j,0,k)$ and D has
+$(r,s,p,q,t)=(w,j,k,i,0)$. Thus the tested row is $2i$ in B,
+but $0$ in D. This distinction is needed even to identify the
+charged row, as the next example shows.
+
+\begin{example}\label{ex:slot}
+In $\Z$ take $T=\{0,1,4,16\}$ and
+$S=\{-18,-3,1,2,4,8,16,32\}$. Both satisfy \eqref{eq:free}.
+The four entries of row $1$ are $1,2,5,17$. Other rows
+giving them are $-3,2,4,16$, respectively. Thus the row is full,
+and shifts $4,16$ both point to $1$. Here $i=1$, $j=4$,
+$k=16$. The row $i-j=-3$ is present, $i-k=-15$ is absent and
+$w=-18$ is present. Case D charges $-14=-18+4$ at slot $16$.
+The arrow $16\to1$ leads to $y=-3$, and the tested row
+$y+s-q=-3+4-1=0$ is absent. Adding $s-t=4-0$ to $y$ recovers the
+fork row $1$.
+\end{example}
+
+\subsection{How many assignments can meet at a unique sum?}\label{sec:bill}
+Translate the paying row $r$ and the shift $s$ of its unique
+sum separately to zero. Write $a,b,c$ for the remaining shifts in some order.
+No arrow leaves $0$ because its sum is unique.
+
+In a midpoint test a step must be nonzero. Two sums of two shifts
+can agree only for the same unordered pair, allowing repetitions.
+Otherwise a difference repeats or \eqref{eq:free} fails. Complete a
+pair with shift $0$ if needed. This checks the steps below even
+when the endpoints coincide.
+
+In Table~\ref{tab:slots} the first subscript is the slot. In
+$\mathrm A_{ab}$ the other incoming shift is $b$. In
+$\mathrm B_{ab},\mathrm D_{ab}$ the sole arrow from $a$ goes to $b$.
+\begin{table}[ht]
+\caption{Rows required and excluded for a charge at slot $a$.
+The paying row is now $0$. The fork row is included in the required list.}
+\label{tab:slots}
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c|c|l|l}
+Type & Fork row & Required rows & Excluded rows\\ \hline
+$\mathrm A_{ab}$ & $a$ & $a,\ b,\ 2a-c$ & $c$\\ \hline
+$\mathrm B_{ab}$ & $a-b$ & $a-b,\ 2a-b,\ 3a-2b,$ & $a,\ a-c$\\
+& & $a-2b,\ a-b+c$ &\\ \hline
+$\mathrm D_{ab}$ & $a-b-c$ & $a-b,\ a-b-c,\ 2a-2b-c,$
+& $a,\ a-c,\ a-2b$\\
+& & $3a-2b-2c,\ a-2c$ &
+\end{tabular}
+\end{table}
+
+For A with $s=j$, the shifts $(i,j,k,d)$ become $(a,0,b,c)$.
+The known row $2i$ becomes $2a-c$ and the absent $0$ becomes $c$.
+For B and D first translate only the shifts. In B they become
+$(0,a,c,b)$ and the paying row is $i-j=-a$. In D they become
+$(b,0,a,c)$ and the paying row is $2i-j-k=2b-a$. After translating
+that row to zero, the sole arrow $a\to b$ excludes $a$ and $a-c$.
+
+In Example~\ref{ex:slot} we add $18$ to the rows and subtract $4$
+from the shifts. This gives $(a,b,c)=(12,-3,-4)$. The D row of
+Table~\ref{tab:slots} requires $15,19,34,50,20$, all present, and
+excludes $12,16,18$, all absent. The translated fork row is
+$a-b-c=19$.
+
+A direct cycle assignment at slot $p$ requires a sole outgoing
+arrow $p\to q$, no other arrow entering $q$, and no arrow between
+the remaining shifts. If $f$ forks charge this sum, we claim that
+at most $4-2f$ cycles charge it directly.
+
+\paragraph{Type A.}
+Under $\mathrm A_{ab}$, the arrows $a\to0,b\to0$ block direct cycles
+at $a,b$. At $c$ there is no arrow to $0$, and an arrow to $a$ or $b$
+leaves one between the other two shifts. The only other possible A is
+$\mathrm A_{ba}$. Neither $a$ nor $b$ can pay for B or D, since both
+point to $0$. Table~\ref{tab:slots} rules out B and D at $c$.
+\begin{itemize}
+\item $\mathrm B_{ca}$ and $\mathrm D_{cb}$ require $c-2a$,
+opposite $2a-c$ across zero.
+\item $\mathrm B_{cb}$ makes $a-b+c$ the midpoint of $2a-c$ and
+$3c-2b$.
+\item $\mathrm D_{ca}$ makes $c-a$ the midpoint of $b$ and
+$2c-2a-b$.
+\end{itemize}
+Thus $f\le2$ and there is no direct cycle in this case.
+
+\newpage
+\paragraph{Which B and D charges can coexist?}
+In both $\mathrm B_{ab}$ and $\mathrm D_{ab}$ the sole arrow from
+$a$ goes to $b$. The row $a-2b$ is required in B and excluded in D
+(Table~\ref{tab:slots}). With no A charge, two assigned slots are
+distinct and their arrows cannot be opposite. On three nonzero
+shifts the arrows share a target or form a path.
+\begin{itemize}
+\item Two B charges are impossible. In $\mathrm B_{ab},\mathrm B_{cb}$
+the row $a-b+c$ is the midpoint of $2a-b$ and $2c-b$. In
+$\mathrm B_{ab},\mathrm B_{bc}$ the row $a+b-c$ is the midpoint of
+$2a-b$ and $3b-2c$.
+\item Two D charges must share a target. In
+$\mathrm D_{ab},\mathrm D_{bc}$ the row $a-2c$ is the midpoint of
+$3a-2b-2c$ and $2b-2c-a$. This step $2a-2b$ is nonzero by
+\eqref{eq:free} on the shifts.
+\item $\mathrm B_{ab}$ can accompany only $\mathrm D_{ca}$.
+Indeed $\mathrm D_{bc}$ requires $b-c-a$, opposite $a-b+c$ across
+zero. With $\mathrm D_{cb}$ the row $c-b$ is the midpoint of
+$c-b-a$ and $a-b+c$.
+\end{itemize}
+These checks cover all orders after relabelling. They give $f\le2$.
+
+\paragraph{Direct cycles in the remaining slots.}
+At a direct cycle slot $p$ with arrow $p\to q$, the cycle at row
+$p-q$ is $q\to p\to u\to v\to q$ for one order $u,v$ of the
+remaining shifts. It requires the rows
+\begin{equation}\label{eq:cyc}
+ 2p-q-u,\qquad p-q+u-v,\qquad p-2q+v .
+\end{equation}
+The charge $\mathrm B_{ab}$ blocks a direct cycle at $a$, since
+the corresponding row $a-b$ is a fork. The charge $\mathrm D_{ab}$
+blocks a direct cycle at $c$. In fact $c\to0$ would leave the
+complementary arrow $a\to b$, and $c\to b$ would share its target.
+For $c\to a$ the two orders in \eqref{eq:cyc} require respectively
+$2c-a$ or $c-a+b$, opposite the required $a-2c$ or $a-b-c$ across
+zero. Also under $\mathrm D_{ab}$ a direct cycle at $a$ would
+have to be $b\to a\to0\to c\to b$, since the other order requires
+the forbidden $a-2b$.
+
+Thus a single fork charge leaves at most two direct cycles.
+With two fork charges none can remain, as the two possible patterns
+show.
+\begin{itemize}
+\item For $\mathrm D_{ab},\mathrm D_{cb}$ only $b$ remains.
+It would have to point to $0$ since the other arrows point to $b$.
+The two orders in \eqref{eq:cyc} require $b+a-c$ or $b+c-a$,
+opposite $c-b-a$ or $a-b-c$ across zero.
+\item For $\mathrm B_{ab},\mathrm D_{ca}$ only $c$ remains. Its
+forced cycle $a\to c\to0\to b\to a$ requires $2c-a$ by
+\eqref{eq:cyc}, making $a-b+c$ the midpoint of $2c-a$ and
+$3a-2b$. The step $b+c-2a$ is nonzero by \eqref{eq:free}.
+\end{itemize}
+
+With $f=0$ there were at most three direct cycles to begin with.
+In all cases the unique sum supports at most four units in addition
+to its own row. Every triple sum supports at most two units by
+\sref{sec:fork}.
+\end{proof}
+
+\begin{proof}[Proof of \tref{thm:equal}]
+Equation~\eqref{eq:mult} gives the multiplicity assertions, even for $n=0$.
+For $n>0$, equality forces a repeated difference by \lref{lem:distinct}.
+Section~\ref{sec:rect} then gives both the classification and its converse.
+\end{proof}
+
+\newpage
+\section{Which rows can be kept?}\label{sec:deletion}
+The existence of a greatest equality subset is elementary. For
+$U\subseteq S$ put $\delta(U)=|U+T|-2|U|$. By \tref{thm:floor},
+$\delta(U)\ge0$ for $|T|\ge3$. Also
+\[
+ \delta(U\cup V)+\delta(U\cap V)\le\delta(U)+\delta(V)
+\]
+since $(U\cap V)+T\subseteq(U+T)\cap(V+T)$. Thus the union of two
+equality subsets is an equality subset. The empty set gives a
+starting point. With four or more shifts we can identify the greatest
+subset explicitly.
+
+\paragraph{Preliminary bounds for \tref{thm:stable}.}
+For five or more shifts, \tref{thm:floor} gives $n\le7\Delta$.
+For four shifts outside \eqref{eq:plane}, Lemmas~\ref{lem:rectgap}
+and~\ref{lem:distinct} give $n\le24\Delta$. These bounds apply to
+every subset of the rows, so only the empty set can give equality
+in either case. We defer the improvement from $24$ to $20$ to
+\sref{sec:unique}.
+
+Suppose then that $T=t+Q$ as in \eqref{eq:plane}. For each occupied
+coset $X$ of $H$ put $S_X=S\cap X$. Then
+\[
+  2|S_X|\le |S_X+T|\le9,\qquad \Delta=\sum_X\delta(S_X).
+\]
+The lower bound follows from \tref{thm:floor} and the identity from
+the disjoint output cosets $X+t$. Each piece has at most four rows,
+and by \lref{lem:grid} and Figure~\ref{fig:plane} it has zero excess exactly
+when it is a cross.
+
+Discard each piece of positive excess. Each discarded piece costs
+at most four rows and contributes at least one unit of excess, so
+the number discarded is at most $4\Delta$. Every equality subset
+has zero excess separately in each coset it meets. There it needs
+a whole cross of four rows, so it cannot use a discarded piece.
+The retained set is therefore the greatest equality subset $R$.
+It is the union of all crosses contained in $S$.
+
+In particular $24\Delta<n$ already forces a square and
+$|R|\ge n-4\Delta>0$. To see that the loss is sharp, take
+$G=\F_3^2\times\Z$, with $T=Q$ at height zero. For an integer $r\ge0$ take
+the first $r+1$ powers of three, starting at one. Put $C$ at the
+first $r$ heights and $Q$ at the last, $3^r$. Each successive height
+exceeds twice every earlier one, so the heights are progression-free.
+The union therefore satisfies \eqref{eq:free}. Each cross contributes eight sums,
+whereas $Q+Q=\F_3^2$ gives nine at the last height. Hence
+\[
+ n=4r+4,\qquad B=8r+9,\qquad\Delta=1,\qquad |R|=4r .
+\]
+All four rows of the last piece must go. For $r=5$ this gives
+$24$ rows and $49$ sums. Here $24\Delta=n$ but $20\Delta<n$.
+Increasing $r$ makes $\Delta/n$ arbitrarily small with the same
+shifts and the same loss of four rows.
+
+\begin{example}[Why the quotient concerns the retained rows]\label{ex:73}
+Use the same $G$ and $T$. Put $C$ at height zero, the single point
+$(0,0)$ at height one, and $D=\{1,2\}^2$ at height two. Add one
+copy of $C$ at each of the sixteen heights $5\cdot3^i$ for
+$0\le i<16$. The only nonconstant progression of heights, up to
+reversal, is $0,1,2$. It cannot lift to a progression of rows since
+$C\cap(-D)=\varnothing$. Within each height \eqref{eq:free} holds,
+as $D$ is a translate of $Q$.
+The seventeen crosses give $17\cdot8$ sums. The singleton gives four
+and $D$ gives nine, so
+\[
+ n=73,\qquad B=149,\qquad 24\Delta=72<73 .
+\]
+The image of $S$ in the quotient still contains $0,1,2$.
+Deleting the two pieces at heights one and two leaves exactly the
+$68$ rows of $R$.
+\end{example}
+
+\newpage
+\section{Recognising the surviving rows}\label{sec:unique}
+One can recover $R$ without finding the crosses. For a square, decide
+which rows to keep from the original multiplicities alone. With four
+shifts, few unique sums already force a square.
+
+\begin{proposition}[Unique sums]\label{cor:unique}
+Suppose $|T|=4$ and let $m_1$ count the unique sums.
+\begin{enumerate}
+\item If $T$ is not a square as in \eqref{eq:plane}, then $n\le5m_1$.
+\item If $T$ is a square, $R$ consists precisely of the rows having
+no unique sum in the original array. Thus $|S\setminus R|\le m_1$.
+\end{enumerate}
+In particular, $5m_1<n$ forces a square and a nonempty $R$. This holds
+whenever $20\Delta<n$. Even in this range the coefficient one in the
+deletion bound is best possible.
+\end{proposition}
+
+\begin{proof}[Proof of Proposition~\ref{cor:unique}]
+First suppose $T$ is a square. Choose an origin in each occupied coset of $H$. Its grid
+contains at most four points of $S$. A sum tests a translate of $-Q$.
+These translates
+are precisely the boxes obtained by choosing two horizontal and two
+vertical lines. If one horizontal line is empty, take any point $x$ of
+$S$ in the grid. Use the empty line and the horizontal through $x$.
+On the latter,
+one of the two other cells is empty by \eqref{eq:free}. Taking the
+verticals through $x$ and that cell gives a box containing just $x$.
+This produces a unique sum in its row. The vertical case is identical.
+
+If every horizontal and vertical line is occupied, there are at least
+three points. With exactly three, their sum would be zero, giving a
+progression. With four points, exactly one
+horizontal and one vertical contain two points each. Their intersection
+is empty. Otherwise translate it to the origin. The other points must be
+$(u,0),(0,v),(-u,-v)$, again in progression. We therefore have a cross.
+Each of its sums occurs twice by Figure~\ref{fig:plane}. Different
+cosets have disjoint sums. Thus the rows with no unique sum form
+precisely the union of whole crosses identified in \sref{sec:deletion}.
+Each discarded row accounts for a different unique sum, proving part~2.
+
+\paragraph{Other parallelograms.}
+Refine the proof of \lref{lem:rectgap}. On short axes the subgroup
+has size at most sixteen. On each occupied coset $X$ the excess
+$\delta(S_X)$ is positive. Thus $2|S_X|+1\le |S_X+T|\le16$,
+so there are at most seven rows and, by \eqref{eq:mult}, at least
+two unique sums in each piece. On a long axis, a run of ones in $h$ has two
+ends. Each adjacent site outside the run is an empty or a full pair.
+An empty end contributes one unique sum, a full end one triple sum.
+Indeed the two consecutive pairs together count exactly the
+representations of one sum. Each sum of odd multiplicity occurs at
+just one such transition. Even if both ends meet the same outside
+site, the transitions are distinct.
+
+A run has length at most eight. Suppose it starts just after a full
+site at index $0$, where both colours are available. If it reaches $4$,
+the colours at $1,2,4$ must alternate, say $0,1,0$, by the triples
+$0,1,2$ and $0,2,4$. If it reaches $7$, that site has colour $1$ and
+$3,6$ have opposite colours. If $3$ has colour $0$, the indices $1,3,5$
+force $5$ to have colour $1$, contradicting $5,6,7$. Otherwise $4,5,6$
+force the same choice at $5$, contradicting $3,5,7$.
+
+With two full ends, a run of length six is impossible since $1,4$
+have the same colour and $7$ has both. At length five, $0,3,6$ give
+a progression even if the ends coincide, since $3a\ne0$.
+
+The length limits $8,6,4$ for zero, one or two full ends allow four
+sites per empty end and two per full end. Hence
+\[
+ n\le |\operatorname{supp}h|\le4m_1+2m_3\le5m_1 ,
+\]
+since \eqref{eq:mult} gives $m_3\le m_1-2\Delta\le m_1/2$.
+
+\paragraph{Twelve distinct differences.}
+In \sref{sec:charges} some forks charge a triple sum. We match each
+charged triple to a different unique sum carrying at most three units.
+Moving the triple's charge there gives a bound of five per unique sum.
+
+For the triple $i$ in \sref{sec:fork} we have
+$i,j,k,2i,2j,2k,i-j,i-k\in S$ and $0\notin S$. Fix an ordering of
+$j,k$ for which $i-j+k$ is absent, possible since it and $i-k+j$
+are opposite across $i$. Put $y=i-j$ and $w=2i-j-k$. At $y$ we have
+\begin{itemize}
+\item $j$ points to $0,k$ only, since $y+j=i$, $y+j-k=i-k\in S$
+and $0\notin S$. It receives no arrow, as $y+i-j=2i-2j\notin S$
+by \sref{sec:fork} and opposite arrows are impossible.
+\item $i$ can point only to $k$, and does so exactly when $w$ is
+present. The row $2i-j$ is excluded by $i,j$.
+\item $k$ can point only to $i$, since $y+k\notin S$ and $j\to k$.
+\end{itemize}
+For each charged triple use the unique sum $y+s$ with $s=i$ if $w$ is absent and $s=k$
+otherwise. Its representation recovers $y$. Only $j$ has two outgoing
+arrows and none incoming, since $0,k$ receive arrows and $i$ emits
+at most one. Thus $y+j$ recovers the triple in any coordinates.
+This proves injectivity for any such choices of ordering.
+
+No direct cycle reaches $y$. Its arrow $p\to q$ at $y$ would be
+the only arrow leaving $p$ and the only one entering $q$, with no
+arrow between the two remaining shifts (\sref{sec:cycle}). The shift $j$ can be neither source nor target.
+As a remaining shift it could point only to the source, also impossible.
+
+At most one fork charges $y+s$. A B or D charge needs a sole
+arrow to a shift other than $s$, possible only at slot $0$.
+Neither can coexist with A by \sref{sec:bill}. For A exactly two
+shifts point to $s$, by Table~\ref{tab:slots}.
+\begin{itemize}
+\item If $s=i$, these must be $0,k$. An A charge at slot $0$
+would require $k-j$ and $-2j$ as rows. The first comes from
+$k\to i$, the second from translating $2a-c$ in Table~\ref{tab:slots}
+back to $y+2\cdot0-i-j$. But $k-j$ is the midpoint of $-2j,2k$,
+and $k\ne-j$. Only slot $k$ remains.
+\item If $s=k$, the two shifts are $j,i$. An A charge at slot $i$
+would require a full fork at $y+i-k=w$. There $j,k$ point to $i$.
+The rows $w-j=2(i-j)-k$ and $w-k=2(i-k)-j$ are forbidden by
+\eqref{eq:free}, since $i\ne j+k$ by distinct differences. This rules
+out $0\to j$ and $0\to k$. Fullness would thus require both
+$i\to0$ and $0\to i$. Only slot $j$ remains.
+\end{itemize}
+The unique sum consequently pays at most one unit for its row and
+two for a fork with its possible cycle. This proves part~1.
+
+\paragraph{Threshold and sharpness.}
+If $5m_1<n$, part~1 forces a square and part~2 leaves at least
+$n-m_1>0$ rows. It suffices that $20\Delta<n$, since $m_1\le4\Delta$.
+Neither strict test holds for $S=\varnothing$. In the family of
+\sref{sec:deletion} the only unique sums are the four corners of
+$Q+Q$ at the last height. Already at $r=5$ we have $5m_1=20<24=n$
+and all four rows at that height must go.
+\end{proof}
+
+\begin{proof}[Proof of \tref{thm:stable}]
+Section~\ref{sec:deletion} gives the greatest set $R$, its description
+and the sharp deletion bound. Outside the square, four shifts give
+$n\le5m_1\le20\Delta$ by Proposition~\ref{cor:unique} and \eqref{eq:mult}.
+Five or more give $n\le7\Delta$ by \tref{thm:floor}. Thus $20\Delta<n$
+forces a square and $|R|\ge n-4\Delta>0$.
+\end{proof}
+
+\newpage
+\begin{example}[Moving a two-unit charge]\label{ex:transfer}
+In $\Z$ let $T=\{0,1,10,100\}$ and
+\[
+ S=\{-108,-99,-88,-9,-7,1,2,10,20,100,102,200\}.
+\]
+Both sets satisfy \eqref{eq:free}. At row $2$ the cycle is
+$0\to1\to10\to100\to0$. With $u=-1$ and $v=-90$ the two excluded
+rows in \sref{sec:cycle} are $-89,91$, so the cycle can pass its unit
+to row $1$. There $10,100$ point to $1$, and $20,200$ are rows.
+The fork and its cycle thus charge the triple
+$1=1+0=-9+10=-99+100$. Taking $j=10$ gives $y=-9$ and $w=-108$.
+The rows $-9,-99$ both occur, but neither can charge this triple.
+They would need the absent rows $-18,-198$, respectively.
+We move both units to $91=-9+100$. This sum is unique because
+the other possible rows $91,90,81$ are absent.
+\end{example}
+
+\subsection{Recovery in one round}
+For $|T|\ge4$ the following two steps return the greatest equality subset.
+\begin{enumerate}
+\item Test whether $T$ is a square. Try $t,u,v\in T$, set $a=u-t$,
+$b=v-t$ and check $a,b\ne0$, $a\ne\pm b$, $3a=3b=0$ and
+$T=\{t,u,v,t+a+b\}$.
+If no choice works, return $\varnothing$.
+\item Otherwise count each sum $x+t$ over $S\times T$. Mark every row
+containing a sum of multiplicity one. Delete the marked rows
+simultaneously and return the remaining rows.
+\end{enumerate}
+If $T$ is a square, any vertex and its two neighbours pass the first
+test. Proposition~\ref{cor:unique} then gives the result in one round.
+Otherwise \tref{thm:stable} gives $R=\varnothing$.
+
+\paragraph{Two ways to detect a square.}
+Take $T=Q$ at height zero in $\F_3^2\times\Z$.
+In Table~\ref{tab:tests} five crosses at heights $1,3,9,27,81$ give
+forty double sums. At height $243$, $Q$ gives the nine sums of $Q+Q$ and a
+point gives four. Either way four sums are unique. The first line
+passes both tests, the second only $5m_1<n$.
+\begin{table}[ht]
+\centering
+\caption{The two strict tests for the same twenty surviving rows.}
+\label{tab:tests}
+\begin{tabular}{lrrrrrrr}
+Rows at height $243$ & $n$ & $B$ & $m_1$ & $\Delta$ & $5m_1$ & $20\Delta$ & $|R|$\\ \hline
+$Q$ & 24 & 49 & 4 & 1 & 20 & 20 & 20\\
+$\{(0,0)\}$ & 21 & 44 & 4 & 2 & 20 & 40 & 20
+\end{tabular}
+\end{table}
+
+\paragraph{Why test the shifts first?}
+Join each row to its sums.
+In the terminology of Di et al.~\cite[Definition~1.1 and Lemma~1.1]{dptru},
+a \emph{stopping set} consists of rows giving every adjacent sum at
+least two neighbours in the set. Their iterative rule deletes rows
+incident to a current sum of degree one. No stopping set can lose its
+first row this way. The final rows form a stopping set, hence the
+greatest one. For four shifts \eqref{eq:mult} identifies stopping
+sets with equality subsets.
+
+A single round without the square test can fail even in $\Z$. Take
+\[
+ S=\{-90,-9,-1,0,100\},\qquad T=\{0,1,10,100\}.
+\]
+Both satisfy \eqref{eq:free}. The only sums that repeat are the four entries of row $0$.
+\[
+ 0=-1+1,\quad 1=-9+10,\quad 10=-90+100,\quad 100=100+0 .
+\]
+Only row $0$ survives the first round. It disappears in the second.
+The square test rejects $T$ at once.
+
+For more shifts take $S=C\times C$, $T=Q\times Q$ in $H\times H$.
+Both satisfy \eqref{eq:free}. Each sum occurs four times by
+Figure~\ref{fig:plane}. All rows survive iteration,
+yet $B=64$ and $2n=32$.
+
+\section*{Concluding remarks}
+With four shifts outside the square we obtain
+$n\le5m_1\le20\Delta$. We do not know the best coefficient in either
+$n\le20\Delta$ here or $n\le7\Delta$ for five shifts. Over the integers
+the square cannot occur. The inequality $4B\ge9n$ for four shifts remains
+undecided by this argument.
+
+\section*{Verification}
+Start in \path{problems/038-four-prescribed-translates/}. The file
+\texttt{Statement.lean} lists the claims verified in Lean~4.36.0 with
+Mathlib. Look for each module below in \path{formal/} with suffix
+\texttt{.lean}. The proofs require no search over groups or sets.
+
+\paragraph{\tref{thm:floor} and \lref{lem:three}.}
+In \texttt{AbelianClaims}, apply \verb|sum_bound| and
+\verb|two_representatives| to any three shifts.
+For $|T|\ge5$, \verb|five_shifts| in \texttt{JointGap} gives $n\le7\Delta$.
+For three shifts, \verb|connected_excess| and \verb|tree_count| in
+\texttt{AbelianClaims} give the excess per component and count those
+that peel. A family peels if every nonempty subfamily has a row
+sharing at most one sum within it. The cycle interpretation is a
+separate graph argument. A cycle prevents peeling on its rows.
+Conversely, deleting private sums from a violating subfamily leaves
+minimum degree at least two, hence a cycle. The spanning-tree count
+in \lref{lem:three} gives just one cycle in that component.
+
+\paragraph{\tref{thm:equal}.}
+For four shifts, \verb|no_singletons| in \texttt{RecMain} includes empty
+$S$ (see also \verb|empty_board| in \texttt{RecBoundary}).
+In \texttt{FourEquality}, \verb|pair_count| gives two representations
+per sum at equality and \verb|physical_equality| classifies nonempty $S$.
+The Lean proof uses arrows directly,
+without the quantitative bound of \lref{lem:distinct}.
+The quotient condition is \verb|actual_quotient| in \texttt{FourQuotient},
+and centre choices are covered by \verb|choose_centers| in \texttt{FourFibres}.
+
+\paragraph{\tref{thm:stable} and Proposition~\ref{cor:unique}.}
+Off a square, \texttt{JointGap} gives the preliminary $n\le24\Delta$
+(\verb|gap|) and rules out nonempty equality subsets (\verb|only_empty|).
+In \texttt{JointStability},
+\verb|greatest| and \verb|on_plane| give $R$ and the $4\Delta$ bound.
+For four nonsquare shifts,
+\verb|outside| and \verb|singleton_bound| in \texttt{RecMain} give
+$n\le5m_1\le20\Delta$. On a square, \verb|square_pass|
+gives one-round recovery and the $m_1$ bound.
+In the same module the strict tests
+are \verb|trigger| for $5m_1<n$ with four shifts and
+\verb|excess_trigger| for $20\Delta<n$ with at least four.
+In \texttt{RecRecover}, \verb|test_correct| and \verb|recovery| verify the algorithm.
+
+\paragraph{Examples.}
+In \texttt{RecSharp}, \verb|exact_family| and \verb|twenty_four|
+prove both deletion bounds sharp (Table~\ref{tab:tests}, first row).
+\texttt{AbelianWitness} checks $\F_2^2$ and $\Z/8\Z$
+(\verb|weak_fails|, \verb|cyclic_equality|).
+For the short axis, \verb|four| in \texttt{PlaneCases} translates $T$ by $(1,2)$.
+In \texttt{RecBoundary},
+\verb|filter_alone| adds $2$ to the integer rows, so the unguarded filter
+leaves just $2$. Table~\ref{tab:cycle},
+the second row of Table~\ref{tab:tests}, the product and
+Examples~\ref{ex:slot}, \ref{ex:73} and~\ref{ex:transfer} are worked checks in the text.
+
+\paragraph{Reproduction.}
+Run the recovery examples in the problem directory with Python 3.9 or later.
+\par\smallskip\noindent\verb|python3 checks/four.py|
+\par\smallskip\noindent Prepare the pinned dependencies as in \verb|formal/README.md|.
+In \verb|formal/| use unoptimised Python 3.10 or later. The output path must not yet exist.
+\par\smallskip\noindent\verb|python3 -I -B -X utf8 replay.py --output ../proof-run|
+\par\smallskip\noindent A successful run writes \verb|verified.json| last.
+The complete sources accompany this edition.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/four-prescribed-translates-v1.0.0}
+\par\smallskip\noindent{\footnotesize\ttfamily\href{\releaseurl}{\releaseurl}\par}
+
+For~\cite{ordered}, use tag \texttt{sparse-critical-sumsets-v2.0.6} in the same repository.
+
+\clearpage
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, formalized them in Lean, wrote and
+ran the checks and drafted the paper.
+Gemini Neon reviewed an earlier version for mathematics and presentation.
+
+\raggedright
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

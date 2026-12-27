@@ -1,0 +1,48 @@
+import RecRecover
+namespace OriginalBoard
+
+universe u
+
+def Outside : Prop :=
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    T.card = 4 →
+    (¬ ∃ t a b : G, T = {t, t + a, t + b, t + a + b} ∧
+      (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a + a + a = 0 ∧ b + b + b = 0)) →
+    let U := (S ×ˢ T).image fun p => p.1 + p.2
+    let M := U.filter fun v => ((S ×ˢ T).filter fun p => p.1 + p.2 = v).card = 1
+    S.card ≤ 5 * M.card
+
+def Equality : Prop :=
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    T.card = 4 →
+    let U := (S ×ˢ T).image fun p => p.1 + p.2
+    U.card = 2 * S.card ↔
+      (U.filter fun v => ((S ×ˢ T).filter fun p => p.1 + p.2 = v).card = 1) = ∅
+
+def Greatest : Prop :=
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    4 ≤ T.card →
+    let R := AbelianFour.Stability.Recognition.recover S T
+    R ⊆ S ∧ ((R ×ˢ T).image fun p => p.1 + p.2).card = 2 * R.card ∧
+    (∀ F : Finset G, F ⊆ S → ((F ×ˢ T).image fun p => p.1 + p.2).card = 2 * F.card → F ⊆ R) ∧
+    ∀ x : G, x ∈ R ↔ x ∈ S ∧
+      (∃ t a b : G, T = {t, t + a, t + b, t + a + b} ∧
+        (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a + a + a = 0 ∧ b + b + b = 0)) ∧
+      ∀ t ∈ T, x + t ∉ (((S ×ˢ T).image fun p => p.1 + p.2).filter fun v =>
+        ((S ×ˢ T).filter fun p => p.1 + p.2 = v).card = 1)
+
+end OriginalBoard
+
+universe v
+example : OriginalBoard.Outside.{v} := @AbelianFour.Stability.Recognition.outside.{v}
+example : OriginalBoard.Equality.{v} := @AbelianFour.Stability.Recognition.no_singletons.{v}
+example : OriginalBoard.Greatest.{v} := @AbelianFour.Stability.Recognition.recovery.{v}
+#print axioms OriginalBoard.Outside
+#print axioms OriginalBoard.Equality
+#print axioms OriginalBoard.Greatest

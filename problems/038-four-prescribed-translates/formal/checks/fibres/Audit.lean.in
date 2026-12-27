@@ -1,0 +1,52 @@
+import Lean
+import AbelianRows
+import AbelianArms
+import AbelianCount
+import AbelianBound
+import FourShape
+import FourFibresPlane
+import FourFibresFree
+import FourFibresNine
+import FourFibresEight
+import FourFibresQuot
+import FourFibresCenters
+import FourFibresChoice
+import FourFibres
+import FourFibresLiteral
+
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [`Classical.choice, `Quot.sound, `propext]
+  let forbidden : List Name := [`AbelianPacking, `AbelianClaims, `IntegerReflection, `TripleLocal]
+  for mod in forbidden do
+    if (env.getModuleIdx? mod).isSome then
+      throwError "excluded exercise imported: {mod}"
+  for mod in [`AbelianRows, `AbelianArms, `AbelianCount, `AbelianBound, `FourShape, `FourFibresPlane, `FourFibresFree, `FourFibresNine, `FourFibresEight, `FourFibresQuot, `FourFibresCenters, `FourFibresChoice, `FourFibres, `FourFibresLiteral] do
+    let some idx := env.getModuleIdx? mod | throwError "missing compiled module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing kernel data for {mod}"
+    for decl in data.constNames do
+      unless (env.find? decl).isSome do
+        throwError "missing kernel declaration {decl} in {mod}"
+      let used ← collectAxioms decl
+      let unexpected := used.filter (fun name => !allowed.contains name)
+      unless unexpected.isEmpty do
+        throwError "{mod}/{decl}: disallowed axioms {unexpected}"
+    logInfo m!"REFEREE_MODULE {mod} {data.constNames.size}"
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let mut home : NameSet := {}
+  for mod in [`AbelianRows, `AbelianArms, `AbelianCount, `AbelianBound, `FourShape, `FourFibresPlane, `FourFibresFree, `FourFibresNine, `FourFibresEight, `FourFibresQuot, `FourFibresCenters, `FourFibresChoice, `FourFibres, `FourFibresLiteral] do
+    let some idx := env.getModuleIdx? mod | throwError "module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "data {mod}"
+    for c in data.constNames do
+      logInfo m!"LISTED {mod} {c}"
+      home := home.insert c
+  for c in home.toList do
+    let some d := env.find? c | throwError "missing {c}"
+    let deps := d.getUsedConstantsAsSet.toList.filter (fun n => home.contains n)
+    logInfo m!"LINK {c} {String.intercalate "," (deps.map toString)}"

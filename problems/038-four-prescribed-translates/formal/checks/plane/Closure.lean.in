@@ -1,0 +1,50 @@
+import Lean
+import PlaneCases
+
+/- Replay only. Visit the type and body from every source module directly.
+   Equality of declaration names is not used to discard duplicate entries. -/
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let modules : Array Name := #[`AbelianRows, `AbelianArms, `AbelianCount, `AbelianBound, `FourShape, `FourGrid, `FourArrows, `FourCounts, `FourCycle, `FourFork, `FourRectangle, `FourForward, `StablePlaneEdges, `StablePlaneColor, `StablePlaneRuns, `StablePlaneBox, `StablePlaneSmall, `StablePlane, `PlaneLiteral, `PlaneBridge, `PlaneCases]
+  let mut project : Std.HashSet Name := {}
+  let mut external : Std.HashSet Name := {}
+  let mut count := 0
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing module data {mod}"
+    unless data.constNames == data.constants.map (·.name) do
+      throwError "mismatched name array in {mod}"
+    for decl in data.constNames do
+      project := project.insert decl
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing module data {mod}"
+    let ins := data.imports.map (·.module) |>.filter (fun name => modules.contains name)
+    IO.println ("INPUT " ++ (toJson #[toJson mod,toJson ins]).compress)
+    for info in data.constants do
+      count := count + 1
+      match info with
+      | .axiomInfo _ => throwError "local axiom at {mod}/{info.name}"
+      | .quotInfo _ => throwError "local quotient primitive at {mod}/{info.name}"
+      | _ => pure ()
+      let mut used := #[]
+      for dep in info.getUsedConstantsAsSet do
+        if project.contains dep then
+          used := used.push dep
+        else if !external.contains dep then
+          unless (env.find? dep).isSome do
+            throwError "missing upstream dependency {dep} in {mod}/{info.name}"
+          let axs ← collectAxioms dep
+          for ax in axs do
+            unless [`Classical.choice, `Quot.sound, `propext].contains ax do
+              throwError "disallowed {ax} at {mod}/{info.name} through {dep}"
+          external := external.insert dep
+      let kind := match info with
+        | .thmInfo _ => "theorem"
+        | .defnInfo _ => "definition"
+        | _ => "other"
+      IO.println ("LOCAL " ++ (toJson #[toJson mod,toJson info.name,toJson kind,toJson (used.qsort Name.lt)]).compress)
+  IO.println s!"TOTAL {count} {project.size} {external.size}"

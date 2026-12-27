@@ -1,0 +1,31 @@
+import StablePhysical
+namespace PhysicalShifts
+
+universe u
+
+def NonrectangleExpansion : Prop :=
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    T.card = 4 →
+    (¬ ∃ t a b : G, T = ({t, t + a, t + b, t + a + b} : Finset G)) →
+    49 * S.card ≤ 24 * ((S ×ˢ T).image (fun p => p.1 + p.2)).card
+
+def OddMultiplicityBound : Prop :=
+  ∀ (G : Type u) [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + z = y + y → x = y ∧ y = z) →
+    (∀ x ∈ T, ∀ y ∈ T, ∀ z ∈ T, x + z = y + y → x = y ∧ y = z) →
+    T.card = 4 →
+    let sums := (S ×ˢ T).image (fun p => p.1 + p.2)
+    let occurrences (z : G) := (T.filter (fun i => z - i ∈ S)).card
+    (sums.filter (fun z => occurrences z = 1)).card +
+      (sums.filter (fun z => occurrences z = 3)).card ≤
+      6 * (sums.card - 2 * S.card)
+
+end PhysicalShifts
+
+universe v
+example : PhysicalShifts.NonrectangleExpansion.{v} := @AbelianFour.Stability.ratio.{v}
+example : PhysicalShifts.OddMultiplicityBound.{v} := @AbelianFour.Stability.odd_counts.{v}
+#print axioms PhysicalShifts.NonrectangleExpansion
+#print axioms PhysicalShifts.OddMultiplicityBound

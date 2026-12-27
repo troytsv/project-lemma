@@ -1,0 +1,55 @@
+import FourEquality
+import AbelianBound
+
+/- Independent physical types. No assumptions on the order of the ambient group.
+   The local predicate in each type lists all nine differences explicitly. -/
+namespace FourPhysicalSpec
+
+open AbelianTriple
+universe u
+
+def equality : Prop :=
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (S T : Finset G),
+    S.Nonempty → T.card = 4 →
+    ((Free S ∧ Free T ∧ (sums S T).card = 2 * S.card) ↔
+      ∃ t a b : G,
+        T = {t, t+a, t+b, t+a+b} ∧
+        (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0) ∧
+        (let inside := fun v : G =>
+           v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨
+           v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;
+         (∀ x ∈ S, ∃ z : G,
+           (x-z = a ∨ x-z = -a ∨ x-z = b ∨ x-z = -b) ∧
+           ∀ y : G, inside (y-z) →
+             (y ∈ S ↔ y-z = a ∨ y-z = -a ∨ y-z = b ∨ y-z = -b)) ∧
+         (∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, inside (x+z-(y+y)) →
+           inside (x-y) ∧ inside (y-z))))
+
+def construction : Prop :=
+  ∀ {G : Type u} [AddCommGroup G] [DecidableEq G] (Z : Finset G) (t a b : G),
+    Z.Nonempty →
+    (a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b ∧ a ≠ -b ∧ a+a+a = 0 ∧ b+b+b = 0) →
+    let inside := fun v : G =>
+      v = 0 ∨ (v = a ∨ v = -a ∨ v = b ∨ v = -b) ∨
+      v = a+b ∨ v = a-b ∨ v = -a+b ∨ v = -a-b;
+    (∀ x ∈ Z, ∀ y ∈ Z, inside (x-y) → x = y) →
+    (∀ x ∈ Z, ∀ y ∈ Z, ∀ z ∈ Z, inside (x+z-(y+y)) →
+      inside (x-y) ∧ inside (y-z)) →
+    let S : Finset G := Z.biUnion fun z => {z+a, z-a, z+b, z-b}
+    let T : Finset G := {t, t+a, t+b, t+a+b}
+    Free S ∧ Free T ∧ T.card = 4 ∧ S.card = 4 * Z.card ∧
+      (sums S T).card = 2 * S.card
+
+/- Negative control: in (ℤ/3)² × ℤ/2 take standard first two axes and centers
+   0, (1,0,1). Distinct cosets, four rows and eight sums per coset for t=0.
+   The centers themselves are Free since their difference has order six.
+   Banning only three distinct quotient points would accept these centers.
+   But x=z=(-1,0,0), y=(-1,0,1) witness x+z=y+y with x≠y in the rows.
+   Change the final factor to ℤ/3 for a valid two-coset neighbor. -/
+end FourPhysicalSpec
+
+universe v
+example : FourPhysicalSpec.equality.{v} := @AbelianFour.physical_equality.{v}
+example : FourPhysicalSpec.construction.{v} := @AbelianFour.construction.{v}
+#print axioms FourPhysicalSpec.equality
+#print axioms FourPhysicalSpec.construction
