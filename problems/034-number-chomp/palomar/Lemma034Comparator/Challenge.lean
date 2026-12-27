@@ -1,15 +1,10 @@
 module
-
 public import Init
-
 @[expose] public section
 
 /- The graph and both games. The history records all moves, most recent first. -/
-
 namespace Chomp.Numbers
-
 abbrev Pool := Nat → Prop
-
 def safe (A : Pool) (x : Nat) := A x ∧ x≠0
 
 structure Numerical (S : Pool) (m : Nat) : Prop where
@@ -18,11 +13,9 @@ structure Numerical (S : Pool) (m : Nat) : Prop where
   basic : safe S m
   least : ∀ {x}, safe S x → m ≤ x
   tail : ∃ c, ∀ z, c ≤ z → S z
-
 end Chomp.Numbers
 
 namespace Chomp.Actual
-
 def available (S : Nat → Prop) (history : List Nat) (y : Nat) :=
   S y ∧ ∀ x ∈ history, x≤y → ¬S (y-x)
 
@@ -32,11 +25,9 @@ def can (S : Nat → Prop) : Nat → List Nat → Prop
 
 def starts (S : Nat → Prop) (x : Nat) :=
   0<x ∧ S x ∧ ∃ n : Nat, ∀ k, n≤k → ¬can S k [x]
-
 end Chomp.Actual
 
 namespace Chomp.Chain
-
 structure Arena where
   n : Nat
   m : Nat
@@ -49,11 +40,9 @@ inductive Coin where
   | ask (h : Nat)
   | check (h : Nat) (s face : Bool)
   deriving DecidableEq
-
 end Chomp.Chain
 
 namespace Chomp.Chain.Arena
-
 open Numbers
 
 def adjacent (K : Arena) (i j : Nat) :=
@@ -67,13 +56,10 @@ def closedOut (K : Arena) (A : Pool) (i : Nat) :=
 def kayles (K : Arena) : Nat → Pool → Prop
   | 0, _ => False
   | k+1, A => ∃ i,i<K.n ∧ A i ∧ ¬ K.kayles k (K.closedOut A i)
-
 end Chomp.Chain.Arena
 
 /- A true bit marks a gap. Indices begin at zero. Every index beyond the word belongs to the semigroup. -/
-
 namespace Chomp.Loom
-
 open Numbers
 
 def decodeTable (a : List Bool) : Pool := fun i =>
@@ -85,21 +71,16 @@ namespace Yarn
 def width (n : Nat) :=
   (n+1)*(n+1) + (1 - ((n+1)*(n+1))%2)
 end Yarn
-
 def height (n e : Nat) := n+10*e
 def amount (n e : Nat) := Yarn.width (height n e)+10
 def fuel (n e : Nat) := 100*(4*amount n e+height n e+17)
 def unitSize (n e : Nat) := 50*(65536*(cost (fuel n e)+1))
-
 def polynomial (n e : Nat) :=
   50*(65536*(cost (100*(4*((height n e+2)^2+10)+height n e+17))+1))
-
 end Chomp.Loom
 
 /- The program uses these record types as well as lists, pairs and natural numbers. -/
-
 namespace Chomp.Loom
-
 structure Block where
   b : Bool
   d : Nat
@@ -116,7 +97,6 @@ inductive Cell where
   | comp (r : Row) (t : Nat)
   | dot (t : Nat)
   deriving DecidableEq
-
 end Chomp.Loom
 
 /- A first-order programming calculus. A natural number of magnitude n
@@ -181,7 +161,6 @@ class Volume (A : Type) where
   vol : A → Nat
   checked : Format vol
 export Volume (vol)
-
 instance : Volume Nat := ⟨_,.n⟩
 instance : Volume Bool := ⟨_,.b⟩
 instance : Volume Unit := ⟨_,.unit⟩
@@ -291,7 +270,6 @@ inductive Program : {D E : Type} → [Volume D] → [Volume E] →
       Program (fun p : D × Nat => a p.1 p.2)
         (fun p => bill s u p.1 +
           ((List.range p.2).map (fun i => bill f v (p.1,i,a p.1 i))).sum)
-
 end Chomp.Loom.Cost
 
 /-- Number Chomp, Theorem 1. One encoder works at every even multiplicity
