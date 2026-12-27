@@ -7,7 +7,7 @@ from urllib.parse import urljoin, urlsplit
 
 SITE = "https://troytsv.github.io/project-lemma/"
 # Published files maintained outside the article generator.
-STATIC = {"journal.css", "papers/002/proof-map.pdf", "papers/002/proof-map.tex",
+STATIC = {"journal.css", "verification/register.css", "papers/002/proof-map.pdf", "papers/002/proof-map.tex",
           "papers/032/nut-graph-323.g6"}
 
 
@@ -88,8 +88,20 @@ def verify_site(docs, pending=None, *, readme=None):
     rows = catalogue["papers"]
     if catalogue.get("schema") != 1 or not rows or any(not re.fullmatch("[0-9]{3}", n) for n in rows):
         raise ValueError("Invalid edition catalogue")
-    paths = ["", "topics/"] + ["papers/" + n + "/" for n in rows]
+    paths = ["", "topics/", "verification/"] + ["papers/" + n + "/" for n in rows]
     pages = {SITE + path: Page(SITE + path, read(path + "index.html")) for path in paths}
+    verification = SITE + "verification/"
+    if verification not in pages[SITE].links or not (docs / "verification/filter.js").is_file():
+        raise ValueError("Missing verification navigation or filters")
+    for n, row in rows.items():
+        receipt = "verification/receipts/" + row["tag"] + ".json"
+        if (verification + "#paper-" + n not in pages[row["article"]].links
+                or SITE + receipt not in pages[verification].links
+                or SITE + receipt not in pages[row["article"]].links):
+            raise ValueError(f"Missing verification links for {n}")
+        read(receipt)
+    read("verification/index.json")
+    read("verification/history.json")
     existing = {p.parent.name for p in docs.glob("papers/[0-9][0-9][0-9]/index.html")}
     if extra := existing - rows.keys():
         raise ValueError(f"Unlisted article routes, reconcile before publishing: {sorted(extra)}")

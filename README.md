@@ -5,7 +5,7 @@ Mathematical preprints by Troy Valiyaparampil in combinatorics, graph theory and
 [Papers](https://troytsv.github.io/project-lemma/#preprints) · [Topics](https://troytsv.github.io/project-lemma/topics/) · [Reading paths](#reading-paths) · [Research index](#research-index) · [Verification and citation](#verification-and-citation) · [Related records](#related-records) · [Research practice](#research-practice)
 
 <!-- project-lemma public releases -->
-**Latest edition** · 038 · [Four prescribed translates of a progression-free set](https://troytsv.github.io/project-lemma/papers/038/) · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/four-prescribed-translates-v1.0.0/four-prescribed-translates-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/four-prescribed-translates-v1.0.0)
+**Latest edition** · 038 · [Four prescribed translates of a progression-free set](https://troytsv.github.io/project-lemma/papers/038/) · [Paper (PDF)](https://github.com/troytsv/project-lemma/releases/download/four-prescribed-translates-v1.0.0/four-prescribed-translates-v1.0.0.pdf) · [Version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/four-prescribed-translates-v1.0.0) · [Verification by paper](https://troytsv.github.io/project-lemma/verification/)
 <!-- end project-lemma public releases -->
 
 ## Reading paths

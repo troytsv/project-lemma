@@ -183,7 +183,7 @@ class Inputs:
         key = url.removeprefix(ACTIONS)
         if url == key or not re.fullmatch(
                 r"workflows/[a-z0-9-]+\.yml/runs\?(?:branch=main|head_sha=[a-f0-9]{40})"
-                r"&status=success&per_page=(?:20|100)|runs/\d+/attempts/\d+/jobs\?per_page=100", key):
+                r"&status=success&per_page=(?:20|100)|runs/\d+/attempts/\d+(?:/jobs\?per_page=100)?", key):
             raise ValueError(f"Unexpected Actions request: {url}")
         if key not in self.actions:
             if self.offline:

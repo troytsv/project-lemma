@@ -756,6 +756,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         <li>{statement_link}</li>
         <li><a href="{escape(proof)}">Proof source</a> · <a href="{PUBLIC}/commit/{proof_revision}"><code>{proof_revision[:12]}</code></a></li>
         <li>{release_evidence}</li>
+        <li><a href="../../verification/#paper-{folder[:3]}">Verification by paper</a> · <a href="../../verification/receipts/{tag}.json">Receipt (JSON)</a></li>
       </ul>
       <details>
         <summary>Verification history and axioms</summary>{provenance}

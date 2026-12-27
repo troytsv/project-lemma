@@ -98,10 +98,10 @@ class CatalogueLinksTest(unittest.TestCase):
     def test_reading_paths_are_in_order(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         interval, = re.findall(r"^- Interval Chomp · .+$", text, re.M)
-        zebra, = re.findall(r"^- Zebra paths · .+$", text, re.M)
+        leapers, = re.findall(r"^- Leaper paths · .+$", text, re.M)
         article = re.escape(SITE) + r"papers/(\d+)/"
-        self.assertEqual(re.findall(article, interval), ["005", "026"])
-        self.assertEqual(re.findall(article, zebra), ["009", "024", "025"])
+        self.assertEqual(re.findall(article, interval), ["005", "026", "035"])
+        self.assertEqual(re.findall(article, leapers), ["009", "024", "025", "037"])
 
 
 if __name__ == "__main__":

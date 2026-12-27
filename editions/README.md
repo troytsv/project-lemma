@@ -1,5 +1,7 @@
 # Series editions
 
+Compare the [proofs and reviews](https://troytsv.github.io/project-lemma/verification/) or use the [machine-readable receipts and edition history](verification/README.md).
+
 These records describe editorial changes and the proof evidence carried forward. A paper’s release commit identifies its manuscript. The linked verification can belong to an earlier commit. For the full list, including first releases, use the [research index](../problems/README.md) or the [catalogue of editions and proofs](https://troytsv.github.io/project-lemma/catalogue.json).
 
 ## 21 December 2026

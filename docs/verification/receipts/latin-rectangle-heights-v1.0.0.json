@@ -1,0 +1,819 @@
+{
+  "archive": {
+    "bytes": 818457,
+    "sha256": "1789120403aeab6b795ec6f5661f47ec3daac7106d382acaafd876c4867b028c",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/latin-rectangle-heights-v1.0.0/latin-rectangle-heights-v1.0.0-sources.zip"
+  },
+  "basis": "same-commit",
+  "contracts": {
+    "claims": [
+      {
+        "id": "literal-pair",
+        "theorem": "LatinGrid.literal_pair",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ j l x y : ℕ, x < m → y < m →\n      (Finset.filter (fun p : ℕ × ℕ =>\n        (p.1 + j*p.2)%m = x ∧ (p.1 + l*p.2)%m = y)\n        (Finset.product (Finset.range m) (Finset.range m))).card =\n        let d := Nat.gcd m ((j:ℤ)-l).natAbs\n        if x%d = y%d then d else 0"
+      },
+      {
+        "id": "pair-law",
+        "theorem": "LatinGrid.pair_law",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ j l x y : ZMod m,\n        (Finset.univ.filter (fun p : ZMod m × ZMod m =>\n          p.1 + j*p.2 = x ∧ p.1 + l*p.2 = y)).card =\n          let d := Nat.gcd (j-l).val m\n          if x.val%d = y.val%d then d else 0"
+      },
+      {
+        "id": "dev-bound",
+        "theorem": "LatinGrid.dev_bound",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ {S : Finset (ZMod m)}, LatinGrid.TwoBands S →\n       ∀ {d r : ℕ}, d ∣ m → r < d →\n       |∑ x ∈ Finset.univ.filter (fun x : ZMod m => x.val%d = r),\n       ((if x ∈ S then (1:ℚ) else 0) - (S.card:ℚ)/m)| ≤ 2"
+      },
+      {
+        "id": "dev-energy",
+        "theorem": "LatinGrid.dev_energy",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ {S : Finset (ZMod m)}, LatinGrid.TwoBands S →\n        ∀ {d : ℕ}, d ∣ m →\n        (∑ r ∈ Finset.range d, (∑ x ∈ Finset.univ.filter\n         (fun x : ZMod m => x.val%d = r),\n          ((if x ∈ S then (1:ℚ) else 0) - (S.card:ℚ)/m))^2) ≤ d"
+      },
+      {
+        "id": "lag-count",
+        "theorem": "LatinGrid.lag_count",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ j : ZMod m, ∀ {d : ℕ}, d ∣ m →\n        (Finset.univ.filter (fun l : ZMod m => Nat.gcd (j-l).val m = d)).card\n        = Nat.totient (m/d)"
+      },
+      {
+        "id": "ratio-le",
+        "theorem": "LatinGrid.ratio_le",
+        "type": "∀ {m : ℕ} [NeZero m], (m:ℚ)/m.totient ≤ 2*(∑ d ∈ m.divisors, (1:ℚ)/d)"
+      },
+      {
+        "id": "mean-score",
+        "theorem": "LatinGrid.mean_score",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), ∀ {α : Type} [Fintype α] [Nonempty α] (V : α → ZMod m),\n      (∑ p : ZMod m × α, ∑ j, c j *\n       (if p.1 + j * V p.2 ∈ S j then (1:ℚ) else 0))/Fintype.card (ZMod m × α)\n       = ∑ j, c j * (((S j).card : ℚ) / m)"
+      },
+      {
+        "id": "all-slopes",
+        "theorem": "LatinGrid.all_slopes",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → (∑ p : ZMod m × ZMod m, (∑ i, c i * ((if p.1 + i*p.2 ∈ S i then (1:ℚ) else 0) - ((S i).card:ℚ)/m))^2)/(m:ℚ)^2 ≤ (∑ d ∈ m.divisors, (1:ℚ)/d) * ∑ i, c i ^ 2"
+      },
+      {
+        "id": "unrestricted",
+        "theorem": "LatinGrid.unrestricted",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → let f : ZMod m × ZMod m → ℚ := fun p => (∑ i, c i * (if p.1 + i * (p.2 : ZMod m) ∈ S i then (1:ℚ) else 0)); let N := (Fintype.card (ZMod m × ZMod m) : ℚ); (∑ p, (f p - (∑ q, f q)/N)^2)/N ≤ (∑ d ∈ m.divisors, (d.totient:ℚ)/(d:ℚ)^2) * ∑ i, c i ^ 2"
+      },
+      {
+        "id": "condition",
+        "theorem": "LatinGrid.condition",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → let f : ZMod m × (ZMod m)ˣ → ℚ := fun p => (∑ i, c i * (if p.1 + i * (p.2 : ZMod m) ∈ S i then (1:ℚ) else 0)); let N := (Fintype.card (ZMod m × (ZMod m)ˣ) : ℚ); (∑ p, (f p - (∑ q, f q)/N)^2)/N ≤ (m:ℚ)/m.totient * ((∑ d ∈ m.divisors, (d.totient:ℚ)/(d:ℚ)^2) * ∑ i, c i ^ 2)"
+      },
+      {
+        "id": "unit-variance",
+        "theorem": "LatinGrid.unit_variance",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → let f : ZMod m × (ZMod m)ˣ → ℚ := fun p => (∑ i, c i * (if p.1 + i * (p.2 : ZMod m) ∈ S i then (1:ℚ) else 0)); let N := (Fintype.card (ZMod m × (ZMod m)ˣ) : ℚ); (∑ p, (f p - (∑ q, f q)/N)^2)/N ≤ 32 * ∑ i, c i ^ 2"
+      },
+      {
+        "id": "two-grids",
+        "theorem": "LatinGrid.two_grids",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ {n : ℕ} [NeZero n] (S : ZMod m → Finset (ZMod m))\n        (T : ZMod n → Finset (ZMod n)) (c : ZMod m → ℚ) (b : ZMod n → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ n ∧ T i = (Finset.univ.filter (fun x : ZMod n => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod n => d ≤ x.val ∧ x.val < e))) → (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → (∑ d ∈ n.divisors, (1:ℚ)/d) ≤ 4 →\n        LatinGrid.variance (fun p : (ZMod m × (ZMod m)ˣ) × (ZMod n × (ZMod n)ˣ) =>\n          LatinGrid.unitScore S c p.1 + LatinGrid.unitScore T b p.2) ≤\n            32*((∑ j, c j ^ 2) + (∑ l, b l ^ 2))"
+      },
+      {
+        "id": "single",
+        "theorem": "LatinGrid.single",
+        "type": "LatinGrid.countAt 1 7 5 0 0 = 1"
+      },
+      {
+        "id": "repeated",
+        "theorem": "LatinGrid.repeated",
+        "type": "LatinGrid.countAt 4 2 2 1 1 = 4 ∧ LatinGrid.countAt 4 2 2 1 3 = 0"
+      },
+      {
+        "id": "composite",
+        "theorem": "LatinGrid.composite",
+        "type": "LatinGrid.countAt 6 0 2 1 3 = 2 ∧ LatinGrid.countAt 6 0 2 1 4 = 0 ∧\n          LatinGrid.countAt 6 2 0 1 3 = 2 ∧ LatinGrid.countAt 6 0 1 1 4 = 1"
+      },
+      {
+        "id": "sign-flip",
+        "theorem": "LatinGrid.sign_flip",
+        "type": "let U := (Finset.range 4).filter (fun v => v.Coprime 4);\n      LatinGrid.atFour (Finset.range 4) 0 = 1/16 ∧ LatinGrid.atFour U 0 = -1/16 ∧\n      LatinGrid.atFour (Finset.range 4) 2 = 1/16 ∧ LatinGrid.atFour U 2 = 3/16"
+      },
+      {
+        "id": "good-split",
+        "theorem": "LatinGrid.good_split",
+        "type": "∀ k : ℕ, 2 ≤ k → ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a+b=k ∧ (∑ d ∈ a.divisors, (1:ℚ)/d) ≤ 4 ∧ (∑ d ∈ b.divisors, (1:ℚ)/d) ≤ 4"
+      },
+      {
+        "id": "arc-sum",
+        "theorem": "LatinGrid.arc_sum",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ u v : ZMod m, let d := Nat.gcd v.val m;\n        let t : ℚ := (u.val%d : ℕ)\n        (∑ j : ZMod m, ((u+j*v).val:ℚ) * ((m:ℚ) - (u+j*v).val)) =\n          (m:ℚ) * (((m:ℚ)^2-(d:ℚ)^2)/6+t*(d-t))"
+      },
+      {
+        "id": "folded-identity",
+        "theorem": "LatinGrid.folded_identity",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ x y : ZMod m,\n       let F (z : ZMod m) : ℚ := 2 * ((min z.val (m-z.val) : ℕ) : ℚ)\n       let B (z : ZMod m) : ℚ := z.val * ((m:ℚ) - z.val)\n       (m:ℚ) * |F x - F y| = 2*B (x+y)+2*B (x-y)-B (x+x)-B (y+y)"
+      },
+      {
+        "id": "mean-cost",
+        "theorem": "LatinGrid.mean_cost",
+        "type": "∀ {m : ℕ} [NeZero m], (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → ∀ j : ZMod m,\n       (∑ v : (ZMod m)ˣ, ((Nat.gcd (j-(v:ZMod m)).val m):ℚ)^2) /\n         Fintype.card (ZMod m)ˣ ≤ 32*m"
+      },
+      {
+        "id": "tier-inj",
+        "theorem": "LatinGrid.tier_inj",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ p : (ZMod m × (ZMod m)ˣ), Function.Injective (fun j : ZMod m =>\n         let r := (p.1+j*(p.2:ZMod m)).val\n         if 2*r < m then 2*r else 2*(m-r)-1)"
+      },
+      {
+        "id": "ideal-condition",
+        "theorem": "LatinGrid.ideal_condition",
+        "type": "∀ {m : ℕ} [NeZero m], ∀ {n : ℕ}, (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → m ≤ n → ∀ p : (ZMod m × (ZMod m)ˣ), (∑ q : (ZMod m × (ZMod m)ˣ), |(n:ℚ)/m * (∑ j, |(LatinGrid.tier p j:ℚ) -\n        LatinGrid.tier q j|) - m * ((n:ℚ)+1)/3|) / Fintype.card (ZMod m × (ZMod m)ˣ) ≤ 24*n"
+      },
+      {
+        "id": "sorted-val",
+        "theorem": "LatinGrid.sorted_val",
+        "type": "∀ {n : ℕ} (r : Fin n → ℕ) (x : Fin n),\n       ((LatinGrid.sorted r x).val:ℚ) = ∑ z, if r z < r x + (if z < x then 1 else 0)\n       then (1:ℚ) else 0"
+      },
+      {
+        "id": "indep-var",
+        "theorem": "LatinGrid.indep_var",
+        "type": "∀ {α ι : Type} [Fintype α] [Nonempty α] [Fintype ι] [DecidableEq ι],\n       ∀ (s : Finset ι) (f : ι → α → ℚ),\n       let μ (i : ι) := (∑ u, f i u)/Fintype.card α\n       (∑ p : ι → α, (∑ i ∈ s, (f i (p i)-μ i))^2) / Fintype.card (ι → α) =\n       ∑ i ∈ s, (∑ u, (f i u-μ i)^2)/Fintype.card α"
+      },
+      {
+        "id": "stack-position",
+        "theorem": "LatinGrid.stack_position",
+        "type": "∀ {a b k n : ℕ} (e : (Fin k ≃ (ZMod a ⊕ ZMod b))) (z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) (i : Fin k) (x : Fin n),\n       let W (d : ℕ) (v : ZMod d) := if 2*v.val < d then 2*v.val else 2*(d-v.val)-1\n       let R (y : Fin n) := Sum.elim\n        (fun j => W a ((z.1 y).1 + j*((z.1 y).2:ZMod a)))\n        (fun j => W b ((z.2 y).1 + j*((z.2 y).2:ZMod b))) (e i)\n       ((LatinGrid.stack e z i x).val:ℚ) =\n        ∑ y, if R y < R x + (if y < x then 1 else 0) then (1:ℚ) else 0"
+      },
+      {
+        "id": "group-cost",
+        "theorem": "LatinGrid.group_cost",
+        "type": "∀ {m n : ℕ} [NeZero m] {x y : Fin n}, x ≠ y → (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → m ≤ n → (∑ g : Fin n → (ZMod m × (ZMod m)ˣ), |(∑ j : ZMod m,\n        |((LatinGrid.placed g j x).val:ℚ) - (LatinGrid.placed g j y).val|) -\n        m*((n:ℚ)+1)/3|) / Fintype.card (Fin n → (ZMod m × (ZMod m)ˣ)) ≤ 32*n+10*m"
+      },
+      {
+        "id": "expected-raw",
+        "theorem": "LatinGrid.expected_raw",
+        "type": "∀ k n : ℕ, 2 ≤ k → k ≤ n → ∃ a b : ℕ, ∃ _ : NeZero a, ∃ _ : NeZero b, a+b=k ∧ (∑ d ∈ a.divisors, (1:ℚ)/d) ≤ 4 ∧ (∑ d ∈ b.divisors, (1:ℚ)/d) ≤ 4 ∧ ∃ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), let P := LatinGrid.stack e z; (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ 38*(n:ℚ)^3"
+      },
+      {
+        "id": "some-raw",
+        "theorem": "LatinGrid.some_raw",
+        "type": "∀ k n : ℕ, 2 ≤ k → k ≤ n → ∃ P : Fin k → Equiv.Perm (Fin n), (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ 38*(n:ℚ)^3"
+      },
+      {
+        "id": "raw-repeats",
+        "theorem": "LatinGrid.raw_repeats",
+        "type": "∀ (e : Fin 2 ≃ (ZMod 1 ⊕ ZMod 1))\n        (z : (Fin 10 → (ZMod 1 × (ZMod 1)ˣ)) × (Fin 10 → (ZMod 1 × (ZMod 1)ˣ)))\n        (x : Fin 10), LatinGrid.stack e z 0 x = LatinGrid.stack e z 1 x"
+      },
+      {
+        "id": "six-path",
+        "theorem": "LatinGrid.six_path",
+        "type": "List.map (fun j : ZMod 6 => LatinGrid.will (j*1)) [0,1,2,3,4,5] =\n          [0,2,4,5,3,1] ∧\n        List.map (fun j : ZMod 6 => LatinGrid.will (j*2)) [0,1,2,3,4,5] =\n          [0,4,3,0,4,3]"
+      },
+      {
+        "id": "tie-count",
+        "theorem": "LatinGrid.tie_count",
+        "type": "(LatinGrid.sorted (fun _ : Fin 2 => 0) 0).val = 0 ∧\n        (LatinGrid.sorted (fun _ : Fin 2 => 0) 1).val = 1 ∧\n        (Finset.univ.filter (fun _ : Fin 2 => (0:ℕ) < 0)).card = 0"
+      },
+      {
+        "id": "spare",
+        "theorem": "LatinGrid.spare",
+        "type": "∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)), 4*k+2 ≤ n →\n        ∀ (i : Fin k) (x : Fin n), ∃ y : Fin n, |((P i y).val:ℚ) - (P i x).val| ≤ 2*k ∧\n         (∀ j, P i y ≠ P j x) ∧ (∀ j, P i x ≠ P j y)"
+      },
+      {
+        "id": "repair",
+        "theorem": "LatinGrid.repair",
+        "type": "∀ {k n : ℕ}, 4*k+2 ≤ n → ∀ (B : Finset (Fin k × Fin n))\n        (P : Fin k → Equiv.Perm (Fin n)),\n        (∀ i j x, i ≠ j → P i x = P j x → (i,x) ∈ B ∨ (j,x) ∈ B) →\n         ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((L.pos i x).val:ℚ) - (L.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) + 4*k*n*(B.card:ℚ)"
+      },
+      {
+        "id": "step-twice",
+        "theorem": "LatinGrid.step_twice",
+        "type": "∀ {k n : ℕ} (a : Fin k × Bool), ∀ p : Fin n,\n       LatinGrid.step a (LatinGrid.step a p) = p"
+      },
+      {
+        "id": "step-inj",
+        "theorem": "LatinGrid.step_inj",
+        "type": "∀ {k n : ℕ} {p : Fin n}, (k ≤ p.val ∧ p.val+k < n) →\n        Function.Injective (fun a : Fin k × Bool => LatinGrid.step a p)"
+      },
+      {
+        "id": "gap-far",
+        "theorem": "LatinGrid.gap_far",
+        "type": "∀ {k n : ℕ} {p q : Fin n},\n       (k ≤ p.val ∧ p.val+k < n) → (k ≤ q.val ∧ q.val+k < n) →\n       p.val+2*k ≤ q.val →\n       (∑ a : Fin k × Bool,\n         (|((LatinGrid.step a p).val:ℚ) - (LatinGrid.step a q).val| -\n           |(p.val:ℚ) - q.val|))/Fintype.card (Fin k × Bool) = 0"
+      },
+      {
+        "id": "shake-raw",
+        "theorem": "LatinGrid.shake_raw",
+        "type": "∀ {k n : ℕ} [NeZero k] (P : (Fin k → Equiv.Perm (Fin n))), k^3 ≤ n^2 → (∑ ω : (Fin k → Fin k × Bool), let Q := LatinGrid.shaken P ω; (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((Q i x).val:ℚ) - (Q i y).val|) - k*((n:ℚ)+1)/3| else 0)) / (Fintype.card (Fin k → Fin k × Bool) : ℚ) ≤ (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) + 10*(n:ℚ)^3"
+      },
+      {
+        "id": "marks-cover",
+        "theorem": "LatinGrid.marks_cover",
+        "type": "∀ {k n : ℕ} (P : (Fin k → Equiv.Perm (Fin n))) (T : Fin k → Fin n → ℚ) (ω : (Fin k → Fin k × Bool)),\n       ∀ i j x, i ≠ j → LatinGrid.step (ω i) (P i x) = LatinGrid.step (ω j) (P j x) →\n        (i,x) ∈ LatinGrid.marks P T ω ∨ (j,x) ∈ LatinGrid.marks P T ω"
+      },
+      {
+        "id": "one-site",
+        "theorem": "LatinGrid.one_site",
+        "type": "∀ {k n : ℕ} {p : Fin n}, (k ≤ p.val ∧ p.val+k < n) →\n        ∀ q : Fin n, (∑ a : Fin k × Bool, if q = LatinGrid.step a p then (1:ℚ) else 0) /\n        Fintype.card (Fin k × Bool) ≤ 1/(2*k)"
+      },
+      {
+        "id": "collision",
+        "theorem": "LatinGrid.collision",
+        "type": "∀ {k n : ℕ} [NeZero k] (P : (Fin k → Equiv.Perm (Fin n))) {i j : Fin k} {x : Fin n},\n        j ≠ i → (k ≤ (P i x).val ∧ (P i x).val+k < n) → (∑ ω : (Fin k → Fin k × Bool),\n          if LatinGrid.step (ω j) (P j x) = LatinGrid.step (ω i) (P i x)\n          then (1:ℚ) else 0) / (Fintype.card (Fin k → Fin k × Bool) : ℚ) ≤ 1/(2*k)"
+      },
+      {
+        "id": "rank-expected",
+        "theorem": "LatinGrid.rank_expected",
+        "type": "∀ {k m n : ℕ} [NeZero m] (x : Fin n) (j : ZMod m), 0 < k →\n        (∑ g : (Fin n → ZMod m × (ZMod m)ˣ), |((LatinGrid.placed g j x).val:ℚ) - n/(m:ℚ)*LatinGrid.tier (g x) j|) /\n        Fintype.card (Fin n → ZMod m × (ZMod m)ˣ) ≤ 1+n/(m:ℚ)+(n+(k:ℚ)^2)/(2*k)"
+      },
+      {
+        "id": "grid-spaced",
+        "theorem": "LatinGrid.grid_spaced",
+        "type": "∀ {a b k n : ℕ} [NeZero a] [NeZero b], a+b=k → 0 < n → ∀ (e : (Fin k ≃ (ZMod a ⊕ ZMod b))) (z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) (x : Fin n) (r R : ℚ), 0 ≤ R →\n        ((Finset.univ.filter (fun i : Fin k => |LatinGrid.grid e z i x - r| ≤ R)).card:ℚ)\n         ≤ 2+2*R*k/n"
+      },
+      {
+        "id": "mean-grid-mass",
+        "theorem": "LatinGrid.mean_grid_mass",
+        "type": "∀ {k n a b : ℕ} [NeZero a] [NeZero b], 0 < k → 2*k ≤ n → a+b=k → ∀ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), (∑ i, ∑ x, |((LatinGrid.stack e z i x).val:ℚ) - LatinGrid.grid e z i x|)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ (n:ℚ)*(3*(n:ℚ)+(k:ℚ)^2)"
+      },
+      {
+        "id": "grid-marks",
+        "theorem": "LatinGrid.grid_marks",
+        "type": "∀ {k n a b : ℕ} [NeZero a] [NeZero b] [NeZero k], 2*k ≤ n → a+b=k → ∀ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), (∑ ω : (Fin k → Fin k × Bool), ((LatinGrid.marks (LatinGrid.stack e z) (LatinGrid.grid e z) ω).card:ℚ))/(Fintype.card (Fin k → Fin k × Bool) : ℚ)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ 6*(k:ℚ)^2+7*n"
+      },
+      {
+        "id": "expected-price",
+        "theorem": "LatinGrid.expected_price",
+        "type": "∀ {a b k n : ℕ} [NeZero a] [NeZero b] [NeZero k],\n         a+b=k → 4*k+2 ≤ n → k^3 ≤ n^2 → (∑ d ∈ a.divisors, (1:ℚ)/d) ≤ 4 → (∑ d ∈ b.divisors, (1:ℚ)/d) ≤ 4 → ∀ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), (∑ ω : (Fin k → Fin k × Bool),\nlet P := LatinGrid.shaken (LatinGrid.stack e z) ω; (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) + 4*k*n*((LatinGrid.marks (LatinGrid.stack e z) (LatinGrid.grid e z) ω).card:ℚ))/(Fintype.card (Fin k → Fin k × Bool) : ℚ)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ 79*(n:ℚ)^3"
+      },
+      {
+        "id": "centers",
+        "theorem": "LatinGrid.centers",
+        "type": "∀ k n : ℕ, 2 ≤ k → 4*k+2 ≤ n → k^3 ≤ n^2 → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((L.pos i x).val:ℚ) - (L.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ 79*(n:ℚ)^3"
+      },
+      {
+        "id": "latin-entries",
+        "theorem": "LatinGrid.latin_entries",
+        "type": "∀ k n : ℕ, 2 ≤ k → 4*k+2 ≤ n → k^3 ≤ n^2 → ∃ L : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => L i j)) ∧ (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |(((L i).symm x).val:ℚ) - ((L i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ 79*(n:ℚ)^3"
+      },
+      {
+        "id": "new-clash",
+        "theorem": "LatinGrid.new_clash",
+        "type": "LatinGrid.opening false 0 0 = LatinGrid.opening false 1 0 ∧\n        (∀ j, LatinGrid.traded false 1 0 j ≠ LatinGrid.traded false 1 1 j) ∧\n        LatinGrid.traded false 1 1 0 = LatinGrid.traded false 1 2 0"
+      },
+      {
+        "id": "all-rows-clear",
+        "theorem": "LatinGrid.all_rows_clear",
+        "type": "(∀ j i l, LatinGrid.traded false 0 i j = LatinGrid.traded false 0 l j → i = l) ∧\n        (∀ j i l, LatinGrid.traded true 1 i j = LatinGrid.traded true 1 l j → i = l)"
+      },
+      {
+        "id": "edge-clash",
+        "theorem": "LatinGrid.edge_clash",
+        "type": "LatinGrid.coincident 0 = 12 ∧ LatinGrid.coincident 3 = 6 ∧\n        (∑ a : Fin 3 × Bool, (LatinGrid.step a (3 : Fin 14)).val) = 18 ∧\n        (∑ a : Fin 3 × Bool, (LatinGrid.step a (0 : Fin 14)).val) = 6"
+      },
+      {
+        "id": "three-cast",
+        "theorem": "LatinGrid.three_cast",
+        "type": "∀ {k n : ℕ} (P : (Fin k → Equiv.Perm (Fin n))), let D (x y : ℕ) := (x-y)+(y-x)\n        ((∑ x, ∑ y, if x < y then\n         D (3 * ∑ i, D (P i x).val (P i y).val) (k*(n+1)) else 0 : ℕ) : ℚ) = 3 * (∑ x, ∑ y, if x < y then\n            |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0)"
+      },
+      {
+        "id": "display-score",
+        "theorem": "LatinGrid.display_score",
+        "type": "3 * LatinRectangle.imbalance LatinGrid.exampleTable = 504 ∧\n        3 * LatinGrid.raw LatinGrid.displayed = 480"
+      },
+      {
+        "id": "locate-read",
+        "theorem": "LatinGrid.locate_read",
+        "type": "(∀ i j, LatinGrid.locate i (LatinGrid.textRow i j) = j) ∧\n        (∀ i x, LatinGrid.textRow i (LatinGrid.locate i x) = x) ∧\n        (∀ j i l, LatinGrid.textRow i j = LatinGrid.textRow l j → i = l) ∧\n        (∀ x i l, LatinGrid.locate i x = LatinGrid.locate l x → i = l)"
+      },
+      {
+        "id": "original-rows",
+        "theorem": "LatinGrid.original_rows",
+        "type": "∀ a i p q, LatinGrid.opening a i p = LatinGrid.opening a i q → p = q"
+      },
+      {
+        "id": "broad-centers",
+        "theorem": "LatinGrid.broad_centers",
+        "type": "∀ k n q : ℕ, 2 ≤ k → 2 ≤ q → q*k ≤ (q-1)*(n-1) → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 2^46*(q:ℚ)^4*(n:ℚ)^3"
+      },
+      {
+        "id": "broad-entries",
+        "theorem": "LatinGrid.broad_entries",
+        "type": "∀ k n q : ℕ, 2 ≤ k → 2 ≤ q → q*k ≤ (q-1)*(n-1) → ∃ A : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => A i j)) ∧ (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |(((A i).symm x).val:ℚ) - (((A i).symm y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 2^46*(q:ℚ)^4*(n:ℚ)^3"
+      },
+      {
+        "id": "half-height",
+        "theorem": "LatinGrid.half_height",
+        "type": "∀ k : ℕ, 2 ≤ k → ∃ L : LatinRectangle.Rectangle k (2*k+1), (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*(((2*k+1:ℕ):ℚ)+1)/3| else 0) ≤ 2^50*((2*k+1:ℕ):ℚ)^3"
+      },
+      {
+        "id": "scale-choice",
+        "theorem": "LatinGrid.scale_choice",
+        "type": "∀ {n : ℕ}, 0 < n → ∃ s : ℕ, 0 < s ∧ n ≤ s^2 ∧ s^2 ≤ 4*n"
+      },
+      {
+        "id": "basic-bound",
+        "theorem": "LatinGrid.basic_bound",
+        "type": "∀ {k n : ℕ}, k < n → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ (n:ℚ)^4"
+      },
+      {
+        "id": "sparse-rows",
+        "theorem": "LatinGrid.sparse_rows",
+        "type": "∀ {k n s : ℕ}, 0 < s → n ≤ s^2 → 2 ≤ k → k < n → ∃ P : (Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (l r : ℕ), l ≤ r → r ≤ n →\n        (∑ i, if l ≤ (P i x).val ∧ (P i x).val < r then (1:ℚ) else 0) ≤\n         k/((n:ℚ)-1)*((r:ℚ)-l) + 1300*s) ∧ (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((P i x).val:ℚ) - ((P i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 76*(n:ℚ)^3"
+      },
+      {
+        "id": "large-layout",
+        "theorem": "LatinGrid.large_layout",
+        "type": "∀ {k n q s : ℕ}, 0 < s → n ≤ s^2 → 2 ≤ q → 2 ≤ k →\n        q*k ≤ (q-1)*(n-1) → 4*(262144*q^2*s : ℕ) ≤ n → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 76*(n:ℚ)^3 + 166*(n:ℚ)^2*((262144*q^2*s : ℕ):ℚ)^2"
+      },
+      {
+        "id": "margin",
+        "theorem": "LatinGrid.margin",
+        "type": "∀ {n k s q ℓ : ℕ}, 2 ≤ q → 2 ≤ k → q*k ≤ (q-1)*(n-1) → (262144*q^2*s : ℕ) ≤ ℓ → (k/((n:ℚ)-1))*ℓ + 3900*s + 131072*q*(s:ℚ) ≤ ℓ"
+      },
+      {
+        "id": "loc-mean",
+        "theorem": "LatinGrid.loc_mean",
+        "type": "∀ {n m : ℕ} [NeZero m] (x : Fin n) (p : (ZMod m × (ZMod m)ˣ)) (j : ZMod m), (∑ g : (Fin n → (ZMod m × (ZMod m)ˣ)), ((LatinGrid.placed (Function.update g x p) j x).val:ℚ)) / Fintype.card (Fin n → (ZMod m × (ZMod m)ˣ)) = (((n:ℚ)-1)*LatinGrid.tier p j +\n            ∑ z ∈ Finset.univ.erase x, ((if z < x then 1 else 0 : ℕ):ℚ)) / m"
+      },
+      {
+        "id": "symm-power-moment",
+        "theorem": "LatinGrid.symm_power_moment",
+        "type": "∀ {α : Type} [Fintype α] [Nonempty α] {s : ℕ},\n        0 < s → ∀ f : α → ℕ, (∀ u, f u ≤ s) →\n        (∑ x, (∑ y, (1+1/(s:ℚ))^(f x) / (1+1/(s:ℚ))^(f y)) / Fintype.card α) /\n          Fintype.card α ≤\n        1 + 9*((∑ x, ((f x:ℚ)-(∑ y, (f y:ℚ))/Fintype.card α)^2)/Fintype.card α)/(s:ℚ)^2"
+      },
+      {
+        "id": "overload",
+        "theorem": "LatinGrid.overload",
+        "type": "∀ {ι α : Type} [Fintype ι] [DecidableEq ι] [Fintype α] [Nonempty α]\n        {q s ℓ : ℕ}, 2 ≤ q → 0 < s → ℓ ≤ 2*(262144*q^2*s : ℕ) → ∀ f : ι → α → ℕ,\n        (∀ i u, f i u ≤ 1) →\n        (∑ i, (∑ u, (f i u:ℚ))/Fintype.card α) + 131072*q*(s:ℚ) ≤ ℓ →\n        LatinGrid.odds (fun g : ι → α => ℓ < ∑ i, f i (g i)) ≤ 1/(2:ℚ)^(12*s)"
+      },
+      {
+        "id": "colorbin",
+        "theorem": "LatinGrid.colorBin",
+        "type": "∀ {k n w : ℕ}, k < n → ∀ S : Fin k → Finset (Fin n),\n        (∀ i, (S i).card = w) → (∀ x, (Finset.univ.filter (fun i => x ∈ S i)).card ≤ w) →\n        ∃ e : (i : Fin k) → (Fin w ≃ ↥(S i)), ∀ j, Function.Injective (fun i => (e i j).val)"
+      },
+      {
+        "id": "realize-bins",
+        "theorem": "LatinGrid.realize_bins",
+        "type": "∀ {k n b : ℕ}, k < n → ∀ (bin : Fin n → Fin b) (D : Fin k → Fin n → Fin b),\n        (∀ i d, (Finset.univ.filter (fun x => D i x = d)).card = (Finset.univ.filter (fun p => bin p = d)).card) →\n        (∀ d x, (Finset.univ.filter (fun i => D i x = d)).card ≤ (Finset.univ.filter (fun p => bin p = d)).card) →\n        ∃ R : LatinRectangle.Rectangle k n, ∀ i x, bin (R.pos i x) = D i x"
+      },
+      {
+        "id": "strip-shift-mean",
+        "theorem": "LatinGrid.Strip.shift_mean",
+        "type": "∀ {n w : ℕ} (g : LatinGrid.Strip n w) (p : Fin n),\n        (3*w ≤ p.val ∧ p.val+3*w < n) →\n        (∑ u : Fin (2*w), (g.center (g.land u p) - p.val))/Fintype.card (Fin (2*w)) = 0"
+      },
+      {
+        "id": "strip-capacity-risk",
+        "theorem": "LatinGrid.Strip.capacity_risk",
+        "type": "∀ {q k n s : ℕ} (b : LatinGrid.Strip n (262144*q^2*s : ℕ)) (P : (Fin k → Equiv.Perm (Fin n))), (∀ (x : Fin n) (l r : ℕ), l ≤ r → r ≤ n →\n        (∑ i, if l ≤ (P i x).val ∧ (P i x).val < r then (1:ℚ) else 0) ≤\n         k/((n:ℚ)-1)*((r:ℚ)-l) + 1300*s) → 0 < s → n ≤ s^2 → 2 ≤ q → 2 ≤ k → q*k ≤ (q-1)*(n-1) →\n        LatinGrid.odds (fun ω : Fin k → Fin (2*(262144*q^2*s : ℕ)) => ∃ (x : Fin n) (d : Fin (b.last+1)),\n          b.len d < (Finset.univ.filter (fun i => b.land (ω i) (P i x) = d)).card) ≤ 1/4"
+      },
+      {
+        "id": "palette-variance",
+        "theorem": "LatinGrid.palette_variance",
+        "type": "∀ {n b k : ℕ} (bin : Fin n → Fin b) (C : Fin n → ℚ),\n        (∀ x y, bin x = bin y → C x = C y) →\n        (∀ d, ∑ x ∈ Finset.univ.filter (fun x => bin x = d), ((x.val:ℚ)-C x) = 0) →\n        ∀ {w : ℚ}, 0 ≤ w → (∀ x : Fin n, |(x.val:ℚ)-C x| ≤ w) →\n        ∀ p : Fin k → Fin n, Function.Injective p → ∀ c : Fin k → ℚ, (∀ i, |c i| ≤ 1) →\n        let U := {r : Equiv.Perm (Fin n) // ∀ x, bin (r x) = bin x}\n        (∑ r : U, (∑ i, c i * (((r.val (p i)).val:ℚ) - C (p i)))^2) / Fintype.card U ≤\n          2*(k:ℚ)*w^2"
+      },
+      {
+        "id": "strip-joint",
+        "theorem": "LatinGrid.Strip.joint",
+        "type": "∀ {k n q s : ℕ} (_g : LatinGrid.Strip n (262144*q^2*s : ℕ)) (P : (Fin k → Equiv.Perm (Fin n))), (∀ (x : Fin n) (l r : ℕ), l ≤ r → r ≤ n →\n        (∑ i, if l ≤ (P i x).val ∧ (P i x).val < r then (1:ℚ) else 0) ≤\n         k/((n:ℚ)-1)*((r:ℚ)-l) + 1300*s) → 0 < s → n ≤ s^2 → 2 ≤ q → 2 ≤ k → q*k ≤ (q-1)*(n-1) → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((P i x).val:ℚ) - ((P i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) + 160*(k:ℚ)*n*((262144*q^2*s : ℕ):ℚ)^2 + 6*(n:ℚ)^2*s*(262144*q^2*s : ℕ)"
+      },
+      {
+        "id": "seven-read",
+        "theorem": "LatinGrid.seven_read",
+        "type": "(∀ i j, LatinGrid.locateSeven i (LatinGrid.entrySeven i j) = j) ∧\n        (∀ i x, LatinGrid.entrySeven i (LatinGrid.locateSeven i x) = x) ∧\n        (∀ j i l, LatinGrid.entrySeven i j = LatinGrid.entrySeven l j → i = l) ∧\n        (∀ x i l, LatinGrid.locateSeven i x = LatinGrid.locateSeven l x → i = l)"
+      },
+      {
+        "id": "seven-score",
+        "theorem": "LatinGrid.seven_score",
+        "type": "LatinRectangle.imbalance LatinGrid.seven = 52 ∧ LatinGrid.raw LatinGrid.sevenRows = 44"
+      },
+      {
+        "id": "equality-control",
+        "theorem": "LatinGrid.equality_control",
+        "type": "(2:ℕ)*3 = (2-1)*(7-1) ∧ ¬ (2:ℕ)*3 ≤ (2-1)*(6-1) ∧\n        (3:ℕ)*4 = (3-1)*(7-1) ∧ ¬(2:ℕ)*4 ≤ (2-1)*(7-1)"
+      },
+      {
+        "id": "large-control",
+        "theorem": "LatinGrid.large_control",
+        "type": "let k : ℕ := 2^51\n        let n : ℕ := 2*k+1\n        let s : ℕ := 2^26+1\n        2*k = (2-1)*(n-1) ∧ n < 4*k+2 ∧ n^2 < k^3 ∧\n        4*(262144*2^2*s) ≤ n ∧ n ≤ s^2 ∧ s^2 ≤ 4*n ∧ 2^46*2^4 < k"
+      },
+      {
+        "id": "shared-ok",
+        "theorem": "LatinGrid.shared_ok",
+        "type": "∀ u : Fin 4, ¬ ∃ (x : Fin 9) (d : LatinGrid.mini.Idx), LatinGrid.mini.len d <\n        (Finset.univ.filter (fun i => LatinGrid.mini.land u (LatinGrid.posNine i x) = d)).card"
+      },
+      {
+        "id": "split-bad",
+        "theorem": "LatinGrid.split_bad",
+        "type": "LatinGrid.mini.overflow LatinGrid.nineRows ![0,1,1,0] ∧\n        (Finset.univ.filter (fun i => LatinGrid.mini.land (![0,1,1,0] i) (LatinGrid.posNine i 0) = 1)).card = 4 ∧\n        LatinGrid.mini.len 1 = 2"
+      },
+      {
+        "id": "missing-factor",
+        "theorem": "LatinGrid.missing_factor",
+        "type": "(3:ℕ) ≤ (4-1)*(2-1) ∧ ¬(4:ℕ)*3 ≤ (4-1)*(2-1) ∧\n       ¬ Nonempty (LatinRectangle.Rectangle 3 2)"
+      },
+      {
+        "id": "flap-read",
+        "theorem": "LatinGrid.flap_read",
+        "type": "List.map (fun u => (LatinGrid.oddTail.land u 4).val) [0,1,2,3,4,5,6,7] =\n        [0,0,0,1,1,1,1,1] ∧ List.map (fun u => (LatinGrid.oddTail.land u 7).val)\n        [0,1,2,3,4,5,6,7] = [2,2,2,1,1,1,1,1] ∧\n        (∀ u, (LatinGrid.oddTail.land u 11).val = 2 ∧ (LatinGrid.oddTail.land u 12).val = 3) ∧\n        LatinGrid.oddTail.len 3 = 7"
+      },
+      {
+        "id": "uniform-cubic",
+        "theorem": "LatinFloor.uniform_cubic",
+        "type": "∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)"
+      },
+      {
+        "id": "rounded-cubic",
+        "theorem": "LatinFloor.rounded_cubic",
+        "type": "∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌊a*n⌋₊ ∨ k = ⌈a*n⌉₊) → 2 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)"
+      },
+      {
+        "id": "cubic-on-entries",
+        "theorem": "LatinFloor.cubic_on_entries",
+        "type": "∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)"
+      },
+      {
+        "id": "column-iff",
+        "theorem": "LatinFloor.column_iff",
+        "type": "∀ {k n : ℕ} (V : (Fin k → Equiv.Perm (Fin n))), (∀ j, Function.Injective (fun i => V i j)) ↔ (∀ x, Function.Injective (fun i => (V i).symm x))"
+      },
+      {
+        "id": "cubic-constants",
+        "theorem": "LatinFloor.cubic_constants",
+        "type": "∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R"
+      },
+      {
+        "id": "ceiling-window",
+        "theorem": "LatinFloor.ceiling_window",
+        "type": "∀ {a : ℝ} {n k : ℕ}, 0 < a → a < (6 / Real.pi^2) → max (max 9 ⌈3/a⌉₊) ⌈2/((6 / Real.pi^2)-a)⌉₊ ≤ n → 2 ≤ k → k ≤ ⌈a*n⌉₊ → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/24*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R"
+      },
+      {
+        "id": "floor-boundary",
+        "theorem": "LatinFloor.floor_boundary",
+        "type": "∀ n : ℕ, 24 ≤ n → 2 ≤ ⌊(6 / Real.pi^2)*n⌋₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^2/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R"
+      },
+      {
+        "id": "endpoint-bound",
+        "theorem": "LatinFloor.endpoint_bound",
+        "type": "∀ {k n : ℕ}, 0 < k → 24 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^2/96 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)"
+      },
+      {
+        "id": "room-four",
+        "theorem": "LatinFloor.room_four",
+        "type": "∀ {n k : ℕ}, 9 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → 4*k ≤ (4-1)*(n-1)"
+      },
+      {
+        "id": "finite-lower",
+        "theorem": "LatinFloor.finite_lower",
+        "type": "∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)"
+      },
+      {
+        "id": "energy-eq-cut-sum",
+        "theorem": "LatinFloor.energy_eq_cut_sum",
+        "type": "∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|)) = 2 * ∑ j ∈ Finset.range n, (∑ x, if (P x).val < j then v x else 0)^2"
+      },
+      {
+        "id": "prefix-half",
+        "theorem": "LatinFloor.prefix_half",
+        "type": "∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (∑ x, (v x)^2)/2 ≤ (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|))"
+      },
+      {
+        "id": "signed-real",
+        "theorem": "LatinFloor.signed_real",
+        "type": "∀ {k n : ℕ} (R : LatinRectangle.Rectangle k n) (v : Fin n → ℝ), (∑ x, v x) = 0 → (∀ x, |v x| ≤ 1) → (∑ i, (-(∑ x, ∑ y, v x * v y * |((R.pos i x).val:ℝ) - (R.pos i y).val|))) ≤ 2 * (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) + (k:ℝ)*((n:ℝ)+1)/3 * ∑ x, (v x)^2"
+      },
+      {
+        "id": "wave-zero",
+        "theorem": "LatinFloor.wave_zero",
+        "type": "∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = 0"
+      },
+      {
+        "id": "wave-norm",
+        "theorem": "LatinFloor.wave_norm",
+        "type": "∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, (Real.cos ((Real.pi/n) * i + (Real.pi/n)/2))^2) = (n:ℝ)/2"
+      },
+      {
+        "id": "wave-prefix",
+        "theorem": "LatinFloor.wave_prefix",
+        "type": "∀ n j : ℕ, 2 * Real.sin ((Real.pi/n)/2) * (∑ i ∈ Finset.range j, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = Real.sin (Real.pi/n*j)"
+      },
+      {
+        "id": "sine-norm",
+        "theorem": "LatinFloor.sine_norm",
+        "type": "∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, Real.sin (Real.pi/n*i)^2) = (n:ℝ)/2"
+      },
+      {
+        "id": "first-energy",
+        "theorem": "LatinFloor.first_energy",
+        "type": "∀ {n : ℕ}, 2 ≤ n → ∀ p : Equiv.Perm (Fin n), (n:ℝ)^3 / Real.pi^2 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) p"
+      },
+      {
+        "id": "every-row",
+        "theorem": "LatinFloor.every_row",
+        "type": "∀ {n : ℕ}, 2 ≤ n → ∀ p r : Equiv.Perm (Fin n), (n:ℝ)/4 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) r"
+      },
+      {
+        "id": "pi-control",
+        "theorem": "LatinFloor.pi_control",
+        "type": "(25:ℝ)/8 < Real.pi ∧ Real.pi < (63:ℝ)/20"
+      },
+      {
+        "id": "cutoff-control",
+        "theorem": "LatinFloor.cutoff_control",
+        "type": "(3:ℝ)/5 < 6/Real.pi^2 ∧ 6/Real.pi^2 < (59:ℝ)/96"
+      },
+      {
+        "id": "rounding-control",
+        "theorem": "LatinFloor.rounding_control",
+        "type": "⌊(3:ℝ)/5*24⌋₊ = 14 ∧ ⌈(3:ℝ)/5*24⌉₊ = 15 ∧\n       ⌊6/Real.pi^2*24⌋₊ = 14 ∧ 6/Real.pi^2*24 < 15 ∧\n       0 < (24:ℝ)^3/12*(6/Real.pi^2 - 14/24) + 24*(14-3)/24 ∧\n       (24:ℝ)^3/12*(6/Real.pi^2 - 15/24) + 24*(15-3)/24 < 0"
+      },
+      {
+        "id": "width-twenty-four",
+        "theorem": "LatinFloor.width_twenty_four",
+        "type": "(24:ℤ)^3 - 24 - 2*14*24*25 < 0 ∧\n       (∀ R : LatinRectangle.Rectangle 14 24, (6:ℝ) ≤ (LatinRectangle.imbalance R:ℝ)) ∧\n       Nonempty (LatinRectangle.Rectangle 14 24) ∧ Nonempty (LatinRectangle.Rectangle 15 24)"
+      },
+      {
+        "id": "swap-score",
+        "theorem": "LatinFloor.swap_score",
+        "type": "LatinRectangle.imbalance LatinFloor.swappedRows = 16/3"
+      },
+      {
+        "id": "factor-two",
+        "theorem": "LatinFloor.factor_two",
+        "type": "(∑ i, LatinFloor.energy LatinFloor.splitSign\n        (LatinFloor.swappedRows.pos i)) - (2:ℝ)*(4+1)/3 * (∑ x, (LatinFloor.splitSign x)^2) =\n        2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) ∧\n        (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) <\n        2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ)"
+      },
+      {
+        "id": "correction-needed",
+        "theorem": "LatinFloor.correction_needed",
+        "type": "LatinRectangle.imbalance LatinFloor.singleton = 0 ∧\n        (LatinRectangle.imbalance LatinFloor.singleton:ℝ) < (2:ℝ)^3/12 * (6/Real.pi^2-1/2)"
+      },
+      {
+        "id": "limit-fixed-height",
+        "theorem": "LatinLimit.fixed_height",
+        "type": "∀ k : ℕ, 2 ≤ k → ∃ c : ℝ, 1 / (2 * Real.pi^2) ≤ c ∧ c ≤ 38 ∧ IsGLB {x : ℝ | ∃ N : ℕ, 0 < N ∧ ∃ P : Fin k → Equiv.Perm (Fin N), (((∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val : ℚ) - (P i v).val|) - k * ((N : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (N : ℝ)^3 + (k : ℝ) / (N : ℝ) = x} c ∧ ∃ f : ℕ → ℝ, Filter.Tendsto f Filter.atTop (nhds c) ∧ ∀ n : ℕ, k ≤ n → (∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j : Fin n, Function.Injective (fun i => B i j)) ∧ (∀ L : (Fin k → Equiv.Perm (Fin n)), (∀ j : Fin n, Function.Injective (fun i => L i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val : ℚ) - ((B i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((L i).symm x).val : ℚ) - ((L i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val : ℚ) - ((B i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (n : ℝ)^3 = f n) ∧ c - (k : ℝ) / (n : ℝ) ≤ f n ∧ f n ≤ c + (k : ℝ) / (2 * Real.sqrt (n : ℝ)) + (k : ℝ) * (2 * (k : ℝ) + 2) / (n : ℝ) ∧ ∀ N : ℕ, k ≤ N → f n ≤ f N + (k : ℝ) / (N : ℝ) + (k : ℝ) / (2 * Real.sqrt (n : ℝ)) + (k : ℝ) * (2 * (k : ℝ) + 2) / (n : ℝ)"
+      },
+      {
+        "id": "limit-arbitrary-infimum",
+        "theorem": "LatinLimit.arbitrary_infimum",
+        "type": "∀ {k : ℕ}, 2 ≤ k → IsGLB {x : ℝ | ∃ N : ℕ, 0 < N ∧ ∃ P : Fin k → Equiv.Perm (Fin N), (((∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val : ℚ) - (P i v).val|) - k * ((N : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (N : ℝ)^3 + (k : ℝ) / (N : ℝ) = x} (LatinLimit.constant k)"
+      },
+      {
+        "id": "limit-latinize",
+        "theorem": "LatinLimit.latinize",
+        "type": "∀ {n k : ℕ}, 2 ≤ k → k ≤ n → ∀ P : (Fin k → Equiv.Perm (Fin n)), ∃ R : LatinRectangle.Rectangle k n, ∀ i x, |((R.pos i x).val:ℚ) - (P i x).val| ≤ 2*(k:ℚ)"
+      },
+      {
+        "id": "limit-repair-layout",
+        "theorem": "LatinLimit.repair_layout",
+        "type": "∀ {k n : ℕ}, 2 ≤ k → k < n → ∀ P : (Fin k → Equiv.Perm (Fin n)), ∃ R : LatinRectangle.Rectangle k n, ∀ i x, |((R.pos i x).val:ℚ) - (P i x).val| ≤ 2*(k:ℚ)"
+      },
+      {
+        "id": "limit-rank-error",
+        "theorem": "LatinLimit.rank_error",
+        "type": "∀ {n N s : ℕ} [NeZero N] (P : Equiv.Perm (Fin N)) (x : Fin n), 0 < s → n ≤ s^2 → ((∑ g : (Fin n → Fin N), |((LatinGrid.sorted (fun z => (P (g z)).val) x).val:ℚ) - n/(N:ℚ)*((P (g x)).val+1/2)|)/(Fintype.card (Fin n → Fin N) : ℚ)) ≤ 1 + n/(N:ℚ)/2 + (s:ℚ)/2"
+      },
+      {
+        "id": "limit-before-mean",
+        "theorem": "LatinLimit.before_mean",
+        "type": "∀ {n N : ℕ} (P : Equiv.Perm (Fin N)) (x : Fin n) (p : Fin N) (z : Fin n), ((∑ q : Fin N, if (P q).val < (P p).val + (if z < x then 1 else 0) then (1:ℚ) else 0)/(Fintype.card (Fin N):ℚ)) = (((P p).val:ℚ) + Nat.cast (R:=ℚ) (if z < x then (1:ℕ) else 0))/N"
+      },
+      {
+        "id": "limit-quarter",
+        "theorem": "LatinLimit.quarter",
+        "type": "∀ {N : ℕ} [NeZero N] (f : Fin N → ℚ), (∀ q, f q = 0 ∨ f q = 1) → LatinGrid.variance f ≤ (1/2:ℚ)^2"
+      },
+      {
+        "id": "limit-drawn-total",
+        "theorem": "LatinLimit.drawn_total",
+        "type": "∀ {k N : ℕ} [NeZero N] (P : (Fin k → Equiv.Perm (Fin N))) (n : ℕ), ((∑ g : (Fin n → Fin N), ∑ x : Fin n, ∑ y : Fin n, if x = y then 0 else |(∑ i : Fin k, |((P i (g x)).val:ℚ) - (P i (g y)).val|) - k*((N:ℚ)+1)/3|)/(Fintype.card (Fin n → Fin N) : ℚ)) = n*((n:ℚ)-1)*(2*(∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val:ℚ) - (P i v).val|) - k*((N:ℚ)+1)/3| else 0)/(N:ℚ)^2 + (k*((N:ℚ)+1)/3)/N)"
+      },
+      {
+        "id": "limit-finite-rational",
+        "theorem": "LatinLimit.finite_rational",
+        "type": "∀ {n N k s : ℕ}, 2 ≤ k → k ≤ n → 0 < N → ∀ P : (Fin k → Equiv.Perm (Fin N)), 0 < s → n ≤ s^2 → ∃ B : LatinRectangle.Rectangle k n, (∑ u : Fin n, ∑ v : Fin n, if u < v then |(∑ i : Fin k, |((B.pos i u).val:ℚ) - (B.pos i v).val|) - k*((n:ℚ)+1)/3| else 0)/(n:ℚ)^3 ≤ (∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val:ℚ) - (P i v).val|) - k*((N:ℚ)+1)/3| else 0)/(N:ℚ)^3 + k*((s:ℚ)+4*k+3)/(2*n) + k/(N:ℚ)"
+      },
+      {
+        "id": "limit-against-layout",
+        "theorem": "LatinLimit.against_layout",
+        "type": "∀ {k n N : ℕ}, 2 ≤ k → k ≤ n → 0 < N → ∀ P : (Fin k → Equiv.Perm (Fin N)), LatinLimit.value k n ≤ (((∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val:ℚ) - (P i v).val|) - k*((N:ℚ)+1)/3| else 0):ℚ):ℝ)/(N:ℝ)^3 + k/(N:ℝ) + (k/(2*Real.sqrt (n:ℝ)) + k*(2*(k:ℝ)+2)/n)"
+      },
+      {
+        "id": "limit-parent-witness",
+        "theorem": "LatinLimit.parent_witness",
+        "type": "∀ {k : ℕ}, 2 ≤ k → ∀ {N : ℕ}, 0 < N → ∀ P : (Fin k → Equiv.Perm (Fin N)), LatinLimit.constant k ≤ (((∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val:ℚ) - (P i v).val|) - k*((N:ℚ)+1)/3| else 0):ℚ):ℝ)/(N:ℝ)^3 + k/(N:ℝ)"
+      },
+      {
+        "id": "limit-minimizer",
+        "theorem": "LatinLimit.minimizer",
+        "type": "∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∃ B : LatinRectangle.Rectangle k n, (∀ R : LatinRectangle.Rectangle k n, (∑ u : Fin n, ∑ v : Fin n, if u < v then |(∑ i : Fin k, |((B.pos i u).val:ℚ) - (B.pos i v).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ u : Fin n, ∑ v : Fin n, if u < v then |(∑ i : Fin k, |((R.pos i u).val:ℚ) - (R.pos i v).val|) - k*((n:ℚ)+1)/3| else 0)) ∧ (((∑ u : Fin n, ∑ v : Fin n, if u < v then |(∑ i : Fin k, |((B.pos i u).val:ℚ) - (B.pos i v).val|) - k*((n:ℚ)+1)/3| else 0):ℚ):ℝ)/(n:ℝ)^3 = LatinLimit.value k n"
+      },
+      {
+        "id": "limit-comparison",
+        "theorem": "LatinLimit.comparison",
+        "type": "∀ {k n N : ℕ}, 2 ≤ k → k ≤ n → k ≤ N → LatinLimit.value k n ≤ LatinLimit.value k N + k/(N:ℝ) + (k/(2*Real.sqrt (n:ℝ)) + k*(2*(k:ℝ)+2)/n)"
+      },
+      {
+        "id": "limit-sandwich",
+        "theorem": "LatinLimit.sandwich",
+        "type": "∀ {k n : ℕ}, 2 ≤ k → k ≤ n → LatinLimit.constant k - k/(n:ℝ) ≤ LatinLimit.value k n ∧ LatinLimit.value k n ≤ LatinLimit.constant k + (k/(2*Real.sqrt (n:ℝ)) + k*(2*(k:ℝ)+2)/n)"
+      },
+      {
+        "id": "limit-converges",
+        "theorem": "LatinLimit.converges",
+        "type": "∀ {k : ℕ}, 2 ≤ k → Filter.Tendsto (LatinLimit.value k) Filter.atTop (nhds (LatinLimit.constant k))"
+      },
+      {
+        "id": "limit-lower-constant",
+        "theorem": "LatinLimit.lower_constant",
+        "type": "∀ {k : ℕ}, 2 ≤ k → 1/(2*Real.pi^2) ≤ LatinLimit.constant k"
+      },
+      {
+        "id": "limit-upper-constant",
+        "theorem": "LatinLimit.upper_constant",
+        "type": "∀ {k : ℕ}, 2 ≤ k → LatinLimit.constant k ≤ 38"
+      },
+      {
+        "id": "limit-tiny-score",
+        "theorem": "LatinLimit.tiny_score",
+        "type": "LatinRectangle.imbalance LatinLimit.tiny = 4/3"
+      },
+      {
+        "id": "limit-wrong-width",
+        "theorem": "LatinLimit.wrong_width",
+        "type": "∀ n : ℕ, 4000000 ≤ n → LatinLimit.value 2 3 + 2/(n:ℝ) + (2:ℝ)/(2*Real.sqrt (n:ℝ)) + 12/(n:ℝ) < LatinLimit.value 2 n"
+      },
+      {
+        "id": "track-entries-floor",
+        "theorem": "LatinLimit.entries_floor",
+        "type": "∀ {k n : ℕ}, 2 ≤ k → 0 < n → ∀ L : (Fin k → Equiv.Perm (Fin n)), LatinLimit.constant k - (k : ℝ) / (n : ℝ) ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((L i).symm x).val : ℚ) - ((L i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (n : ℝ)^3"
+      },
+      {
+        "id": "track-rows-best",
+        "theorem": "LatinLimit.rows_best",
+        "type": "∀ (k n : ℕ), ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ L : (Fin k → Equiv.Perm (Fin n)), (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val : ℚ) - ((B i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((L i).symm x).val : ℚ) - ((L i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val : ℚ) - ((B i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (n : ℝ)^3 = LatinLimit.rowsValue k n"
+      },
+      {
+        "id": "track-row-comparison",
+        "theorem": "LatinLimit.row_comparison",
+        "type": "∀ {k n : ℕ}, 2 ≤ k → k ≤ n → LatinLimit.constant k - (k : ℝ) / (n : ℝ) ≤ LatinLimit.rowsValue k n ∧ LatinLimit.rowsValue k n ≤ LatinLimit.value k n ∧ LatinLimit.value k n ≤ LatinLimit.constant k + ((k : ℝ) / (2 * Real.sqrt (n : ℝ)) + (k : ℝ) * (2 * (k : ℝ) + 2) / (n : ℝ))"
+      },
+      {
+        "id": "track-moving-height",
+        "theorem": "LatinLimit.moving_height",
+        "type": "∀ K : ℕ → ℕ, Filter.Eventually (fun n : ℕ => 2 ≤ K n ∧ K n ≤ n) Filter.atTop → Filter.Tendsto (fun n : ℕ => (K n : ℝ) / Real.sqrt (n : ℝ)) Filter.atTop (nhds 0) → Filter.Tendsto (fun n : ℕ => LatinLimit.value (K n) n - LatinLimit.constant (K n)) Filter.atTop (nhds 0) ∧ Filter.Tendsto (fun n : ℕ => LatinLimit.rowsValue (K n) n - LatinLimit.constant (K n)) Filter.atTop (nhds 0)"
+      },
+      {
+        "id": "track-moving-decay",
+        "theorem": "LatinLimit.moving_decay",
+        "type": "∀ K : ℕ → ℕ, Filter.Tendsto (fun n : ℕ => (K n : ℝ) / Real.sqrt (n : ℝ)) Filter.atTop (nhds 0) → Filter.Tendsto (fun n : ℕ => (K n : ℝ) / (n : ℝ)) Filter.atTop (nhds 0) ∧ Filter.Tendsto (fun n : ℕ => (K n : ℝ) / (2 * Real.sqrt (n : ℝ)) + (K n : ℝ) * (2 * (K n : ℝ) + 2) / (n : ℝ)) Filter.atTop (nhds 0)"
+      },
+      {
+        "id": "track-uncorrected-fails",
+        "theorem": "LatinLimit.uncorrected_fails",
+        "type": "LatinLimit.rowsValue 2 2 < LatinLimit.constant 2"
+      },
+      {
+        "id": "median-cut-energy",
+        "theorem": "LatinMedian.cutEnergy_lower",
+        "type": "∀ n : ℕ, (n : ℝ) * ((n : ℝ)^2 - 1) / 6 ≤ 2 * ∑ k ∈ Finset.range n, (∑ i : Fin n, if i.val < k then LatinMedian.w n i else 0)^2"
+      },
+      {
+        "id": "median-finite",
+        "theorem": "LatinMedian.finite_lower_bound",
+        "type": "∀ {k n : ℕ}, 0 < k → ∀ R : LatinRectangle.Rectangle k n, (n : ℝ)^3 - n - 2 * k * n * ((n : ℝ) + 1) ≤ 12 * (((∑ u : Fin n, ∑ v : Fin n, if u < v then |(∑ i : Fin k, |((R.pos i u).val : ℚ) - (R.pos i v).val|) - k * ((n : ℚ) + 1) / 3| else 0) : ℚ) : ℝ)"
+      },
+      {
+        "id": "median-minimum",
+        "theorem": "LatinLimit.twelfth_minimum",
+        "type": "∀ {k n : ℕ}, 2 ≤ k → k ≤ n → (1 : ℝ) / 12 ≤ LatinLimit.value k n + (k : ℝ) / (n : ℝ)"
+      },
+      {
+        "id": "median-constant",
+        "theorem": "LatinLimit.twelfth",
+        "type": "∀ {k : ℕ}, 2 ≤ k → (1 : ℝ) / 12 ≤ LatinLimit.constant k"
+      },
+      {
+        "id": "median-layout",
+        "theorem": "LatinLimit.twelfth_layout",
+        "type": "∀ {k N : ℕ}, 2 ≤ k → 0 < N → ∀ P : Fin k → Equiv.Perm (Fin N), (1 : ℝ) / 12 ≤ (((∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val : ℚ) - (P i v).val|) - k * ((N : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (N : ℝ)^3 + (k : ℝ) / (N : ℝ)"
+      },
+      {
+        "id": "median-fixed-height",
+        "theorem": "LatinLimit.fixed_twelfth",
+        "type": "∀ k : ℕ, 2 ≤ k → ∃ c : ℝ, 1 / 12 ≤ c ∧ c ≤ 38 ∧ IsGLB {x : ℝ | ∃ N : ℕ, 0 < N ∧ ∃ P : Fin k → Equiv.Perm (Fin N), (((∑ u : Fin N, ∑ v : Fin N, if u < v then |(∑ i : Fin k, |((P i u).val : ℚ) - (P i v).val|) - k * ((N : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (N : ℝ)^3 + (k : ℝ) / (N : ℝ) = x} c ∧ ∃ f : ℕ → ℝ, Filter.Tendsto f Filter.atTop (nhds c) ∧ ∀ n : ℕ, k ≤ n → (∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j : Fin n, Function.Injective (fun i => B i j)) ∧ (∀ L : (Fin k → Equiv.Perm (Fin n)), (∀ j : Fin n, Function.Injective (fun i => L i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val : ℚ) - ((B i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((L i).symm x).val : ℚ) - ((L i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val : ℚ) - ((B i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) : ℚ) : ℝ) / (n : ℝ)^3 = f n) ∧ c - (k : ℝ) / (n : ℝ) ≤ f n ∧ f n ≤ c + (k : ℝ) / (2 * Real.sqrt (n : ℝ)) + (k : ℝ) * (2 * (k : ℝ) + 2) / (n : ℝ) ∧ ∀ N : ℕ, k ≤ N → f n ≤ f N + (k : ℝ) / (N : ℝ) + (k : ℝ) / (2 * Real.sqrt (n : ℝ)) + (k : ℝ) * (2 * (k : ℝ) + 2) / (n : ℝ)"
+      },
+      {
+        "id": "strip-assignment",
+        "theorem": "LatinGrid.Strip.assignment",
+        "type": "∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), LatinGrid.Sparse s P → 0 < s → n ≤ s^2 → 2 ≤ q → 2 ≤ k → q*k ≤ (q-1)*(n-1) → ∃ u : Fin k → Fin (2*(LatinGrid.width q s)), (∀ (d : g.Idx) (i : Fin k), (Finset.univ.filter (fun x => g.land (u i) (P i x) = d)).card = g.len d) ∧ (∀ (d : g.Idx) (x : Fin n), (Finset.univ.filter (fun i => g.land (u i) (P i x) = d)).card ≤ g.len d) ∧ (∀ i x, |g.center (g.land (u i) (P i x)) - ((P i x).val : ℚ)| ≤ 2*(LatinGrid.width q s : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |∑ i : Fin k, (if P i x < P i y then (-1 : ℚ) else 1) * (g.center (g.land (u i) (P i x)) - ((P i x).val : ℚ))|) ≤ 4*(n:ℚ)^2*s*(LatinGrid.width q s) + 24*k*n*(LatinGrid.width q s : ℚ)^2"
+      }
+    ],
+    "path": "problems/036-latin-rectangle-heights/formal/theorem-contracts.json",
+    "sha256": "b8bcabe4e7ddc1c8ddb3a14bd1eff1685650cc867ec3963fa30c7c0641b6ac2d",
+    "url": "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "The hosted replay built all 106 project modules from source. Only upstream library objects were reused.",
+    "build_kind": "fresh",
+    "contract_sha256": "b8bcabe4e7ddc1c8ddb3a14bd1eff1685650cc867ec3963fa30c7c0641b6ac2d",
+    "control_count": 304,
+    "controls": "The 304 alterations used 256 full type comparisons, 39 applications to changed types and nine checks with controlled unfolding alone. A timeout establishes no mismatch.",
+    "controls_kind": "observed",
+    "kernel": "Lean matched 137 statements and audited axioms for 1,274 local declarations. A separate dependency check traced 23 selected declarations.",
+    "kernel_kind": "lean",
+    "outside": "At k = ⌊6n/π²⌋ the bounds here are quadratic and cubic, leaving the order open. Python checks the 3 × 4 example separately.",
+    "review": "Same-family AI readers and Gemini Neon reviewed the paper. No independent human mathematical review or journal peer review is recorded.",
+    "review_kinds": [
+      "ai",
+      "external-ai"
+    ],
+    "scope": "The least imbalance has order n³ uniformly for 2 ≤ k ≤ αn at fixed 0 < α < 6/π² and large n. For fixed k ≥ 2, the minimum divided by n³ tends to a limit in [1/12, 38].",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/formal/README.md",
+      "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/README.md",
+      "https://github.com/troytsv/project-lemma/blob/8154c5f54b579fe72e1fcd92464b44c9f6dbc5cf/editions/receipts/036-latin-rectangle-heights/v1.0.0.github.release/outcome.json"
+    ],
+    "tag": "latin-rectangle-heights-v1.0.0"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 161226583642,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 161226584006,
+        "name": "Latin rectangle examples and verification inputs"
+      },
+      {
+        "conclusion": "success",
+        "id": 161227255809,
+        "name": "Clean Lean build and theorem audits"
+      }
+    ],
+    "run_id": 52140032932,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/52140032932/attempts/1",
+    "workflow": ".github/workflows/latin-rectangle-heights.yml",
+    "workflow_commit": "360d8c45718dcd967f3fac0f3852742e07dea4bc"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/036/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/latin-rectangle-heights-v1.0.0/latin-rectangle-heights-v1.0.0.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/latin-rectangle-heights-v1.0.0/problems/036-latin-rectangle-heights/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-heights-v1.0.0",
+    "statement": "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/52140032932/attempts/1"
+  },
+  "number": "036",
+  "pdf_sha256": "d4785eba9db5c551289a0dccbf916dd0cf493baaf34e1ad75e16325957c6905b",
+  "pins": {
+    "lean": {
+      "path": "problems/036-latin-rectangle-heights/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "input": "v4.36.0",
+      "path": "problems/036-latin-rectangle-heights/formal/lake-manifest.json",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "317fbee70e6734c1f8397818f9f71e33f2c392824c3931c478e26423a6fc80e3",
+      "url": "https://github.com/leanprover-community/mathlib4.git"
+    }
+  },
+  "proof_revision": "360d8c45718dcd967f3fac0f3852742e07dea4bc",
+  "published": "2026-12-27",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/52140032932/attempts/1",
+    "proof_workflow_result": null,
+    "publication_action": {
+      "key": "v1.0.0.github.release",
+      "outcome": "confirmed",
+      "sha256": "70b1eaa393bba183b3950c2a94190ec47e1b482072422bc23288cc6df088e2d4",
+      "url": "https://github.com/troytsv/project-lemma/blob/main/editions/receipts/036-latin-rectangle-heights/v1.0.0.github.release/outcome.json",
+      "utc": "2026-12-27T17:00:39.780391+00:00"
+    },
+    "run_id": 52140032932,
+    "tag": "latin-rectangle-heights-v1.0.0",
+    "test_inputs": [
+      {
+        "kind": "variants by theorem name",
+        "rows": 259,
+        "sha256": "8cc83cb29eb8f29a10bc8378459a976b2cd416d35304ee16f3818d7a8133dd07",
+        "url": "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/formal/alterations.json"
+      },
+      {
+        "kind": "variants by theorem name",
+        "rows": 6,
+        "sha256": "4607428f8de7cefea28c0ad879b6c3bf07a0fab081d14b4f91f44c3f7a8a0213",
+        "url": "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/formal/assignment-edits.json"
+      },
+      {
+        "kind": "variants by theorem name",
+        "rows": 20,
+        "sha256": "00e4a561b783f1029044a350e15794a57371c857b517bd8c25c6fd06cdafbb8f",
+        "url": "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/formal/median-edits.json"
+      },
+      {
+        "kind": "variants by theorem name",
+        "rows": 19,
+        "sha256": "5cb93400c4fb0dc3e167e875748bd6f02a2f62fcd257b2b57f25fa102dc0e8b5",
+        "url": "https://github.com/troytsv/project-lemma/blob/360d8c45718dcd967f3fac0f3852742e07dea4bc/problems/036-latin-rectangle-heights/formal/track-edits.json"
+      }
+    ]
+  },
+  "release_commit": "360d8c45718dcd967f3fac0f3852742e07dea4bc",
+  "schema": 1,
+  "tag": "latin-rectangle-heights-v1.0.0",
+  "title": "Imbalance of Latin Rectangles at Fixed and Growing Height"
+}

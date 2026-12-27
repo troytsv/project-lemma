@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 
 from audit_release import PROJECT
 from catalogue_check import verify_site
+from verification_dashboard import generate as verification_pages
 from catalogue_inputs import Inputs, check_release_history, public_releases
 from paper_pages import RELATED_RECORDS, SITE, build_paper, paper_path, release_claim
 import page_dates
@@ -65,7 +66,8 @@ def catalogue(repo, release):
 def blocks(entries, topics=(), *, repo=None):
     number, title, _, version, pdf, _, release = entries[0]
     markdown = (f"**Latest edition** · {number} · [{title}]({SITE}{paper_path(number)}) · "
-                f"[Paper (PDF)]({pdf}) · [Version {version}]({release})")
+                f"[Paper (PDF)]({pdf}) · [Version {version}]({release}) · "
+                f"[Verification by paper]({SITE}verification/)")
     articles = []
     if topics:
         links = "\n".join(
@@ -95,6 +97,7 @@ def blocks(entries, topics=(), *, repo=None):
         <h2 id="preprints">All papers</h2>
         <p>{len(entries)} papers, ordered by latest release</p>
         <ul class="links" role="list">
+          <li><a href="verification/">Verification by paper</a></li>
           <li><a href="papers.bib" download>All citations (BibTeX)</a></li>
           <li><a href="catalogue.json">Editions and proofs (JSON)</a></li>
         </ul>
@@ -161,7 +164,7 @@ def replace_block(content, block, start=START, end=END):
 
 def sitemap(entries, dates=None):
     root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    urls = [SITE, SITE + "topics/"] + [SITE + paper_path(entry[0]) for entry in sorted(entries)]
+    urls = [SITE, SITE + "topics/", SITE + "verification/"] + [SITE + paper_path(entry[0]) for entry in sorted(entries)]
     if len(urls) != len(set(urls)):
         raise ValueError("Two releases claim the same canonical paper URL")
     for url in urls:
@@ -282,6 +285,7 @@ def main():
     for entry, release in zip(entries, releases, strict=True):
         papers.update(build_paper(args.repo, entry, release, reader=readers[entry[0]],
                                   inputs=inputs, catalogue_rows=catalogue_rows))
+    papers.update(verification_pages(args.repo, catalogue_rows, releases, inputs))
     papers[docs / "catalogue.json"] = (json.dumps(
         {"schema": 1, "papers": dict(sorted(catalogue_rows.items()))},
         ensure_ascii=False, indent=2) + "\n").encode()

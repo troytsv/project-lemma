@@ -1,0 +1,240 @@
+{
+  "archive": {
+    "bytes": 840987,
+    "sha256": "0660e5bf414ffcfdd2209ad66e0faae7d6b1ced8f8f2eb1ab2820a95690239fd",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.4/fifteen-block-coverings-v1.0.4-sources.zip"
+  },
+  "basis": "earlier-proof",
+  "contracts": {
+    "claims": [
+      {
+        "id": "fractional-maximum-attained",
+        "theorem": "Stars15.Inverse.mass_max",
+        "type": "IsGreatest {m : ℝ | ∃ (A : Finset (Finset (Fin 15))) (W : Finset (Fin 15) → ℝ),\n  (∀ e ∈ A, ∀ f ∈ A, (e ∩ f).Nonempty) ∧\n  (∀ e ∈ A, 0 ≤ W e) ∧\n  (∀ i : Fin 15, (∑ e ∈ A.filter (fun e => i ∈ e), W e) ≤ 1) ∧\n  (∑ e ∈ A, W e) = m} (27 / 8 : ℝ)"
+      },
+      {
+        "id": "fractional-upper-bound",
+        "theorem": "Stars15.Inverse.fractional",
+        "type": "∀ (A : Finset (Finset (Fin 15))) (W : Finset (Fin 15) → ℝ),\n  (∀ e ∈ A, ∀ f ∈ A, (e ∩ f).Nonempty) →\n  (∀ e ∈ A, 0 ≤ W e) →\n  (∀ i : Fin 15, (∑ e ∈ A.filter (fun e => i ∈ e), W e) ≤ 1) →\n  (∑ e ∈ A, W e) ≤ (27 / 8 : ℝ)"
+      },
+      {
+        "id": "positive-support-partition-and-margins",
+        "theorem": "Stars15.Inverse.classify",
+        "type": "∀ (A : Finset (Finset (Fin 15))) (W : Finset (Fin 15) → ℝ),\n  (∀ e ∈ A, ∀ f ∈ A, (e ∩ f).Nonempty) →\n  (∀ e ∈ A, 0 < W e) →\n  (∀ i : Fin 15, (∑ e ∈ A.filter (fun e => i ∈ e), W e) ≤ 24) →\n  81 ≤ (∑ e ∈ A, W e) →\n  let points := A.filter (fun e => e.card = 4)\n  let used := (Finset.univ : Finset (Fin 15)).filter (fun i => 0 < (points.filter (fun e => i ∈ e)).card)\n  let extra := (Finset.univ : Finset (Fin 15)) \\ used\n  let large := A.filter (fun e => 4 < e.card)\n  let rows := large.image (fun e => e ∩ used)\n  (∑ e ∈ A, W e) = 81 ∧\n  (∀ i : Fin 15, (∑ e ∈ A.filter (fun e => i ∈ e), W e) = 24) ∧\n  (∀ e ∈ A, 4 ≤ e.card) ∧\n  points.card = 9 ∧ used.card = 12 ∧ extra.card = 3 ∧\n  (∀ i ∈ used, (points.filter (fun e => i ∈ e)).card = 3) ∧\n  (∀ e ∈ points, W e = 5) ∧\n  (∀ e ∈ points, ∀ f ∈ A, e ≠ f → (e ∩ f).card = 1) ∧\n  rows.card = 4 ∧\n  (rows.biUnion (fun row => row) = used ∧\n    ∀ r ∈ rows, ∀ t ∈ rows, r ≠ t → Disjoint r t) ∧\n  (∀ r ∈ rows, r.card = 3) ∧\n  (∀ e ∈ large, ∃ r ∈ rows, ∃ i ∈ extra, e = r ∪ (extra.erase i)) ∧\n  (∀ r ∈ rows, (∑ e ∈ large.filter (fun e => e ∩ used = r), W e) = 9) ∧\n  (∀ i ∈ extra, (∑ e ∈ large.filter (fun e => i ∉ e), W e) = 12)"
+      },
+      {
+        "id": "pair-cover-upper-bound",
+        "theorem": "Stars15.Inverse.maximum",
+        "type": "∀ (k v : ℕ), 2 ≤ v → 0 < k →\n  ∀ blocks : Fin 15 → Finset (Fin v),\n  (∀ i : Fin 15, (blocks i).card ≤ k) →\n  (∀ x y : Fin v, x ≠ y → ∃ i : Fin 15, x ∈ blocks i ∧ y ∈ blocks i) →\n  8 * v ≤ 27 * k"
+      },
+      {
+        "id": "exact-ratio-divisibility",
+        "theorem": "Stars15.Inverse.divisible",
+        "type": "∀ (v k : ℕ), 2 ≤ v → 0 < k → 8 * v = 27 * k →\n  ((∃ blocks : Fin 15 → Finset (Fin v),\n    (∀ i : Fin 15, (blocks i).card ≤ k) ∧\n    (∀ x y : Fin v, x ≠ y → ∃ i : Fin 15, x ∈ blocks i ∧ y ∈ blocks i)) ↔ 24 ∣ k)"
+      },
+      {
+        "id": "construction-from-capacity-27",
+        "theorem": "Stars15.Inverse.build",
+        "type": "∀ k : ℕ, 27 ≤ k →\n  ∃ blocks : Fin 15 → Finset (Fin (max (3*k + 9*(5*k/24)/5) (4*k - 3*(5*k/24+1)))),\n    (∀ i : Fin 15, (blocks i).card ≤ k) ∧\n    (∀ x y : Fin (max (3*k + 9*(5*k/24)/5) (4*k - 3*(5*k/24+1))),\n      x ≠ y → ∃ i : Fin 15, x ∈ blocks i ∧ y ∈ blocks i)"
+      },
+      {
+        "id": "sparse-rule",
+        "theorem": "Stars15.Envelope.sparse_rule",
+        "type": "∀ (S : Finset (Finset (Fin 15))) (w : Finset (Fin 15) → ℝ),\n  (∀ P ∈ S, ∀ Q ∈ S, (P ∩ Q).Nonempty) →\n  (∀ P ∈ S, 0 < w P) →\n  (∀ i : Fin 15, (∑ P ∈ S.filter (fun P => i ∈ P), w P) ≤ 93/4) →\n  78 ≤ (∑ P ∈ S, w P) →\n  S.card ≤ 15 →\n  (S.card = 15 → ∀ i : Fin 15, (∑ P ∈ S.filter (fun P => i ∈ P), w P) = 93/4) →\n  ∃ R : Finset (Finset (Fin 15)), R ⊆ S ∧ R.card = 9 ∧\n    (∀ P ∈ R, P.card = 4) ∧\n    (∀ P ∈ R, ∀ Q ∈ R, P ≠ Q → (P ∩ Q).card = 1)"
+      },
+      {
+        "id": "maximum-47",
+        "theorem": "Stars15.Envelope.maximum47",
+        "type": "∀ (k : ℕ), 27 ≤ k →\n  IsGreatest {v : ℕ | ∃ B : Fin 15 → Finset (Fin v),\n    (∀ i : Fin 15, (B i).card ≤ k) ∧\n    (∀ x y : Fin v, x ≠ y → ∃ i : Fin 15, x ∈ B i ∧ y ∈ B i)}\n    (let a := 5*k/24\n     max (3*k + 9*a/5) (4*k - 3*(a+1)))"
+      },
+      {
+        "id": "row-cover",
+        "theorem": "PairRows.feasible16",
+        "type": "∀ k v : ℕ, v + (if k%16 ∈ ({1,7,8} : Finset ℕ) then 2 else if k%16 ∈ ({0,4,6,9,10} : Finset ℕ) then 0 else 1) ≤ 55*k/16 → ∃ F : Fin 16 → Finset (Fin v), (∀ j, (F j).card ≤ k) ∧ (∀ p q : Fin v, p ≠ q → ∃ j, p ∈ F j ∧ q ∈ F j)"
+      },
+      {
+        "id": "exact-multiples",
+        "theorem": "PairRows.multiples",
+        "type": "∀ t : ℕ, 1 ≤ t → IsLeast {m : ℕ | ∃ F : Fin m → Finset (Fin (55*t)), (∀ j, (F j).card = 16*t) ∧ (∀ p q : Fin (55*t), p ≠ q → ∃ j, p ∈ F j ∧ q ∈ F j)} 16"
+      },
+      {
+        "id": "exact-band",
+        "theorem": "PairRows.band47",
+        "type": "∀ k v b : ℕ, 27 ≤ k → 13*k < 4*v → v + (if k%16 ∈ ({1,7,8} : Finset ℕ) then 2 else if k%16 ∈ ({0,4,6,9,10} : Finset ℕ) then 0 else 1) ≤ 55*k/16 →\n(IsLeast {m : ℕ | ∃ F : Fin m → Finset (Fin (v)), (∀ j, (F j).card = k) ∧ (∀ p q : Fin (v), p ≠ q → ∃ j, p ∈ F j ∧ q ∈ F j)} b ↔ b = (if v ≤ (23*k/7 - if k%21 ∈ ({1,2,6,7,11,14,15,18,19} : Finset ℕ) then 1 else 0) then 14 else if v ≤ (max (3*k+9*(5*k/24)/5) (4*k-3*(5*k/24+1))) then 15 else 16))"
+      },
+      {
+        "id": "first-capacity",
+        "theorem": "PairRows.boundary27",
+        "type": "27*27/8 = (91 : ℕ) ∧ (max (3*27+9*(5*27/24)/5) (4*27-3*(5*27/24+1))) = 90 ∧\nIsLeast {m : ℕ | ∃ F : Fin m → Finset (Fin (90)), (∀ j, (F j).card = 27) ∧ (∀ p q : Fin (90), p ≠ q → ∃ j, p ∈ F j ∧ q ∈ F j)} 15 ∧\nIsLeast {m : ℕ | ∃ F : Fin m → Finset (Fin (91)), (∀ j, (F j).card = 27) ∧ (∀ p q : Fin (91), p ≠ q → ∃ j, p ∈ F j ∧ q ∈ F j)} 16"
+      },
+      {
+        "id": "distinct-spokes",
+        "theorem": "Spokes15.spoke_injective",
+        "type": "∀ n : ℕ, Function.Injective (fun x : Fin n => ({none, some x} : (Finset (Option (Fin n)))))"
+      },
+      {
+        "id": "least-exists",
+        "theorem": "Spokes15.minimum_exists",
+        "type": "∀ {m n : ℕ} (S : (Fin m → Finset (Finset (Option (Fin n))))), ∃ r, IsLeast {r : ℕ | (∀ i, S i = ∅) ∨ ∃ f : (Finset (Option (Fin n))) → Fin r, (∀ j, ∀ e ∈ S j, ∀ g ∈ S j, e ≠ g → (e ∩ g).Nonempty → f e ≠ f g)} r"
+      },
+      {
+        "id": "classes-are-used",
+        "theorem": "Spokes15.used",
+        "type": "∀ {m n v : ℕ} (S : (Fin m → Finset (Finset (Option (Fin n))))) (f : (Finset (Option (Fin n))) → Fin v), (∀ j, ∀ e ∈ S j, ∀ g ∈ S j, e ≠ g → (e ∩ g).Nonempty → f e ≠ f g) → IsLeast {r : ℕ | (∀ i, S i = ∅) ∨ ∃ f : (Finset (Option (Fin n))) → Fin r, (∀ j, ∀ e ∈ S j, ∀ g ∈ S j, e ≠ g → (e ∩ g).Nonempty → f e ≠ f g)} v → ∀ x : Fin v, ∃ i, ∃ e ∈ S i, f e = x"
+      },
+      {
+        "id": "colours-meet-on-distinct-edges",
+        "theorem": "Spokes15.joint",
+        "type": "∀ {m n v : ℕ} (S : (Fin m → Finset (Finset (Option (Fin n))))) (f : (Finset (Option (Fin n))) → Fin v), (∀ j, ∀ e ∈ S j, ∀ g ∈ S j, e ≠ g → (e ∩ g).Nonempty → f e ≠ f g) → IsLeast {r : ℕ | (∀ i, S i = ∅) ∨ ∃ f : (Finset (Option (Fin n))) → Fin r, (∀ j, ∀ e ∈ S j, ∀ g ∈ S j, e ≠ g → (e ∩ g).Nonempty → f e ≠ f g)} v → ∀ x y : Fin v, x ≠ y → ∃ i, ∃ e ∈ S i, ∃ g ∈ S i, e ≠ g ∧ f e = x ∧ f g = y"
+      },
+      {
+        "id": "finite-colouring-equivalence",
+        "theorem": "Spokes15.equivalent",
+        "type": "∀ m k v : ℕ, 2 ≤ v → ((∃ n : ℕ, ∃ S : (Fin m → Finset (Finset (Option (Fin n)))), ((∀ i, ∀ e ∈ S i, ∃ x : Fin n, e = {none, some x}) ∧ (∀ x : Fin n, ∃ i, {none, some x} ∈ S i)) ∧ (∀ i, (S i).card ≤ k) ∧ IsLeast {r : ℕ | (∀ i, S i = ∅) ∨ ∃ f : (Finset (Option (Fin n))) → Fin r, (∀ j, ∀ e ∈ S j, ∀ g ∈ S j, e ≠ g → (e ∩ g).Nonempty → f e ≠ f g)} v) ↔ ∃ F : Fin m → Finset (Fin v), (∀ j, (F j).card ≤ k) ∧ (∀ p q : Fin v, p ≠ q → ∃ j, p ∈ F j ∧ q ∈ F j))"
+      },
+      {
+        "id": "star-extremum",
+        "theorem": "Spokes15.maximum47",
+        "type": "∀ k : ℕ, 27 ≤ k → IsGreatest {v : ℕ | ∃ n : ℕ, ∃ S : (Fin 15 → Finset (Finset (Option (Fin n)))), ((∀ i, ∀ e ∈ S i, ∃ x : Fin n, e = {none, some x}) ∧ (∀ x : Fin n, ∃ i, {none, some x} ∈ S i)) ∧ (∀ i, (S i).card ≤ k) ∧ IsLeast {r : ℕ | (∀ i, S i = ∅) ∨ ∃ f : (Finset (Option (Fin n))) → Fin r, (∀ j, ∀ e ∈ S j, ∀ g ∈ S j, e ≠ g → (e ∩ g).Nonempty → f e ≠ f g)} v} (max (3*k+9*(5*k/24)/5) (4*k-3*(5*k/24+1)))"
+      },
+      {
+        "id": "arbitrary-support",
+        "theorem": "Stars15.Envelope.four_types",
+        "type": "∀ (A : Finset (Finset (Fin 15))) (W : Finset (Fin 15) → ℝ),\n  (∀ e ∈ A, ∀ f ∈ A, (e ∩ f).Nonempty) →\n  (∀ e ∈ A, 0 < W e) →\n  (∀ i : Fin 15, (∑ e ∈ A.filter (fun e => i ∈ e), W e) ≤ 93 / 4) →\n  78 ≤ (∑ e ∈ A, W e) →\n  (A.filter (fun e => e.card = 4)).card ≤ 9"
+      },
+      {
+        "id": "all-real-arrays",
+        "theorem": "Stars15.Grid.converse",
+        "type": "∀ A : Fin 4 → Fin 3 → ℝ,\n  (∀ i j, 0 ≤ A i j) →\n  (∀ i, (∑ j, A i j) = 9) →\n  (∀ j, (∑ i, A i j) = 12) →\n  let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>\n    {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),\n     Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}\n  let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>\n    {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),\n     Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),\n     Fin.ofNat 15 (12 + (ij.2 + 2).val)}\n  ∃ (S : Finset (Finset (Fin 15))) (w : Finset (Fin 15) → ℝ),\n    (∀ e, e ∈ S ↔ (∃ a, e = P a) ∨ (∃ b, 0 < A b.1 b.2 ∧ e = Q b)) ∧\n    (∀ a, w (P a) = 5) ∧ (∀ b, w (Q b) = A b.1 b.2) ∧\n    (∀ e ∉ S, w e = 0) ∧ (∀ e ∈ S, 0 < w e) ∧\n    (∀ e ∈ S, ∀ f ∈ S, (e ∩ f).Nonempty) ∧\n    (∑ e ∈ S, w e) = 81 ∧\n    (∀ x : Fin 15, (∑ e ∈ S.filter (fun e => x ∈ e), w e) = 24)"
+      },
+      {
+        "id": "grid-injective",
+        "theorem": "Stars15.Grid.distinct",
+        "type": "let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>\n    {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),\n     Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}\n  let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>\n    {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),\n     Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),\n     Fin.ofNat 15 (12 + (ij.2 + 2).val)}\n  let E : ((Fin 3 × Fin 3) ⊕ (Fin 4 × Fin 3)) → Finset (Fin 15) := Sum.elim P Q\n  ∀ i j, E i = E j → i = j"
+      },
+      {
+        "id": "grid-meet",
+        "theorem": "Stars15.Grid.meet",
+        "type": "let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>\n    {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),\n     Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}\n  let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>\n    {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),\n     Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),\n     Fin.ofNat 15 (12 + (ij.2 + 2).val)}\n  let E : ((Fin 3 × Fin 3) ⊕ (Fin 4 × Fin 3)) → Finset (Fin 15) := Sum.elim P Q\n  ∀ i j, (E i ∩ E j).Nonempty"
+      },
+      {
+        "id": "point-four",
+        "theorem": "Stars15.Grid.point_size",
+        "type": "let P : (Fin 3 × Fin 3) → Finset (Fin 15) := fun xy =>\n    {Fin.ofNat 15 (3*0 + xy.1.val), Fin.ofNat 15 (3*1 + xy.2.val),\n     Fin.ofNat 15 (3*2 + (xy.1 + xy.2).val), Fin.ofNat 15 (3*3 + (xy.1 - xy.2).val)}\n  ∀ a, (P a).card = 4"
+      },
+      {
+        "id": "omitting-five",
+        "theorem": "Stars15.Grid.cell_size",
+        "type": "let Q : (Fin 4 × Fin 3) → Finset (Fin 15) := fun ij =>\n    {Fin.ofNat 15 (3*ij.1.val + 0), Fin.ofNat 15 (3*ij.1.val + 1),\n     Fin.ofNat 15 (3*ij.1.val + 2), Fin.ofNat 15 (12 + (ij.2 + 1).val),\n     Fin.ofNat 15 (12 + (ij.2 + 2).val)}\n  ∀ b, (Q b).card = 5"
+      },
+      {
+        "id": "grid-necessity",
+        "theorem": "Stars15.Grid.necessity",
+        "type": "∀ (A : Finset (Finset (Fin 15))) (w : Finset (Fin 15) → ℝ),\n  (∀ p ∈ A, ∀ q ∈ A, (p ∩ q).Nonempty) →\n  (∀ p ∈ A, 0 ≤ w p) →\n  (∀ x : Fin 15, (∑ p ∈ A.filter (fun p => x ∈ p), w p) ≤ 24) →\n  (∑ p ∈ A, w p) = 81 →\n  let S := A.filter (fun p => 0 < w p)\n  let W : Finset (Fin 15) → ℝ := fun p => if p ∈ A then w p else 0\n  ∃ (σ : Equiv.Perm (Fin 15)) (B : Fin 4 → Fin 3 → ℝ),\n    (∀ i j, 0 ≤ B i j) ∧ (∀ i, (∑ j, B i j) = 9) ∧\n    (∀ j, (∑ i, B i j) = 12) ∧\n    let P : Fin 3 × Fin 3 → Finset (Fin 15) := fun u =>\n      {Fin.ofNat 15 (0 + u.1.val), Fin.ofNat 15 (3 + u.2.val),\n       Fin.ofNat 15 (6 + (u.1 + u.2).val), Fin.ofNat 15 (9 + (u.1 - u.2).val)}\n    let Q : Fin 4 × Fin 3 → Finset (Fin 15) := fun b =>\n      {Fin.ofNat 15 (3*b.1.val), Fin.ofNat 15 (3*b.1.val + 1),\n       Fin.ofNat 15 (3*b.1.val + 2), Fin.ofNat 15 (12 + (b.2 + 1).val),\n       Fin.ofNat 15 (12 + (b.2 + 2).val)}\n    (∀ p, p ∈ S ↔ (∃ u, p = (P u).image σ) ∨\n      (∃ b, 0 < B b.1 b.2 ∧ p = (Q b).image σ)) ∧\n    (∀ u, W ((P u).image σ) = 5) ∧\n    (∀ b, W ((Q b).image σ) = B b.1 b.2) ∧\n    (∀ p ∉ S, W p = 0)"
+      },
+      {
+        "id": "grid-transport",
+        "theorem": "Stars15.Grid.transport",
+        "type": "∀ (A : Finset (Finset (Fin 15))) (w : Finset (Fin 15) → ℝ),\n  (∀ p ∈ A, ∀ q ∈ A, (p ∩ q).Nonempty) →\n  (∀ p ∈ A, 0 ≤ w p) →\n  (∀ x : Fin 15, (∑ p ∈ A.filter (fun p => x ∈ p), w p) ≤ 24) →\n  (∑ p ∈ A, w p) = 81 →\n  ∃ (σ : Equiv.Perm (Fin 15)) (B : Fin 4 → Fin 3 → ℝ),\n    (∀ i j, 0 ≤ B i j) ∧ (∀ i, (∑ j, B i j) = 9) ∧\n    (∀ j, (∑ i, B i j) = 12) ∧\n    A.filter (fun p => 0 < w p) =\n      (Stars15.Grid.support B).image (fun p => p.image σ) ∧\n    (∀ p : Finset (Fin 15),\n      (if p.image σ ∈ A then w (p.image σ) else 0) = Stars15.Grid.weight B p)"
+      }
+    ],
+    "path": "problems/022-fifteen-block-coverings/formal/theorem-contracts.json",
+    "sha256": "a3d79354c3505eed0e5cd99a03181025981ff6255084c88f856c2f203eb444c9",
+    "url": "https://github.com/troytsv/project-lemma/blob/575ba75e43916d36d8351cdd93d3e0b84949c671/problems/022-fifteen-block-coverings/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "The v1.0.0 run rebuilt 148 Lean modules, including 55 inherited sources. The proofs are unchanged.",
+    "build_kind": "fresh",
+    "contract_sha256": "a3d79354c3505eed0e5cd99a03181025981ff6255084c88f856c2f203eb444c9",
+    "control_count": 43,
+    "controls": "The checker rejected 43 altered statements, including a change to the fractional maximum of 27/8.",
+    "controls_kind": "observed",
+    "kernel": "Lean’s kernel checked the proofs. The audit covered 3,111 declarations and matched 26 exact statements.",
+    "kernel_kind": "lean",
+    "outside": "This paper leaves the earliest cutoff open. Paper 031 proves that 27 is least. The graph asymptotics and data interpretation rely on cited work.",
+    "review": "Codex reviewed prior work and tested examples. No human peer review is recorded.",
+    "review_kinds": [],
+    "scope": "The proof gives the exact maximum for pair coverings by 15 blocks of capacity k ≥ 27. For all positive k, the bound of 27k/8 points is attained exactly when 24 divides k.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/4335551267d61f05e3c73b91538c36c67274ab4f/problems/022-fifteen-block-coverings/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/4335551267d61f05e3c73b91538c36c67274ab4f/problems/022-fifteen-block-coverings/README.md",
+      "https://github.com/troytsv/project-lemma/blob/575ba75e43916d36d8351cdd93d3e0b84949c671/problems/022-fifteen-block-coverings/formal/VERIFICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/4335551267d61f05e3c73b91538c36c67274ab4f/problems/022-fifteen-block-coverings/paper/paper.tex",
+      "https://github.com/troytsv/project-lemma/blob/575ba75e43916d36d8351cdd93d3e0b84949c671/problems/022-fifteen-block-coverings/formal/changed-types.json",
+      "https://github.com/troytsv/project-lemma/actions/runs/49042114951/attempts/1",
+      "https://github.com/troytsv/project-lemma/blob/4c19674e99ab89f8ab1e552411d4d4b59566e154/problems/031-fifteen-block-maxima/PUBLICATION.md"
+    ],
+    "tag": "fifteen-block-coverings-v1.0.4"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 150850754829,
+        "name": "Clean Lean build and theorem audits"
+      },
+      {
+        "conclusion": "success",
+        "id": 150850754960,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 150850754973,
+        "name": "Covering, residue and star examples"
+      }
+    ],
+    "run_id": 49042114951,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/49042114951/attempts/1",
+    "workflow": ".github/workflows/fifteen-block-coverings.yml",
+    "workflow_commit": "575ba75e43916d36d8351cdd93d3e0b84949c671"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/022/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/fifteen-block-coverings-v1.0.4/fifteen-block-coverings-v1.0.4.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/575ba75e43916d36d8351cdd93d3e0b84949c671/problems/022-fifteen-block-coverings/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-coverings-v1.0.4",
+    "statement": "https://github.com/troytsv/project-lemma/blob/fifteen-block-coverings-v1.0.4/problems/022-fifteen-block-coverings/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/49042114951/attempts/1"
+  },
+  "number": "022",
+  "pdf_sha256": "c428cd467dfa6878dcb6016a27fc07cdfe6702665a095c0e66a5e12b33924259",
+  "pins": {
+    "lean": {
+      "path": "problems/022-fifteen-block-coverings/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "input": "v4.36.0",
+      "path": "problems/022-fifteen-block-coverings/formal/lake-manifest.json",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "e8a5e9b25ccbfa0776e682835e2a80ebbbffdab6d65f9980ab88350f5e6346cf",
+      "url": "https://github.com/leanprover-community/mathlib4.git"
+    }
+  },
+  "proof_revision": "575ba75e43916d36d8351cdd93d3e0b84949c671",
+  "published": "2026-12-19",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/49042114951/attempts/1",
+    "proof_workflow_result": null,
+    "run_id": 49042114951,
+    "series_predecessor": "fifteen-block-coverings-v1.0.3",
+    "tag": "fifteen-block-coverings-v1.0.4",
+    "test_inputs": [
+      {
+        "kind": "variants by theorem name",
+        "rows": 43,
+        "sha256": "e3a5b44690bc64d9014095233f3c8fff3b53c15926423d2ec6d1e427fd5723d1",
+        "url": "https://github.com/troytsv/project-lemma/blob/4335551267d61f05e3c73b91538c36c67274ab4f/problems/022-fifteen-block-coverings/formal/changed-types.json"
+      }
+    ]
+  },
+  "release_commit": "4335551267d61f05e3c73b91538c36c67274ab4f",
+  "schema": 1,
+  "tag": "fifteen-block-coverings-v1.0.4",
+  "title": "Pair Coverings with Fifteen Blocks and the Equality Case on Fifteen Labels"
+}

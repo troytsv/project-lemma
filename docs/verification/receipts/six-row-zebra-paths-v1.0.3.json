@@ -1,0 +1,144 @@
+{
+  "archive": {
+    "bytes": 498151,
+    "sha256": "79f5f3db9b009dc18e24473651eb2c8166a0d069d5bfcbbdc2d9752a9815ecf8",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/six-row-zebra-paths-v1.0.3/six-row-zebra-paths-v1.0.3-sources.zip"
+  },
+  "basis": "earlier-proof",
+  "contracts": {
+    "claims": [
+      {
+        "id": "possible-visits",
+        "theorem": "ReadSix.sizes",
+        "type": "∀ n m : ℕ,\n  ((∃ f : Fin m → Fin 6 × Fin n,\n    Function.Injective f ∧\n      ∀ a b : Fin m, a.val + 1 = b.val →\n        ((f a).1.val - ((f b).1.val : ℤ)) ^ 2 + ((f a).2.val - ((f b).2.val : ℤ)) ^ 2 = 13) ↔ m ≤ (if n < 14 then\n      (#[0, 1, 1, 2, 5, 26, 31, 36, 41, 48, 56, 62, 68, 74] : Array ℕ)[n]?.getD 0\n    else (if n % 4 = 2 then 6 * n - 4 else 6 * n - 3))) ∧\n  ((∃ f : Fin m → Fin n × Fin 6,\n    Function.Injective f ∧\n      ∀ a b : Fin m, a.val + 1 = b.val →\n        ((f a).1.val - ((f b).1.val : ℤ)) ^ 2 + ((f a).2.val - ((f b).2.val : ℤ)) ^ 2 = 13) ↔ m ≤ (if n < 14 then\n      (#[0, 1, 1, 2, 5, 26, 31, 36, 41, 48, 56, 62, 68, 74] : Array ℕ)[n]?.getD 0\n    else (if n % 4 = 2 then 6 * n - 4 else 6 * n - 3)))"
+      },
+      {
+        "id": "least-threshold",
+        "theorem": "SixRow.onset",
+        "type": "IsLeast {k : ℕ | ∀ n ≥ k, ∀ m : ℕ,\n  (∃ f : Fin m → Fin 6 × Fin n,\n    Function.Injective f ∧\n      ∀ a b : Fin m, a.val + 1 = b.val →\n        ((f a).1.val - ((f b).1.val : ℤ)) ^ 2 + ((f a).2.val - ((f b).2.val : ℤ)) ^ 2 = 13) ↔ m ≤ (if n % 4 = 2 then 6 * n - 4 else 6 * n - 3)} 14"
+      },
+      {
+        "id": "exceptional-attainment",
+        "theorem": "ReadSix.realized",
+        "type": "∀ n : ℕ, 10 ≤ n → n % 4 = 2 →\n  (∃ f : Fin (6 * n - 4) → Fin 6 × Fin n,\n    Function.Injective f ∧\n      ∀ a b : Fin (6 * n - 4), a.val + 1 = b.val →\n        ((f a).1.val - ((f b).1.val : ℤ)) ^ 2 + ((f a).2.val - ((f b).2.val : ℤ)) ^ 2 = 13)"
+      },
+      {
+        "id": "marked-visits",
+        "theorem": "ReadSix.schedule",
+        "type": "∀ n : ℕ, n % 4 = 2 → ∀ f : Fin (6 * n - 4) → Fin 6 × Fin n,\n  (Function.Injective f ∧\n      ∀ a b : Fin (6 * n - 4), a.val + 1 = b.val →\n        ((f a).1.val - ((f b).1.val : ℤ)) ^ 2 + ((f a).2.val - ((f b).2.val : ℤ)) ^ 2 = 13) →\n  ∀ i : Fin (6 * n - 4),\n  (((f i).1.val = 2 ∨ (f i).1.val = 3) ∨\n     (((f i).1.val = 1 ∨ (f i).1.val = 4) ∧ (f i).2.val % 4 ≥ 2)) ↔\n    if i.val + 1 ≤ 3 * n - 2 then (i.val + 1) % 2 = 0 else (i.val + 1) % 2 = 1"
+      },
+      {
+        "id": "middle-jump",
+        "theorem": "ReadSix.middle",
+        "type": "∀ n : ℕ, n % 4 = 2 → ∀ f : Fin (6 * n - 4) → Fin 6 × Fin n,\n  (Function.Injective f ∧\n      ∀ a b : Fin (6 * n - 4), a.val + 1 = b.val →\n        ((f a).1.val - ((f b).1.val : ℤ)) ^ 2 + ((f a).2.val - ((f b).2.val : ℤ)) ^ 2 = 13) →\n  ∀ i j : Fin (6 * n - 4), j.val = i.val + 1 →\n  ((((f i).1.val = 2 ∨ (f i).1.val = 3) ∨\n     (((f i).1.val = 1 ∨ (f i).1.val = 4) ∧ (f i).2.val % 4 ≥ 2)) ∧\n  (((f j).1.val = 2 ∨ (f j).1.val = 3) ∨\n     (((f j).1.val = 1 ∨ (f j).1.val = 4) ∧ (f j).2.val % 4 ≥ 2)) ↔ i.val + 1 = 3 * n - 2)"
+      },
+      {
+        "id": "middle-rows",
+        "theorem": "SixCenter.joinRows",
+        "type": "∀ {n m : ℕ}, n % 4 = 2 → m = 6 * n - 4 →\n  ∀ {f : Fin m → Fin 6 × Fin n}, (Function.Injective f ∧\n      ∀ a b : Fin m, a.val + 1 = b.val →\n        ((f a).1.val - ((f b).1.val : ℤ)) ^ 2 + ((f a).2.val - ((f b).2.val : ℤ)) ^ 2 = 13) →\n  ∀ i j : Fin m, i.val + 1 = j.val →\n  ((((f i).1.val = 2 ∨ (f i).1.val = 3) ∧\n     ((f j).1.val = 1 ∨ (f j).1.val = 4) ∧ 2 ≤ (f j).2.val % 4) ∨\n  (((f j).1.val = 2 ∨ (f j).1.val = 3) ∧\n     ((f i).1.val = 1 ∨ (f i).1.val = 4) ∧ 2 ≤ (f i).2.val % 4) ↔ j.val = 3 * n - 2)"
+      },
+      {
+        "id": "many-optimal-routes",
+        "theorem": "Weave.many",
+        "type": "∀ n : ℕ, 20 ≤ n →\n  ∃ paths : (Fin ((n - 20) / 12) → Fin 136) → List (ℕ × ℕ),\n    Function.Injective paths ∧\n    (∀ u, (paths u).length = (if n % 4 = 2 then 6*n - 4 else 6*n - 3) ∧\n      (paths u).head? = some (1, 0) ∧ (paths u).Nodup ∧\n      (∀ cell ∈ paths u, cell.1 < 6 ∧ cell.2 < n) ∧\n      ∀ i : ℕ, ∀ h : i+1 < (paths u).length,\n        ((paths u)[i].1 - ((paths u)[i+1].1 : ℤ))^2 +\n        ((paths u)[i].2 - ((paths u)[i+1].2 : ℤ))^2 = 13) ∧\n    ∀ u v, (paths u).getLast? = (paths v).getLast? ∧\n      ∀ cell, cell ∈ paths u ↔ cell ∈ paths v"
+      }
+    ],
+    "path": "problems/024-six-row-zebra-paths/formal/theorem-contracts.json",
+    "sha256": "82cb14b373707cf2c6abd82a8296a8142195fecd6bd6918750474a7bcaf6e075",
+    "url": "https://github.com/troytsv/project-lemma/blob/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "The v1.0.0 Linux build checked all 39 modules from source. This edition retains the proof.",
+    "build_kind": "fresh",
+    "contract_sha256": "82cb14b373707cf2c6abd82a8296a8142195fecd6bd6918750474a7bcaf6e075",
+    "control_count": 29,
+    "controls": "The checker rejected 29 altered statements, including repeated squares, a changed jump length and a shifted middle jump.",
+    "controls_kind": "observed",
+    "kernel": "Lean’s kernel checked the proofs. The audit covered 1,223 declarations and matched seven exact statements.",
+    "kernel_kind": "lean",
+    "outside": "The construction gives a lower bound on how many optimal paths share endpoints and visited squares. It does not count all optima.",
+    "review": "Codex contributed to checks. Two PDF parsers recovered 2,822 visits across 31 paths. No independent human peer review is reported.",
+    "review_kinds": [],
+    "scope": "The proof determines the longest zebra path on every 6 × n board. For n ≥ 14, it misses four squares if n ≡ 2 modulo 4 and three otherwise.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/4335551267d61f05e3c73b91538c36c67274ab4f/problems/024-six-row-zebra-paths/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/4335551267d61f05e3c73b91538c36c67274ab4f/problems/024-six-row-zebra-paths/README.md",
+      "https://github.com/troytsv/project-lemma/blob/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths/formal/VERIFICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths/paper/paper.tex",
+      "https://github.com/troytsv/project-lemma/blob/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths/paper/readback.py",
+      "https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1"
+    ],
+    "tag": "six-row-zebra-paths-v1.0.3"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 151185340020,
+        "name": "Clean Lean build and theorem audits"
+      },
+      {
+        "conclusion": "success",
+        "id": 151185340254,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 151185340262,
+        "name": "Path witnesses and strip choices"
+      }
+    ],
+    "run_id": 49147131086,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1",
+    "workflow": ".github/workflows/six-row-zebra-paths.yml",
+    "workflow_commit": "b0020a5b3e365cf05c36d78ba23f7b1672213ff6"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/024/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/six-row-zebra-paths-v1.0.3/six-row-zebra-paths-v1.0.3.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/b0020a5b3e365cf05c36d78ba23f7b1672213ff6/problems/024-six-row-zebra-paths/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.3",
+    "statement": "https://github.com/troytsv/project-lemma/blob/six-row-zebra-paths-v1.0.3/problems/024-six-row-zebra-paths/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1"
+  },
+  "number": "024",
+  "pdf_sha256": "2600862b5d9631a200ad93bef8d7e981737896d1c0ce5f564bdea4aaf511b47a",
+  "pins": {
+    "lean": {
+      "path": "problems/024-six-row-zebra-paths/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "input": "v4.36.0",
+      "path": "problems/024-six-row-zebra-paths/formal/lake-manifest.json",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "1e0874a02e6cd8c8f7411eb49680cfa2c054b3b099f4acf2108631e91244f152",
+      "url": "https://github.com/leanprover-community/mathlib4.git"
+    }
+  },
+  "proof_revision": "b0020a5b3e365cf05c36d78ba23f7b1672213ff6",
+  "published": "2026-12-19",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1",
+    "proof_workflow_result": null,
+    "run_id": 49147131086,
+    "series_predecessor": "six-row-zebra-paths-v1.0.2",
+    "tag": "six-row-zebra-paths-v1.0.3",
+    "test_inputs": [
+      {
+        "kind": "variants by theorem name",
+        "rows": 29,
+        "sha256": "4091b5de4693d5f299cda9e3926e33af1cbf7eb154a41d907edbb25aa2b5c00a",
+        "url": "https://github.com/troytsv/project-lemma/blob/4335551267d61f05e3c73b91538c36c67274ab4f/problems/024-six-row-zebra-paths/formal/changed-types.json"
+      }
+    ]
+  },
+  "release_commit": "4335551267d61f05e3c73b91538c36c67274ab4f",
+  "schema": 1,
+  "tag": "six-row-zebra-paths-v1.0.3",
+  "title": "Longest Zebra Paths on Six-Row Boards"
+}

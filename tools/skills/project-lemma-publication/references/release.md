@@ -61,6 +61,8 @@ Keep the anonymous release audit with the receipt. For an editorial update recor
 
 ## Public landing pages
 
+After the anonymous audit and tag fetch, [prepare the verification record](../../../../editions/verification/README.md#add-an-edition) for the new tag. Confirm the scope, exclusions, review and tests against the edition. The generator below assembles the receipts and proof history and renders the verification page. Inspect the new row and the receipt link from the article. On a site-only refresh keep the same assessment. After deployment use `tools/check_delivery.py --catalogue --live` to compare the published files.
+
 Follow the [subject index and paper checks](discoverability.md) before and after generation. Update `assets/reading_paths.json` in the public checkout’s publication skill for the audited tag. Use the compatibility instructions there for older checkouts.
 
 Verify the author, paper and edition before listing a record. In the public checkout, add Hexagon work IDs to `HEXAGON_WORKS` and other links to `RELATED_RECORDS` in `scripts/paper_pages.py`. Identify the attached edition for Askully discussions and the registered proof version for Palomar. Omit pending submissions. Regenerate the article pages and the root README together. Repeat this step when a record becomes public between editions. On each release check the latest edition, index row, relevant reading paths and research practice links. Run the generator with --check and run the catalogue link tests before delivery. After deployment compare the README on the default branch and the public article with the expected links.
