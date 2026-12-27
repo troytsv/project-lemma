@@ -1,0 +1,160 @@
+version: v0.4
+project:
+  name: PSPACE-Hardness of Chomp on Numerical Semigroups
+  description: >-
+    We give a polynomial reduction from Node Kayles on finite loopless undirected graphs to Chomp on numerical semigroups given by full gap tables. On every constructed board, the first player wins exactly when the first player wins Node Kayles, and in that case the least positive element is a winning opening. The proof allows arbitrarily large openings. The Lean theorem bounds the length of the canonical table and the total charge of a single program that writes it. Interpreting the cost on a sequential machine and applying Schaefer’s theorem give PSPACE-hardness outside Lean.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - cs.CC
+  - math.CO
+  msc2020:
+  - 91A46
+  - 20M14
+  - 68Q17
+sources:
+- title: PSPACE-Hardness of Chomp on Numerical Semigroups
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/number-chomp-v1.0.1
+  location: https://troytsv.github.io/project-lemma/papers/034/
+  note: Theorem 1. For a graph with n vertices and e listed edges, let J be the scale defined there.
+    Every even m ≥ 80J gives multiplicity m and conductor c = m + 54J, with m < c < 2m. The table
+    has c bits, starting at zero, with ones marking gaps. At m = 80J one fixed program writes all
+    134J bits with total charge polynomial in n + e.
+- title: Chomp on numerical semigroups
+  authors:
+  - Ignacio García-Marco
+  - Kolja Knauer
+  type: paper
+  relationship: background
+  id: https://doi.org/10.5802/alco.16
+  location: https://www.numdam.org/article/ALCO_2018__1_3_371_0.pdf#page=24
+  note: Theorem 6.5 bounds the first winning move when one exists. Section 8, p. 393, asks for the
+    complexity of deciding the winner without specifying an input encoding. The present reduction
+    uses explicit gap tables.
+- title: On the complexity of some two-person perfect-information games
+  authors:
+  - Thomas J. Schaefer
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1016/0022-0000(78)90045-4
+  location: Journal of Computer and System Sciences 16 (1978), pp. 186, 196 and 224
+  note: Page 186 gives the Node Kayles rule and the appendix gives its explicit graph encoding. Theorem
+    3.2 supplies the source hardness used after the formal reduction. Neither winner equivalence
+    assumes it.
+- title: The game of Take Turn
+  authors:
+  - Kennan Shelton
+  type: paper
+  relationship: background
+  id: https://doi.org/10.5281/zenodo.8347740
+  location: Integers 7 (2007), A31, Theorem 13
+  note: The intermediate coin game uses undirected Take Turn. Shelton’s hardness theorem concerns
+    directed graphs. The present proof constructs the undirected simulation from Node Kayles.
+- title: Deciding the winner of an arbitrary finite poset game is PSPACE-complete
+  authors:
+  - Daniel Grier
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1007/978-3-642-39206-1_42
+  location: https://arxiv.org/abs/1209.1750v2
+  note: Grier reduces Node Kayles to finite poset games. Here the order must arise from addition
+    in a numerical semigroup and the opening may be any positive member.
+- title: The Two-Level Poset Game is PSPACE-Complete
+  authors:
+  - Kengo Hashimoto
+  type: paper
+  relationship: background
+  id: https://arxiv.org/abs/2610.19558v1
+  location: Theorem 2 and §3, pp. 4–9
+  note: The use of auxiliary positions with controlled outcomes in the reduction from Avoid True
+    motivated the two-level construction. The present proof verifies its own auxiliary positions
+    and replies.
+- title: Introducción a la Teoría de Juegos Combinatorios y el chomp en Semigrupos Numéricos
+  authors:
+  - Inmaculada Galván Martín
+  type: other
+  relationship: background
+  id: https://riull.ull.es/xmlui/handle/915/47709
+  location: Universidad de La Laguna, May 2026, §3.4, Theorem 3.31
+  note: This thesis discusses computability and the bound on a first winning move. The reduction
+    places no cutoff on the opening.
+- title: Twenty-Two Outcomes for Chomp on Interval-Generated Numerical Semigroups
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: background
+  id: https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.5
+  note: This resolves the twenty-two interval cases in García-Marco and Knauer’s Table 1. The reduction has no interval hypothesis.
+- title: A Counterexample to the Interval Chomp Conjecture
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: background
+  id: https://github.com/troytsv/project-lemma/releases/tag/interval-chomp-counterexample-v1.0.4
+  note: The counterexample concerns Conjecture 8.1 for interval generators. Neither it nor the interval classifications are inputs to the proof.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/b7ccb43e7fccdee978743e1d7c8420664664981d/problems/034-number-chomp/formal
+  relationship: adapts
+  note: The Solution supplies the released encoder as the common witness for the even-gap-words,
+    length and explicit-reduction statements. The independent Challenge combines those three specifications.
+    The selected files use module headers and public imports. The only additional visibility changes
+    concern nine definitions in Twill, Reed and DrumRows.
+status:
+  scope: Theorem 1. For a graph with n vertices and e listed edges, let J be the scale defined there.
+    Every even m ≥ 80J gives multiplicity m and conductor c = m + 54J, with m < c < 2m. The table
+    has c bits, starting at zero, with ones marking gaps. At m = 80J one fixed program writes all
+    134J bits with total charge polynomial in n + e.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Lean 4.36.0, Init and Python 3
+  - method: agent
+    framework: Gemini Neon
+    tool_setup: Review of the original mathematical exposition
+  notes: Troy Valiyaparampil directed the research and set the verification standards.
+    OpenAI Codex developed the proofs, wrote the Lean formalization and checking programs,
+    ran the checks, drafted the paper and prepared the comparison.
+    Gemini Neon reviewed the mathematics and presentation of the initial release.
+fidelity:
+  divergences: The comparison asks for one encoder satisfying the released explicit-reduction, even-gap-words
+    and length contracts together. The witness is Chomp.Loom.tableOf. The graph input counts all
+    vertices, including isolates, and lists pairs of distinct in-range endpoints. At m = 80J the
+    length bound has degree 104. Each program call incurs a unit charge plus its input and output
+    volumes and the charges of its subcalls. Section 9 interprets this bound on an ordinary sequential
+    machine outside Lean. The PSPACE-hardness consequence also uses Schaefer’s external theorem.
+    The equivalence of the two opening tests is specific to the constructed boards, as Example 2
+    shows.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Gemini Neon
+  notes: Separate Codex reviews examined the reduction, charge bound, examples, references and
+    rendered pages. Gemini Neon reviewed the initial paper before the editorial revision.
+    The Lean sources are unchanged between releases. No human has both checked and understood
+    any part of this contribution. No human peer review is claimed.
+alignment:
+  namespace: Lemma034Comparator
+  statements:
+  - source: Theorem 1. One encoder works for every even m ≥ 80J. It gives a semigroup of multiplicity
+      m whose conductor equals the table length m + 54J. A Node Kayles win on the input graph is
+      equivalent both to a Chomp win at m and to the existence of a winning positive opening. At
+      m = 80J a single program produces the 134J-bit table with polynomial total charge.
+    lean: Lemma034Comparator.reduction
+    module: Lemma034Comparator.Solution
+    status: proved
