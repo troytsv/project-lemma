@@ -1,0 +1,2151 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{037}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{booktabs}
+\hypersetup{
+  pdftitle={Longest Paths and Cycles of Consecutive Leapers on Thin Rectangles},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Exact visit counts and prescribed jumps on rectangles of height three times the shorter step plus one},
+  pdfkeywords={leaper graph, longest path, longest cycle, chessboard}}
+\title{Longest Paths and Cycles of\\Consecutive Leapers on Thin Rectangles}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{27 December 2026}
+\newcommand{\M}{\mathrm M}
+\newcommand{\A}{\mathrm A}
+\newcommand{\tagged}[1]{{\special{color push rgb 0.0 0.28 0.43}\bfseries #1\special{color pop}}}
+\newcommand{\marknum}[1]{{\special{color push rgb 0.0 0.28 0.43}#1\special{color pop}}}
+\newcommand{\datatitle}[2]{\par\refstepcounter{table}\label{#1}%
+  \begingroup\small\textbf{Table~\thetable.} #2\par\endgroup\nobreak\smallskip}
+\newcommand{\figtitle}[2]{\par\nobreak\smallskip\refstepcounter{figure}\label{#1}%
+  \begingroup\small\textbf{Figure~\thefigure.} #2\par\endgroup}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the longest paths and cycles of an $(r,r+1)$-leaper
+on every $(3r+1)\times n$ board with $r\ge3$ and $n\ge3r+1$.
+On a square the longest path falls short of $2(r+1)n$ by $r-1$
+for odd $r$ and by $2r-1$ for even $r$. One extra column reduces
+the loss to one. Two extra columns eliminate it for exactly
+$r=3,4,5,6,8,10$. With three or more we attain the bound
+and can prescribe any directed jump within the middle $r+1$ rows.
+Its departure square fixes the visit number. On nonsquares
+the longest cycle has $2(r+1)n-2$ visits. We construct both
+walks and count entries to diagonal grids and uses of corner
+squares to prove the bounds.
+\end{abstract}
+\PLsubjects{leaper graph, longest path, longest cycle, chessboard}{05C38, 05C45}
+
+\section{The visit counts}
+
+At height $3r+1$ every move of an $(r,r+1)$-leaper meets
+the middle $r+1$ rows. How long a path does this allow?
+On ten rows the maximum rises from 78 to 87 to 96 as the
+width goes from 10 to 12. On $22\times24$ the $(7,8)$-leaper
+still falls one short of its bound of 384.
+
+A move has absolute coordinate differences $r,r+1$ in either
+order. A path lists distinct squares joined by moves, with
+free endpoints. A cycle is such a path of at least three
+squares with a closing move back to the first. Length counts
+distinct visits.
+Chords and crossings are allowed. Number rows and columns
+from zero and visits from one.
+
+\begin{theorem}\label{thm:main}
+Let $r\ge3$ be an integer. On the $H\times n$ board put
+\[
+ H=3r+1,\qquad D=n-H\ge0,\qquad M=(r+1)n,\qquad B=2M.
+\]
+With $S=\{3,4,5,6,8,10\}$ the maximum lengths are
+\[
+\begin{array}{l|cc}
+ & \text{Path }L & \text{Cycle}\\ \hline
+ D=0,\ r\text{ odd}                 & B-r+1  & B-r-1\\
+ D=0,\ r\text{ even}                & B-2r+1 & B-2r-2\\
+ D=1\text{ or }(D=2,\ r\notin S)   & B-1    & B-2\\
+ D\ge3\text{ or }(D=2,\ r\in S)    & B      & B-2
+\end{array}
+\]
+\end{theorem}
+
+Thus $L=B$ from width $H+2$ for $r\in S$ and $H+3$ otherwise.
+Transposition preserves both counts, since a move allows
+the two differences in either order.
+
+A \emph{mark} is a square $(r+k,x)$ of level $0\le k\le r$.
+Its \emph{family} is $a=(k+x)\bmod2$. A move between marks,
+called a \emph{direct jump}, joins levels $0$ and $r$
+with horizontal length $r+1$.
+
+\begin{theorem}\label{thm:order}
+Under the hypotheses of Theorem~\ref{thm:main}, every path
+of length $B$ makes exactly one direct jump. If its
+departure mark is in family $a$, the departure visit is
+\[
+ J_a=\begin{cases}
+  2\lceil M/2\rceil & a=0,\\
+  2\lfloor M/2\rfloor & a=1.
+ \end{cases}
+\]
+For $D\ge3$ every legal directed jump between marks occurs this way
+on some path of length $B$.
+\end{theorem}
+
+On $13\times19$ with $r=4$, $M=95$, the jump $(4,0)\to(8,5)$
+leaves at visit 96 and the reverse at 94.
+On $13\times15$ no path of the maximum length 150 can use that
+jump in either direction (Lemma~\ref{lem:corners}).
+
+\paragraph{Related work.}
+Knuth~\cite[Theorems~2 and~4]{knuth} excludes Hamiltonian circuits
+here since $2r+1<H<4r+2$, and gives a tour on the larger square
+of side $4r+2$. The exclusions of Chia and Ong~\cite{chia} also apply. In the statement by Mohd Yusof, Ong and
+Wong~\cite[Theorem~2(iii),(iv)]{yusof} take $a=r$, with $k=1$,
+$l=(r+1)/2$ for odd $r$ or $t=r/2$ for even $r$.
+Beluhov~\cite[preprint, Theorem~1]{beluhov} gives tours on $4r(r+1)$
+rows for sufficiently large widths. Deleting rows can break a
+tour into many paths. We use his one-dimensional
+splice~\cite[preprint, Lemma~2]{beluhov} with distinct intermediate
+squares on our thinner board.
+
+For the zebra ($r=2$) a balanced cover forces a halfway jump
+on six rows at $n\ge10$, $n\equiv2\pmod4$ \cite[Theorem~2]{six}.
+The zebra attains $6n=48$ visits on $7\times8$
+\cite[Theorem~1]{seven}, so our $D=1$ rule needs $r\ge3$.
+The general mark pattern
+of~\cite[Section~2]{seven} gives the departure visit
+in Theorem~\ref{thm:order} directly. Here we realise every
+directed jump between marks for $D\ge3$ and determine both
+maxima at every width $n\ge H$ for $r\ge3$. We make no claim
+of priority for individual boards or splices.
+
+\paragraph{Proof outline.}
+The middle rows give the bound $B$. At $D=1,2$ a path attaining it
+would leave a diagonal grid with too few exits, except
+in the six cases for which Appendix~\ref{sec:words} gives paths.
+For the constructions we work one family at a time. Usually we
+build two cycles that alternate between marks and exterior squares.
+Cut each cycle once to realise a prescribed jump, or omit
+one exterior square from each to make a single cycle.
+Section~\ref{sec:fold} illustrates this on ten rows.
+Sections~\ref{sec:strip} and~\ref{sec:wide} extend the construction
+to all remaining $D\ge3$. At $D=1,2$ we build the cycle directly
+in Section~\ref{sec:near}. The square has the same middle strip
+in both directions. Section~\ref{sec:square} counts how often
+a walk can leave their intersection through a corner, then links
+diagonal paths in the intersection using the four sides.
+
+\section{The middle rows and the two obstructions}\label{sec:bound}
+
+\subsection{Counting visits}
+
+An exterior square lies above or below the marks. Two exterior
+rows differ by at most $r-1$ or at least $r+2$. Thus every edge
+meets a mark. Every jump also changes checkerboard colour, and
+the two families of marks are the two colours.
+
+Suppose a path visits $u$ marks, uses $e$ direct jumps and has
+$z$ marked ends. The $u-1$ intervals between marks contain
+$u-1-e$ exterior squares, and the ends contribute $2-z$ more.
+Thus a path with at least one mark has length
+\[
+                   2u+1-e-z.                         \tag{1}\label{eq:open}
+\]
+When $u=M$, both families occur. A two-step move through an
+exterior square preserves the family, so $e\ge1$. This proves the
+bound $B$ and forces $u=M$, $e=1$, $z=0$ at equality.
+Writing $\bullet$ for a mark and $\circ$ for an exterior
+square gives the pattern $(\circ\bullet)^j(\bullet\circ)^{M-j}$
+of~\cite[Section~2]{seven}. The first $j$ marks exhaust the
+departure family. The direct jump leaves at visit $2j$.
+Family 0 contains the upper left mark, so families 0 and 1
+have sizes $\lceil M/2\rceil$ and $\lfloor M/2\rfloor$, respectively.
+This proves necessity in Theorem~\ref{thm:order}.
+
+A cycle has length $2u-e$. It is even, and if $u=M$ it has to
+change family at least twice. Hence the cycle bound is $B-2$.
+In fact equality requires $u=M$ and $e=2$, since omitting one
+mark would still leave both families.
+
+\subsection{A diagram of actual jumps}\label{sec:grid}
+
+For later use put
+\[
+ d=r+1,\qquad s=2r+1,\qquad m=n-s=r+D,\qquad t=s-m.
+\]
+Write $\M_k(x)=(r+k,x)$ for a mark. In a given family $a$,
+\emph{layer} $\ell$, $0\le\ell<r$, serves levels $\ell,\ell+1$.
+Write $\A_\ell(y)$ for the exterior square in column $y$ in
+whichever of rows $\ell,s+\ell$ has checkerboard colour opposite
+to that family. These rows have opposite parity. The squares
+$\A_\ell(y)$ for different triples $(a,\ell,y)$ are distinct.
+A mark of this family on either level can jump to $\A_\ell(y)$
+exactly when its column is at distance $r$ or $d$ from $y$.
+Indeed its vertical distance is one of $r,d$ and colour forces
+the other distance horizontally. These are all its exterior
+neighbours as we vary the incident layer and column.
+
+For $1\le D\le r$, the interval of columns $0,\ldots,m-1$ has
+a second copy shifted by $s$. For each family use the representatives
+\[
+ H_{ki}=\M_k\big(i+s((a+k+i)\bmod2)\big)
+       \qquad(0\le k\le r,\ 0\le i<m).
+\]
+We call the copies of $i$ at $i$ and $i+s$ low and high, respectively.
+Each family has just one of them at a given level. The remaining
+marks occupy a strip of $t$ columns $m,\ldots,s-1$.
+
+Now take $D=1$ or 2 and put $b=m-2$. Call columns
+$[0,b]\cup[s+1,s+1+b]$ outer. All intervals of coordinates
+in this paper include their endpoints. Each outer interval has
+span at most $r$ and the gap between them is at least $r+2$.
+A direct jump therefore has at most one outer end. Suppose a
+path attains $B$ and choose a family with no outer end of its
+direct jump. Every mark of this family in an outer column uses
+two exterior neighbours.
+
+Use the \emph{diagram coordinates}
+\[
+ \begin{array}{rcll}
+ H_{ki}&\longmapsto&(2k,2i-1)&1\le i\le b,\\
+ V_{\ell j}=\A_\ell(r+j)&\longmapsto&(2\ell+1,2j-2)&1\le j\le b+1 .
+ \end{array}                                              \tag{2}\label{eq:grid}
+\]
+They fill the odd-sum positions of $[0,2r]\times[0,2b]$.
+The legal jumps between them are exactly unit diagonals,
+since $\ell=k-1,k$ and $j=i,i+1$ are the possibilities within
+range. All the displayed marks are outer. Substituting their
+columns gives just two possibilities for extra exterior neighbours,
+both at $D=2$. The conditions and destinations are
+\[
+\begin{array}{ccl}
+ i=1 & a+k\ \text{even} & \text{the high copy can reach column } n-1,\\
+ i=r & a+k+r\ \text{even} & \text{the low copy can reach column } 0 .
+\end{array}
+\]
+Call these marks eligible. On an extreme level $k=0,r$ there
+is at most one extra neighbour.
+
+There is a further demand on the corner sites $V$. A mark of
+this family on an extreme level at column $0$ or $n-1$ lies
+outside the diagram and has only two exterior neighbours.
+One is the corner site on the corresponding side, and the path
+must use that edge. The left demand occurs for $a+k$ even,
+the right for $a+k\equiv n-1\pmod2$. At $D=2$ these are exactly
+the corners whose extreme diagram mark is eligible.
+
+\subsection{The first extra column}
+
+For $D=1$ the $r^2-1$ displayed marks each use two edges to
+the $r^2$ sites. There are only two missing incidences at sites,
+counting two for an omitted site, and both are forced by the
+corner demands. If $r$ is odd the demands are at opposite
+ends of the same extreme row of sites. The extreme marks there
+use both their diagonals, tracing a chain between these ends.
+If $r$ is even the demands are at both ends of one side.
+Both extreme rows give forced chains, connected along the
+opposite side because its sites each have only two mark
+neighbours. Again a chain uses up both missing incidences.
+It meets at most $3(r-1)<r^2-1$ marks. All remaining vertices
+must have degree two among themselves. This would put a cycle
+in a path. Thus $L<B$.
+
+\subsection{The second extra column}\label{sec:slots}
+
+Here $b=r$. The complementary interval $[r+1,2r+1]$ has
+span $r$, so exactly one end of the direct jump is outer.
+We first bound the number of entries needed by
+a square cut out of the diagram.
+
+\begin{lemma}\label{lem:ring}
+Take the odd-sum vertices of $[0,2h]^2$, $h\ge1$, with unit
+diagonal edges. Suppose the used edges are acyclic and each
+vertex has degree two counting edges from outside. Suppose
+also that entries from outside occur only in pairs, at most one
+pair per corner. At the top left a pair enters $(0,1)$ and
+$(1,0)$, and the other corners are obtained by reflection.
+At least $\lceil h/2\rceil$ pairs enter.
+\end{lemma}
+\begin{proof}
+At least one pair is needed to avoid cycles. This suffices for
+$h=1,2$, even if corner pairs share vertices. For $h\ge3$
+the four corner pairs are disjoint. A boundary vertex with no
+entry must use both available diagonals. If every entering
+pair used the edge between its two vertices, the remaining
+vertices would have no exits. So at least one entering pair
+omits that edge.
+
+Inspect the top left. The next two vertices are $(1,2)$ and
+$(2,1)$. Each uses its edge to $(0,3)$ or $(3,0)$, respectively.
+If the corner has no entry, or has entries but omits the edge
+between them, these next vertices both use their remaining
+degree at the corner. Otherwise they can join each other or
+both go inward to $(2,3)$ and $(3,2)$. The same alternatives
+hold at the other corners. All other vertices just inside
+the boundary have both degrees taken by the boundary.
+Hence $[2,2h-2]^2$ receives whole pairs and at least one fewer
+than before. Induction adds one to $\lceil(h-2)/2\rceil$.
+\end{proof}
+
+\begin{lemma}\label{lem:corners}
+At $D=2$ a path of length $B$ requires
+$r\in\{3,4,5,6,8,10\}$. For even $r$ its unique outer end
+of the direct jump has odd column.
+\end{lemma}
+\begin{proof}
+In the chosen family count only incidences at $V_{\ell j}$
+with $2\le j\le r$. All marks $H_{ki}$ with $2\le i\le r-1$
+use two such incidences. This leaves at most
+\[
+                  2r(r-1)-2(r+1)(r-2)=4                 \tag{3}\label{eq:four}
+\]
+for the side marks. Each corner needs at least one.
+Consider Figure~\ref{fig:corner}.
+
+\smallskip
+\noindent\begin{minipage}[c]{.63\linewidth}
+At the top left write $X=H_{01}$, $Y=V_{01}$,
+$A=V_{02}$ and $Z=H_{11}$. If $XA$ occurs, this uses
+one incidence. Otherwise $X$ must be eligible and use $XY$
+and its extra neighbour. The outside demand then fills $Y$.
+The mark $Z$ cannot use $Y$ and is ineligible by parity.
+Its only remaining uncounted site is $V_{11}$, so it uses at
+least one counted incidence.
+\end{minipage}\hfill
+\begin{minipage}[c]{.35\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(133,105)(-10,-8)
+\newcommand{\dia}[4]{\qbezier(#1,#2)(#1,#2)(#3,#4)}
+\dia{24}{84}{5}{65}\dia{36}{84}{54}{66}
+\dia{5}{55}{24}{36}\dia{54}{54}{36}{36}
+\dia{66}{66}{84}{84}
+\dia{24}{24}{6}{6}\dia{36}{24}{54}{6}
+\dia{66}{54}{84}{36}
+\put(30,90){\makebox(0,0){$X$}}
+\put(0,60){\makebox(0,0){$Y$}}
+\put(60,60){\makebox(0,0){$A$}}
+\put(30,30){\makebox(0,0){$Z$}}
+\put(90,90){\makebox(0,0){$H_{02}$}}
+\put(90,30){\makebox(0,0){$H_{12}$}}
+\put(0,0){\makebox(0,0){$V_{11}$}}
+\put(60,0){\makebox(0,0){$V_{12}$}}
+\end{picture}
+\figtitle{fig:corner}{The top left corner.}
+\end{minipage}
+
+\smallskip
+The four pairs of candidate marks are disjoint even when $r=3$.
+Thus equality holds in~\eqref{eq:four}. Each corner uses one
+incidence, all counted sites have two edges to displayed marks,
+and no other side mark reaches them. No restriction on path
+endpoints at the uncounted sites has been imposed.
+
+The extreme mark $H_{02}$ forces its edge to $A$. When $XA$
+occurs, $A$ is full and $Z$ has no counted incidence. Otherwise
+$Z$ uses $V_{11}$ and exactly one counted site. Either $AZ$
+occurs, or both $AH_{12}$ and $ZV_{12}$ occur. This accounts for
+every way of entering the inner square $[2,2r-2]^2$ at that
+corner. Away from corners the extreme marks fill the sites
+of their adjacent layer and the side marks have no incidences
+left to spend inward. Thus Lemma~\ref{lem:ring} with $h=r-2$
+requires at least $\lceil(r-2)/2\rceil$ eligible corners.
+
+For odd $r$ there are two in the chosen family, giving $r\le5$.
+For even $r$ there are four in family 0 and none in family 1,
+so $r\le10$ and the chosen family must be 0. The outer end of
+the jump must then be in family 1. Its level is even and its
+column odd.
+\end{proof}
+
+\section{Building a path or cycle from two families}\label{sec:fold}
+
+\subsection{Cutting and joining}\label{sec:links}
+
+A \emph{link} joins two marks of one family via $\A_\ell(y)$
+and has label $y$ in layer $\ell$. By Section~\ref{sec:grid}
+we need only check the two horizontal distances and use each
+label at most once per layer and family. We draw a link as a
+single edge. Parallel links with distinct intermediate squares
+are allowed.
+
+An alternating family cycle is to contain every mark of
+its family once. We use three operations.
+\begin{itemize}
+\item Given two such cycles, one per family, cut one incident
+board edge at each mark of the prescribed direct jump,
+leaving its exterior neighbour as a free end. Traversing
+the first cycle up to that jump and then the second from its
+other end gives $B$ visits.
+\item To obtain a closed walk with distinct visits, remove
+one intermediate square from each cycle. If the two exposed
+marks of the first can be matched to the two of the second
+by direct jumps, joining them gives $B-2$ visits. Equivalently,
+one can construct the two alternating paths with marked
+ends from the outset. Each then uses one fewer exterior
+square than marks.
+\item To combine components within a family we often replace
+a pair of links by exchanging their destinations. If the
+components are two cycles, or a cycle and a path, either
+crosswise pairing joins them into one component of the same
+total number of ends. We specify new labels for the two links.
+The same operation on individual edges keeps the old squares.
+\end{itemize}
+For several exchanges reserve disjoint sets of old links and
+mutually compatible new labels. Perform an exchange only
+if it joins different components. It suffices that the original
+components together with the proposed connections form a
+connected graph. Indeed no operation splits a component and
+links reserved for later exchanges survive.
+
+\subsection{Folding the columns}
+
+Return to $1\le D\le r$ and $H_{ki}$ from Section~\ref{sec:grid}.
+The first and last indices give the two \emph{rails}
+$Z^0_k=H_{k0}$ and $Z^1_k=H_{k,m-1}$.
+The strip ends facing them are respectively
+$X^0_k=\M_k(s-1)$ and $X^1_k=\M_k(m)$ whenever present in the
+family. Thus rail 0 faces the right end. Put $Y_j=r+j$
+for $0\le j\le m$. An interface $j$ separates indices
+$j-1,j$. Table~\ref{tab:rules} gives the labels we use at all
+these widths.
+\begin{center}
+\datatitle{tab:rules}{Link labels for a single family in a single layer.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Marks joined in a layer & Label or labels\\
+\midrule
+Same level across interface $j$ & $Y_j$\\
+Consecutive levels at index $i$ (vertical) & $Y_i$ or $Y_{i+1}$\\
+Exchange two verticals at $j<D$ & low to low $Y_j$, high to high $Y_j+s$\\
+Exchange two verticals at $j>r$ & low to low $Y_j-s$, high to high $Y_j$\\
+Rail 0 to its strip end & same level $Y_0$, other level $Y_0+s$\\
+Rail 1 to its strip end & same level $Y_m$, other level $Y_m-s$\\
+Unit diagonal in the strip & smaller column minus $r$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, across interface $j$ the two marks at the same
+level have columns $j-1,j+s$ or $j-1+s,j$. Their distances
+from $r+j$ are both $d$ or both $r$. The low and high pairs
+after an exchange have consecutive columns, so their possible
+labels differ by $s$. The translated label fits precisely in
+the indicated range. The rail rules follow by comparing $0,s$
+with $2r$, and $m-1,m-1+s$ with $m$. A strip diagonal has a
+unique orientation for its column pair and family in a layer.
+Its labels $D,\ldots,r-1$ avoid all the main labels
+$r,\ldots,r+m$ and their on-board translates. The main labels
+are distinct modulo $s$.
+
+\subsection{One strip column and a worked board}\label{sec:onefold}
+
+Start with $D=r$, so $n=4r+1$, $m=2r$, $t=1$.
+There is one strip mark in each pair of consecutive levels.
+For each family use the following turn at both extreme layers
+$0,r-1$. An extreme layer consists of an extreme level and its
+adjacent level.
+
+Pair the extreme marks across every interface of the parity
+of $r$. For even $r$ pair the remaining indices $0,m-1$ through
+the strip mark, using $Y_0,Y_m$. Now run verticals to the
+adjacent level, exchanging them at every interface of the
+opposite parity. All exchanges avoid $r$. For odd $r$ the
+two outside verticals remain. Route the one at 0 through the
+strip mark with $Y_0,Y_0+s$, and use $Y_m$ at $m-1$.
+The horizontal links and exchanges use disjoint main labels
+by parity. The resulting matching on the adjacent level is
+the extreme matching with its indices permuted by the exchanges.
+
+Use ordinary verticals labelled $Y_i$ in the interior layers.
+Insert each unused strip mark into the vertical at 0 in its
+pair of levels $2h,2h+1$ using $Y_0,Y_0+s$. Such a pair always
+exists, since a possible unpaired last level belongs to the
+bottom turn. In each interior layer $k$ propose exchanges
+at $j\equiv k\bmod2$, $j\ne r$. They are disjoint and avoid the insertion at 0 in
+even layers. Each uses only one of its two old main labels
+and its own translated label.
+
+Contract the interior vertical paths before the exchanges,
+one path per index. For $r\ge4$ the proposals in layers 1 and 2
+join every consecutive pair except across $r$. The top matching
+joins the halves because it pairs across $r$ before its
+permutation, and that permutation stays within the halves.
+For $r=3$ the matching is $02,14,35$, writing $ij$ for
+$\{i,j\}$. The two proposals $01,45$ give the spanning chain
+\[
+                        2,\ 0,\ 1,\ 4,\ 5,\ 3 .
+\]
+The tempting exchange at $23$ fails. Its low columns $2,3$ allow labels $-1,6$,
+and its high columns $9,10$ allow $6,13$. Only 6 fits in either
+case. Both links would repeat the same square, $(8,6)$ in
+family 0 and $(1,6)$ in family 1. This illustrates why an
+exchange in a projection needs a check on the board.
+Merging gives the required cycles, one shown in Figure~\ref{fig:turn}.
+
+For a cycle when $r$ is odd, remove the intermediate square
+from the top link in family 0 at columns $0,2r+2$ and from the
+bottom link in family 1 at $d,3r+3$. These links use interfaces
+$1,r+2$. Corresponding ends differ horizontally by $d$.
+For even $r$ the top cut uses $0,2r$, the second mark being
+the strip mark. To supply a matching bottom cut, modify just
+the bottom turn of family 1. Pair across odd interfaces except
+$r+1$, exchange verticals at even interfaces except $r$, and
+treat the outside verticals as for odd $r$. Label the remaining
+verticals at $r-1,r$ by $Y_r,Y_{r+1}$. This leaves the two
+extreme marks of indices $r,r+1$ loose, in columns $3r+1,d$.
+There is one path and possibly cycles. The same connectivity
+proof uses only the top turn, so all components merge. Joining
+the loose marks to the top cut finishes the cycle.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(392,120)
+\newcommand{\valat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\pairarc}[3]{\qbezier(#1,92)(#2,119)(#3,92)%
+  \qbezier(#1,17)(#2,-10)(#3,17)}
+\newcommand{\stacked}[4]{\valat{#1}{116}{$#2$}\valat{#1}{85}{$#3$}\valat{#1}{24}{$#4$}}
+\valat{24}{116}{index $i$}\valat{24}{85}{row 4}\valat{24}{24}{row 5}
+\stacked{70}{2}{9}{2}\stacked{130}{0}{7}{0}\stacked{190}{1}{1}{8}
+\stacked{250}{4}{11}{4}\stacked{310}{5}{5}{12}\stacked{370}{3}{3}{10}
+\pairarc{70}{100}{130}\pairarc{190}{220}{250}\pairarc{310}{340}{370}
+\special{color push rgb 0.0 0.28 0.43}\linethickness{.7pt}
+\qbezier(70,78)(70,54.5)(70,31)\qbezier(370,78)(370,54.5)(370,31)
+\qbezier(130,78)(160,54.5)(190,31)\qbezier(190,78)(160,54.5)(130,31)
+\qbezier(250,78)(280,54.5)(310,31)\qbezier(310,78)(280,54.5)(250,31)
+\bfseries
+\valat{80}{59}{5}\valat{132}{62}{11}\valat{188}{62}{4}
+\valat{252}{62}{8}\valat{308}{62}{1}\valat{360}{59}{6}
+\special{color pop}
+\end{picture}
+\figtitle{fig:turn}{Family 0 on the $10\times13$ board. Rows 4 and 5 give board
+columns below their indices. Arcs represent the end turns. Straight links
+carry their exterior columns in bold. Crossings are not vertices.}
+\end{center}
+
+\newpage
+\begin{example}\label{ex:ten}
+For $r=3$, $n=13$, the two families each have 26 marks.
+Opening at $(3,0)$ and $(6,4)$ gives the 104 visits in Table~\ref{tab:ten}.
+The horizontal rules enclose the marks and bold numbers
+indicate the direct jump.
+\begin{center}
+\datatitle{tab:ten}{Visit numbers on ten rows. Dashes indicate unused squares.}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}r|*{13}{r}@{}}
+\multicolumn{1}{c}{}&0&1&2&3&4&5&6&7&8&9&10&11&12\\
+\midrule
+0 & 19 & \textendash & \textendash & 84 & 51 & 78 & 33 & 100 & 17 & 96 & 3 & \textendash & 49\\
+1 & \textendash & 13 & \textendash & \textendash & 86 & 47 & 102 & \textendash & 94 & \textendash & \textendash & 5 & \textendash\\
+2 & 11 & \textendash & \textendash & 70 & 43 & 88 & 9 & 92 & 25 & 56 & 41 & \textendash & 7\\
+\midrule
+3 & \tagged{52} & \marknum{79} & \marknum{34} & \marknum{61} & \marknum{18} & \marknum{97} & \marknum{2} & \marknum{81} & \marknum{50} & \marknum{63} & \marknum{32} & \marknum{99} & \marknum{16}\\
+4 & \marknum{85} & \marknum{36} & \marknum{77} & \marknum{20} & \marknum{59} & \marknum{14} & \marknum{83} & \marknum{4} & \marknum{65} & \marknum{48} & \marknum{101} & \marknum{30} & \marknum{95}\\
+5 & \marknum{38} & \marknum{87} & \marknum{46} & \marknum{103} & \marknum{12} & \marknum{57} & \marknum{40} & \marknum{67} & \marknum{6} & \marknum{75} & \marknum{22} & \marknum{93} & \marknum{28}\\
+6 & \marknum{71} & \marknum{44} & \marknum{89} & \marknum{10} & \tagged{53} & \marknum{26} & \marknum{69} & \marknum{42} & \marknum{73} & \marknum{8} & \marknum{91} & \marknum{24} & \marknum{55}\\
+\midrule
+7 & 60 & \textendash & \textendash & 1 & 80 & 35 & 62 & 31 & 98 & 15 & 82 & \textendash & 64\\
+8 & \textendash & 58 & \textendash & \textendash & 37 & 76 & 21 & \textendash & 29 & \textendash & \textendash & 66 & \textendash\\
+9 & 104 & \textendash & \textendash & 39 & 72 & 45 & 90 & 23 & 54 & 27 & 68 & \textendash & 74\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+The first move is $(7,3)\to(3,6)$. The exchange $01$ in
+family 0 occurs at visits $4$--$6$ and $36$--$38$.
+Its intermediate squares $(1,11),(8,4)$ give the labels
+$Y_1+s,Y_1$ on the first crossing in Figure~\ref{fig:turn}.
+Visits 52 and 53 differ by $(3,4)$. Removing 51 and 54,
+the intermediate
+squares of the two links to cut, gives the cycle in the order
+\[
+                  52,\ 1,\ldots,50,\ 55,\ldots,104,\ 53 .
+\]
+For instance $50\to55$ joins $(3,8)$ to $(6,12)$, and
+$53\to52$ closes the cycle. Appendix~\ref{sec:words}
+gives the moves of both walks.
+\end{example}
+
+\section{Several strip columns}\label{sec:strip}
+
+Next take $3\le D<r$, so $t=r+1-D\ge2$.
+An exchange of verticals at $D\le j\le r$ would run out of
+labels. We turn these central paths back at the two ends of
+the board in a different way. At each end the turn acts on
+indices by a reflection. We arrange that the two reflections
+compose to a translation by two, so no collection of central
+paths can close up on its own.
+
+\subsection{Paths through the strip}
+
+The strip marks form one colour of an $(r+1)\times t$ rectangle.
+Join them by unit diagonals, each standing for a link in
+Table~\ref{tab:rules}. We need disjoint paths covering these marks with both
+ends on the two sides. Count a singleton as two ends. In two
+consecutive levels the unique mark of each column, taken from
+left to right, gives a \emph{transverse path}.
+For an odd number of levels we use the following blocks.
+In both, take only positions with odd coordinate sum.
+
+\paragraph{Odd width.} Use $w+2$ rows and $w$ columns.
+For $w=1$ take $(1,0)$. For odd $w\ge3$ traverse the block
+from $(1,w-1)$ to $(3,w-1)$ by unit diagonal steps.
+To \emph{sweep} two adjacent rows take the unique odd-sum
+point in each successive column, and likewise for two columns.
+At width 3 take
+\[
+ (1,2),(0,1),(1,0),(2,1),(3,0),(4,1),(3,2).
+\]
+For odd $w\ge5$ sweep the first two rows from column $w-1$
+to 1, the left two columns from row 1 to $w$, the bottom two
+rows from column 1 to $w-1$, then the right two columns
+from row $w-1$ up to 4. This ends at $(4,w-2)$ and leaves
+just the inner rectangle inset by two on all sides, together
+with $(2,w-2),(3,w-1)$. Insert the reversed path of width
+$w-4$ translated by $(2,2)$, then these last two points.
+The inserted ends are $(5,w-3),(3,w-3)$ for $w\ge7$,
+and both are $(3,2)$ at $w=5$.
+
+\paragraph{Even width.} For even $w\ge2$ use $w+1$ rows and $w$
+columns. Traverse the odd block of width $w-1$ in the first
+$w-1$ columns. Prepend $(0,w-1)$ and append $(2,w-1)$.
+At $w=2$ the two steps meet at $(1,0)$.
+Take the remaining odd-sum positions in the last column as singletons.
+
+Assume first $D\ge4$. For odd $r$ use transverse paths on
+successive pairs throughout. For even $r$ take the pair of
+levels $0,1$, the block in Table~\ref{tab:strip} starting at 2, then
+successive pairs. All points left by a block are singletons.
+Coordinates in the block start at zero.
+\begin{center}
+\datatitle{tab:strip}{Strip block for even $r$ and at least four extra columns.}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Condition & Choice of block & Levels left below\\
+\midrule
+$t$ even & even width $t$, reflect left--right if $a=1$ & $D-3$\\
+$t$ odd, $a=1$ & odd width $t$ & $D-4$\\
+$t$ odd, $a=0$ & even width $t-1$, omit the leftmost column & $D-2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last row the omitted column consists of singletons.
+The local parities follow since $m+t=s$ is odd. Only the
+middle row with $D=4$ leaves no final pair of levels.
+
+\subsection{Attaching the strip to the rails}\label{sec:attach}
+
+On each side order its ends by level, with multiplicities.
+All have the same parity on that side. A top flag of 1
+attaches the first end to the top mark of its rail in layer 0.
+A bottom flag of 1 attaches the last end to the bottom mark
+in layer $r-1$. Use the corresponding main or translated
+label of Table~\ref{tab:rules}. A flag of 0 leaves the extreme mark for
+a horizontal link.
+
+Write $f,g$ for the two top flags in rail order $0,1$. Require
+$f+g\equiv m\pmod2$. Set each bottom flag equal modulo two
+to its top flag plus the number of ends on that side.
+This leaves an even number of ends per side and gives the
+same parity condition at the bottom since every path has
+two ends. In family 0 set $f=1$. In family 1 set the bottom
+flag on rail 0 to $r\bmod2$. These choices determine all
+flags. The top and bottom transverse paths provide the
+required ends at distance at most one from the extremes.
+In the one case without a final pair, $m,r$ are even and
+each side has an odd number of ends. Both bottom flags
+are zero and both top flags one.
+
+Pair the remaining ends consecutively on each side. Write
+$Z_k,X_k$ for the rail and strip marks on that side. Start
+with ordinary verticals on the rail labelled by its main
+label $Y_0$ or $Y_m$.
+\begin{itemize}
+\item For a duplicated level $u,u$ insert $X_u$ into the
+vertical in layer $u$ via the main and translated labels.
+\item For $u<v$ use the main label in layer $u$ to join
+$X_u$ to $Z_u$ and the translated label in layer $v-1$
+to join $X_v$ to $Z_{v-1}$. Omit the rail verticals in
+layers $u,\ldots,v-2$.
+\item This strands an even number of rail marks at
+$u+1,\ldots,v-2$. For $k=u+1,u+3,\ldots,v-3$ replace the
+vertical at the next index inward in layer $k$ by a detour
+through $Z_{k+1},Z_k$, in that order. Its outside links
+are precisely the exchange at interface $1$ or $m-1$,
+and its middle link uses the main rail label.
+\end{itemize}
+The intervals have disjoint interiors. If the two ends
+of a singleton at $v$ belong to different pairs, its
+attachments use the translated label in layer $v-1$ and
+the main one in layer $v$. The ordinary vertical at $v-1$
+is still available. For the patterns just given any first
+end at 0 is followed by one at 2. Thus the detours start
+no earlier than layer 2. No singleton is on an extreme
+level. At a flagged extreme the rail will exchange with
+its neighbour, freeing its own label.
+
+\subsection{Turning back the middle indices}\label{sec:turn}
+
+At each end, now denoting the flags there by $f,g$, choose
+the largest $p\le D-1$ of parity $f$ and the least $q\ge r$
+of opposite parity. If the two sums $p+q$ agree, decrease
+the bottom $p$ by two. The sums now differ by two, since
+they were odd and lay in an interval of length two. We have
+\[
+ D-4\le p<D,\qquad r\le q\le r+1\le m-3,
+ \qquad p_{\rm top}\ge D-2.
+\]
+The turn on $[p,q]$ takes $(q-p+1)/2$ layers. The two depths
+sum to at most $r$. Indeed their sum is at most $r-D+5$.
+For $D=4$ and odd $r$ both initial depths are $(r-1)/2$.
+For $D=4$ and even $r$ the initial depth is $r/2-f$ at
+each end. Family 0 has top $f=1$. In family 1 the
+bottom $f=0$ and the odd number of ends on rail 0 forces
+top $f=1$. The adjustment costs at most one more layer.
+
+Measure distance $h$ inward from the given extreme, using
+layer $h$ at the top and $r-1-h$ at the bottom. At each
+$0\le h<(q-p+1)/2$ traverse the whole interval
+\[
+                       [p+h,q-h]
+\]
+on that level by same-level links. These take labels
+$Y_{p+h+1},\ldots,Y_{q-h}$. Continue inward at its two
+endpoints and at all indices outside it by verticals, with
+the exceptions below. Use $Y_i$ on the left through $p+h$
+and $Y_{i+1}$ on the right from $q-h$. Beyond the turns
+split the two choices at $r$. The next interval consists
+precisely of the indices receiving no vertical from this
+one. Thus the inner vertices of a horizontal path get both
+their links there, and its endpoints get one there and
+one inward. The two last horizontal paths may be on adjacent
+levels since their layers are disjoint.
+
+On the extreme level also pair consecutive indices in
+$[f,p-1]$ and $[q+1,m-1-g]$. Both sizes are even.
+In its layer exchange the inward verticals at interfaces
+\[
+       p,p-2,\ldots>0,\qquad q+1,q+3,\ldots<m .
+\]
+All are allowed. Their main labels alternate with the
+additional horizontal labels on each side. Exactly the
+flagged rails exchange, leaving room for their attachments.
+On an unflagged rail a removed vertical is replaced at
+the extreme by its strip attachment. The earlier detours
+and attachments take precedence over ordinary verticals.
+The two inner indices next to the rails are available for
+the detours, since a detour at distance one from a turn
+can meet at most its endpoint. In detail, $p+h\ge1$ at
+$h\ge1$ and $q-h\le m-2$. Thus every mark has degree two
+and no layer uses a label twice.
+
+\subsection{Why all cycles join}\label{sec:connect}
+
+First propose exchanges at $j$ and $m-j$ for $2\le j<D$,
+in layer 1 for even $j$ and layer 2 for odd $j$. Also
+propose the outside interfaces $1,m-1$ in every layer
+$2,\ldots,r-2$ where both verticals are ordinary.
+These proposals are disjoint within each layer. At layer
+1 the first list meets no detour and at layer 2 it uses
+neither of the indices next to a rail. For the top turn
+$p\ge D-2$ and $q\le r+1$ leave the required verticals
+at or outside the endpoints. For the bottom turn the
+distance is at least $r-3$, enough for $r\ge6$ even with
+$p=D-4$. For $r=5,D=4$ there are three transverse paths,
+so the top and bottom flags differ on each side, and
+the bottom $p$ is at least 1.
+
+Contract the uninterrupted vertical portion at each index
+$1,\ldots,m-2$, counting its detours as part of it.
+It begins at depth $\max(1,\min(i-p,q-i))$ from the top
+and ends at the analogous depth from the bottom. The
+first list connects the two groups
+\[
+             1,\ldots,D-1\qquad\text{and}\qquad r,\ldots,m-2
+\]
+internally. The outer path of the top turn connects the groups
+by its exchanges to $p-1,q+1$. Each remaining index
+$D\le i\le r-1$ lies strictly inside both intervals.
+The horizontal path ending there connects it to $p+q-i$,
+which is again an inner index. Alternating the two
+reflections changes $i$ by two in a fixed direction every
+two turns. It must reach one of the groups.
+
+On the $28\times33$ board, $r=9,D=5$. In family 0
+the five transverse paths give flags $(1,1)$ above and
+$(0,0)$ below. The first choices $[3,10]$ and $[4,9]$
+both have sum 13. Index 8 would go to 5 at the top and
+straight back to 8 at the bottom, making a separate cycle.
+Changing the bottom interval to $[2,9]$ gives instead
+\[
+             8\ \to\ 5\ \to\ 6\ \to\ 7\ \to\ 4 .
+\]
+The last index is in the left group.
+
+Every extreme rail mark reaches an inner index by a pair
+or exchange. If the bottom $p=0$, follow that whole
+horizontal path to the exchange at $q+1$. Every detour is
+already on an inner path. A remaining component cannot
+stay in the strip, whose pieces are paths. It must have
+an ordinary rail vertical since at most one link at each
+remaining rail mark is a strip attachment. In layers 2
+through $r-2$ the second list connects such a vertical to
+the inner group. A detour there would have used that very
+rail edge. Layers $0,r-1$ reach an extreme.
+
+It remains to rule out a component whose only verticals
+on a rail are in layer 1. Its ends on that rail at levels
+1 and 2 would both need attachments. The first can attach
+only to level 1 or 2 of the strip, the second only to 2
+or 3. The strip levels have the same parity. Levels 1 and
+3 would have been paired together, removing this vertical.
+To use level 2 twice needs a singleton there whose first
+end was paired with level 0. Such a singleton occurs only
+on rail 1 for even $r$, odd $t$ and family 0, where the
+two top flags already used the ends at 0. This proves the
+required connectivity.
+
+Performing only mergers gives the two alternating cycles.
+For the closed construction cut the top link at interface 2
+of family 0 and the bottom one at $r+3$ of family 1. Indeed
+the top $p$ in the first family is odd and at least 3,
+and the bottom $q$ in the second is $r+1$. When $D=4$
+the bottom flag on rail 1 of family 1 is zero, so this
+last pair fits even then. The actual column pairs are
+$2,2r+2$ and $r+3,3r+3$. The joins of
+Section~\ref{sec:links} give both conclusions.
+
+\subsection{Exactly three extra columns}\label{sec:third}
+
+For $D=3$, $r\ge4$, take $m=r+3$, $t=r-2$. It suffices
+to make family 0. A half-turn of the board changes family
+since $3r+n-1$ is odd. We keep the top pair at interface 1,
+columns $0,2r+2$. Its half-turn lies at $d,3r+3$ on the
+bottom level, as required for closing.
+
+\paragraph{Odd $r$.}
+Let $P_k$ be the transverse path on levels $k,k+1$
+for even $k=0,2,\ldots,r-1$, indexed from column 0 within
+the strip. Both ends are at level $k$.
+For $r\equiv3\pmod4$ each side already has an even number of ends.
+For $r\equiv1\pmod4$ modify the paths as follows.
+\begin{itemize}
+\item Keep the first mark of $P_0$ as a singleton.
+\item For even $k=0,2,\ldots,t-3$ take the prefix through
+column $k+2$ of $P_{k+2}$ followed by the suffix from
+column $k+1$ of $P_k$.
+\item Keep the last path $P_{t+1}$ whole.
+\end{itemize}
+These paths partition the strip. The new steps are $(-1,-1)$
+because the even offsets of $P_k$ are at level $k$. The
+modification doubles the end at 0 on rail 1 and removes
+the end at $t-1$ on rail 0. Both counts are now even.
+
+Use four zero flags and the turns $[2,r]$ above and
+$[0,r]$ below. Attach ends in order. In the modified case
+the singleton at 0 uses the two rail labels and leaves
+interface $m-1$ for the extreme pair. The last gap on
+rail 0 has length four, giving one detour in layer $t-2$.
+All other gaps have length two. Only at $r=5$ does the
+detour use layer 1. Then move the proposed exchange at
+interface 2 to layer 2. Its two verticals are available
+since the bottom turn starts there at index 2, and the
+gap has removed the competing rail vertical.
+
+\paragraph{Even $r$.}
+Begin with the transverse path on levels 0 and 1.
+The block of even width $t$
+from level 2 uses all remaining levels, counting singletons.
+Rail 1 has just the end at 1. The end list on rail 0 is
+\[
+                0,2,4,\quad 6,6,8,8,\ldots,r,r ,
+\]
+where no level is doubled at $r=4$. Use flags $(0,1)$
+above and $(1,0)$ below. Removing the last end leaves
+pairs with gap two. When $r\ge6$ the last singleton uses
+the main and translated labels in the same bottom layer,
+separate from the required exchange. The turns are
+$[2,r+1]$ above and $[1,r]$ below.
+
+\paragraph{Joining.}
+In both cases the depths sum to $r$ and the reflection
+sums differ by two. Use the proposals of
+Section~\ref{sec:connect} with the indicated change at $r=5$.
+Interfaces 2 and $m-2$ join the groups $\{1,2\}$ and
+$\{r,r+1\}$ internally. The outer path at the top reaches
+index 1 on one side. On the other side it reaches $r+1$
+for odd $r$. For even $r$ it reaches the outside index
+$m-1$ at level 1. This rail has no further attachments.
+Following it to the bottom and through the bottom pair
+leads to the exchange into the right group.
+The central indices again escape by the two reflections.
+The singleton at 0, when present, connects $Z^1_1$ to
+the extreme $Z^1_0$ and so already reaches an inner path.
+There is no singleton at 2. Thus the layer-1 argument of
+Section~\ref{sec:connect} applies to the remaining rails,
+completing both constructions for $D=3$.
+
+\section{Wider rectangles}\label{sec:wide}
+
+Put $w=2s=4r+2$. Widths at least $w$ can be built from the
+single window $w\le n<2w$ by repeatedly attaching a block of
+width $w$. We continue to use the layers of Section~\ref{sec:grid}.
+Within one layer there is a unique mark of the given family at
+each column, on one of its two levels. Thus a triple of columns
+$x,y,z$ describes a link with label $y$. If the columns have names $X,Z$, we write
+$XZ[y]$ for this link. A short link on one level spans $2r$,
+a long one $2r+2$, both through the midpoint.
+
+\subsection{A repeatable block}
+
+We want a \emph{contact} at the left edge in each family, an edge
+in layer 1 from the mark at column 0 to the exterior square
+at column $r$. At the right edge use the reflected condition.
+Given family cycles on two consecutive blocks with facing
+contacts, exchange the two exterior neighbours in each family.
+The new horizontal distances are $d$. Each exchange joins two
+cycles. Putting an even-width block on the left preserves the
+family numbers and leaves a fresh contact. We always expand
+the family cycles before making the prescribed jump, which may
+itself cross a seam. For closing, we keep the cuts in layers
+0 and $r-1$, away from the contacts.
+
+For width $w$ begin in layer 1. In each half of width $s$ join
+the mark at offset $x$ to the exterior squares at offsets
+$x\pm r\bmod s$ within that half. Two successive steps in
+one direction change the mark offset by $2r\equiv-1\pmod s$,
+so each half is one cycle. As in Beluhov's projection splice
+\cite[preprint, Lemma~2]{beluhov}, exchange the neighbours at $2r,s$
+of the marks at $r,3r+1$ respectively. This joins the cycles,
+preserves both contacts and gives two long links on different
+levels, namely
+\[
+             (r,s,3r+2),\qquad(r-1,2r,3r+1).             \tag{4}\label{eq:long}
+\]
+
+Extend in both directions, one level at a time. In the fresh
+layer make a circle on the new level, with required column
+parity $p$. Join each $2j+p$ to $2((j+r)\bmod s)+p$ through
+their midpoint, $0\le j<s$. Since $\gcd(r,s)=1$ it is one
+cycle. The midpoint labels run once through $[r+p,3r+p]$,
+with the two parities coming from the wrapped and unwrapped
+steps. The circle contains every short and long link on this
+level in the block.
+
+If necessary read the column numbers temporarily from the
+right, so that the old level has the first link
+of~\eqref{eq:long}. Interpret the labels in the same direction,
+using the exterior squares of the original family. Remove it and the incoming
+long link from $r+1$ to $3r+3$, and replace them by
+\[
+                  (r,0,r+1),\qquad(3r+2,2r+2,3r+3)
+\]
+in the fresh layer. One label was free and the other just
+released. The second link of~\eqref{eq:long} now survives on
+the new level, ready for the reflected step. Each direction
+starts from a different link of~\eqref{eq:long}. Neither
+disturbs the contacts. At the two extreme levels all short
+links remain. For closing, remove the midpoint at $r$ between $0,2r$ on the top
+of family 0 and the midpoint at $s$ between $d,3r+1$
+on the bottom of family 1.
+
+\subsection{One column beyond the block}\label{sec:onewide}
+
+At width $w+1$ start with the same two halves and splice in
+layer 0, family 1, leaving column $w$ for insertion. The
+short links starting at $0,s$ on levels $1,0$ survive, as
+does the edge $\M_1(s+1)\A_0(3r+2)$. Adjoin levels
+$h+1$ for $h=1,2,\ldots$ by the circle above, still using
+columns below $w$. Remove a short link starting at $u$ on
+level $h$ in layer $h-1$ and one starting at $v$ on the
+new level in layer $h$. Join their left ends through label
+$b$ and their right ends through $c$, both in layer $h$.
+For column parity $p$ on the incoming level use
+\[
+ \begin{array}{c|cccc}
+ p&u&v&b&c\\ \hline
+ 1&0&1&r+1&r\\
+ 0&s&2r&3r+1&3r
+ \end{array} \tag{5}\label{eq:odd}
+\]
+One label is the released midpoint and the other lies
+outside $[r+p,3r+p]$. The four distances are $r$ or $d$.
+All incoming long links survive, and the next required short
+link starts at $s$ for $p=1$, at 0 for $p=0$.
+
+Use two insertions. At $h=1$ replace the reserved edge
+by the first walk below. Whenever $p=0$ replace the edge
+$\M_h(s)\A_h(3r+1)$ by the second walk. The replacements are
+\[
+\begin{split}
+ &\M_1(s+1),\ \A_1(3r+2),\ \M_1(w),\ \A_0(3r+2),\\
+ &\M_h(s),\ \A_h(3r+2),\ \M_{h+1}(w),\ \A_h(3r+1).
+\end{split}
+\]
+The extra label $3r+2$ is free in the layer where it is added.
+After level 3 we have included all required marks through
+that level. The layer-1 edge from column $w$ to $3r+2$
+survives, since the second splice removes midpoint $3r+1$.
+
+Copy this four-level cycle for family 0 by relabelling levels
+$i\mapsto3-i$ and layers $k\mapsto2-k$, taking the exterior
+square of the new opposite colour at each label. The next
+short link starts at $s$, inherited from level 0. Extend
+both cycles through level $r$ by~\eqref{eq:odd} and the $p=0$ insertion. These later steps leave layer 1 alone.
+
+Reflect columns by $x\mapsto w-x$, preserving families.
+The edges at $w$ become left contacts. Before reflection
+the family-0 top level inherited a long link starting at
+$2r-2$ from level 3. The family-1 bottom level has a long
+link starting at $r-3$. After reflection the corresponding
+starts are $2,r+3$ and the links have the required offset
+$d$ for closing. At $r=3$ the last column used is exactly $w$.
+
+\subsection{The rest of the window}\label{sec:hub}
+
+Recall $w=4r+2$. For $w+2\le n<2w$ let $c=2r+2$.
+The central block has $2c$ columns. Split the $e=n-2c$
+extra columns into $\lambda$ on the left and $\rho$ on the right.
+\[
+ \rho=\begin{cases}0&e<2r,\\
+  2\lceil\lfloor e/2\rfloor/2\rceil&e\ge2r,\end{cases}
+ \qquad
+ \lambda=e-\rho,\qquad b=r-\lfloor\lambda/2\rfloor .
+\]
+When $\rho>0$ put $p=\rho/2$. Then $1\le b\le p\le r$
+and both extra widths are at least $r-1$. In all cases
+$0\le\lambda\le2r-1$ and $0\le\rho\le2r$.
+Use local columns $-\lambda,\ldots,2c-1+\rho$.
+Add $\lambda$ to recover board columns, including for
+labels. Name the central columns
+\[
+ (A_i,B_i,C_i,D_i)=(2i,2i+1,c+2i,c+2i+1),\qquad 0\le i\le r .
+\]
+Subscripts in pairings are cyclic modulo $r+1$.
+
+Leave out layer 1 temporarily. The other layers give
+disjoint paths whose endpoints in layer 1 are paired by
+\[
+                A_{i-1}\ \text{to}\ C_i,\qquad
+                B_{i-1}\ \text{to}\ D_i .               \tag{6}\label{eq:pair}
+\]
+All marks except the extra columns of layer 1 will be on
+these paths. We give the labels explicitly. In a list of
+marks with several labels use the labels in order.
+
+\paragraph{Extreme layers.}
+Suppose first that the extreme level has even local columns.
+For $x=2i$ and $y=c+x$ take the path
+\[
+                    B_{i-1},\ x,\ y,\ y+1 .
+\]
+Always use label $x+r+1$ between $x,y$. The following rules
+give the two ends, inserting an extra mark where indicated.
+\[
+\begin{array}{c|l|l}
+ \text{part}&\text{condition}&\text{inserted mark and labels}\\\hline
+ B_{i-1}\text{ to } x&i=0&\text{none},\ r\\
+ &i>0,\ x-c\ge-\lambda & x-c,\ (x-r-2,x-r-1)\\
+ &i>0,\ x-c<-\lambda &\text{none},\
+    \begin{cases}x+r&x\le r,\\x-r-1&x>r\end{cases}\\[3pt]
+ y\text{ to }y+1 &x<\rho & y+c,\ (y+r+1,y+r+2)\\
+ &x\ge\rho&\text{none},\
+    \begin{cases}y+r+1&x+2\le r,\\y-r&x+2>r.\end{cases}
+\end{array}\tag{7}\label{eq:end}
+\]
+If the extreme level has odd local columns, interchange
+$\lambda,\rho$ in these instructions and reflect every
+column and label by $z\mapsto2c-1-z$. This pairs $A_{i-1}$
+with $C_i$ after reindexing. In either case every mark on
+the extreme level is internal to one path, including each
+extra mark exactly once. Every central mark on the adjacent
+level is an endpoint.
+
+Here and below subtracting the displayed columns checks that
+each leg has length $r$ or $d$ horizontally. For clarity,
+in~\eqref{eq:end} the low labels $x-r-2,x-r-1$
+are below $r$ and stay on the board when $x-c$ is present.
+The high pair $y+r+1,y+r+2$ is above $3r+2$ and fits when
+$y+c$ is present. These consecutive pairs occupy disjoint
+intervals as $x$ goes up by two. The single labels in
+these ranges use only the corresponding unoccupied positions.
+In the middle range the through labels $x+r+1$ have one
+parity. The others are $r$, $x+r$ for $0<x\le r$ and
+$y-r=x+r+2$ for $x+2>r$, all distinct and of the other parity.
+
+\paragraph{Intervening layers.}
+For $2\le k\le r-2$ let $u$ be the local column parity
+on level $k+1$. For each even $x$ in $[0,2c-2]$ join
+$x+u$ to $x+1-u$ in layer $k$. Put
+\[
+             L=x-2r-u,\qquad R=x+c-u .
+\]
+If $-\lambda\le L<0$ insert $L$ using $x-r,x-r+1-2u$.
+If $2c\le R<2c+\rho$ insert $R$ using $x+r+1,x+r+2-2u$.
+The tests are exclusive. Otherwise use label $x+r+1$
+for $x<r$ and $x-r$ for $x\ge r$.
+The insertions take all extra marks of level $k+1$ once.
+The left pairs of labels lie at or below $r$, the right
+pairs above $3r+2$. A left label of the parity of $r$ is
+$x-r$ at a replaced position, and the other is below $r$.
+The direct labels of that other parity start at $r+1$.
+The step of two in $x$ keeps the pairs disjoint.
+
+Each such layer exchanges the names within every consecutive
+even--odd pair of central columns. From the bottom to layer 1
+there are $r-3$ exchanges. If $r$ is odd the extreme parities
+are opposite and the number of exchanges is even. If $r$ is
+even the extreme parities agree and that number is odd.
+Either way the two ends give~\eqref{eq:pair}, also when $r=3$.
+
+\paragraph{Layer 1.}
+It remains to join the paths in~\eqref{eq:pair}.
+Write $E_i,O_i$ for the components containing $A_i,B_i$.
+Thus $C_i$ belongs to $E_{i-1}$ and $D_i$ to $O_{i-1}$.
+Here equality of names means connection after adding the
+specified links. For $\lambda>0$ always join
+\[
+             A_b,\ -\lambda,\ -\lambda+1,\ldots,-1,\ B_r
+\]
+through labels $r-\lambda,\ldots,r$ in order. This gives
+$E_b=O_r$. The first link contains the left contact, between
+$-\lambda$ and $r-\lambda$.
+
+\emph{No right extension.}
+For $\rho=0$ the links, with labels in brackets, are
+\[
+ \begin{array}{c|ll}
+ 1\le i<b&A_iC_i[2i+r+1]&B_iD_i[2i+r+2]\\
+ b\le i<r&B_iC_i[2i+r+1]&A_{i+1}D_i[2i+r+2]
+ \end{array}
+\]
+Add $C_rD_r[3r+2]$. With $q=r-b$ finish as follows.
+\[
+\begin{array}{c|lll}
+ \lambda=0&A_0A_r[r]&B_0B_r[r+1]&C_0D_0[3r+3]\\
+ \lambda>0,\ q\equiv2\pmod3&A_0B_0[r+1]&C_0D_0[3r+3]&\\
+ \lambda>0,\ q\not\equiv2\pmod3&A_0C_0[r+1]&B_0D_0[r+2]&
+\end{array}
+\]
+The first table uses precisely $[r+3,3r]$ and the other
+labels avoid it and one another. Each central column occurs
+once as an end. At $\lambda=0$ the first extra link gives
+the contact.
+
+The $E_i$ with $i<b$ are equal, as are the $O_i$ with
+$i<b$. For $\lambda=0$ the three finishing links therefore
+suffice. Otherwise
+\[
+ O_i=E_{i-1},\quad E_{i+1}=O_{i-1}\quad(b\le i<r),
+ \qquad E_j=E_{j-3}\quad(b+2\le j\le r).
+\]
+In residues 0 and 1 the last row of the table gives
+$E_0=E_r$, $O_0=O_r$, while $E_r$ reduces to $E_b=O_r$
+or $O_{b-1}$ respectively. In residue 2 the middle row
+gives $E_0=O_0$, $E_r=O_r$ and the recurrence gives
+$E_r=E_{b-1}$. Hence all names agree. The distinction is
+necessary for these links. At $r=3,n=20$ we have $b=1,q=2$.
+Using the last row instead of the middle one would isolate
+$\{E_0,E_3,O_1\}$ even though all degrees would still be two.
+
+\emph{Two extensions.}
+When $\rho=2p>0$ join
+\[
+             D_p,\ 2c+\rho-1,\ 2c+\rho-2,\ldots,2c,\ C_0
+\]
+through descending labels $3r+3+\rho,\ldots,3r+3$.
+In the following array replace the label on $A_0B_0$ by
+$r+1$ and the label on $C_rD_r$, when present, by $3r+2$.
+Use the links
+\[
+ \begin{array}{c|ll}
+ 0\le i<b&A_iB_i[2i-r]&D_iC_{i+1}[2i+r+3]\\
+ b\le i<p&B_iD_i[2i+r+2]&A_{i+1}C_{i+1}[2i+r+3]\\
+ p\le i<r&B_iA_{i+1}[2i+r+2]&C_{i+1}D_{i+1}[2i+3r+5].
+ \end{array}\tag{8}\label{eq:three}
+\]
+Each central end occurs once and each extra mark twice.
+The labels
+$2i-r$ for $1\le i<b$ lie below $r-\lambda$, and the high
+ones $2i+3r+5$ for $p\le i\le r-2$ lie above $3r+3+\rho$.
+They fit since $\lambda,\rho\ge r-1$. The two middle
+progressions in $[r+2,3r+1]$ have opposite parities.
+Thus neither chain repeats a label of the table.
+
+The first run in~\eqref{eq:three} gives $E_i=O_i=O_{i-1}$
+starting at $O_r$.
+The left chain gives $E_b=O_r$. The second run propagates
+$O_i=O_{i-1}$ and $E_{i+1}=E_i$. The last gives
+$E_i=O_i=E_{i+1}$. This includes empty runs at $b=p$ or
+$p=r$. We again have one cycle.
+
+Finally, at each extreme level every central pair separated
+by $c$ and of the correct parity is joined through its midpoint.
+Let $z=\lambda+(\lambda\bmod2)$ in board columns. Cut the
+long link starting at $z$ at the top in family 0 and at
+$z+d$ at the bottom in family 1. Both start in the first
+$c$ central columns and the contacts stay intact.
+This finishes the window and hence all widths $n\ge w$.
+Together with Sections~\ref{sec:fold} and~\ref{sec:strip}
+it proves Theorem~\ref{thm:order} and Theorem~\ref{thm:main}
+for $D\ge3$.
+
+\section{Cycles with one or two extra columns}\label{sec:near}
+
+We return to the diagram~\eqref{eq:grid} with $D=1,2$.
+The obstruction concerned a path with only one direct jump.
+A cycle has two such jumps available. We construct in each
+family a path through every mark, with marked ends, and
+join the paths by those two jumps.
+
+\subsection{Two diagonal sweeps}
+
+For $h\ge1$ use unit diagonal steps on odd-sum positions to construct the two paths
+in Table~\ref{tab:sweeps}.
+\begin{center}
+\datatitle{tab:sweeps}{Spanning paths in the odd-sum diagonal grids.}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Path & Size & Start & Finish\\
+\midrule
+$O_h$ & $(2h+1)\times(2h-1)$ & $(1,2h-2)$ & $(2h-1,0)$\\
+$S_h$ & $(2h+1)\times(2h+1)$ & $(0,1)$ & $(2h-1,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $O_1$ use the single site. For $O_h$, $h\ge2$, sweep
+the first two rows from column $2h-2$ to 1, then the first
+two columns from row 1 to $2h-2$. Take as the second arc the
+reverse of the half-turn of this first arc. At $h=2$ the
+arcs meet at $(2,1)$, taken once. Otherwise they exhaust
+the outer two rows and columns on each side. Between
+$(2h-2,1)$ and $(2,2h-3)$ put $O_{h-2}$ backwards translated
+by $(2,2)$. Its ends are $(2h-3,2),(3,2h-4)$. In the
+\emph{trimmed} version of $O_h$, $h\ge2$, omit $(0,1),(1,0)$
+from just the first arc. Their neighbours are diagonally adjacent.
+
+For $S_1$ take the long way around the four-cycle.
+For $h\ge2$ take $(0,1)$ then sweep the first two columns
+down rows 1 through $2h-2$. The second arc sweeps the
+top two rows across columns 2 through $2h-1$, the last
+two columns down rows 1 through $2h-1$, and the bottom
+two rows from column $2h-1$ back to 0. These arcs cover
+the outer two rows and columns on each side. Join them
+directly for $h=2$. Otherwise insert the reverse of
+$S_{h-2}$ translated by $(2,2)$, whose ends $(2h-3,2)$
+and $(2,3)$ fit between $(2h-2,1)$ and $(1,2)$.
+
+\subsection{Using the diagram on the board}
+
+A diagonal in~\eqref{eq:grid} is a \emph{single} jump.
+A diagonal in the strip is a \emph{link}, hence two jumps.
+The left and right sites $(2\ell+1,0),(2\ell+1,2b)$
+of the diagram reach respectively the marks on rails 0 and 1
+at levels $\ell,\ell+1$ by single jumps. Use the rail rules
+of Section~\ref{sec:fold}. A rail segment includes all
+its consecutive verticals unless specified otherwise.
+Label them $Y_0$ on rail 0 and $Y_m$ on rail 1.
+Inserting a strip end in a rail vertical uses both rail
+labels in that layer. A \emph{gap at $k$} on rail $i$
+removes the vertical in layer $k$ and joins
+\[
+       Z^i_k\ \text{to}\ X^i_k,\qquad
+       Z^i_{k+1}\ \text{to}\ X^i_{k+2}
+\]
+with the main label in layer $k$ and the translated label
+in layer $k+1$. This leaves the next vertical available.
+The diagram labels $r+1,\ldots,r+m-1$, strip labels
+$D,\ldots,r-1$ and rail labels $r,r+m,3r+1,D-1$ are disjoint.
+
+\subsection{One extra column}
+
+Here $b=r-1$ and $t=r$. Work in family 0.
+Let $T=(0,1)$, $A=(1,0)$, $F=(1,2r-2)$, $G=(2r-1,0)$
+in the diagram. Attach $A,F,G$ to $Z^0_0,Z^1_0,Z^0_r$,
+respectively. The terminal $T$ is $H_{01}$ in board
+column $s+1$. Cover the diagram by two paths as follows.
+\begin{itemize}
+\item If $r\not\equiv3\pmod4$, use $TA$ and the trimmed
+$O_r$ from $F$ to $G$.
+\item If $r\equiv3\pmod4$, sweep the top two rows from
+$T$ to $F$ across columns 1 through $2r-2$. Use $A$
+followed by $S_{r-1}$ shifted down two rows to reach $G$.
+\end{itemize}
+
+For even $r$ the other terminal is $X^0_0$. From it take
+one diagonal step to $O_{r/2}$ in the first $r-1$ strip
+columns, ending at $X^1_{r-1}$. Join this to $Z^1_r$.
+Use both rails in full, inserting $X^0_k$ in layer $k-1$
+of rail 0 for even $2\le k\le r$. From $T$ pass through $A$,
+rail 0, $G,F$, rail 1 and the strip to $X^0_0$.
+
+For odd $r$ each transverse strip path $P_j$ on levels
+$2j,2j+1$ has ends $X^0_{2j},X^1_{2j}$.
+Leave $X^0_0$ free for $r\equiv1\pmod4$ and $X^1_0$
+free otherwise. Rail 0 now has an even number of ends left
+and rail 1 an odd number. Reserve the last end $X^1_{r-1}$
+on rail 1 and join it to $Z^1_r$. On each side pair the
+remaining ends in level order, putting a gap at the earlier
+level of each pair.
+Counting the reserved end last on rail 1, each rail now
+connects its top to the first listed end, its second to its
+third, and so on. Rail 0
+also connects its last end to the bottom. Thus $P_0$ runs
+from the top of the rail opposite the free end to that
+end. The paths $P_1,P_2,\ldots$ go in order from the other
+top to the bottom of rail 0. The chosen diagram pairing
+connects these pieces into a single path from $T$.
+
+For $r\equiv3\pmod4$ reflect across the horizontal axis to
+get the second family. Otherwise use a half-turn. Each
+map changes family in its case. Join $T$ to the image of
+the free end and conversely. In the first case the two
+columns are $s+1,r+1$. In the second the half-turn
+sends column $2r$ to $r+1$ and $s+1$ to $r-1$.
+Both joins are direct jumps.
+
+\subsection{Two extra columns. Corner operations}
+
+Now $b=r$, $t=r-1$. At the top left of the square diagram
+write $T=(0,1)$, $V=(1,0)$ and use reflected notation at
+each other corner. The mark $T$ is on extreme level $e$,
+and $f$ denotes the adjacent level. In family 0 the eligible
+corners of Section~\ref{sec:grid} are all four for even
+$r$ and just the upper left and lower right for odd $r$.
+
+On the corresponding rail $i$ at an eligible corner,
+$V$ reaches $Z^i_e$ directly by a single exterior-to-mark
+jump. The mark $T$ can be linked to $Z^i_f$ through label
+$n-1$ on rail 0, or 0 on rail 1, in the extreme layer.
+The columns of these marks are $s+1,s$ or $r,r+1$,
+respectively. Neither new label was used above.
+\begin{itemize}
+\item To \emph{insert} a rail portion at a corner, replace
+$TV$ in a diagram path by these two attachments and a
+path from $Z^i_e$ to $Z^i_f$.
+\item To route a rail vertical \emph{through} a corner,
+put $T,V$ between the two attachments in the rail path.
+Remove them from the diagram path and join their former
+neighbours. At the upper left those neighbours are
+$(1,2),(2,1)$, a diagonal. We use this when both corner
+vertices are internal to the diagram path.
+\end{itemize}
+
+To merge a cycle with the diagram path, exchange at interface 1
+in a nonextreme layer~$k$. Use the ordinary rail 0 vertical
+and the link $H_{k1},H_{k+1,1}$ through $V_{k1}$.
+The site $V_{k1}$ has just two neighbours in the diagram,
+so an internal visit forces this link. The exchanged links use
+$r+1,n-1$ for the low and high pairs.
+
+\subsection{Two extra columns. Odd steps}
+
+Use family 0. We will finish at the upper right $T$ and
+$X^0_0$, in columns $3r+1,2r$. Let $P_j$ be the transverse
+strip path on levels $2j,2j+1$, with ends $X^0_{2j}$ and
+$X^1_{2j+1}$, $0\le j\le(r-1)/2$.
+
+\paragraph{When $r\equiv1\pmod4$.}
+Reflect $S_r$ left to right. Attach its lower right $V$
+to $Z^1_r$. Insert the first rail 0 vertical at the upper
+left, whose mutual edge is forced since neither vertex is
+an end.
+\begin{itemize}
+\item Use rail 0 from 2 to $r$, with gaps at $4,8,\ldots<r-1$.
+Join $Z^0_2$ to $X^0_2$ in layer 1 and $Z^0_r$ to $X^0_{r-1}$.
+\item Use rail 1 from 0 to $r$, with gaps at $3,7,\ldots<r$.
+Join $Z^1_0$ to $X^1_1$.
+\end{itemize}
+Rail 1 joins paths 0 and 1, then 2 and 3, and so on,
+leaving the last path for the diagram. Rail 0 joins
+1 and 2, then 3 and 4, and so on. This gives one path
+from $X^0_0$ to $T$.
+
+\paragraph{When $r\equiv3\pmod4$.}
+Transpose $S_r$. Its ends are the upper left $V$ and
+upper right $T$. Route the last rail 1 vertical through
+the lower right corner and join the upper left $V$ to $Z^0_0$.
+\begin{itemize}
+\item Use rail 0 from 0 to $r$, with gaps at $2,6,\ldots<r-1$.
+Join $Z^0_r$ to $X^0_{r-1}$.
+\item Use rail 1 from 0 to $r-1$ with gaps at $3,7,\ldots<r$,
+then the corner detour to $Z^1_r$. Join $Z^1_0$ to $X^1_1$
+and $Z^1_r$ to $X^1_r$ in layer $r-1$ for this last link.
+\end{itemize}
+The first two paths $P_0,P_1$ lie on the path from $X^0_0$
+to $T$. Each further pair $P_{2j},P_{2j+1}$ forms a cycle,
+since both rails join the same pair. Its rail 0 segment
+begins with the vertical in layer $4j-1$. Exchange there
+with the diagram link, which survives at this nonextreme
+site. These mergers give one path. At $r=3$ none are needed.
+
+In both cases reflect across the horizontal axis for the
+second family. The exposed columns differ by $d$, so the
+two crosswise joins close the cycle.
+
+\subsection{Two extra columns. Even steps}
+
+In family 1 take $S_r$, joining its lower left $V$ to
+$Z^0_r$. Use both rails in full. The strip has the
+odd-sum pattern of $O_{r/2}$, from $X^0_1$ to $X^1_{r-1}$.
+Join these ends to $Z^0_0,Z^1_r$ by translated labels.
+This gives one path with ends $H_{01},Z^1_0$ in columns
+$1,r+1$.
+
+In family 0 reflect $S_r$ left to right. Its ends are
+the upper right $T$ and lower right $V$. Join the latter
+to $Z^1_r$. We insert rail portions at the upper left,
+upper right and lower left. Each required corner edge
+exists. At the upper right $T$ is an end but $V$ is
+internal and has only two neighbours in the diagram.
+
+\begin{enumerate}
+\item Insert the first rail 0 vertical at the upper left.
+At the upper right insert the first rail 1 vertical with
+$X^1_0$ on it. Use rail 1 from 2 to $r$, inserting $X^1_k$
+in layer $k-1$ for even $4\le k\le r$. Join $Z^1_2$ to
+$X^1_2$ in layer 1.
+\item In local strip coordinates go from $X^0_0=(0,r-2)$
+through $(i\bmod2,i)$ for $i=r-3,\ldots,1$ down to
+$X^1_2=(2,0)$. The remaining strict interior, levels
+2 through $r$ and columns 1 through $r-3$, is a translated
+odd-width block. Extend
+that path diagonally to $X^0_2,X^0_4$. Join $X^0_2$ to
+$Z^0_2$ in layer 1.
+\item For $r=4$ the second strip path has just one interior
+point. Complete the lower left insertion from $Z^0_4$
+through $X^0_4$ in layer 3, along that path to $X^0_2$,
+then through $Z^0_2$ to $Z^0_3$.
+\item For $r\ge6$ insert the last rail 0 vertical with
+$X^0_r$ on it at the lower left. Join $Z^0_4$ to $X^0_4$
+in layer 4. The second strip path now forms a cycle with
+the rail 0 segment from 2 to 4. For each even $k$ from 6
+to $r-2$ make a cycle on $Z^0_{k-1},Z^0_k,X^0_k$ using
+the vertical and translated link in layer $k-1$ and
+the same-level link in layer $k$. Merge the first cycle
+by the exchange in layer 2 and the others in layers $k-1$.
+The required left sites are all nonextreme.
+\end{enumerate}
+
+These lists use each strip end once, and the two paths
+in step 2 exhaust its strict interior. On each rail
+the insertions use two different labels in their layer.
+The other same-level attachments are in the indicated
+layers outside their rail segments. Thus the resulting
+path has distinct visits and ends $H_{0r},X^0_0$ in
+columns $r,2r$. Half-turn just this path, preserving its
+family as both dimensions are odd. Its ends are now on
+level $r$ at columns $2r+2,r+2$. Join them to $r+1,1$
+on level 0 of family 1. This completes the cycle.
+
+\subsection{Gaining one visit}
+
+Each cycle just constructed has all $M$ marks and $M-2$
+exterior squares. There are $(r-1)n+2$ unused exterior
+squares. Any one can reach a mark by a vertical displacement
+of $r$ inward and a horizontal displacement of $d$ in at
+least one direction. Begin there, go to that mark and
+follow the cycle through all its remaining squares, omitting
+the return. This gives $B-1$ distinct visits. With
+Section~\ref{sec:bound} and the six paths in Appendix~\ref{sec:words},
+this proves Theorem~\ref{thm:main} for $D=1,2$.
+
+\section{Why a square loses more}\label{sec:square}
+
+Take $n=H$. Now \emph{both} coordinates are restricted by the
+short side. Call a coordinate middle if it lies in $[r,2r]$.
+A square is central, a side square or a corner square according
+as it has two, one or zero middle coordinates. Write
+\[
+ P(i,j)=(r+i,r+j),\qquad 0\le i,j\le r
+\]
+for the central squares. There are $(r+1)^2$ of them and
+$4r(r+1)$ side squares.
+
+A corner square has only two neighbours. Both are central
+since a jump must go inward in both coordinates. The two
+neighbours form a unit diagonal in the local coordinates $i,j$.
+Conversely each such diagonal has exactly two corner squares
+that can realise it in two jumps. Indeed if $u,v$ are the
+smaller local row and column, choose
+\[
+ (u,v+s)\quad\text{for equal signs of the diagonal steps},\qquad
+ (u,v)\quad\text{for opposite signs},
+\]
+where $s=2r+1$. For the other choice add $s$ to the row and
+switch the column between $v$ and $v+s$. The $2r^2$ diagonals
+give disjoint pairs, accounting for all $4r^2$ corners.
+
+\subsection{Counting corner visits}\label{sec:scount}
+
+Consider a path or cycle with more than four visits.
+Shorter ones already satisfy the bounds. Call every visit internal on a
+cycle, and all except the two endpoints internal on a path.
+Each internal corner visit uses a central diagonal as above.
+No two can use the same diagonal, since that would use all
+degrees at four vertices and close a four-cycle.
+
+\paragraph{Odd $r=2q-1$.}
+We bound the number of internal corner visits by $r(r+1)$.
+The two colours occur equally often in the centre.
+To see a deficit we fold each coordinate. Put
+\[
+ w(i)=\begin{cases}i & i\text{ even},\\ r-i & i\text{ odd},\end{cases}
+ \qquad W(i,j)=w(i)+w(j).
+\]
+The two values of $w$ at consecutive indices sum to $r-1$ or
+$r+1$. On a unit diagonal, therefore, at least one end has
+$W>r-1$ or both ends have $W=r-1$.
+
+In the first case assign the corner visit to one such higher
+end. Each end can receive at most two visits, by degree.
+In the second case the other end is forced from either end.
+Indeed in each coordinate the two values of $w$ must sum to
+$r-1$, so move from an even index to the next index and from
+an odd one to the preceding index. Assign the visit to the end
+with even local row. It can receive only one, by nonrepetition
+of the diagonal.
+
+Each of $0,2,\ldots,2q-2$ occurs twice among the $w(i)$, once
+at each parity. If $w(i)=2a$, exactly $a$ of the $q$ possible
+values of $w(j)$ give $W>r-1$. Thus $4\binom q2$ points lie
+above the line and $2q$ on it have even local row. The total allowance is
+\[
+             8\binom q2+2q=r(r+1).
+\]
+Adding the $(r+1)(5r+1)$ noncorner squares gives an upper
+bound of $B-r-1$ internal visits. A path has two further
+visits at its ends.
+
+\paragraph{Even $r=2q$.}
+We extend the corner count for the $7\times7$ zebra
+board~\cite[Section~2]{seven}. Count only internal visits
+of odd coordinate sum. There are
+$2r(r+1)$ odd side squares, since opposite side strips differ
+by the odd translation $s$. There are $2q(q+1)$ odd central
+squares. An internal odd corner lies between two even-sum central
+squares. Along their diagonal exactly one has both local
+coordinates odd. Each of these $q^2$ points can serve twice.
+So the internal visits of odd sum number at most
+\[
+         2r(r+1)+2q(q+1)+2q^2=3r(r+1).
+\]
+By alternation a cycle has at most $6r(r+1)=B-2r-2$
+visits. A path can have one more internal visit of even sum
+than of odd sum. Restoring its endpoints gives at most
+$6r(r+1)+3=B-2r+1$ visits.
+
+Equality requires every noncorner square to be internal for
+odd $r$, and every odd-sum noncorner square to be internal
+for even $r$. In the latter case the internal list of an
+optimal path must begin and end at even sum. In both cases
+the path endpoints are corners, of odd sum when $r$ is even.
+
+\subsection{Drawing the side squares}\label{sec:address}
+
+For the constructions, first partition the centre into diagonal
+paths. Use the first corner choice above on every step, so
+each diagonal path becomes a walk on the board. We will
+connect the ends of these walks through the side squares.
+
+Use two copies of the odd-sum positions of $[0,2r]^2$
+with unit diagonal edges. Call them diamonds 0 and 1.
+In diamond $\chi$, at each site choose the bit $\sigma$
+by Table~\ref{tab:addr}.
+\begin{center}
+\datatitle{tab:addr}{From diamond sites to side squares. The last column gives parity modulo two.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Diamond site & Board square & $r+i+j+\sigma$\\
+\midrule
+$(2i,2j+1)$ & $(r+i,j+\sigma s)$ & $\chi$\\
+$(2i+1,2j)$ & $(i+\sigma s,r+j)$ & $1-\chi$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both choices of the outer coordinate occur, one in each
+diamond. On a unit diagonal the row and column distances on
+the board are both in $\{r,r+1\}$. Since the two sites have
+opposite colours these distances differ. Thus each diagonal
+in a diamond is a \emph{single} jump.
+
+Name the top, right, bottom and left boundary sites
+\[
+ T_j=(0,2j+1),\quad R_i=(2i+1,2r),\quad
+ U_j=(2r,2j+1),\quad L_i=(2i+1,0),
+ \qquad 0\le i,j<r.
+\]
+Call the unique central neighbour the exit. In the order of
+Table~\ref{tab:addr} the exits are
+\[
+ P(r-i,j+1-\sigma)\quad (i=0,r),\qquad
+ P(i+1-\sigma,r-j)\quad (j=0,r).
+ \tag{9}\label{eq:exit}
+\]
+The middle coordinate must change by $r$, leaving a change
+of $r+1$ in the other direction.
+
+\subsection{Two ways across a diamond}\label{sec:diamond}
+
+\paragraph{Parallel rows.}
+For $0\le t<r$ use the row
+\[
+ A_t=\big((z,2t+1+z):0\le z<2(r-t)\big)
+\]
+and its transpose $A'_t$, in increasing order of $z$.
+They run from $T_t$ to $R_{r-1-t}$ and from $L_t$ to
+$U_{r-1-t}$, respectively. Together these rows partition the
+diamond, since the two coordinates differ by a nonzero odd
+integer.
+
+Pair $A_t$ with $A_{t+1}$ when available. Keep the ends
+of $A_t$ and cover both rows by one path.
+Denote their sites by $a_z$ and $b_z$, respectively. Each $b_z$
+is adjacent to $a_{z+1}$. From $a_0$ visit the groups
+\[
+        a_{z+1},\ b_z,\ b_{z+1},\ a_{z+2}
+        \qquad(z=0,2,\ldots,2(r-t)-4)
+\]
+in order, then the last site of the longer row. The shorter
+row has even length. At $t=r-1$ use the two sites of $A_t$
+alone. Do the same for the transposed rows.
+
+Starting at every even $t$ covers the diamond. Starting at
+every odd $t$ leaves just $A_0,A'_0$. These form a ladder of
+$2r$ columns, with a rung joining sites of equal index.
+We can absorb this ladder without changing any path ends.
+Take its perimeter cycle. Delete the edge between sites 1
+and 2 of $A_0$ and the first edge of the path starting with
+$A_1$. The latter joins sites 0 and 1 of $A_1$, also when
+$r=3$. Join these two sites to sites 1 and 2 of $A_0$ in
+that order. This splices the perimeter into the path.
+
+\paragraph{Concentric rings.}
+For odd $r$ we also need a spanning path from $T_0$ to $R_0$,
+or two disjoint paths covering the diamond, one from $T_0$
+to $R_0$ and one from $U_{r-1}$ to $L_{r-1}$. Call these
+four sites, in the stated order, ports $0,1,2,3$.
+Select the first two ports for one path and all four for two.
+
+For $r>1$ trace the outer ring clockwise. Start with
+$(z\bmod2,1+z)$ for $0\le z\le2r-2$. Rotate
+successively by $(x,y)\mapsto(y,2r-x)$ for the other quarters.
+They start at the four ports and cover exactly the sites outside
+$[2,2r-2]^2$. The inner diamond has parameter $r-2$ and offset $(2,2)$.
+
+Remove the edge immediately after each selected port and join
+its freed neighbour to the corresponding inner port, for
+instance $(1,2)$ to $(2,3)$ at port 0. Following the ring
+backwards from any selected port now leads to the
+\emph{preceding selected} port of the inner diamond.
+Repeat until the parameter is one. There the diamond is a
+four-cycle. For one path take the longer arc joining ports
+0 and 1. For two paths shift the required pairs $01,23$
+backwards by $(r-1)/2$ positions modulo four, then take those
+two edges. This compensates for every change of port and
+gives the stated connections with no remaining cycle.
+
+\subsection{Joining the centre for odd steps}\label{sec:odd}
+
+Let $r=2q-1$. For $0\le i<q$ let $z$ run from 0 to $r$ in the central paths
+\[
+ C_i=\big(P(z,2i+(z\bmod2))\big),\qquad
+ E_i=\big(P(2i+1-(z\bmod2),z)\big).
+\]
+The $C_i$ cover all even-sum central squares and the $E_i$
+all odd-sum ones. Indeed each $C_i$ zigzags in a pair of
+columns and each $E_i$ in a pair of rows.
+
+In diamond 1 use odd starting indices and absorb the ladder.
+Equation~\eqref{eq:exit} gives the following joins. Write
+$-$ and $+$ for the first and last ends in the displayed
+order of the central paths.
+\[
+\begin{array}{c|cc}
+ t=2i+1,\quad 0\le i\le q-2 & \text{first exit} & \text{last exit}\\ \hline
+ T_t,\ R_{r-1-t} & C_i^+ & E_{q-2-i}^-\\
+ L_t,\ U_{r-1-t} & E_{i+1}^+ & C_{q-1-i}^-
+\end{array}
+\]
+For example $T_t$ has $\sigma=1$ and goes to $P(r,t)$.
+For $1\le j\le q-2$, $E_j$ joins $C_{q-2-j}$ to $C_{q-j}$.
+Thus the even and odd indices of $C$ form two chains, with
+successive indices differing by two. At the ends $E_0$ attaches
+to $C_{q-2}$ and $E_{q-1}$ to $C_1$. This includes $q=2$,
+when each chain has just one $C$ and one $E$.
+
+The exits of ports $0,1,2,3$ of diamond 0 are, in turn,
+\[
+                   E_{q-1}^-,\quad C_0^-,\quad E_0^+,\quad C_{q-1}^+.
+\]
+The first pair joins the two chains. For a cycle use both
+pairs. For a path use the one-path construction, and extend
+the two exposed ends $P(0,r)$ and $P(r,r)$ to the fresh
+corner squares $(s,3r)$ and $(3r,r-1)$. These were left
+free by the choice of the smaller row on central diagonals.
+
+We have used all central and side squares. The $r+1$ central
+paths use $(r+1)^2-(r+1)$ intervening corners. This gives
+$B-r-1$ visits on the cycle, and two more on the path.
+
+\subsection{Joining the centre for even steps}\label{sec:even}
+
+For even $r$ use all central diagonals along which both
+coordinates increase. These are
+\[
+ C_j=\big(P(z,z+j)\big),\qquad E_j=\big(P(z+j,z)\big),
+ \qquad 0\le j\le r,\quad 0\le z\le r-j.
+\]
+Use the common diagonal $C_0=E_0$ only once. The two outer
+diagonals $C_r,E_r$ are singletons.
+
+Use the parallel rows with even starting indices in diamond 1
+and odd starting indices in diamond 0. For $0\le t<r$ the
+diamond index is $1-(t\bmod2)$. At $T_t,R_{r-1-t},L_t,U_{r-1-t}$
+the values of $\sigma$ are $1,1,0,0$, respectively. Thus the exits
+in~\eqref{eq:exit} are
+\[
+ \begin{array}{c|cc}
+  T_t,\ R_{r-1-t} & P(r,t)=E_{r-t}^+ & P(r-1-t,0)=E_{r-1-t}^-\\
+  L_t,\ U_{r-1-t} & P(t+1,r)=C_{r-1-t}^+ & P(0,r-t)=C_{r-t}^-
+ \end{array}
+\]
+with the same convention for ends. In particular the two
+joins at the common diagonal use opposite ends. We have one
+chain
+\[
+       C_r,\ C_{r-1},\ldots,C_1,\ C_0=E_0,\ E_1,\ldots,E_r.
+\]
+
+Only the ladder $A_0,A'_0$ in diamond 0 remains. For a path,
+absorb it and extend the singletons $P(0,r),P(r,0)$ to
+$(0,r-1),(r-1,0)$. We could equally use $(s,3r),(3r,s)$.
+All four corners are free since their central pairs include
+the singletons, which used no diagonal.
+
+For a cycle the ladder must connect $L_0$ to $R_{r-1}$,
+whose exits are the two singletons. The two ladder ends
+have the same colour, so a path between them cannot use all
+$4r$ sites. Write $a_z,b_z$ for the sites of $A_0,A'_0$.
+Zigzag across the ladder in groups
+\[
+ b_z,\ a_z,\ a_{z+1},\ b_{z+1}
+ \qquad(z=0,2,\ldots,2r-4),
+\]
+then take $b_{2r-2},a_{2r-2},a_{2r-1}$. Only $b_{2r-1}$,
+the physical side square $(2r,3r)$, is missing.
+
+There are $2r+1$ central paths, using $(r+1)^2-(2r+1)=r^2$
+intervening corners. The open path has two more corners and
+all side squares, for $B-2r+1$ visits. The cycle omits the
+one side square and has $B-2r-2$ visits. This completes
+Theorem~\ref{thm:main}.
+
+\begin{corollary}\label{cor:sets}
+On the square, longest cycles realise at least $2^{r^2}$
+distinct sets of visited squares. There is an ordered pair
+of endpoints for which longest paths do the same.
+\end{corollary}
+
+\begin{proof}
+For the zebra on $7\times n$, $n\ge16$, switches in individual
+columns give distinct optimal sets with the same ordered
+endpoints~\cite[Theorem~2 and Section~5]{seven}.
+Here we fix the path endpoints and switch corners. Each central diagonal used has
+two choices, interchangeable unless one is an endpoint.
+The pairs are disjoint, so the visited set records every switch. For even $r$ all $r^2$ switches are free,
+as the path endpoints adjoin singletons. For odd $r$ the
+cycle has $r(r+1)$ free switches. On the path, keep the
+last diagonals of $E_0$ and $C_{q-1}$ unchanged, since
+their alternative corners are the two endpoints. This
+leaves $r(r+1)-2\ge r^2$ switches.
+\end{proof}
+
+\subsection{The ten- and thirteen-row squares}\label{sec:sexample}
+
+\begin{example}\label{ex:squares}
+At $r=3$ the centre has 16 squares and the sides have 48.
+There is room for 12 internal corner visits, so the target
+lengths are 76 and 78. Follow the cycle from $(3,3)$ in
+Appendix~\ref{sec:words}. The first seven visits along $C_0$ are
+\[
+ (3,3),\ (0,7),\ (4,4),\ (1,0),\ (5,3),\ (2,7),\ (6,4).
+\]
+From $(6,4)$ move to $T_1$ of diamond 1, the side square
+$(3,8)$ at visit 8 in Figure~\ref{fig:squares}. Visits 8 through 25
+connect $C_0$ to $E_0$, and 52 through 57 connect $C_1$ to $E_1$.
+Restoring the two edges $8$--$21$ and $9$--$20$ in place of
+$8$--$9$ and $20$--$21$ would detach the ladder, visits 9 through 20.
+
+\begin{center}
+\begin{minipage}[t]{.48\linewidth}\centering
+\small\textbf{Parallel rows}\quad$\chi=1$\par\smallskip
+\setlength{\unitlength}{1pt}\begin{picture}(204,184)
+\qbezier(70,150)(63,157)(56,164)
+\qbezier(44,164)(37,157)(30,150)
+\qbezier(30,138)(37,131)(44,124)
+\qbezier(56,112)(63,105)(70,98)
+\qbezier(82,86)(89,79)(96,72)
+\qbezier(108,60)(115,53)(122,46)
+\qbezier(134,34)(141,27)(148,20)
+\qbezier(160,20)(167,27)(174,34)
+\qbezier(174,46)(167,53)(160,60)
+\qbezier(148,72)(141,79)(134,86)
+\qbezier(122,98)(115,105)(108,112)
+\qbezier(134,150)(141,157)(148,164)
+\qbezier(160,164)(167,157)(174,150)
+\qbezier(174,138)(167,131)(160,124)
+\qbezier(160,112)(167,105)(174,98)
+\qbezier(96,20)(89,27)(82,34)
+\qbezier(70,34)(63,27)(56,20)
+\qbezier(44,20)(37,27)(30,34)
+\qbezier(30,46)(37,53)(44,60)
+\qbezier(44,72)(37,79)(30,86)
+\special{color push rgb 0 0.28 0.43}\linethickness{1.15pt}
+\qbezier(96,164)(89,157)(82,150)
+\qbezier(108,124)(115,131)(122,138)
+\special{color pop}
+\put(102,170){\makebox(0,0){\tagged{8}}}
+\put(102,181){\makebox(0,0){$T_1$}}
+\put(76,144){\makebox(0,0){\tagged{9}}}
+\put(50,170){\makebox(0,0){10}}
+\put(24,144){\makebox(0,0){11}}
+\put(50,118){\makebox(0,0){12}}
+\put(76,92){\makebox(0,0){13}}
+\put(102,66){\makebox(0,0){14}}
+\put(128,40){\makebox(0,0){15}}
+\put(154,14){\makebox(0,0){16}}
+\put(180,40){\makebox(0,0){17}}
+\put(154,66){\makebox(0,0){18}}
+\put(128,92){\makebox(0,0){19}}
+\put(102,118){\makebox(0,0){\tagged{20}}}
+\put(128,144){\makebox(0,0){\tagged{21}}}
+\put(154,170){\makebox(0,0){22}}
+\put(180,144){\makebox(0,0){23}}
+\put(154,118){\makebox(0,0){24}}
+\put(180,92){\makebox(0,0){25}}
+\put(196,92){\makebox(0,0){$R_1$}}
+\put(102,14){\makebox(0,0){52}}
+\put(102,3){\makebox(0,0){$U_1$}}
+\put(76,40){\makebox(0,0){53}}
+\put(50,14){\makebox(0,0){54}}
+\put(24,40){\makebox(0,0){55}}
+\put(50,66){\makebox(0,0){56}}
+\put(24,92){\makebox(0,0){57}}
+\put(8,92){\makebox(0,0){$L_1$}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\centering
+\small\textbf{Concentric rings}\quad$\chi=0$\par\smallskip
+\setlength{\unitlength}{1pt}\begin{picture}(204,184)
+\qbezier(160,20)(167,27)(174,34)
+\qbezier(174,46)(167,53)(160,60)
+\qbezier(160,72)(167,79)(174,86)
+\qbezier(174,98)(167,105)(160,112)
+\qbezier(148,112)(141,105)(134,98)
+\qbezier(108,60)(115,53)(122,46)
+\qbezier(122,34)(115,27)(108,20)
+\qbezier(96,20)(89,27)(82,34)
+\qbezier(70,34)(63,27)(56,20)
+\qbezier(44,20)(37,27)(30,34)
+\qbezier(44,164)(37,157)(30,150)
+\qbezier(30,138)(37,131)(44,124)
+\qbezier(44,112)(37,105)(30,98)
+\qbezier(30,86)(37,79)(44,72)
+\qbezier(56,72)(63,79)(70,86)
+\qbezier(96,124)(89,131)(82,138)
+\qbezier(82,150)(89,157)(96,164)
+\qbezier(108,164)(115,157)(122,150)
+\qbezier(134,150)(141,157)(148,164)
+\qbezier(160,164)(167,157)(174,150)
+\special{color push rgb 0 0.28 0.43}\linethickness{1.15pt}
+\qbezier(122,86)(115,79)(108,72)
+\qbezier(82,98)(89,105)(96,112)
+\special{color pop}
+\put(154,14){\makebox(0,0){33}}
+\put(154,3){\makebox(0,0){$U_2$}}
+\put(180,40){\makebox(0,0){34}}
+\put(154,66){\makebox(0,0){35}}
+\put(180,92){\makebox(0,0){36}}
+\put(154,118){\makebox(0,0){37}}
+\put(128,92){\makebox(0,0){\tagged{38}}}
+\put(102,66){\makebox(0,0){\tagged{39}}}
+\put(128,40){\makebox(0,0){40}}
+\put(102,14){\makebox(0,0){41}}
+\put(76,40){\makebox(0,0){42}}
+\put(50,14){\makebox(0,0){43}}
+\put(24,40){\makebox(0,0){44}}
+\put(8,40){\makebox(0,0){$L_2$}}
+\put(50,170){\makebox(0,0){65}}
+\put(50,181){\makebox(0,0){$T_0$}}
+\put(24,144){\makebox(0,0){66}}
+\put(50,118){\makebox(0,0){67}}
+\put(24,92){\makebox(0,0){68}}
+\put(50,66){\makebox(0,0){69}}
+\put(76,92){\makebox(0,0){\tagged{70}}}
+\put(102,118){\makebox(0,0){\tagged{71}}}
+\put(76,144){\makebox(0,0){72}}
+\put(102,170){\makebox(0,0){73}}
+\put(128,144){\makebox(0,0){74}}
+\put(154,170){\makebox(0,0){75}}
+\put(180,144){\makebox(0,0){76}}
+\put(196,144){\makebox(0,0){$R_0$}}
+\end{picture}
+\end{minipage}
+\figtitle{fig:squares}{The side squares on $10\times10$. Numbers are visits in the
+76-cycle in Appendix~\ref{sec:words}. Bold pairs joined by thick edges show
+the ladder splice on the left and the innermost pairing on the right.}
+\end{center}
+
+Diamond 0 joins $E_1$ to $C_0$ through visits 65--76 and
+$E_0$ to $C_1$ through 33--44. Its innermost four ports
+in clockwise order are visits $71,38,39,70$. There was one
+outer ring, so the required pairing here is $30,12$ in port
+numbers. Using $01,23$ instead would replace $70$--$71$
+and $38$--$39$ by $71$--$38$ and $39$--$70$. Both new jumps
+are legal. Yet visits 39 through 70 would form one cycle
+and the remaining visits another, of lengths 32 and 44.
+The single-path version of this diamond leaves room to
+extend the central ends by $(7,9)$ and $(9,2)$, giving 78.
+
+At $r=4$, the 52 odd central and side squares and at most
+eight internal odd corners give 120 visits on a cycle and
+123 on a path. The 120-cycle starts at $P(0,0)$ and
+follows $C_0,C_1,\ldots,C_4$. These paths use $9+7+5+3+1=25$
+visits with their corners, and their joins add $2+6+10+14=32$.
+So the ladder begins at visit 58 with $b_0$.
+Visits 69--73, beginning at $b_5$, are
+\[
+                 (7,11),\ (12,7),\ (7,3),\ (3,8),\ (8,4).
+\]
+The first four finish the ladder. Its omitted site $(8,12)$
+is a jump from $(3,8)$ but cannot reach $(8,4)$. The global
+count in Section~\ref{sec:scount} rules out any longer cycle,
+regardless of how the ladder is used.
+\end{example}
+
+\appendix
+\section{The six exceptions and the worked examples}\label{sec:words}
+
+The first six paths attain $B$ at $n=3r+3$. In family 0
+they use exactly the $\lceil(r-2)/2\rceil$ entering pairs
+required by Lemma~\ref{lem:corners}. On $13\times15$ only the
+top left corner supplies a pair. In Figure~\ref{fig:corner}
+these edges are $ZV_{12}$ at visits 36--37 and $H_{12}A$
+at 48--49. Joining $ZA$ and $V_{12}H_{12}$ instead cuts off
+visits 37--48 as a cycle.
+
+Next come the path and cycle in Example~\ref{ex:ten} and the directed example
+following Theorem~\ref{thm:order}. The final four walks are the square
+examples of Section~\ref{sec:sexample}. Each heading gives the step, width, kind of walk, start
+$(y,x)$ and number of visits. Read the digits in order,
+ignoring spaces and line breaks. A digit $4a+2b+c$, with
+$a,b,c\in\{0,1\}$, adds
+\[
+             \big((-1)^b(r+a),\ (-1)^c(r+1-a)\big)
+\]
+to the current row and column. The first square counts
+as a visit. Check after each addition that the new square
+is on the board and has not occurred before. The formula
+ensures every step is legal. For each cycle also check that
+the last and first squares are a jump apart. Thus the lists
+can be checked without any path search.
+
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=3,\ n=12$,\ path from $(7,9)$,\ 96 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+31624533 40275072 51707250 61720532 43413606 10731460 71061631 42350724 53641360\\
+17604316 46315224 5370526\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=4,\ n=15$,\ path from $(0,11)$,\ 150 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+51646315 25264533 40275705 27502610 71725427 50671461 72052532 43413616 16407073\\
+14607106 71463142 35072453 64136017 60172057 20572453 24537025 07616107 25073542\\
+35426\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=5,\ n=18$,\ path from $(4,14)$,\ 216 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+51643641 37006751 60671520 75243525 22517600 71725423 50271605 27106314 61720572\\
+05324532 41324136 41360176 16407073 14607106 71063146 31423542 75061720 53245364\\
+13646135 07601760 17205720 57205370 52705207 35423546 16341664 53245370 5270526\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=6,\ n=21$,\ path from $(16,1)$,\ 294 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+27052701 67016341 64631525 26453245 33402757 05270527 50261176 40707172 54235076\\
+05724536 43502750 67106714 63146172 05720525 32453243 41364136 01360176 16407073\\
+14607106 71067146 31463142 35423502 75067143 60172057 24532453 64136413 60176017\\
+60172057 20572057 24532453 24537025 07250761 07614343 61076107 25072507 35423542\\
+35426\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=8,\ n=27$,\ path from $(20,1)$,\ 486 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+27070523 43452705 27016701 67016341 63416463 15252645 32453526 45334027 57052705\\
+27052750 26117640 71764070 71725423 54235076 01760572 05346354 27506705 32453641\\
+36435027 50275067 10671063 10631463 14617205 72057205 32053245 32453243 41364136\\
+41360136 01760176 16407073 14607106 71067106 71463146 31463142 35423542 35027502\\
+75067106 71463142 35072453 64136017 60172057 20572453 24532453 64136413 64136017\\
+60176017 60172057 20572057 20572453 24532453 24537025 07250725 07610761 07614361\\
+43252543 61436107 61076107 25072507 25073542 35423542 35426\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=10,\ n=33$,\ path from $(24,1)$,\ 726 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+27070527 05234523 41616345 23452705 27052701 67016701 67016341 63416341 64631525\\
+26453245 35264535 26453340 27570527 05270527 05275026 11764071 76407176 40707172\\
+54235423 54235076 01760176 05720572 05346314 63542354 27502716 41760572 45271067\\
+05324532 41324136 41364350 27502750 27102710 67106710 63106314 63146314 61720572\\
+05720572 05320532 45324532 45324132 41364136 41364136 01360176 01760176 16407073\\
+14607106 71067106 71067146 31463146 31463142 35423542 35423502 75027502 75067106\\
+71067146 31463142 35423502 75067143 60172057 24532453 64136413 60176017 60172057\\
+20572057 24532453 24532453 64136413 64136413 60176017 60176017 60172057 20572057\\
+20572057 24532453 24532453 24537025 07250725 07250761 07610761 07614361 43614325\\
+43250707 25432543 61436143 61076107 61076107 25072507 25072507 35423542 35423542\\
+35426\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=3,\ n=13$,\ path from $(7,3)$,\ 104 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+62525257 57070063 13442527 50616163 14343462 57507606 13100271 16164643 43437502\\
+07176146 43752525 02707071 4634355\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=3,\ n=13$,\ cycle from $(3,0)$,\ 102 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+46252525 75707006 31344252 75061616 31434346 25750760 61071161 64643434 37502071\\
+76146437 52525027 07071463 43552\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=4,\ n=19$,\ path from $(9,4)$,\ 190 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+20631343 46461613 14343250 27502750 27502341 36413641 36413640 27116641 61631434\\
+36464161 63134346 46161310 64136413 61070720 25257570 70205317 20252575 70707046\\
+31463146 31464634 52527575 07072052 52755264 13641\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=3,\ n=10$,\ path from $(7,9)$,\ 78 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+73461344 67143252 41616172 01617061 46314235 07245364 13601760 17025707 54275225\\
+34251\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=3,\ n=10$,\ cycle from $(3,3)$,\ 76 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+25342523 14252527 16107245 77025701 06714324 13646170 61164176 43461342 35427017\\
+205\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=4,\ n=13$,\ path from $(0,3)$,\ 123 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+01641764 17641764 61164176 41764616 11641764 61616116 46161616 14616161 61467146\\
+16161467 14671432 52524161 61617201 61467146 71467146 17\\
+\end{tabular}\par}\end{samepage}
+\begin{samepage}\par\smallskip\noindent{\small\bfseries $r=4,\ n=13$,\ cycle from $(4,4)$,\ 120 visits}\par\nobreak
+{\small\ttfamily\noindent\begin{tabular}{@{}l@{}}
+25252525 75225252 57542752 25257542 75427522 57542754 27542752 57245724 57245725\\
+25724572 45724572 52572457 24572525 25724572 5252525\\
+\end{tabular}\par}\end{samepage}
+
+\paragraph{An endpoint check.}
+The first list, for $10\times12$, illustrates the boundary issue in
+Section~\ref{sec:slots}. Refer to squares by visit number
+in that list, inserting two squares by coordinates.
+The order
+\[
+ 31,30,\ldots,8,\ (1,1),\ 2,7,6,5,4,\ (0,0),\ 32,33,\ldots,96
+\]
+is another path of 96 visits. It starts at $(7,7)=V_{0,4}$
+in family 0, a boundary site. It has the same entries into
+the inner square, from $(4,1)$ to $(1,5)$ and $(7,5)$ to
+$(4,9)$ when read from outside to inside. This is why the
+count in~\eqref{eq:four} uses only the interior sites.
+
+\newpage
+\section*{Concluding remarks}
+For fixed $r$ a longest path eventually covers the fraction
+$2(r+1)/(3r+1)$ of the board. A longest cycle falls short of
+this by $2/(Hn)$ whenever $n>H$.
+
+On the square, reversing a longest path gives either starting
+colour for odd $r$. For even $r$ every longest path starts at odd
+sum by Section~\ref{sec:scount}. If only the starting colour
+is prescribed, an even-sum start costs exactly one visit.
+Deleting the first square suffices. On $13\times13$ the
+odd-sum square $(4,1)$ cannot start a longest path, since
+it lies outside the corners.
+
+At $D=2$ we do not classify all possible direct jumps.
+On $13\times15$ a direct jump at length $B$ cannot use
+column zero. In the second list of Appendix~\ref{sec:words},
+$(9,0)\to(5,5)$ at visits 9 and 10 is an ordinary move.
+The direct jump $(4,8)\to(8,13)$ leaves at visit 76.
+
+\section*{Verification}
+Lean~4.36.0 verifies Theorems~\ref{thm:main} and~\ref{thm:order}
+(\path{Statement.lean}, proofs in \path{formal/}).
+\path{Thin.uniform} gives both maxima in either orientation.
+\path{Thin.split_lengths} forces a unique direct jump and
+its departure visit at length $B$. For $D\ge3$, \mbox{\texttt{Thin.rectangle\_positions}}
+gives the ordered jump criterion. From the same proofs,
+\path{Compare.all} recovers the table and this criterion on
+$H$ rows using absolute coordinate differences.
+
+On the square, \path{Thin.many_squares} proves
+Corollary~\ref{cor:sets}, and \path{Thin.Square.start_even}
+gives the cost of an even-sum start for even $r$.
+For the strip blocks, \path{formal/OddBlock.lean} constructs
+the odd sweep and \path{formal/Blocks.lean} extends it to
+even widths. Some constructions differ. For the single path in
+Section~\ref{sec:diamond}, \path{formal/Concentric.lean}
+uses a reversed and rotated spanning path.
+
+We compared all thirteen printed walks with
+\path{checks/paths.txt} and \path{checks/squares.txt}.
+The first six also match the witnesses in \path{Thin.bonus}
+visit for visit. Run \mbox{\texttt{python3 checks/check.py}}
+and \mbox{\texttt{python3 checks/squarecheck.py}} on the data files
+to test both directions, cycle closure, jump positions and corner switches.
+
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/consecutive-leaper-paths-v1.0.0}
+\par\smallskip\noindent{\small\hfill\ttfamily\href{\releaseurl}{\releaseurl}\hfill\null\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+Gemini Neon reviewed the mathematics and presentation.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

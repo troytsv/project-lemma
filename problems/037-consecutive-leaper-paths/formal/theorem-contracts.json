@@ -1,0 +1,424 @@
+{
+  "imports": [
+    "Density",
+    "Nineteen",
+    "BoardSpec",
+    "Contacts",
+    "Incidence",
+    "Regression",
+    "Compare",
+    "Wrap",
+    "Uniform",
+    "Families",
+    "Joint",
+    "Starting",
+    "FullSpec",
+    "Expected",
+    "CompareAll",
+    "Adverse",
+    "BoundaryPath",
+    "CheckBoard"
+  ],
+  "claims": [
+    {
+      "id": "path-cover",
+      "theorem": "Thin.open_bound",
+      "type": "∀ {r n m : ℕ}, 3 ≤ r → 0 < n → ExternalSpec.hasPath r n m → m ≤ 2 * (r + 1) * n"
+    },
+    {
+      "id": "cycle-cover",
+      "theorem": "Thin.closed_bound",
+      "type": "∀ {r n m : ℕ}, 3 ≤ r → 0 < n → ExternalSpec.hasCycle r n m → m + 2 ≤ 2 * (r + 1) * n"
+    },
+    {
+      "id": "all-multiples",
+      "theorem": "Thin.exact_multiples",
+      "type": "∀ {r n : ℕ}, 3 ≤ r → ∀ q : ℕ, 0 < q → n = (4 * r + 2) * q →\n    (ExternalSpec.hasPath r n (2 * (r + 1) * n) ∧\n      ∀ m : ℕ, ExternalSpec.hasPath r n m → m ≤ 2 * (r + 1) * n) ∧\n    (ExternalSpec.hasCycle r n (2 * (r + 1) * n - 2) ∧\n      ∀ m : ℕ, ExternalSpec.hasCycle r n m → m + 2 ≤ 2 * (r + 1) * n)"
+    },
+    {
+      "id": "central-jump",
+      "theorem": "Thin.prescribed",
+      "type": "∀ {r n : ℕ}, 3 ≤ r → ∀ q : ℕ, 0 < q → n = (4 * r + 2) * q →\n    ∀ x y : ExternalSpec.Cell r n, (r ≤ x.1.val ∧ x.1.val ≤ 2 * r) →\n      (r ≤ y.1.val ∧ y.1.val ≤ 2 * r) → ExternalSpec.move x y →\n      ∃ f : Fin (2 * (r + 1) * n) → ExternalSpec.Cell r n, ExternalSpec.IsPath f ∧\n        ∃ i k : Fin (2 * (r + 1) * n), i.val + 1 = (r + 1) * n ∧\n          k.val = i.val + 1 ∧ f i = x ∧ f k = y"
+    },
+    {
+      "id": "both-densities",
+      "theorem": "Thin.densities",
+      "type": "∀ r : ℕ, 3 ≤ r →\n    Filter.Tendsto (ExternalSpec.fraction ExternalSpec.hasPath r) Filter.atTop (nhds (ExternalSpec.target r)) ∧\n    Filter.Tendsto (ExternalSpec.fraction ExternalSpec.hasCycle r) Filter.atTop (nhds (ExternalSpec.target r))"
+    },
+    {
+      "id": "path-axes",
+      "theorem": "Thin.open_flip",
+      "type": "∀ {r h w m : ℕ}, ExternalSpec.trail r h w m ↔ ExternalSpec.trail r w h m"
+    },
+    {
+      "id": "ring-axes",
+      "theorem": "Thin.closed_flip",
+      "type": "∀ {r h w m : ℕ}, ExternalSpec.circuit r h w m ↔ ExternalSpec.circuit r w h m"
+    },
+    {
+      "id": "width-error",
+      "theorem": "Thin.length_bounds",
+      "type": "∀ {r n : ℕ}, 3 ≤ r → 4*r+2 ≤ n →\n    ExternalSpec.hasPath r n (ExternalSpec.maxAt ExternalSpec.hasPath r n) ∧ ExternalSpec.hasCycle r n (ExternalSpec.maxAt ExternalSpec.hasCycle r n) ∧\n    ExternalSpec.maxAt ExternalSpec.hasPath r n ≤ 2*(r+1)*n ∧ ExternalSpec.maxAt ExternalSpec.hasCycle r n + 2 ≤ 2*(r+1)*n ∧\n    2*(r+1)*n ≤ ExternalSpec.maxAt ExternalSpec.hasPath r n + 2*(r+1)*(n%(4*r+2)) ∧\n    2*(r+1)*n ≤ ExternalSpec.maxAt ExternalSpec.hasCycle r n + 2*(r+1)*(n%(4*r+2)) + 2"
+    },
+    {
+      "id": "path-equality",
+      "theorem": "Thin.open_shape",
+      "type": "∀ {r n m : ℕ} {f : Fin m → ExternalSpec.Cell r n}, 3≤r → 0<n → ExternalSpec.IsPath f → m=2*(r+1)*n →\n    (∀ z, ExternalSpec.marked r (ExternalSpec.xyz z) → ∃ i, f i=z) ∧\n    (∀ i : Fin m, i.val=0 ∨ i.val+1=m → ¬ExternalSpec.marked r (ExternalSpec.xyz (f i))) ∧\n    ∃ i : Fin m, i.val+1<m ∧ ∀ j, ExternalSpec.within f j ↔ j=i"
+    },
+    {
+      "id": "cycle-equality",
+      "theorem": "Thin.closed_shape",
+      "type": "∀ {r n m : ℕ} {f : Fin m → ExternalSpec.Cell r n}, 3≤r → 0<n → ExternalSpec.IsPath f → ExternalSpec.closing f →\n    m+2=2*(r+1)*n → (∀ z, ExternalSpec.marked r (ExternalSpec.xyz z) → ∃ i, f i=z) ∧\n    ∃ i j : Fin m, i≠j ∧ ∀ k, ExternalSpec.within f k ↔ k=i ∨ k=j"
+    },
+    {
+      "id": "path-pieces",
+      "theorem": "Thin.split_lengths",
+      "type": "∀ {r n m : ℕ} {f : Fin m → ExternalSpec.Cell r n}, 3≤r → 0<n → ExternalSpec.IsPath f → m=2*(r+1)*n →\n    ∃ i : Fin m, i.val+1<m ∧ (∀ j, ExternalSpec.within f j ↔ j=i) ∧\n    (∀ j, ExternalSpec.marked r (ExternalSpec.xyz (f j)) ↔\n      ((j.val≤i.val ∧ j.val%2=1) ∨ (i.val<j.val ∧ j.val%2=0))) ∧\n    i.val+1=ExternalSpec.piece r n (ExternalSpec.col r (ExternalSpec.xyz (f i))) ∧\n    m-(i.val+1)=ExternalSpec.piece r n (ExternalSpec.col r (ExternalSpec.xyz (f (ExternalSpec.next i))))"
+    },
+    {
+      "id": "repeat-at-contacts",
+      "theorem": "Thin.extend",
+      "type": "∀ {r n m t : ℕ} {c : Bool} {f : Fin m → ExternalSpec.Cell r n} {u v s z : ExternalSpec.Square},\n    3≤r → ExternalSpec.IsPath f → (c=true → ExternalSpec.closing f) →\n    ExternalSpec.contact r 0 u v → ExternalSpec.listed c f u v → ExternalSpec.contact r 1 s z → ExternalSpec.listed c f s z →\n    ∀ q : ℕ, t=(4*r+2)*q →\n    ∃ g : Fin (m+2*(r+1)*t) → ExternalSpec.Cell r (n+t), ExternalSpec.IsPath g ∧ (c=true → ExternalSpec.closing g) ∧\n      ExternalSpec.subsequence c t f g ∧\n      (∀ x, (∃ i, ExternalSpec.xyz (g i)=ExternalSpec.moved t x) ↔ (∃ i, ExternalSpec.xyz (f i)=x)) ∧\n      (∀ x : ExternalSpec.Square, x.2<t → ExternalSpec.marked r x → ∃ i, ExternalSpec.xyz (g i)=x) ∧\n      (∀ a b, ExternalSpec.listed c f a b → ¬ExternalSpec.pair u v a b → ¬ExternalSpec.pair s z a b →\n        ExternalSpec.listed c g (ExternalSpec.moved t a) (ExternalSpec.moved t b)) ∧\n      ExternalSpec.listed c g u v ∧ ExternalSpec.listed c g s z"
+    },
+    {
+      "id": "seed-transfer",
+      "theorem": "Thin.from_seed",
+      "type": "∀ {r n t : ℕ}, 3≤r → r+1<n → ExternalSpec.eachFamily r n → ExternalSpec.closedInput r n →\n    ∀ q : ℕ, t=(4*r+2)*q → ExternalSpec.solve r (n+t)"
+    },
+    {
+      "id": "finite-window",
+      "theorem": "Thin.window",
+      "type": "∀ {r n : ℕ}, 3≤r →\n    (∀ b, 4*r+2<b → b<8*r+4 → ExternalSpec.eachFamily r b ∧ ExternalSpec.closedInput r b) →\n    4*r+2≤n → ExternalSpec.solve r n"
+    },
+    {
+      "id": "odd-inputs",
+      "theorem": "Nineteen.seeds",
+      "type": "ExternalSpec.eachFamily 4 19 ∧ ExternalSpec.closedInput 4 19"
+    },
+    {
+      "id": "odd-progression",
+      "theorem": "Nineteen.odd_width",
+      "type": "∀ q : ℕ, ExternalSpec.solve 4 (19+18*q)"
+    },
+    {
+      "id": "switch",
+      "theorem": "Thin.Trace.switch",
+      "type": "∀ {V : Type} {A B : Thin.Trace V} {a b c d : V},\n  3≤A.n → 3≤B.n → A.Apart B → A.Edge a b → B.Edge c d →\n  ∃ C, Thin.Trace.Swap A B C a b c d"
+    },
+    {
+      "id": "two-step",
+      "theorem": "Thin.Trace.weave",
+      "type": "∀ {V : Type} {A B : Thin.Trace V} {a b c d e f g h : V},\n  A.Apart B → (A.Edge a e ∧ A.Edge b e ∧ a≠b) → (B.Edge c f ∧ B.Edge d f ∧ c≠d) →\n  (∀ x, x=g ∨ x=h → (A.Has x → x=e) ∧ (B.Has x → x=f)) →\n  g≠h → ∃ C, Thin.Trace.Weave A B C a e b c f d g h"
+    },
+    {
+      "id": "splice-list",
+      "theorem": "Thin.Trace.attach",
+      "type": "∀ {V : Type} {A B : Thin.Trace V} {c : Bool} {u v x y : V} {R : V → V → Prop},\n  (∀ ⦃u v⦄, R u v → R v u) → (∀ ⦃z w⦄, A.Bond c z w → R z w) →\n  (∀ ⦃z w⦄, B.Edge z w → R z w) → A.Apart B → A.Bond c u v → B.Edge x y →\n  R u x → R v y → ∃ C, Thin.Trace.Added c R A B C u v x y"
+    },
+    {
+      "id": "all-layers",
+      "theorem": "Thin.panel",
+      "type": "∀ {r a k : ℕ}, 3≤r → a<2 → k<r → ∃ C, Thin.Panel r a k C"
+    },
+    {
+      "id": "one-family",
+      "theorem": "Thin.Front.grow",
+      "type": "∀ {r n a : ℕ} {P : Thin.Trace (ℕ × ℕ)}, Thin.Front r n a P → 3≤r → a<2 →\n  ∀ q : ℕ, ∃ C, Thin.Front r (n+(4*r+2)*q) a C ∧ C.n=P.n+(r+1)*((4*r+2)*q)"
+    },
+    {
+      "id": "open-contact",
+      "theorem": "ContactTest.add_path",
+      "type": "∃ g : Fin 233 → ExternalSpec.Cell 3 41, ExternalSpec.IsPath g ∧ g 0=(2,31) ∧ g 232=(3,28) ∧\n  ExternalSpec.listed false g (3,0) (7,3) ∧ ExternalSpec.listed false g (6,0) (2,3)"
+    },
+    {
+      "id": "wrap-contact",
+      "theorem": "ContactTest.add_cycle",
+      "type": "∃ g : Fin 238 → ExternalSpec.Cell 3 41, ExternalSpec.IsPath g ∧ ExternalSpec.closing g ∧\n  ExternalSpec.listed true g (3,0) (7,3) ∧ ExternalSpec.listed true g (6,0) (2,3)"
+    },
+    {
+      "id": "reject-repeat",
+      "theorem": "ContactTest.repeat_rejected",
+      "type": "(∀ i j : Fin 15, j.val=i.val+1 → ExternalSpec.move (r:=3) (ContactTest.repeated i) (ContactTest.repeated j)) ∧\n  ¬ ExternalSpec.IsPath (r:=3) ContactTest.repeated"
+    },
+    {
+      "id": "switch-iff",
+      "theorem": "Incidence.switch_iff",
+      "type": "∀ {V : Type} (A B C : Thin.Trace V) (a b c d : V), Thin.Trace.Swap A B C a b c d ↔ Incidence.switched A B C a b c d"
+    },
+    {
+      "id": "two-step-iff",
+      "theorem": "Incidence.weave_iff",
+      "type": "∀ {V : Type} (A B C : Thin.Trace V) (a e b c f d g h : V), Thin.Trace.Weave A B C a e b c f d g h ↔ Incidence.reconnected A B C a e b c f d g h"
+    },
+    {
+      "id": "tile-iff",
+      "theorem": "Incidence.panel_iff",
+      "type": "∀ (r a k : ℕ) (C : Thin.Trace (ℕ × ℕ)), Thin.Panel r a k C ↔ Incidence.boardTile r a k C"
+    },
+    {
+      "id": "two-orders",
+      "theorem": "OddTest.opposite",
+      "type": "(∃ f : Fin 190 → ExternalSpec.Cell 4 19, ExternalSpec.IsPath f ∧ f 93=(4,9) ∧ f 94=(8,4)) ∧\n(∃ g : Fin 190 → ExternalSpec.Cell 4 19, ExternalSpec.IsPath g ∧ g 95=(8,4) ∧ g 96=(4,9))"
+    },
+    {
+      "id": "bad-cell",
+      "theorem": "OddTest.failed_input",
+      "type": "Nineteen.firstIndex (Nineteen.first 0)=0 ∧ Nineteen.firstIndex (OddTest.changed 0)≠0 ∧\nExternalSpec.IsPath (r:=4) Nineteen.first ∧ ¬ ExternalSpec.IsPath (r:=4) OddTest.changed"
+    },
+    {
+      "id": "extra-column",
+      "theorem": "Thin.Plus.single",
+      "type": "∀ {r : ℕ}, 3≤r → ExternalSpec.eachFamily r (4*r+3) ∧ ExternalSpec.closedInput r (4*r+3)"
+    },
+    {
+      "id": "outer-window",
+      "theorem": "Thin.Wide.arc",
+      "type": "∀ {r n : ℕ}, 3≤r → 4*r+4≤n → n<8*r+4 → ExternalSpec.eachFamily r n ∧ ExternalSpec.closedInput r n"
+    },
+    {
+      "id": "full-window",
+      "theorem": "Thin.complete_seeds",
+      "type": "∀ {r n : ℕ}, 3≤r → 4*r+2<n → n<8*r+4 → ExternalSpec.eachFamily r n ∧ ExternalSpec.closedInput r n"
+    },
+    {
+      "id": "all-wide",
+      "theorem": "Thin.all_wide",
+      "type": "∀ {r n : ℕ}, 3≤r → 4*r+2≤n → ExternalSpec.solve r n"
+    },
+    {
+      "id": "jump-iff",
+      "theorem": "Thin.wide_positions",
+      "type": "∀ {r n : ℕ}, 3≤r → 4*r+2≤n → ∀ x y : ExternalSpec.Cell r n,\n  ExternalSpec.marked r (ExternalSpec.xyz x) → ExternalSpec.marked r (ExternalSpec.xyz y) → ∀ k : ℕ,\n  (∃ f : Fin (2*(r+1)*n) → ExternalSpec.Cell r n, ExternalSpec.IsPath f ∧\n    ∃ i j, i.val+1=k ∧ j.val=k ∧ f i=x ∧ f j=y) ↔\n  ((x.1.val=r ∧ y.1.val=2*r) ∨ (x.1.val=2*r ∧ y.1.val=r)) ∧\n  ExternalSpec.gap x.2.val y.2.val (r+1) ∧ k=ExternalSpec.piece r n (ExternalSpec.col r (ExternalSpec.xyz x))"
+    },
+    {
+      "id": "distance",
+      "theorem": "Compare.step",
+      "type": "∀ {r n : ℕ} {x y : Absolute.Cell r n}, Absolute.Adjacent x y ↔ ExternalSpec.move x y"
+    },
+    {
+      "id": "absolute",
+      "theorem": "Compare.wide",
+      "type": "∀ r n : ℕ, 3≤r → 4*r+2≤n → Absolute.PathMaximum r n ∧ Absolute.CycleMaximum r n ∧ Absolute.MiddlePositions r n"
+    },
+    {
+      "id": "rounding",
+      "theorem": "Compare.reversal",
+      "type": "Absolute.Occurs (r:=4) (n:=19) (4,0) (8,5) 96 ∧\n  ¬ Absolute.Occurs (r:=4) (n:=19) (8,5) (4,0) 96 ∧\n  Absolute.Occurs (r:=4) (n:=19) (8,5) (4,0) 94 ∧\n  ¬ Absolute.Occurs (r:=4) (n:=19) (4,0) (8,5) 95"
+    },
+    {
+      "id": "closure",
+      "theorem": "Wrap.close_test",
+      "type": "(ExternalSpec.IsPath (r:=3) Wrap.good ∧ ExternalSpec.closing (r:=3) Wrap.good) ∧\n  (ExternalSpec.IsPath (r:=3) Wrap.other ∧ ¬ ExternalSpec.closing (r:=3) Wrap.other) ∧\n  Wrap.other 0=(3,2) ∧ Wrap.other 117=(6,14) ∧\n  ExternalSpec.listed (r:=3) false Wrap.other (5,0) (1,3) ∧\n  ExternalSpec.listed (r:=3) false Wrap.other (4,0) (8,3)"
+    },
+    {
+      "id": "edge-detour",
+      "theorem": "Thin.Trace.detour",
+      "type": "∀ {V : Type} {A : Thin.Trace V} {u v b c : V},\n  3≤A.n → Incidence.side A u v → ¬ Incidence.visit A b → ¬ Incidence.visit A c → b≠c →\n  ∃ B, Thin.Trace.Detour A B u v b c"
+    },
+    {
+      "id": "trace-ring",
+      "theorem": "Thin.ordered_ring",
+      "type": "∀ {V : Type} (D : V → Prop) (E : V → V → Prop),\n  (∃ x, D x) →\n  (∃ N : ℕ, ∀ f : ℕ → V, (∀ i, i<N → D (f i)) → ∃ i j, i<j ∧ j<N ∧ f i=f j) →\n  (∀ ⦃x y⦄, E x y → E y x) → (∀ ⦃x y⦄, E x y → D x) → (∀ ⦃x⦄, ¬ E x x) →\n  (∀ ⦃x⦄, D x → ∃ y z, y≠z ∧ ∀ u, E x u ↔ u=y ∨ u=z) →\n  (∀ P : V → Prop, (∀ ⦃x y⦄, E x y → (P x ↔ P y)) → ∀ ⦃x y⦄, D x → D y → (P x ↔ P y)) →\n  ∃ A : Thin.Trace V, 3≤A.n ∧ (∀ x, Incidence.visit A x ↔ D x) ∧\n    (∀ x y, Incidence.side A x y ↔ E x y)"
+    },
+    {
+      "id": "narrow-window",
+      "theorem": "Thin.corridor",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+4≤n → n≤4*r+1 → ExternalSpec.eachFamily r n ∧ ExternalSpec.closedInput r n"
+    },
+    {
+      "id": "three-extra",
+      "theorem": "Thin.rectangle",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+4≤n → ExternalSpec.solve r n"
+    },
+    {
+      "id": "middle-orders",
+      "theorem": "Thin.rectangle_positions",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+4≤n → ∀ x y : ExternalSpec.Cell r n,\n  ExternalSpec.marked r (ExternalSpec.xyz x) → ExternalSpec.marked r (ExternalSpec.xyz y) → ∀ k : ℕ,\n  (∃ f : Fin (2*(r+1)*n) → ExternalSpec.Cell r n, ExternalSpec.IsPath f ∧\n    ∃ i j, i.val+1=k ∧ j.val=k ∧ f i=x ∧ f j=y) ↔\n  ((x.1.val=r ∧ y.1.val=2*r) ∨ (x.1.val=2*r ∧ y.1.val=r)) ∧\n  ExternalSpec.gap x.2.val y.2.val (r+1) ∧ k=ExternalSpec.piece r n (ExternalSpec.col r (ExternalSpec.xyz x))"
+    },
+    {
+      "id": "plus-one",
+      "theorem": "Thin.Cord.plus_one",
+      "type": "∀ {r n : ℕ}, 3≤r → n=3*r+2 → ExternalSpec.hasCycle r n (2*(r+1)*n-2)"
+    },
+    {
+      "id": "plus-two",
+      "theorem": "Thin.Cord.plus_two",
+      "type": "∀ {r n : ℕ}, 3≤r → n=3*r+3 → ExternalSpec.hasCycle r n (2*(r+1)*n-2)"
+    },
+    {
+      "id": "miss-one",
+      "theorem": "Thin.miss_one",
+      "type": "∀ {r n m : ℕ} {f : Fin m → ExternalSpec.Cell r n}, 3≤r → n=3*r+2 → ExternalSpec.IsPath f → m≤2*(r+1)*n-1"
+    },
+    {
+      "id": "only-six",
+      "theorem": "Thin.require_six",
+      "type": "∀ {r n m : ℕ} {f : Fin m → ExternalSpec.Cell r n}, 3≤r → n=3*r+3 → ExternalSpec.IsPath f → m=2*(r+1)*n → r=3 ∨ r=4 ∨ r=5 ∨ r=6 ∨ r=8 ∨ r=10"
+    },
+    {
+      "id": "six-attain",
+      "theorem": "Thin.bonus",
+      "type": "∀ {r : ℕ}, (r=3 ∨ r=4 ∨ r=5 ∨ r=6 ∨ r=8 ∨ r=10) → ExternalSpec.hasPath r (3*r+3) (2*(r+1)*(3*r+3))"
+    },
+    {
+      "id": "outer-column",
+      "theorem": "Thin.outer_required",
+      "type": "∀ {r n m : ℕ} {f : Fin m → ExternalSpec.Cell r n}, 3≤r → n=3*r+3 → r%2=0 →\n    ExternalSpec.IsPath f → m=2*(r+1)*n → ∀ k : Fin m, ExternalSpec.within f k →\n    ∃ i, (i=k ∨ i=ExternalSpec.next k) ∧ (f i).2.val%2=1 ∧\n      ((f i).2.val≤r ∨ 2*r+2≤(f i).2.val)"
+    },
+    {
+      "id": "omitted-start",
+      "theorem": "Thin.cycle_gain_from",
+      "type": "∀ {r n m : ℕ} {f : Fin m → ExternalSpec.Cell r n}, 3≤r → 3*r+1≤n → ExternalSpec.IsPath f → ExternalSpec.closing f →\n    m+2=2*(r+1)*n → ∀ x : ExternalSpec.Cell r n, (∀ i, f i≠x) →\n    ∃ g : Fin (m+1) → ExternalSpec.Cell r n, ExternalSpec.IsPath g ∧ g 0=x ∧\n      ∀ v, (∃ j, g j=v) ↔ v=x ∨ ∃ i, f i=v"
+    },
+    {
+      "id": "paired-entries",
+      "theorem": "Thin.Crown.Layer.cost",
+      "type": "∀ {h : Int} {A : (Bool × Bool) → Prop} {E : Thin.Crown.Graph}, Thin.Crown.Layer h A E → 1≤h → h≤2*Thin.Crown.count A"
+    },
+    {
+      "id": "rectangles",
+      "theorem": "Thin.nonsquare",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+1<n → ExternalSpec.tableAt r (3*r+1) n (ExternalSpec.nonsquarePath r n) (2*(r+1)*n-2)"
+    },
+    {
+      "id": "pointwise",
+      "theorem": "Thin.full_width",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+1≤n → (ExternalSpec.hasPath r n (2*(r+1)*n) ↔ ExternalSpec.cutoff r≤n)"
+    },
+    {
+      "id": "pointwise-cycle",
+      "theorem": "Thin.cycle_threshold",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+1≤n → (ExternalSpec.hasCycle r n (2*(r+1)*n-2) ↔ 3*r+2≤n)"
+    },
+    {
+      "id": "all-following",
+      "theorem": "Thin.eventual_full",
+      "type": "∀ {r : ℕ}, 3≤r → ∀ {w : ℕ}, (∀ n, w≤n → ExternalSpec.hasPath r n (2*(r+1)*n)) ↔ ExternalSpec.cutoff r≤w"
+    },
+    {
+      "id": "all-following-cycle",
+      "theorem": "Thin.eventual_cycle",
+      "type": "∀ {r : ℕ}, 3≤r → ∀ {w : ℕ}, (∀ n, w≤n → ExternalSpec.hasCycle r n (2*(r+1)*n-2)) ↔ 3*r+2≤w"
+    },
+    {
+      "id": "both-orientations",
+      "theorem": "Thin.uniform",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+1≤n →\n  ExternalSpec.tableAt r (3*r+1) n (Expected.pathAnswer r n) (Expected.cycleAnswer r n) ∧\n  ExternalSpec.tableAt r n (3*r+1) (Expected.pathAnswer r n) (Expected.cycleAnswer r n)"
+    },
+    {
+      "id": "absolute-table",
+      "theorem": "Compare.all",
+      "type": "∀ r n : ℕ, 3 ≤ r → 3*r+1 ≤ n →\n (∃ v : Fin (Expected.pathAnswer r n) → Absolute.Cell r n, Absolute.Path v) ∧\n (∀ (m : ℕ) (v : Fin m → Absolute.Cell r n), Absolute.Path v → m ≤ Expected.pathAnswer r n) ∧\n (∃ v : Fin (Expected.cycleAnswer r n) → Absolute.Cell r n, Absolute.Cycle v) ∧\n (∀ (m : ℕ) (v : Fin m → Absolute.Cell r n), Absolute.Cycle v → m ≤ Expected.cycleAnswer r n) ∧\n (3*r+4 ≤ n → Absolute.MiddlePositions r n)"
+    },
+    {
+      "id": "starting-colour",
+      "theorem": "Thin.starting_color",
+      "type": "∀ {r n a : ℕ}, 3≤r → 3*r+1≤n → a<2 → ExternalSpec.largest (ExternalSpec.shadeStart r n a)\n (if n=3*r+1 ∧ r%2=0 ∧ a=0 then Expected.pathAnswer r n-1 else Expected.pathAnswer r n)"
+    },
+    {
+      "id": "two-colours",
+      "theorem": "Thin.choose_start",
+      "type": "∀ {r n a : ℕ}, 3≤r → 3*r+1<n → a<2 → ExternalSpec.shadeStart r n a (2*(r+1)*n-1)"
+    },
+    {
+      "id": "joint-counts",
+      "theorem": "Thin.lengths",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+1≤n → ExternalSpec.maxAt ExternalSpec.hasPath r n=Expected.pathAnswer r n ∧ ExternalSpec.maxAt ExternalSpec.hasCycle r n=Expected.cycleAnswer r n"
+    },
+    {
+      "id": "uniform-error",
+      "theorem": "Thin.uniform_bounds",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+1≤n →\n 2*(r+1)*n ≤ ExternalSpec.maxAt ExternalSpec.hasCycle r n + (2*r+2) ∧\n ExternalSpec.maxAt ExternalSpec.hasCycle r n + 1 ≤ ExternalSpec.maxAt ExternalSpec.hasPath r n ∧\n ExternalSpec.maxAt ExternalSpec.hasPath r n ≤ 2*(r+1)*n"
+    },
+    {
+      "id": "mixed-estimate",
+      "theorem": "Thin.joint_estimate",
+      "type": "∀ {r n : ℕ}, 3≤r → 3*r+1≤n → ∀ v : ℕ, (v=ExternalSpec.maxAt ExternalSpec.hasPath r n ∨ v=ExternalSpec.maxAt ExternalSpec.hasCycle r n) →\n 2*((3*r+1)*n) < 3*v ∧ 3*v ≤ 2*((3*r+1)*n)+4*n"
+    },
+    {
+      "id": "mixed-limit",
+      "theorem": "Thin.pairwise_density",
+      "type": "∀ {u w f : ℕ → ℕ}, Filter.Tendsto u Filter.atTop Filter.atTop →\n    (∀ᶠ i in Filter.atTop, 3*u i+1≤w i) →\n    (∀ i, f i=ExternalSpec.maxAt ExternalSpec.hasPath (u i) (w i) ∨ f i=ExternalSpec.maxAt ExternalSpec.hasCycle (u i) (w i)) →\n    Filter.Tendsto (fun i => (f i : ℝ)/↑((3*u i+1)*w i)) Filter.atTop (nhds (2/3))"
+    },
+    {
+      "id": "squares",
+      "theorem": "Thin.Gem.exact_square",
+      "type": "∀ {r : ℕ}, 3≤r → ExternalSpec.tableAt r (3*r+1) (3*r+1)\n (if r%2=1 then 2*(r+1)*(3*r+1)-(r+1)+2 else 2*(r+1)*(3*r+1)-(2*r+2)+3)\n (if r%2=1 then 2*(r+1)*(3*r+1)-(r+1)+0 else 2*(r+1)*(3*r+1)-(2*r+2)+0)"
+    },
+    {
+      "id": "endpoints",
+      "theorem": "Thin.Square.forced_ends",
+      "type": "∀ {r m : ℕ} {f : Fin m → ExternalSpec.board r}, 3≤r → ExternalSpec.IsPath f → m=Expected.pathAnswer r (3*r+1) →\n    ∀ i : Fin m, i.val=0 ∨ i.val+1=m →\n      ¬ExternalSpec.strip r (f i).1.val ∧ ¬ExternalSpec.strip r (f i).2.val ∧ (r%2=0 → ExternalSpec.toneOf (f i)=1)"
+    },
+    {
+      "id": "occupied",
+      "theorem": "CheckBoard.essential",
+      "type": "∀ {r m : ℕ} {f : Fin m → Absolute.Cell r (3*r+1)} {c : Bool}, 3≤r → Absolute.Path f → (c=true → Absolute.Cycle f) →\n m=(if c then Expected.cycleAnswer r (3*r+1) else Expected.pathAnswer r (3*r+1)) →\n ∀ x : Absolute.Cell r (3*r+1), Absolute.Middle x ∨ (r≤x.2.val ∧ x.2.val≤2*r) →\n (r%2=0 → (x.1.val+x.2.val)%2=1) → ∃ i : Fin m, (c=true ∨ (i.val≠0 ∧ i.val+1<m)) ∧ f i=x"
+    },
+    {
+      "id": "many-sets",
+      "theorem": "Thin.many_squares",
+      "type": "∀ {r : ℕ}, 3≤r →\n    ExternalSpec.squareChoice r false (Expected.pathAnswer r (3*r+1)) ∧\n    ExternalSpec.squareChoice r true (Expected.cycleAnswer r (3*r+1))"
+    },
+    {
+      "id": "even-start-loss",
+      "theorem": "Thin.Square.start_even",
+      "type": "∀ {r : ℕ}, 3≤r → r%2=0 → ExternalSpec.largest (ExternalSpec.shadeStart r (3*r+1) 0) (Expected.pathAnswer r (3*r+1)-1)"
+    },
+    {
+      "id": "via-corner",
+      "theorem": "Thin.Square.corner_diagonal",
+      "type": "∀ {r : ℕ} {u v w : ExternalSpec.board r}, 3≤r → ¬ExternalSpec.cover v → ExternalSpec.move u v → ExternalSpec.move v w → u≠w →\n (ExternalSpec.strip r u.1.val ∧ ExternalSpec.strip r u.2.val) ∧ (ExternalSpec.strip r w.1.val ∧ ExternalSpec.strip r w.2.val) ∧\n ExternalSpec.gap u.1.val w.1.val 1 ∧ ExternalSpec.gap u.2.val w.2.val 1"
+    },
+    {
+      "id": "absolute-obstruction",
+      "theorem": "Adverse.too_early",
+      "type": "Absolute.PathMaximum 4 15 ∧ Absolute.Adjacent (r:=4) (n:=15) (4,0) (8,5) ∧\n ∀ k, ¬ Absolute.Occurs (r:=4) (n:=15) (4,0) (8,5) k"
+    },
+    {
+      "id": "next-widths",
+      "theorem": "Adverse.next_two",
+      "type": "Absolute.Occurs (r:=4) (n:=16) (4,0) (8,5) 80 ∧\n Absolute.Occurs (r:=4) (n:=17) (4,0) (8,5) 86 ∧\n Absolute.Occurs (r:=4) (n:=17) (8,5) (4,0) 84 ∧\n ¬Absolute.Occurs (r:=4) (n:=17) (4,0) (8,5) 84"
+    },
+    {
+      "id": "changed-junction",
+      "theorem": "Adverse.same_edges",
+      "type": "Absolute.Cycle (r:=3) Thin.Junction13.first ∧\n (∀ i, Absolute.Adjacent (Adverse.changed i) (Adverse.changed (ExternalSpec.next i))) ∧\n Thin.Junction13.firstIndex (Adverse.changed 4)=2 ∧ Adverse.changed 2=Adverse.changed 4 ∧ ¬Absolute.Path Adverse.changed"
+    },
+    {
+      "id": "legal-switches",
+      "theorem": "Adverse.auxiliary",
+      "type": "(Adverse.via (4,7) (5,8) (1,11) ∧ Adverse.via (4,1) (5,0) (8,4) ∧\n Adverse.via (4,11) (5,12) (8,8) ∧ Adverse.via (4,5) (5,4) (1,1)) ∧\n (Adverse.via (5,7) (4,8) (8,11) ∧ Adverse.via (5,1) (4,0) (1,4) ∧\n Adverse.via (5,11) (4,12) (1,8) ∧ Adverse.via (5,5) (4,4) (8,1)) ∧\n ∀ p : Absolute.Cell 3 13,\n (Adverse.via (4,9) (5,10) p ↔ p=(8,6)) ∧ (Adverse.via (4,3) (5,2) p ↔ p=(8,6)) ∧\n (Adverse.via (5,9) (4,10) p ↔ p=(1,6)) ∧ (Adverse.via (5,3) (4,2) p ↔ p=(1,6))"
+    },
+    {
+      "id": "boundary-site",
+      "theorem": "BoundaryPath.two_paths",
+      "type": "Absolute.Path BoundaryPath.old ∧ Absolute.Path BoundaryPath.changed ∧\n BoundaryPath.old 0=(7,9) ∧ BoundaryPath.changed 0=(7,7) ∧\n BoundaryPath.old 30=(7,7) ∧ BoundaryPath.old 31=(4,3) ∧ BoundaryPath.changed 30=(0,0) ∧ BoundaryPath.changed 31=(4,3) ∧\n BoundaryPath.old 21=(4,1) ∧ BoundaryPath.old 22=(1,5) ∧ BoundaryPath.old 25=(4,9) ∧ BoundaryPath.old 26=(7,5) ∧\n BoundaryPath.changed 4=(7,5) ∧ BoundaryPath.changed 5=(4,9) ∧ BoundaryPath.changed 8=(1,5) ∧ BoundaryPath.changed 9=(4,1)"
+    },
+    {
+      "id": "shared-corners",
+      "theorem": "Adverse.four",
+      "type": "Absolute.Cycle (Adverse.little (7,7)) ∧ Absolute.Path (Adverse.little (1,7)) ∧ ¬ Absolute.Cycle (Adverse.little (1,7))"
+    },
+    {
+      "id": "colour-control",
+      "theorem": "CheckBoard.starts",
+      "type": "ExternalSpec.shadeStart 4 13 1 123 ∧ ExternalSpec.shadeStart 4 13 0 122 ∧\n ¬ExternalSpec.shadeStart 4 13 0 123 ∧ ExternalSpec.shadeStart 4 14 0 139 ∧ ExternalSpec.shadeStart 4 14 1 139 ∧\n ¬∃ f : Fin 123 → Absolute.Cell 4 13, Absolute.Path f ∧ f 0=(4,1)"
+    },
+    {
+      "id": "first-exclusion",
+      "theorem": "CheckBoard.two_more",
+      "type": "(∃ f : Fin 383 → Absolute.Cell 7 24, Absolute.Path f) ∧ (¬∃ f : Fin 384 → Absolute.Cell 7 24, Absolute.Path f) ∧\n (∃ f : Fin 486 → Absolute.Cell 8 27, Absolute.Path f) ∧ (¬∃ f : Fin 487 → Absolute.Cell 8 27, Absolute.Path f)"
+    },
+    {
+      "id": "matched-pair",
+      "theorem": "Thin.Square.match_unique",
+      "type": "∀ {m : ℕ} {V : Type} {e : V → V → Prop} {f : Fin m → V},\n 5≤m → (Function.Injective f ∧ ∀ i j : Fin m, j.val=i.val+1 → e (f i) (f j)) →\n ∀ {i j : Fin m} {x y : V}, Thin.Square.Matches f i x y → Thin.Square.Matches f j x y → i=j"
+    },
+    {
+      "id": "bookkeeping",
+      "theorem": "Thin.Square.charge",
+      "type": "∀ {m : ℕ} {V : Type} {e : V → V → Prop} {f : Fin m → V} {c : Bool}\n {P : V → Prop} {S Q Y : Finset V} {b : V → V},\n 5≤m → (Function.Injective f ∧ ∀ i j : Fin m, j.val=i.val+1 → e (f i) (f j)) →\n (c=true → 3≤m ∧ ∀ i j : Fin m, i.val+1=m → j.val=0 → e (f i) (f j)) →\n (∀ u v w, P v → e u v → e v w → u≠w →\n   v∈S ∨ u∈Q ∨ w∈Q ∨ (u∈Y ∧ w=b u) ∨ (w∈Y ∧ u=b w)) →\n (Thin.Square.used c f P).card ≤ S.card+2*Q.card+Y.card ∧\n ((Thin.Square.used c f P).card = S.card+2*Q.card+Y.card →\n   ∀ v∈S, ∃ i : Fin m, (c=true ∨ (i.val≠0 ∧ i.val+1<m)) ∧ f i=v)"
+    }
+  ]
+}
