@@ -1,6 +1,8 @@
-# From Node Kayles to Chomp on numerical semigroups
+# PSPACE-Hardness of Chomp on Numerical Semigroups
 
 [Paper](paper/paper.pdf) · [Formal statements](Statement.lean) · [Prior work](PRIORITY.md) · [Verification](PUBLICATION.md) · [Citation](CITATION.cff)
+
+Deciding who wins is PSPACE-hard even if the input gives the entire gap table. The reduction also shows why fixing the first move would have left a gap in the proof.
 
 **Can the first player win?** In Node Kayles, choose a vertex and remove it and its neighbours. In Number Chomp, start with a numerical semigroup $S$. Choose a positive member $x$ still present and remove every remaining member of $x+S$. In either game, a player without a move loses. This is the usual convention in which taking zero loses immediately.
 
