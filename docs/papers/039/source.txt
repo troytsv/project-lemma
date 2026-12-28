@@ -1,0 +1,1856 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{039}
+\newcommand{\PLversion}{1.0.0}
+\hypersetup{
+  pdftitle={A Sharp Height Threshold for Cubic Imbalance in Latin Rectangles},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The range of heights admitting a uniform cubic lower bound for total absolute distance error},
+  pdfkeywords={Latin rectangles, imbalance, permutations, spatial balance}}
+\title{A Sharp Height Threshold for Cubic Imbalance\\in Latin Rectangles}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{28 December 2026}
+\newtheorem{proposition}[theorem]{Proposition}
+\makeatletter
+\newcommand{\bincaption}[1]{\par\@makecaption{\fnum@figure}{#1}}
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Lin}{\mathcal L}
+\newcommand{\Prod}{\mathcal P}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each pair of symbols in a Latin rectangle, add their distances
+over all rows. The imbalance is the sum of the absolute deviations of
+these totals from their mean. We prove that the minimum imbalance has
+cubic order in the width, uniformly from height two up to a fixed
+fraction of the width, exactly when that fraction is below
+\(6/\pi^2\), about \(0.608\). At this threshold and at every fixed proportion above
+it and below one, the minimum divided by the cube of the width has
+lower limit zero for either rounding of the height. The two witnesses
+share a height and their widths differ by at most one. Strictly above
+the threshold both admit a power saving. At proportion \(3/4\) we obtain
+subcubic imbalance by changing the ranks and repairing columns in
+an earlier construction whose ranking forces at least cubic imbalance.
+To prescribe heights we count how often one symbol lies between
+two others, delete symbols and repair columns.
+\end{abstract}
+\PLsubjects{Latin rectangles, imbalance, permutations, spatial balance}{05B15, 05D40, 11T24}
+
+\section{The range of heights}\label{sec:range}
+
+Can a Latin rectangle give every pair of symbols nearly the same
+total distance? For \(1\le k\le n\), write \(P_i(x)\) for the position
+of symbol \(x\) in row \(i\) of a \(k\times n\) rectangle. Number symbols
+and positions from \(0\) to \(n-1\). Thus \(P_i\) inverts the displayed row.
+Each \(P_i\) is a permutation and \(P_1(x),\ldots,P_k(x)\) are
+distinct for every \(x\). Following Li and Ganesh~\cite{LiGanesh}, put
+\begin{equation}\label{eq:score}
+ I(P)=\sum_{x<y}\left|
+  \sum_{i=1}^k |P_i(x)-P_i(y)|-\frac{k(n+1)}3\right|,
+ \qquad A(k,n)=\min_P I(P).
+\end{equation}
+Each distance \(j\) occurs \(n-j\) times per row. Hence the expression
+inside the outer absolute value has sum zero over pairs.
+If \(k\) grows proportionally to \(n\), achieving \(I=o(n^3)\) means
+that the average absolute error in a pair's \emph{total} distance is
+\(o(n)\), even though the target total has order \(n^2\).
+
+\begin{theorem}[Uniform threshold]\label{th:cutoff}
+Let \(\tau=6/\pi^2\) and \(a>0\). There are constants \(c_a,C_a>0\)
+such that for all sufficiently large \(n\) and every
+\(2\le k\le\min(n,an)\),
+\[
+             c_a n^3\le A(k,n)\le C_a n^3
+\]
+if and only if \(a<\tau\). The same equivalence holds for the lower
+bound alone. There are Latin rectangles with \(k,n\to\infty\),
+\(k/n<\tau\), \(k/n\to\tau\) and \(I(P)/n^3\to0\).
+\end{theorem}
+
+The witnesses in Theorem~\ref{th:cutoff} may leave a gap of many
+rows below the prescribed height \(\lfloor\tau n\rfloor\).
+Even a gap of one row is significant.
+If a row is deleted, the sum of the imbalances before and after
+deletion is at least the one-row norm~\cite[Proposition 6]{Ferudun},
+\[
+ \sum_{j=1}^{n-1}(n-j)|j-(n+1)/3|
+       = (8/81+o(1))n^3
+\]
+by the triangle inequality in~\eqref{eq:score} and integration of
+\((1-t)|t-1/3|\) on \([0,1]\).
+
+We keep the height fixed and change the width. For \(0<a<1\) set
+\[
+ L_-(a)=\liminf_{n\to\infty}\frac{A(\lfloor an\rfloor,n)}{n^3},
+ \qquad
+ L_+(a)=\liminf_{n\to\infty}\frac{A(\lceil an\rceil,n)}{n^3}.
+\]
+Write \(x_+=\max(x,0)\).
+
+\begin{theorem}[Prescribed heights]\label{th:round}
+For \(0<a<1\) both lower limits are at least \((\tau-a)_+/12\).
+For \(1/2\le a<1\) both are at most \(\frac23(\tau-a)_+\).
+Thus each vanishes exactly for \(\tau\le a<1\).
+
+For every fixed \(\tau\le a<1\) there are common heights \(k_j\)
+and two widths
+\begin{equation}\label{eq:two}
+ t_j=\lfloor k_j/a\rfloor,\qquad s_j=\lceil k_j/a\rceil,\qquad
+ 2\le k_j<t_j\le s_j\le t_j+1,\quad s_j<k_{j+1},
+\end{equation}
+with \(\lfloor a s_j\rfloor=k_j=\lceil a t_j\rceil\).
+Both ratios of height to width tend to \(a\). For each \(j\ge1\)
+and \(n\in\{t_j,s_j\}\) there is a \(k_j\times n\) Latin
+rectangle \(P\) with \(I(P)/n^3\le1/j\).
+If \(a>\tau\), we can also require
+\begin{equation}\label{eq:power}
+ n\left(I(P)/n^3\right)^{256}\le K(a)
+\end{equation}
+with a single \(K(a)>0\) for both sequences.
+\end{theorem}
+
+Bound~\eqref{eq:power} gives \(I(P)=O_a(n^{3-1/256})\) on these
+subsequences. The widths need not coincide. At \(a=\tau\), for
+example, \(k=3\) gives \(t=4\), \(s=5\). Then
+\(\lceil4\tau\rceil=\lfloor5\tau\rfloor=3\), whereas
+\(\lfloor4\tau\rfloor=2\) and \(\lceil5\tau\rceil=4\).
+This illustrates the rounding, independently of the size of the score.
+
+The lower limit over the whole range is
+\[
+ R(a)=\liminf_{n\to\infty}
+   \min_{2\le k\le\min(n,an)}\frac{A(k,n)}{n^3}\qquad(a>0).
+\]
+For \(1/2\le a<1\) the floor height is eventually admissible, so
+\[
+ \frac{(\tau-a)_+}{12}\le R(a)\le L_-(a)\le\frac23(\tau-a)_+,
+\]
+where the first inequality follows from the cosine estimate in
+Section~\ref{sec:select}. In particular the loss of the uniform
+lower bound is linear as \(a\) increases to \(\tau\).
+A shorter proof of the threshold, using fixed moduli and no deletion,
+will first give
+\begin{equation}\label{eq:range}
+ \frac{\tau-a}{12}\le R(a)\le\frac{5}{3a}(\tau-a)
+ \quad(1/2\le a\le\tau),\qquad R(a)=0\quad(a\ge\tau).
+\end{equation}
+
+For rational proportions above the threshold one can fix an
+arithmetic family of dimensions without any rounding.
+
+\begin{theorem}[Prescribed rational proportions]\label{th:ray}
+Let \(0<u<v\) be integers with \(\tau<u/v\). Write
+\begin{equation}\label{eq:jordan}
+ B(m)=m^2\prod_{\ell\mid m,\ \ell\ {\rm prime}}(1-\ell^{-2}).
+\end{equation}
+There are arbitrarily large choices of \(m\), divisible by \(u^2\),
+and integers \(B(m)<C<m^2\) with \(B(m)v=Cu\). For each such choice,
+as \(p\) runs through the odd primes,
+\[
+ k=B(m)(p-1)/2,\qquad n=C(p-1)/2,\qquad A(k,n)/n^3\longrightarrow0.
+\]
+In particular \(k=\lfloor un/v\rfloor=\lceil un/v\rceil\) exactly.
+\end{theorem}
+
+Here \(m,C\) are fixed before any tolerance on the score is specified.
+Proposition~\ref{prop:fixed} also allows \(C=m^2\). Thus \(m=6\),
+\(C=36\) gives \(k=12(p-1), n=18(p-1)\) at proportion \(2/3\).
+The results do not prescribe a construction at every width.
+
+These widths illustrate how much the answer can change with height.
+At \(n=18(p-1)\), the normalized minimum stays bounded away from
+zero at \(k=\lfloor3n/5\rfloor\), tends to zero at \(k=2n/3\),
+then stays bounded away from zero again at \(k=n-1\).
+The first assertion follows from Theorem~\ref{th:cutoff}, since
+\(3/5<\tau\). The last uses Ferudun's lower bound
+\(A(n-1,n)\ge(1/(18\sqrt3)-o(1))n^3\)~\cite[Theorem 4]{Ferudun}.
+The minimizers at these heights may be different.
+
+\section{Related work}
+
+D\'iaz, Le Bras and Gomes~\cite{diaz} studied exact balance. Li and
+Ganesh~\cite[Remark 8 and Section 10]{LiGanesh} ask how imbalance
+changes as the height grows towards the width, and distinguish this
+from the existence of perfectly balanced rectangles.
+The signed lower bound in~\cite{PL010} concerns the former question.
+Ma and Zhang~\cite[Theorem 1]{MaZhang} use cosine weights to obtain
+the threshold coefficient for the dimension of a perfectly balanced
+rectangle. The cut identity used with these weights also appears
+in~\cite{trureturing}. Abdul-Hadi~\cite{AHsmall} gives a cosine
+inequality for general imbalance. Theorem~1 of~\cite{PL036} proves
+uniform cubic order below \(\tau\). Proposition~4 there gives a cubic
+upper bound for every fixed \(0<a<1\). We show that the uniform cubic
+lower bound fails for every \(a\ge\tau\).
+
+In design terminology a symbol gives a point, with one coordinate per
+row. The modified Williams transformation of Wang, Xiao and
+Xu~\cite[Section 2.3]{WangXiaoXu} and the maximin designs of Yuan,
+Yin, Xu and Liu~\cite{Yuan} concern minimum \(L_1\) distance.
+A relative estimate on that minimum can allow a shortfall of order
+\(n\) on many pairs, which matters in~\eqref{eq:score}.
+
+The closest construction is Abdul-Hadi's torus
+model~\cite[Sections 4--5]{AHtorus}. It already uses primitive
+directions, the fold below and the Euler product giving \(\tau\).
+Within a block family it gives the sharp infimum \(\tau\) for
+proportions allowing maximum distance error \(o(n^2)\).
+Abdul-Hadi also computes a cubic lower bound on the sum of the
+absolute errors in that construction. The following comparison shows
+where the two criteria part company.
+
+\section{Two rankings of the same numbers}\label{sec:comparison}
+
+Let \(f(t)=2\dist(t,\Z)\), a triangle wave taking values in \([0,1]\).
+Fix a prime \(p\ge5\), write \(d=p-1\), and take \(T\subset\F_p^*\)
+containing one member of each pair \(\{x,-x\}\). Fractions \(s/p\)
+for \(s\in\F_p\) are read modulo one. The same convention applies to
+residues modulo other integers.
+
+\subsection{A common starting array at height three quarters}
+
+In \((\Z/6\Z)^2\), omit the four vectors \(a\) with \(2a=0\).
+Choose representatives \(a_i\) of the remaining \(16\) opposite pairs.
+Choose \(w_j\) from the \(12\) opposite pairs of primitive vectors,
+those whose two coordinates together with \(6\) have gcd one.
+Put \(c=16\). Use \(n=cd\) symbols \((i,r)\) and \(k=12d\)
+orderings \((j,y)\), with \(r,y\in\F_p^*\).
+Abdul-Hadi's ideal entries~\cite[Section 5]{AHtorus}, divided by
+\(cp\), are
+\begin{equation}\label{eq:old}
+ f\big(ry/p+\det(a_i,w_j)/6\big).
+\end{equation}
+We regard his orderings as our rows. In his integer array the
+positions for the \(i\)th group in a given row have the form
+\(cQ_{ij}(ry)+\lambda_{ij}\), with \(Q_{ij}\) a bijection onto
+\(\{0,\ldots,d-1\}\) and \(\lambda_{ij}\) fixed within the group.
+Thus every group occupies an arithmetic progression of step \(c\).
+
+Here is the obstruction calculated in~\cite{AHtorus}. The sum of
+the signed deviations on pairs in the same group is
+\[
+ k c^2\frac{d^3-d}{6}
+       -c\binom d2\frac{k(n+1)}3
+       =\frac{kn(n-c)(c-1)}{6c}.
+\]
+The cross-group sum is its negative. Consequently
+\begin{equation}\label{eq:oldcost}
+ \frac{I}{n^3}\ge \frac{15}{64}\left(1-\frac1{p-1}\right).
+\end{equation}
+This holds for every choice of the bijections in that rule.
+
+Now write \(r=\sigma x,\ y=\delta l\) with \(x,l\in T\) and
+\(\sigma,\delta\in\{1,-1\}\). Change the indices by
+\[
+ (i,r)\longmapsto(\sigma a_i,x),\qquad
+ (j,y)\longmapsto\big(\delta(w_{j,2},-w_{j,1}),l\big).
+\]
+These are bijections. By evenness of \(f\), the entry in~\eqref{eq:old}
+is exactly \(f(lx/p+\sigma\delta\det(a_i,w_j)/6)\).
+For instance, take \(p=5,\ T=\{1,2\},\ a_i=(1,0),\
+w_j=(0,1),\ r=-2,\ y=1\). Both expressions give \(7/15\).
+Dropping the sign on \(a_i\) would give \(13/15\). At this prime
+the dimensions are \(48\) by \(64\), and~\eqref{eq:oldcost} forces
+\(I\ge46080\) for the progression ranking. Our improvement is
+asymptotic.
+
+The new array will use these same real numbers. It changes the
+relative ranks of the groups and then repairs the columns.
+Proposition~\ref{prop:fixed} below, with \(B=24\) and \(C=32\),
+gives \(I/n^3\to0\) at these very dimensions. The identification
+above uses the omission of the four self-opposite vectors. For
+\(2a=0\), the two old labels with \(r\) and \(-r\) would have
+identical ideal entries. Our construction can include such a vector
+once for each \(x\in T\).
+
+\subsection{The construction at a fixed modulus}
+
+For an integer \(m\ge2\), let \(H=(\Z/m\Z)^2\) and
+\(L=\{b\in H:\gcd(b_1,b_2,m)=1\}\). Inclusion-exclusion gives
+\(|L|=B=B(m)\) as in~\eqref{eq:jordan}.
+A class is an element of a set \(E\) of size \(C>B\), with an
+involution \(\iota\) and a map \(z:E\to H\) satisfying
+\(z(\iota e)=-z(e)\). Use symbols \((e,x)\in E\times T\)
+and rows \((b,l)\in L\times T\). The dimensions are
+\[
+               n=Cd/2,\qquad k=Bd/2.
+\]
+The real entry for this symbol and row is
+\begin{equation}\label{eq:raw}
+ u_{be}(lx),\qquad
+ u_{be}(s)=f(s/p+\theta_{be}),\qquad
+ \theta_{be}=b\cdot z(e)/m .
+\end{equation}
+For \(e=\sigma a_i\) and \(b=\delta(w_{j,2},-w_{j,1})\)
+this recovers the preceding example.
+
+\begin{proposition}[Fixed modulus]\label{prop:fixed}
+Use either of the following sets of classes, with negation within
+each copy and \(z\) forgetting the copy.
+\begin{enumerate}
+\item A subset of \(H\) closed under negation, of size \(C>B\).
+Set \(D=0\).
+\item All of \(H\), together with a second copy of a subset closed
+under negation, of size \(0\le D\le m^2\). Thus \(C=m^2+D\).
+\end{enumerate}
+For each fixed choice, the indicated dimensions satisfy
+\begin{equation}\label{eq:copy}
+ \limsup_{\substack{p\to\infty\\p\ {\rm prime}}}
+      \frac{A(Bd/2,Cd/2)}{(Cd/2)^3}
+             \le \frac{5BD}{3C^2}.
+\end{equation}
+\end{proposition}
+
+Every requested subset size occurs. Order the two-element orbits
+of negation first. Up to their combined size we can use whole pairs
+and, for odd size, the singleton zero. Beyond that size include all
+pairs and as many fixed points as needed.
+
+\paragraph{Why an adjustment of ranks is needed.}
+In units of \(n\), the target distance per row is
+\[
+                 q_n=\frac{n+1}{3n}=\frac13+\frac{2}{3Cd}.
+\]
+A systematic error of size \(1/d\) per row in these units can
+produce cubic imbalance. In Section~\ref{sec:raw} we calculate the
+error from using two symbols in a common row. Section~\ref{sec:calibrate}
+chooses a random change of scale for the classes to compensate for
+it. Sections~\ref{sec:lines} and~\ref{sec:sum} bound the remaining
+error \emph{in absolute value} over pairs. Section~\ref{sec:repair}
+turns the resulting rows into a Latin rectangle. For the first
+proof we fix \(m,E,\iota,z\) and allow constants to depend on them.
+Section~\ref{sec:growing} makes the dependence explicit for the
+prescribed-height problem.
+
+\section{The error from a common row}\label{sec:raw}
+
+Fix \(e,e'\) and a direction \(b\). Abbreviate \(u=u_{be}\),
+\(v=u_{be'}\), and let \(D_*(s,t)=|u(s)-v(t)|\). For functions on
+\((\F_p^*)^2\) write
+\[
+ \Lin_r F=\frac1d\sum_{s\ne0}F(s,rs),\qquad
+ \Prod F=\frac1{d^2}\sum_{s,t\ne0}F(s,t).
+\]
+The slope for a pair with indices \(x,y\in T\) is \(r=y/x\).
+If \(x\ne y\), it belongs to \(\mathcal R=\F_p^*\setminus\{1,-1\}\).
+An average over directions means the uniform average on \(L\).
+
+\begin{lemma}\label{lem:raw}
+For \(r\in\mathcal R\), uniformly in \(r\),
+\begin{equation}\label{eq:rawdiff}
+ \E_b(\Lin_r-\Prod)D_*=
+ \frac{\ind_{z(e)=z(e')}+\ind_{z(e)=-z(e')}}{3d}+O(d^{-2}).
+\end{equation}
+At slope \(1\),
+\(\E_b\Lin_1 D_*=(1-\ind_{z(e)=z(e')})/3+O(1/d)\).
+\end{lemma}
+
+\begin{proof}
+The periodic polynomial \(\beta(t)=\{t\}^2-\{t\}+1/6\) satisfies
+\begin{align}
+ |f(x)-f(y)|&=\tfrac13-2\beta(x-y)-2\beta(x+y)
+                            +\beta(2x)+\beta(2y),\label{eq:triangle}\\[4pt]
+ \sum_{j=0}^{h-1}\beta(t+j/h)&=\beta(ht)/h
+                              \qquad(h\ge1).\label{eq:bern}
+\end{align}
+For the first identity reduce by symmetry to \(0\le y\le x\le1/2\)
+and expand. For the second, reduce \(t\) modulo \(1/h\) and sum
+the quadratic. In particular
+\begin{equation}\label{eq:prim}
+          \E_{b\in L}\beta(b\cdot a/m)=\ind_{a=0}/6
+                     \qquad(a\in H).
+\end{equation}
+Indeed, for \(h\mid m\), summing over both coordinates of \(b\)
+divisible by \(m/h\) gives \(g^2/6\), where \(g=\gcd(a_1,a_2,h)\).
+The dot product modulo \(h\) has \(h/g\) equally frequent values,
+so this follows from~\eqref{eq:bern}. Inclusion-exclusion over the
+primes of \(m\) now gives, before division by \(6B\), the product
+over \(\ell^j\Vert m\) of
+\(\gcd(a_1,a_2,\ell^j)^2-\gcd(a_1,a_2,\ell^{j-1})^2\).
+It vanishes unless \(a=0\), when it equals \(B\).
+
+On the whole field, all four arguments of \(\beta\)
+in~\eqref{eq:triangle} vary uniformly on a translated grid of size
+\(p\), both on a line of slope \(r\in\mathcal R\) and on the square.
+Both full means are therefore \(1/3+O(p^{-2})\).
+For \(r=1\) the difference argument is constant, giving the second
+claim by~\eqref{eq:prim} after deleting \(s=0\).
+
+Put \(v_0=u(0),\ w_0=v(0)\) and
+\(\ell(t)=\int_0^1|t-x|\,dx=t^2-t+1/2\).
+Deleting the origin on the line and the two axes on the square gives
+\begin{align*}
+ \Lin_rD_* &=\tfrac13+\big(\tfrac13-|v_0-w_0|\big)/d+O(d^{-2}),\\
+ \Prod D_* &=\tfrac13+\big(\tfrac23-\ell(v_0)-\ell(w_0)\big)/d
+                       +O(d^{-2}).
+\end{align*}
+Each full axis mean equals the corresponding integral up to \(O(1/p)\)
+by the Lipschitz bound and the uniform distribution of \(f\) on a
+period. Since \(\ell(f(t))=1/3+\beta(2t)\), the two one-variable
+terms cancel on subtraction. Apply~\eqref{eq:triangle}
+and~\eqref{eq:prim} to the remaining terms.
+\end{proof}
+
+\section{Choosing one distribution for a whole row}\label{sec:calibrate}
+
+We want the independent-residue mean \(\Prod\) to remove the
+first-order term in~\eqref{eq:rawdiff}, except for the target
+increment \(2/(3Cd)\). This calls for a change of size \(d^{-1/2}\)
+in the class distributions. Its quadratic contribution has the
+right size. The main issue is to make the linear contribution small
+enough even \emph{after} ranking finitely many keys.
+
+\subsection{A family of keys}\label{sec:keys}
+
+Let \(V\subset\R^E\) consist of vectors invariant under \(\iota\)
+whose coordinates sum to zero. Its orthogonal projection is
+\[
+        \Pi_{ee'}=\tfrac12(\ind_{e=e'}+\ind_{e=\iota e'})-1/C.
+\]
+To see why this is the relevant matrix, suppose first that \(z\) is
+injective. The main term in~\eqref{eq:rawdiff} then equals
+\[
+             \frac{2}{3Cd}+\frac{2\Pi_{ee'}}{3d}.
+\]
+The first summand is just the increment needed in \(q_n\).
+We must subtract the second. With repeated images we use the same
+matrix on classes and count the unmatched terms separately.
+
+Choose a piecewise linear vector \(G(t)\in V\), vanishing
+at \(0,1\), such that
+\begin{equation}\label{eq:gram}
+ \int_0^1 (1-2t)G_e(t)\,dt=0,\qquad
+ \int_0^1 G_e(t)G_{e'}(t)\,dt=\Pi_{ee'}/3 .
+\end{equation}
+For an explicit choice let \(J=\lceil\sqrt C\rceil\).
+Assign successive intervals of length \(1/(2J^2)\) in the first
+half of \([0,1]\) to the classes. In each coordinate use a tent
+zero off its interval in that half, linear from zero at the ends to
+height \(J\) at the midpoint. Reflect about \(1/2\).
+These functions have disjoint interiors of support and each has
+squared integral norm \(1/3\). Apply \(\Pi\) to this vector of
+functions. Reflection and \(\Pi\Pi^\top=\Pi\)
+give~\eqref{eq:gram}.
+
+Write \(\epsilon=1/\lceil\sqrt d\rceil\). Let \(H_0\) interpolate
+linearly the values \(0,4,0,-4,0\) at successive quarter points of
+\([0,1]\), so \(\int_0^1(1-2t)H_0(t)\,dt=1\). For \(h\in V\) put
+\begin{equation}\label{eq:key}
+ F_{e,h}(t)=t+\epsilon G_e(t)+d^{-1}h_eH_0(t),\qquad
+ K_{be,h}(s)=F_{e,h}^{-1}(u_{be}(s)).
+\end{equation}
+For any fixed bound on \(h\) and all sufficiently large \(p\), the
+slopes of \(F_{e,h}\) lie in \([1/2,2]\). These distribution
+functions average to \(t\) over the classes. In row \((b,l)\) we
+sort all symbols \((e,x)\) by increasing \(K_{be,h}(lx)\).
+The \emph{same} \(h\) is used for every symbol of that row.
+
+\subsection{Midranks and the rounding error}
+
+Normalize position \(i\) to \((i+1/2)/n\). For a fixed \(b,h\),
+pool all \(Cd\) keys with \(e\in E,\ s\in\F_p^*\). Define
+\(M_{be,h}(s)\) to be the number of keys strictly below its key
+plus half the number equal, divided by \(Cd\).
+The involution \((e,s)\mapsto(\iota e,-s)\) preserves keys, and
+exactly one member of each such pair has its field index in \(lT\).
+Thus the actual row has half of each multiplicity. Within a tie
+use a fixed order or its reverse with equal probability. The expected
+normalized positions are exactly the midranks. Changing signs gives
+\begin{equation}\label{eq:sym}
+ M_{-b,e,h}(s)=M_{b,e,h}(-s)=M_{b,\iota e,h}(s).
+\end{equation}
+
+Let \(W_{be,h}\) be the empirical distribution function of the \(d\)
+midranks for class \(e\). We use the following two estimates.
+\begin{align}
+ \norm{W_{be,h}-F_{e,h}}_\infty&\le 14/d,\label{eq:w}\\
+ M_{be,h}(s)&=u_{be}(s)-\epsilon G_e(u_{be}(s))+O(1/d).
+                                                     \label{eq:mid}
+\end{align}
+Indeed, a sublevel set of the fold is a circular interval.
+Counting a translated \(p\)-grid in it, then omitting the origin,
+gives distribution error at most \(4/d\) from uniform. The same
+bound holds for keys relative to \(F_{e,h}\) by monotonicity.
+Averaging over \(e\), the pooled key distribution is within \(4/d\)
+of the identity. There are at most two preimages of a fold value
+per class, so a tie has size at most \(2C\). Passing from the upper
+rank to the midpoint costs at most \(1/d\). Thus
+\(\abs{M_{be,h}(s)-K_{be,h}(s)}\le5/d\).
+The slope bound gives~\eqref{eq:w} with \(4+2\cdot5=14\).
+Since \(K_{be,h}(s)=u_{be}(s)+O(\epsilon)\), substitution
+in~\eqref{eq:key} and the Lipschitz bound on \(G\)
+give~\eqref{eq:mid}. In~\eqref{eq:w} the constant is independent
+of the chosen bound on \(h\). Only the required size of \(p\) changes.
+
+\begin{lemma}[Common choice of weights]\label{lem:law}
+There is a probability distribution on the fixed list
+\(h=\pm15C\Pi\mathbf e_i\), where \(\mathbf e_i\) are coordinate
+vectors, such that, for all pairs of classes,
+\begin{equation}\label{eq:product}
+ \E_{b,h}\Prod D_h=\frac13-\frac{2\Pi_{ee'}}{3d}+O(d^{-3/2}),
+ \qquad D_h(s,t)=|M_{be,h}(s)-M_{be',h}(t)|.
+\end{equation}
+The weights can depend on \(p\). The choices of \(b\) and \(h\) are
+independent.
+\end{lemma}
+
+\begin{proof}
+The possible linear error after ranking is measured by
+\[
+ \gamma_e(h)=\E_b\int_0^1(1-2t)(W_{be,h}(t)-t)\,dt .
+\]
+It is invariant under \(\iota\) by~\eqref{eq:sym}.
+Equations~\eqref{eq:gram}, \eqref{eq:key} and~\eqref{eq:w} give
+\(\norm{d\gamma(h)-h}_\infty\le14\). In addition,
+\begin{equation}\label{eq:const}
+       \left|\frac1C\sum_e\gamma_e(h)\right|\le 1/(3d^2).
+\end{equation}
+Indeed the integral defining each coordinate is the mean of
+\(\ell(M)-1/3\) over that class, before averaging over \(b\).
+In the full pool a tie of size \(s\) represents an interval of
+length \(s/(Cd)\) by its midpoint. Since \(\ell\) is quadratic with
+leading coefficient one, the error of this midpoint rule on that
+interval is \(-s^3/(12(Cd)^3)\). Now use \(s\le2C\) and sum the
+lengths.
+
+For every unit vector \(v\in V\), a largest coordinate in absolute
+value gives an \(h\) from the list with
+\(\langle v,h\rangle\ge15\sqrt C\). Then
+\(\langle v,\Pi d\gamma(h)\rangle\ge\sqrt C\).
+Hence zero belongs to the convex hull of the projected vectors.
+Otherwise the direction opposite to a closest point would violate
+this inequality. Take weights giving zero, or just \(h=0\)
+when \(V=\{0\}\). By~\eqref{eq:const},
+\(\E_h\gamma_e(h)=O(d^{-2})\) for every \(e\).
+The prescription is finite. Midranks are rational, and the constraints
+on the weights can be solved over the rationals by taking a minimal
+affinely independent support.
+
+For two independent draws on \([0,1]\) with distribution functions
+\(W,W'\), the expected absolute distance is the integral of
+\(W+W'-2WW'\), by cutting between the draws. Put \(A=W-t\),
+\(A'=W'-t\). The integral is
+\[
+ \frac13+\int_0^1(1-2t)(A+A')\,dt-2\int_0^1 AA'\,dt .
+\]
+Apply this conditional on the \emph{common} \(b,h\), with independent
+field residues. The averaged linear term is \(O(d^{-2})\) as just
+proved. Since \(A=\epsilon G_e+O(1/d)\), the last term is
+\(-2\epsilon^2\Pi_{ee'}/3+O(d^{-3/2})\) by~\eqref{eq:gram}.
+Use \(\epsilon^2=1/d+O(d^{-3/2})\).
+\end{proof}
+
+\section{From independent residues to pairs in the same row}
+\label{sec:lines}
+
+Line averages can differ markedly from square averages at individual
+slopes. We need a bound on the \emph{average absolute difference}
+for the change caused by ranking. The order of these operations
+matters because~\eqref{eq:score} takes an absolute value for each pair.
+
+\begin{lemma}\label{lem:disc}
+For every choice of \(e,e',b,h\) above,
+\begin{equation}\label{eq:disc}
+ \E_{r\in\mathcal R}
+   \abs{(\Lin_r-\Prod)(D_h-D_*)}
+      =O\big(p^{-3/2}\log^3 p\big)=o(1/d).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For \(g\) on the whole square \(\F_p^2\), set
+\[
+ \widehat g(i,j)=p^{-2}\sum_{s,t} g(s,t)
+             \exp(-2\pi\mathrm i(is+jt)/p),\qquad
+ \mathcal A(g)=\sum_{i,j}|\widehat g(i,j)|.
+\]
+Use the analogous convention in one variable. Write \(\Delta_r g\)
+for its mean over \((s,rs)\), \(s\in\F_p\), minus its mean on
+the square. Put \(q=p-3\). We use
+\begin{align}
+ \E_{r\in\mathcal R}|\Delta_r g|&\le\mathcal A(g)/q,\label{eq:mode}\\
+ \E_{r\in\mathcal R}|\Delta_r(\xi(s)g)|&
+       \le\norm{\xi}_\infty\mathcal A(g)/\sqrt q .\label{eq:weight}
+\end{align}
+For~\eqref{eq:mode} expand in characters. The constant cancels, and
+each other frequency can have \(i+rj=0\) at most once.
+For~\eqref{eq:weight} frequencies with \(j=0\) give no difference.
+For \(j\ne0\) the contribution of the weighted character is
+\(\widehat\xi(-i-rj)\). The indices are distinct. Apply
+Cauchy--Schwarz and Parseval, then sum with weights
+\(\abs{\widehat g(i,j)}\). Inverting \(r\) gives the same estimate
+for a weight \(\xi(t)\).
+
+\paragraph{Signs of translated differences.}
+The Fourier norm \(\mathcal A\) is submultiplicative by convolution,
+and composition with a linear form cannot increase it, by expanding
+in characters. Interval indicators on \(\F_p\) have norm
+\(O(\log p)\). Indeed the geometric sum at frequency \(j\ne0\) is
+bounded after normalization by \(1/(2\min(j,p-j))\) for
+\(1\le j<p\). A function of bounded variation along
+\(0,\ldots,p-1\) is its initial value plus a sum of successive
+increments times suffix indicators. Its norm is therefore at most
+a constant times \(\log p\) times the sum of its supremum norm and
+variation.
+
+Let \(U=u(s)-v(t)\). For every real \(\lambda\),
+\begin{equation}\label{eq:sign}
+       \mathcal A(\sgn(U+\lambda))=O(\log^2 p),
+                   \qquad \sgn(0)=0.
+\end{equation}
+To see this write \(U=f(X+Y)-f(X-Y)\), with
+\[
+ X=\frac{(s+t)/2}{p}+\frac{\theta_{be}+\theta_{be'}}2,\qquad
+ Y=\frac{(s-t)/2}{p}+\frac{\theta_{be}-\theta_{be'}}2 .
+\]
+The field halves are taken in \(\F_p\) \emph{before} lifting to
+fractions, and the phase halves use fixed real representatives.
+For \(X,Y\in[0,1/2]\) the difference is
+\(4\min(X,Y,1/2-X,1/2-Y)\). Negating either argument reverses
+its sign. Hence for \(0\le a<1\) the condition \(U>a\) says that
+\(X,Y\) both lie in \((a/4,1/2-a/4)\) modulo one, or both in its
+negative. For \(U<-a\) use opposite intervals. For \(a\ge1\)
+both tests are empty. On the finite grid weak tests are obtained
+by complements or limits of strict tests. Each interval is pulled
+back along a linear form with a translation. This proves~\eqref{eq:sign},
+including grid ties.
+
+\paragraph{The change of distance.}
+Write the two errors in~\eqref{eq:mid} as \(\xi(s),\xi'(t)\),
+each \(O(1/d)\), extending just these errors by zero at zero.
+Use~\eqref{eq:mid} with these extensions to define the midranks
+on the axes for this proof only. Set
+\[
+ c(s)=\epsilon\big(G_{e'}(u(s))-G_e(u(s))\big),\qquad
+ Z=\epsilon\big(G_{e'}(v(t))-G_{e'}(u(s))\big)+\xi(s)-\xi'(t).
+\]
+Thus \(D_h-D_* =|U+c(s)+Z|-|U|\). Replace this by
+\begin{equation}\label{eq:model}
+        |U+c(s)|-|U|+\sgn(U)Z .
+\end{equation}
+The error vanishes for \(|U|>K\epsilon\) for a fixed sufficiently
+large \(K\), since neither displacement can change the sign there.
+On the remaining band the error is at most \(2|Z|=O(\epsilon^2)\)
+by the Lipschitz bound. The band occupies \(O(\epsilon)\) of the
+square by counting \(t\) at each \(s\). The average of its line
+densities is also \(O(\epsilon)\). Indeed off \(s=0\) each point
+is on at most one such line, and the origin costs at most \(1/p\).
+The mean absolute discrepancy of the error is \(O(\epsilon^3)\).
+
+The first difference in~\eqref{eq:model} equals
+\(\int_0^{c(s)}\sgn(U+\lambda)\,d\lambda\), with oriented limits.
+It can be written as
+\[
+ \int_0^{c(0)}\sgn(U+\lambda)\,d\lambda
+ +\sum_{j=1}^{p-1}\ind_{s\ge j}
+       \int_{c(j-1)}^{c(j)}\sgn(U+\lambda)\,d\lambda .
+\]
+Here \(s\ge j\) uses the standard representative. The total
+variation of \(c\) and its supremum are \(O(\epsilon)\),
+since the fold traverses just one period and the profiles are
+Lipschitz. By~\eqref{eq:sign} and the interval bound, this expression
+has Fourier norm \(O(\epsilon\log^3 p)\). The smooth terms of
+\(\sgn(U)Z\) satisfy the same bound by the variation estimate.
+For the arbitrary errors \(\xi,\xi'\), use~\eqref{eq:weight}
+with \(g=\sgn(U)\). Together with~\eqref{eq:mode} this gives
+\[
+ O\left(\epsilon^3+
+        \frac{\epsilon\log^3 p}{q}
+        +\frac{\log^2 p}{d\sqrt q}\right)
+\]
+for the full-field mean absolute discrepancy.
+Finally, removing the axes costs \(O(\epsilon/p)\) because
+\(\norm{D_h-D_*}_\infty=O(\epsilon)\). Removing them from the
+two distances separately at cost \(O(1/p)\) would lose the needed
+precision.
+\end{proof}
+
+\section{Summing absolute errors and obtaining permutations}
+\label{sec:sum}
+
+For distinct symbols \(X=(e,x)\) and \(Y=(e',y)\) write
+\(\mu_{XY}\) for their average normalized midrank distance,
+averaging over the actual rows and the law of Lemma~\ref{lem:law}.
+By~\eqref{eq:sym}, changing \(b\) to \(-b\) changes \(l\) to
+\(-l\) without changing the average. We can average \(l\) over
+\(\F_p^*\) instead of \(T\). Thus
+\[
+          \mu_{XY}=\E_{b,h}\Lin_{y/x} D_h.
+\]
+We will bound the normalized imbalance associated with these means,
+\begin{equation}\label{eq:bill}
+       J_p=\frac{k}{2n^2}\sum_{X\ne Y}|\mu_{XY}-q_n|.
+\end{equation}
+The sum is ordered. The factor \(1/2\) converts it to unordered
+pairs, \(kn\) converts a mean normalized distance to a total in
+integer units, and we divide by \(n^3\).
+
+\paragraph{Different field indices.}
+When \(x\ne y\), Lemmas~\ref{lem:raw}, \ref{lem:law}
+and~\ref{lem:disc} give
+\begin{align}
+ \mu_{XY}-q_n
+   &=\frac{\ind_{z(e)=z(e')}+\ind_{z(e)=-z(e')}
+            -\ind_{e=e'}-\ind_{e=\iota e'}}{3d}
+         +\rho_{ee'}(y/x),\label{eq:pair}\\
+ \E_{r\in\mathcal R}|\rho_{ee'}(r)|&=o(1/d).\nonumber
+\end{align}
+Indeed, decompose \(\Lin_r D_h\) as
+\(\Prod D_h+(\Lin_r-\Prod)D_*+(\Lin_r-\Prod)(D_h-D_*)\).
+We use the same weights at every slope. The error bound is in
+mean absolute value over slopes. Apply~\eqref{eq:disc} before
+averaging over \(b,h\), by the triangle inequality.
+For any fixed \(x\), as \(y\) ranges over \(T\setminus\{x\}\) the
+slopes are distinct and number \((p-3)/2\), exactly half of
+\(\mathcal R\). The mean of the absolute remainders on this subset
+is at most twice that on \(\mathcal R\). Their contribution
+to~\eqref{eq:bill} tends to zero.
+
+\newpage
+\begin{example}[A doubled indicator]\label{ex:double}
+Take \(m=6\), all \(C=36\) classes and \(e=e'\) with \(x\ne y\).
+Table~\ref{tab:two} gives the explicit main terms above \(1/3\)
+in units of \(1/d\), before subtracting the target.
+\par
+\begin{table}[ht]
+\centering
+\caption{Corrections to \(1/3\) in units of \(1/d\) for two symbols
+in one class at \(m=6\). The middle columns list the terms
+from~\eqref{eq:rawdiff} and~\eqref{eq:product}. The last gives their sum.}
+\label{tab:two}
+\smallskip
+\begin{tabular}{lccc}
+\hline
+Class & Common row & Change of ranks & Sum\\
+\hline
+\(e\ne -e\) & \(1/3\) & \(-2(17/36)/3\) & \(1/54\)\\
+\(e=-e\)    & \(2/3\) & \(-2(35/36)/3\) & \(1/54\)\\
+\hline
+\end{tabular}
+\end{table}
+\noindent Both sums reach \(2/(3C)=1/54\). For fixed \(x\), the absolute
+remainder averaged over \(y\ne x\) is \(o(1/d)\), with no such
+precision required for each individual slope. Counting a fixed point
+only once in the first term would leave an error of \(1/3\)
+in the coefficient.
+\end{example}
+
+\paragraph{Equal field indices.}
+When \(x=y\), we have \(e\ne e'\). If \(z(e)\ne z(e')\),
+Lemma~\ref{lem:raw} at slope one and~\eqref{eq:mid} give error
+\(O(\epsilon)\). Such pairs form at most a \(2/d\) fraction of all
+ordered pairs, so their contribution to \(J_p\) is \(o(1)\).
+When \(z(e)=z(e')\) use the bound one on the absolute error.
+
+\paragraph{Cost of repeated images.}
+Without copies the numerator in~\eqref{eq:pair} vanishes, and all
+equal-index pairs left after excluding the diagonal have different
+images. With \(D\) extra copies there are exactly \(2D\) ordered
+pairs of different classes having equal images. Replacing the
+second class by its involute gives another \(2D\) possible mismatches
+in the opposite-image test. These sets may overlap. At most \(4D\)
+ordered class pairs therefore contribute a main term for distinct
+indices, each at most \(2/(3d)\) in absolute value.
+For equal indices only the first \(2D\) class pairs cost a bounded
+error. Since \(k/2=Bd/4\),
+\begin{equation}\label{eq:budget}
+ J_p\le\frac{Bd}{4}\left(
+     \frac{4D}{C^2}\frac{2}{3d}+
+     \frac{2D}{C^2}\frac{2}{d}\right)+o(1)
+        =\frac{5BD}{3C^2}+o(1).
+\end{equation}
+This suffices for the fixed-modulus argument. Section~\ref{sec:growing}
+will count the overlaps exactly.
+
+\subsection{Realizing the mean by actual orders}\label{sec:orders}
+
+Independently in each row choose \(h\) with the common weights
+and break ties by the fair reversal above. Denote the resulting permutations
+by \(P\). It may repeat a symbol in a column. We claim there is
+an outcome with
+\begin{equation}\label{eq:raworder}
+                I(P)/n^3\le J_p+o(1),
+\end{equation}
+where~\eqref{eq:score} is used also for such lists.
+
+For a particular row and symbol, its normalized position differs
+from \(F_{e,0}^{-1}(u_{be}(lx))\) by at most \(M_0/d\) for every
+outcome, where \(M_0=6+120C\).
+Indeed \(\norm h_\infty\le15C\), \(\norm{H_0}_\infty=4\), and
+the lower slope bound in~\eqref{eq:key} shows that the key moves
+by at most \(120C/d\) upon removal of \(h\).
+The midrank is within \(5/d\) of the key. A tie in an actual row
+has size at most \(C\), so deviating from its center costs
+at most \(C/(2n)=1/d\). Thus the possible distances
+of a fixed pair in an individual row lie in an interval of bounded
+length in \emph{integer} units. Independence across rows bounds
+the expected absolute fluctuation of the pair total about its mean
+by \(O(\sqrt{k})\), by adding variances. Summed over pairs this
+costs \(O(n^2\sqrt{k})=o(n^3)\).
+
+Conditional on \(h\), two different keys always occur in the same
+relative order. For these pairs the mean integer distance equals
+\(n\) times the distance of the normalized midranks. For tied pairs
+the latter is zero. Each row has \(O(nC)\) tied pairs, each with
+integer distance at most \(C\). Thus ties cost \(O(knC^2)\)
+in all, or \(O_C(kn)\) for fixed \(C\). The triangle inequality now proves
+\(\E I(P)/n^3\le J_p+o(1)\), giving~\eqref{eq:raworder}.
+
+\subsection{Room to repair columns}\label{sec:margin}
+
+For some fixed \(\alpha<1\) and \(K_0<\infty\), every outcome above
+satisfies, for every symbol \(X\) and every interval \(J\) of integer
+positions,
+\begin{equation}\label{eq:interval}
+         \#\{i:P_i(X)\in J\}\le\alpha |J|+K_0 .
+\end{equation}
+In fact, for fixed \((e,x)\), the reference keys
+\(F_{e,0}^{-1}(u_{be}(lx))\) over \(b,l\) have distribution
+function within \(4/d\) of \(F_{e,0}\). Average over both signs of
+\(l\) using \(b\mapsto-b\), then use the same circular interval
+count as in~\eqref{eq:w}. For integer endpoints \(u,v\), a position
+in \(J=[u,v)\) has normalized value strictly between \(u/n\) and
+\(v/n\) by the half-unit shift. Its reference key therefore lies in
+\((u/n-M_0/d,v/n+M_0/d]\). The slopes of \(F_{e,0}\) are
+\(1+O(\epsilon)\) and at most two. Including \(4/d\) per endpoint
+for the distribution error gives the bound
+\[
+          \frac{B}{C}(1+O(\epsilon))|J|+B(4+2M_0).
+\]
+Choose \(\alpha\) strictly between \(B/C\) and one and take \(p\)
+large. This is where the strict inequality \(B<C\) is used.
+
+\section{Enforcing the column condition}\label{sec:repair}
+
+We use the bin assignment and matching method of~\cite[Sections 5--6]{PL036}.
+Here the fixed margin in~\eqref{eq:interval} lets us use narrow bins.
+We include the argument because moving every entry a bounded number
+of columns could already cost order \(n^3\) if one added the absolute
+movements.
+
+\begin{lemma}[Repair with a fixed margin]\label{lem:repair}
+As \(n\to\infty\), let \(P\) be a list of \(k\le n\) permutations of
+\(n\) symbols satisfying~\eqref{eq:interval} for fixed \(\alpha<1\).
+Let \(w\) be even, with \(\log n=o(w)\) and \(w=o(\sqrt n)\).
+Allow \(K_0\) to vary with \(n\), subject to \(K_0\le(1-\alpha)w/2\).
+For all sufficiently large \(n\) there is a Latin rectangle \(Q\)
+of the same size with
+\[
+ \frac{I(Q)}{n^3}\le\frac{I(P)}{n^3}+
+       O\left(\frac{w^2}{n}+\frac{w}{\sqrt n}\right).
+\]
+For fixed \(K_0\) one can take \(w\asymp n^{1/4}\).
+\end{lemma}
+
+\begin{proof}
+For large \(n\) we have \(n\ge 2w\). Split the positions into
+consecutive bins of length \(w\), merging any remainder into the last
+bin. Keep that last bin separate even when its length is \(w\).
+Call the others ordinary. The center of a bin is the arithmetic
+mean of its integer positions.
+
+\paragraph{Assigning entries to bins.}
+Across each boundary between ordinary bins, pair the positions at
+distances \(a+1/2\) on either side, \(0\le a<w/2\) integral.
+In each row swap the entries of a pair with probability
+\begin{equation}\label{eq:swap}
+                  \frac{(w-1)/2-a}{w}.
+\end{equation}
+The pairs are disjoint. One uniform integer in \([0,2w)\) per row,
+independent across rows, suffices. Swap a pair if the integer is
+less than \(w-1-2a\).
+Keep only the resulting bin of each entry. Let \(C_i(X)\) be the
+center assigned to the symbol originally at \(P_i(X)\).
+Figure~\ref{fig:bin} shows one boundary.
+
+\begin{figure}[ht]
+\centering
+\refstepcounter{figure}\label{fig:bin}%
+\setlength{\unitlength}{1pt}
+\begin{picture}(336,61)
+\put(8,16){\framebox(160,20){}}
+\put(168,16){\framebox(160,20){}}
+\put(167.3,13){\rule{1.4pt}{25pt}}
+\multiput(28,16)(20,0){7}{\rule{.4pt}{20pt}}
+\multiput(188,16)(20,0){7}{\rule{.4pt}{20pt}}
+\put(8,16){\makebox(20,20){\small0}}
+\put(128,16){\makebox(20,20){\bfseries6}}
+\put(148,16){\makebox(20,20){\small7}}
+\put(168,16){\makebox(20,20){\small8}}
+\put(188,16){\makebox(20,20){\bfseries9}}
+\put(308,16){\makebox(20,20){\small15}}
+\put(88,12){\rule{.4pt}{4pt}}
+\put(248,12){\rule{.4pt}{4pt}}
+\put(88,5){\makebox(0,0){\small \(3.5\)}}
+\put(248,5){\makebox(0,0){\small \(11.5\)}}
+\put(168,41){\makebox(0,0){\(\leftarrow\joinrel\relbar\joinrel\relbar\joinrel\relbar\joinrel\relbar\joinrel\relbar\joinrel\relbar\joinrel\rightarrow\)}}
+\put(168,53){\makebox(0,0){\small \(5/16\)}}
+\end{picture}
+\bincaption{Two ordinary bins of length eight with centers \(3.5\)
+and \(11.5\). Positions \(6\) and \(9\) are paired. The entry at \(6\) gets mean center
+\((11/16)\cdot3.5+(5/16)\cdot11.5=6\).}
+\end{figure}
+
+Always \(|C_i(X)-P_i(X)|\le w\). For a paired entry the expected
+center is exactly its original position. The centers are \(w\)
+apart and the numerator in~\eqref{eq:swap} is the distance to
+the original center. Only the two outer half-bins of the ordinary
+chain and the separate last bin can introduce bias, affecting fewer
+than \(4w\) entries per row.
+
+\pagebreak[3]
+For a bin of length \(l\), let \(g(j)\) be the probability that an
+entry originally at position \(j\) goes to it. The positive superlevel
+sets of \(g\) are intervals. On either side of an ordinary boundary
+the probabilities increase towards the center of the chosen bin,
+with value one on an unswapped outer half. For the last bin \(g\)
+is its indicator. Also \(\sum_jg(j)=l\), since swaps preserve sizes.
+Integrating the superlevel counts in~\eqref{eq:interval}, the expected
+number of occurrences of a given symbol in this bin is at most
+\[
+                       \sum_i g(P_i(X))\le\alpha l+K_0 .
+\]
+This is at most \(\alpha'l\), where \(\alpha'=(1+\alpha)/2<1\),
+by \(l\ge w\). The count is a sum of independent
+indicators across rows. For \(\lambda>0\), its probability of
+exceeding \(l\) is at most
+\(\exp\{l[\alpha'(e^\lambda-1)-\lambda]\}\), by the exponential
+moment bound \(1+x\le e^x\). Fix \(\lambda\) small enough to make
+the bracket negative. Since there are at most \(n^2\) symbol-bin
+pairs and \(l\ge w\), the event \(\mathcal G\) that every count
+is at most its bin length has probability \(1-o(1)\), eventually at least \(1/2\).
+
+\paragraph{Filling the bins.}
+On \(\mathcal G\) make a bipartite graph for each bin, one edge
+from a row to each symbol assigned to the bin in that row.
+Row degrees are \(l\) and symbol degrees at most \(l\).
+Add \(n-k\) dummy rows of degree \(l\) to fill the symbol deficits,
+whose sum is \((n-k)l\), allowing parallel dummy edges. The regular
+graph has a perfect matching by Hall's theorem, since the edges
+out of any set of rows require at least as many neighbors. Removing
+perfect matchings in succession colors the edges with \(l\) colors.
+Discard the dummy edges and fix such a coloring for each bin.
+Independently in each bin map colors to its actual columns by a
+uniform bijection. The positions \(Q_i(X)\) so obtained fill every
+row, and occurrences of a given symbol in a bin have different
+columns. Thus \(Q\) is Latin.
+
+\paragraph{Paying for the moves.}
+For each pair \(X<Y\) let
+\(\sigma_i=\sgn(P_i(X)-P_i(Y))\). Write \(\Delta_i=Q_i-P_i\).
+The change in total distance equals
+\begin{equation}\label{eq:signed}
+           \sum_i \sigma_i\big(\Delta_i(X)-\Delta_i(Y)\big)
+\end{equation}
+plus twice the new distance in each row where the order reverses.
+Every move has length at most \(2w\), since the bin radius is
+at most \(w\). A reversal requires old distance at most \(4w\)
+and gives new distance at most \(4w\). In each row at most \(4wn\)
+pairs are that close. All reversal terms together cost at most
+\(32knw^2\).
+
+Split the displacement into \(C_i-P_i\) and \(Q_i-C_i\).
+For the first part estimate the absolute signed sum
+\emph{before conditioning} on \(\mathcal G\). Its biases cost at
+most \(4knw^2\) summed over pairs, by the exceptional entries above
+and at most \(n-1\) partners per entry. For each pair, the row
+summands are independent and bounded by \(2w\) in absolute value,
+so the expected absolute fluctuation is at most \(2w\sqrt k\).
+These upper bounds still apply to the expectations of the absolute
+sums multiplied by \(\ind_{\mathcal G}\), since we can drop the
+indicator.
+
+For the second part fix a successful assignment and the colorings.
+For one symbol with \(t\) occurrences in a bin, its offsets from
+the center are a sample without replacement from the \(l\)
+centered columns. Their individual variance \(v\) is at most \(w^2\).
+Two distinct offsets have covariance \(-v/(l-1)\) because all
+\(l\) centered column offsets have fixed sum. A signed sum has variance at most
+\(tv+t(t-1)v/(l-1)\le2tw^2\), since \(t\le l\).
+The bins are independent, so the variance for the symbol over all
+rows is at most \(2kw^2\). The triangle inequality for the two
+symbols bounds the expected absolute contribution per pair by
+\(4w\sqrt k\).
+
+By~\eqref{eq:signed} and the triangle inequality, some successful
+outcome satisfies
+\[
+ I(Q)\le I(P)+
+       \frac{36knw^2+6w\sqrt k\binom n2}{\pr(\mathcal G)}.
+\]
+Indeed one can average the upper bound on the increase over the
+successful outcomes, using the preceding indicator estimate.
+Since \(k\le n\), division by \(n^3\) gives the asserted estimate.
+\end{proof}
+
+Applying Lemma~\ref{lem:repair} to the permutations
+in~\eqref{eq:raworder} and using~\eqref{eq:budget} proves
+Proposition~\ref{prop:fixed}.
+
+\paragraph{Reproducing the construction.}
+One may take \(T=\{1,\ldots,d/2\}\). For each direction and class,
+compute the keys in~\eqref{eq:key} for the finite list in
+Lemma~\ref{lem:law} by inverting linear pieces. The pooled midranks
+then determine the weights through a rational linear system.
+Choose one list element per row, sort with tie breaking and apply
+the swaps, matchings and color permutations above. Alternatively,
+enumerate the choices of positive probability and keep a successful
+array of least imbalance. The argument guarantees existence for large
+\(p\) without a bound on the efficiency of that enumeration.
+
+\section{Selecting the heights}\label{sec:select}
+
+We now vary the modulus. By the Euler product for the reciprocal
+of \(\zeta(2)\) and the Basel identity, taking \(m\) to be successive
+products of the first primes gives
+\begin{equation}\label{eq:euler}
+               B(m)/m^2\ \downarrow\ 6/\pi^2=\tau .
+\end{equation}
+This is the same arithmetic that appears in~\cite{AHtorus}.
+We use subsets to prescribe a rational proportion, and extra
+copies to approach \(\tau\) from below.
+
+\begin{proof}[Proof of Theorem~\ref{th:ray}]
+Multiply the successive products by \(u^2\). After all prime
+divisors of \(u\) have appeared this leaves the ratios
+in~\eqref{eq:euler} unchanged. Also \(u\mid B(m)\), since
+\(\ell^j\Vert u\) implies \(\ell^{2j}\mid m\), and the factor
+of \(B(m)\) from \(\ell^s\Vert m\) is
+\(\ell^{2s-2}(\ell^2-1)\). Choose any sufficiently large such \(m\),
+so \(B(m)/m^2<u/v\), and put \(C=B(m)v/u\).
+Now \(B(m)<C<m^2\). Use a subset closed under negation of size \(C\)
+in Proposition~\ref{prop:fixed} with \(D=0\). Nonnegativity gives
+convergence to zero as claimed. All these dimensions satisfy
+\(kv=nu\).
+\end{proof}
+
+\subsection{Approaching the endpoint from below}
+
+Fix \(1/2\le a\le\tau\). For each \(m\) as in~\eqref{eq:euler}
+with \(m\ge2\), put
+\begin{equation}\label{eq:choose}
+ C=\lfloor B(m)/a\rfloor+1,\qquad D=C-m^2 .
+\end{equation}
+The finite product is strictly larger than \(\tau\).
+Thus \(m^2<C\le 2m^2\), the upper bound following from
+\(B(m)\le m^2-1\). We have \(B(m)/C<a\). The strict inequality
+is the reason for adding one even in the integral case.
+
+\newpage
+\begin{example}\label{ex:scale}
+For \(m=6\), \(B=36(1-1/4)(1-1/9)=24\). Table~\ref{tab:scale}
+compares three choices with \(k=12(p-1)\) rows and
+\(n=C(p-1)/2\) columns.
+\par
+\begin{table}[ht]
+\centering
+\caption{Restricting or repeating classes at \(m=6\).
+The last column bounds the limsup of \(A(k,n)/n^3\) over primes.}
+\label{tab:scale}
+\smallskip
+\begin{tabular}{rllc}
+\hline
+\(C\) & Classes & \(k/n\) & Bound in~\eqref{eq:copy}\\
+\hline
+32 & omit four fixed points & \(3/4\) & \(0\)\\
+36 & all vectors & \(2/3\) & \(0\)\\
+40 & copy the four fixed points & \(3/5\) & \(1/10\)\\
+\hline
+\end{tabular}
+\end{table}
+\noindent In the last row~\eqref{eq:choose} uses \(a=\tau\).
+Taking only \(\lfloor24/\tau\rfloor=39\) would give
+\(24/39>\tau\), outside the required range. We need increasing
+\(m\) to drive the bound to zero at the endpoint.
+\end{example}
+
+For each fixed \(m\), the widths indexed by primes in~\eqref{eq:copy}
+give an unbounded subsequence of admissible widths. Thus
+\[
+ R(a)\le\frac{5B(m)D}{3C^2}
+       \le\frac53\frac{D}{m^2}.
+\]
+Now \(D/m^2\to \tau/a-1\) by~\eqref{eq:euler}
+and~\eqref{eq:choose}. This proves the upper estimate
+in~\eqref{eq:range}. At \(a=\tau\) it also gives an explicit
+order of choices for a sequence of witnesses. For the \(j\)th
+modulus choose a prime large enough that \(k\ge j\) and the
+score is less than the bound in~\eqref{eq:copy} plus \(1/j\).
+Both dimensions diverge. The ratios \(B(m)/C\) converge to
+\(\tau\) strictly from below, and the scores tend to zero.
+No estimate uniform in the modulus is used.
+
+\subsection{The lower bound and completion of the proofs}
+
+For clarity we recall the cosine argument
+of~\cite{MaZhang,AHsmall,PL036}. Relabel the symbols so their
+positions in the first row are \(0,\ldots,n-1\), and set
+\(v_j=\cos((j+1/2)\pi/n)\). The weights sum to zero and
+\(\sum_jv_j^2=n/2\). For any row permutation \(P_i\),
+splitting each distance into the cuts it crosses gives
+\[
+ -\sum_{x,y}v_xv_y|P_i(x)-P_i(y)|
+      =2\sum_{s=1}^{n-1}\left(\sum_{P_i(x)<s} v_x\right)^2\ge0.
+\]
+For the first row the inner sum is
+\(\sin(s\pi/n)/(2\sin(\pi/(2n)))\).
+Its squared terms give a contribution of \mbox{\(n/[2(1-\cos(\pi/n))]\)}
+to the cut formula. In the sum over all rows the constant
+target on distinct pairs contributes \(nk(n+1)/6\), and the
+remaining terms are bounded above by \(2I(P)\) since
+\(\abs{v_j}\le1\). Consequently
+\[
+ I(P)\ge\frac n4\left(\frac1{1-\cos(\pi/n)}
+                       -\frac{k(n+1)}3\right)
+       \ge\frac{n^3}{12}\left(\tau-\frac{k}{n}\right)-\frac{nk}{12}.
+\]
+The last inequality uses \(1-\cos t\le t^2/2\).
+Proposition~3 of~\cite{PL036} gives a stronger finite remainder.
+
+\begin{proof}[Completion of Theorem~\ref{th:cutoff} and~\eqref{eq:range}]
+For \(k\le an\) the last display gives
+\(R(a)\ge(\tau-a)/12\). This proves the lower estimate
+in~\eqref{eq:range} and gives a positive uniform lower coefficient
+for \(a<\tau\). For the other inequality below the threshold we
+use Proposition~4 of~\cite{PL036}. For integers \(q,k\ge2\)
+with \(qk\le(q-1)(n-1)\) it gives
+\(A(k,n)\le 2^{46}q^4 n^3\). Take \(q=4\), which works for
+\(k\le\tau n\) and \(n\ge9\) since \(\tau<2/3\).
+At \(a=\tau\) the sequence just constructed precludes any positive
+uniform lower coefficient. It lies in every larger range as well.
+Nonnegativity gives \(R(a)=0\) for all \(a\ge\tau\).
+\end{proof}
+
+\section{Keeping the height and shortening the rows}\label{sec:growing}
+
+The ratios from a fixed \(m\) form a finite set. Even a sequence of
+ratios tending to \(a\) may miss the desired height by many rows. We will instead remove the \emph{same
+symbols} throughout the array, close the gaps in each row and only
+then repair columns. The effect of a deletion on a pair depends on
+how often the deleted symbol separates the pair. This requires an
+estimate on triples in addition to the estimates on pairs above.
+
+\subsection{The list before deletion}
+
+Write \(N=Cd/2\) for the original width, reserving \(n\) for the
+final width. Throughout Sections~\ref{sec:growing}--\ref{sec:delete},
+let \(m\) be sufficiently large and assume
+\begin{equation}\label{eq:scale}
+ p\ \text{prime},\qquad p\ge m^{96},\qquad
+ B=B(m)<C\le2m^2,\qquad D=(C-m^2)_+ .
+\end{equation}
+Use either choice of classes in Proposition~\ref{prop:fixed} as
+appropriate. Since \(\tau m^2\le B\le m^2\), we have
+\(k,N\asymp m^2p\). Write \(L_p=2+\lfloor\log_2 p\rfloor\).
+The constants below are absolute unless we specify a dependence.
+
+\begin{lemma}\label{lem:wide}
+One outcome \(P\) of the ordering in Section~\ref{sec:orders}
+satisfies
+\begin{align}
+ \frac{I(P)}{N^3}
+    &\le \frac{2BD}{3C^2}+O\left(\frac{m^7 L_p^3}{\sqrt p}\right),
+                 \label{eq:wide}\\
+ \#\{i:P_i(X)\in J'\}
+    &\le \frac{k}{N}\left(1+O\left(\frac{m^3}{\sqrt p}\right)\right)
+                  |J'|+O(m^4) \label{eq:wideint}
+\end{align}
+for every symbol \(X\) and every interval \(J'\) of positions.
+\end{lemma}
+
+\begin{proof}
+Here we record the dependence on \(m\) in the earlier argument.
+The tents in~\eqref{eq:gram} have height \(J=O(m)\) and slopes
+bounded by \(4J^3\). Projection at most doubles either bound in
+supremum norm. Since \(\norm h_\infty\le15C\) and \(H_0\) has
+slopes bounded by \(16\), the slopes in~\eqref{eq:key} are
+\(1+O(m^3/\sqrt p)\), hence in \([1/2,2]\). In particular the
+argument of Section~\ref{sec:margin} gives~\eqref{eq:wideint} for
+every outcome, using \(B(4+2M_0)=O(m^4)\).
+
+The estimate~\eqref{eq:w} is unchanged. Each key differs from its
+raw entry by \(O(m/\sqrt p)\), so the remainder in~\eqref{eq:mid}
+is \(O(m^4/p)\) by the slope bound on \(G\).
+The convex hull argument depends only on~\eqref{eq:w} and the
+multiplicities. In the quadratic term of Lemma~\ref{lem:law},
+\(W-t=\epsilon G_e+O(m^2/p)\). Multiplying out gives remainder
+\(O(m^3/p^{3/2})\) in~\eqref{eq:product}.
+
+For the discrepancy in Lemma~\ref{lem:disc}, the band in the proof
+of~\eqref{eq:model} now has width \(O(m/\sqrt p)\) and the same
+order of mean density. On this band \(Z=O(m^4/p)\), so the cost
+of the replacement is \(O(m^5/p^{3/2})\). The smooth displacements
+have supremum and variation \(O(m^3/\sqrt p)\). Thus
+\eqref{eq:mode} costs \(O(m^3L_p^3/p^{3/2})\) and~\eqref{eq:weight}
+costs \(O(m^4L_p^2/p^{3/2})\) for the errors in~\eqref{eq:mid}.
+Omitting the axes costs \(O(m/p^{3/2})\).
+Consequently the mean absolute remainder in~\eqref{eq:pair} is
+\(O(m^5L_p^3/p^{3/2})\), since restricting to the actual
+slopes costs at most a factor two. Multiplication by \(k/2\) gives the error in~\eqref{eq:wide}.
+
+We need a more careful count than in~\eqref{eq:budget}. For distinct
+field indices each of the two image tests in~\eqref{eq:pair} has
+exactly \(2D\) extra ordered class pairs. Each extra test adds
+\(1/(3d)\). A pair that passes both tests counts twice.
+For equal indices and different images the error is \(O(m/\sqrt p)\)
+as before. For equal indices and identical images the raw entries
+coincide, so the absolute error is at most \(1/3+O(m/\sqrt p)\).
+The remainders on this \(2/d\) fraction cost \(O(m^3/\sqrt p)\)
+in~\eqref{eq:bill}. Together the two main terms are at most
+\begin{equation}\label{eq:fine}
+ \frac{Bd}{4}\left(\frac{4D}{3d C^2}
+              +\frac{2D}{C^2}\frac{2}{3d}\right)
+       =\frac{2BD}{3C^2}.
+\end{equation}
+
+For example, the four copied fixed points in Table~\ref{tab:scale}
+give eight ordered pairs carrying both tests. Counting sixteen
+tests in the first term and eight pairs in the second gives
+\(1/25\) in~\eqref{eq:fine}, improving the earlier \(1/10\).
+
+Finally the integer distance range in Section~\ref{sec:orders} is
+\(O(NM_0/d)=O(m^4)\). Fluctuations thus cost
+\(O(m^4\sqrt k/N)=O(m^3/\sqrt p)\) in normalized score.
+Ties cost \(O(kNC^2/N^3)=O(m^2/p)\). Taking one outcome at most
+the mean proves~\eqref{eq:wide}.
+\end{proof}
+
+\subsection{What deletion measures}
+
+Let \(h_{XY;Z}\) count the rows of \(P\) in which \(Z\) lies
+strictly between \(X\) and \(Y\), for three distinct symbols.
+The distance is one plus the number of intervening symbols, so
+\begin{equation}\label{eq:between}
+ e_N(X,Y):=\sum_i|P_i(X)-P_i(Y)|-k(N+1)/3
+       =\sum_{Z\ne X,Y}(h_{XY;Z}-k/3).
+\end{equation}
+Deleting a symbol removes its summand for each surviving pair. A small
+sum on the right need not imply that a sample of the summands has a
+small sum. We control its fluctuations by the following estimate.
+
+\begin{lemma}[Between counts]\label{lem:energy}
+Under~\eqref{eq:scale}, every outcome of the ordering before column
+repair satisfies
+\begin{equation}\label{eq:energy}
+ H_*^2:=\E_{X,Y,Z\ {\rm distinct}}
+         \left(\frac{h_{XY;Z}}{k}-\frac13\right)^2
+       \ll\frac1{mp}.
+\end{equation}
+The expectation is uniform on ordered triples.
+\end{lemma}
+
+In particular this holds for the \(P\) in Lemma~\ref{lem:wide}.
+We first bound the raw comparisons, then count how many can change.
+
+\section{Proof of the between-count estimate}\label{sec:between}
+
+\subsection{A product of two comparisons}
+
+Work on the whole group \(\Gamma=H\times\F_p\). A symbol \((e,x)\)
+has label \(U=(z(e),x)\). For \(r=(b,l)\) put
+\[
+ \phi_r(U)=b\cdot z(e)/m+lx/p\pmod1,\qquad
+ S_r(U)=s(\phi_r(U)),\quad
+ s(t)=\begin{cases}1-2\{t\}&t\notin\Z,\\0&t\in\Z.\end{cases}
+\]
+Here \(\{t\}\) is the fractional part, and the formula for \(\phi_r\)
+extends by linearity to all of \(\Gamma\).
+The elementary identity we use is
+\begin{equation}\label{eq:saw}
+ s(2w)-s(w+u)-s(w-u)
+   =\sgn(s(w))\sgn(f(u)-f(w)),\qquad 2w\notin\Z .
+\end{equation}
+Indeed, for \(0<w<1/2\) fold \(u\) to \([0,1/2]\).
+The left side is \(-1,0,1\) according as \(u<w,\ u=w,\ u>w\),
+by splitting at the jump of \(s(w-u)\). Negating \(w\) gives the
+other half of the period. For a symbol label \(W\) the field
+coordinate is nonzero, so \(2\phi_r(W)\notin\Z\) since \(p>m\)
+and \(l\ne0\).
+
+Let \(U,V,W\) be the labels of \(X,Y,Z\). Give the raw between
+test value one for strict betweenness, one half for a tie with either
+endpoint (including a triple tie), and zero otherwise. Write its row
+average as \(b_*(X,Y,Z)\). Then \(1-2b_*\) is the mean of the
+product of the two raw comparison signs. The factors
+\(\sgn(s(\phi_r(W)))\) cancel by~\eqref{eq:saw}. Thus
+\begin{align*}
+ 1-2b_*=\E_r\,&\big[S_r(2W)-S_r(W+U)-S_r(W-U)\big]\\
+              &{}\cdot\big[S_r(2W)-S_r(W+V)-S_r(W-V)\big].
+\end{align*}
+By simultaneous negation we may average over all
+\(b\in L\) and \(l\in\F_p^*\).
+
+Write \(K(A,A')=\E_r S_r(A)S_r(A')\). Uniformly for symbol labels
+\(W\) with nonzero field coordinate, \(K(2W,2W)=1/3+O(1/p)\). Indeed the mean of \(s^2\) on a period
+is \(1/3\), and the mean on any translated \(p\)-grid with one
+point omitted differs by \(O(1/p)\) by bounded variation.
+For the other eight terms it suffices to show
+\begin{equation}\label{eq:kernel}
+ \mathcal M:=\E_{A,A'\in\Gamma} K(A,A')^2\ll1/(mp),
+\end{equation}
+with uniform independent arguments. To see this, first draw three
+symbols independently. Their labels have density bounded by an
+absolute constant relative to independent uniform elements of
+\(\Gamma\), since each label has at most two preimages and
+\(N\asymp|\Gamma|\). For uniform labels the arguments
+\((W\pm U,W\pm V)\) are uniform conditional on \(W\).
+The pairs \((2W,W\pm U)\) and their analogues also have bounded
+density, since doubling has at most four preimages. Restricting to
+distinct symbols costs another bounded factor in the upper bound on
+a second moment. Squaring the sum of the errors now costs at most a
+factor nine. In particular~\eqref{eq:kernel} gives
+\(\E(b_*-1/3)^2\ll1/(mp)\).
+
+\subsection{Correlation of two rows}
+
+Interchanging the two averages gives
+\[
+ \mathcal M=\E_{r,r'}\left(\E_{A\in\Gamma} S_r(A)S_{r'}(A)\right)^2 .
+\]
+Fix \(r=(b,l)\), \(r'=(c,l')\), and let \(q\) be the additive order
+of \(\det(b,c)\) modulo \(m\), with \(q=1\) for zero.
+Translating the \(H\)-coordinate by a multiple of \((c_2,-c_1)\)
+changes the first phase by \(1/q\) modulo one and fixes the second.
+Indeed the subgroup generated by \(\det(b,c)/m\) has order \(q\).
+For the other phase use \((-b_2,b_1)\).
+Average the first \(q\) multiples of each translation independently,
+using
+\begin{equation}\label{eq:sawsum}
+ \sum_{j=0}^{q-1}s(t+j/q)=s(qt).
+\end{equation}
+This follows by summing the arithmetic progression on
+\(0<t<1/q\) and by cancellation at the jumps.
+The row correlation is therefore \(q^{-2}\) times an average
+over \(H\) of expressions
+\begin{equation}\label{eq:corr}
+ F_{x,y}(v)=\frac1p\sum_{j\in\F_p}s(x+j/p)s(y+vj/p),
+             \qquad v=l'/l.
+\end{equation}
+Here \(x,y\) denote the two \(H\)-phases multiplied by \(q\), and
+we have reindexed the field coordinate by \(ql\), a unit modulo \(p\).
+
+For each \(x,y\) we have
+\begin{equation}\label{eq:l2}
+             \sum_{v\in\F_p^*}|F_{x,y}(v)|^2\ll1 .
+\end{equation}
+In fact let \(g_x(j)=s(x+j/p)\), with normalized additive Fourier
+coefficients as in Section~\ref{sec:lines}. Expanding~\eqref{eq:corr}
+gives \(\sum_i\widehat g_x(-vi)\widehat g_y(i)\).
+The zero-frequency product is at most \(p^{-2}\) by~\eqref{eq:sawsum}.
+For \(1\le i<p\) we have \(|\widehat g_x(i)|\ll1/\min(i,p-i)\),
+by taking a first difference around the cycle, whose absolute sum
+is bounded, and dividing by \(2p\sin(\pi i/p)\).
+Thus \(A_i=|\widehat g_x(-i)|,\ B_i=|\widehat g_y(i)|\) have
+bounded sums of \(4/3\) powers off zero. H\"older with exponents
+\(2,4,4\) applied to \((A_{vi}B_i)^{2/3}A_{vi}^{1/3}B_i^{1/3}\)
+gives
+\[
+  \left(\sum_{i\ne0} A_{vi}B_i\right)^2
+     \ll\sum_{i\ne0}A_{vi}^{4/3}B_i^{4/3}.
+\]
+Summing over \(v\) separates the two sums and proves~\eqref{eq:l2}.
+
+By Jensen's inequality the sum of the squared row correlations
+over \(l'\ne0\) is \(O(q^{-4})\) for fixed \(r,c\).
+As \(b\) is primitive, \(c\mapsto\det(b,c)\) maps \(H\) onto
+\(\Z/m\Z\), with \(m\) preimages per value. There are at most
+\(q\) residues of order \(q\). Even allowing all \(c\in H\)
+therefore gives a sum bounded by a constant times
+\(m\sum_{q\mid m} q^{-3}=O(m)\). Dividing by \(B(p-1)\)
+proves~\eqref{eq:kernel}.
+
+\subsection{Comparisons that change when the keys are sorted}
+
+A displacement bound alone would allow too many changes. We also
+use the short support of the \emph{difference} of two profiles.
+For fixed \(b,X=(e,x),Y=(e',y)\), let \(F_b(X,Y)\) count the
+\(l\in T\) for which the raw entries tie or their strict order
+fails to agree with the sorted order. We show
+\begin{equation}\label{eq:fault}
+          \sum_Y F_b(X,Y)^2\ll Np^2/(mp).
+\end{equation}
+
+Write \(u=u_{be}(lx)\), \(v=u_{be'}(ly)\) and \(t=F_{e,h}^{-1}(u)\)
+for this row. Every counted comparison has
+\[
+ |u-v|\le|F_{e,h}(t)-F_{e',h}(t)|.
+\]
+For instance if \(u<v\) and the second key is at most \(t\), then
+\(F_{e',h}(t)\ge v\). In \(G_e-G_{e'}\) the common mean removed by
+\(\Pi\) cancels. The difference vanishes outside the tents for
+\(e,\iota e,e',\iota e'\) and their reflections, at most eight
+intervals of length \(1/(2J^2)\). Since \(|u-t|\ll m/\sqrt p\),
+we have either
+\begin{enumerate}
+\item \(|u-v|\ll C/p\), from the \(h\)-term alone, or
+\item \(|u-v|\ll m/\sqrt p\) and \(u\) lies within \(O(m^{-2})\)
+of one of these eight centers.
+\end{enumerate}
+Both tests refer only to the raw entries and fixed classes. The
+identity
+\[
+ |f(\alpha)-f(\beta)|
+    =\min\{f(\alpha+\beta),f(\alpha-\beta)\}
+\]
+follows by folding both arguments to \([0,1/2]\).
+Thus each test requires a short circular interval condition on
+\(l(x\pm y)/p+\theta_{be}\pm\theta_{be'}\) for one of the two signs.
+
+Fix \(e'\) and a sign with \(x\pm y\ne0\). The narrow test counts
+\(O(C)\) indices per \(y\). For the second test put
+\(j=l(x\pm y)\), \(r=x/(x\pm y)\). Then \(j\) must lie in a set
+\(K_0'\subset\F_p\) of size \(O(m\sqrt p)\) and \(rj=lx\)
+in a union \(V\) of boundedly many intervals of total size
+\(O(p/m^2)\), by the condition on \(u\). These sets do not depend
+on \(y\), and \(r\) is injective in \(y\).
+For \(U\subset\F_p\) let
+\[
+ A_U(r,t)=\#\{j\in K_0':rj+t\in U\}.
+\]
+The count is bounded by \(A_V(r,0)\). To estimate its second moment,
+put \(W=\{0,\ldots,\lfloor p/m^2\rfloor\}\) and \(U=V+W\).
+The bounded number of intervals gives \(|U|\ll p/m^2\).
+For uniform independent \(r,t\in\F_p\), the images of any two
+distinct \(j\)'s are independent uniform points. Hence
+\[
+ \mu=\E A_U=|K_0'||U|/p\ll\sqrt p/m,\qquad
+            \E(A_U-\mu)^2\le\mu .
+\]
+For every \(t\in W\), \(A_V(r,0)\le A_U(r,t)\).
+Average the inequality \(A_V(r,0)^2\le2\mu^2+2(A_U(r,t)-\mu)^2\)
+over those \(t\), extending only the squared deviations to all \(t\).
+This gives
+\[
+ \sum_r A_V(r,0)^2\le 2p\mu^2+2p^2\mu/|W|
+     \ll p(\mu^2+m^2\mu)\ll p^2/m ,
+\]
+where \(p\ge m^{96}\) suffices. Extending the constant term as
+well would lose the saving.
+
+The only zero coefficient is \(x-y=0\), since \(T\) contains
+one representative per sign pair. The phase difference is then a
+multiple of \(1/m\). For either test its folded value is less than
+\(1/m\), so \(b\cdot z(e)=b\cdot z(e')\) modulo \(m\).
+For this sign at most \(2m\) classes can contribute, by primitivity
+and the two-preimage bound, each for at most \(p\) indices.
+Adding the squared bounds for the finitely many tests gives
+\[
+ \sum_Y F_b(X,Y)^2\ll NC^2+Cp^2/m+mp^2\ll Np^2/(mp),
+\]
+which proves~\eqref{eq:fault}. By Cauchy--Schwarz over \(b\), the
+mean square over \(X,Y\) of the fraction of counted rows is
+\(O(1/(mp))\), since \(k=Bd/2\). The difference between
+\(h_{XY;Z}/k\) and \(b_*(X,Y,Z)\) is at most the sum of those
+fractions for \(X,Z\) and \(Y,Z\). Together with the raw comparison
+estimate this proves Lemma~\ref{lem:energy}.
+
+\section{Simultaneous control of score and column counts}\label{sec:delete}
+
+\begin{lemma}[Deleting symbols]\label{lem:delete}
+Suppose~\eqref{eq:scale} holds and \(P\) is as in
+Lemma~\ref{lem:wide}. Let \(n=N-r\), \(0\le r\le d/2\).
+One can delete \(r\) symbols throughout and close the gaps, obtaining
+a list \(P'\) of permutations of \(n\) symbols with
+\begin{align}
+ \frac{I(P')}{n^3}
+   &\le\frac{I(P)}{N^3}+O(1/\sqrt m),\label{eq:delete}\\
+ \#\{i:P'_i(X)\in J'\}
+   &\le \frac{k}{n}\left(1+O\left(\frac{m^3}{\sqrt p}\right)\right)
+          |J'|+O(m^4+\sqrt p\,L_p) .\label{eq:deleteint}
+\end{align}
+The second bound holds for all surviving symbols and all intervals.
+\end{lemma}
+
+\begin{proof}
+The case \(r=0\) is immediate. Choose a uniform \(r\)-subset \(R\)
+of the symbols. Conditional on retaining \(X,Y\), the deleted set
+is a uniform sample from the other \(M=N-2\) symbols. Put
+\(c_Z=h_{XY;Z}-k/3\). By~\eqref{eq:between},
+\[
+ e_n(X,Y)=e_N(X,Y)-\sum_{Z\in R}c_Z,\qquad
+ \E(e_n(X,Y)\mid X,Y\notin R)=(1-r/M)e_N(X,Y).
+\]
+The conditional variance is at most \(r M^{-1}\sum c_Z^2\).
+Indeed a draw has variance \(v\le M^{-1}\sum c_Z^2\), and the
+covariance between two different draws is \(-v/(M-1)\).
+Each pair survives with probability \(n(n-1)/(N(N-1))\).
+By Cauchy--Schwarz on the fluctuation and then across pairs,
+\eqref{eq:energy} gives
+\begin{align*}
+ \E I(P')&\le\frac{n(n-1)}{N(N-1)}
+    \left(I(P)+\binom N2 k\sqrt r\,H_*\right),\\
+ \frac{\E I(P')}{n^3}
+    &\le\frac Nn\frac{I(P)}{N^3}+O(1/\sqrt m).
+\end{align*}
+Here \(k\le N\), \(n\asymp N\) and \(r\le p\).
+Since \(N/n=1+O(m^{-2})\) and~\eqref{eq:wide} is bounded, the
+first term can be replaced by \(I(P)/N^3\) within the stated error.
+
+We also need every row prefix of length \(j\) to lose
+\(rj/N+O(\sqrt r\,L_p)\) symbols. For a fixed prefix let \(Z\)
+be its loss and \(\theta=j/N\). The probability that any \(s\)
+specified draws lie in the prefix is at most \(\theta^s\), by
+successive sampling. Expanding the product of the \(r\) factors
+\(1+(e^\lambda-1)\ind_{\rm hit}\) gives
+\[
+    \E e^{\lambda(Z-r\theta)}
+       \le (1+\theta(e^\lambda-1))^r e^{-\lambda r\theta}
+       \le e^{r\lambda^2}\qquad(0\le\lambda\le1).
+\]
+Use the complement for the lower tail. For a deviation
+\(u=4\sqrt r\,L_p\) take \(\lambda=u/(2r)\) if \(u\le r\),
+and otherwise the event is empty. Each tail has probability at most
+\(e^{-4L_p^2}\). Since \(k(N+1)\) is polynomial in \(p\), all
+prefixes satisfy the bound with probability \(1-O(N^{-2})\).
+Conditioning the nonnegative score on this event increases its
+upper bound by at most a factor \(1+O(N^{-2})\). Thus some common
+deletion satisfies~\eqref{eq:delete} and the prefix condition.
+
+For such a deletion each retained position differs from
+\((n/N)P_i(X)\) by at most \(u\), by using the prefix strictly
+before \(X\). The inverse image of an interval of length \(|J'|\)
+is contained in an interval of at most
+\((N/n)(|J'|+2u)+2\) consecutive integer positions. Apply
+\eqref{eq:wideint} to get~\eqref{eq:deleteint}.
+\end{proof}
+
+Suppose now that \(k/n\to a<1\) and \(L_p=o(m)\). In
+\eqref{eq:deleteint} we may fix \(\alpha\) between \(a\) and one.
+Take \(w\) to be a large enough \(a\)-dependent multiple of
+\(\sqrt p\,L_p\), rounded up to an even integer. As \(m^4\le\sqrt p\),
+the additive term is at most \((1-\alpha)w/2\). Also \(\log n=o(w)\)
+and \(w/\sqrt n=O_a(L_p/m)=o(1)\).
+
+Apply Lemma~\ref{lem:repair} to the shortened rows.
+Combining~\eqref{eq:wide} and~\eqref{eq:delete} gives an actual
+Latin rectangle \(Q\) with
+\begin{equation}\label{eq:after}
+ \frac{I(Q)}{n^3}\le\frac{2BD}{3C^2}
+       +O_a\left(\frac{m^7 L_p^3}{\sqrt p}
+                  +\frac1{\sqrt m}+\frac{L_p}{m}\right).
+\end{equation}
+It matters that repair comes last. In the Latin rectangle with rows
+\(01423,\ 14230,\ 42301\), removing symbol \(0\) and closing the gaps
+makes the first two rows identical, both \(1423\).
+
+\section{The two rounding rules}\label{sec:round}
+
+\begin{proof}[Proof of Theorem~\ref{th:round}]
+The cosine inequality in Section~\ref{sec:select} applied to either
+height gives the lower bound on taking lower limits. For the upper
+bounds fix \(1/2\le a<1\). Choose a product \(M\) of the first few
+primes, \(M\ge2\), and put \(\beta=B(M)/M^2\).
+We can make \(\beta>\tau\) as close to \(\tau\) as desired
+by~\eqref{eq:euler}. With \(M\) fixed, for a large prime \(p\)
+choose
+\[
+ \nu=\left\lfloor\frac{\log p}{96\log M}\right\rfloor,\qquad
+ m=M^\nu,\quad B=\beta m^2,\quad C=\lceil B/a\rceil .
+\]
+Indeed \(B=B(m)\) since the prime support is unchanged. Thus
+\(m^{96}\le p<(Mm)^{96}\), and eventually
+\begin{equation}\label{eq:growth}
+           L_p^{16}\le m,\qquad m^2p\le m^{112}.
+\end{equation}
+The first follows by logarithmic growth at fixed \(M\), the second
+by \(\nu\ge 7\). We have \(B<C\le 2m^2\).
+
+Use \(k=Bd/2\) and \(N=Cd/2\). Now \(0\le N-k/a<d/2\),
+so both \(t=\lfloor k/a\rfloor\) and \(s=\lceil k/a\rceil\)
+lie between \(N-d/2\) and \(N\). The two ratios \(k/t,k/s\)
+tend to \(a\). For \(k>a/(1-a)\) we have \(k<t\), and
+\[
+          k\le as<k+a,\qquad k-a<at\le k .
+\]
+These are exactly the floor and ceiling conditions in~\eqref{eq:two}.
+Starting from the same \(P\), apply Lemma~\ref{lem:delete} and the
+repair separately at \(t\) and \(s\). The deletion sets may differ.
+
+For these widths we only need an error of \(O_a(L_p/\sqrt m)\)
+in~\eqref{eq:after}. Indeed, \eqref{eq:scale} and~\eqref{eq:growth}
+give \(m^7L_p^3/\sqrt p\le m^{7+3/16-48}\) and \(L_p/m\le m^{-15/16}\).
+Use \(B/C\le a\) and
+\(D\le m^2(\beta/a-1)_++1\) to get
+\begin{equation}\label{eq:charge}
+ \frac{2BD}{3C^2}\le
+       \frac23\left((\beta-a)_++\frac{a}{m^2}\right).
+\end{equation}
+For \(D>0\) use \(C\ge m^2\) in the second factor \(D/C\).
+Given any tolerance, first approximate \(\tau\) by \(\beta\),
+then choose \(p\) sufficiently large for this fixed support.
+This gives witnesses of arbitrarily large height with each score
+within the tolerance above \(\frac23(\tau-a)_+\). Hence both
+lower limits satisfy the claimed upper bound.
+
+\newpage
+For \(a=\tau\) the charge is positive for every such finite
+support. We choose the support anew as necessary to make both
+score bounds \(1/j\) hold at step \(j\). At each step take \(k\) above the preceding larger width,
+above \(a/(1-a)\) and at least two. This gives~\eqref{eq:two}
+and the two zero limits along the selected sequences.
+
+If \(a>\tau\), fix \(\beta<a\) once and for all. Then \(C\le m^2\),
+so \(D=0\). The same selection works, and by~\eqref{eq:growth}
+each of the two widths satisfies
+\[
+       n(L_p/\sqrt m)^{256}
+           \le m^{112}m^{16}/m^{128}=1.
+\]
+This proves~\eqref{eq:power} with one constant throughout. We have
+made no attempt to optimize the exponents \(96\) and \(256\).
+\end{proof}
+
+\section{Concluding remarks}
+
+At proportion \(3/4\) the earlier ranking forces at least cubic
+imbalance. Changing the ranks and repairing columns gives subcubic
+imbalance at the same dimensions. To reach a prescribed proportion,
+changing even one row can cost cubic order. The estimate on triples
+lets us keep the row count and adjust the number of symbols instead.
+
+At \(\lfloor\tau n\rfloor\) the lower bound \(n^2/96\) for
+\(n\ge24\) from~\cite[Proposition 3]{PL036} is compatible with
+the zero lower limit after division by \(n^3\). We obtain no power
+saving at equality. The construction settles neither convergence
+over all widths nor perfect balance.
+
+\section*{Verification}
+
+For the Lean proof, open \path{problems/039-latin-rectangle-cutoff/} in the source archive.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-cutoff-v1.0.0}
+\par\smallskip\noindent{\small\hfill\ttfamily\href{\releaseurl}{\releaseurl}\hfill\null\par}
+\smallskip
+\begingroup
+\raggedright
+\setlength{\parindent}{1.2em}
+\noindent
+See \path{Statement.lean} for the statements and
+\path{formal/README.md} for the replay instructions.
+The files below are in \path{formal/}. The proof uses Lean 4.36.0
+and Mathlib revision \texttt{fc4f59e577fe} (see \path{lake-manifest.json}).
+The proofs of the listed statements use only the standard axioms
+\path{propext}, \path{Classical.choice} and \path{Quot.sound}. In \path{LatinSpec.lean} a
+row maps each symbol to its position. The positions of any one
+symbol are distinct across rows. The sum in~\eqref{eq:score} counts
+each unordered pair once.
+
+\paragraph{The uniform threshold.}
+In \path{JointResult.lean}, \path{uniform_order_iff} and
+\path{lower_threshold} give the two equivalences in
+Theorem~\ref{th:cutoff}. Below \(\tau\), \(k\le an\) already implies
+\(k\le n\). At and above \(\tau\), \path{no_uniform} in
+\path{Selection.lean}, applied to \path{estimate14}, supplies
+counterexamples even with \(k<n\) and \(k<an\).
+In \path{JointResult.lean}, \path{diagonal} gives the sequence
+approaching \(\tau\) from below, and \path{equation15} and
+\path{zero_from_cutoff} give~\eqref{eq:range}.
+
+\newpage
+\paragraph{Prescribed heights.}
+For Theorem~\ref{th:round}, start with \path{finite_lower} in
+\path{FirstRow.lean} for \(k\ge1\), \(n\ge2\). Divide by \(n^3\)
+and take minima. Since \(k/n\to a\) for either rounding, each
+lower limit is at least \((\tau-a)/12\), and also at least zero.
+See \path{bounds} and \path{vanishing} in \path{LatinRoundRay.lean}
+for the upper bounds and the zero lower limits.
+
+The theorem \path{subsequence} in \path{LatinRoundLimits.lean}
+gives the two widths at a common height and, for \(a>\tau\), the
+power estimate~\eqref{eq:power}. The result for minima is
+\path{minimum_subsequence} in \path{LatinRoundMinimum.lean}.
+
+\paragraph{The error after deletion.}
+In \path{LatinEnergyPack.lean}, \path{without_levels} proves
+\(mpH_*^2\le 2^{40}\) in~\eqref{eq:energy}. To see the normalization,
+\path{energy_moment} in \path{LatinGrowthMoment.lean} gives
+\[
+ H_*^2=\frac{1}{9k^2\binom N2(N-2)}
+         \sum_{X<Y}\ \sum_{Z\notin\{X,Y\}}(3h_{XY;Z}-k)^2 .
+\]
+Counting both orders doubles the numerator and denominator
+(see \path{distinct_eq_twice} in \path{LatinEnergyIdentity.lean}).
+
+On the same permutations, \path{LatinRoundProducer.lean} relaxes
+the bound to \(mpH_*^2\le 2^{40}L_p^2\). Thus for \(r\le p\) deletions,
+\(\sqrt r\,H_*\le 2^{20}L_p/\sqrt m\) (\path{LatinGrowthTail.lean}).
+For the selected widths \path{all_terms} in \path{LatinGrowthScale.lean}
+bounds the combined error by \(O_a(L_p/\sqrt m)\), which suffices
+in place of the three separate errors in~\eqref{eq:after}.
+
+\paragraph{Rational proportions and fixed classes.}
+For Theorem~\ref{th:ray}, \path{fixed_ray} in \path{JointRays.lean}
+chooses arbitrarily large moduli. To handle \emph{every} admissible
+fixed pair \(m,C\), apply \path{widths} in \path{LatinRationalRay.lean}
+with \path{ordered_subsets} from \path{JointRays.lean}. The threshold
+on the prime may depend on this pair and the tolerance.
+
+For Proposition~\ref{prop:fixed}, \path{subset_score} in
+\path{LatinRationalClasses.lean} treats each allowed subset.
+For extra copies use \path{via_ordered} in \path{RateExact.lean}
+with \path{ordered_copies} from \path{JointResult.lean}.
+These bounds for witnesses also bound the minimum.
+
+\paragraph{Earlier results.}
+The companion includes and rebuilds the proofs of the estimates
+used here from the public preprint~\cite{PL036}. In particular,
+\path{Broad.lean} gives the cubic upper bound and
+\path{WindowBounds.lean} specializes it to \(q=4\).
+The proof uses the formalization of Hall's theorem by Alena Gusakov,
+Bhavik Mehta and Kyle Miller in Mathlib. The historical comparison
+with~\cite{AHtorus} and the numerical examples are separate calculations.
+\par\endgroup
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+Gemini Neon reviewed the mathematics and presentation of an earlier version.
+
+\newpage
+\raggedright
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@inproceedings{diaz,
+  author = {D{\'i}az, Mateo and Le Bras, Ronan and Gomes, Carla P.},
+  title = {In Search of Balance: The Challenge of Generating Balanced {Latin} Rectangles},
+  booktitle = {Integration of {AI} and {OR} Techniques in Constraint Programming},
+  editor = {Salvagnin, Domenico and Lombardi, Michele},
+  series = {Lecture Notes in Computer Science},
+  volume = {10335},
+  pages = {68--76},
+  publisher = {Springer},
+  year = {2017},
+  doi = {10.1007/978-3-319-59776-8_6},
+  note = {\href{https://link.springer.com/chapter/10.1007/978-3-319-59776-8_6}{doi:10.1007/978-3-319-59776-8\_6}. \href{https://www.cs.cornell.edu/gomes/pdf/2017_diaz_cpaior_balance.pdf}{Author-hosted paper}}
+}
+
+@unpublished{LiGanesh,
+  author = {Li, Zhengyu and Ganesh, Vijay},
+  title = {How Unbalanced Must a {Latin} Rectangle Be?},
+  month = nov,
+  year = {2026},
+  note = {\href{https://arxiv.org/abs/2611.06003v1}{arXiv:2611.06003v1}}
+}
+
+@misc{trureturing,
+  author = {{The Omega Institute}},
+  title = {Perfect Balance Forces the {Latin}-Rectangle Dimension Bound},
+  year = {2026},
+  note = {{GitHub} \texttt{the-omega-institute/trureturing}, revision 687878cf. \href{https://the-omega-institute.github.io/trureturing-mdbook/Blueprint/D5/S3/Combinatorics/Latin/PerfectBalanceDimension.html}{Blueprint} and \href{https://github.com/the-omega-institute/trureturing/blob/687878cf845802aba2692eeb304cb960d1306431/D5/S3/Combinatorics/Latin/PerfectBalanceDimension.lean#L22-L75}{pinned Lean source}}
+}
+
+@misc{PL010,
+  author = {Valiyaparampil, Troy},
+  title = {A Uniform Cubic Lower Bound for {Latin} Rectangle Imbalance},
+  year = {2026},
+  note = {Project Lemma 010. {GitHub} \texttt{troytsv/project-lemma}, tag \href{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-imbalance-v1.0.4}{\texttt{latin-rectangle-imbalance-v1.0.4}}}
+}
+
+@misc{MaZhang,
+  author = {Ma, Haobo and Zhang, Wenlin},
+  title = {A spectral answer to {Li} and {Ganesh}'s row-bound question for perfectly balanced {Latin} rectangles},
+  year = {2026},
+  note = {Version 2. \href{https://doi.org/10.5281/zenodo.24637833}{doi:10.5281/zenodo.24637833}}
+}
+
+@article{WangXiaoXu,
+  author = {Wang, Lin and Xiao, Qian and Xu, Hongquan},
+  title = {Optimal maximin {$L_1$}-distance {Latin} hypercube designs based on good lattice point designs},
+  journal = {The Annals of Statistics},
+  volume = {46},
+  number = {6B},
+  pages = {3741--3766},
+  year = {2018},
+  note = {\mbox{\href{https://doi.org/10.1214/17-AOS1674}{doi:10.1214/17-AOS1674}}}
+}
+
+@article{Yuan,
+  author = {Yuan, Ru and Yin, Yuhao and Xu, Hongquan and Liu, Min-Qian},
+  title = {A construction method for maximin {$L_1$}-distance {Latin} hypercube designs},
+  journal = {Statistica Sinica},
+  volume = {35},
+  number = {1},
+  pages = {249--272},
+  year = {2025},
+  note = {\href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A35n112.pdf}{doi:10.5705/ss.202022.0263}}
+}
+
+@misc{PL036,
+  author = {Valiyaparampil, Troy},
+  title = {Imbalance of {Latin} Rectangles at Fixed and Growing Height},
+  year = {2026},
+  note = {Project Lemma 036. {GitHub} \texttt{troytsv/project-lemma}, tag \href{https://github.com/troytsv/project-lemma/releases/tag/latin-rectangle-heights-v1.0.0}{\texttt{latin-rectangle-heights-v1.0.0}}}
+}
+
+@misc{AHsmall,
+  author = {Abdul-Hadi, Nazeeh},
+  title = {{Latin} squares of small imbalance},
+  year = {2026},
+  note = {Preprint. {GitHub} \texttt{nazeeh111/open-mathematics}, problem 30. \href{https://github.com/nazeeh111/open-mathematics/blob/9e370f9007efd167b4b3524d967d9963dfd6dd23/problems/30-latin-square-imbalance/paper/parts/separation.tex#L30-L50}{Cosine estimate, \texttt{separation.tex}, revision 9e370f9}}
+}
+
+@misc{AHtorus,
+  author = {Abdul-Hadi, Nazeeh},
+  title = {Row distances in {Latin} squares and equidistant sets on a torus},
+  year = {2026},
+  note = {Preprint. {GitHub} \texttt{nazeeh111/open-mathematics}, problem 30. \href{https://github.com/nazeeh111/open-mathematics/blob/739a6a51775818b2022f0d1b6c2b00ebc23e86fa/problems/30-latin-square-imbalance/phases/torus.tex}{Section 4 (\texttt{torus.tex})} and \href{https://github.com/nazeeh111/open-mathematics/blob/739a6a51775818b2022f0d1b6c2b00ebc23e86fa/problems/30-latin-square-imbalance/phases/blocks.tex}{Section 5 (\texttt{blocks.tex}), revision 739a6a5}}
+}
+
+@misc{Ferudun,
+  author = {Ferudun, Alper},
+  title = {Imbalance Bounds for {Latin} Rectangles with Thirteen Columns},
+  year = {2026},
+  note = {EulerSolve, \texttt{eulersolve.org/papers/latin-rectangles-13}. \href{https://eulersolve.org/papers/latin-rectangles-13/paper.pdf?v=af75ec0fd803#page=10}{Version 1.2, Section 7}}
+}
+
+
+===== End of source =====
