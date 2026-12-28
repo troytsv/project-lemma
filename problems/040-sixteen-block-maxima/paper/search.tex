@@ -1,0 +1,143 @@
+\section{Completing the finite classification}\label{sec:search}
+Continue the proof of Lemma~\ref{lem:forms} from each six-set address.
+We give the verification rules here. They use only intersections, permutations
+and integer comparisons. The lists of coefficients and choices of branches
+are supplied with the proof, as indexed in Table~\ref{tab:guide}.
+One can check a bound over possible types by running through codes \(0\)
+to \(65535\), selecting by size and intersections. In particular, accepting a
+price never requires trusting the method by which it was found.
+
+\subsection{Eliminating eleven or more positive four-sets}
+Suppose \(t\ge11\). Continue adding the heaviest remaining four-set,
+keeping the choice of the first eleven fixed through every relabelling.
+At a list \(D\) of length \(6\le j\le11\), we have
+\(S_j+(11-j)x_j\ge246/5\). A price with base \(b\ge0\) and gain \(g\ge0\)
+closes the list if
+\begin{equation}\label{eq:high}
+\begin{aligned}
+ p(X)&\ge b &&(|X|\ge4,\ X\text{ meets every member of }D),\\
+ p(Y)&\ge b+g &&(Y\in D),\qquad \sum_{Y\in D}p(Y)\ge jb+11g,\\
+ 1440\sum_i p_i&<4920b+1968g.
+\end{aligned}
+\end{equation}
+The base collects \(123b\). The gain on \(D\) collects at least
+\(g S_j+(11-j)g x_j\). The last test says these charges together exceed
+\(36\sum_i p_i\). A short form of this certificate uses
+\eqref{eq:cut} with \(11d\) in place of \(10d\) and \(1968d\) in place of
+\(1560d\). Set \(b=\sum_Yy_Y,\ g=d,\ p_i=\sum_{Y\ni i}y_Y\).
+Then \(\sum_i p_i=4b\) and \(p(Y)=b+c_Y\) on \(D\).
+
+Of the 1225 addresses, 983 have the short certificate immediately.
+For the remaining 242 use Table~\ref{tab:high}. At a branch, try every fresh
+four-set meeting the list as in Section~\ref{sec:initial}. Each addition
+gives the short certificate on the longer list or a checked permutation to a
+list at the next level. Price nodes use \eqref{eq:high}. Since there is no branch
+at eleven, induction backwards eliminates this entire range.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\tabcap{tab:high}{Continuation of the 242 lists. The columns count stored lists,
+so several additions may lead to the same entry.}
+\begin{tabular}{@{}l|rrrrrr|r@{}}
+Length&6&7&8&9&10&11&Total\\\hline
+Price&192&382&540&266&126&28&1534\\
+Branch&50&52&26&11&3&0&142
+\end{tabular}
+\end{minipage}
+\end{center}
+
+\subsection{Restoring four-sets of zero weight}\label{sec:pad}
+We now have \(6\le t\le10\). Let \(F\) consist of the first six four-sets
+and \(x=x_6\). Form a subfamily \(\mathcal P\) of \(\A\) by taking all
+positive types and adding four-sets of weight zero until the number of
+four-sets is \(\min(10,|\F|)\). This step is the reason we can use a proof
+with only four further places. If we force exactly seven four-sets in
+\(\mathcal P\), we have found every four-set of \(\A\). If we find eight
+specified pencils, inclusion in \(\A\) already suffices.
+
+Write \(z_+=\max(0,z)\). Choose integer prices, an integer target \(d>0\)
+and a surcharge \(\ell\ge0\). We rule out \(\mathcal P\) by verifying
+\begin{equation}\label{eq:low}
+\begin{aligned}
+ 180\sum_i p_i+420\ell&<615d,\\
+ p(Y)&\ge d &&(Y\in F),\\
+ p(X)+\ell&\ge d &&(X\in\mathcal P,\ |X|\ge5),\\
+ \sum_{Y\in F}(p(Y)-d)&\ge
+ \sum_{\substack{X\in\mathcal P\setminus F\\ |X|=4}}\pos{d-p(X)}.
+\end{aligned}
+\end{equation}
+For the last line, each surplus on the left is multiplied by weight at least
+\(x\), each deficit on the right by at most \(x\). Thus the price plus the
+surcharge collects at least \(123d\) and at most \(36\sum p_i+84\ell\)
+since \(H\le84\), a contradiction.
+
+\paragraph{Paying for unknown sets.}
+At a node require \(F\), a set \(G\) of further four-sets and a set of larger
+types, and keep a list of excluded types. An exclusion concerns the exact
+type, never its proper supersets. A candidate must meet every requirement
+and avoid the exclusions. Test the third line of \eqref{eq:low} on every
+candidate of size at least five, including the required ones. Count the
+deficits on \(G\) explicitly. There are at most \(r=4-|G|\) further
+four-sets. Give \(0\le c\le d\) and a list \(E\) such that every candidate
+four-set outside \(F\cup G\) and off the list costs at least \(c\).
+Bound the remaining deficits by
+\begin{equation}\label{eq:reserve}
+ r(d-c)+\sum_{X\in E}\pos{c-p(X)}.
+\end{equation}
+This pays once for each \emph{distinct} type. Its multiplicity has already
+been accounted for by the comparison with \(x\).
+
+\begin{example}\label{ex:price}
+At address 1, in decimal, \(F=(4896,5264,9536,18816,36352,61440)\).
+Require 33041 and 33160 as well. Take \(d=28,\ell=3,c=25,\ E=\varnothing\)
+with label prices
+\[
+ (3,0,0,6,4,3,3,10,12,6,7,6,7,6,6,9).
+\]
+Their sum is 88, so \(17100<17220\) in \eqref{eq:low}.
+The six charges are \(28,28,28,34,28,28\) and the two extra charges are
+28 and 37. Testing all types meeting the eight sets gives a lower bound of 25
+both on the remaining fours and on the larger types. The surplus 6 pays for
+two unknown deficits of at most 3 each. Hence, with 33041 required,
+33160 can be excluded. Exchanging labels 2 and 3 preserves \(F\) and
+33041 and excludes 33156 as well.
+\end{example}
+
+\subsection{Checking the branches}\label{sec:branch}
+At the start only \(F\) is required. At each node the claim is universal
+over intersecting families with these requirements that evade the four
+conclusions and admit the proposed weighting. Every exclusion must be
+valid for that whole class. Check the following instructions in order.
+\begin{enumerate}
+\item \emph{Require a type.} For an additional candidate, enter a child
+requiring it, subject to the four-set limit. Inherit the exclusions. Close
+the child before excluding the type at the parent.
+\item \emph{Exclude a group.} With \(r\ge1\), list at least two fresh
+four-sets outside \(F\cup G\), each meeting all requirements and avoiding
+the exclusions. If one occurs, every candidate in the family must meet
+the union of the list. Reserve one place for a cheapest listed set \(Y\),
+pay its deficit, omit it from the residual test and use \eqref{eq:reserve}
+with \(r-1\) places. If \(Y\) is absent, set aside any listed member that
+occurs. Its deficit is no larger. A successful price excludes the whole list.
+\item \emph{Use a permutation.} Preserve each of \(F,G\) and the required
+larger family setwise. Transport already proved exclusions at this node by
+that permutation. To see why earlier exclusions need not be fixed, pull
+a putative counterexample back by the permutation. It has the same
+requirements, so every earlier universal exclusion holds on the pullback.
+Only previously established sources may be used in a simultaneous step.
+\item \emph{Close by price.} Check \eqref{eq:low} with the bound
+\eqref{eq:reserve} on the remaining places.
+\item \emph{Close by shape.} Check a permutation taking \(F\cup G\) to the
+eight pencils or to a listed six- or seven-set family. At six or seven
+test all remaining four-sets to rule out another candidate. Six with no
+seventh contradicts the padding rule. At seven the image must be one
+of the last three families of Lemma~\ref{lem:forms}.
+\end{enumerate}
+These rules give an induction on the finite trees. In particular a suspended
+parent cannot use the exclusion it is trying to prove inside its child.
+The data use 1225 trees in 1505 pieces. The end state of each piece must equal
+the starting state of the next, including every suspended node. There are
+5806 child entries, 1523 groups, 8015 permutation steps, 7021 price closures
+and ten shape closures. The last two counts sum to \(1225+5806\).
+All trees close, proving Lemma~\ref{lem:forms}.\hfill\(\square\)

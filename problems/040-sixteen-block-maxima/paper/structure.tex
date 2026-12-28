@@ -1,0 +1,121 @@
+\section{Four configurations at density 41/12}\label{sec:forms}
+We separate the real-weight argument from the integer restrictions. For a set \(X\)
+of labels write \(p(X)=\sum_{i\in X}p_i\) when the labels have nonnegative
+\emph{prices} \(p_i\). If the loads are at most \(b\), the total charge to all
+types, with multiplicity or weight, is at most \(b\sum_i p_i\).
+This simple comparison will serve both purposes.
+
+\begin{lemma}\label{lem:forms}
+Let \(\A\) be an intersecting family of nonempty subsets of sixteen labels,
+with at least seven distinct four-sets. Suppose nonnegative real weights on \(\A\)
+have sum at least \(41/12\) and every label has load at most one. After a
+permutation of the labels the family of \emph{all} four-sets of \(\A\),
+including those of weight zero, has one of the following forms.
+\begin{enumerate}
+\item It contains the eight pencils \(P_{xy}\) other than \(P_{00}\).
+\item It consists of the seven pencils other than \(P_{00},P_{01}\).
+\item It consists of the three rows of the array below with 0 adjoined,
+the three columns with 7 adjoined, and the centre \(\{0,7,11,12\}\).
+\[
+ \begin{matrix}1&2&3\\4&5&6\\8&9&10\end{matrix}
+\]
+\item It consists of four vertex sets and three diagonals, respectively
+\begin{align*}
+ &\{0,1,2,3\},\quad\{0,4,5,6\},\quad\{1,5,8,11\},\quad\{2,4,8,12\},\\
+ &\{0,7,8,9\},\qquad\{1,4,7,10\},\qquad\{2,5,9,10\}.
+\end{align*}
+\end{enumerate}
+\end{lemma}
+
+Only the first alternative allows further four-sets. In applying the lemma to
+Section~\ref{sec:reduce}, use weights \(w_X/k\). After the lemma, permute
+the original types with their original integer multiplicities. No rounding of
+the weights in the next argument is involved.
+
+\subsection{Reducing the number of positive weights}\label{sec:sparse}
+We use the support bound of F\"uredi, as stated by Hall, Horsley and
+Stinson~\cite[Lemma~3.2]{data}. Here is the argument with the ambient family
+\(\A\) kept fixed. If more than sixteen types have positive weight, their
+incidence vectors are dependent. Take a nonzero dependence on this support,
+orient it to have nonnegative coefficient sum, and add a multiple to the
+weights until the first positive weight becomes zero. There is a negative
+coefficient since the vectors are nonzero and nonnegative. This move preserves
+all loads and does not lower the mass. Repeat, then scale the weights to have
+total 123. The new loads are at most \(123/(41/12)=36\).
+Denote these weights by \(u_X\).
+
+For every \(X\in\A\) of size \(s\) we have
+\[
+ 123+(s-1)u_X\le36s.
+\]
+Hence \(s\ge4\) even for discarded types, and a four-set has weight at most
+seven. Let \(t\) count the positive four-sets, \(W\) their total weight,
+\(H=123-W\), and \(J=\sum_{|X|\ge5}(|X|-5)u_X\).
+
+Counting all incidences gives \(5\cdot123-W+J\le16\cdot36\).
+Also \((9-s)u_X\le57\) for \(s\ge5\), by substitution at \(5,6,7,8\).
+There are at most \(16-t\) positive larger types, so
+\[
+ W\ge39+J,\qquad 4H\le57(16-t)+J,\qquad 5W\ge57t-381.
+\]
+In particular \(t\ge6\).
+
+\paragraph{Choosing the first six.}
+Take the positive four-sets in decreasing order of weight, with arbitrary
+tie breaking. For the first \(j\) write \(S_j\) for their weight sum and
+\(x_j\) for their minimum. If \(t\le10\), then \(S_6+4x_6\ge W\ge39\).
+If \(t\ge11\), then
+\[
+ S_{11}\ge(57t-381)/5-7(t-11)\ge246/5.
+\]
+Now \(S_6+5x_6\ge S_{11}\) and \(x_6\le7\), so again \(S_6+4x_6\ge39\).
+Shortening the list cannot decrease the left side when the deleted weights
+are replaced by the new minimum. Thus
+\begin{equation}\label{eq:first}
+ S_j+(10-j)x_j\ge39,\qquad 1\le j\le6.
+\end{equation}
+We use the same finite list of possibilities for the first six in both ranges.
+
+\subsection{A test on a partial list}\label{sec:initial}
+For an initial segment \(D\) of length \(j\), form the symmetric matrix
+\(L_{XY}=|X\cap Y|-1\) on \(D\). Every entry is nonnegative. On the labels
+of \(X\), all types together use at most 144 places and each unit of weight
+uses at least one. Subtracting 123 gives
+\(\sum_{Y\in D}L_{XY}u_Y\le21\) for each \(X\in D\).
+To exclude \(D\) it suffices to give nonnegative integers \(y_X\) and an
+integer \(d>0\) such that, with \(c=Ly\),
+\begin{equation}\label{eq:cut}
+ c_Y\ge d,\qquad \sum_{Y\in D}c_Y\ge10d,\qquad
+ 840\sum_{X\in D}y_X<1560d .
+\end{equation}
+Indeed
+\[
+ 21\sum_X y_X\ge\sum_Y c_Yu_Y
+ \ge d S_j+x_j\sum_Y(c_Y-d)\ge39d,
+\]
+contrary to the last test, written with a common factor 40.
+
+\begin{example}\label{ex:cut}
+In decimal bit codes, take \(D=(6528,5760,11008,33216,52224,61440)\).
+The vector \((16,0,0,0,3,3)\) gives columns \((48,16,16,16,12,12)\).
+For \(d=12\) their sum is exactly \(10d\), while \(18480<18720\).
+Moving the new set 6528 to the end without moving its coefficient would
+invalidate the test.
+\end{example}
+
+\paragraph{Exhaustion up to relabelling.}
+Start with the empty list. For each stored list try every one of the
+\(\binom{16}4=1820\) four-sets. Ignore a repeated set or one disjoint from
+a listed set. For each remaining \(X\), prepend \(X\) to the stored list.
+Check either \eqref{eq:cut} in this order, or a bijection on the sixteen labels
+taking the enlarged family onto a stored family one level deeper.
+It is enough to check one addition per orbit under permutations preserving the
+old family, provided the permutations covering the other additions are checked.
+The numbers of stored lists at lengths zero through six are
+\[
+ 1,\quad 1,\quad 3,\quad 11,\quad 36,\quad 182,\quad 1225.
+\]
+A permutation transports the full current weighting. Only the set of the
+heaviest \(j\) members matters, so their internal order need not be preserved.
+Induction therefore puts the first six of any example at one of the 1225
+addresses. Neither a unique representative nor a unique route to it is required.

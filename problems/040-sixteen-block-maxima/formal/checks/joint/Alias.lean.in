@@ -1,0 +1,26 @@
+import Lean
+import C16Sharp
+
+open Lean
+set_option autoImplicit false
+set_option maxHeartbeats 3000000
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let t := mkConst ``Nat
+  let x := Expr.lam `x t (.bvar 0) .default
+  let y := Expr.lam `y t (.bvar 0) .default
+  unless x == y && !Expr.equal x y do throwError "lost binder distinction"
+  let .ok true := Kernel.isDefEq env {} x y | throwError "binder check"
+  IO.println "CONTROL binder: kernel equality, expression metadata different"
+  let some (.thmInfo eq) := env.find? `Column.cost.eq_1 | throwError "alias absent"
+  let fresh := `ReplayControlNew
+  if (env.find? fresh).isSome then throwError "name already used"
+  let create (type : Expr) := env.toKernelEnv.addDeclCore 0 0
+    (.thmDecl {eq with name := fresh, type := type, all := [fresh]}) none
+  let .ok checked := create eq.type | throwError "valid replay rejected"
+  unless (checked.find? fresh).isSome do throwError "no result"
+  IO.println "ACCEPT same proof against original type"
+  let bad := mkConst ``False
+  let .ok false := Kernel.isDefEq env {} eq.type bad | throwError "invalid type not distinguished"
+  let .error _ := create bad | throwError "invalid replay accepted"
+  IO.println "REJECT same proof against False"

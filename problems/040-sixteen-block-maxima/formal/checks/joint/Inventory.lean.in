@@ -1,0 +1,97 @@
+import Lean
+import C16Sharp
+
+open Lean
+set_option autoImplicit false
+set_option maxHeartbeats 160000000
+set_option maxRecDepth 4096
+
+/- Do not add any declarations to the imported environment. The fresh kernel
+   replay of each shared equation uses a throwaway copy for that check alone. -/
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let modules : Array Name := #[`C16Board,`C16Weight,`C16Group,`C16Price,`C16Fours,`C16Seven,`C16Entry,`C16ExitSpec,`S16Pivot,`S16Contact,`S16Step,`S16Keys,`S16Lift,`S16Patterns,`S16Best,`S16Matrix,`S16Masks,`HSDefs,`PLLighter,`Miss,`Plane,`Dual,`Rename,`Step,`Scalars,`Transport,`PLCells,`PLTurn,`HSTransport,`PLList,`Packed,`Nibble,`Quick,`Cone,`MDTest,`MDZip,`MDUpper,`MDLower,`MDCone,`MDRoute,`MDFinal,`PLBill,`Question,`Closed,`Physical,`OccWhole,`OccPlane,`OccSwap,`OccNormalize,`MoveSpec,`Passage,`Balanced,`Direct,`OccRoute,`PJOrder,`PJChart,`PJStep,`PLCarry,`RPDefs,`Column,`Digits,`Sound,`NinthBits,`Route,`HSMask,`HSPay,`HSValue,`HSIncidence,`HSLevel,`HSRates,`HCStep,`HLCost,`HSRows,`HLTerminal,`HCFollow,`HSChoice,`HHHead,`PLRoute,`HHRoute,`APBand,`PJBookSmall,`PJBook6LL,`PJBook6LR,`PJBook6RL,`PJBook6RR,`PJBookSix,`APG000,`APG001,`APG002,`APG003,`APG004,`APG005,`APG006,`APG007,`APG008,`APG009,`APG010,`APG011,`APG012,`APG013,`APG014,`APG015,`APG016,`APG017,`APG018,`APG019,`APG020,`APG021,`APG022,`APG023,`APG024,`APG025,`APG026,`APG027,`APG028,`APG029,`APG030,`APG031,`APG032,`APG033,`APG034,`APG035,`APG036,`APG037,`APG038,`APG039,`APG040,`APG041,`APG042,`APG043,`APG044,`APG045,`APG046,`APG047,`APG048,`APG049,`APG050,`APG051,`APG052,`APG053,`APG054,`APG055,`APG056,`APG057,`APG058,`APG059,`APG060,`APG061,`APG062,`APG063,`APG064,`APG065,`APG066,`APG067,`APG068,`APG069,`APG070,`APG071,`APG072,`APG073,`APG074,`APG075,`APG076,`APG077,`APG078,`APG079,`APG080,`APG081,`APG082,`APG083,`APG084,`APG085,`APG086,`APG087,`APIncoming,`APVFirst,`APV60,`APV61,`APV62,`APV63,`APV64,`APV65,`APV66,`APAll,`APUse,`APMain,`HHBook,`HSRoot,`HSHeadLL,`HSHeadLR,`HSHeadRL,`HSHeadRR,`HSHeads,`HSHints,`AHBook6,`AHFlow,`AHBook7,`AHPart6x00,`AHPart6x01,`AHPart6x02,`AHPart6x03,`AHPart6x04,`AHPart6x05,`AHPart6x06,`AHPart6x07,`AHBook8,`AHPart7x00,`AHPart7x01,`AHPart7x02,`AHPart7x03,`AHPart7x04,`AHPart7x05,`AHPart7x06,`AHPart7x07,`AHPart7x08,`AHPart7x09,`AHBook9,`AHPart8x00,`AHPart8x01,`AHPart8x02,`AHPart8x03,`AHPart8x04,`AHPart8x05,`AHPart8x06,`AHPart8x07,`AHPart8x08,`AHPart8x09,`AHBook10,`AHPart9x00,`AHPart9x01,`AHPart9x02,`AHPart9x03,`AHPart9x04,`AHBook11,`AHPart10x00,`AHPart10x01,`AHPart11x00,`AHLevel11,`AHLevel10,`AHLevel9,`AHLevel8,`AHLevel7,`AHLevel6,`AHMain,`RPFubini,`RPPrefix,`RPHigh,`HSBudget,`HSMass,`RPLow,`RPPick,`HSSix,`HSNormalize,`HSMain,`RPLink,`HCClose,`ALColumnPhysical,`PaidBits,`Ranks,`Action6,`Meaning,`Bridge,`Setup,`Relabel,`Frames,`Turn,`Invoice,`Residual,`LocalEnd,`Prior,`Stack,`Pad,`Ambient,`Application,`LJCore,`LJForms,`LJAccess,`ALFold,`ALD0001,`ALD0002,`ALD0003,`ALD0028,`ALD0073,`ALD0105,`ALD0115,`ALD0144,`ALD0176,`ALD0178,`ALD0217,`ALD0233,`ALD0254,`ALD0300,`ALD0346,`ALD0379,`ALD0396,`ALD0421,`ALD0467,`ALD0513,`ALD0537,`ALD0538,`ALD0549,`ALD0554,`ALD0560,`ALD0561,`ALD0600,`ALD0601,`ALD0603,`ALD0611,`ALD0612,`ALD0620,`ALD0664,`ALD0670,`ALD0689,`ALD0697,`ALD0729,`ALD0761,`ALD0771,`ALD0788,`ALD0793,`ALD0794,`ALD0808,`ALD0809,`ALD0829,`ALD0871,`ALD0884,`ALD0930,`ALD0976,`ALD0986,`ALD0994,`ALD1008,`ALD1009,`ALD1020,`ALD1021,`ALD1056,`ALD1062,`ALD1066,`ALD1067,`ALD1106,`ALD1152,`ALD1198,`ALRows,`ALMain,`RFIndex,`RFScale,`RFForms,`RFResult,`SLData,`PSMasks,`PSPacked,`PSReserve,`PSCharge,`PSArith,`PSApply,`PSData,`PSMain,`PTCore,`PTSpec,`PTStart,`PTTrial,`PTLeft,`PTRight,`PTRest,`PTRoots,`PTResult,`SLTransport,`GLBase,`GLView,`GLGeo,`GLPrices,`GLTight,`GLFault,`GLShared,`GLParallel,`GLDiag,`GLNoView,`GLCounts,`GLStrips,`GLMargins,`GLResult,`TetraDefs,`TetraPay,`TetraDual,`TetraLines,`TetraGeo,`TetraOmit,`TetraValue,`TetraExit,`SLChoose,`SLOrbit,`SLFirst,`SLChanges,`SLPaths,`SLRoutes,`SLTable,`SLResult,`TriMotion,`TriChoice,`TriReady,`EPShape,`EPGeometry,`C16Realize,`C16Check,`C16Data,`C16Test,`C16Lower,`C16Sizes,`C16Restrict,`C16Double,`C16Ten,`C16Conclude,`EightBase,`EightLinks,`EightNeed,`EightTrace,`EightRule,`EightWorld,`EightMove,`EightPick,`EightMass,`EightSelect,`EightBoard,`EightClose,`EightRaw,`EightTable,`EightB0000,`EightB0032,`EightB0064,`EightB0096,`EightB0128,`EightB0160,`EightB0192,`EightB0224,`EightB0256,`EightB0288,`EightB0320,`EightB0352,`EightB0384,`EightB0416,`EightB0448,`EightB0480,`EightB0512,`EightB0544,`EightB0576,`EightB0608,`EightB0640,`EightB0672,`EightB0704,`EightB0736,`EightB0768,`EightB0800,`EightB0832,`EightB0864,`EightB0896,`EightB0928,`EightB0960,`EightB0992,`EightB1024,`EightB1056,`EightB1088,`EightB1120,`EightB1152,`EightB1184,`EightB1216,`EightB1248,`EightB1280,`EightB1312,`EightB1344,`EightB1376,`EightB1408,`EightB1440,`EightB1472,`EightB1504,`EightB1536,`EightB1568,`EightB1600,`EightB1632,`EightB1664,`EightB1696,`EightB1728,`EightB1760,`EightB1792,`EightB1824,`EightB1856,`EightB1888,`EightB1920,`EightB1952,`EightB1984,`EightB2016,`EightB2048,`EightB2080,`EightB2112,`EightB2144,`EightB2176,`EightB2208,`EightB2240,`EightB2272,`EightB2304,`EightB2336,`EightB2368,`EightB2400,`EightB2432,`EightB2464,`EightB2496,`EightB2528,`EightB2560,`EightB2592,`EightJoin,`EightNo,`C16Exit,`C16Full,`C16Distinct,`IXSpec,`IXMove,`IXResult,`EPElim,`EPBase,`EPPlan,`EPIncidence,`EPDirections,`EPFee,`EPFull,`EPSecond,`EPBudget,`EPContact,`EPAggregate,`EPTotals,`EPNamed,`EPCase,`IXEight,`IXFinal,`C16Sharp]
+  let approved := [`Classical.choice, `propext, `Quot.sound]
+  let library := [`Init,`Lean,`Lake,`Std,`Mathlib,`Aesop,`Qq,`Batteries,`ImportGraph,`Plausible,`ProofWidgets,`LeanSearchClient]
+  for m in env.header.moduleNames do
+    unless library.contains m.getRoot || modules.contains m do throwError "unlisted module {m}"
+    IO.println s!"SEEN\t{m}"
+  let mut project : Std.HashSet Name := {}
+  let mut copies := 0
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throwError "module absent {m}"
+    let data := env.header.moduleData[idx.toNat]!
+    unless data.constNames == data.constants.map (·.name) do throwError "inventory {m}"
+    let inputs := (data.imports.map (·.module)).toList
+    IO.println (String.intercalate "\t" ("MODULE" :: toString m :: toString data.constNames.size :: inputs.map toString))
+    for item in data.constants do
+      let n := item.name
+      let some canon := env.find? n | throwError "missing {m} {n}"
+      let some owner := env.getModuleIdxFor? n | throwError "no owner {m} {n}"
+      let kept := env.header.moduleNames[owner.toNat]!
+      let repeaters : List Name := if n == `Column.cost.eq_1 then [`ALColumnPhysical,`EightNeed,`HSValue,`PSMasks] else if n == `Column.intersects.eq_1 then [`ALColumnPhysical,`PSMasks] else if n == `Cov.coeff.eq_1 then [`Nibble,`PLCells] else if n == `Eight.Marked.eq_1 then [`EightMove,`EightSelect] else if n == `Eight.bitrow.eq_1 then [`EightMass,`EightNeed] else if n == `Eight.full.eq_1 then [`EightNeed,`EightSelect] else if n == `Eight.rems.eq_1 then [`EightNeed,`EightPick] else if n == `Eight.shape.eq_1 then [`EightNeed,`EightSelect] else if n == `Eight.vec.eq_1 then [`EightNeed,`EightPick] else if n == `Heavy.Frame.need.eq_1 then [`Frames,`Invoice,`Residual] else if n == `Heavy.Global.send.eq_1 then [`Relabel,`Turn] else if n == `Heavy.fourPaid.eq_1 then [`HSMask,`PaidBits] else if n == `Heavy16.contact.eq_1 then [`HSRows,`PLCells] else []
+      unless canon.name == n && canon.levelParams == item.levelParams && canon.type == item.type &&
+          canon.value? (allowOpaque := true) == item.value? (allowOpaque := true) do
+        throwError "incompatible declaration {m} {n}"
+      if repeaters.isEmpty then
+        unless idx == owner && !project.contains n do throwError "unexpected alias {m} {n}"
+      else
+        unless repeaters.contains m && repeaters.contains kept do throwError "wrong source {m} {n}"
+        let .thmInfo a := item | throwError "not theorem {m} {n}"
+        let .thmInfo b := canon | throwError "not theorem {kept} {n}"
+        unless a.all == b.all && a.levelParams == b.levelParams do throwError "metadata {m} {n}"
+        let first := Expr.equal a.type b.type
+        let second := Expr.equal a.value b.value
+        let .ok true := Kernel.isDefEq env {} a.type b.type | throwError "type equality {m} {n}"
+        let .ok true := Kernel.isDefEq env {} a.value b.value | throwError "term equality {m} {n}"
+        let fresh := Name.str (Name.str `FullReplayTest (toString m)) (toString n)
+        if (env.find? fresh).isSome || (a.value.getUsedConstants.contains n) then
+          throwError "replay collision {fresh}"
+        let d := Declaration.thmDecl {a with name := fresh, type := b.type, all := [fresh]}
+        let .ok tested := env.toKernelEnv.addDeclCore 0 0 d none | throwError "kernel check {m} {n}"
+        unless (tested.find? fresh).isSome do throwError "no checked result {m} {n}"
+        IO.println s!"CHECKED\t{n}\t{m}\t{kept}\t{first}\t{second}"
+        copies := copies + 1
+      IO.println s!"OWNER\t{m}\t{n}\t{kept}"
+      project := project.insert n
+  let mut seen : Std.HashSet Name := {}
+  let mut upstream : Std.HashSet Name := {}
+  let mut count := 0
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throwError "module absent {m}"
+    let data := env.header.moduleData[idx.toNat]!
+    for info in data.constants do
+      let n := info.name
+      if seen.contains n then continue
+      seen := seen.insert n
+      if info.isUnsafe || info.isPartial then IO.println s!"FLAG\t{n}"
+      let kind := match info with
+        | .thmInfo _ => "theorem"
+        | .defnInfo _ => "definition"
+        | .axiomInfo _ | .quotInfo _ => "forbidden"
+        | _ => "other"
+      if kind == "forbidden" then throwError "new axiom {n}"
+      if kind == "theorem" then count := count + 1
+      let body := match info.value? (allowOpaque := true) with
+        | some t => t.getUsedConstants
+        | none => #[]
+      let mut included := #[]
+      let mut direct := #[]
+      for u in info.getUsedConstantsAsSet do
+        if project.contains u then included := included.push u
+        else
+          direct := direct.push u
+          if upstream.contains u then continue
+          let some i := env.getModuleIdxFor? u | throwError "unused origin {u}"
+          let whereFrom := env.header.moduleNames[i.toNat]!
+          unless library.contains whereFrom.getRoot do throwError "non-library reference {u}"
+          let axs ← collectAxioms u
+          for ax in axs do unless approved.contains ax do throwError "bad axiom {ax} via {u}"
+          upstream := upstream.insert u
+          IO.println (String.intercalate "\t" ("UP" :: toString u :: toString whereFrom :: (axs.toList.map toString)))
+      for (label,refs) in [("TYPE",info.type.getUsedConstants),("BODY",body),("USED",included)] do
+        let selected := (refs.filter fun u => project.contains u).qsort Name.lt
+        IO.println (String.intercalate "\t" (label :: toString n :: selected.toList.map toString))
+      IO.println (String.intercalate "\t" ("ROOT" :: toString n :: kind :: (direct.qsort Name.lt).toList.map toString))
+  unless seen.size == project.size do throwError "incomplete walk"
+  IO.println s!"FINAL\t{project.size}\t{count}\t{upstream.size}\t{copies}"

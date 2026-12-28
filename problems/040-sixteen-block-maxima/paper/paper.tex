@@ -1,0 +1,130 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{040}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkclay{0.6667 0.2235 0.1490}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{clay}{HTML}{AA3926}
+\fi
+\hypersetup{
+  pdftitle={The Maximum Order of a Pair Covering with Sixteen Blocks},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The exact capacity threshold for covering every pair of points by at most sixteen blocks},
+  pdfkeywords={covering designs, pair coverings, fractional matchings, affine plane}}
+\newcommand{\tabcap}[2]{\par\smallskip\noindent\refstepcounter{table}\label{#1}{\small\textbf{Table \thetable.} #2\par}\medskip}
+\newcommand{\figcap}[2]{\par\smallskip\noindent\refstepcounter{figure}\label{#1}{\small\textbf{Figure \thefigure.} #2\par}\medskip}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ind}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\code}[1]{\mbox{\texttt{#1}}}
+\newcommand{\msk}[1]{\text{\ttfamily #1}}
+\setlength{\emergencystretch}{1.2em}
+\hyphenpenalty=1800
+\exhyphenpenalty=1800
+\clubpenalty=8000
+\widowpenalty=8000
+\title{The Maximum Order of a Pair Covering\\with Sixteen Blocks}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many points can sixteen sets of size at most \(k\) cover if each pair must occur together?
+For \(k\) at least three, the answer is the integer part of \(31k/9\), less one in twelve residue classes modulo 27,
+with a single exception to the subtraction at \(k=13\).
+For example, sixteen blocks of size 24 suffice for 81 points but cannot cover 82.
+We construct the coverings by varying an extremal fractional matching and using a separate design at 13.
+For the upper bound we classify the possible four-element membership sets near the fractional optimum.
+A sparse weighting guides the finite proof. Keeping track of sets whose weight drops to zero lets us
+return to the original point multiplicities and apply integer bounds.
+Lean verifies the resulting criterion for every such capacity.
+\end{abstract}
+\PLsubjects{covering designs, pair coverings, fractional matchings, affine plane}{05B40, 05C65, 68V15}
+
+\section{The threshold}\label{sec:main}
+In a \emph{pair covering} every two distinct points belong together to some block.
+Its order is the number of points. Give each of sixteen indexed blocks capacity \(k\),
+allowing repetitions and empty blocks.
+Define the residue set and ordinary bound by
+\[
+ R=\{3,7,8,9,12,13,14,18,19,23,24,25\},\qquad
+ B(k)=\fl{\frac{31k}{9}}-\ind{k\bmod 27\in R}.
+\]
+\begin{theorem}\label{thm:main}
+For integers \(k\ge3\) and \(v\ge0\), a pair covering of order \(v\) exists
+with these capacities if and only if
+\begin{equation}\label{eq:max}
+ v\le M(k)=B(k)+\ind{k=13}.
+\end{equation}
+For \(v\ge k\ge3\) this is equivalent to \(C(v,k,2)\le16\).
+\end{theorem}
+
+Here \(C(v,k,2)\) is the minimum number of distinct \(k\)-subsets covering all pairs.
+For \(v\ge k\) one can enlarge each block to size \(k\) and discard duplicates.
+Conversely one can fill unused slots with empty blocks. The indexed question makes sense
+even for \(v<k\). At capacities 0 and 1 the largest order is 1, and at capacity 2 it is 6,
+by counting pairs.
+
+\input{context}
+\input{construction}
+\input{reduction}
+\input{structure}
+\input{search}
+\input{pencils}
+\input{grid}
+\input{tetra}
+\input{small}
+\input{verification}
+\begingroup\raggedright
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

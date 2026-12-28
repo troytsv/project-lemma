@@ -1,0 +1,105 @@
+\clearpage
+\section*{Concluding remarks}
+At capacity 24 the grid would have to attain equality in a bound on the
+total charge. The visits to a missing cell prevent this even though the
+total charge alone permits equality. At capacity 40 one must also keep
+the exact floor on the weight containing a four-set. These are two ways
+in which a single point can be lost below the fractional optimum.
+
+Together with the fifteen-block maximum \(V_{15}(k)\) of~\cite{fifteen},
+the result identifies the whole interval where exactly sixteen blocks are
+necessary and sufficient. For \(v\ge k\ge3\) it is
+\(V_{15}(k)<v\le M(k)\), possibly empty. For example, the construction
+in~\cite{band} gave sixteen blocks for \(1161\le v\le1180\) at capacity
+344. The present endpoint is \(M(344)=1184\), so the full interval is
+\(1161\le v\le1184\). For orders above \(M(k)\) the theorem gives a lower
+bound on the number of blocks. An upper bound there needs a separate
+construction.
+
+\section*{Verification}
+The source archive includes the Lean~4.36.0 proof and the finite data.
+The file \code{C16Sharp.lean} contains both equivalences in
+Theorem~\ref{thm:main}. The indexed version is \code{Capacity16.threshold}.
+The distinct full-block version, with \(k\le v\), is \code{Capacity16.design}.
+The proof includes the initial constructions, the real-weight argument
+of Lemma~\ref{lem:forms}, the integer comparisons and the exclusion at
+\(k=8\). The historical comparisons and the cited seventeen-block
+constructions are separate. Table~\ref{tab:guide} locates the data used
+in each finite step.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\tabcap{tab:guide}{Where to check the finite proof. Names refer to files under
+\code{formal} with suffix \code{.lean}. A star here denotes a file prefix.
+All set codes use bit \(i\) for label \(i\).}
+\small
+\begin{tabular}{@{}ll@{}}
+Step & Data and checks\\\hline
+Construction and arithmetic & \code{C16Data}, \code{C16Lower}, \code{C16Sizes}\\
+Initial segments & \code{APG*}, \code{APMain}, \code{PJBookSix}\\
+At least eleven & \code{HSHeads}, \code{AHBook*}, \code{AHPart*}, \code{HCClose}\\
+At most ten & \code{Route}, \code{ALD*}, \code{ALMain}, \code{RFResult}\\
+Affine cases & \code{EPCase}, \code{SLData}, \code{PSData}, \code{PTRoots}\\
+Grid and tetrahedron & \code{GLResult}, \code{TetraExit}, \code{IXFinal}\\
+Order 27 at capacity 8 & \code{EightTable}, \code{EightB*}, \code{EightNeed}, \code{EightJoin}, \code{EightNo}
+\end{tabular}
+\end{minipage}
+\end{center}
+
+For instance, \code{ALD0001} starts with the two entries and the price
+of Example~\ref{ex:price}. Test it by summing the label prices on each
+candidate. The formal checks often do this in parallel as bits of an
+integer. The proofs connect those bits to membership and cost comparisons
+on individual sets.
+
+In \code{EightTable} the first field is 9 for a star, \(d\) for an ordinary
+branch and \(10+d\) for a direct terminal. Files \code{EightB0000} through
+\code{EightB2592} check consecutive groups of up to 32 records.
+Read a link from the low end in hexadecimal. Four digits give the added
+type (zero for closure), the next sixteen the images of labels 0 through 15
+in that order. The rest is a zero-based index into this group's preceding
+records in reverse order followed by the supplied list of earlier records.
+
+The data for the seventeen seven-pencil prices are in \code{PSData}.
+A record gives \(d\), the sixteen label prices in increasing label order
+and the seven surcharges in the pencil order of Section~\ref{sec:seven}.
+In the two-target trees an internal node gives the set code, then the absence
+branch, then the presence branch.
+
+\clearpage
+\paragraph{Reproducing the checks.}
+Start in \code{problems/040-sixteen-block-maxima} in the source archive.
+The audit compares the independent statements in \code{Statement.lean}
+with the proofs in \code{C16Sharp.lean} and permits only the axioms
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+With Python 3.11 or later, check the individual points and residue classes
+as follows.
+\begin{quote}
+\small\ttfamily
+python3 -I -B verification/physical.py\\
+python3 -I -B verification/residues.py
+\end{quote}
+For the proof, follow the pinned setup and preflight in
+\code{formal/README.md}. From \code{formal}, replace \code{FRESH} below by a
+new directory outside the problem and its dependencies. In a POSIX shell
+the full check of the 531 proof modules runs with
+\begin{quote}
+\small\ttfamily
+lake env python3 -I -B -X utf8 -u replay.py --output FRESH
+\end{quote}
+A successful run prints \code{PASS sixteen-block replay} and the digest of
+\code{receipt.json}.
+The paper and source archive are available at
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/sixteen-block-maxima-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+The data in Table~\ref{tab:44} are used under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The table groups equal membership sets of the original points.
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and checking
+programs, ran the checks and drafted the manuscript. Gemini Neon reviewed
+the mathematics and presentation of an earlier version.
