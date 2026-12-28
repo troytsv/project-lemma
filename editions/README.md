@@ -88,6 +88,16 @@ The six table links and two figure links now open at the top of their displays.
 
 The table and figure links now open above the displays. The bound on a direction’s contribution specifies that it is positive.
 
+[Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52212078539)
+
+**[Paper 030 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/lost-diagonal-sums-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50841940741/attempts/1)
+
+Section 10 now explains why the search for progression-free sets must undo each choice and explore the other branches. The seven maxima are unchanged.
+
+**[Paper 032 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-17n-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50898535321/attempts/1)
+
+In Figure 1, the edge from 0 to 6 now clears the circle around 5. Links to the tables open above their captions and data.
+
 ## 27 December 2026
 
 [Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52183593694)

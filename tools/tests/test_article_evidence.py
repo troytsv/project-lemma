@@ -101,16 +101,34 @@ class ArticleEvidence(unittest.TestCase):
                           (DOCS / "papers/013/index.html").read_text("utf-8"))
 
     def test_equal_cells_and_the_large_prime_cutoff(self):
-        page = Evidence(self.feature("032", "nut-graphs-order-17n-v1.0.0"))
+        edition = EDITIONS["032"]
+        self.assertEqual(edition["tag"], "nut-graphs-order-17n-v" + edition["version"])
+        for tag, table, cutoff in (("nut-graphs-order-17n-v1.0.0", 4, 2),
+                                   ("nut-graphs-order-17n-v1.0.1", 4, 2)):
+            with self.subTest(tag=tag):
+                feature = self.feature("032", tag)
+                if tag == "nut-graphs-order-17n-v1.0.1":
+                    self.assertIn(f'data-edition="{tag}"', feature)
+                for anchor in ("assumptions", "equal-cells", "arbitrary-actions"):
+                    self.assertEqual(feature.count(f'id="{anchor}"'), 1)
+                self.check_degree_bounds(Evidence(feature), table, cutoff)
+
+    def check_degree_bounds(self, page, table, cutoff):
+        self.assertEqual(set(page.blocks), {"least-cell-degree", "arbitrary-actions"})
         cells, links = page.claim("least-cell-degree")
         self.assertIn("17 equal cells", cells)
-        self.assertIn("p > 17", cells)
-        self.assertIn("steps 1, 7 and 11", cells)
-        self.assertEqual(links, ["paper.pdf#page=4", "nut-graph-323.g6"])
+        self.assertIn("p > 17 the degree minimum", cells)
+        self.assertIn("group permuting the cells", cells)
+        self.assertIn("two vertex orbits and three edge orbits", cells)
+        self.assertIn("At p = 19 the minimum is 18.", cells)
+        self.assertIn("323-vertex example", cells)
+        self.assertIn("steps 1, 7 and 11 modulo 19.", cells)
+        self.assertEqual(links, [f"paper.pdf#page={table}", "nut-graph-323.g6"])
         general, links = page.claim("arbitrary-actions")
-        self.assertIn("p > 2(2D + 1)^17", general)
-        self.assertIn("no such conclusion at 19", general)
-        self.assertEqual(links, ["paper.pdf#page=2"])
+        self.assertIn("Without a cell assumption", general)
+        self.assertIn("p > 17 with p > 2(2D + 1)^17,", general)
+        self.assertIn("no such conclusion at 19 for D = 18.", general)
+        self.assertEqual(links, [f"paper.pdf#page={cutoff}"])
 
     def test_graph6_against_table_two_not_just_a_file_digest(self):
         data = (DOCS / "papers/032/nut-graph-323.g6").read_bytes().strip()

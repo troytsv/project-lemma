@@ -38,8 +38,12 @@ class SeriesTest(unittest.TestCase):
 
     def test_edition_links_and_evidence(self):
         series = json.loads((ROOT / "editions/series.json").read_bytes())
-        self.assertEqual({row["number"] for row in series.values()},
-                         {f"{i:03}" for i in range(1, 27) if i != 23})
+        history = json.loads((ROOT / "docs/verification/history.json").read_bytes())["editions"]
+        expected = {row["tag"]: (row["number"], row["proof_revision"]) for row in history
+                    if row["release_commit"] != row["proof_revision"]}
+        self.assertTrue(expected)
+        self.assertEqual({tag: (row["number"], row["proof_revision"]) for tag, row in series.items()},
+                         expected)
         for tag, row in series.items():
             with self.subTest(tag=tag):
                 number = row["number"]
