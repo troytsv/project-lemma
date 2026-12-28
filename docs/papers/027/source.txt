@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{027}
-\newcommand{\PLversion}{1.0.0}
+\newcommand{\PLversion}{1.0.1}
 \ifdefined\XeTeXversion
 \newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
 \def\inksea{0.0941 0.3569 0.3804}
@@ -56,15 +56,17 @@
   pdfkeywords={covering designs, pair coverings, intersecting families, computer-assisted proof}}
 \newcounter{algorithm}
 \newcommand{\introalgo}[2]{\par\medskip\noindent\refstepcounter{algorithm}\label{alg:#1}\textbf{Algorithm \thealgorithm.} \textit{#2}\par\smallskip}
-\newcommand{\tabcap}[2]{\par\smallskip\noindent\refstepcounter{table}\label{#1}{\small\textbf{Table \thetable.} #2\par}\medskip}
-\newcommand{\figcap}[2]{\par\smallskip\noindent\refstepcounter{figure}\label{#1}{\small\textbf{Figure \thefigure.} #2\par}\medskip}
+% Land before the data. Keep the decoding notes immediately below each display.
+\newenvironment{linkeddisplay}[2]{\begin{center}\refstepcounter{#1}\label{#2}}{\end{center}}
+\newcommand{\tabcap}[1]{\par\smallskip\noindent{\small\textbf{Table \thetable.} #1\par}\medskip}
+\newcommand{\figcap}[1]{\par\smallskip\noindent{\small\textbf{Figure \thefigure.} #1\par}\medskip}
 \newcommand{\rowink}{\rule{7pt}{7pt}}
 \newcommand{\doubleink}{\tone{sea}{\rule{2.6pt}{7pt}\kern2pt\rule{2.6pt}{7pt}}}
 \newcommand{\markink}{\tone{clay}{\rule{9pt}{3pt}}}
-\newcommand{\paperlink}{https://github.com/troytsv/project-lemma/blob/cover-23-7-2-v1.0.0/problems/027-cover-23-7-2}
+\newcommand{\paperlink}{https://github.com/troytsv/project-lemma/blob/cover-23-7-2-v1.0.1/problems/027-cover-23-7-2}
 \title{Covering All Pairs of 23 Points\\with Seven-Element Sets}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{21 December 2026}
+\date{28 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -95,7 +97,7 @@ The proof separates the points according to how often they occur. Section~\ref{l
 
 Table~\ref{tab:blocks} gives the known upper bounds. Each list can be checked by crossing out the 21 pairs in each row of that list. The numbers of different pairs crossed out are 231 and 253, respectively. For instance, the blocks containing 23 have indices \(3,7,9,11,14\). Removing 23 from these five blocks and taking their union gives all of \(1,\ldots,22\).
 
-\begin{center}
+\begin{linkeddisplay}{table}{tab:blocks}
 \small
 \setlength{\tabcolsep}{4.6pt}
 \begin{tabular}{@{}r@{\qquad}rrrrrrr@{\qquad}rrrrrrr@{}}
@@ -118,8 +120,8 @@ Table~\ref{tab:blocks} gives the known upper bounds. Each list can be checked by
 15 &\multicolumn{7}{c}{} & 6& 7&12&14&16&17&22\\
 16 &\multicolumn{7}{c}{} & 8&10&11&14&18&20&21\\
 \end{tabular}
-\end{center}
-\tabcap{tab:blocks}{Each half lists one block per line, in archive order. The first column numbers the blocks. Bold entries mark the exchange between blocks 11 and 14 on the right. Data from Daniel Gordon's La Jolla Coverings Repository~\cite{ljcr}, CC BY 4.0.}
+\end{linkeddisplay}
+\tabcap{Each half lists one block per line, in archive order. The first column numbers the blocks. Bold entries mark the exchange between blocks 11 and 14 on the right. Data from Daniel Gordon's La Jolla Coverings Repository~\cite{ljcr}, CC BY 4.0.}
 
 In the right half, blocks 11 and 14 differ only in the choice of 4 or 14. Replace them by their union \(\{4,5,9,13,14,15,19,23\}\). Every pair previously together remains together. This proves the last assertion of Corollary~\ref{flat}. Removing block 11 alone loses exactly the pairs joining 4 to one of \(5,9,13,19,23\). Each other single deletion also loses at least five pairs.
 
@@ -154,14 +156,14 @@ A layout on \(n\) points consists of the fifteen columns of the incidence matrix
 
 \noindent For the second row, the only choice up to symmetry is how many of its labels are shared with the first. The possibilities are one, two and three, giving the three layouts in Table~\ref{tab:width} at \(n=2\).
 
-\begin{center}
+\begin{linkeddisplay}{table}{tab:width}
 \small\setlength{\tabcolsep}{4.1pt}
 \begin{tabular}{@{}r|rrrrrrrrrrrrrrr@{}}
 \(n\) &0&1&2&3&4&5&6&7&8&9&10&11&12&13&14\\
 Layouts &1&1&3&11&36&141&472&1169&1683&1219&459&93&15&1&0
 \end{tabular}
-\end{center}
-\tabcap{tab:width}{Layouts retained after each step of Algorithm~\ref{alg:grow}. A layout can be a final low part only in the four columns from \(n=10\) through \(n=13\).}
+\end{linkeddisplay}
+\tabcap{Layouts retained after each step of Algorithm~\ref{alg:grow}. A layout can be a final low part only in the four columns from \(n=10\) through \(n=13\).}
 
 \noindent To see completeness, order the low points of a proposed covering arbitrarily. Given a retained copy of a prefix, permute labels with identical columns so that the labels chosen by the next point come first in each run. The true extension passes step 2. A complete match in step 3 extends to a relabelling of the whole covering, since equal column multisets can be paired occurrence by occurrence. Induction therefore preserves some copy of every realizable prefix. Since no layout survives at fourteen, more than fourteen low rows are impossible as well.
 
@@ -188,7 +190,7 @@ The upper bound on the intersection reserves a place on \(R\) for each of the ot
 
 \noindent The first two steps enforce necessary conditions. For step 3, any completion uses a row through \(j\). Take the earliest such row used, remove a single copy, and observe that all other rows lie in \(Q\). Conversely, a completion returned by a call works when \(X\) is restored, since every row in \(Q\) meets \(X\). This proves the test by induction on \(h\), including completions with several equal rows.
 
-\begin{center}
+\begin{linkeddisplay}{table}{tab:calls}
 \small
 \begin{tabular}{r|rrrr}
 Low points \(f\)&Layouts&Candidates&Calls&Accepted layouts\\ \hline
@@ -198,8 +200,8 @@ Low points \(f\)&Layouts&Candidates&Calls&Accepted layouts\\ \hline
 13&1&1638&703&0\\ \hline
 Total&568&10185&47226&0
 \end{tabular}
-\end{center}
-\tabcap{tab:calls}{Direct test by Algorithm~\ref{alg:fill}. Candidates are counted before recursion, with a separate count for each layout. Calls include the first call on each layout.}
+\end{linkeddisplay}
+\tabcap{Direct test by Algorithm~\ref{alg:fill}. Candidates are counted before recursion, with a separate count for each layout. Calls include the first call on each layout.}
 
 \noindent Table~\ref{tab:calls} completes the exclusion in Theorem~\ref{main}. Section~\ref{check} specifies the order used to count calls.
 
@@ -229,7 +231,7 @@ In each of the other four layouts the places can actually be filled if we drop t
 \paragraph{A worked layout.}
 Return to the ten-point layout at the end of Section~\ref{high}. Its code \(401=2^8+2^7+2^4+1\) puts point 0 in block 10. The row \(R\) of point 0 consists of all labels with odd codes. Figure~\ref{fig:pair} shows \(R\) with two candidates from~\eqref{eq:candidate}. Both meet every low row. They are disjoint, so they cannot occur together.
 
-\begin{center}
+\begin{linkeddisplay}{figure}{fig:pair}
 \small\setlength{\tabcolsep}{6.1pt}\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{@{}r|*{15}{c}@{}}
 \(j\)&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14\\
@@ -238,8 +240,8 @@ Return to the ten-point layout at the end of Section~\ref{high}. Its code \(401=
 \(U\)&&&&&\doubleink&\doubleink&\doubleink&&\doubleink&&&\doubleink&&&\\
 \(X\)&\markink&&\markink&&&&&\markink&&\markink&&&&\markink&\\
 \end{tabular}
-\end{center}
-\figcap{fig:pair}{Each mark is a membership. The squares in \(R\) meet the double bars in \(U\) at 4 and the horizontal bars in \(X\) at 0. No column meets both \(U\) and \(X\). The \(b_j\) count places before either candidate is used.}
+\end{linkeddisplay}
+\figcap{Each mark is a membership. The squares in \(R\) meet the double bars in \(U\) at 4 and the horizontal bars in \(X\) at 0. No column meets both \(U\) and \(X\). The \(b_j\) count places before either candidate is used.}
 
 There are 53 candidates. The following checks only require counting hits on the indicated labels. Write \(u_j\) for a candidate's indicator at \(j\).
 \begin{enumerate}
@@ -259,7 +261,7 @@ The order here differs from the branching order. For example, \(Y\) initially me
 
 Table~\ref{tab:miss} makes the obstruction in Section~\ref{price} concrete. In each case the rows fill all fifteen blocks exactly and cover every pair involving a low point. In the first case the first and ninth high rows are \(U\) and \(X\) from Figure~\ref{fig:pair}. Their disjointness accounts for one of the 28 missed pairs. This is why a check using only the individual candidates and the final block sizes can give the wrong answer.
 
-\begin{center}
+\begin{linkeddisplay}{table}{tab:miss}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}r@{\quad}lrr@{}}
@@ -273,8 +275,8 @@ Table~\ref{tab:miss} makes the obstruction in Section~\ref{price} concrete. In e
 11&\texttt{0 1 16 31 241 290 324 392 548 584 642 1064 1090 1156 1809}&27&2\\
 &\multicolumn{3}{l}{\texttt{0378c 036ab 06abe 06abe 0478c 0478c 1259d 1259d 1259d 1259d 126ab 01278c}}\\
 \end{tabular}
-\end{center}
-\tabcap{tab:miss}{The four layouts requiring mutual intersections. On the second line of each case, a word lists the block labels of one point, with \texttt{a} through \texttt{e} standing for 10 through 14. Repeated words mean different points. The last column counts conditional deletions in the certificate.}
+\end{linkeddisplay}
+\tabcap{The four layouts requiring mutual intersections. On the second line of each case, a word lists the block labels of one point, with \texttt{a} through \texttt{e} standing for 10 through 14. Repeated words mean different points. The last column counts conditional deletions in the certificate.}
 
 \paragraph{Finding prices.}
 For the ordinary test solve \(p(Z)\le0\) for all \(Z\in P\) and \(T\ge1\) over the rationals. For a conditional test use only \(Z\) meeting \(X\), and replace the last constraint by \(T-p(X)\ge1\). Clear denominators. If the ordinary test fails, try conditional tests until one succeeds, delete its \(X\) and start again. Deleting more candidates never spoils an inequality on the survivors. The search used the auxiliary problem of the simplex method to propose prices. Checking a proposal needs only integer addition and comparison. No assertion of infeasibility by a solver enters the proof.
@@ -297,11 +299,11 @@ Substituting \(k=7\) into the fifteen-block formula of~\cite{fifteen} gives \(\m
 The \href{\paperlink/Statement.lean}{eight formal statements} concern indexed families of finite sets. In Lean~4.36.0 the proof enlarges the blocks, transposes the incidences and proves that a covering would pass through the search. At each of 5,304 nodes the checker rules out stopping and accounts for every eligible next low row. The 42,438 extensions include explicit permutations of points and labels. Each terminal price check verifies that the supplied list contains every eligible high row. Even labels with no free places may occur on the formal list. Giving each such label price \(-500\) leaves~\eqref{eq:cost} unchanged. Lean checks the resulting inequalities.
 
 In \texttt{problems/027-cover-23-7-2}, run \href{\paperlink/checks/verify.py}{\texttt{python3 checks/verify.py}} to replay both algorithms and the prices. The option \texttt{--direct} needs no price file. The C program starts with the cases in Section~\ref{check}. See \href{\paperlink/README.md}{\texttt{README.md}} for that check and the clean build with \href{\paperlink/formal/replay.py}{\texttt{formal/replay.py}}. The formal proof uses the price argument in place of Algorithm~\ref{alg:fill}. The counts in the tables are reported for reproducibility. The source archive is at
-\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.0}
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.1}
 \par\smallskip\noindent{\footnotesize\ttfamily\href{\releaseurl}{\releaseurl}\par}
 
 \paragraph{Contributions.}
-Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex devised the proof, wrote the programs and Lean formalization, ran the checks and drafted the paper.
+Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex devised the proof, wrote the programs and Lean formalization, ran the checks and drafted the paper. Gemini Neon reviewed the mathematics and presentation of version 1.0.0.
 
 \PLreferences
 \bibliographystyle{plain}

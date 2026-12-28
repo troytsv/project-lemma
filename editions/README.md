@@ -78,6 +78,16 @@ The three table links now open above the masks and counts, including the example
 
 Tables 1 and 2 now have separate captions. The text identifies the zero-width case and credits the earlier proof for the 8 by 15 board.
 
+[Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52209452443)
+
+**[Paper 027 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50755419927/attempts/1)
+
+The six table links and two figure links now open at the top of their displays.
+
+**[Paper 031 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-maxima-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50849605988/attempts/1)
+
+The table and figure links now open above the displays. The bound on a direction’s contribution specifies that it is positive.
+
 ## 27 December 2026
 
 [Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52183593694)

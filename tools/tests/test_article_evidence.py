@@ -64,19 +64,32 @@ class ArticleEvidence(unittest.TestCase):
         self.assertIn('href="paper.pdf#page=2"', old)
         self.assertIn('href="../031/#abstract"', old)
         self.assertIn("≥ 27", old)
-        page = Evidence(self.feature("031", "fifteen-block-maxima-v1.0.0"))
+        edition = EDITIONS["031"]
+        self.assertEqual(edition["tag"], "fifteen-block-maxima-v" + edition["version"])
+        for tag, end in (("fifteen-block-maxima-v1.0.0", 66), ("fifteen-block-maxima-v1.0.1", 69)):
+            with self.subTest(tag=tag):
+                self.check_maxima(tag, end)
+
+    def check_maxima(self, tag, end):
+        feature = self.feature("031", tag)
+        for anchor in ("scope", "main-result", "small-capacities"):
+            self.assertEqual(feature.count(f'id="{anchor}"'), 1)
+        self.assertIn('href="../022/#abstract"', feature)
+        repo = "https://github.com/troytsv/project-lemma"
+        proof = f"{repo}/blob/{tag}/problems/031-fifteen-block-maxima/formal/Spectrum78.lean"
+        page = Evidence(feature)
         main, links = page.claim("thirteen-up")
         self.assertIn("k ≥ 13", main)
         self.assertIn("except at 26", main)
         self.assertIn("26 87 86 87 86 27 90 90 90 90", main)
-        self.assertEqual(len(links), 1)
-        self.assertTrue(links[0].endswith("Spectrum78.lean#L38-L40"))
+        self.assertEqual(links, [proof + "#L38-L40"])
         smaller, links = page.claim("small-inputs")
         self.assertIn("2 to 12", smaller)
         self.assertIn("at 3, 6 and 12", smaller)
         self.assertIn("at 7", smaller)
-        self.assertEqual([link.rsplit("/", 1)[1] for link in links],
-                         ["cover-40-12-2-v2.0.4", "cover-23-7-2-v1.0.0", "Spectrum78.lean#L44-L66"])
+        self.assertEqual(links, [f"{repo}/releases/tag/cover-40-12-2-v2.0.4",
+                                 f"{repo}/releases/tag/cover-23-7-2-v1.0.0",
+                                 f"{proof}#L44-L{end}"])
 
     def test_scope_and_worked_predecessor(self):
         page = self.feature("016", "petersen-gap-conjecture-v1.0.5")
