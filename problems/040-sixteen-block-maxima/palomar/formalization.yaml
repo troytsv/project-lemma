@@ -1,0 +1,120 @@
+version: v0.4
+project:
+  name: The Maximum Order of a Pair Covering with Sixteen Blocks
+  description: For sixteen blocks, each containing at most k points, how many points can be covered if every
+    pair must occur together? For k ≥ 3 the maximum is the integer part of 31k/9, less one for residues 3,
+    7, 8, 9, 12, 13, 14, 18, 19, 23, 24 and 25 modulo 27. The subtraction is omitted at k = 13 itself. At
+    capacity 24 the maximum is 81.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05B40
+  - 05C65
+  - 68V15
+sources:
+- title: The Maximum Order of a Pair Covering with Sixteen Blocks
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/sixteen-block-maxima-v1.0.0
+  note: Project Lemma 040, version 1.0.0. Both equivalences of Theorem 1 for all integer capacities k ≥ 3.
+    The first allows empty or repeated blocks. The second requires v ≥ k and uses at most sixteen distinct
+    blocks of size k.
+  location: https://troytsv.github.io/project-lemma/papers/040/
+- title: Five first Mills numbers and a divisibility obstruction for pair coverings
+  authors:
+  - Jack Koch
+  type: paper
+  relationship: adapts
+  id: https://hexagonmath.org/2612.08755v1
+  note: Part I gives the fractional optimum 31/9 and the equality cases. The repeated batch uses the nineteen
+    types with multiplicities 5, 6 and 3. The upper proof uses intersecting families and prices, preserving
+    sets of zero weight to decide the integral thresholds below equality.
+- title: La Jolla Coverings Repository, version 1.2.1
+  authors:
+  - Daniel M. Gordon
+  type: other
+  relationship: adapts
+  id: https://doi.org/10.5281/zenodo.24119701
+  contributors:
+  - name: Jan de Heer
+    role: Co-designer of the archived 44-point covering at capacity 13 (2010)
+  - name: Steve Muir
+    role: Co-designer of the same covering
+  note: The C(44,13,2) construction in C16Data is transposed from sixteen blocks to a list of 44 point incidence
+    masks. Numbering starts at zero. The mathematical data retain CC BY 4.0, https://creativecommons.org/licenses/by/4.0/.
+    The code is MIT licensed.
+- title: Bounds on data limits for all-to-all comparison from combinatorial designs
+  authors:
+  - Joanne Hall
+  - Daniel Horsley
+  - Douglas R. Stinson
+  type: paper
+  relationship: background
+  id: https://arxiv.org/abs/2309.00213v1
+  note: Section 3 gives the fractional matching formulation and credits the support bound in Lemma 3.2 to
+    Füredi. The Lean proof establishes the weight reduction used here.
+- title: 'Covering designs I: Coverings by a small number of subsets'
+  authors:
+  - W. H. Mills
+  type: paper
+  relationship: background
+  note: Ars Combinatoria 8 (1979), 199–315. The fixed block-count question motivates the capacity version.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal
+  relationship: adapts
+  note: The comparison contains the full Paper 040 proof development. It gives the project imports a prefix
+    and adapts module visibility, with the original proof bodies retained.
+status:
+  scope: Both equivalences of Theorem 1 for all integer capacities k ≥ 3. The first allows empty or repeated
+    blocks. The second requires v ≥ k and uses at most sixteen distinct blocks of size k.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Proof development, Lean 4.36.0, Mathlib, mathematical and source checks, manuscript and comparison
+  - method: agent
+    framework: Gemini Neon
+    tool_setup: Mathematics and presentation review of an earlier draft
+  notes: Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex developed
+    the proofs, formalized them in Lean, ran the checks and drafted the paper. Gemini Neon and a separate
+    Astra reader reviewed the mathematics and presentation before the final corrections. OpenAI Codex prepared
+    this comparison.
+fidelity:
+  divergences: The indexed model uses sixteen labelled slots. The full version expresses C(v,k,2) ≤ 16 by
+    existence of a finite set of at most sixteen distinct k-subsets covering all distinct pairs. Both use
+    the value 44 at k = 13. Comparisons with smaller block budgets and the cited seventeen-block constructions
+    are outside these targets.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  notes: Codex readers checked the mathematical scope and statement correspondence. The Challenge contains
+    two intentional placeholders. The Solution uses the full development. No human mathematical review or
+    journal peer review is recorded.
+alignment:
+  namespace: Lemma040Comparator
+  statements:
+  - source: Theorem 1. For k ≥ 3 and v ≥ 0 there are sixteen indexed blocks of at most k points covering all
+      pairs exactly when v ≤ M(k).
+    lean: Lemma040Comparator.threshold
+    module: Lemma040Comparator.Solution
+    status: proved
+  - source: Theorem 1. For v ≥ k ≥ 3, at most sixteen distinct k-subsets cover all pairs of the v points for
+      some choice of blocks exactly when v ≤ M(k).
+    lean: Lemma040Comparator.design
+    module: Lemma040Comparator.Solution
+    status: proved

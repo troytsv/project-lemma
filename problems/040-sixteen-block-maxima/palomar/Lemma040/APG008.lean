@@ -1,0 +1,104 @@
+module
+
+public import Lemma040.APBand
+public import Lemma040.PJBookSmall
+public import Lemma040.PJBookSix
+
+@[expose] public section
+
+set_option maxRecDepth 8192
+set_option maxHeartbeats 7000000
+
+namespace Cov.PreJoin.All
+open Book
+
+def a5x3 : List Nat := [6336,11008,52224,61440]
+def c5x3 : List Nat := [0x2000900066801,
+    0x20000000900065801,
+    0x300000000000d00093801,
+    0x3000000000000000d00091d00,
+    0x30003000000000010000c1b00,
+    0x30003000000000010000c1940]
+def v5x3 : List Nat := [0xefedcba89654321071501,
+    0x4feabcd68795432101540,
+    0x14fedcba98765432101700,
+    0x1afecdba54983210761803,
+    0x7da98fe765cd43210b1841,
+    0x91ba9fe87d6543210c1901,
+    0x73ba9dfe658743210c1c01,
+    0x70ba8dfe769c5432101c40,
+    0xefecdba65894321072441,
+    0x14fecdba769854321024c0,
+    0x4febacd79685432102540,
+    0x1afedcba98543210762803,
+    0x91baf9e8657d43210c2841,
+    0x7da9f8e7cd6543210b2901,
+    0x73bad9fe876543210c2c01,
+    0x70bad8fe9c765432102d00,
+    0x2fedcab87654321093401,
+    0x71baef9d768c5432103440,
+    0x71bafe9d8c765432103500,
+    0x1defdcba89674321054141,
+    0x49b8dc76afe54321041c0,
+    0x49bd8c7fe6a5432104340,
+    0x5efbacd79685432104540,
+    0x48efbadc76543210984803,
+    0x7ebf89ea657d43210c4841,
+    0x8ebe89fa76dc54321048c0,
+    0x7ebf98ea7d6543210c4901,
+    0x8ebe98fadc765432104b00,
+    0x81cfa9ed876543210b4c01,
+    0x84bf9aed768c5432104c40,
+    0x84bfa9ed8c765432104d00,
+    0x30efcdba79654321085101,
+    0xbbfae986c7d5432105140,
+    0x71cfde98ba765432105300,
+    0x15efabcd89765432105500,
+    0x30efdcba65794321086041,
+    0x71cfed9876ba54321060c0,
+    0xbbfea987d6c5432106140,
+    0x15efbacd76895432106440,
+    0x4acfeda9876543210b7001,
+    0x4dbfdea9768c5432107040,
+    0x4dbfeda98c765432107100,
+    0x4ccfedab98765432107400,
+    0x9fedc987b6a543210c140,
+    0x44fea9dc876543210bc801,
+    0x3dfecda98b76543210d100,
+    0x3dfedca9768b543210e040]
+theorem s5x3 : Selected t4 t5 3 a5x3 c5x3 v5x3 :=
+  select (by decide +kernel : joint t4 t5 3 a5x3 c5x3 v5x3 = true)
+
+def a5x4 : List Nat := [6528,7680,59392,61440]
+def c5x4 : List Nat := [0x100000000300030000000c3003,
+    0x10000300030000000c2803,
+    0x30003001400000000000f1a01,
+    0x30003000000140000000f1881]
+def v5x4 : List Nat := [0x7a765fedcba43210981803,
+    0x24edfcb9a7854321062281,
+    0x77a9bfe78dc65432102380,
+    0x77a9bfedc7865432102680]
+theorem s5x4 : Selected t4 t5 4 a5x4 c5x4 v5x4 :=
+  select (by decide +kernel : joint t4 t5 4 a5x4 c5x4 v5x4 = true)
+
+def a5x5 : List Nat := [6528,43520,52224,61440]
+def c5x5 : List Nat := [0x9000000000002000000063401,
+    0x900000002000000064680,
+    0x90002000000062680]
+def v5x5 : List Nat := [0x15fedcba97654321081601,
+    0x16fedcba97865432101680,
+    0x1bfedcba98743210651803,
+    0x22fedcba97854321061881,
+    0x25fedcba97854321062481,
+    0x26fedcba98765432102580,
+    0x25fdecb9a7854321064281,
+    0x26fdecb9a8765432104380,
+    0x2bfedcba97843210658083,
+    0x2cfedcba98754321068181]
+theorem s5x5 : Selected t4 t5 5 a5x5 c5x5 v5x5 :=
+  select (by decide +kernel : joint t4 t5 5 a5x5 c5x5 v5x5 = true)
+
+theorem band008 : Band t4 t5 3 6 :=
+  (splice (single s5x3) (splice (single s5x4) (single s5x5)))
+
+end Cov.PreJoin.All
