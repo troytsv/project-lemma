@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{012}
-\newcommand{\PLversion}{1.0.5}
+\newcommand{\PLversion}{1.0.6}
 \ifdefined\XeTeXversion\else
   \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
 \fi
@@ -63,9 +63,9 @@
 \newcommand{\B}{\mathcal B}
 \title{Cyclic Incidence Error and Five-Cycle Symmetry\\for a Four-Design on Thirteen Points}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{19 December 2026}
+\date{28 December 2026}
 \newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
-  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2}}
 \newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
   \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
 % The same picture coordinates are used in both TeX engines.
@@ -316,6 +316,7 @@ This proves the gap.
 Use hexadecimal digits for points, so that $\mathrm A$ denotes $10$.
 Each entry in Table~\ref{tab:start} specifies one starter. Develop
 each entry under addition modulo thirteen.
+\datatitle{tab:start}{The \(22\) starters in hexadecimal point notation. For example, \texttt{034689} denotes \(\{0,3,4,6,8,9\}\).}
 \[
 \begin{array}{llllll}
 \mathtt{034689}&\mathtt{012348}&\mathtt{023678}&\mathtt{013679}&\mathtt{045678}&\mathtt{01457A}\\
@@ -324,10 +325,10 @@ each entry under addition modulo thirteen.
 \mathtt{013457}&\mathtt{012579}&\mathtt{013458}&\mathtt{034589}
 \end{array}
 \]
-\datatitle{tab:start}{The \(22\) starters. For instance \(034689\) denotes \(\{0,3,4,6,8,9\}\).}
 The resulting 286 blocks are distinct. Counting containment for
 each of the $\binom{13}{3}=286$ triples gives multiplicity twenty.
 Table~\ref{tab:four} gives the four-set counts.
+\datatitle{tab:four}{Four-set counts by multiplicity. Only the orbit counts enter the error \(E\).}
 \[
 \begin{array}{c|rrr}
 \text{multiplicity} &5&6&7\\ \hline
@@ -335,7 +336,6 @@ Table~\ref{tab:four} gives the four-set counts.
 \text{translation orbits}&3&49&3
 \end{array}
 \]
-\datatitle{tab:four}{Four-set frequencies before and after grouping by translations.}
 Thus \eqref{eq:error} gives $E=3+3=6$, which completes the proof
 of Theorem~\ref{thm:gap}. A tabu search found the starters.
 Verification requires only the displayed sets and exact counts.
@@ -351,26 +351,33 @@ question unresolved.
 
 The formal development represents the points by thirteen bit
 positions. A six-set contains a four-set exactly when masking it by
-the four-set returns the four-set. The five-cycle proof collects
-the equations for the 36 possible completions of a four-set under
-rotation of the five moving coordinates. The equations force all
-28 six-sets on the eight fixed points into the family, then force
-more than six blocks through another four-set. A relabeling argument
-transfers the contradiction to an arbitrary thirteen-point type.
+the four-set returns the four-set. For Theorem~\ref{thm:five}, Lean uses a different
+contradiction from the one in Section~2. Let the cycle move points
+\(0,\ldots,4\) and fix the other eight. Each four-set
+has 36 possible completions to a six-set. Grouping these by the
+rotation orbits of the six-sets gives equations that force all 28
+six-sets on the fixed points into the family. They then force
+more than six blocks through \(\{0,1,5,6\}\).
+Relabeling transfers the contradiction to any thirteen-point set.
+
 The proof of Theorem~\ref{thm:link} transfers the eight-point bound to
-the complement of any five-set in the original design. For cyclic
+the complement of any five-set in the original design. For Theorem~\ref{thm:hostparity},
+\texttt{HostParity.lean} checks parity for each of the two encoded
+designs. Of the two parity statements, only the one counting
+orbits requires translation invariance. For cyclic
 families the kernel checks the double counts, the modular obstruction,
 the full positive-error dichotomy and its attaining example.
 
-The \href{https://github.com/troytsv/project-lemma/tree/simple-four-design-v1.0.5/problems/012-simple-four-design}{tagged source} contains the contracts.
-For Tables~\ref{tab:host}--\ref{tab:four}, run
-\texttt{check\_host\_parity.py} and \texttt{check\_cyclic.py}
-in \texttt{checks/}. Historical priority for these partial results is uncertain.
+The \href{https://github.com/troytsv/project-lemma/tree/simple-four-design-v1.0.6/problems/012-simple-four-design}{tagged source} contains the contracts.
+In \texttt{checks/}, run \texttt{check\_host\_parity.py} for
+Table~\ref{tab:host} and \texttt{check\_cyclic.py} for
+Tables~\ref{tab:start} and~\ref{tab:four}.
+Historical priority for these partial results is uncertain.
 \par\smallskip\noindent{\ttfamily\footnotesize
-\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.5}%
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.6}%
 \href{\tagaddress}{\tagaddress}\par}
 
-\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed the arguments, carried out the finite checks, wrote the Lean formalization and drafted the paper. Separate implementations reproduced the finite checks.
+\paragraph{Contributions.} Troy Valiyaparampil directed the research and set the verification standards. AI systems in OpenAI Codex developed the arguments, carried out the finite checks, wrote the Lean formalization and drafted the paper. Separate implementations reproduced the finite checks. Gemini Neon reviewed the mathematics and presentation of version~1.0.5.
 
 \PLreferences
 \bibliographystyle{plain}
@@ -396,13 +403,13 @@ translation orbits of blocks.
 \begin{proof}
 Represent a set $S$ by the integer $\sum_{i\in S}2^i$.
 Let $\mathcal T$ consist of all translates of the seventeen four-sets in Table~\ref{tab:host}.
+\datatitle{tab:host}{Decimal masks for the parity test. The first, \(15=1+2+4+8\), represents \(\{0,1,2,3\}\).}
 \[
 \begin{array}{rrrrrrrrr}
 15&23&89&135&139&153&165&195&197\\
 201&269&277&281&291&297&325&393
 \end{array}
 \]
-\datatitle{tab:host}{Masks for the parity test. The first, \(15=1+2+4+8\), represents \(\{0,1,2,3\}\).}
 For each six-set $B$, count the members of $\mathcal T$ contained in
 $B$. The count is odd exactly when $B\in H_2$. This finite identity
 can be checked directly: develop the 17 masks modulo thirteen and,

@@ -68,6 +68,16 @@ Table 1 counts the minimizing affine classes of admissible six-sets. Page 6 expl
 
 Table 3 now sits beside the two tests in Theorem 4. The proof of Theorem 5 separates the reduction modulo p from the uniqueness of the lift.
 
+[Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52207837457)
+
+**[Paper 012 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1)
+
+The three table links now open above the masks and counts, including the example for mask 15.
+
+**[Paper 025 v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.4)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49168597082/attempts/1)
+
+Tables 1 and 2 now have separate captions. The text identifies the zero-width case and credits the earlier proof for the 8 by 15 board.
+
 ## 27 December 2026
 
 [Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52183593694)
