@@ -4,6 +4,18 @@ These records describe editorial changes and the proof evidence carried forward.
 
 ## 28 December 2026
 
+**[Paper 017 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48891685655/attempts/1)
+
+Corollary 2 now states that patterns are nonempty. Equation (4) prices the sets meeting every Barker pattern. The uniqueness result is unchanged.
+
+**[Paper 019 v2.0.6](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49032624056/attempts/1)
+
+Table 1 counts the minimizing affine classes of admissible six-sets. Page 6 explains the check at 41 and distinguishes the two lists used in the printed and formal proofs.
+
+**[Paper 021 v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.5)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49047861714/attempts/1)
+
+Table 3 now sits beside the two tests in Theorem 4. The proof of Theorem 5 separates the reduction modulo p from the uniqueness of the lift.
+
 **[Paper 005 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48894044131/attempts/1)
 
 The playable position is a down-set among the positive elements of the semigroup. The 22 outcomes and the winning openings are unchanged.

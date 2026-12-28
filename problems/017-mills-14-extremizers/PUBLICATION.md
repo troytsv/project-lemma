@@ -1,5 +1,45 @@
 # Publication record
 
+## Version 1.0.6 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.6/mills-14-extremizers-v1.0.6.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.6/mills-14-extremizers-v1.0.6-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.5)
+
+Corollary 2 now repeats the nonempty-pattern condition from Section 1. Equation (4) states which sets the price test covers. The verification note distinguishes the formal results about pattern counts from the matching of individual points. Figure 1 marks both selected cells in outline, and the link to Table 1 opens above the masks.
+
+The mathematical results and the four Lean statements are unchanged. The Gemini Neon review covered v1.0.5. To reproduce this edition’s PDF, run pdfLaTeX three times on `paper.tex` in the `paper` directory with the supplied `paper.bbl`. The build used pdfTeX 1.40.29 (TeX Live 2026), `TZ=UTC`, `SOURCE_DATE_EPOCH=1798459200` and `FORCE_SOURCE_DATE=1`.
+
+[Lean sources at 35e8778b4b24](https://github.com/troytsv/project-lemma/tree/35e8778b4b24f46c6707424d4b0b7e792771118c/problems/017-mills-14-extremizers/formal) · [Earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48891685655/attempts/1)
+
+## Version 1.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.5/mills-14-extremizers-v1.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.5/mills-14-extremizers-v1.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.4)
+
+Figure 1 follows a transversal from the Latin squares to its mask and price. The text clarifies the equality step and distinguishes the covering date from the repository edition. The results and Lean proofs are unchanged from v1.0.4.
+
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.4/mills-14-extremizers-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.4/mills-14-extremizers-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 4 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/35e8778b4b24f46c6707424d4b0b7e792771118c/problems/017-mills-14-extremizers/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48891685655/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.3/mills-14-extremizers-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.3/mills-14-extremizers-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 4 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/35e8778b4b24f46c6707424d4b0b7e792771118c/problems/017-mills-14-extremizers/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48891685655/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.2/mills-14-extremizers-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/mills-14-extremizers-v1.0.2/mills-14-extremizers-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 35e8778b](https://github.com/troytsv/project-lemma/tree/35e8778b4b24f46c6707424d4b0b7e792771118c/problems/017-mills-14-extremizers/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48891685655/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 The proof map follows sparse reconstruction and then returns to the original optimal weighting. An extra edge compatible with all fourteen Barker edges shows why its price matters.

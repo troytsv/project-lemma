@@ -21,6 +21,19 @@ With at most 26 distinct reflections, a counting argument lets us delete a point
 
 For example, take {14,17,26,19,25,0} modulo 37. Erase 14 from **both** positions of the ordered pairs. The value 11 survives because 2·0−26 gives the same residue as 2·14−17. The value 2 disappears. Six values disappear in all, leaving 21. None of the other deletions does better. At 43 the set {0,3,12,5,11,25} gives 28 values and every deletion leaves 22. These examples set limits for a theorem required to work at every prime.
 
+## What the two list counts mean
+
+[Algorithm 1](paper/paper.pdf#page=6) intersects lines obtained by equating two reflections. On a retained line, the reflections still give more than 27 distinct functions, or more than 22 after a deletion. A counterexample would have to make two different functions agree at the chosen point. This gives a second line. The same point rules out rejecting that line, since a collision that holds everywhere on a line also holds at every point of it.
+
+Why test 41 separately? Form E has labels 0, 1, −4, x, x+2 and y. The equalities
+
+- 2·1−x = 2(−4)−0,
+- 2(x+2)−1 = 2(−4)−x
+
+give x=10 and 3x=−11. Substitution gives 3·10+11=41, so these parallel lines coincide modulo 41 and are disjoint modulo 43. This is why we cannot use the same intersection test at 41.
+
+The [paper checker](paper/check_paper.py) gives **1,723 lists** after removing duplicates within each of the five forms. Lean takes a different route. If the 25 entries after a deletion give only 22 values, [any 23 entries force a collision](formal/CutSound.lean). The proof uses selected deletions to [locate crossings](formal/Uniform/Crossing.lean) and checks **665 ordered lists**. These include immediate rejections. The [first list in form A](formal/CheckA.lean) is [2, 0, 2, 0, 5, 1], which repeats two labels.
+
 ## Finding the sixth point again
 
 For p≥83 the five remaining points of a potential minimum can be put into a catalogue of 144 short integer lists by translation and nonzero scaling. In these coordinates let the missing point be z. Each new reflection is one of z, 2z−b or 2b−z for a surviving b. Old reflections are constants. At least 30 distinct affine functions now give at most 26 values. Two with different slopes agree, so z solves a linear equation whose coefficient has absolute value 1, 2 or 3.

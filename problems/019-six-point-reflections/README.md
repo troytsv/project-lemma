@@ -6,6 +6,8 @@ How few different points can you get by reflecting each of six points about each
 
 [Paper](paper/paper.pdf) · [Paper checks](paper/BUILD.md) · [Worked examples](GUIDE.md) · [Every class below 71](checks/prime/EXCEPTIONS.md) · [Theorem statements](Statement.lean) · [Proof map](solution/CLAIMS.md) · [Reproduction](formal/VERIFICATION.md)
 
+Table 1 counts only shapes that attain the minimum. Modulo 23, for example, {0,1,3,4,11,16} gives 21 values and {0,1,3,4,9,10} gives 22. Both sets avoid progressions. Only the first contributes to the count of one minimizing shape.
+
 ## What deletion guarantees
 
 For a progression-free set of six integers or six points in any prime field, at most 27 reflection values guarantee that some five-point subset gives at most 21. Both constants are best possible **uniformly over prime fields**. At 37 the best deletion can leave 21 values from 27. At 43 a set with 28 values leaves 22 however we delete one point. See the [endpoint proof](formal/ExactContract.lean).
