@@ -1,13 +1,11 @@
-"""Check a reviewed batch of patch editions against the issued papers and proof commits.
+"""Compare reviewed Paper 002 v2.0.6 with the issued edition and supplemental evidence.
 
-From the repository root, stage the reviewed files, run this script with digest
-and put the printed SHA-256 in BATCH.
-Commit the gate and the reviewed files together.
-The digest fixes the text a reader reviewed. It cannot decide mathematical equivalence.
+Stage the exact review delta and run digest. A reviewer checks the entire change,
+including the two prose arguments outside theorem environments, before setting
+REVIEWED_TEX and the batch digest in BATCH. Neither digest proves equivalence.
 """
 
 import argparse
-from datetime import datetime
 from hashlib import sha256
 import json
 import os
@@ -18,37 +16,35 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify_series import LAKE_PINS, LAKE_USERS, TOOLS, fingerprint, git, require, selected, tree
+from verify_series import TOOLS, UPSTREAM, fingerprint, git, require, selected, tree
 
 sys.path.insert(0, str(Path(TOOLS).resolve()))
 from referee_statements import check_statement
 import check_edition as edition
 
 
-BATCH = ("ba3d80cb1da010181c8667faca212a33ddf9ae64", ("013", "018", "024"),
-         "5d352b3e43ca7d817e7c318b89f1ae6af0b8b2ecdcbc9a508d28910d5b6231ba")
+BATCH = ("42204faa594ffd239a72f9154f315819bfca62a3", ("002",), "8a8bafa7ed725d64e009ca27c3eb6b5e2cdb2718bdb0271b4e366eb98f651647")
 BASE, PAPERS, REVIEWED = BATCH
-ISSUED = "4335551267d61f05e3c73b91538c36c67274ab4f"
-PREVIOUS = {"013": "simple-three-design-v6.0.5", "018": "fourteen-block-deficits-v5.0.4",
-            "024": "six-row-zebra-paths-v1.0.3"}
+REVIEWED_TEX = "5f6403fd1bd8f07cf85963eac88c913f1d42134c33693cbbba6e83774e086e27"
+BRANCH = "release/review-002-final-20261228"
+ISSUED = "670ebdf10376e22266a32546b6b6a3bfb0e2325f"
+PROOF = "b2a7095513f6a0a539264e7745b04f254dc306a2"
+PRIOR = "cover-40-12-2-v2.0.5"
+TAG = "cover-40-12-2-v2.0.6"
+PROOF_TAG = "cover-40-12-2-v2.0.0"
+VERSION = "2.0.6"
 RELEASE_DATE = "28 December 2026"
+FOLDER = "problems/002-cover-40-12-2/"
 GATE = "tools/verify_review.py"
 WORKFLOW = ".github/workflows/review-editions.yml"
 SERIES = "editions/series.json"
-PARTS = {"013": ("max-overlap.tex", "derived.tex"), "018": (),
-         "024": ("jump.tex", "record.tex", "route.tex", "strip.tex", "codes.tex")}
-BIB = {"paper/references.bib", "paper/paper.bbl"}
-EDITABLE = {"CITATION.cff", "README.md", "PUBLICATION.md", "CHANGELOG.md", "GUIDE.md",
-            "paper/paper.tex", "paper/paper.pdf"}
-CLAIMS = re.compile(r"\\begin\{(theorem|lemma|corollary|proposition|definition|example)\}(.*?)\\end\{\1\}", re.S)
-
-
-def editable(number):
-    # Only these additional files may differ from the base. The 018 bibliography
-    # and 024 code table must be restored verbatim from the issued editions.
-    return EDITABLE | {"013": {"paper/" + p for p in PARTS["013"]},
-                       "018": BIB,
-                       "024": {"paper/codes.tex", "paper/readback.py"}}[number]
+RECEIPT = FOLDER + "hosted-exact-source-receipt.json"
+STATEMENT = "docs/papers/002/Statement.lean"
+TEX = FOLDER + "paper/paper.tex"
+PDF = FOLDER + "paper/paper.pdf"
+EDITABLE = {TEX, PDF, FOLDER + "CITATION.cff", FOLDER + "README.md", FOLDER + "PUBLICATION.md"}
+ALLOWED = EDITABLE | {GATE, WORKFLOW, SERIES, "README.md", "problems/README.md", "editions/README.md"}
+SUPPLEMENT = "https://github.com/troytsv/project-lemma/actions/runs/46665682010"
 
 
 def unique(pairs):
@@ -58,6 +54,15 @@ def unique(pairs):
 
 def read(rev, name):
     return json.loads(git("show", rev + ":" + name), object_pairs_hook=unique)
+
+
+def normalized_gate(raw):
+    # Bind changes to this checker too. Only filling the two review pins is neutral.
+    for prefix, suffix in ((f'BATCH = ("{BASE}", ("002",), "', '")'), ('REVIEWED_TEX = "', '"')):
+        pattern = rb"(?m)^" + re.escape(prefix.encode()) + rb"(?:PENDING|[0-9a-f]{64})" + re.escape(suffix.encode()) + rb"$"
+        raw, count = re.subn(pattern, (prefix + "PENDING" + suffix).encode(), raw)
+        require(count == 1, "Ambiguous review pin")
+    return sha256(raw).hexdigest()
 
 
 def delta(staged):
@@ -70,104 +75,114 @@ def delta(staged):
         require(mode == "100644" and status in ("A", "M"), f"Unexpected mode or removal: {name}")
         changes[name.decode()] = oid
     require(GATE in changes and WORKFLOW in changes, "Include the checker and named workflow")
-    del changes[GATE]  # The checker contains this digest.
+    gate = git("cat-file", "blob", changes[GATE])
+    require(gate == Path(__file__).read_bytes(), "Use the exact staged or committed checker")
+    changes[GATE] = normalized_gate(gate)
     return changes
 
 
-def editions(changes):
+def file(name, rev="HEAD"):
+    return git("show", rev + ":" + FOLDER + name)
+
+
+def scope(changes, staged=False):
+    require(PAPERS == ("002",) and EDITABLE | {GATE, SERIES, WORKFLOW} <= changes.keys() <= ALLOWED,
+            f"Unexpected or missing files: {sorted(changes.keys() - ALLOWED)}, "
+            f"{sorted((EDITABLE | {GATE, SERIES, WORKFLOW}) - changes.keys())}")
+    old = git("show", BASE + ":" + WORKFLOW)
+    ref = "" if staged else "HEAD"
+    trigger = b"branches: [release/review-related-20261228]"
+    require(old.count(trigger) == 1 and old.replace(trigger, f"branches: [{BRANCH}]".encode())
+            == git("show", ref + ":" + WORKFLOW), "Unexpected workflow or branch")
+
+
+def edition_row():
+    for tag, rev in ((PRIOR, ISSUED), (PROOF_TAG, PROOF)):
+        require(git("rev-parse", f"refs/tags/{tag}^{{commit}}").decode().strip() == rev, f"{tag} moved")
     old, new = read(BASE, SERIES), read("HEAD", SERIES)
-    catalogue = read(BASE, "docs/catalogue.json")["papers"]
-    allowed = {WORKFLOW, SERIES, "README.md", "problems/README.md", "editions/README.md"}
-    require(PAPERS and len(set(PAPERS)) == len(PAPERS), "Empty or repeated paper selection")
-    for number in PAPERS:
-        info = catalogue[number]
-        prior, commit = info["tag"], info["release_commit"]
-        require((prior, commit) == (PREVIOUS[number], ISSUED), f"Wrong predecessor for {number}")
-        require(git("rev-parse", f"refs/tags/{prior}^{{commit}}").decode().strip() == commit,
-                f"{prior} moved")
-        row = old[prior]
-        require(row == read(commit, SERIES)[prior] and row["number"] == number and number != "002"
-                and (row["title"], row["version"], row["pdf_sha256"], row["proof_revision"],
-                     row["proof_url"], row["primary_url"]) ==
-                    tuple(info[k] for k in ("title", "version", "pdf_sha256", "proof_revision",
-                                            "proof", "verification")), f"Check {prior} against its receipt")
-        stem, patch = prior.rsplit(".", 1)
-        tag = stem + "." + str(int(patch) + 1)
-        require(tag not in old and tag in new, f"Expected a new row for {tag}")
-        folder = row["folder"] + "/"
-        allowed.update(folder + path for path in editable(number))
-        files, issued = tree("HEAD"), tree(commit)
-        bibliography = {"paper/references.bib"} if number == "024" else BIB
-        expected = bibliography | {"paper/paper.pdf", "paper/paper.tex"} | {"paper/" + p for p in PARTS[number]}
-        if number == "024":
-            expected.add("paper/readback.py")
-        require({p[len(folder):] for p in files if p.startswith(folder + "paper/")} == expected
-                and all(files[folder + p].startswith("100644:") for p in expected),
-                f"Unexpected manuscript files or modes for {tag}")
-        require(all(files[folder + p] == issued[folder + p] for p in bibliography),
-                f"Bibliography differs from {prior}")
-        if number == "024":
-            require(all(files[folder + "paper/" + p] == issued[folder + "paper/" + p]
-                        for p in PARTS[number]), f"Restore the five TeX inputs from {prior}")
-            path = folder + "paper/readback.py"
-            reader = git("show", commit + ":" + path).decode()
-            version = tag.rsplit("-v", 1)[1]
-            reader = reader.replace(prior, tag).replace("Version 1.0.3", "Version " + version)
-            reader = reader.replace("19 December 2026", RELEASE_DATE)
-            require(reader.encode() == git("show", "HEAD:" + path), f"{tag} PDF reader changed")
-        if number == "018":
-            require(files[folder + "GUIDE.md"] == issued[folder + "GUIDE.md"],
-                    f"Restore the Table 5 guide from {prior}")
-        pdf = sha256(git("show", "HEAD:" + folder + "paper/paper.pdf")).hexdigest()
-        require(pdf != row["pdf_sha256"] and type(new[tag]["pages"]) is int
-                and new[tag]["pages"] > 0, f"Check the new PDF for {tag}")
-        old[tag] = dict(row, predecessor=prior, version=tag.rsplit("-v", 1)[1],
-                        pdf_sha256=pdf, pages=new[tag]["pages"])
-        yield number, tag, old[tag], commit
+    info = read(BASE, "docs/catalogue.json")["papers"]["002"]
+    row = old[PRIOR]
+    require((info["tag"], info["release_commit"]) == (PRIOR, ISSUED)
+            and row == read(ISSUED, SERIES)[PRIOR] and row["number"] == "002"
+            and row["folder"] + "/" == FOLDER and row["version"] == "2.0.5"
+            and row["proof_revision"] == PROOF and row["primary_url"] == SUPPLEMENT
+            and row["inventory"] == FOLDER + "formal/theorem-contracts.json"
+            and (row["title"], row["version"], row["pdf_sha256"], PROOF, row["proof_url"], SUPPLEMENT)
+            == tuple(info[k] for k in ("title", "version", "pdf_sha256", "proof_revision", "proof", "verification"))
+            and sha256(file("paper/paper.pdf", ISSUED)).hexdigest() == row["pdf_sha256"],
+            "Wrong predecessor or supplemental proof reference")
+    require(TAG not in old and TAG in new, f"Expected a new row for {TAG}")
+    pages = new[TAG]["pages"]
+    pdf = file("paper/paper.pdf")
+    digest = sha256(pdf).hexdigest()
+    require(type(pages) is int and pages > 0 and pdf.startswith(b"%PDF-")
+            and digest != row["pdf_sha256"], f"Check new PDF for {TAG}")
+    old[TAG] = dict(row, predecessor=PRIOR, version=VERSION, pdf_sha256=digest, pages=pages)
     require(fingerprint(new) == fingerprint(old), "Series history, scope or proof reference changed")
-    require(not changes.keys() - allowed, f"Unexpected edits: {sorted(changes.keys() - allowed)}")
+    return old[TAG]
 
 
-def proof(number, tag, row, issued):
-    folder = row["folder"] + "/"
-    proof_sha = row["proof_revision"]
-    workflow = ".github/workflows/" + tag.rsplit("-v", 1)[0] + ".yml"
-    permitted = editable(number)
+def compare_inputs(row, original, prior, base, current):
+    # Keep the original comparison of all executable sources and certificates.
+    inputs = selected(original, "002", row)
+    require(len(inputs) == 605 and sum(p.endswith(".lean") for p in inputs) == 385
+            and all(selected(files, "002", row) == inputs for files in (prior, base, current)),
+            "Changed proof inputs")
+    # Include every file under the workflow roots, even Markdown and receipts.
+    roots = (FOLDER, UPSTREAM, ".github/actions/problem002-lean/")
 
-    def inputs(rev):
-        files = tree(rev)
-        chosen = selected(files, number, row)
-        # Include numerical Markdown, certificates and every other non-editorial file.
-        chosen.update((k, v) for k, v in files.items()
-                      if k.startswith(folder) and k[len(folder):] not in permitted)
-        return chosen
+    def complete(files):
+        return {p: v for p, v in files.items() if p not in EDITABLE and (p.startswith(roots) or p in inputs)}
 
-    original, previous = inputs(proof_sha), inputs(issued)
-    require(previous == inputs(BASE) == inputs("HEAD"), f"Proof input drift since {row['predecessor']}")
-    if number == "018":
-        # These two release receipts first appeared after the proof run. They are
-        # already compared byte for byte across the issued tag, base and new edition.
-        for name in ("intent.json", "outcome.json"):
-            path = folder + "publication-actions/v5.0.0.github.release/" + name
-            require(path not in original and path in previous, f"Unexpected publication history for {path}")
-            original[path] = previous[path]
-    if original[workflow] != previous[workflow]:
-        # The old push filter was extended to watch the three shared Lake inputs.
-        before = git("show", proof_sha + ":" + workflow).decode()
-        suffix = f"'{workflow}']"
-        extra = "".join(f"'{p}', " for p in LAKE_PINS)
-        require(number in LAKE_USERS and before.count(suffix) == 1 and
-                before.replace(suffix, extra + suffix).encode() == git("show", issued + ":" + workflow),
-                f"Unexpected change to {workflow}")
-        original[workflow] = previous[workflow]
-    require(original == previous, f"Different proof inputs at {proof_sha} for {tag}")
+    first, previous = complete(original), complete(prior)
+    # The issued tag already had 22 revised Markdown notes and 3 new receipts.
+    # Pin both sides of precisely those historical edits. No further exceptions.
+    history = {p: [first.get(p), previous.get(p)] for p in first.keys() | previous.keys()
+               if first.get(p) != previous.get(p)}
+    require(len(history) == 25 and fingerprint(history) ==
+            "86496e956c76149fa7f95c3333803c735a4b00d205a2766f26a88adaffb6b112",
+            "Unknown historical change between the proof and the issued tag")
+    require(len(previous) == 669 and previous == complete(base) == complete(current),
+            "Changed companion, numerical input or receipt")
+    extras = {STATEMENT, "docs/papers/002/proof-map.tex", "docs/papers/002/proof-map.pdf",
+              ".gitattributes", "tools/package_release.py", "tools/archive-scope.json", TOOLS + "audit_release.py"}
+    for path in extras:
+        require(prior[path] == base.get(path) == current.get(path), path)
+    require({p for p in current if p.startswith(FOLDER + "paper/")} == {TEX, PDF}
+            and all(current[p].startswith("100644:") for p in EDITABLE),
+            "Paper 002 has one TeX source, one PDF and an inline bibliography")
+
+
+def supplement(raw, inventory, gate):
+    data = json.loads(raw, object_pairs_hook=unique)
+    failed, verified = data["original_named_workflow"], data["supplemental_workflow"]
+    require((data["status"], data["release_tag"], data["release_revision"]) == ("verified", PROOF_TAG, PROOF)
+            and (failed["run_id"], failed["conclusion"], failed["head_sha"]) == (46578930653, "failure", PROOF)
+            and (verified["run_id"], verified["conclusion"], verified["audited_contracts"])
+            == (46665682010, "success", 42)
+            and verified["workflow_head"] == "fa6ee2d1dbdfb22e9fec5d6a9b4caffe6acfdb07"
+            and verified["job_ids"]["Clean Lean build and end-to-end theorem gate"] == 143107991080,
+            "Wrong supplemental evidence")
+    require(verified["hashed_gate_inputs"] == {"theorem-contracts.json": sha256(inventory).hexdigest(),
+                                              "formal_gate.py": sha256(gate).hexdigest()},
+            "Supplemental contract or gate hash")
+    require(sha256(raw).hexdigest() == "382ac7357bb92f755ce1ee0817340e00c87335f79abe1d602e6d3b8af5691480",
+            "Changed supplemental record")
+
+
+def proof(row):
+    compare_inputs(row, tree(PROOF), tree(ISSUED), tree(BASE), tree("HEAD"))
     raw = git("show", "HEAD:" + row["inventory"])
-    require(sha256(raw).hexdigest() == row["inventory_sha256"], f"{tag} inventory digest")
-    problem = Path(row["folder"])
-    _, _, claims = check_statement(problem)
-    require(claims == json.loads(raw, object_pairs_hook=unique)["claims"]
-            and len(claims) == row["contracts"], f"{tag} statement list")
-    print(tag, proof_sha, len(claims), "earlier statements", row["primary_url"])
+    supplement(git("show", "HEAD:" + RECEIPT), raw, git("show", "HEAD:" + TOOLS + "formal_gate.py"))
+    require(sha256(raw).hexdigest() == row["inventory_sha256"] and raw == Path(row["inventory"]).read_bytes(),
+            "Wrong checkout or inventory")
+    statement, _, claims = check_statement(Path(row["folder"]))
+    require(statement == Path(STATEMENT) and statement.read_bytes() == git("show", "HEAD:" + STATEMENT)
+            and claims == json.loads(raw, object_pairs_hook=unique)["claims"]
+            and len(claims) == row["contracts"] == 42, "Referee statements")
+    print(TAG, "605 proof inputs and all 42 named contracts match", PROOF)
+    print("Original run 46578930653 failed. Earlier supplemental check of these statements and dependencies:",
+          SUPPLEMENT)
 
 
 FILE_COMMAND = re.compile(
@@ -176,119 +191,58 @@ FILE_COMMAND = re.compile(
     r"(?![a-zA-Z@])(?:\{[^{}]*\})?")
 IMPORTS = re.compile(r"\\csname.*?\\endcsname|\\(?:documentclass|usepackage|RequirePackage|IfFileExists)"
                      r"\s*(?:\[[^]]*\]\s*)?\{[^{}]*\}", re.S)
-BOUNDARY = re.compile(r"\\(?:begin|end)\s*\{\s*(?:theorem|lemma|corollary|proposition|definition|example)\*?\s*\}")
+ENV = "abstract|theorem|lemma|corollary|proposition|definition|example|equation|thebibliography"
+CLAIMS = re.compile(r"\\begin\{(" + ENV + r")\}(.*?)\\end\{\1\}", re.S)
+BOUNDARY = re.compile(r"\\(?:begin|end)\s*\{\s*(?:" + ENV + r")\s*\*?\s*\}")
+KINDS = ["abstract", "theorem", "theorem", "theorem", "equation", "theorem", "thebibliography"]
+LABELS = re.compile(r"\\(?:label|datatitle|figtitle)\{[^{}]*\}")
+CONTROL = re.compile(r"\\(?:if[a-zA-Z@]*|else|fi|csname|[egx]?def|let|catcode|newtheorem|"
+                     r"(?:new|renew|provide)(?:command|environment))\b")
 
 
-def relocate_table(prior, current, tag):
-    """Apply the one approved 024 display edit to the issued text before comparison."""
-    head, start, tail = prior.partition("For smaller widths the values are\n\\[\n")
-    array, end, rest = tail.partition("\n\\]\n")
-    closing, marker, rest = rest.partition(r"\datatitle{tab:short}")
-    caption, _, following = rest.partition("\n")
-    require(start and end and marker and array.count("&74 .\n") == 1
-            and array.startswith(r"\begin{array}") and array.endswith(r"\end{array}")
-            and following.startswith("At width 13"), f"{tag} prior Table 1")
-    # Keep both rows and the orientation sentence. The terminal full stop
-    # belonged to the old sentence and is now on the sentence citing Table 1.
-    table = array.replace("&74 .\n", "&74\n")
-    projected = (head + "For smaller widths the values are given in Table~\\ref{tab:short}.\n"
-                 + closing + "\\noindent\\begin{minipage}{\\linewidth}\n"
-                 + marker + caption + "\n\\centering\n\\(\n" + table
-                 + "\n\\)\\par\n\\end{minipage}\\par\\smallskip\n" + following)
-
-    def body(tex):
-        _, begin, content = tex.partition(r"\begin{document}")
-        content, release, _ = content.partition(r"\def\tagaddress")
-        require(begin and release, f"{tag} article boundaries")
-        return content
-
-    require(body(projected) == body(current), f"Review changed statements or Table 1 in {tag}")
-    return projected
+def protected(tex):
+    active = re.sub(r"(?<!\\)%[^\n]*", "", tex)
+    require(not FILE_COMMAND.search(active), "Unexpected file command in self-contained TeX")
+    require(active.count(r"\begin{document}") == active.count(r"\end{document}") == 1,
+            "Document boundary")
+    claims = CLAIMS.findall(tex)
+    body = edition.manuscript_body(tex)
+    require([kind for kind, text in claims] == KINDS
+            and CLAIMS.findall(active) == claims == CLAIMS.findall(body)
+            and len(BOUNDARY.findall(active)) == 2 * len(claims), "Changed TeX boundaries")
+    definitions = re.findall(r"(?m)^\\newtheorem.*$", active)
+    return claims, IMPORTS.findall(active), CONTROL.findall(active), LABELS.findall(active), definitions
 
 
-def sources(number, tag, file, issued):
-    """Compare statements in each file and in reading order, including all TeX inputs."""
-    names = ("paper.tex", *PARTS[number])
-    prior = {p: file("paper/" + p, issued).decode() for p in names}
-    current = {p: file("paper/" + p).decode() for p in names}
-    commands = [r"\input{" + p[:-4] + "}" for p in PARTS[number]]
-    commands += [r"\bibliographystyle{plain}", r"\bibliography{references}"]
-
-    def ordered(files):
-        for name, text in files.items():
-            expected = commands if name == "paper.tex" else []
-            active = re.sub(r"(?<!\\)%[^\n]*", "", text)
-            require(FILE_COMMAND.findall(active) == expected
-                    and IMPORTS.findall(active) == IMPORTS.findall(prior[name]),
-                    f"Unexpected TeX input in {tag} {name}")
-            claims = CLAIMS.findall(prior[name])
-            require((claims or (number == "024" and name != "paper.tex"))
-                    and CLAIMS.findall(text) == claims == CLAIMS.findall(active)
-                    and len(BOUNDARY.findall(active)) == 2 * len(claims),
-                    f"Review changed statements in {tag} {name}")
-        body = edition.manuscript_body(files["paper.tex"])
-        return CLAIMS.findall(edition.TEX_INPUT.sub(lambda m: files[m[1] + ".tex"], body))
-
-    if number == "024":
-        require(len(ordered(prior)) == 3, f"{tag} prior statements")
-        prior["paper.tex"] = relocate_table(prior["paper.tex"], current["paper.tex"], tag)
-    original = ordered(prior)
-    require(len(original) == {"013": 10, "018": 3, "024": 3}[number] and ordered(current) == original,
-            f"Review changed statements in {tag}")
-    return current, original
+def sources(tex, prior):
+    require(protected(tex) == protected(prior), "Changed protected statement, bibliography, label or command")
+    require(re.findall(r"(?m)^\\date\{(.+?)\}$", tex) == [RELEASE_DATE], "Release date")
+    require(edition.release_url(TAG, VERSION) in edition.manuscript_body(tex)
+            and edition.release_url(PRIOR, "2.0.5") not in edition.manuscript_body(tex), "TeX release URL")
+    header = edition.series_source(tex, "002", VERSION, TAG)
+    edition.presentation_source(tex)
+    return header
 
 
-ABSTRACT_EDITS = {
-    "024": (),
-    "013": (("physical incidence counts", "incidence counts"),
-            ("seven pentagons in a derived disjointness graph",
-             "seven pentagons in the disjointness graph of a balanced derived design whose triples occur once or twice"),
-            ("Lean checks the physical statements.",
-             "Lean 4 verifies the block restrictions and the existence of a bounded fractional witness.")),
-    "018": (("The exact transition from fourteen to fifteen blocks is proved for k at least thirteen "
-             "and 13k/4 < v ≤ 10k/3.",
-             "For every k ≥ 13, we determine the covering number throughout 13k/4 < v ≤ 10k/3 "
-             "and the first order v ≥ k requiring fifteen blocks."),),
-}
-
-
-def records(number, tag, row, issued, file, date):
-    require(date == RELEASE_DATE, f"{tag} release date")
-    day = datetime.strptime(date, "%d %B %Y").date()
-    version, prior = row["version"], row["predecessor"]
-    cff = file("CITATION.cff", issued).decode().replace(prior, tag)
-    cff = cff.replace('version: "' + prior.rsplit("-v", 1)[1] + '"', f'version: "{version}"')
-    cff = re.sub(r'(?m)^date-released: "[\d-]+"$', f'date-released: "{day}"', cff)
-    cff = re.sub(r"(?m)^  year: \d{4}$", f"  year: {day.year}", cff)
-    for old, new in ABSTRACT_EDITS[number]:
-        require(cff.count(old) == 1, f"{tag} prior abstract")
-        cff = cff.replace(old, new)
-    if number == "013":
-        # The issued CFF repeats the paper title on three references. The proof
-        # revision gives the correct titles for precisely these three DOI records.
-        prefix, marker, refs = cff.partition("\nreferences:\n")
-        fixed = file("CITATION.cff", row["proof_revision"]).decode().partition(marker)[2]
-        titles = re.compile(r'(?m)^    title: "[^"\n]+"$')
-        require(titles.findall(refs) == [f'    title: "{row["title"]}"'] * 3
-                and len(titles.findall(fixed)) == 3 and titles.sub("", refs) == titles.sub("", fixed),
-                f"{tag} CFF reference structure")
-        cff = prefix + marker + fixed
-    url = edition.release_url(tag, version)
-    readme = file("README.md")
-    first_release = readme.decode().partition("](" + edition.RELEASES)[2]
-    require(first_release.startswith(tag + ")") or
-            (number == "024" and readme == file("README.md", issued)), f"{tag} README release link")
-    require(cff.encode() == file("CITATION.cff") and cff.count(url) == 2
-            and f'date-released: "{day}"' in cff, f"{tag} citation mismatch")
+def records():
+    url = edition.release_url(TAG, VERSION)
+    cff = file("CITATION.cff", ISSUED).decode().replace(PRIOR, TAG)
+    cff = cff.replace('version: "2.0.5"', 'version: "2.0.6"')
+    cff = cff.replace('date-released: "2026-12-21"', 'date-released: "2026-12-28"')
+    require(cff.encode() == file("CITATION.cff") and cff.count(url) == 1, "Citation mismatch")
+    first = re.search(r"\[([^\]\n]+)\]\(" + re.escape(edition.RELEASES) + r"([^)\n]+)\)",
+                      file("README.md").decode())
+    require(first and first[2] == TAG and re.findall(r"\d+\.\d+\.\d+", first[1]) == [VERSION],
+            "README release link or version label")
     record = file("PUBLICATION.md").decode()
-    heading, _, history = file("PUBLICATION.md", issued).decode().partition("\n\n")
-    start = f"{heading}\n\n## Version {version} · {date}\n\n"
+    heading, _, history = file("PUBLICATION.md", ISSUED).decode().partition("\n\n")
+    start = f"{heading}\n\n## Version {VERSION} · {RELEASE_DATE}\n\n"
     added = record[len(start):-len(history)]
-    archive = url.removesuffix("tag/" + tag) + f"download/{tag}/{tag}"
-    links = (archive + ".pdf", archive + "-sources.zip", edition.RELEASES + prior)
+    archive = url.removesuffix("tag/" + TAG) + f"download/{TAG}/{TAG}"
+    links = (archive + ".pdf", archive + "-sources.zip", edition.RELEASES + PRIOR)
     require(record.startswith(start) and history and record.endswith("\n\n" + history)
             and "\n## Version " not in added and all(f"]({link})" in added for link in links),
-            f"{tag} publication history")
+            "Publication history")
     return url
 
 
@@ -299,69 +253,72 @@ def check_recorder(work, expected, tag):
     require(used == expected, f"{tag} unexpected TeX inputs: {used ^ expected}")
 
 
-def manuscript(number, tag, row, issued):
-    folder = row["folder"] + "/"
-    version = row["version"]
-
-    def file(name, rev="HEAD"):
-        return git("show", rev + ":" + folder + name)
-
-    texts, claims = sources(number, tag, file, issued)
-    tex = texts["paper.tex"]
-    date, = re.findall(r"(?m)^\\date\{(.+?)\}$", tex)
-    url = records(number, tag, row, issued, file, date)
+def manuscript(row, tex, header, url):
+    raw = file("paper/paper.pdf")
+    pages, metadata = edition.extract(raw)
+    issues = (edition.inspect(pages, metadata, VERSION) + edition.series_pdf(raw, header)
+              + edition.presentation_pdf(pages, url) + edition.compact_pdf(pages, edition.pdf_uris(raw), url))
+    require(len(pages) == row["pages"] and metadata["Title"] == row["title"] and not issues,
+            f"{TAG} PDF title, page count or layout: {issues}")
     with TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
-        for name, text in texts.items():
-            (work / name).write_bytes(text.encode())
-        (work / "references.bib").write_bytes(file("paper/references.bib"))
-        require(CLAIMS.findall(edition.manuscript_body(tex, work)) == claims,
-                f"{tag} statement expansion")
-        header = edition.series_source(tex, number, version, tag, work)
-        edition.presentation_source(tex, work)
-        raw = file("paper/paper.pdf")
-        pages, metadata = edition.extract(raw)
-        issues = (edition.inspect(pages, metadata, version) + edition.series_pdf(raw, header)
-                  + edition.presentation_pdf(pages, url) + edition.compact_pdf(pages, edition.pdf_uris(raw), url))
-        require(len(pages) == row["pages"] and metadata["Title"] == row["title"] and not issues,
-                f"{tag} PDF title, page count or layout: {issues}")
+        source = work / "paper.tex"
+        source.write_bytes(tex.encode())
+        require(CLAIMS.findall(edition.manuscript_body(tex, work)) == CLAIMS.findall(tex),
+                "Statement expansion")
+        # The references are inside paper.tex. There is no BibTeX pass.
         latex = ["pdflatex", "-recorder", "-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode", "paper"]
-        expected = {work / name for name in texts}
-        bbl = work / "paper.bbl"
-        for command in (latex, ["bibtex", "paper"], latex, latex, latex):
-            env = dict(os.environ, max_print_line="79") if command[0] == "bibtex" else os.environ
-            run = subprocess.run(command, cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            require(not run.returncode, f"{tag} {run.stdout[-2000:].decode(errors='replace')}")
-            if command[0] == "bibtex":
-                if number == "024":  # No BBL issued with this paper.
-                    require(bbl.is_file() and b"\\begin{thebibliography}" in bbl.read_bytes(),
-                            f"{tag} missing bibliography")
-                else:
-                    require(bbl.read_bytes() == file("paper/paper.bbl", issued), f"{tag} regenerated bibliography")
-                expected.add(bbl)
-            else:
-                check_recorder(work, expected, tag)
-        logs = "\n".join((work / name).read_text(errors="replace") for name in ("paper.log", "paper.blg"))
+        for _ in range(4):
+            run = subprocess.run(latex, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            require(not run.returncode, f"{TAG} {run.stdout[-2000:].decode(errors='replace')}")
+            check_recorder(work, {source}, TAG)
+        log = (work / "paper.log").read_text(errors="replace")
         errors = re.findall(r"(?im)^.*(?:overfull \\[hv]box|undefined (?:references|citations)|missing character|"
-                            r"(?:Citation|Reference) .* undefined|Warning--|labels may have changed).*$", logs)
+                            r"(?:Citation|Reference) .* undefined|Warning--|labels may have changed).*$", log)
         rebuilt = (work / "paper.pdf").read_bytes()
-        require(not errors and url in edition.pdf_uris(rebuilt), f"{tag} rebuild or release link: {errors}")
-        print(tag, row["pdf_sha256"], "committed PDF checked, sources rebuilt separately")
+        require(not errors and url in edition.pdf_uris(rebuilt), f"{TAG} rebuild or release link: {errors}")
+    print(TAG, row["pdf_sha256"], "committed PDF checked, sources rebuilt separately")
+
+
+def check_pins(digest, tex):
+    require(all(re.fullmatch("[0-9a-f]{64}", s) for s in (REVIEWED, REVIEWED_TEX)),
+            "Review pending. Inspect the complete staged delta and the revised mathematical prose")
+    require(sha256(tex).hexdigest() == REVIEWED_TEX, "TeX differs from the reviewed text")
+    require(digest == REVIEWED, f"Review changes before accepting {digest}")
+
+
+def main(stage):
+    staged = stage == "digest"
+    if not staged:
+        require("PENDING" not in (REVIEWED, REVIEWED_TEX), "Review pending. No edition accepted")
+    changes = delta(staged)
+    scope(changes, staged)
+    digest = fingerprint([BASE, PAPERS, changes])
+    if staged:
+        tex = git("show", ":" + TEX)
+        sources(tex.decode(), file("paper/paper.tex", ISSUED).decode())
+        print("Staged inputs only. Check the full diff before setting either pin.")
+        print(*sorted(changes), "REVIEWED_TEX " + sha256(tex).hexdigest(), digest, sep="\n")
+        return
+    head = git("rev-parse", "HEAD").decode().strip()
+    require(head == os.environ.get("GITHUB_SHA", head), "Wrong checkout")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        require(os.environ.get("GITHUB_REF") == "refs/heads/" + BRANCH, "Wrong review branch")
+    require(git("merge-base", BASE, head).decode().strip() == BASE, "Wrong base")
+    raw = file("paper/paper.tex")
+    check_pins(digest, raw)
+    row = edition_row()
+    tex = raw.decode()
+    header = sources(tex, file("paper/paper.tex", ISSUED).decode())
+    url = records()
+    if stage == "proof":
+        proof(row)
+    else:
+        manuscript(row, tex, header, url)
+    print(f"PASS {stage} at {head}. No Lean replay.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("digest", "proof", "manuscripts"))
-    stage = parser.parse_args().stage
-    changes = delta(stage == "digest")
-    digest = fingerprint([BASE, PAPERS, changes])
-    if stage == "digest":
-        print(*sorted(changes), digest, sep="\n")
-    else:
-        head = git("rev-parse", "HEAD").decode().strip()
-        require(head == os.environ.get("GITHUB_SHA", head), "Wrong checkout")
-        require(git("merge-base", BASE, head).decode().strip() == BASE, "Wrong base")
-        require(digest == REVIEWED, f"Review changed files at {head} before accepting {digest}")
-        for entry in list(editions(changes)):
-            (proof if stage == "proof" else manuscript)(*entry)
-        print(f"PASS {stage} at {head}. No Lean replay.")
+    main(parser.parse_args().stage)

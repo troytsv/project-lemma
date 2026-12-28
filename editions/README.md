@@ -4,6 +4,10 @@ These records describe editorial changes and the proof evidence carried forward.
 
 ## 28 December 2026
 
+**[Paper 002 v2.0.6](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/46665682010)
+
+Covering all pairs of 40 points with 12-element blocks takes exactly 16 blocks. Pages 3–4 explain the restriction on patterns sharing three blocks. Pages 12–13 rule out the last case with one repeated pattern of rank four.
+
 **[Paper 013 v6.0.6](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48894044314/attempts/1)
 
 The restriction on the disjointness graph requires a balanced derived design. The consequence for quartets depends on ruling out extensions that lose the order-seven symmetry. The existence of a design with 80 blocks remains open.

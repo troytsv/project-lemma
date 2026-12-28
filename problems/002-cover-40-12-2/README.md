@@ -1,6 +1,8 @@
 # How many blocks of size twelve cover all pairs on forty points?
 
-The answer is **sixteen**. A block is a set of twelve points, and a pair is covered when both points belong to the same block. A known construction covers all 780 pairs with sixteen blocks. Problem 002 proves that every choice of fifteen blocks misses a pair. [Paper](paper/paper.pdf) · [Published version 2.0.0](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.0)
+[Hexagon preprint](https://hexagonmath.org/abs/2612.04562v1)
+
+The answer is **sixteen**. A block is a set of twelve points, and a pair is covered when both points belong to the same block. A known construction covers all 780 pairs with sixteen blocks. Problem 002 proves that every choice of fifteen blocks misses a pair. [Paper](paper/paper.pdf) · [Published version 2.0.6](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.6)
 
 ## What happens at other scales?
 
@@ -19,6 +21,8 @@ The proof checks seven constructions explicitly and combines their point pattern
 ## How the proof works
 
 Suppose fifteen blocks cover every pair. Each point has a *membership pattern*, the set of blocks containing it. The number of blocks containing a point is its *rank*. Counting these patterns reduces the possible coverings to finitely many cases. The proof rules them out and checks the sixteen-block construction directly. [Proof and case table](solution/README.md) · [Formal theorems](formal/Problem002.lean) · [Construction and earlier sources](family/README.md)
+
+A point in exactly four blocks is called *low*. Why can a low membership pattern share three blocks with at most one other low pattern? [Pages 3–4](paper/paper.pdf#page=3) count the places left in the blocks through a low point. [Pages 12–13](paper/paper.pdf#page=12) explain why a single repeated low pattern would force exactly twenty low points. See the notes on [triple intersections](formal/TRIPLE-MATCHING.md) and [rank five](formal/RANK-FIVE.md) for the corresponding proof steps.
 
 ## Reproduce the result
 
