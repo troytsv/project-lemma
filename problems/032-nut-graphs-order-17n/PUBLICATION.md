@@ -1,5 +1,13 @@
 # Verification record for Problem 032
 
+## Version 1.0.1 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/nut-graphs-order-17n-v1.0.1/nut-graphs-order-17n-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/nut-graphs-order-17n-v1.0.1/nut-graphs-order-17n-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-17n-v1.0.0)
+
+Each reference to a table now opens above its caption and data. In [Figure 1](paper/paper.pdf#page=5), the edge from 0 to 6 in the right panel now passes below the ring around 5. The other two edges still end at 3 and 5. The [PDF check](paper/readback.py) tests the table destinations and the gaps in the drawing. All six tables, theorem statements, proof sources and graph constructions retain their mathematical content.
+
+Gemini Neon reviewed version 1.0.0. The verification and delivery records below refer to that edition.
+
 ## Version 1.0.0 · 21 December 2026
 
 **Troy Valiyaparampil.** [Sharp Degree Bounds for Nut Graphs of Order 17n with Two Vertex Orbits and Three Edge Orbits](paper/paper.pdf). Project Lemma 032, preprint. [Citation](CITATION.cff) · [Reproduction guide](checks/README.md) · [Prior work](PRIORITY.md)

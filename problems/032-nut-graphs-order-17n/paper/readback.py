@@ -23,7 +23,7 @@ ABSTRACT = (
 )
 KEYWORDS = "nut graphs, vertex orbits, edge orbits, circulants, harmonic functions"
 REPO = "https://github.com/troytsv/project-lemma"
-TAG = "nut-graphs-order-17n-v1.0.0"
+TAG = "nut-graphs-order-17n-v1.0.1"
 RELEASE = f"{REPO}/releases/tag/{TAG}"
 
 
@@ -44,7 +44,7 @@ def verify_text(pages):
     check(len(pages) == 17, "pagination changed")
     pp = list(map(compact, pages))
     for i, page in enumerate(pp, 1):
-        check(page.startswith("ProjectLemma03221December2026·Version1.0.0")
+        check(page.startswith("ProjectLemma03228December2026·Version1.0.1")
               and page.endswith(str(i)), f"running head or page number {i}")
         check(not any(ord(c) < 32 or c == "\ufffd" for c in page), f"control character on page {i}")
     check(compact(TITLE + AUTHOR + "Independent researcher") in pp[0], "title and byline")
@@ -55,7 +55,8 @@ def verify_text(pages):
             "The group must have the same orbits as the full automorphism group on vertices and on undirected edges.",
             "n is composite, n = 3, or q | n − 1 for some q ∈ {3,4,5,7,13}. (1)",
             "Use b(p)=∞ if there is no such entry.",
-            "condition 3|p−1 4|p−1 or 5|p−1 7|p−1 13|p−1 bound 18 20 24 26 Table 1.",
+            "Table 1. Read each column separately. If several apply, take the smallest bound. "
+            "condition 3|p−1 4|p−1 or 5|p−1 7|p−1 13|p−1 bound 18 20 24 26",
             "Theorem 2 (Equal cells). For odd n ≥ 3, there is a witness of order 17n with a cell system "
             "if and only if A(n) holds. Whenever one exists, one can be chosen with maximum degree at most 26. "
             "For a prime n = p > 17 and any nonnegative integer D, existence with a cell system and maximum "
@@ -68,22 +69,29 @@ def verify_text(pages):
             "giving 24, and for p=443 only 13 applies, giving 26. For p=167 none applies.",
             "2839=17·167", "2295 and 544", "Their Corollary 14 already gives 17n"],
         3: ["kl=mtc2, 0<c<g", "ζp=1 in C, we have ∑a∈S ζa ̸=0."],
-        4: ["q R H m t r s left degree right degree "
+        4: ["Table 2. The left and right degrees in the graph on 17p vertices are r+t and sq+m. In "
+            "each row rsq=mt. The four deleted edges in the first row form a perfect matching. q R "
+            "H m t r s left degree right degree"
             "3 K9 K4,4−4K2 9 8 8 3 16 18 "
             "5 KG(6,2) K2 15 2 6 1 8 20 "
             "7 K3 Heawood 3 14 2 3 16 24 "
-            "13 Q 2K2 13 4 4 1 8 26 Table 2.",
+            "13 Q 2K2 13 4 4 1 8 26",
             "From V the steps are in −S."],
         5: ["At p=7 take S={1,2,4} for the first row.",
             "A right label sees three eligible labels at each of three steps and nine neighbours across.",
             "The entries 1,−1 have zero neighbour sums", "u0123456v0123456u0123456v0123456Figure 1.",
             "Interchanging rows and negating indices sends the three edges on the left to the three on the right."],
-        6: ["L=(422,3205,2099,880,2604,285,1928,1347,233,3160,2754,1558).Table 3.",
-            "α e β (0,2,3,1,4)(1,2,1,0,2)(5,4,3,7,6,8,1,2,0,10,11,9)"
-            "(1,2,3,4,0)(2,1,2,1,0)(0,8,7,11,10,1,4,5,2,9,3,6) Table 4.",
+        6: ["Table 3. Mixed offsets by left row and right column, followed by the twelve right "
+            "adjacency masks. The least significant bit is column zero. E =",
+            "L=(422,3205,2099,880,2604,285,1928,1347,233,3160,2754,1558).",
+            "Table 4. Two motions. Add ei to the phase at left label i and send the label to αi. "
+            "The map on right labels is β. α e β (0,2,3,1,4)(1,2,1,0,2)(5,4,3,7,6,8,1,2,0,10,11,9)"
+            "(1,2,3,4,0)(2,1,2,1,0)(0,8,7,11,10,1,4,5,2,9,3,6)",
             "z=y+Eib", "90,90,180", "F2=3I+2J−2P", "(9,3,6,1,7,10,2,4,11,0,5,8)", "degrees 24,10."],
         8: ["Lemma 8 (Cell row sums). In (6), both a and b divide p−1."],
-        9: ["mt ∤ 44rs. (7)", "Among the 31 tuples", "(1,16) s=4,8,12 (6,11) r=3 or s=6 (8,9) s=6 Table 5."],
+        9: ["mt ∤ 44rs. (7)", "Among the 31 tuples", "Table 5. Restrictions after the parity test, with the smaller side first. Each row "
+            "gives a necessary condition on at least one of the two label degrees. (m,t) necessary "
+            "alternative (1,16) s=4,8,12 (6,11) r=3 or s=6 (8,9) s=6"],
         10: ["(m,t,k,l)=(1,16,2,8), (r,s,a,b)=(1,1,2,8) or (1,2,2,4).",
              "Theorem 10. Let P be an automorphism of a connected graph of maximum degree at most D, "
              "with s≥1 cycles all of length p, a prime. Suppose D≥1 and p>2(2D+1)s. (8)",
@@ -97,9 +105,10 @@ def verify_text(pages):
              "then b(p) is finite, with no degree bound assumed.",
              "If none of 3,4,5,7 divides p−1, the sizes are 4p,13p and the maximum degree is at least 26.",
              "k<m, with k|10 if m=11.", "There are 17 tuples."],
-        16: ["The number retained with B(h,k+t) false is zero.", "6∤10", "p mod 5460 19 41 239 443 5459 b(p) 18 20 24 26 ∞",
+        16: ["The number retained with B(h,k+t) false is zero.", "6∤10", "Table 6. One progression for each degree and one where no fixed bound suffices. p mod "
+            "5460 19 41 239 443 5459 b(p) 18 20 24 26 ∞",
              "The proof does not decide existence when the degree is allowed to grow without restriction.",
-             "OpenAI Codex developed the new constructions", RELEASE]
+             "OpenAI Codex developed the new constructions", "Gemini Neon reviewed version 1.0.0.", RELEASE]
     }
     for number, fragments in required.items():
         for fragment in fragments:
@@ -130,6 +139,13 @@ def figure(page, wrong=False):
             check(len(points) == 6, "six edge crossings")
             return [(min(c)+max(c))/6 for c in points]
         low, high = crossings(234), crossings(246)
+        # The long edge must pass between the ring at u=5 and the digit v=1.
+        # At each cut through the arc, require two separated bands of ink.
+        for x in range(487*3, 494*3):
+            ys = [y for y in range(248*3, 257*3) if bitmap.buffer[(792*3-y)*bitmap.stride+x] < 203]
+            check(sum(b-a >= 3 for a, b in zip(ys, ys[1:])) == 1, "edge to 6 touches ring at 5")
+        check(all(bitmap.buffer[(792*3-y)*bitmap.stride+x] >= 203
+                  for x in range(376*3, 382*3) for y in range(219*3, 221*3)), "digit 1 obscured")
     finally:
         bitmap.close()
     steps = {pow(2, j, 7) for j in range(3)}
@@ -212,6 +228,16 @@ def main(pdf):
         other = verify_text([p.get_textpage().get_text_bounded() for p in doc])
         check(other == marks, "reader disagreement")
         negative(other)
+        # A correct page number alone can still put every row above the viewport.
+        starts = ("Read each", "The left", "Mixed offsets", "Two motions", "Restrictions", "One progression")
+        for i, start in enumerate(starts, 1):
+            dest = r.named_destinations[f"table.{i}"]
+            page = doc[r.get_destination_page_number(dest)]
+            text = page.get_textpage()
+            match = text.search(f"Table {i}. {start}", match_case=True).get_next()
+            check(match and 0 < float(dest.top) - text.get_charbox(match[0])[3] < 14, f"Table {i} landing")
+            text.close()
+            page.close()
         figure(doc[4])
         try:
             figure(doc[4], wrong=True)

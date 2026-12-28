@@ -10,7 +10,7 @@ import pypdfium2 as pdfium
 
 PDF = Path(__file__).with_name("paper.pdf")
 RELEASE = "https://github.com/troytsv/project-lemma/releases/tag/"
-TAG = "lost-diagonal-sums-v1.0.0"
+TAG = "lost-diagonal-sums-v1.0.1"
 TITLE = "Lost diagonal sums and reflections in prime fields"
 
 
@@ -157,7 +157,7 @@ def check(pages):
     s = "".join(t)
     assert not any(ord(c)<32 or c=="�" for c in s)
     assert [s.count(c) for c in "∔−≤≥→±∑⌊⌋"] == [7,115,77,66,13,1,10,4,4]
-    assert all(p.startswith("ProjectLemma03021December2026·Version1.0.0") and p.endswith(str(i))
+    assert all(p.startswith("ProjectLemma03028December2026·Version1.0.1") and p.endswith(str(i))
                for i,p in enumerate(t,1))
     assert compact(TITLE) in t[0] and "e=|A+B|−|A∔B|,U=A∪B" in t[0]
     assert "Ife≥5,then|U|+2e≤p." in t[0] and "3e(e−1)<(e+3)(p−|U|)" in t[0]
@@ -179,7 +179,8 @@ def check(pages):
     expected_credit = compact(
         "Troy Valiyaparampil directed the research and set the verification standards. "
         "OpenAI Codex developed the proofs, wrote the Lean formalization and checking programs, "
-        "ran the checks and drafted the paper.")
+        "ran the checks and drafted the paper. "
+        "Gemini Neon reviewed the mathematics and presentation of version 1.0.0.")
     assert t[9].split("Contributions.")[1].split("References")[0] == expected_credit
     assert RELEASE+TAG in t[9] and "Withdrawn3December" in t[9]
     return t

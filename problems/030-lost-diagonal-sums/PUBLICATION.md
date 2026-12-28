@@ -1,5 +1,13 @@
 # Verification record for Problem 030
 
+## Version 1.0.1 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/lost-diagonal-sums-v1.0.1/lost-diagonal-sums-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/lost-diagonal-sums-v1.0.1/lost-diagonal-sums-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/lost-diagonal-sums-v1.0.0)
+
+[Page 9](https://github.com/troytsv/project-lemma/releases/download/lost-diagonal-sums-v1.0.1/lost-diagonal-sums-v1.0.1.pdf#page=9) explains how to reproduce the seven cyclic maxima in Section 10. The [search](https://github.com/troytsv/project-lemma/blob/lost-diagonal-sums-v1.0.1/problems/030-lost-diagonal-sums/checks/physical.py) tries every admissible continuation. A single greedy pass stops at four points modulo 17 and five modulo 19. The maxima are five and six.
+
+This clarification concerns the historical comparison. The [29 statements](https://github.com/troytsv/project-lemma/blob/lost-diagonal-sums-v1.0.1/problems/030-lost-diagonal-sums/Statement.lean) and [proof sources](https://github.com/troytsv/project-lemma/tree/6e3977e9ad084b50800246c9a60ae8326c55e350/problems/030-lost-diagonal-sums/formal) are unchanged. The [Lean verification](https://github.com/troytsv/project-lemma/actions/runs/50841940741/job/156917504401) is the one from version 1.0.0.
+
 ## Version 1.0.0 · 21 December 2026
 
 **Troy Valiyaparampil.** [Lost diagonal sums and reflections in prime fields](paper/paper.pdf). Project Lemma 030, preprint. [Article](https://troytsv.github.io/project-lemma/papers/030/) · [Citation](CITATION.cff) · [Reader’s guide](README.md) · [Proof and reproduction guide](formal/README.md) · [Earlier work](PRIORITY.md)

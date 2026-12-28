@@ -6,6 +6,14 @@ These records describe editorial changes and the proof evidence carried forward.
 
 ## 28 December 2026
 
+**[Paper 030 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/lost-diagonal-sums-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50841940741/attempts/1)
+
+Section 10 now explains why the search for progression-free sets must undo each choice and explore the other branches. The seven maxima are unchanged.
+
+**[Paper 032 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/nut-graphs-order-17n-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50898535321/attempts/1)
+
+In Figure 1, the edge from 0 to 6 now clears the circle around 5. Links to the tables open above their captions and data.
+
 **[Paper 027 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50755419927/attempts/1)
 
 The six table links and two figure links now open at the top of their displays.

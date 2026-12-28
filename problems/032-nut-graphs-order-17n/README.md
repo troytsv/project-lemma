@@ -19,7 +19,7 @@ For **prime $p>17$** the smallest applicable number is the minimum with cells. W
 
 Take $p=167$. None of the tests succeeds. No graph at this order with the required kernel and symmetries admits such a partition. Yet [Paper 029](https://github.com/troytsv/project-lemma/releases/tag/nut-graph-orders-v1.0.0) gives a graph on $17\cdot167=2839$ vertices. Its two vertex orbits have sizes 544 and 2,295.
 
-At $p=239$ the only divisor in the table is seven, so the minimum with cells is 24. Table 2 of the paper gives the graph using a triangle and the Heawood graph. Figure 1 illustrates the step rule at a smaller prime and explains why interchanging the two parts requires reversing the index.
+At $p=239$ the only divisor in the table is seven, so the minimum with cells is 24. [Table 2](paper/paper.pdf#page=4) gives the graph using a triangle and the Heawood graph. [Figure 1](paper/paper.pdf#page=5) illustrates the step rule at a smaller prime and explains why interchanging the two parts requires reversing the index.
 
 For any fixed $D$ there are infinitely many primes at which even allowing arbitrary symmetries cannot give a witness of maximum degree at most $D$. Whether every odd $n\ge3$ admits such a graph of order $17n$ without a degree bound or cells remains open in this paper, as does the wider conjecture of Bašić, Fowler and Pisanski.
 

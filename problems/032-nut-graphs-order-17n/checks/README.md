@@ -46,11 +46,11 @@ Rebuild with XeLaTeX, Latin Modern and BibTeX in a new directory.
 mkdir manuscript-build
 cp paper/paper.tex paper/references.bib manuscript-build/
 cd manuscript-build
-export SOURCE_DATE_EPOCH=1797811200 FORCE_SOURCE_DATE=1 TZ=UTC
+export SOURCE_DATE_EPOCH=1798459200 FORCE_SOURCE_DATE=1 TZ=UTC
 xelatex -no-shell-escape -halt-on-error paper.tex
 bibtex paper
 xelatex -no-shell-escape -halt-on-error paper.tex
 xelatex -no-shell-escape -halt-on-error paper.tex
 ```
 
-With `pypdf==6.21.4` and `pypdfium2==5.13.0`, run `python3 -B paper/readback.py` from the problem directory. The [script](../paper/readback.py) checks the complete normalized text for agreement between the two readers, compares the statements, six tables, examples and limits with separate expectations, and verifies the link targets. It reads the labels and locates all six edges of Figure 1 on a grayscale rendering. Eight changes per text reader and a false row swap in the figure must be rejected. These layout tests are specific to the distributed 17-page PDF.
+With `pypdf==6.21.4` and `pypdfium2==5.13.0`, run `python3 -B paper/readback.py` from the problem directory. The [script](../paper/readback.py) checks the complete normalized text for agreement between the two readers, compares the statements, six tables, examples and limits with separate expectations, and verifies the link targets. Each table link must land just above its caption. On a grayscale rendering the script checks all six edges of Figure 1 and the gaps between the long edge on the right, the ring around 5 and the digit 1. Eight changes per text reader and a false row swap in the figure must be rejected. These layout tests are specific to the distributed 17-page PDF.
