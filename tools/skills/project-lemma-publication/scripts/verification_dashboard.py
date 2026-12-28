@@ -6,6 +6,8 @@ import re
 from urllib.parse import urlsplit
 
 from catalogue_check import SITE
+from catalogue_inputs import INTERVAL_SOURCE, INTERVAL_STEPS
+from referee_evidence import required_jobs
 from verification_history import history, previous_receipts
 from verification_receipts import PUBLIC, assemble, encode
 
@@ -70,6 +72,34 @@ def notes(item):
     return items(rows[:2]), items(rows[2:])
 
 
+def passed_run(item):
+    """Render only the accepted attempt. Assembly checks the underlying workflow and steps."""
+    run, ref, proof = item["hosted"], item["records"], item["proof_revision"]
+    jobs = run["jobs"]
+    names = {job["name"]: job["id"] for job in jobs}
+    needed = INTERVAL_STEPS.keys() if proof == INTERVAL_SOURCE else required_jobs(item["number"])
+    result = ref["proof_workflow_result"]
+    revision = proof
+    if result:
+        supplemental = result["supplemental"]
+        revision = supplemental["workflow_head"]
+        if (result["proof_revision"] != proof or supplemental["run_id"] != ref["run_id"]
+                or supplemental["conclusion"] != "success" or supplemental["job_ids"] != names):
+            raise ValueError("Unconfirmed supplemental proof")
+    attempt = ref["attempt"] or 1
+    root = f"{PUBLIC}/actions/runs/{ref['run_id']}"
+    url = f"{root}/attempts/{attempt}"
+    if (run["conclusion"] != "success" or run["workflow_commit"] != revision
+            or (run["run_id"], run["attempt"], run["url"]) != (ref["run_id"], attempt, url)
+            or item["links"]["verification"] != (root if result and ref["attempt"] is None else url)
+            or bool(result) != (item["evidence"]["build_kind"] == "supplemental")
+            or not needed <= names.keys() or len(names) != len(jobs)
+            or len(set(names.values())) != len(jobs)
+            or any(job["conclusion"] != "success" for job in jobs)):
+        raise ValueError(f"Unconfirmed proof run for {item['tag']}")
+    return run
+
+
 def line(item):
     n, tag, title = item["number"], item["tag"], esc(item["title"])
     evidence, links = item["evidence"], item["links"]
@@ -102,7 +132,7 @@ def line(item):
                            f'{quantity(comparison["count"], "target")}</small>')
     basis = "Earlier proof" if proof != release else "At release"
     different = "yes" if proof != release else "no"
-    hosted = item["hosted"]
+    hosted = passed_run(item)
     sources = "\n".join(f'            <li><a href="{esc(url)}">{esc(label(url))}</a></li>'
                         for url in evidence["sources"])
     scope, detail = notes(item)
@@ -132,7 +162,7 @@ def line(item):
       <summary>
         <span class="work"><span class="ref">{n}</span><span>{title}<small>{edition} · {release[:8]}</small></span></span>
         <span><i>Lean</i>{quantity(total, "statement")}<small>{kernel}</small>{comparison_line}</span>
-        <span><i>Proof run</i>{build}<small>{basis}</small></span>
+        <span><i>Proof run</i>Passed<small>{build} · {basis}</small></span>
         <span><i>Controls</i>{tests}</span>
         <span><i>Review</i>{review}</span>
       </summary>

@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{017}
-\newcommand{\PLversion}{1.0.5}
+\newcommand{\PLversion}{1.0.6}
 \ifdefined\XeTeXversion\else
   \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
 \fi
@@ -64,11 +64,11 @@
   pdfkeywords={intersecting hypergraphs, fractional matchings, covering designs, Mills numbers, MSC 05B40, 05C65}}
 \title{Uniqueness at the First Mills Number\\on Fourteen Vertices}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{19 December 2026}
+\date{28 December 2026}
 \newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
   \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
-\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
-  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+\newcommand{\figtitle}[1]{\par\smallskip
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #1\par}\medskip}
 % The same picture coordinates are used in both TeX engines.
 \newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
 \newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
@@ -103,7 +103,7 @@ For an arbitrary optimum, Section~\ref{sec:original} first finds a sparse optima
 For total probability one and maximum load at most \(7/23\), rescale by \(23/7\) and apply Theorem~\ref{thm:classification}. In this normalization the weights are \(m_A/69\).
 
 \begin{corollary}\label{cor:replication}
-Let \(N>0\) points have positive integer multiplicities on their distinct intersecting incidence patterns in fourteen indexed blocks. If every block contains at most \(7N/23\) points, then \(N=69k\) for a positive integer \(k\). After one relabeling of the blocks, each Barker pattern \(A\) has multiplicity \(k m_A\), and these are all the patterns. Conversely, these replications attain equality.
+Let \(N>0\) points have positive integer multiplicities on their distinct nonempty intersecting incidence patterns in fourteen indexed blocks. If every block contains at most \(7N/23\) points, then \(N=69k\) for a positive integer \(k\). After one relabeling of the blocks, each Barker pattern \(A\) has multiplicity \(k m_A\), and these are all the patterns. Conversely, these replications attain equality.
 \end{corollary}
 \begin{proof}
 Divide the multiplicities by \(N\) to obtain probability weights. The pattern of Barker multiplicity five then has integer multiplicity \(5N/69\). Since \(5\) and \(69\) are coprime, \(69\) divides \(N\). All the other multiplicities follow from the same permutation. Replicating each point in the original covering \(k\) times gives the converse, using its pair coverage and its fourteen block sizes \(21k\). Once the block labels agree, the two point sets for each pattern have equal size. Bijections within these disjoint sets give a permutation of the points. In particular, the fourteen-block covering at \((69,21,2)\) is unique up to permutations of blocks and points.
@@ -122,16 +122,22 @@ The two normalizations in \cite{lemma001} correspond to the declarations
 \texttt{L14.mills\_eq\_seven\_twentyThree} and
 \texttt{L14.fractional\_matching\_maximum}.
 
-The main Lean declaration \texttt{Mills017.barker\_unique} quantifies over the full finite support and arbitrary real weights. The import of \texttt{L14.sparse} preserves mass and bounds each new load by its original load. The implementation uses a sparse Barker copy to build the strict dual certificate on the original support. Its exact inverse-incidence calculation recovers all fourteen weights. The probability and integer multiplicity formulations use the same physical incidence sums. The transitive axiom audit admits propositional extensionality, classical choice, and quotient soundness. The separate integer checker shares the canonical witness table for comparison and constructs its own projective plane, mask enumeration and exact linear solve.
+In Lean, \texttt{Mills017.barker\_unique} treats arbitrary finite supports with positive real weights. The imported \texttt{L14.sparse} preserves mass without increasing any load. A sparse Barker copy supplies the dual certificate on the original support. Exact matrix inversion recovers the weights.
 
-The \href{https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.5/problems/017-mills-14-extremizers}{tagged source} includes the proof,
+In \texttt{Mills017}, \texttt{barker\_probability\_unique} gives the probability normalization.
+
+For Corollary~\ref{cor:replication}, \texttt{barker\_multiplicity\_unique} gives \(N=69k\) and the counts \(k m_A\) under one block permutation. For every positive integer \(k\), \texttt{barker\_replication} verifies intersection, positive counts, total \(69k\) and all loads \(21k\). The proof of the corollary matches points within each pattern.
+
+The transitive axiom audit allows only propositional extensionality, classical choice and quotient soundness. The separate integer checker reconstructs the plane, scans all masks and solves the load equations exactly, using the witness table for comparison.
+
+The \href{https://github.com/troytsv/project-lemma/tree/mills-14-extremizers-v1.0.6/problems/017-mills-14-extremizers}{tagged source} includes the proof,
 contracts and replay instructions. The archived La Jolla Coverings
 Repository records Barker's construction \cite{barker,gordon}.
 \par\smallskip\noindent{\ttfamily\footnotesize
-\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.5}%
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.6}%
 \href{\tagaddress}{\tagaddress}\par}
 
-\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed the equality argument, implemented the computations, formalized the result and drafted the paper. Separate Codex sessions checked the argument and the scope of the formal theorem.
+\paragraph{Contributions.} Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex developed the equality argument, implemented the computations, formalized the result and drafted the paper. Separate Codex sessions checked the argument and the scope of the formal theorem. Gemini Neon reviewed the mathematics and presentation of version 1.0.5.
 
 \raggedright
 \PLreferences
@@ -231,6 +237,7 @@ $(4,10,8)$, $(3,6,9)$, $(12,2,1)$ and $(5,11,7)$, indexed from zero.
 \par\medskip\noindent
 \begin{minipage}{\linewidth}\small\centering
 \setlength{\unitlength}{1pt}
+\refstepcounter{figure}\label{fig:transversal}%
 \begin{picture}(450,107)
 \PLat{71}{99}{Inputs \((i,j)\)}
 \PLat{175}{99}{Outputs \((i+j,j-i)\)}
@@ -244,6 +251,8 @@ $(4,10,8)$, $(3,6,9)$, $(12,2,1)$ and $(5,11,7)$, indexed from zero.
 \PLbar{132}{55}{96}{23}{ice}
 \PLbar{132}{9}{96}{23}{ice}
 \PLbar{196}{32}{32}{23}{cream}
+\put(97,32){\PLpaint{hot}{\linethickness{.7pt}\framebox(27,23){}}}
+\put(196,32){\PLpaint{hot}{\linethickness{.7pt}\framebox(32,23){}}}
 \PLat{54}{67}{\((0,0)\)}
 \PLat{148}{67}{\((0,0)\)}
 \PLat{82}{67}{\((0,1)\)}
@@ -278,7 +287,7 @@ $(4,10,8)$, $(3,6,9)$, $(12,2,1)$ and $(5,11,7)$, indexed from zero.
 \PLdot{415}{44}{sea}{16}\PLat{415}{44}{\PLpaint{white}{\(11\)}}
 \PLat{415}{21}{\(7\)}
 \end{picture}
-\figtitle{fig:transversal}{The cell \((1,2)\) gives \((1,2,0,1)\), hence the vertices
+\figtitle{The cell \((1,2)\) gives \((1,2,0,1)\), hence the vertices
 \(10,9,12,11\). The outside triple \(O\) receives the two split vertices separately.}
 \end{minipage}
 
@@ -289,16 +298,12 @@ The loads also determine the weights on this support. Every good edge meets ever
 
 Start with any intersecting support of positive real weights at mass $69$ and cap $21$. If its incidence columns in $\mathbb R^{14}$ are dependent, take a nonzero real kernel vector on the current columns. It has both signs, since all columns are nonnegative and nonzero. Move along this kernel vector in the direction of nondecreasing total mass until a weight first reaches zero. The loads are unchanged and the positive support strictly decreases. Repetition produces at most fourteen independent columns. The cap-$21$ mass bound $W\le69$ from Problem~001 ensures the mass stays $69$ throughout. The resulting sparse support is a Barker support inside the original family. Call it $\mathcal B$ after relabeling.
 
-Give the vertices $x,y$ price $3$, the three vertices of $O$ price $6$, and the nine other vertices price $5$. The total price is $69$. For a subset $P$ of $V$, let $c(P)$ be the sum of its vertex prices. We prove
+Call the twelve vertices other than $x,y$ \emph{old}. Give $x,y$ price $3$ each, the three vertices of $O$ price $6$ each and the other nine old vertices price $5$ each. The total price is $69$. For $P\subseteq V$, let $c(P)$ be the sum of its vertex prices. Call $P$ \emph{compatible} if it meets every member of $\mathcal B$. We prove
 \begin{equation}\label{eq:017-strict-dual}
- P\text{ meets every member of }\mathcal B
- \quad\Longrightarrow\quad c(P)\ge21,
- \qquad
- c(P)=21\quad\Longleftrightarrow\quad P\in\mathcal B
+ P\text{ compatible}\quad\Longrightarrow\quad
+ \bigl[c(P)\ge21\ \text{ and }\ (c(P)=21\iff P\in\mathcal B)\bigr].
 \end{equation}
-where the equivalence holds on compatible subsets.
-
-Each old vertex lies on three of the nine transversals. Hence $P$ contains at least three old vertices. If exactly three, they form a group, since vertices from different groups share a transversal. With both split vertices the price is at least $6+15$, with equality only for a high edge. With one, $P$ must meet $O$ to hit the other bad edge. Thus three old vertices give precisely $O$, while four or more give total price at least $3+6+3\cdot5=24$.
+Fix a compatible $P$. Each old vertex lies on three of the nine transversals. Hence $P$ contains at least three old vertices. If exactly three, they form a group, since vertices from different groups share a transversal. With both split vertices the price is at least $6+15$, with equality only for a high edge. With one, $P$ must meet $O$ to hit the other bad edge. Thus three old vertices give precisely $O$, while four or more give total price at least $3+6+3\cdot5=24$.
 
 Without a split vertex, $P$ hits all four groups. Five or more old vertices cost at least $26$. For four, one per group, let $r_T=|T\cap P|$ on each transversal $T$. Then
 \[
@@ -320,14 +325,14 @@ For example, \(O\cup\{x,y\}\) meets every Barker edge. The nine transversals eac
 \subsection{Finite verification}
 
 Table~\ref{tab:masks} gives the Barker edge masks in the numbering of Problem~001.
+\datatitle{tab:masks}{The fourteen masks. The first is \(2^{10}+2^9+2^{12}+2^{11}=7680\)
+from Figure~\ref{fig:transversal}.}
 \[
  \begin{gathered}
  7680,\ 2209,\ 4152,\ 4544,\ 804,\ 2132,\ 1122,\\
  1164,\ 9489,\ 658,\ 2314,\ 8777,\ 12295,\ 10400.
  \end{gathered}
 \]
-\datatitle{tab:masks}{The fourteen masks. The first is \(2^{10}+2^9+2^{12}+2^{11}=7680\)
-from Figure~\ref{fig:transversal}.}
 A mask is $\sum_{v\in P}2^v$. The split vertices are $0,13$, and the outside set is $\{5,7,11\}$. To check \eqref{eq:017-strict-dual}, iterate over all integers $0\le p<2^{14}$. Retain $p$ exactly when its bitwise intersection with every listed mask is nonzero. Compute each retained price by summing the prices at set bits. The $9{,}002$ retained masks consist of the listed fourteen of price $21$ and masks of price at least $24$. This verifies the inequalities and the equality criterion using integer arithmetic.
 
 The standalone \texttt{checks/check\_barker.py} reconstructs the weighted masks from the projective plane and compares them with the canonical list under its declared relabeling. It checks all $2^{14}$ masks, recovers the weights independently by exact elimination on the incidence matrix, and enumerates the reduced orthogonal pair of Latin squares. The edge and weight corruption controls fail at the intersection and load checks, respectively. The Lean proof checks the dual condition by branching on vertices needed to meet an unsatisfied Barker edge and pruning partial masks whose price exceeds $21$. The integer check scans the full mask range directly.

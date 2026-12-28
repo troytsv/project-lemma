@@ -20,7 +20,7 @@ python <skill>/scripts/audit_release.py --repo <checkout> --problem 001-mills-nu
 
 ## Writing for public readers
 
-Lead with the mathematical result and its hypotheses. Put the paper and proof within one click. In the GitHub tables use the version itself as the release link. On the website use the catalogue for results, Topics for short explanations and the article for the complete abstract. Point to guides for background and to verification records for reproducibility. Keep hypotheses, limitations, credit and links to relevant earlier results beside the claims they qualify.
+Lead with the mathematical result and its hypotheses. Put the paper and proof within one click. In the GitHub tables use the version itself as the release link. On the website use the catalogue for results, Topics for short explanations and the article for the complete abstract. Keep hypotheses, credit and meaningful limitations beside the claims they qualify. Link the latest successful check of the exact published proof, identifying its scope and any later editorial changes. Explain material corrections and any unresolved gap. Leave routine attempts in GitHub’s run history. A changed proof needs its own check.
 
 Keep a clearly labelled link to `AI_DISCLOSURE.md` and the paper’s specific contribution statement. Record human review status in the publication record. Avoid repeating general notices, definitions of Lean or instructions for following links. Use this standard for release notes and external listings, respecting venue requirements and preserving historical records. Use the author’s first person only for decisions he made.
 

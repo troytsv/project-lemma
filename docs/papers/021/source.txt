@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{021}
-\newcommand{\PLversion}{1.0.4}
+\newcommand{\PLversion}{1.0.5}
 \usepackage{booktabs}
 \ifdefined\XeTeXversion\else
   \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
@@ -62,22 +62,22 @@
   pdfkeywords={modular periodicity, preperiod, multiplicative order, MSC 11B50, 11A07}}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\ord}{\operatorname{ord}}
-\newcommand{\lcm}{\operatorname{lcm}}
+\DeclareMathOperator*{\lcm}{lcm}
 \newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\quad}
 \newcommand{\page}[1]{\clearpage\section{#1}}
 \setlength{\abovedisplayskip}{8pt}
 \setlength{\belowdisplayskip}{8pt}
 \setlength{\emergencystretch}{1.2em}
-\newcommand{\edition}{bala-row-periods-v1.0.4}
+\newcommand{\edition}{bala-row-periods-v1.0.5}
 \newcommand{\tree}{https://github.com/troytsv/project-lemma/tree/\edition/problems/021-bala-row-periods}
 \newcommand{\files}{https://github.com/troytsv/project-lemma/blob/\edition/problems/021-bala-row-periods}
 \title{Exact Periods and Starting Rows\\for Bala Polynomials}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{19 December 2026}
+\date{28 December 2026}
 \newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
   \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
-\newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
-  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
+\newcommand{\figtitle}[1]{\par\smallskip
+  \noindent{\normalfont\small\textbf{Figure~\thefigure.} #1\par}\medskip}
 % The same picture coordinates are used in both TeX engines.
 \newcommand{\PLat}[3]{\put(#1,#2){\makebox(0,0){#3}}}
 \newcommand{\PLdot}[4]{\put(#1,#2){\PLpaint{#3}{\circle*{#4}}}}
@@ -189,6 +189,7 @@ For instance, at spacing \(2\) the test exponents are
 \head{Three examples.}
 Table~\ref{tab:rows} lists the row values. A vertical bar separates discarded
 entries from a single shortest repeating block.
+\datatitle{tab:rows}{Discard \(S\) terms, then repeat a block of \(D\) terms.}
 \begin{center}
 \begin{tabular}{@{}rrrrrl@{}}
 \toprule
@@ -200,10 +201,9 @@ entries from a single shortest repeating block.
 \bottomrule
 \end{tabular}
 \end{center}
-\datatitle{tab:rows}{Discard \(S\) terms, then repeat a block of \(D\) terms.}
 Modulo \(24\), the component \(8\) contributes \((2,2)\) and the
 component \(3\) contributes \((0,4)\). Modulo \(64\), the second test
-is \(2^5\), which survives, and every subsequent test vanishes.
+is \(2^5\), which survives, and every subsequent test vanishes \cite{li}.
 Modulo \(65=5\cdot13\), the component \(5\) contributes period \(1\).
 At \(13\) the order of \(9\) is \(3\) and \(w_3=3^9=1\), giving period \(3\).
 Modulo \(65\), the third step sends \(51\) to \(13\cdot51+53=716\equiv1\).
@@ -213,7 +213,7 @@ The coefficients return after six steps.
 \head{The two special tests matter.}
 At \(t=1,c=2\) modulo \(4\) the factor \(2\) in \(T_1\) lets \(1,3\) repeat
 immediately. But \((b^n-1,w_n)\) changes from \((1,2)\) at \(n=1\)
-to \((3,0)\) at \(n=3\). The unit hypothesis on page 1 matters.
+to \((3,0)\) at \(n=3\). The unit hypothesis in Lemma~\ref{five} matters.
 At \(t=2,c=2\) modulo \(32\), \(T_2\) vanishes thanks to the exponent \(5\).
 
 \page{Recovering a period from five rows}
@@ -224,14 +224,16 @@ Factor the last product term from the sum. For every \(n\ge1\),
 \]
 The multiplier and added term are \((b^n-1,w_n)\). For \(e>0\) put
 \(X=b^e\) and \(Y=w_e\), so \(w_{n+e}=w_nYX^n\).
-For this section \(b,c\) can be arbitrary units in a finite commutative
-local ring. In particular they can be units modulo a prime power.
+Here \(b,c\) may be arbitrary units of a commutative local ring.
+Assume first that the ring is finite, as it is modulo a prime power.
 
 If \(X=Y=1\), equation (3) gives \(a_{e+1}=1\), and induction gives a
 period from row 1. With \(j=\ord(b)\), the least coefficient return is
 \(j\ord(w_j)\), since \(b^e=1\) means \(e=kj\), and \(w_{kj}=w_j^k\).
 This supplies a pure period. Consequently any eventual period holds
 from row 1, by advancing both compared rows by enough whole pure periods.
+
+For the next lemma take \(e>0\) and units \(b,c\) in any commutative local ring.
 
 \begin{lemma}\label{five}
 If \(a_{n+e}=a_n\) for \(1\le n\le5\), then either \(X=Y=1\), or
@@ -251,7 +253,7 @@ Using the equation at \(i\) and dividing by the unit \(w_i\) gives
  cb^iH_{i+1}=b(b^i-1)H_i+b^{i+1}A\qquad(1\le i\le3).
 \]
 This also holds at \(i=0\), since \(a_1=1\) gives \(Ab=cH_1\).
-We therefore have \(F_0=F_1=F_2=F_3=0\), with
+Thus \(F_0=F_1=F_2=F_3=0\), with
 \[
  F_i=cb^i(1-YX^{i+1})-b(b^i-1)(1-YX^i)-b^{i+1}A.
 \]
@@ -297,7 +299,7 @@ Triangular rows can satisfy the geometric condition in (1), as at
 \(c=4\) modulo \(5\) on page~\pageref{rules}. But a shift that shortens the
 coefficient period would have to meet the additional constraints in
 Lemma~\ref{five}. Those force \(c=b=-1\), \(5=0\) and \(Y=-3\).
-Then \(Y^2=1\) also gives \(8=0\), which is impossible.
+Since \(Y=w_e=\pm1\), we also have \(Y^2=1\), giving \(8=0\), which is impossible.
 
 \head{Why the second square test has exponent five.}
 For \(t=2\), the second row is \(a_2=c^2+c-1\). The next row gives
@@ -339,6 +341,7 @@ For \(t=2\), the only exceptional prime-power component is \(5\). Varying \(t\)
 makes the same cancellation possible at every positive power of \(5\).
 The last two columns of Table~\ref{tab:five} compare the least periods of the coefficient
 pair \((b^n-1,w_n)\) and the rows.
+\datatitle{tab:five}{A twofold shortening at each of the first three powers of five.}
 \begin{center}
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
@@ -350,21 +353,21 @@ pair \((b^n-1,w_n)\) and the rows.
 \bottomrule
 \end{tabular}
 \end{center}
-\datatitle{tab:five}{A twofold shortening at each of the first three powers of five.}
-At \(25\) the second line has \(8^{10}=-1\) and
+In the second line \(8^{10}\equiv-1\pmod{25}\) and
 \(8^2-2\cdot8+2=50\equiv0\). The rows are powers of \(6\).
 After five steps \(b^n\) changes sign. Figure~\ref{fig:period} follows both sequences.
 
+\refstepcounter{figure}\label{fig:period}%
 \begin{center}
 \setlength{\unitlength}{1pt}\footnotesize
 \begin{picture}(454,86)
 \PLat{25}{76}{Row \(n\)}
 \PLat{25}{45}{\(a_n\)}
 \PLat{25}{28}{Pair}
-\PLbar{53}{38}{173}{14}{ice}\PLbar{233}{38}{173}{14}{ice}
-\PLbar{53}{54}{173}{1.1}{sea}\PLbar{233}{54}{173}{1.1}{sea}
-\PLat{140}{62}{\PLpaint{sea}{5 steps}}\PLat{320}{62}{\PLpaint{sea}{5 steps}}
-\PLbar{53}{15}{353}{1.1}{hot}\PLat{230}{7}{\PLpaint{hot}{10 steps}}
+\PLbar{53.5}{38}{173}{14}{ice}\PLbar{233.5}{38}{173}{14}{ice}
+\PLbar{53.5}{54}{173}{1.1}{sea}\PLbar{233.5}{54}{173}{1.1}{sea}
+\PLat{140}{62}{\PLpaint{sea}{period 5}}\PLat{320}{62}{\PLpaint{sea}{period 5}}
+\PLbar{53.5}{15}{353}{1.1}{hot}\PLat{230}{7}{\PLpaint{hot}{period 10}}
 \PLat{68}{76}{1}\PLat{68}{45}{\(\mathbf{1}\)}\PLat{68}{28}{\((23,8)\)}
 \PLat{104}{76}{2}\PLat{104}{45}{\(\mathbf{6}\)}\PLat{104}{28}{\((0,11)\)}
 \PLat{140}{76}{3}\PLat{140}{45}{\(\mathbf{11}\)}\PLat{140}{28}{\((23,13)\)}
@@ -378,7 +381,7 @@ After five steps \(b^n\) changes sign. Figure~\ref{fig:period} follows both sequ
 \PLat{428}{76}{11}\PLat{428}{45}{\(\mathbf{1}\)}\PLat{428}{28}{\((23,8)\)}
 \end{picture}
 \end{center}
-\figtitle{fig:period}{Returns modulo \(25\) at \(c=8,\ t=10\). Rows 1 and 6 have the same output, but the pair \((b^n-1,w_n)\) first returns to \((23,8)\) at row 11.}
+\figtitle{Returns modulo \(25\) at \(c=8,\ t=10\). The upper bars cover rows 1--5 and 6--10, the lower bar rows 1--10. The output first returns to \(1\) at row 6, the pair \((b^n-1,w_n)\) to \((23,8)\) at row 11.}
 
 \begin{theorem}\label{liftclaim}
 For every \(a\ge1\) put \(P=5^a,\ d=5^{a-1},\ t=2d\). There is an
@@ -459,13 +462,12 @@ under \(b=c^t\) remains open here.
 
 \section*{Verification}
 
-Lean 4.36.0 checks Theorems~\ref{main}, \ref{liftclaim}, \ref{half}
-and~\ref{tower} from finite sums. The file \href{\files/Statement.lean}{\texttt{Statement.lean}} lists seventeen contracts, including the four-match example.
-For Theorem~\ref{tower}, the lifting proof gives existence and the
-converse. The fixed-modulus rule gives uniqueness, since the modulus determines $d$ and hence the residue $C(d)$.
-The two statements on possible shorter lengths take the primitive
-divisor theorem as an explicit input. The proof of that cited theorem
-is outside this verification.
+Lean 4.36.0 checks Theorems~\ref{main}, \ref{liftclaim}, \ref{half} and~\ref{tower} from finite sums.
+The file \href{\files/Statement.lean}{\texttt{Statement.lean}} lists 17 contracts, including Lemma~\ref{five} for arbitrary commutative local rings and the four-match example.
+For Theorem~\ref{tower}, \texttt{Spectrum.tower} gives existence and the converse.
+The fixed-modulus formula in \texttt{Spectrum.solutions} gives uniqueness.
+The two contracts for possible lengths assume the cited primitive-divisor
+result for both signs at odd \(d>5\). Lean does not prove that input here.
 
 The file \href{\files/formal/Expected.lean}{\texttt{formal/Expected.lean}} imports only mathlib and gives independent definitions.
 A kernel proof equates two formulations of
@@ -473,18 +475,17 @@ Theorem~\ref{liftclaim}. The proof audit permits only \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound}. It does not decide
 the interpretation of the OEIS headings or historical priority.
 
-The directory \href{\tree/checks}{\texttt{checks/}} contains the direct evaluations in
-\texttt{examples.py}. The scripts \texttt{literal.py} and \texttt{cycles.py}
+In \href{\tree/checks}{\texttt{checks/}}, \texttt{examples.py} evaluates the sums directly.
+The scripts \texttt{literal.py} and \texttt{cycles.py}
 compare the sums, recurrence cycles and prime-power rules.
 For the lifts see \texttt{powers.py} and \texttt{shortening.py}.
-The replay instructions in \href{\files/formal/VERIFICATION.md}{\texttt{formal/VERIFICATION.md}} cover the
-\href{\files/formal/theorem-contracts.json}{contracts} and the altered statements.
-The universal proofs do not depend on a search.
+See \href{\files/formal/VERIFICATION.md}{\texttt{formal/VERIFICATION.md}} for the \href{\files/formal/theorem-contracts.json}{contracts} and 45 deliberate type changes.
+A changed statement can still be true. The universal proofs do not depend on a search.
 \par\smallskip\noindent{\ttfamily\footnotesize
-\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.4}%
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.5}%
 \href{\tagaddress}{\tagaddress}\par}
 
-\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed and proved the period formulas, implemented the Lean proofs and drafted the paper. Separate sessions using models from the same family specified the sums and coefficient pair and checked the examples and argument.
+\paragraph{Contributions.} Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex developed and proved the period formulas, implemented the Lean proofs and drafted the paper. Separate sessions with models from the same family specified the sums and coefficient pair and checked the examples and argument. Gemini Neon reviewed the mathematics and presentation of version 1.0.4.
 
 \clearpage
 \raggedright
@@ -561,6 +562,7 @@ For this section and the next, \(P=p^a\) for an odd prime \(p\) and
 The rows have shorter period exactly in the following circumstances.
 Write \(t=2u\) with \(u\) odd. Put \(z=(-4)^{\lfloor u/4\rfloor}\).
 Both tests \(c\equiv C(u)\pmod P\) and \(P\mid K(u)\) must hold.
+\datatitle{tab:conditions}{The two tests in Theorem~\ref{half}, according to the residue of \(u\).}
 \[
 \begin{array}{c|cc}
  u\bmod 4 & C(u) & K(u)\\ \hline
@@ -572,7 +574,6 @@ Whenever they hold, the output period is \(d=\ord_P(-4)\), which
 is odd, and the pair period is \(2d\).
 \end{theorem}
 
-\datatitle{tab:conditions}{The two tests in Theorem~\ref{half}, according to the residue of \(u\).}
 \head{Try it at 29.}
 For \(t=14\), take \(u=7\), so \(z=-4,\ C=18,\ K=145=5\cdot29\).
 At \(c=18\) modulo \(29\) the rows repeat
@@ -631,10 +632,14 @@ Expansion gives
 Thus \(v\equiv c\pmod{p^a}\) and \(f(v)\equiv0\pmod{p^{a+1}}\).
 Raising \((v-2)^u=1+p^a x\) to the power \(p\) gives \(1\) modulo
 \(p^{a+1}\). Theorem~\ref{half} applies with \(pu\).
-Iterating gives existence, and the fixed-modulus rule gives uniqueness.
-Conversely reduce the two tests of Theorem~\ref{half} to \(p\).
-Fermat's theorem gives \(c^{tp^j}=c^t\) there, so both sequences
-coincide with the ones at spacing \(t\).
+Iterating gives existence. At \(P=p^{j+1}\) the fixed-modulus rule
+forces \(c'\equiv C(\ord_P(-4))\pmod P\), giving uniqueness.
+
+Conversely, assume only that some \(c'\equiv c\pmod p\) gives shortening
+modulo \(p^{j+1}\) at spacing \(tp^j\). Reducing the two tests of
+Theorem~\ref{half} gives shortening modulo \(p\) at the same spacing.
+Fermat's theorem gives \(c^{tp^j}\equiv c^t\pmod p\), so spacing \(t\)
+gives the same rows and coefficient pairs.
 \end{proof}
 
 For instance, \(18\pmod{29}\) lifts to \(801\pmod{841}\). At spacing
@@ -648,7 +653,7 @@ are exactly the odd
 \(d\) for which \(t/(2d)\) is an odd integer, with \(3,5\) excluded.
 Over odd prime powers only \(3\) is excluded.
 For instance, spacing \(30\) gives \(1,15\) at primes and adds \(5\)
-at prime powers. This conclusion uses a primitive divisor theorem.
+at prime powers. Only existence for odd \(d>5\) uses a primitive divisor theorem.
 
 The restriction on \(t\) follows from the fixed-modulus rule.
 The values \(K(1),K(3),K(5)\) are \(5,5,25\). Modulo \(5\) the order of
@@ -670,6 +675,7 @@ order would not by itself identify the correct sign.
 
 \head{Check the list at spacing \(30\).}
 Table~\ref{tab:thirty} realizes every allowed length.
+\datatitle{tab:thirty}{Shortening at \(t=30\) over odd prime powers. Period five occurs at \(25\) but at no prime.}
 \[
 \begin{array}{rrrr}
 \text{Modulus} & \text{Base} & \text{Row period} & \text{Pair period}\\ \hline
@@ -678,7 +684,6 @@ Table~\ref{tab:thirty} realizes every allowed length.
 1321&258&15&30
 \end{array}
 \]
-\datatitle{tab:thirty}{Shortening at \(t=30\) over odd prime powers. Period five occurs at \(25\) but at no prime.}
 
 
 ===== End of source =====

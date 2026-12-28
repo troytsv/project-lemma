@@ -91,7 +91,7 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "spectrum variants"):
             evidence._test_input("spectrum-mutations", {"same": "False"}, claims)
 
-    def test_frozen_supplement_reports_both_runs(self):
+    def test_frozen_supplement_reports_only_the_verified_run(self):
         path = "problems/002-cover-40-12-2/hosted-exact-source-receipt.json"
         raw = (ROOT / path).read_bytes()
         receipt = json.loads(raw)
@@ -99,11 +99,16 @@ class EvidenceTests(unittest.TestCase):
         ref = evidence._reference(self.commit, path, raw)
         digest = receipt["supplemental_workflow"]["hashed_gate_inputs"]["theorem-contracts.json"]
         row = evidence._supplement(raw, ref, proof, digest, 42)
-        self.assertEqual(row["original"]["conclusion"], "failure")
-        self.assertEqual(row["supplemental"]["conclusion"], "success")
-        self.assertNotEqual(row["supplemental"]["workflow_head"], proof)
-        with self.assertRaisesRegex(ValueError, "proof or contract"):
-            evidence._supplement(raw, ref, row["supplemental"]["workflow_head"], digest, 42)
+        self.assertEqual(set(row), set(ref) | {"proof_tag", "proof_revision", "supplemental"})
+        self.assertEqual(row["proof_revision"], proof)
+        job = row["supplemental"]
+        self.assertEqual((job["run_id"], job["conclusion"]), (46665682010, "success"))
+        self.assertNotEqual(job["workflow_head"], proof)
+        with self.assertRaisesRegex(ValueError, "supplemental receipt"):
+            evidence._supplement(raw + b" ", ref, proof, digest, 42)
+        for args in ((job["workflow_head"], digest, 42), (proof, "0" * 64, 42), (proof, digest, 41)):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, "proof or contract"):
+                evidence._supplement(raw, ref, *args)
 
     def test_separate_case_replay_is_bound_to_the_manifest(self):
         folder = ROOT / "problems/005-interval-semigroup-chomp/data"

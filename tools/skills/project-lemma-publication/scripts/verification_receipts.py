@@ -89,7 +89,7 @@ def check_sources(root, receipts):
 
 
 def _attempt(inputs, legacy, ref, proof, number):
-    """Keep the original outcome as well as the successful supplemental run for 002."""
+    """Verify the successful attempt, including the separate workflow revision for 002."""
     run_id, attempt = ref["run_id"], ref["attempt"]
     result = ref["proof_workflow_result"]
     supplement = result["supplemental"] if result else None

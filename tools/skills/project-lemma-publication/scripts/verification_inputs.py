@@ -84,16 +84,15 @@ def _test_input(name, data, claims):
 
 def _supplement(raw, ref, proof, inventory, count):
     # The supplemental workflow ran at a different revision from its checkout of the proof.
-    _require(ref["sha256"] == SUPPLEMENT_002, "Different 002 supplemental receipt")
+    _require(sha256(raw).hexdigest() == ref["sha256"] == SUPPLEMENT_002, "Different 002 supplemental receipt")
     record = json.loads(raw)
     job = record["supplemental_workflow"]
-    _require(record["release_revision"] == record["published_release"]["git"] == proof
+    _require(record["status"] == "verified" and job["conclusion"] == "success"
+             and record["release_revision"] == record["published_release"]["git"] == proof
              and job["run_id"] == 46665682010 and job["audited_contracts"] == count
              and job["hashed_gate_inputs"]["theorem-contracts.json"] == inventory,
              "Different 002 proof or contract inventory")
-    original = record["original_named_workflow"]
     return dict(ref, proof_tag=record["release_tag"], proof_revision=proof,
-                original={k: original[k] for k in ("run_id", "head_sha", "conclusion")},
                 supplemental={k: job[k] for k in ("run_id", "workflow_head", "conclusion",
                                                    "audited_contracts", "job_ids", "gate_log_sha256")})
 

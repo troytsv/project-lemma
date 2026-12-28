@@ -11,11 +11,16 @@ import verification_dashboard as board
 
 
 def paper():
+    run = board.PUBLIC + "/actions/runs/10/attempts/1"
+    jobs = [dict(id=20, name="Clean Lean build and theorem audits", conclusion="success")]
     return dict(number="901", title="Test paper", tag="example-v1.0.1", basis="earlier-proof",
                 release_commit="a" * 40, proof_revision="b" * 40, pins={"lean": {"pin": "lean:v4"}},
-                links=dict(release="release", statement="statement", pdf="https://example.org/edition.pdf"),
+                links=dict(verification=run, release="release", statement="statement",
+                           pdf="https://example.org/edition.pdf"),
                 contracts=dict(url="inventory", claims=[dict(theorem="Example.bound", id="exact", type="n < 2")]),
-                hosted=dict(url="run", jobs=[1]), evidence=dict(
+                records=dict(run_id=10, attempt=1, proof_workflow_result=None),
+                hosted=dict(url=run, run_id=10, attempt=1, conclusion="success",
+                            workflow_commit="b" * 40, jobs=jobs), evidence=dict(
                     sources=[], scope="A bound.", outside="Examples.", build="Compiled.", kernel="Lean.",
                     build_kind="fresh", kernel_kind="lean", controls_kind="unknown", control_count=None,
                     review_kinds=[], controls="No test reported.", review="No separate review recorded."))
@@ -31,6 +36,43 @@ EXTRA = dict(
 
 
 class ReaderTests(unittest.TestCase):
+    def test_passed_run_requires_the_pinned_attempt_and_proof_jobs(self):
+        item = paper()
+        item.update(release_commit=item["proof_revision"], basis="same-commit")
+        row = board.line(item)
+        self.assertIn("Passed<small>Clean build · At release</small>", row.split("</summary>", 1)[0])
+        self.assertIn('href="' + item["hosted"]["url"] + '">Passed run · 1 job', row)
+        job, = item["hosted"]["jobs"]
+        for change in (dict(conclusion="failure"), dict(attempt=2), dict(url="stale"),
+                       dict(jobs=[]), dict(jobs=[dict(job, name="Manuscript")]),
+                       dict(jobs=[job, dict(id=21, name="Other", conclusion="cancelled")])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                board.line(dict(item, hosted=dict(item["hosted"], **change)))
+
+        item["links"]["verification"] = board.PUBLIC + "/actions/runs/9/attempts/1"
+        with self.assertRaises(ValueError):
+            board.line(item)
+
+    def test_supplemental_success_identifies_the_exact_proof(self):
+        item = paper()
+        item["number"] = "002"
+        item["links"]["verification"] = board.PUBLIC + "/actions/runs/10"
+        item["evidence"]["build_kind"] = "supplemental"
+        item["evidence"]["build"] = "The original run failed."
+        job, = item["hosted"]["jobs"]
+        job["name"] = "Clean Lean build and end-to-end theorem gate"
+        item["hosted"]["workflow_commit"] = "c" * 40
+        passed = dict(run_id=10, workflow_head="c" * 40, conclusion="success", job_ids={job["name"]: 20})
+        result = dict(proof_revision=item["proof_revision"], supplemental=passed)
+        item["records"].update(attempt=None, proof_workflow_result=result)
+        summary, details = board.line(item).split("</summary>", 1)
+        self.assertIn("Passed<small>Supplemental · Earlier proof</small>", summary)
+        self.assertNotIn("failed", summary)
+        self.assertIn("failed", details)
+        result["proof_revision"] = item["release_commit"]
+        with self.assertRaises(ValueError):
+            board.line(item)
+
     def test_combinations_and_filters(self):
         for size in range(4):
             for keys in combinations(EXTRA, size):
@@ -47,7 +89,7 @@ class ReaderTests(unittest.TestCase):
                     self.assertEqual('data-kernel="second-selected"' in row, "palomar" in keys)
                     self.assertIn('data-reuse="yes"', row)
                     self.assertIn("1 statement<small>Lean kernel", summary)
-                    self.assertIn("Earlier proof", summary)
+                    self.assertIn("Passed<small>Clean build · Earlier proof</small>", summary)
                     self.assertEqual("No test reported." in row, "controls" not in keys)
                     self.assertNotIn("No separate review recorded.", row)
                     self.assertIn("receipts/example-v1.0.1.json", row)
@@ -127,6 +169,9 @@ class ReaderTests(unittest.TestCase):
         old = f'stmt-901-{item["proof_revision"]}-exact'
         self.assertIn(f'id="{old}"', board.line(item))
         item["proof_revision"] = "b" * 39 + "c"
+        with self.assertRaises(ValueError):
+            board.line(item)
+        item["hosted"]["workflow_commit"] = item["proof_revision"]
         item["contracts"]["claims"][0]["type"] = "n < 3"
         row = board.line(item)
         self.assertNotIn(old, row)

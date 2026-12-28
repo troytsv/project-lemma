@@ -40,6 +40,7 @@ READING_NOTES = {
     "fourteen-block-deficits-v5.0.4": ("018-v5-count.md", "Why ten patterns are impossible"),
     "fourteen-block-deficits-v5.0.5": ("018-v5-count.md", "Why ten patterns are impossible"),
     "six-point-reflections-v2.0.5": ("019-v2-deletion.md", "How to check the five deletion cases"),
+    "six-point-reflections-v2.0.6": ("019-v2-deletion.md", "How to check the five deletion cases"),
     "dihedral-two-coset-obstruction-v2.0.4": ("020-v2-profiles.md", "How to reproduce the small cases"),
     "fifteen-block-coverings-v1.0.4": ("022-v1-transversal.md", "Why a label cannot meet four rows"),
 }
@@ -603,9 +604,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     prior = edition["predecessor"] if edition else EDITORIAL_PREDECESSORS.get(tag)
     reader_links += reading_note(tag, repo)
     previous_pdf = ""
-    if tag in {"six-point-reflections-v2.0.0", "six-point-reflections-v2.0.1",
-               "six-point-reflections-v2.0.2", "six-point-reflections-v2.0.3",
-               "six-point-reflections-v2.0.4", "six-point-reflections-v2.0.5"}:
+    if tag.startswith("six-point-reflections-v2.") and tag in READING_NOTES:
         integer = "six-point-reflections-v1.0.1"
         reader_links += f' · <a href="{PUBLIC}/releases/download/{integer}/{integer}.pdf">Earlier integer paper (v1.0.1 PDF)</a>'
     reading = reader_links

@@ -54,6 +54,20 @@ This edition states the ranges of the earlier upper bounds and explains why the 
 
 Table 1 links now lead to the component lengths in Theorem 3. The guide specifies that p tends to infinity in the asymptotic estimate. The unrestricted minimum remains 23 or 24.
 
+[Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52204316937)
+
+**[Paper 017 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/mills-14-extremizers-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48891685655/attempts/1)
+
+Corollary 2 now states that patterns are nonempty. Equation (4) prices the sets meeting every Barker pattern. The uniqueness result is unchanged.
+
+**[Paper 019 v2.0.6](https://github.com/troytsv/project-lemma/releases/tag/six-point-reflections-v2.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49032624056/attempts/1)
+
+Table 1 counts the minimizing affine classes of admissible six-sets. Page 6 explains the check at 41 and distinguishes the two lists used in the printed and formal proofs.
+
+**[Paper 021 v1.0.5](https://github.com/troytsv/project-lemma/releases/tag/bala-row-periods-v1.0.5)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49047861714/attempts/1)
+
+Table 3 now sits beside the two tests in Theorem 4. The proof of Theorem 5 separates the reduction modulo p from the uniqueness of the lift.
+
 ## 27 December 2026
 
 [Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52183593694)
