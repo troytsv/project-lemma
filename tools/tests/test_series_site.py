@@ -91,7 +91,8 @@ class SeriesTest(unittest.TestCase):
                              f'blob/{tag}/{row["folder"]}/PUBLICATION.md',
                              f'/releases/download/{predecessor}/{predecessor}.pdf'):
                     self.assertIn(link, html)
-                self.assertIn("without a new Lean run", html)
+                self.assertIn("This release reused the earlier proof build.", html)
+                self.assertNotIn("without a new Lean run", html)
                 self.assertNotIn("Tagged proof-module audit", html)
                 if number == "002":
                     self.assertIn("v2.0.0 supplemental receipt", html)

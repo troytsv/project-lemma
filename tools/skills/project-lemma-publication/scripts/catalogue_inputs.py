@@ -71,6 +71,13 @@ def interval_attempt(run, jobs):
     return True
 
 
+def proof_attempt(number, revision, path, run, jobs):
+    """Use the same proof-job requirements on publication and on later reuse."""
+    if (revision, path) == (INTERVAL_SOURCE, INTERVAL_WORKFLOW):
+        return number == "035" and interval_attempt(run, jobs)
+    return verified_attempt(number, revision, path, run, jobs)
+
+
 def public_releases():
     page = 1
     while True:
@@ -165,11 +172,7 @@ class Inputs:
             jobs = self.actions_get(f"{ACTIONS}runs/{attempt}/jobs?per_page=100")
             if jobs["total_count"] != len(jobs["jobs"]):
                 raise ValueError(f"Incomplete job list for {attempt}")
-            if (revision, path) == (INTERVAL_SOURCE, INTERVAL_WORKFLOW):
-                accepted = number == "035" and interval_attempt(run, jobs["jobs"])
-            else:
-                accepted = verified_attempt(number, revision, path, run, jobs["jobs"])
-            if accepted:
+            if proof_attempt(number, revision, path, run, jobs["jobs"]):
                 receipt = f"https://github.com/{PROJECT}/actions/runs/{attempt}"
                 main = None
                 if run.get("head_branch") == "main" and subprocess.run(

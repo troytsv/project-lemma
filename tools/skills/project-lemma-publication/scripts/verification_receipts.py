@@ -6,7 +6,7 @@ import re
 import subprocess
 
 from audit_release import PROJECT
-from catalogue_inputs import ACTIONS
+from catalogue_inputs import ACTIONS, proof_attempt
 from referee_statements import contract_inventory
 from verification_inputs import checks
 from verification_material import SERIES, _git, material
@@ -71,8 +71,13 @@ def check_sources(root, receipts):
     for record in receipts:
         folder = "/".join(record["contracts"]["path"].split("/")[:2])
         revisions = (record["release_commit"], record["proof_revision"])
+        sources = record["evidence"]["sources"]
+        # The PDF reader checks edition text even when the Lean proof is unchanged.
+        reader = f"{PUBLIC}/blob/{record['release_commit']}/{folder}/paper/readback.py"
+        if any(url.endswith("/paper/readback.py") and url != reader for url in sources):
+            raise ValueError(f"Use {reader} as the PDF reader for {record['tag']}")
         if not any(url.startswith(f"{PUBLIC}/blob/{rev}/{folder}/")
-                   for url in record["evidence"]["sources"] for rev in revisions):
+                   for url in sources for rev in revisions):
             raise ValueError(f"Missing evidence from the cited paper for {record['tag']}")
     objects = sorted({f"{m[1]}:{m[2]}" for record in receipts
                       for url in record["evidence"]["sources"] if (m := BLOB.fullmatch(url))})
@@ -83,7 +88,7 @@ def check_sources(root, receipts):
         raise ValueError("Missing pinned verification source. Check the Git history.")
 
 
-def _attempt(inputs, legacy, ref, proof):
+def _attempt(inputs, legacy, ref, proof, number):
     """Keep the original outcome as well as the successful supplemental run for 002."""
     run_id, attempt = ref["run_id"], ref["attempt"]
     result = ref["proof_workflow_result"]
@@ -104,7 +109,7 @@ def _attempt(inputs, legacy, ref, proof):
                            or {j["name"]: j["id"] for j in jobs} != supplement["job_ids"]):
             raise ValueError("Different supplemental job identity")
     else:
-        # build_paper already validated the tagged run, including all required steps.
+        # An editorial release may reach this point without calling tagged_audit.
         matches = [r for page in inputs.actions.values() for r in page.get("workflow_runs", ())
                    if (r["id"], r["run_attempt"]) == (run_id, attempt)]
         if matches:
@@ -119,6 +124,8 @@ def _attempt(inputs, legacy, ref, proof):
                 (j["run_id"], j["run_attempt"], j["head_sha"], j["status"]) !=
                 (run_id, attempt, expected, "completed") for j in jobs):
             raise ValueError(f"Incomplete or mismatched jobs for {run_id}")
+        if not proof_attempt(number, proof, f".github/workflows/{workflow}.yml", run, jobs):
+            raise ValueError(f"Missing required proof audit for {ref['tag']}")
     if (repositories != (PROJECT, PROJECT) or run["id"] != run_id
             or run["run_attempt"] != (attempt or 1) or run["head_sha"] != expected
             or run["status"] != "completed" or run["conclusion"] != "success"
@@ -161,7 +168,7 @@ def assemble(root, rows, releases, inputs):
         proof = package["proof_revision"]
         receipts[n] = {"schema": 1, "number": n, "published": row["published"], **package,
                        "basis": "same-commit" if proof == row["release_commit"] else "earlier-proof",
-                       "hosted": _attempt(inputs, legacy, ref, proof), "records": ref, "evidence": note}
+                       "hosted": _attempt(inputs, legacy, ref, proof, n), "records": ref, "evidence": note}
         attach(root, receipts[n], read_json, PRIVATE)
     check_sources(root, receipts.values())
     return receipts

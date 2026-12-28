@@ -100,6 +100,24 @@ def compare(p, paper, safe_text):
     return {**p, "count": len(targets)}
 
 
+def check_comparison_source(root, path, comparison, read):
+    """A later edition can reuse a comparison, but cannot change its cited release."""
+    tag = comparison["source_tag"]
+    try:
+        commit = _git(root, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}").decode().strip()
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"Missing comparison source tag {tag}") from error
+    require(commit == comparison["source_commit"], f"Mismatched comparison source commit for {tag}")
+    for other in path.parent.glob("*.json"):
+        if other == path:
+            continue
+        require(other.is_file() and not other.is_symlink(), "Invalid supplement path")
+        prior = read(other).get("palomar")
+        if prior is not None and prior["comparison_commit"] == comparison["comparison_commit"]:
+            require((prior["source_tag"], prior["source_commit"]) == (tag, commit),
+                    f"Conflicting comparison source in {other.name}")
+
+
 def controls(root, evidence, paper, read):
     fields(evidence, "results_sha256 commit")
     folder = root / TESTS
@@ -168,6 +186,7 @@ def attach(root, paper, read, private):
             def safe(s):
                 return isinstance(s, str) and s.strip() and not private.search(s)
             extra["palomar"] = compare(source["palomar"], paper, safe)
+            check_comparison_source(root, path, extra["palomar"], read)
     except (KeyError, TypeError, AttributeError, ValueError) as error:
         raise ValueError(f"Invalid supplement for {paper['tag']}: {error}") from error
     paper["supplement"] = extra

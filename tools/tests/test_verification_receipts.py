@@ -90,6 +90,18 @@ class ReceiptTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "cited paper"):
                     receipts.check_sources(ROOT, [dict(record, evidence={"sources": [source]})])
 
+    def test_pdf_reader_must_match_the_paper_and_release(self):
+        folder = "problems/901-alpha"
+        reader = f"{receipts.PUBLIC}/blob/{EDITION}/{folder}/paper/readback.py"
+        proof = f"{receipts.PUBLIC}/blob/{PROOF}/{folder}/formal/readback.py"
+        record = dict(tag=TAG, release_commit=EDITION, proof_revision=PROOF,
+                      contracts={"path": folder + "/formal/theorem-contracts.json"})
+        with patch.object(receipts.subprocess, "check_output", return_value=b"blob\nblob\n"):
+            receipts.check_sources(ROOT, [dict(record, evidence={"sources": [proof, reader]})])
+            for wrong in (reader.replace(EDITION, PROOF), reader.replace("901-alpha", "902-beta")):
+                with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "PDF reader"):
+                    receipts.check_sources(ROOT, [dict(record, evidence={"sources": [proof, wrong]})])
+
     def test_duplicate_nested_key_even_when_escaped(self):
         data = Mock()
         data.read_bytes.return_value = b'{"jobs":[{"id":1},{"id":2}]}'
@@ -119,28 +131,37 @@ class ReceiptTests(unittest.TestCase):
     def test_attempt_listing_matches_run_and_each_job(self):
         repo = {"full_name": receipts.PROJECT}
         workflow = run(repository=repo, head_repository=repo)
-        job = dict(JOB, run_id=42, run_attempt=1, head_sha=PROOF, status="completed")
+        report = dict(JOB, name="Clean Lean build and theorem audits")
+        marker = dict(name="Referee proof audit passed", conclusion="success")
+        job = dict(report, run_id=42, run_attempt=1, head_sha=PROOF, status="completed", steps=[marker])
         reference = dict(run_id=42, attempt=1, tag=TAG, proof_workflow_result=None)
         listing = dict(total_count=1, jobs=[job])
         inputs = SimpleNamespace(actions={"page": {"workflow_runs": [workflow]}},
                                  actions_get=Mock(return_value=listing))
-        self.assertEqual(receipts._attempt(inputs, {}, reference, PROOF)["jobs"], [JOB])
+        self.assertEqual(receipts._attempt(inputs, {}, reference, PROOF, "901")["jobs"], [report])
         inputs.actions_get.assert_called_once_with(receipts.ACTIONS + "runs/42/attempts/1/jobs?per_page=100")
         for changed in (dict(total_count=2), dict(jobs=[dict(job, run_attempt=2)]),
                         dict(jobs=[dict(job, head_sha=EDITION)]), dict(jobs=[dict(job, conclusion="skipped")]),
                         dict(jobs=[job, dict(job, name="Another job")], total_count=2)):
             inputs.actions_get.return_value = dict(listing, **changed)
             with self.subTest(changed=changed), self.assertRaises(ValueError):
-                receipts._attempt(inputs, {}, reference, PROOF)
+                receipts._attempt(inputs, {}, reference, PROOF, "901")
 
         # An editorial edition may pin an attempt missing from the recent workflow listing.
         key = "runs/42/attempts/1"
         saved = {key: workflow, key + "/jobs?per_page=100": listing}
         older = Inputs([dict(tag_name=TAG, draft=False, prerelease=False, assets=[])], saved=saved)
-        self.assertEqual(receipts._attempt(older, {}, reference, PROOF)["url"], LINK)
+        self.assertEqual(receipts._attempt(older, {}, reference, PROOF, "901")["url"], LINK)
+        # A green attempt with only ancillary jobs or a skipped proof step is insufficient.
+        for wrong in (dict(job, name="Build PDF"), dict(job, steps=[]),
+                      dict(job, steps=[dict(marker, conclusion="skipped")])):
+            older.actions[key + "/jobs?per_page=100"] = dict(listing, jobs=[wrong])
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "proof audit"):
+                receipts._attempt(older, {}, reference, PROOF, "901")
+        older.actions[key + "/jobs?per_page=100"] = listing
         older.actions[key] = dict(workflow, run_attempt=2)
         with self.assertRaises(ValueError):
-            receipts._attempt(older, {}, reference, PROOF)
+            receipts._attempt(older, {}, reference, PROOF, "901")
 
     def test_frozen_checkout_is_distinct_from_workflow(self):
         run_id = 46665682010
@@ -151,7 +172,7 @@ class ReceiptTests(unittest.TestCase):
 
         def attempt(proof=PROOF, run=workflow, jobs=None):
             saved = {str(run_id): dict(run=run, jobs=jobs if jobs is not None else [JOB])}
-            return receipts._attempt(None, saved, ref, proof)
+            return receipts._attempt(None, saved, ref, proof, "002")
 
         self.assertEqual(attempt()["workflow_commit"], EDITION)
         for change in (dict(proof=EDITION), dict(run=dict(workflow, head_sha=PROOF)),

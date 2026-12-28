@@ -108,7 +108,33 @@ class ReaderTests(unittest.TestCase):
         self.assertIn('href="https://example.org/tests?a=1&amp;b=2"', page)
         self.assertIn("Four changes rejected.", page)
 
-    def test_search_anchors_and_index_scope(self):
+    def test_editorial_edition_keeps_main_and_auxiliary_statement_links(self):
+        item = paper()
+        proof = item["proof_revision"]
+        item["contracts"]["additional"] = [dict(
+            url=f"{board.PUBLIC}/blob/{proof}/problems/901-example/formal/checks/fibres/spec.json",
+            claims=[dict(theorem="Example.control", id="even-control", type="n = 2")])]
+        revised = dict(item, tag="example-v1.0.2", release_commit="c" * 40)
+        for edition in (item, revised):
+            row = board.line(edition)
+            for claim in ("exact", "even-control"):
+                anchor = f"stmt-901-{proof}-{claim}"
+                self.assertEqual(row.count(f'id="{anchor}"'), 1)
+                self.assertEqual(row.count(f'href="#{anchor}"'), 1)
+
+    def test_changed_proof_cannot_reuse_a_statement_link(self):
+        item = paper()
+        old = f'stmt-901-{item["proof_revision"]}-exact'
+        self.assertIn(f'id="{old}"', board.line(item))
+        item["proof_revision"] = "b" * 39 + "c"
+        item["contracts"]["claims"][0]["type"] = "n < 3"
+        row = board.line(item)
+        self.assertNotIn(old, row)
+        new = f'stmt-901-{item["proof_revision"]}-exact'
+        self.assertIn(f'id="{new}"', row)
+        self.assertIn(f'href="#{new}"', row)
+
+    def test_search_and_index_scope(self):
         item = paper()
         item["evidence"].update(sources=[board.PUBLIC + "/blob/" + "a"*40 + "/problems/901-example/formal/Specification.lean"],
                                 kernel_kind="lean-replay")
@@ -116,8 +142,6 @@ class ReaderTests(unittest.TestCase):
         saved = deepcopy(item)
         row = board.line(item)
         self.assertLess(row.index("A bound."), row.index("Read paper"))
-        self.assertIn('id="stmt-example-v1.0.1-exact"', row)
-        self.assertIn('href="#stmt-example-v1.0.1-exact"', row)
         self.assertIn('Specification.lean">Definitions</a>', row)
         self.assertIn('data-replayed="yes"', row)
         self.assertIn('data-kernel="second-selected"', row)

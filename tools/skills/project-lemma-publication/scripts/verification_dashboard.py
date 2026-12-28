@@ -117,10 +117,14 @@ def line(item):
         if i == 0 and len(definitions) == 1:
             heading += f' · <a href="{esc(definitions[0])}">Definitions</a>'
         statements.extend([f'          <p>{heading}</p>', '          <ol>'])
-        statements.extend(
-            f'            <li id="stmt-{tag}-{esc(c["id"])}"><code>{esc(c["theorem"])}</code> '
-            f'<a href="#stmt-{tag}-{esc(c["id"])}"><small>{esc(c["id"])}</small></a>'
-            f'<pre>{statement(c["type"])}</pre></li>' for c in group["claims"])
+        for claim in group["claims"]:
+            # Editorial editions can share the same proof and its pinned inventories.
+            key = esc(claim["id"])
+            anchor = f"stmt-{n}-{proof}-{key}"
+            statements.append(
+                f'            <li id="{anchor}"><code>{esc(claim["theorem"])}</code> '
+                f'<a href="#{anchor}"><small>{key}</small></a>'
+                f'<pre>{statement(claim["type"])}</pre></li>')
         statements.append('          </ol>')
     body = "\n".join(statements)
     return f"""    <details class="paper" id="paper-{n}" data-tests="{control}" data-reuse="{different}"

@@ -1,6 +1,7 @@
 """Offline checks of the binding between reviews, controls and released statements."""
 from hashlib import sha256
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -40,6 +41,17 @@ class SupplementTests(unittest.TestCase):
                           contracts=dict(path="problems/901-alpha/formal/theorem-contracts.json",
                                          sha256=INVENTORY, claims=[CLAIM]),
                           evidence={"review_kinds": ["ai", "external-ai"]})
+        self.tags = {TAG: EDITION, "alpha-v2.0.0": PROOF}
+        git = patch.object(supplements, "_git", side_effect=self.resolve_tag)
+        git.start()
+        self.addCleanup(git.stop)
+
+    def resolve_tag(self, root, *args):
+        self.assertEqual(root, self.root)
+        refs = {f"refs/tags/{tag}^{{commit}}": rev for tag, rev in self.tags.items()}
+        if args[-1] not in refs:
+            raise subprocess.CalledProcessError(1, args)
+        return (refs[args[-1]] + "\n").encode()
 
     def attach(self, **changes):
         source = {**supplements.binding(self.paper), "review": REVIEW, **changes}
@@ -76,6 +88,37 @@ class SupplementTests(unittest.TestCase):
         self.paper["evidence"]["review_kinds"] = ["ai"]
         supplements.attach(self.root, self.paper, receipts.read_json, receipts.PRIVATE)
         self.assertEqual(self.paper["supplement"], {"palomar": dict(prior, count=1)})
+
+    def test_comparison_source_must_resolve_to_the_recorded_commit(self):
+        prior = dict(COMPARE, source_tag="alpha-v2.0.0", source_commit="3" * 40)
+        self.tags[prior["source_tag"]] = prior["source_commit"]
+        self.assertEqual(self.attach(palomar=prior)["palomar"], dict(prior, count=1))
+        self.tags["alpha-v1.0.0"] = "1" * 40
+        for edit in (dict(source_commit=EDITION), dict(source_commit=PROOF),
+                     dict(source_tag="alpha-v1.0.0"), dict(source_tag="alpha-v1.0.9")):
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                self.attach(palomar=dict(prior, **edit))
+        self.tags[TAG] = PROOF
+        with self.assertRaises(ValueError):
+            self.attach(palomar=COMPARE)
+
+    def test_one_comparison_keeps_one_source_across_editions(self):
+        prior = dict(COMPARE, source_tag="alpha-v2.0.0", source_commit=PROOF)
+        old = dict(self.paper, tag=prior["source_tag"], release_commit=PROOF)
+        path = self.path.with_name(old["tag"] + ".json")
+        path.write_bytes(receipts.encode(dict(supplements.binding(old), palomar=prior)))
+        self.assertEqual(self.attach(palomar=prior)["palomar"], dict(prior, count=1))
+        self.tags["alpha-v1.0.0"] = PROOF
+        for comparison in (COMPARE, dict(prior, source_tag="alpha-v1.0.0")):
+            with self.subTest(tag=comparison["source_tag"]), self.assertRaises(ValueError):
+                self.attach(palomar=comparison)
+        self.tags[old["tag"]] = EDITION
+        with self.assertRaises(ValueError):
+            self.attach(palomar=dict(prior, source_commit=EDITION))
+        self.tags[old["tag"]] = PROOF
+        other = dict(COMPARE, comparison_commit="2" * 40,
+                     proof_url=SOLUTION.replace(COMPARISON, "2" * 40))
+        self.assertEqual(self.attach(palomar=other)["palomar"], dict(other, count=1))
 
     def test_status_requires_its_own_kind_of_evidence(self):
         states = dict(preflight=RUN, verified=VERIFIED, registered=ENTRY)
