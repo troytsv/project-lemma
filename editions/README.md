@@ -6,6 +6,14 @@ These records describe editorial changes and the proof evidence carried forward.
 
 ## 28 December 2026
 
+**[Paper 027 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50755419927/attempts/1)
+
+The six table links and two figure links now open at the top of their displays.
+
+**[Paper 031 v1.0.1](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-maxima-v1.0.1)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/50849605988/attempts/1)
+
+The table and figure links now open above the displays. The bound on a direction’s contribution specifies that it is positive.
+
 **[Paper 012 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1)
 
 The three table links now open above the masks and counts, including the example for mask 15.

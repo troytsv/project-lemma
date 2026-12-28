@@ -1,5 +1,15 @@
 # Verification record for Problem 031
 
+## Version 1.0.1 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-maxima-v1.0.1/fifteen-block-maxima-v1.0.1.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/fifteen-block-maxima-v1.0.1/fifteen-block-maxima-v1.0.1-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/fifteen-block-maxima-v1.0.0)
+
+The links to Tables 1–5 and Figure 1 now open above the data and the drawing. On page 7, Lemma 5 makes explicit why a direction of positive weight accounts for at least one line through every row. Page 17 credits Gemini Neon’s review of version 1.0.0.
+
+The results, constructions and [25 Lean statements](Statement.lean) are unchanged. The [reader check](paper/readback.py) uses the new date, version and tag. The [reproduction guide](checks/README.md#manuscript-and-data) gives the build settings for this edition.
+
+[Lean sources at 4c19674e99ab](https://github.com/troytsv/project-lemma/tree/4c19674e99ab89f8ab1e552411d4d4b59566e154/problems/031-fifteen-block-maxima/formal) · [Earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/50849605988/job/156943891088)
+
 ## Version 1.0.0 · 21 December 2026
 
 **Troy Valiyaparampil.** [The Maximum Order of a Pair Covering with Fifteen Blocks](paper/paper.pdf). Project Lemma 031, preprint. [Citation](CITATION.cff) · [Reproduction guide](checks/README.md) · [Prior work](PRIORITY.md)

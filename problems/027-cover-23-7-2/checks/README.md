@@ -68,7 +68,7 @@ To rebuild the paper, start in the problem directory, then run XeLaTeX and BibTe
 mkdir manuscript-build
 cp paper/paper.tex paper/references.bib manuscript-build/
 cd manuscript-build
-export SOURCE_DATE_EPOCH=1797811200 FORCE_SOURCE_DATE=1 TZ=UTC
+export SOURCE_DATE_EPOCH=1798416000 FORCE_SOURCE_DATE=1 TZ=UTC
 xelatex -no-shell-escape -halt-on-error paper.tex
 bibtex paper
 xelatex -no-shell-escape -halt-on-error paper.tex

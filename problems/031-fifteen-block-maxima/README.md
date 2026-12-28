@@ -1,6 +1,6 @@
 # The Maximum Order of a Pair Covering with Fifteen Blocks
 
-[Paper](paper/paper.pdf) · [Exact statements](Statement.lean) · [Reproduction guide](checks/README.md) · [Prior work](PRIORITY.md) · [Verification record](PUBLICATION.md)
+[Paper, v1.0.1](paper/paper.pdf) · [Exact statements](Statement.lean) · [Reproduction guide](checks/README.md) · [Prior work](PRIORITY.md) · [Verification record](PUBLICATION.md)
 
 **Fifteen groups of at most 26 people can bring every pair of 86 people together. With 87 people it takes sixteen groups.** If one group can hold 27 and another only 25, fifteen groups suffice for 87 people on exactly the same 390 places.
 
@@ -38,6 +38,6 @@ python3 -B checks/designs.py
 python3 -B checks/quints.py
 ```
 
-The first script checks the constructions as blocks of points. The second reproduces the last case of the proof by exact elimination. The [Lean proof](checks/README.md) works directly from sets and their intersections.
+The first script checks the constructions as blocks of points. The second reproduces the last case of the proof by exact elimination. [Table 5 on page 15](paper/paper.pdf#page=15) lists the surviving cases at each step. The [Lean proof](checks/README.md) works directly from sets and their intersections.
 
 The [statement for every capacity from thirteen onward](formal/Spectrum78.lean) and both sixteen-block minima use no earlier exclusions. For the full list, the theorem `complete` takes the exclusions from [Paper 002, Theorem 1](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.4) and [Paper 027, Theorem 1](https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.0) as explicit premises. The [proof guide](checks/README.md#the-two-earlier-exclusions) identifies the corresponding statements and verification records.

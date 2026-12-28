@@ -17,7 +17,7 @@ import quints
 
 TITLE = "The Maximum Order of a Pair Covering with Fifteen Blocks"
 REPO = "https://github.com/troytsv/project-lemma"
-TAG = "fifteen-block-maxima-v1.0.0"
+TAG = "fifteen-block-maxima-v1.0.1"
 RELEASE = f"{REPO}/releases/tag/{TAG}"
 
 
@@ -92,7 +92,7 @@ def verify_text(pages):
     pages = [normalize("NFKC", p).replace("\r", "") for p in pages]
     compact = [" ".join(p.split()) for p in pages]
     for i, s in enumerate(compact, 1):
-        check("Project Lemma 031 21 December 2026 · Version 1.0.0" in s, f"page {i}: edition")
+        check("Project Lemma 031 28 December 2026 · Version 1.0.1" in s, f"page {i}: edition")
         check(not re.search(r"[\0-\x08\ufffd]", pages[i-1]), f"page {i}: encoding")
 
     def contains(i, *strings):

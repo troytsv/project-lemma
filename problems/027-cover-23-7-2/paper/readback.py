@@ -12,7 +12,7 @@ import pypdfium2 as pdfium
 ROOT = Path(__file__).resolve().parent.parent
 TITLE = "Covering All Pairs of 23 Points with Seven-Element Sets"
 REPO = "https://github.com/troytsv/project-lemma"
-TAG = "cover-23-7-2-v1.0.0"
+TAG = "cover-23-7-2-v1.0.1"
 RELEASE = f"{REPO}/releases/tag/{TAG}"
 LABELS = range(15)
 
@@ -123,7 +123,7 @@ def verify_text(pages):
     check(len(pages) == 7, "page count")
     pages = [normalize("NFKC", s).replace("\r", "") for s in pages]
     for k, text in enumerate(pages, 1):
-        check("Project Lemma 027" in text and "21 December 2026" in text and "Version 1.0.0" in text,
+        check("Project Lemma 027" in text and "28 December 2026" in text and "Version 1.0.1" in text,
               f"edition on page {k}")
         check(not re.search(r"[\0-\x08\ufffd]", text), f"text encoding on page {k}")
     compact = [" ".join(s.split()) for s in pages]

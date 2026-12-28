@@ -1,5 +1,13 @@
 # Verification record for Problem 027
 
+## Version 1.0.1 · 28 December 2026
+
+[Paper](paper/paper.pdf) · [Citation](CITATION.cff) · [Eight statements](Statement.lean) · [Reproduction guide](checks/README.md)
+
+References to Tables 1–4 and Figure 1 now lead to the top of the displayed data. The decoding notes remain below them. The PDF checker expects the revised date, version and links. Gemini Neon reviewed the mathematics and presentation of [version 1.0.0](https://github.com/troytsv/project-lemma/releases/tag/cover-23-7-2-v1.0.0).
+
+The results, constructions, data, proof and bibliography are unchanged. The proof revision is [c7afe66f](https://github.com/troytsv/project-lemma/commit/c7afe66f5b839cc629d69517b4913500a5d5a0ca). The statement guide below still applies.
+
 ## Version 1.0.0 · 21 December 2026
 
 **Troy Valiyaparampil.** [Covering All Pairs of 23 Points with Seven-Element Sets](paper/paper.pdf). Project Lemma 027, preprint. [Citation](CITATION.cff) · [Reproduction guide](checks/README.md)

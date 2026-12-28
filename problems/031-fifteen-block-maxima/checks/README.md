@@ -72,7 +72,7 @@ To rebuild the paper without replacing the distributed PDF, use XeLaTeX, BibTeX 
 mkdir manuscript-build
 cp paper/*.tex paper/references.bib manuscript-build/
 cd manuscript-build
-export SOURCE_DATE_EPOCH=1797811200 FORCE_SOURCE_DATE=1 TZ=UTC
+export SOURCE_DATE_EPOCH=1798459200 FORCE_SOURCE_DATE=1 TZ=UTC
 xelatex -no-shell-escape -halt-on-error paper.tex
 bibtex paper
 xelatex -no-shell-escape -halt-on-error paper.tex
@@ -80,7 +80,7 @@ xelatex -no-shell-escape -halt-on-error paper.tex
 cd ..
 ```
 
-With `pypdf==7.1.1` and `pypdfium2==5.15.2`, run `python3 -B paper/readback.py`. [The reader check](../paper/readback.py) reads the distributed PDF twice, reconstructs the three coverings of Table 3, checks the other tables, the interval example and the rendered grid, and compares the theorem text and link destinations.
+With `pypdf==7.1.1` and `pypdfium2==5.15.2`, run `python3 -B paper/readback.py`. [The reader check](../paper/readback.py) reads the distributed PDF twice, reconstructs the three coverings of Table 3, checks the other tables, the interval example and the rendered grid, and compares the theorem text and link destinations. To check where the links land, follow the reference to Table 3 on page 5. All three column headings on page 6 should be visible. From pages 16 and 17, the links to Table 5 should return to its header on page 15.
 
 [originals.json](originals.json) preserves the block and point numbering of the following lists, transcribed into one JSON file. The Lean construction tests regroup points by the blocks containing them.
 
