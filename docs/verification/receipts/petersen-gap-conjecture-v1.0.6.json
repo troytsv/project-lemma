@@ -1,0 +1,192 @@
+{
+  "archive": {
+    "bytes": 803762,
+    "sha256": "89a7aa3f17a786fe03029b69c4a7789d2d03fee67542f448cdb253f73647b585",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.6/petersen-gap-conjecture-v1.0.6-sources.zip"
+  },
+  "basis": "earlier-proof",
+  "contracts": {
+    "claims": [
+      {
+        "id": "complete-classification",
+        "theorem": "PetersenGap.Classification.gapNumber",
+        "type": "∀ {n k : ℕ}, 0 < k → 2*k < n → IsLeast {q : ℕ | PetersenGap.HasGapLabeling (PetersenGap.petersen n k) q} (if (n,k) = (3,1) ∨ (n,k) = (6,2) then 4 else if Even n ∧ Odd k then 2 else 3)"
+      },
+      {
+        "id": "full-nonbipartite-branch",
+        "theorem": "PetersenGap.Classification.nonbipartite",
+        "type": "∀ {n k : ℕ}, 0 < k → 2*k < n → (Odd n ∨ Even k) → (n,k) ≠ (3,1) → (n,k) ≠ (6,2) → IsLeast {q : ℕ | PetersenGap.HasGapLabeling (PetersenGap.petersen n k) q} 3"
+      },
+      {
+        "id": "bipartite-branch",
+        "theorem": "PetersenGap.bipartite_exact",
+        "type": "∀ {n k : ℕ}, 0 < k → 2*k < n → Even n → Odd k → IsLeast {q : ℕ | PetersenGap.HasGapLabeling (PetersenGap.petersen n k) q} 2"
+      },
+      {
+        "id": "exception-3-1",
+        "theorem": "PetersenGap.exception_three_one_exact",
+        "type": "IsLeast {q : ℕ | PetersenGap.HasGapLabeling (PetersenGap.petersen 3 1) q} 4"
+      },
+      {
+        "id": "exception-6-2",
+        "theorem": "PetersenGap.exception_six_two_exact",
+        "type": "IsLeast {q : ℕ | PetersenGap.HasGapLabeling (PetersenGap.petersen 6 2) q} 4"
+      },
+      {
+        "id": "outer-transfer",
+        "theorem": "PetersenGap.Character.outer_transfer",
+        "type": "∀ {n k : ℕ}, 0 < k → 2*k < n → ∀ c : ℕ → Fin 3, (∀ i, c (i%n) = c i) → (∀ i, c i ≠ c (i+1)) → (∀ i, c i ≠ c (i+k)) → (∀ i, c i ≠ c (i+3*k)) → ∃ l : PetersenGap.Vertex n → Fin 3, PetersenGap.Admissible (PetersenGap.petersen n k) (fun v => (l v).val) ∧ ∀ z : ZMod n, l (z,false) = 0"
+      },
+      {
+        "id": "inner-transfer",
+        "theorem": "PetersenGap.Character.inner_transfer",
+        "type": "∀ {n k : ℕ}, 0 < k → 2*k < n → ∀ c : ℕ → Fin 3, (∀ i, c (i%n) = c i) → (∀ i, c i ≠ c (i+1)) → (∀ i, c i ≠ c (i+k)) → (∀ i, c i ≠ c (i+3)) → ∃ l : PetersenGap.Vertex n → Fin 3, PetersenGap.Admissible (PetersenGap.petersen n k) (fun v => (l v).val) ∧ ∀ z : ZMod n, l (z,true) = 0"
+      },
+      {
+        "id": "large-order-character",
+        "theorem": "PetersenGap.Character.large_order",
+        "type": "∀ {n k : ℕ}, 90 ≤ n → 12 ≤ k → 2*k < n → n ≠ 2*k+1 → PetersenGap.Character.Outer n k ∨ PetersenGap.Character.Inner n k"
+      },
+      {
+        "id": "all-step-two",
+        "theorem": "PetersenGap.Certificates.step_two",
+        "type": "∀ n : ℕ, 4 < n → n ≠ 6 → PetersenGap.HasGapLabeling (PetersenGap.petersen n 2) 3"
+      },
+      {
+        "id": "diagonal-transfer",
+        "theorem": "PetersenGap.Character.diagonal_transfer",
+        "type": "∀ {k : ℕ}, 0 < k → PetersenGap.HasGapLabeling (PetersenGap.petersen (2*k+1) 2) 3 → PetersenGap.HasGapLabeling (PetersenGap.petersen (2*k+1) k) 3"
+      },
+      {
+        "id": "finite-coverage",
+        "theorem": "PetersenGap.Certificates.finite_upper",
+        "type": "∀ {n k : ℕ}, n < 90 → 0 < k → 2*k < n → k ≠ 2 → n ≠ 2*k+1 → (Odd n ∨ Even k) → PetersenGap.HasGapLabeling (PetersenGap.petersen n k) 3"
+      }
+    ],
+    "path": "problems/016-petersen-gap-conjecture/formal/theorem-contracts.json",
+    "sha256": "afd1bc81a0272a4e8db1c8e88b1311d40759e1fb484c31ab2fa21477a7d1a512",
+    "url": "https://github.com/troytsv/project-lemma/blob/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "The earlier clean build compiled 16 modules, including inputs from Papers 008 and 015. This edition reuses that proof.",
+    "build_kind": "fresh",
+    "contract_sha256": "afd1bc81a0272a4e8db1c8e88b1311d40759e1fb484c31ab2fa21477a7d1a512",
+    "control_count": 2,
+    "controls": "The graph checker tested 1,324 parameter pairs and rejected two altered labellings, one from an extended pattern.",
+    "controls_kind": "observed",
+    "kernel": "Lean checked 11 statements and their axiom dependencies, including the two exceptional lower bounds.",
+    "kernel_kind": "lean",
+    "outside": "Sundarrajan and Murugan had proved the two-label case and both exceptions. The paper completes the three-label case.",
+    "review": "Gemini Neon and OpenAI Astra independently reviewed the argument and presentation in v1.0.5. The editorial corrections preserve the statements and proofs.",
+    "review_kinds": [
+      "external-ai"
+    ],
+    "scope": "For 1 ≤ k < n/2, the gap-vertex number of P(n,k) is four at (3,1) and (6,2), two for even n and odd k, and three otherwise.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/ba3d80cb1da010181c8667faca212a33ddf9ae64/problems/016-petersen-gap-conjecture/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/formal/VERIFICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/paper/paper.tex",
+      "https://github.com/troytsv/project-lemma/blob/ba3d80cb1da010181c8667faca212a33ddf9ae64/problems/016-petersen-gap-conjecture/README.md",
+      "https://github.com/troytsv/project-lemma/blob/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/checks/verify.py",
+      "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1",
+      "https://github.com/troytsv/project-lemma/actions/runs/52189262387"
+    ],
+    "tag": "petersen-gap-conjecture-v1.0.6"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 150133306570,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 150133307281,
+        "name": "Independent graph and word checks"
+      },
+      {
+        "conclusion": "success",
+        "id": 150133307304,
+        "name": "Clean Lean build and theorem audits"
+      }
+    ],
+    "run_id": 48827692289,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1",
+    "workflow": ".github/workflows/petersen-gap-conjecture.yml",
+    "workflow_commit": "4077ac512e99464f928a7a624ad2676870265e87"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/016/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/petersen-gap-conjecture-v1.0.6/petersen-gap-conjecture-v1.0.6.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/4077ac512e99464f928a7a624ad2676870265e87/problems/016-petersen-gap-conjecture/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-conjecture-v1.0.6",
+    "statement": "https://github.com/troytsv/project-lemma/blob/petersen-gap-conjecture-v1.0.6/problems/016-petersen-gap-conjecture/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1"
+  },
+  "number": "016",
+  "pdf_sha256": "8bc977a571a9f3588a01f8d21ed89446f702c75fb1ef2c2313d4b8b9ff42a4dd",
+  "pins": {
+    "lean": {
+      "path": "problems/016-petersen-gap-conjecture/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "input": "v4.36.0",
+      "path": "problems/016-petersen-gap-conjecture/formal/lake-manifest.json",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "3d59da60d66def23e14a3c43a2b62968d1e9e8f3ddb382cac28344d0360256a9",
+      "url": "https://github.com/leanprover-community/mathlib4.git"
+    }
+  },
+  "proof_revision": "4077ac512e99464f928a7a624ad2676870265e87",
+  "published": "2026-12-28",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/48827692289/attempts/1",
+    "proof_workflow_result": null,
+    "run_id": 48827692289,
+    "series_predecessor": "petersen-gap-conjecture-v1.0.5",
+    "tag": "petersen-gap-conjecture-v1.0.6",
+    "test_inputs": []
+  },
+  "release_commit": "ba3d80cb1da010181c8667faca212a33ddf9ae64",
+  "schema": 1,
+  "supplement": {
+    "palomar": {
+      "basis": "adapted",
+      "comparison_commit": "25cfa7c4785691e76996e036b2b77ab379ba8f2a",
+      "count": 1,
+      "preflight": "https://github.com/troytsv/project-lemma/actions/runs/47982440007",
+      "preflight_sha256": "128b89878a60d13f10ab7563b38da0cf9c48d7eb466f9766284efa43e9dc99e2",
+      "proof_url": "https://github.com/troytsv/project-lemma/blob/25cfa7c4785691e76996e036b2b77ab379ba8f2a/problems/016-petersen-gap-conjecture/palomar/Petersen016/Solution.lean",
+      "source_commit": "d0899abe7604f90402745f7119a09798f0a75493",
+      "source_tag": "petersen-gap-conjecture-v1.0.0",
+      "status": "registered",
+      "summary": "One adapted theorem giving the complete classification of gap-vertex numbers.",
+      "targets": {
+        "Petersen016.gap_number": {
+          "line": 46,
+          "related": [
+            "complete-classification"
+          ]
+        }
+      },
+      "url": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-08-000054&version=1"
+    },
+    "review": {
+      "continuity": "checked-editorial-edits",
+      "date": "2026-12-27",
+      "model": "Gemini 4 Neon (High)",
+      "pages": 4,
+      "report_sha256": "ead10646c1f32aef654896c4fd7bce0889cc1a75ce90cf36499549405f0da14f",
+      "reviewed_pdf_sha256": "1721ec5c787da338f2bc35ac45d127685489e7cf56c034919522382c1859bc92",
+      "second_reader": "GPT-6.3 Astra"
+    }
+  },
+  "tag": "petersen-gap-conjecture-v1.0.6",
+  "title": "The Gap-Vertex Number of Generalized Petersen Graphs"
+}

@@ -621,7 +621,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
     if edition:
         proof, proof_revision = edition["proof_url"], edition["proof_revision"]
         status = (f'The earlier Lean check covered {edition["contracts"]} theorem contracts. '
-                  'This edition reuses that evidence without a new Lean run. The permitted axioms were '
+                  'This release reused the earlier proof build. The permitted axioms were '
                   '<code>Classical.choice</code>, <code>Quot.sound</code> and <code>propext</code>.')
     elif main_audit:
         audited_sha, run, audited_at = main_audit

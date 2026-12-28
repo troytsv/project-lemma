@@ -1,0 +1,140 @@
+{
+  "archive": {
+    "bytes": 711818,
+    "sha256": "78f8cefb93af35a2a15c4053564625bb194cb41e174b331c0d9fc3b3a2ba8e53",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.6/petersen-gap-step-four-v1.0.6-sources.zip"
+  },
+  "basis": "earlier-proof",
+  "contracts": {
+    "claims": [
+      {
+        "id": "physical-gap-number",
+        "theorem": "PetersenGap.StepFour.gapNumber",
+        "type": "∀ n : ℕ, 9 ≤ n → IsLeast {q : ℕ | PetersenGap.HasGapLabeling (PetersenGap.petersen n 4) q} 3"
+      },
+      {
+        "id": "constant-minimum-outer-rim",
+        "theorem": "PetersenGap.StepFour.constantOuter",
+        "type": "∀ n : ℕ, 9 ≤ n → n ≠ 9 → n ≠ 12 → n ≠ 17 → ∃ l : PetersenGap.Vertex n → Fin 3, PetersenGap.Admissible (PetersenGap.petersen n 4) (fun v => (l v).val) ∧ ∀ z : ZMod n, l (z,false) = 0"
+      },
+      {
+        "id": "even-step-lower-bound",
+        "theorem": "PetersenGap.evenStep_noTwo",
+        "type": "∀ {n k q : ℕ}, 0 < k → 2*k < n → Even k → q ≤ 2 → ¬ PetersenGap.HasGapLabeling (PetersenGap.petersen n k) q"
+      },
+      {
+        "id": "cyclic-window-insertion",
+        "theorem": "PetersenGap.insertion_windows",
+        "type": "∀ {α : Type} (W n d : ℕ) (w : ℕ → α), W+d ≤ n → PetersenGap.matchingPrefix W d w → ∀ i < n+d, ∃ j < n, ∀ t ≤ W, PetersenGap.insertBlock d w ((i+t)%(n+d)) = w ((j+t)%n)"
+      },
+      {
+        "id": "iterated-period",
+        "theorem": "PetersenGap.extendByPeriod",
+        "type": "∀ {n k d : ℕ}, 0 < k → 3*k+d ≤ n → ∀ w : ℕ → PetersenGap.Col, PetersenGap.GoodWord n k w → PetersenGap.matchingPrefix (3*k) d w → ∀ r : ℕ, ∃ v, PetersenGap.GoodWord (n+d*r) k v ∧ PetersenGap.matchingPrefix (3*k) d v ∧ ∀ i, ∃ j, v i = w j"
+      }
+    ],
+    "path": "problems/015-petersen-gap-step-four/formal/theorem-contracts.json",
+    "sha256": "3183ad1e2be628a4dd1b52147c8f50be2f6d3cf934c67368007693d3f1e4e841",
+    "url": "https://github.com/troytsv/project-lemma/blob/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "The earlier clean build compiled six modules, three from Paper 008. This edition keeps that proof.",
+    "build_kind": "fresh",
+    "contract_sha256": "3183ad1e2be628a4dd1b52147c8f50be2f6d3cf934c67368007693d3f1e4e841",
+    "control_count": 2,
+    "controls": "A separate graph checker tested 507 orders and rejected two invalid labellings at n = 9 and n = 21.",
+    "controls_kind": "observed",
+    "kernel": "Lean checked five statements and their axiom dependencies, including the cyclic insertion rule and the graph minimum.",
+    "kernel_kind": "lean",
+    "outside": "The exceptions concern the outer labels only. Paper 016 gives the classification for all inner steps.",
+    "review": "Gemini Neon and OpenAI Astra independently reviewed the argument and presentation in v1.0.5. The editorial corrections preserve the statements and proofs.",
+    "review_kinds": [
+      "external-ai"
+    ],
+    "scope": "P(n,4) has gap-vertex number three for n ≥ 9. Outside n = 9, 12 and 17, every outer vertex can simultaneously receive the smallest label.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/ba3d80cb1da010181c8667faca212a33ddf9ae64/problems/015-petersen-gap-step-four/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal/VERIFICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/paper/paper.tex",
+      "https://github.com/troytsv/project-lemma/blob/ba3d80cb1da010181c8667faca212a33ddf9ae64/problems/015-petersen-gap-step-four/README.md",
+      "https://github.com/troytsv/project-lemma/blob/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/checks/check_words.py",
+      "https://github.com/troytsv/project-lemma/actions/runs/52189262387"
+    ],
+    "tag": "petersen-gap-step-four-v1.0.6"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 150363644040,
+        "name": "Clean Lean build and theorem audits"
+      },
+      {
+        "conclusion": "success",
+        "id": 150363644480,
+        "name": "Independent graph and word checks"
+      },
+      {
+        "conclusion": "success",
+        "id": 150363644532,
+        "name": "Compile manuscript and bibliography"
+      }
+    ],
+    "run_id": 48892851707,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1",
+    "workflow": ".github/workflows/petersen-gap-step-four.yml",
+    "workflow_commit": "debb65bd08e84fb951c21b0843badb8411fd8162"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/015/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/petersen-gap-step-four-v1.0.6/petersen-gap-step-four-v1.0.6.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/015-petersen-gap-step-four/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-step-four-v1.0.6",
+    "statement": "https://github.com/troytsv/project-lemma/blob/petersen-gap-step-four-v1.0.6/problems/015-petersen-gap-step-four/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1"
+  },
+  "number": "015",
+  "pdf_sha256": "b7dd18d110a3798d13e7de4e81f9fc1c6d7090ee98b7121cd95b0c893188e69f",
+  "pins": {
+    "lean": {
+      "path": "problems/015-petersen-gap-step-four/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "input": "v4.36.0",
+      "path": "problems/015-petersen-gap-step-four/formal/lake-manifest.json",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "9985207a633d09904fe6e35becc57cc17a267c48986e32e36b8384bf1895e817",
+      "url": "https://github.com/leanprover-community/mathlib4.git"
+    }
+  },
+  "proof_revision": "debb65bd08e84fb951c21b0843badb8411fd8162",
+  "published": "2026-12-28",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/48892851707/attempts/1",
+    "proof_workflow_result": null,
+    "run_id": 48892851707,
+    "series_predecessor": "petersen-gap-step-four-v1.0.5",
+    "tag": "petersen-gap-step-four-v1.0.6",
+    "test_inputs": []
+  },
+  "release_commit": "ba3d80cb1da010181c8667faca212a33ddf9ae64",
+  "schema": 1,
+  "supplement": {
+    "review": {
+      "continuity": "checked-editorial-edits",
+      "date": "2026-12-27",
+      "model": "Gemini 4 Neon (High)",
+      "pages": 3,
+      "report_sha256": "fa99cb37b8ba3666eb217ad9aa1b59df8732dc4daaa6c41ec295e8a77c96571f",
+      "reviewed_pdf_sha256": "be33faffa707b0744923c76268b22eb578ae93eb2a3e3555181d5647fc32ef86",
+      "second_reader": "GPT-6.3 Astra"
+    }
+  },
+  "tag": "petersen-gap-step-four-v1.0.6",
+  "title": "The Gap-Vertex Number of Generalized Petersen Graphs with Inner Step Four"
+}
