@@ -170,7 +170,8 @@ class PublicationTest(unittest.TestCase):
         self.assertIn("verified test ID", action("inspect"))
         if self.problem.parent.name == "problems":
             current = self.problem.parent.parent / "editions/receipts" / self.problem.name / "v1.registry"
-            self.assertTrue((current / "outcome.json").exists())
+            for name in ("intent.json", "outcome.json"):
+                self.assertNotIn(b"\r", (current / name).read_bytes())
             prior = self.problem / "publication-actions" / "v1.registry"
             prior.mkdir(parents=True)
             action("begin", "--evidence", "two locations", success=False)

@@ -119,6 +119,7 @@ def _action(root, folder, version):
     _require(len(found) == 1, f"Missing or ambiguous release action for {folder} {version}")
     path, = found
     raw = (root / path).read_bytes()
+    _require(b"\r\n" not in raw, f"Use LF line endings before hashing {path} for publication")
     action = json.loads(raw, object_pairs_hook=_fields)
     _require(action["key"] == key and action["outcome"] == "confirmed"
              and re.fullmatch(r"[0-9T:.+-]+Z?", action["utc"]), f"Different release action at {path}")

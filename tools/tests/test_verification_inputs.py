@@ -31,7 +31,7 @@ class EvidenceTests(unittest.TestCase):
     def test_new_edition_before_site_commit(self):
         action = {"key": "v2.0.1.github.release", "outcome": "confirmed",
                   "utc": "2026-12-01T00:00:00Z", "evidence": "unstructured detail"}
-        raw = json.dumps(action).encode()
+        raw = json.dumps(action, indent=2).encode() + b"\n"
         with patch.object(Path, "is_file", side_effect=[True, False]), patch.object(Path, "read_bytes", return_value=raw):
             row = self.read(link=self.link)
         self.assertIsNone(row["proof_workflow_result"])
@@ -39,6 +39,11 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(row["publication_action"]["sha256"], sha256(raw).hexdigest())
         self.assertNotIn("unstructured detail", json.dumps(row))
         self.assertEqual(row["test_inputs"][0]["kind"], "edits by contract ID")
+        # Git publishes LF, so the same JSON with CRLF would produce a stale hash.
+        with patch.object(Path, "is_file", side_effect=[True, False]), \
+                patch.object(Path, "read_bytes", return_value=raw.replace(b"\n", b"\r\n")):
+            with self.assertRaisesRegex(ValueError, "LF"):
+                self.read(link=self.link)
 
     def test_catalogue_cannot_substitute_another_edition_or_attempt(self):
         article = dict(tag=self.tag, proof_revision=self.commit, release_commit=self.commit, verification=self.link)

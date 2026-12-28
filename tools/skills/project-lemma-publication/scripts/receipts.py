@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def write_once(path, data):
-    with path.open("x", encoding="utf-8") as output:
+    with path.open("x", encoding="utf-8", newline="\n") as output:
         json.dump({"utc": datetime.now(timezone.utc).isoformat(), **data}, output,
                   ensure_ascii=False, indent=2)
         output.write("\n")
