@@ -1,0 +1,43 @@
+import Lean
+import FinitePhase
+set_option warningAsError true
+-- duplicate-bill
+def Target0 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        2 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 + S.card)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.duplicate_bill | throwError "not a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Target0 | throwError "no reference"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels"
+  let other := ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param)
+  if info.type.hasMVar || other.hasMVar || info.type.hasFVar || other.hasFVar then throwError "open comparison"
+  match Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type other with
+  | .error _ => throwError "kernel error at duplicate-bill"
+  | .ok b => if b == true then IO.println "KERNEL true duplicate-bill LatinPhase.duplicate_bill"
+              else throwError "unexpected kernel decision at duplicate-bill"
+-- duplicate-bill-0
+def Target1 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        1 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 + S.card)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.duplicate_bill | throwError "not a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Target1 | throwError "no reference"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels"
+  let other := ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param)
+  if info.type.hasMVar || other.hasMVar || info.type.hasFVar || other.hasFVar then throwError "open comparison"
+  match Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type other with
+  | .error _ => throwError "kernel error at duplicate-bill-0"
+  | .ok b => if b == false then IO.println "KERNEL false duplicate-bill-0 LatinPhase.duplicate_bill"
+              else throwError "unexpected kernel decision at duplicate-bill-0"

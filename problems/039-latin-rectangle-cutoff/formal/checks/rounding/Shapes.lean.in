@@ -1,0 +1,1014 @@
+import Lean
+import LatinRoundRay
+set_option warningAsError true
+open Lean in
+def expandTransfer (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinActual.Producer,``LatinActual.Signed,``LatinActual.Both,``LatinActual.RoundedSmall,``LatinActual.RoundedRate,``LatinSelect.score,``LatinRectangle.imbalance,``LatinRectangle.center,``LatinRectangle.distance,``LatinSelect.cutoff,``LatinActual.Along,``LatinGrowth.energy,``LatinGrowth.c3,``LatinGrowth.betweenCount,``LatinGrowth.charge,``LatinGrowth.height,``LatinGrowth.full,``LatinGrowth.half,``LatinGrowth.classes,``LatinGrowth.forFloor,``LatinGrowth.forCeil,``LatinDisc.levels,``LatinRef.Ordered,``LatinRound.ray,``LatinRound.best,``LatinSelect.optimum,``LatinRound.tolerance].contains n)
+-- producer
+def Model0 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model0 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match producer LatinRound.producer"
+  else throwError "unexpected shape producer"
+-- rounded
+def Model1 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in LatinActual.RoundedSmall ∧ LatinActual.RoundedRate
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.rounded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model1 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match rounded LatinRound.rounded"
+  else throwError "unexpected shape rounded"
+-- small
+def Model2 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.small | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model2 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match small LatinRound.small"
+  else throwError "unexpected shape small"
+-- rate
+def Model3 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model3 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match rate LatinRound.rate"
+  else throwError "unexpected shape rate"
+-- endpoint
+def Model4 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/(6/Real.pi^2)⌉₊ ∧ t = ⌊(k:ℝ)/(6/Real.pi^2)⌋₊ ∧ ⌊(6/Real.pi^2)*(s:ℝ)⌋₊ = k ∧ ⌈(6/Real.pi^2)*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model4 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match endpoint LatinRound.endpoint"
+  else throwError "unexpected shape endpoint"
+-- endpoint-arrays
+def Model5 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∀ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((C-m^2 : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 < C ∧ 0 < price) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint_arrays | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model5 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match endpoint-arrays LatinRound.endpoint_arrays"
+  else throwError "unexpected shape endpoint-arrays"
+-- paired
+def Model6 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, ((((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K)) ∧ ((((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.paired | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model6 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match paired LatinRound.paired"
+  else throwError "unexpected shape paired"
+-- sequence
+def Model7 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ X : ∀ j : ℕ, Pair a K (1/((j:ℝ)+1)), (∀ j, 2 ≤ (X j).k) ∧ (∀ j, (X j).s < (X (j+1)).k) ∧ StrictMono (fun j => (X j).k) ∧ StrictMono (fun j => (X j).s) ∧ StrictMono (fun j => (X j).t)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.sequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model7 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match sequence LatinRound.sequence"
+  else throwError "unexpected shape sequence"
+-- slope
+def Model8 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {a : ℝ}, 0 ≤ a → ∀ {k n : ℕ → ℕ}, StrictMono n → (∀ j, 0 < n j) → (∀ j, ⌊a*(n j:ℝ)⌋₊ = k j ∨ ⌈a*(n j:ℝ)⌉₊ = k j) → Tendsto (fun i => (k i:ℝ)/n i) atTop (𝓝 a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.slope | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model8 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match slope LatinRound.slope"
+  else throwError "unexpected shape slope"
+-- subsequence
+def Model9 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model9 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match subsequence LatinRound.subsequence"
+  else throwError "unexpected shape subsequence"
+-- minimum
+def Model10 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {k n : ℕ}, 0 < n → k ≤ n → ∃ M : Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((M.pos i x).val:ℚ) - (M.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3) = (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ 0 ≤ (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ ∀ X : Rectangle k n, (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model10 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match minimum LatinRound.minimum"
+  else throwError "unexpected shape minimum"
+-- minimum-subsequence
+def Model11 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum_subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model11 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match minimum-subsequence LatinRound.minimum_subsequence"
+  else throwError "unexpected shape minimum-subsequence"
+-- bounds
+def Model12 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → let z := (2/3)*max ((6/Real.pi^2)-a) 0; (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z) ∧ (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.bounds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model12 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match bounds LatinRound.bounds"
+  else throwError "unexpected shape bounds"
+-- vanishing
+def Model13 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.vanishing | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model13 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type ref.value | throwError "positive kernel mismatch"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match vanishing LatinRound.vanishing"
+  else throwError "unexpected shape vanishing"
+-- producer-stage
+def Model14 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m ≤ C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model14 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-stage LatinRound.producer"
+  else throwError "unexpected shape producer-stage"
+-- producer-density
+def Model15 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model15 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-density LatinRound.producer"
+  else throwError "unexpected shape producer-density"
+-- producer-tie
+def Model16 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x ≤ P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model16 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-tie LatinRound.producer"
+  else throwError "unexpected shape producer-tie"
+-- producer-rotation
+def Model17 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ ((draw i).1, false)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model17 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-rotation LatinRound.producer"
+  else throwError "unexpected shape producer-rotation"
+-- producer-double
+def Model18 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x ≠ y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model18 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-double LatinRound.producer"
+  else throwError "unexpected shape producer-double"
+-- producer-calibration
+def Model19 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 18*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model19 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-calibration LatinRound.producer"
+  else throwError "unexpected shape producer-calibration"
+-- producer-power
+def Model20 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^95 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model20 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-power LatinRound.producer"
+  else throwError "unexpected shape producer-power"
+-- producer-endpoints
+def Model21 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∧ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model21 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-endpoints LatinRound.producer"
+  else throwError "unexpected shape producer-endpoints"
+-- producer-clipping
+def Model22 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (max 0 (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ)))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.producer | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model22 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch producer-clipping LatinRound.producer"
+  else throwError "unexpected shape producer-clipping"
+-- rounded-one
+def Model23 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in LatinActual.RoundedSmall ∨ LatinActual.RoundedRate
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.rounded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model23 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rounded-one LatinRound.rounded"
+  else throwError "unexpected shape rounded-one"
+-- small-alpha
+def Model24 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 0 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.small | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model24 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch small-alpha LatinRound.small"
+  else throwError "unexpected shape small-alpha"
+-- small-twice
+def Model25 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x ≠ y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.small | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model25 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch small-twice LatinRound.small"
+  else throwError "unexpected shape small-twice"
+-- small-center
+def Model26 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/2| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.small | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model26 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch small-center LatinRound.small"
+  else throwError "unexpected shape small-center"
+-- small-strict
+def Model27 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A ≤ k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.small | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model27 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch small-strict LatinRound.small"
+  else throwError "unexpected shape small-strict"
+-- small-width
+def Model28 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌈a*(s:ℝ)⌉₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.small | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model28 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch small-width LatinRound.small"
+  else throwError "unexpected shape small-width"
+-- small-different
+def Model29 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t < s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.small | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model29 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch small-different LatinRound.small"
+  else throwError "unexpected shape small-different"
+-- rate-boundary
+def Model30 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model30 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rate-boundary LatinRound.rate"
+  else throwError "unexpected shape rate-boundary"
+-- rate-constant
+def Model31 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∀ K : ℝ, 0 < K → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model31 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rate-constant LatinRound.rate"
+  else throwError "unexpected shape rate-constant"
+-- rate-exponent
+def Model32 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^255 ≤ K
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model32 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rate-exponent LatinRound.rate"
+  else throwError "unexpected shape rate-exponent"
+-- rate-witness
+def Model33 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∀ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model33 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rate-witness LatinRound.rate"
+  else throwError "unexpected shape rate-witness"
+-- endpoint-exact
+def Model34 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 ≤ η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/(6/Real.pi^2)⌉₊ ∧ t = ⌊(k:ℝ)/(6/Real.pi^2)⌋₊ ∧ ⌊(6/Real.pi^2)*(s:ℝ)⌋₊ = k ∧ ⌈(6/Real.pi^2)*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model34 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint-exact LatinRound.endpoint"
+  else throwError "unexpected shape endpoint-exact"
+-- endpoint-denominator
+def Model35 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/(6/Real.pi^2)⌉₊ ∧ t = ⌊(k:ℝ)/(6/Real.pi^2)⌋₊ ∧ ⌊(6/Real.pi^2)*(s:ℝ)⌋₊ = k ∧ ⌈(6/Real.pi^2)*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model35 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint-denominator LatinRound.endpoint"
+  else throwError "unexpected shape endpoint-denominator"
+-- endpoint-rule
+def Model36 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/(6/Real.pi^2)⌉₊ ∧ t = ⌊(k:ℝ)/(6/Real.pi^2)⌋₊ ∧ ⌊(6/Real.pi^2)*(s:ℝ)⌋₊ = k ∧ ⌊(6/Real.pi^2)*(t:ℝ)⌋₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model36 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint-rule LatinRound.endpoint"
+  else throwError "unexpected shape endpoint-rule"
+-- endpoint-arrays-sign
+def Model37 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∀ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((C-m^2 : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 < C ∧ price = 0) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint_arrays | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model37 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint-arrays-sign LatinRound.endpoint_arrays"
+  else throwError "unexpected shape endpoint-arrays-sign"
+-- endpoint-arrays-copy
+def Model38 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∀ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((C-m^2 : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 ≥ C ∧ 0 < price) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint_arrays | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model38 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint-arrays-copy LatinRound.endpoint_arrays"
+  else throwError "unexpected shape endpoint-arrays-copy"
+-- endpoint-arrays-class
+def Model39 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∀ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((m^2-C : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 < C ∧ 0 < price) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint_arrays | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model39 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint-arrays-class LatinRound.endpoint_arrays"
+  else throwError "unexpected shape endpoint-arrays-class"
+-- endpoint-arrays-prime
+def Model40 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∃ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((C-m^2 : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 < C ∧ 0 < price) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.endpoint_arrays | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model40 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint-arrays-prime LatinRound.endpoint_arrays"
+  else throwError "unexpected shape endpoint-arrays-prime"
+-- paired-tol
+def Model41 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, ((((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K)) ∧ ((((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.paired | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model41 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch paired-tol LatinRound.paired"
+  else throwError "unexpected shape paired-tol"
+-- paired-unbounded
+def Model42 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ η : ℝ, 0 < η → ∃ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, ((((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K)) ∧ ((((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.paired | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model42 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch paired-unbounded LatinRound.paired"
+  else throwError "unexpected shape paired-unbounded"
+-- paired-constant
+def Model43 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∀ K : ℝ, 0 < K → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, ((((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K)) ∧ ((((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.paired | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model43 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch paired-constant LatinRound.paired"
+  else throwError "unexpected shape paired-constant"
+-- sequence-next
+def Model44 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ X : ∀ j : ℕ, Pair a K (1/((j:ℝ)+1)), (∀ j, 2 ≤ (X j).k) ∧ (∀ j, (X j).s > (X (j+1)).k) ∧ StrictMono (fun j => (X j).k) ∧ StrictMono (fun j => (X j).s) ∧ StrictMono (fun j => (X j).t)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.sequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model44 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch sequence-next LatinRound.sequence"
+  else throwError "unexpected shape sequence-next"
+-- sequence-height
+def Model45 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ X : ∀ j : ℕ, Pair a K (1/((j:ℝ)+1)), (∀ j, 2 ≥ (X j).k) ∧ (∀ j, (X j).s < (X (j+1)).k) ∧ StrictMono (fun j => (X j).k) ∧ StrictMono (fun j => (X j).s) ∧ StrictMono (fun j => (X j).t)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.sequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model45 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch sequence-height LatinRound.sequence"
+  else throwError "unexpected shape sequence-height"
+-- sequence-mono
+def Model46 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ X : ∀ j : ℕ, Pair a K (1/((j:ℝ)+1)), (∀ j, 2 ≤ (X j).k) ∧ (∀ j, (X j).s < (X (j+1)).k) ∧ StrictMono (fun j => (X j).k) ∧ StrictMono (fun j => (X j).s) ∧ StrictAnti (fun j => (X j).t)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.sequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model46 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch sequence-mono LatinRound.sequence"
+  else throwError "unexpected shape sequence-mono"
+-- slope-both
+def Model47 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {a : ℝ}, 0 ≤ a → ∀ {k n : ℕ → ℕ}, StrictMono n → (∀ j, 0 < n j) → (∀ j, ⌊a*(n j:ℝ)⌋₊ = k j ∧ ⌈a*(n j:ℝ)⌉₊ = k j) → Tendsto (fun i => (k i:ℝ)/n i) atTop (𝓝 a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.slope | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model47 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch slope-both LatinRound.slope"
+  else throwError "unexpected shape slope-both"
+-- slope-denominator
+def Model48 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {a : ℝ}, 0 ≤ a → ∀ {k n : ℕ → ℕ}, StrictMono n → (∀ j, 0 < n j) → (∀ j, ⌊a*(n j:ℝ)⌋₊ = k j ∨ ⌈a*(n j:ℝ)⌉₊ = k j) → Tendsto (fun i => (k i:ℝ)/k i) atTop (𝓝 a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.slope | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model48 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch slope-denominator LatinRound.slope"
+  else throwError "unexpected shape slope-denominator"
+-- subsequence-endpoint
+def Model49 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model49 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-endpoint LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-endpoint"
+-- subsequence-lower
+def Model50 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 1 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model50 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-lower LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-lower"
+-- subsequence-separate
+def Model51 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j ≥ k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model51 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-separate LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-separate"
+-- subsequence-inverse
+def Model52 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌊(k j:ℝ)/a⌋₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model52 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-inverse LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-inverse"
+-- subsequence-common
+def Model53 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k (j+1) ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model53 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-common LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-common"
+-- subsequence-frequency
+def Model54 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atBot ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model54 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-frequency LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-frequency"
+-- subsequence-together
+def Model55 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∨ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model55 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-together LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-together"
+-- subsequence-denominator
+def Model56 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model56 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsequence-denominator LatinRound.subsequence"
+  else throwError "unexpected shape subsequence-denominator"
+-- minimum-maximum
+def Model57 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {k n : ℕ}, 0 < n → k ≤ n → ∃ M : Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((M.pos i x).val:ℚ) - (M.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3) = (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ 0 ≤ (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ ∃ X : Rectangle k n, (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model57 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch minimum-maximum LatinRound.minimum"
+  else throwError "unexpected shape minimum-maximum"
+-- minimum-range
+def Model58 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {k n : ℕ}, 0 < n → k ≥ n → ∃ M : Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((M.pos i x).val:ℚ) - (M.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3) = (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ 0 ≤ (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ ∀ X : Rectangle k n, (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model58 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch minimum-range LatinRound.minimum"
+  else throwError "unexpected shape minimum-range"
+-- minimum-subsequence-pow
+def Model59 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^255 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum_subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model59 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch minimum-subsequence-pow LatinRound.minimum_subsequence"
+  else throwError "unexpected shape minimum-subsequence-pow"
+-- minimum-subsequence-step
+def Model60 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j ≥ k (j+1) ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum_subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model60 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch minimum-subsequence-step LatinRound.minimum_subsequence"
+  else throwError "unexpected shape minimum-subsequence-step"
+-- minimum-subsequence-floor
+def Model61 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ ⌈a*(s j:ℝ)⌉₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum_subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model61 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch minimum-subsequence-floor LatinRound.minimum_subsequence"
+  else throwError "unexpected shape minimum-subsequence-floor"
+-- minimum-subsequence-terminal
+def Model62 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 1) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.minimum_subsequence | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model62 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch minimum-subsequence-terminal LatinRound.minimum_subsequence"
+  else throwError "unexpected shape minimum-subsequence-terminal"
+-- bounds-cost
+def Model63 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → let z := (1/3)*max ((6/Real.pi^2)-a) 0; (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z) ∧ (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.bounds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model63 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch bounds-cost LatinRound.bounds"
+  else throwError "unexpected shape bounds-cost"
+-- bounds-range
+def Model64 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≥ a → a < 1 → let z := (2/3)*max ((6/Real.pi^2)-a) 0; (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z) ∧ (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.bounds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model64 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch bounds-range LatinRound.bounds"
+  else throwError "unexpected shape bounds-range"
+-- bounds-positive
+def Model65 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → let z := (2/3)*max ((6/Real.pi^2)-a) 0; (0 < (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z) ∧ (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.bounds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model65 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch bounds-positive LatinRound.bounds"
+  else throwError "unexpected shape bounds-positive"
+-- vanishing-strict
+def Model66 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.vanishing | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model66 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch vanishing-strict LatinRound.vanishing"
+  else throwError "unexpected shape vanishing-strict"
+-- vanishing-both
+def Model67 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∨ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.vanishing | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model67 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch vanishing-both LatinRound.vanishing"
+  else throwError "unexpected shape vanishing-both"
+-- vanishing-limit
+def Model68 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (limsup (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.vanishing | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model68 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch vanishing-limit LatinRound.vanishing"
+  else throwError "unexpected shape vanishing-limit"
+-- vanishing-same
+def Model69 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.vanishing | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model69 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch vanishing-same LatinRound.vanishing"
+  else throwError "unexpected shape vanishing-same"
+-- vanishing-cube
+def Model70 : Prop := (
+open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^2)) atTop) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRound.vanishing | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model70 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  if ref.value.hasMVar || ref.value.hasFVar || ref.value.hasLooseBVars then throwError "not closed"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch vanishing-cube LatinRound.vanishing"
+  else throwError "unexpected shape vanishing-cube"

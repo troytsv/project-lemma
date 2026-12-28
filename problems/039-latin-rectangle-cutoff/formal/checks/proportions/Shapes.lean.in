@@ -1,0 +1,210 @@
+import Lean
+import JointRays
+set_option warningAsError true
+open Lean in
+def expandTransfer (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinBridge.OrderedInput,``LatinPhase.Copies,``LatinPhase.Stable,``LatinRay.SubsetInput,``LatinRectangle.center,``LatinRectangle.distance,``LatinRectangle.imbalance,``LatinSelect.cutoff,``LatinSelect.score].contains n)
+-- cutoff-rational-ray
+def Model0 : Prop := (
+∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →
+    ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k*v = n*u ∧
+    (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,
+    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rational_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model0 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match cutoff-rational-ray LatinCutoff.rational_ray"
+  else throwError "unexpected shape cutoff-rational-ray"
+-- cutoff-ordered-subsets
+def Model1 : Prop := (
+open LatinPhase in ∀ m : ℕ, ∀ [NeZero m], 2 ≤ m →
+     ∀ S : Finset (H m), ∀ [Nonempty ↥S], B m < S.card → Stable Neg.neg S → LatinBridge.OrderedInput ↥S m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.ordered_subsets | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model1 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match cutoff-ordered-subsets LatinCutoff.ordered_subsets"
+  else throwError "unexpected shape cutoff-ordered-subsets"
+-- cutoff-fixed-ray
+def Model2 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C < m^2 ∧ B m * v = C * u ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.fixed_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model2 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match cutoff-fixed-ray LatinCutoff.fixed_ray"
+  else throwError "unexpected shape cutoff-fixed-ray"
+-- cutoff-rounded
+def Model3 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∃ C : ℕ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2); ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ ∨ k = ⌈(u : ℝ)/v*n⌉₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rounded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model3 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match cutoff-rounded LatinCutoff.rounded"
+  else throwError "unexpected shape cutoff-rounded"
+-- cutoff-rational-ray-altered
+def Model4 : Prop := (
+∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →
+    ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k*u = n*v ∧
+    (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,
+    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rational_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model4 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch cutoff-rational-ray-altered LatinCutoff.rational_ray"
+  else throwError "unexpected shape cutoff-rational-ray-altered"
+-- subsets-drop-sign
+def Model5 : Prop := (
+open LatinPhase in ∀ m : ℕ, ∀ [NeZero m], 2 ≤ m →
+     ∀ S : Finset (H m), ∀ [Nonempty ↥S], B m < S.card → LatinBridge.OrderedInput ↥S m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.ordered_subsets | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model5 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subsets-drop-sign LatinCutoff.ordered_subsets"
+  else throwError "unexpected shape subsets-drop-sign"
+-- fixed-ray-challenge-0
+def Model6 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C < m^2 ∧ B m * v = C * u ∧ ∃ P : ℕ, ∀ ε : ℝ, 0 < ε → ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.fixed_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model6 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fixed-ray-challenge-0 LatinCutoff.fixed_ray"
+  else throwError "unexpected shape fixed-ray-challenge-0"
+-- fixed-ray-challenge-1
+def Model7 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C ≤ m^2 ∧ B m * v = C * u ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.fixed_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model7 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fixed-ray-challenge-1 LatinCutoff.fixed_ray"
+  else throwError "unexpected shape fixed-ray-challenge-1"
+-- fixed-ray-challenge-2
+def Model8 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C < m^2 ∧ B m * u = C * v ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.fixed_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model8 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fixed-ray-challenge-2 LatinCutoff.fixed_ray"
+  else throwError "unexpected shape fixed-ray-challenge-2"
+-- rational-ray-challenge-1
+def Model9 : Prop := (
+∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →
+    ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ n ∧ 2 ≤ k ∧ k < n ∧ k*v = n*u ∧
+    (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,
+    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rational_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model9 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rational-ray-challenge-1 LatinCutoff.rational_ray"
+  else throwError "unexpected shape rational-ray-challenge-1"
+-- rational-ray-challenge-2
+def Model10 : Prop := (
+∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →
+    ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k*v = n*u ∧
+    (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,
+    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^2 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rational_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model10 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rational-ray-challenge-2 LatinCutoff.rational_ray"
+  else throwError "unexpected shape rational-ray-challenge-2"
+-- rounded-challenge-0
+def Model11 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∃ C : ℕ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2) + 1; ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ ∨ k = ⌈(u : ℝ)/v*n⌉₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rounded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model11 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rounded-challenge-0 LatinCutoff.rounded"
+  else throwError "unexpected shape rounded-challenge-0"
+-- rounded-challenge-1
+def Model12 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∃ C : ℕ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2); ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rounded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model12 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rounded-challenge-1 LatinCutoff.rounded"
+  else throwError "unexpected shape rounded-challenge-1"
+-- rounded-challenge-2
+def Model13 : Prop := (
+open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ ε : ℝ, 0 < ε → ∃ C : ℕ, 0 < C ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2); ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ ∨ k = ⌈(u : ℝ)/v*n⌉₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+ |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rounded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model13 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rounded-challenge-2 LatinCutoff.rounded"
+  else throwError "unexpected shape rounded-challenge-2"

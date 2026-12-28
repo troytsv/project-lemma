@@ -1,0 +1,19 @@
+import LatinRefSlack
+namespace RefProbe
+def Proposed : Prop := (open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 3*B m = 2*Fintype.card E → 0 < Fintype.card E → 4*rate m E (1+1/8) = 4-1)
+def Changed : Prop := (open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 3*B m = 2*Fintype.card E → 0 < Fintype.card E → 4*rate m E (1+1/7) = 4-1)
+
+theorem accepted : Proposed := @LatinRef.two_thirds
+theorem bThree : LatinPhase.B 3 = 8 := by decide
+theorem value : 4 * LatinRef.rate 3 (Fin 12) (1+1/7) = 64/21 := by
+  norm_num [LatinRef.rate, bThree]
+theorem refused : ¬ Changed.{0} := by
+  intro h
+  have e := h (m:=3) (Fin 12) (by norm_num [bThree]) (by norm_num)
+  rw [value] at e
+  norm_num at e
+#print axioms accepted
+#print axioms bThree
+#print axioms value
+#print axioms refused
+end RefProbe

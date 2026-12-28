@@ -1,0 +1,1057 @@
+import Lean
+import FinitePhase
+
+set_option warningAsError true
+-- beta-grid-0
+def LemmaPublicationGateExpected0 : Prop := (
+  open LatinPhase in ∀ {h : ℕ}, 0 ≤ h → ∀ x : ℝ, (∑ j ∈ Finset.range h, beta (x+(j:ℝ)/h)) = beta (h*x)/h
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.beta_grid
+    | throwError "LatinPhase.beta_grid must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinPhase.beta_grid does not have the independently specified proposition"
+-- beta-grid-1
+def LemmaPublicationGateExpected1 : Prop := (
+  open LatinPhase in ∀ {h : ℕ}, 0 < h → ∀ x : ℝ, (∑ j ∈ Finset.range h, beta (x+(j:ℝ)/h)) = beta x/h
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.beta_grid
+    | throwError "LatinPhase.beta_grid must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinPhase.beta_grid does not have the independently specified proposition"
+-- fold-identity-0
+def LemmaPublicationGateExpected2 : Prop := (
+  open LatinPhase in ∀ t v : ℝ, |(2 * min (Int.fract (t)) (1 - Int.fract (t))) - (2 * min (Int.fract (v)) (1 - Int.fract (v)))| = 1/3 + 2*(Int.fract (t-v) ^ 2 - Int.fract (t-v) + 1/6) - 2*(Int.fract (t+v) ^ 2 - Int.fract (t+v) + 1/6) + (Int.fract (2*t) ^ 2 - Int.fract (2*t) + 1/6) + (Int.fract (2*v) ^ 2 - Int.fract (2*v) + 1/6)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.fold_identity
+    | throwError "LatinPhase.fold_identity must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinPhase.fold_identity does not have the independently specified proposition"
+-- ell-folded-0
+def LemmaPublicationGateExpected3 : Prop := (
+  open LatinPhase in ∀ t : ℝ, (folded t)^2 - folded t + 1/2 = 1/3 + beta t
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ell_folded
+    | throwError "LatinPhase.ell_folded must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinPhase.ell_folded does not have the independently specified proposition"
+-- card-l-0
+def LemmaPublicationGateExpected4 : Prop := (
+  open LatinPhase in ∀ (m : ℕ) [NeZero m], ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+        (fun b => Nat.gcd (Nat.gcd b.1.val b.1.val) m = 1)).card = B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.card_L
+    | throwError "LatinPhase.card_L must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinPhase.card_L does not have the independently specified proposition"
+-- whole-residues-1
+def LemmaPublicationGateExpected5 : Prop := (
+  open LatinPhase in ∀ (m : ℕ) [NeZero m] (a c : ℕ),
+           (∑ b : ZMod m × ZMod m, beta (theta b (res m (a,c)))) =
+              ((Nat.gcd (Nat.gcd a c) m : ℕ):ℝ)^2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.whole_residues
+    | throwError "LatinPhase.whole_residues must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinPhase.whole_residues does not have the independently specified proposition"
+-- primitive-grid-0
+def LemmaPublicationGateExpected6 : Prop := (
+  open LatinPhase in ∀ (a c m : ℕ), 0 < m →
+          (∑ b ∈ prim m, beta (((a*b.1 + c*b.2 : ℕ):ℝ) / m)) =
+            if m ∣ a then (B m:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_grid
+    | throwError "LatinPhase.primitive_grid must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinPhase.primitive_grid does not have the independently specified proposition"
+-- primitive-mean-0
+def LemmaPublicationGateExpected7 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : ZMod m × ZMod m), (∑ b ∈ ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+        (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m ≥ 1)), (Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) ^ 2 - Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) + 1/6)) / (B m:ℝ) = if a = 0 then (1:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_mean
+    | throwError "LatinPhase.primitive_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinPhase.primitive_mean does not have the independently specified proposition"
+-- primitive-mean-1
+def LemmaPublicationGateExpected8 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : ZMod m × ZMod m), (∑ b ∈ ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+        (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m = 1)), (Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) ^ 2 - Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) + 1/6)) / (B m:ℝ) = if a ≠ 0 then (1:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_mean
+    | throwError "LatinPhase.primitive_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinPhase.primitive_mean does not have the independently specified proposition"
+-- primitive-mean-2
+def LemmaPublicationGateExpected9 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : ZMod m × ZMod m), (∑ b ∈ ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+        (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m = 1)), (Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) ^ 2 - Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) + 1/6)) / (B m:ℝ) = if a = 0 then (1:ℝ)/12 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_mean
+    | throwError "LatinPhase.primitive_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected9)) do
+    throwError "LatinPhase.primitive_mean does not have the independently specified proposition"
+-- k-mean-0
+def LemmaPublicationGateExpected10 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (a c : H m), (∑ b ∈ L m,
+          (ell (folded (theta b a)) + ell (folded (theta b c)) - 1/3 -
+          |folded (theta b a) - folded (theta b c)|)) / B m = ((if a = c then (1:ℝ) else 0) + (if a = c then (1:ℝ) else 0)) / 3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.K_mean
+    | throwError "LatinPhase.K_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected10)) do
+    throwError "LatinPhase.K_mean does not have the independently specified proposition"
+-- k-mean-1
+def LemmaPublicationGateExpected11 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (a c : H m), (∑ b ∈ L m,
+          (ell (folded (theta b a)) + ell (folded (theta b c)) - 1/3 -
+          |folded (theta b a) - folded (theta b c)|)) / B m = ((if a = c then (1:ℝ) else 0) - (if a = -c then (1:ℝ) else 0)) / 3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.K_mean
+    | throwError "LatinPhase.K_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected11)) do
+    throwError "LatinPhase.K_mean does not have the independently specified proposition"
+-- self-opposite-mean-0
+def LemmaPublicationGateExpected12 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : H m), a = -a → rowMean m (fun b => K b a a) = 1/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.self_opposite_mean
+    | throwError "LatinPhase.self_opposite_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected12)) do
+    throwError "LatinPhase.self_opposite_mean does not have the independently specified proposition"
+-- self-opposite-mean-1
+def LemmaPublicationGateExpected13 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : H m), a ≠ -a → rowMean m (fun b => K b a a) = 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.self_opposite_mean
+    | throwError "LatinPhase.self_opposite_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected13)) do
+    throwError "LatinPhase.self_opposite_mean does not have the independently specified proposition"
+-- line-exact-0
+def LemmaPublicationGateExpected14 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 →  r ≠ -1 → ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s (r*s))/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel (p*x) (p*y) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact
+    | throwError "LatinPhase.line_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected14)) do
+    throwError "LatinPhase.line_exact does not have the independently specified proposition"
+-- line-exact-1
+def LemmaPublicationGateExpected15 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 →  ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s (r*s))/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel (p*x) (p*y) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact
+    | throwError "LatinPhase.line_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected15)) do
+    throwError "LatinPhase.line_exact does not have the independently specified proposition"
+-- line-exact-3
+def LemmaPublicationGateExpected16 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s (r*s))/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel x y / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact
+    | throwError "LatinPhase.line_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected16)) do
+    throwError "LatinPhase.line_exact does not have the independently specified proposition"
+-- same-base-exact-0
+def LemmaPublicationGateExpected17 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+        width p ^ 2 * (lineMean (1 : ZMod p) (raw x y) - squareMean (p := p) (raw x y)) =
+          p * kernel x y - kernel (p*x) (p*y) / p +
+            2 * width p * (beta (p*(x-y))/p - p*beta (x+y))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.same_base_exact
+    | throwError "LatinPhase.same_base_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected17)) do
+    throwError "LatinPhase.same_base_exact does not have the independently specified proposition"
+-- same-base-exact-1
+def LemmaPublicationGateExpected18 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+        width p ^ 2 * (lineMean (1 : ZMod p) (raw x y) - squareMean (p := p) (raw x y)) =
+          p * kernel x y - kernel (p*x) (p*y) / p +
+            0 * width p * (beta (p*(x-y))/p - p*beta (x-y))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.same_base_exact
+    | throwError "LatinPhase.same_base_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected18)) do
+    throwError "LatinPhase.same_base_exact does not have the independently specified proposition"
+-- line-error-0
+def LemmaPublicationGateExpected19 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ,
+        |(width p)^2 * (lineMean r (raw x y) - squareMean (p := p) (raw x y) -
+          kernel x y / width p)| ≤ 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_error
+    | throwError "LatinPhase.line_error must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected19)) do
+    throwError "LatinPhase.line_error does not have the independently specified proposition"
+-- regular-error-0
+def LemmaPublicationGateExpected20 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ,
+        |(width p)^2 * (lineMean r (raw x y) - 1/3 -
+          (1/3 + |folded x - folded y|) / width p)| ≤ 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_error
+    | throwError "LatinPhase.regular_error must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected20)) do
+    throwError "LatinPhase.regular_error does not have the independently specified proposition"
+-- square-error-0
+def LemmaPublicationGateExpected21 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+        |(width p)^2 * (squareMean (p := p) (raw x y) - 1/3 +
+          (ell (folded x) + ell (folded y) - 1/3) / width p)| ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.square_error
+    | throwError "LatinPhase.square_error must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected21)) do
+    throwError "LatinPhase.square_error does not have the independently specified proposition"
+-- class-diagonal-error-0
+def LemmaPublicationGateExpected22 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {a c : H m}, 
+        |width p * (rawLine (1 : ZMod p) a c - 1/3)| ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.class_diagonal_error
+    | throwError "LatinPhase.class_diagonal_error must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected22)) do
+    throwError "LatinPhase.class_diagonal_error does not have the independently specified proposition"
+-- regular-class-exact-0
+def LemmaPublicationGateExpected23 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ a c : H m,
+        (width p)^2 * (rawLine r a c - rawSquare p a c) =
+          p * indicator a c - indicator (times p a) c / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_class_exact
+    | throwError "LatinPhase.regular_class_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected23)) do
+    throwError "LatinPhase.regular_class_exact does not have the independently specified proposition"
+-- regular-class-exact-1
+def LemmaPublicationGateExpected24 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {r : ZMod p},  r ≠ 1 → r ≠ -1 → ∀ a c : H m,
+        (width p)^2 * (rawLine r a c - rawSquare p a c) =
+          p * indicator a c - indicator (times p a) (times p c) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_class_exact
+    | throwError "LatinPhase.regular_class_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected24)) do
+    throwError "LatinPhase.regular_class_exact does not have the independently specified proposition"
+-- diagonal-class-exact-0
+def LemmaPublicationGateExpected25 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] , 5 ≤ p → ∀ a c : H m,
+        (width p)^2 * (rawLine (1:ZMod p) a c - rawSquare p a c) =
+          p*indicator a c - indicator (times p a) (times p c) / p +
+          2*width p * (delta (times p a) (times p c) / 6 / p - p*(delta a (-c) / 6))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.diagonal_class_exact
+    | throwError "LatinPhase.diagonal_class_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected25)) do
+    throwError "LatinPhase.diagonal_class_exact does not have the independently specified proposition"
+-- transversal-ratio-0
+def LemmaPublicationGateExpected26 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} {T : Finset (ZMod p)} {x y : ZMod p} [Fact (Nat.Prime p)], Transversal T → x ∈ T → y ∈ T →  y/x ≠ 0 ∧ y/x ≠ 1 ∧ y/x ≠ -1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Transversal.ratio
+    | throwError "LatinPhase.Transversal.ratio must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected26)) do
+    throwError "LatinPhase.Transversal.ratio does not have the independently specified proposition"
+-- transversal-ratio-1
+def LemmaPublicationGateExpected27 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} {T : Finset (ZMod p)} {x y : ZMod p} [Fact (Nat.Prime p)], Transversal T → x ∈ T → y ≠ 0 → x ≠ y → y/x ≠ 0 ∧ y/x ≠ 1 ∧ y/x ≠ -1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Transversal.ratio
+    | throwError "LatinPhase.Transversal.ratio must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected27)) do
+    throwError "LatinPhase.Transversal.ratio does not have the independently specified proposition"
+-- ratio-count-0
+def LemmaPublicationGateExpected28 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, 5 ≤ p → Transversal T → x ∈ T →
+          2 * ((T).image (fun y => y/x)).card = (regular p).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_count
+    | throwError "LatinPhase.ratio_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected28)) do
+    throwError "LatinPhase.ratio_count does not have the independently specified proposition"
+-- ratio-count-1
+def LemmaPublicationGateExpected29 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, 5 ≤ p → Transversal T → x ∈ T →
+          3 * ((T.erase x).image (fun y => y/x)).card = (regular p).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_count
+    | throwError "LatinPhase.ratio_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected29)) do
+    throwError "LatinPhase.ratio_count does not have the independently specified proposition"
+-- physical-to-line-0
+def LemmaPublicationGateExpected30 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, Transversal T → x ∈ T →
+          ∀ (y : ZMod p) (D : H m → ZMod p → ZMod p → ℝ),
+          (∀ b ∈ L m, ∀ s t, D (-b) (-s) t = D b s t) →
+          (∑ q ∈ (L m ×ˢ T), D q.1 (q.2*x) (q.2*y)) / (L m ×ˢ T).card =
+          (∑ b ∈ L m, lineMean (y/x) (D b))/B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.physical_to_line
+    | throwError "LatinPhase.physical_to_line must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected30)) do
+    throwError "LatinPhase.physical_to_line does not have the independently specified proposition"
+-- physical-to-line-1
+def LemmaPublicationGateExpected31 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, Transversal T → x ∈ T →
+          ∀ (y : ZMod p) (D : H m → ZMod p → ZMod p → ℝ),
+          (∀ b ∈ L m, ∀ s t, D (-b) (-s) (-t) = D b s t) →
+          (∑ q ∈ (L m ×ˢ T), D q.1 (q.2*x) (q.2*x)) / (L m ×ˢ T).card =
+          (∑ b ∈ L m, lineMean (y/x) (D b))/B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.physical_to_line
+    | throwError "LatinPhase.physical_to_line must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected31)) do
+    throwError "LatinPhase.physical_to_line does not have the independently specified proposition"
+-- distinct-scores-0
+def LemmaPublicationGateExpected32 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T →  ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → (∑ q ∈ rows m T,
+        |folded (arg (q.2*u.2)+theta q.1 u.1) - folded (arg (q.2*v.2)+theta q.1 v.1)|) /
+          (rows m T).card - rawSquare p u.1 v.1 =
+            ((p:ℝ)+1) / (p * width p) * indicator u.1 v.1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.distinct_scores
+    | throwError "LatinPhase.distinct_scores must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected32)) do
+    throwError "LatinPhase.distinct_scores does not have the independently specified proposition"
+-- distinct-scores-1
+def LemmaPublicationGateExpected33 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T →  (∑ q ∈ rows m T,
+        |folded (arg (q.2*u.2)+theta q.1 u.1) - folded (arg (q.2*v.2)+theta q.1 v.1)|) /
+          (rows m T).card - rawSquare p u.1 v.1 =
+            ((p:ℝ)+1) / (p * width p) * indicator u.1 v.1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.distinct_scores
+    | throwError "LatinPhase.distinct_scores must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected33)) do
+    throwError "LatinPhase.distinct_scores does not have the independently specified proposition"
+-- distinct-scores-2
+def LemmaPublicationGateExpected34 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → (∑ q ∈ rows m T,
+        |folded (arg (q.2*u.2)+theta q.1 u.1) - folded (arg (q.2*v.2)+theta q.1 v.1)|) /
+          (rows m T).card - rawSquare p u.1 v.1 =
+            ((p:ℝ)-1) / (p * width p) * indicator u.1 v.1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.distinct_scores
+    | throwError "LatinPhase.distinct_scores must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected34)) do
+    throwError "LatinPhase.distinct_scores does not have the independently specified proposition"
+-- projection-gram-0
+def LemmaPublicationGateExpected35 : Prop := (
+  open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+         ∀ a c,
+        (∑ i, projection τ a i * projection τ c i) = projection τ a c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_gram
+    | throwError "LatinPhase.projection_gram must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected35 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected35 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.projection_gram does not have the independently specified proposition"
+-- projection-gram-1
+def LemmaPublicationGateExpected36 : Prop := (
+  open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+        Function.Involutive τ → ∀ a c,
+        (∑ i, projection τ a i * projection τ a i) = projection τ a c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_gram
+    | throwError "LatinPhase.projection_gram must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected36 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected36 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.projection_gram does not have the independently specified proposition"
+-- projection-apply-0
+def LemmaPublicationGateExpected37 : Prop := (
+  open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+        Function.Involutive τ → ∀ (f : E → ℝ) (a : E),
+        (∑ c, projection τ a c * f c) =
+        (f a + f a)/2 - (∑ i, f i)/(Fintype.card E:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_apply
+    | throwError "LatinPhase.projection_apply must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected37 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected37 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.projection_apply does not have the independently specified proposition"
+-- full-cancellation-0
+def LemmaPublicationGateExpected38 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a c : H m,
+          1/3 + ((∑ b ∈ L m, K b a c)/B m) / width p -
+            2*((delta a c + delta a c)/2 - 1/(Fintype.card (H m):ℝ))/(3*width p) =
+          (((symbols (H m) T).card:ℝ)+1)/(3*(symbols (H m) T).card)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_cancellation
+    | throwError "LatinPhase.full_cancellation must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected38)) do
+    throwError "LatinPhase.full_cancellation does not have the independently specified proposition"
+-- full-cancellation-1
+def LemmaPublicationGateExpected39 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a c : H m,
+          1/3 + ((∑ b ∈ L m, K b a c)/B m) / width p -
+            2*((delta a c + delta a (-c))/2 - 1/(Fintype.card (H m):ℝ))/(3*width p) =
+          (((symbols (H m) T).card:ℝ)+0)/(3*(symbols (H m) T).card)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_cancellation
+    | throwError "LatinPhase.full_cancellation must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected39)) do
+    throwError "LatinPhase.full_cancellation does not have the independently specified proposition"
+-- full-self-opposite-0
+def LemmaPublicationGateExpected40 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a : H m, a = -a →
+        1/3 + (1/3)/width p - 2*(1-1/(m:ℝ)^2)/(3*width p) =
+          target (symbols (H m) T).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_self_opposite
+    | throwError "LatinPhase.full_self_opposite must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected40)) do
+    throwError "LatinPhase.full_self_opposite does not have the independently specified proposition"
+-- finite-full-remainder-0
+def LemmaPublicationGateExpected41 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T →  ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → 1/3 + (basicMean T u v - rawSquare p u.1 v.1) -
+          2*projection Neg.neg u.1 v.1/(3*width p) =
+          target (symbols (H m) T).card + indicator u.1 v.1/(p*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_full_remainder
+    | throwError "LatinPhase.finite_full_remainder must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected41)) do
+    throwError "LatinPhase.finite_full_remainder does not have the independently specified proposition"
+-- finite-full-remainder-1
+def LemmaPublicationGateExpected42 : Prop := (
+  open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → 1/3 + (basicMean T u v - rawSquare p u.1 v.1) -
+          2*projection Neg.neg u.1 v.1/(3*width p) =
+          target (symbols (H m) T).card - indicator u.1 v.1/(p*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_full_remainder
+    | throwError "LatinPhase.finite_full_remainder must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected42)) do
+    throwError "LatinPhase.finite_full_remainder does not have the independently specified proposition"
+-- cancellation-with-defect-0
+def LemmaPublicationGateExpected43 : Prop := (
+  open LatinPhase in ∀ {E : Type*} [DecidableEq E] {m p : ℕ}
+        [Fintype E] [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)},
+        Transversal T → ∀ (τ : E → E) (z : E → H m) (a c : E),
+          1/3 + rowMean m (fun b => K b (z a) (z c)) / width p -
+            2*projection τ a c/(3*width p) = target (symbols E T).card +
+            (delta (z a) (z c) + delta (z a) (-z c) - delta a c - delta (z a) (z (τ c))) / (3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.cancellation_with_defect
+    | throwError "LatinPhase.cancellation_with_defect must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected43 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected43 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.cancellation_with_defect does not have the independently specified proposition"
+-- cancellation-with-defect-1
+def LemmaPublicationGateExpected44 : Prop := (
+  open LatinPhase in ∀ {E : Type*} [DecidableEq E] {m p : ℕ}
+        [Fintype E] [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)},
+        Transversal T → ∀ (τ : E → E) (z : E → H m) (a c : E),
+          1/3 + rowMean m (fun b => K b (z a) (z c)) / width p -
+            2*projection τ a c/(3*width p) = target (symbols E T).card +
+            (delta (z a) (z c) + delta (z a) (z c) - delta a c - delta a (τ c)) / (3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.cancellation_with_defect
+    | throwError "LatinPhase.cancellation_with_defect must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected44 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected44 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.cancellation_with_defect does not have the independently specified proposition"
+-- phase-subset-0
+def LemmaPublicationGateExpected45 : Prop := (
+  open LatinPhase in ∀ (m : ℕ) [NeZero m] (n : ℕ), n ≤ m^2 + 1 →
+        ∃ A : Finset (H m), A.card = n ∧ (∀ a, -a ∈ A ↔ a ∈ A)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.phase_subset
+    | throwError "LatinPhase.phase_subset must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected45)) do
+    throwError "LatinPhase.phase_subset does not have the independently specified proposition"
+-- ratio-selector-0
+def LemmaPublicationGateExpected46 : Prop := (
+  open LatinPhase in ∀ {m p u v : ℕ} [NeZero m] [Fact (Nat.Prime p)],
+        5 ≤ p → 0 < u → u < v → u ∣ m → B m * v < m^2 * u →
+          ∃ (S : Finset (H m)) (T : Finset (ZMod p)), Stable Neg.neg S ∧ Transversal T ∧
+          B m < S.card ∧ S.card < m^2 ∧ 0 < (rows m T).card ∧
+          (rows m T).card * v = (symbols (↥S) T).card * u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_selector
+    | throwError "LatinPhase.ratio_selector must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected46)) do
+    throwError "LatinPhase.ratio_selector does not have the independently specified proposition"
+-- ratio-selector-1
+def LemmaPublicationGateExpected47 : Prop := (
+  open LatinPhase in ∀ {m p u v : ℕ} [NeZero m] [Fact (Nat.Prime p)],
+        5 ≤ p → 0 < u → u < v → u^2 ∣ m → B m * v < m^2 * v →
+          ∃ (S : Finset (H m)) (T : Finset (ZMod p)), Stable Neg.neg S ∧ Transversal T ∧
+          B m < S.card ∧ S.card < m^2 ∧ 0 < (rows m T).card ∧
+          (rows m T).card * v = (symbols (↥S) T).card * u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_selector
+    | throwError "LatinPhase.ratio_selector must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected47)) do
+    throwError "LatinPhase.ratio_selector does not have the independently specified proposition"
+-- ratio-selector-2
+def LemmaPublicationGateExpected48 : Prop := (
+  open LatinPhase in ∀ {m p u v : ℕ} [NeZero m] [Fact (Nat.Prime p)],
+        5 ≤ p → 0 < u → u < v → u^2 ∣ m → B m * v < m^2 * u →
+          ∃ (S : Finset (H m)) (T : Finset (ZMod p)), Stable Neg.neg S ∧ Transversal T ∧
+          B m < S.card ∧ S.card < m^2 ∧ 0 < (rows m T).card ∧
+          (rows m T).card * v = (symbols (↥S) T).card * v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_selector
+    | throwError "LatinPhase.ratio_selector must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected48)) do
+    throwError "LatinPhase.ratio_selector does not have the independently specified proposition"
+-- square-divides-0
+def LemmaPublicationGateExpected49 : Prop := (
+  open LatinPhase in ∀ {m u : ℕ}, 0 < m → u ∣ m → u ∣ B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.square_divides
+    | throwError "LatinPhase.square_divides must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected49)) do
+    throwError "LatinPhase.square_divides does not have the independently specified proposition"
+-- subset-cancellation-0
+def LemmaPublicationGateExpected50 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)}
+        {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T →
+        ∀ (hs : Stable Neg.neg S) (a c : ↥S),
+        1/3 + rowMean m (fun b => K b a.val c.val)/width p -
+        2*projection (within hs) a c/(3*width p) = target (symbols (H m) T).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_cancellation
+    | throwError "LatinPhase.subset_cancellation must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected50)) do
+    throwError "LatinPhase.subset_cancellation does not have the independently specified proposition"
+-- copy-cancellation-0
+def LemmaPublicationGateExpected51 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} {S : Finset (H m)} [NeZero m]
+        {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T →
+        ∀ (hs : Stable Neg.neg S) (a c : Copies S),
+        1/3 + rowMean m (fun b => K b (forgetCopy S a) (forgetCopy S c)) / width p -
+          2*projection (copyNeg hs) a c/(3*width p) = target (symbols (Copies S) T).card -
+          mismatch (copyNeg hs) (forgetCopy S) a c/(3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.copy_cancellation
+    | throwError "LatinPhase.copy_cancellation must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected51)) do
+    throwError "LatinPhase.copy_cancellation does not have the independently specified proposition"
+-- collision-count-0
+def LemmaPublicationGateExpected52 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (S : Finset (H m)),
+        ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+          q.1 = q.2 ∧ forgetCopy S q.1 = forgetCopy S q.2).card = 2*S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.collision_count
+    | throwError "LatinPhase.collision_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected52)) do
+    throwError "LatinPhase.collision_count does not have the independently specified proposition"
+-- collision-count-1
+def LemmaPublicationGateExpected53 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] (S : Finset (H m)),
+        ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+          q.1 ≠ q.2 ∧ forgetCopy S q.1 = forgetCopy S q.2).card = S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.collision_count
+    | throwError "LatinPhase.collision_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected53)) do
+    throwError "LatinPhase.collision_count does not have the independently specified proposition"
+-- affected-count-0
+def LemmaPublicationGateExpected54 : Prop := (
+  open LatinPhase in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)} (hs : Stable Neg.neg S),
+        ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+          mismatch (copyNeg hs) (forgetCopy S) q.1 q.2 ≠ 0).card = 4*S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.affected_count
+    | throwError "LatinPhase.affected_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected54)) do
+    throwError "LatinPhase.affected_count does not have the independently specified proposition"
+-- compatible-half-pool-0
+def LemmaPublicationGateExpected55 : Prop := (
+  open LatinPhase in ∀ {E : Type*} {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+        {τ : E → E} {z : E → H m} {g : E → ℝ → ℝ} {T : Finset (ZMod p)} {j : ZMod p} [Fintype E],
+        Compatible τ z g → Transversal T →  ∀ (b : H m) (f : ℝ → ℝ),
+        2 * (∑ a ∈ symbols E T, f (g a.1 (folded (arg (j*a.2) + theta b (z a.1))))) =
+            ∑ a : E, ∑ s ∈ LatinPhase.star p, f (g a (folded (arg s + theta b (z a))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Compatible.half_pool
+    | throwError "LatinPhase.Compatible.half_pool must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected55 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected55 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.Compatible.half_pool does not have the independently specified proposition"
+-- compatible-half-pool-1
+def LemmaPublicationGateExpected56 : Prop := (
+  open LatinPhase in ∀ {E : Type*} {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+        {τ : E → E} {z : E → H m} {g : E → ℝ → ℝ} {T : Finset (ZMod p)} {j : ZMod p} [Fintype E],
+        Function.Involutive τ → Transversal T → j ∈ T → ∀ (b : H m) (f : ℝ → ℝ),
+        2 * (∑ a ∈ symbols E T, f (g a.1 (folded (arg (j*a.2) + theta b (z a.1))))) =
+            ∑ a : E, ∑ s ∈ LatinPhase.star p, f (g a (folded (arg s + theta b (z a))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Compatible.half_pool
+    | throwError "LatinPhase.Compatible.half_pool must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected56 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected56 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.Compatible.half_pool does not have the independently specified proposition"
+-- compatible-half-pool-2
+def LemmaPublicationGateExpected57 : Prop := (
+  open LatinPhase in ∀ {E : Type*} {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+        {τ : E → E} {z : E → H m} {g : E → ℝ → ℝ} {T : Finset (ZMod p)} {j : ZMod p} [Fintype E],
+        Compatible τ z g → Transversal T → j ∈ T → ∀ (b : H m) (f : ℝ → ℝ),
+        3 * (∑ a ∈ symbols E T, f (g a.1 (folded (arg (j*a.2) + theta b (z a.1))))) =
+            ∑ a : E, ∑ s ∈ LatinPhase.star p, f (g a (folded (arg s + theta b (z a))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Compatible.half_pool
+    | throwError "LatinPhase.Compatible.half_pool must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected57 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected57 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.Compatible.half_pool does not have the independently specified proposition"
+-- credit-uniform-0
+def LemmaPublicationGateExpected58 : Prop := (
+  open LatinPhase in ∀ {U : Type*} (A : Finset U) (f : U → ℝ) (i : U), i ∈ A →
+        (∑ j ∈ A, if f j < f i then (1:ℝ) else if f j = f i then 0 else 0) / A.card =
+        (∑ r ∈ Finset.range (tieCount A f i),
+          (((priorCount A f i + r : ℕ):ℝ) + 1/2) / A.card) / tieCount A f i
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.credit_uniform
+    | throwError "LatinPhase.credit_uniform must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected58 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected58 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.credit_uniform does not have the independently specified proposition"
+-- credit-uniform-1
+def LemmaPublicationGateExpected59 : Prop := (
+  open LatinPhase in ∀ {U : Type*} (A : Finset U) (f : U → ℝ) (i : U), i ∈ A →
+        (∑ j ∈ A, if f j ≤ f i then (1:ℝ) else if f j = f i then 1/2 else 0) / A.card =
+        (∑ r ∈ Finset.range (tieCount A f i),
+          (((priorCount A f i + r : ℕ):ℝ) + 1/2) / A.card) / tieCount A f i
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.credit_uniform
+    | throwError "LatinPhase.credit_uniform must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected59 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected59 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.credit_uniform does not have the independently specified proposition"
+-- literal-mid-0
+def LemmaPublicationGateExpected60 : Prop := (
+  open LatinPhase in ∀ {E : Type*} [Fintype E] {m p : ℕ} (T : Finset (ZMod p)) (z : E → H m)
+        (g : E → ℝ → ℝ) (q : H m × ZMod p) (u : E × ZMod p), u ∈ symbols E T →
+        rowMid T z g q u =
+        (∑ r ∈ Finset.range (tieCount (symbols E T) (rowKey z g q) u),
+          (((priorCount (symbols E T) (rowKey z g q) u + r : ℕ):ℝ) + 0) /
+            (symbols E T).card) / tieCount (symbols E T) (rowKey z g q) u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.literal_mid
+    | throwError "LatinPhase.literal_mid must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected60 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected60 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.literal_mid does not have the independently specified proposition"
+-- observation-eq-0
+def LemmaPublicationGateExpected61 : Prop := (
+  open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+        [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E}, Transversal T → (∀ i, Compatible τ z (g i)) →
+        ∀ (a c : E) (x y : ZMod p),
+        (∑ q ∈ rows m T, ∑ i, ∑ j, μ.w i * μ.w j * |rowMid T z (g i) q (a,x) - rowMid T z (g j) q (c,y)|) /
+            (rows m T).card =
+        rowDataMean m T (fun q => ∑ i, μ.w i *
+          |mid z (g i) q.1 a (q.2*x) - mid z (g i) q.1 c (q.2*y)|)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_eq
+    | throwError "LatinPhase.observation_eq must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected61 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected61 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.observation_eq does not have the independently specified proposition"
+-- observation-exact-0
+def LemmaPublicationGateExpected62 : Prop := (
+  open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+        [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+        ∀ (a c : E) (y : ZMod p), observation μ z g T (a,x) (c,y) -
+          (target (symbols E T).card + mismatch τ z a c / (3*width p)) =
+        calibrationError τ a c (mixture (p := p) μ z g a c) +
+          variation (mixture μ z g a c) (z a) (z c) (y/x) - biasError (z a) (z c) (y/x)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_exact
+    | throwError "LatinPhase.observation_exact must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected62 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected62 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.observation_exact does not have the independently specified proposition"
+-- observation-exact-1
+def LemmaPublicationGateExpected63 : Prop := (
+  open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+        [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], Transversal T →  (∀ i, Compatible τ z (g i)) →
+        ∀ (a c : E) (y : ZMod p), observation μ z g T (a,x) (c,y) -
+          (target (symbols E T).card + mismatch τ z a c / (3*width p)) =
+        calibrationError τ a c (mixture (p := p) μ z g a c) +
+          variation (mixture μ z g a c) (z a) (z c) (y/x) + biasError (z a) (z c) (y/x)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_exact
+    | throwError "LatinPhase.observation_exact must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected63 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected63 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.observation_exact does not have the independently specified proposition"
+-- observation-sum-0
+def LemmaPublicationGateExpected64 : Prop := (
+  open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+        [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], 5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+        ∀ (a c : E) {e : ℝ},
+         (∑ r ∈ regular p, |variation (mixture μ z g a c) (z a) (z c) r|) ≤ (regular p).card * e →
+         (∑ y ∈ T, |observation μ z g T (a,x) (c,y) -
+            (target (symbols E T).card + mismatch τ z a c / (3*width p))|) ≤
+            (T.erase x).card * (|calibrationError τ a c (mixture (p := p) μ z g a c)| +
+              2*e + 1/(width p)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_sum
+    | throwError "LatinPhase.observation_sum must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected64 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected64 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.observation_sum does not have the independently specified proposition"
+-- observation-sum-1
+def LemmaPublicationGateExpected65 : Prop := (
+  open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+        [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], 5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+        ∀ (a c : E) {e : ℝ},
+         (∑ r ∈ regular p, |variation (mixture μ z g a c) (z a) (z c) r|) ≤ (regular p).card * e →
+         (∑ y ∈ T.erase x, |observation μ z g T (a,x) (c,y) -
+            (target (symbols E T).card + mismatch τ z a c / (3*width p))|) ≤
+            (T.erase x).card * (|calibrationError τ a c (mixture (p := p) μ z g a c)| +
+              e + 1/(width p)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_sum
+    | throwError "LatinPhase.observation_sum must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected65 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected65 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.observation_sum does not have the independently specified proposition"
+-- full-observation-0
+def LemmaPublicationGateExpected66 : Prop := (
+  open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I),
+        5 ≤ p → Transversal T →  ∀ γ : I → H m → ℝ → ℝ,
+        (∀ i, Compatible Neg.neg id (γ i)) → ∀ {u v : H m × ZMod p},
+        u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v →
+         observation μ id γ T u v - target (symbols (H m) T).card =
+          calibrationError Neg.neg u.1 v.1 (mixture (p := p) μ id γ u.1 v.1) +
+          variation (mixture μ id γ u.1 v.1) u.1 v.1 (v.2/u.2) +
+          indicator u.1 v.1 / (p * width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_observation
+    | throwError "LatinPhase.full_observation must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected66 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected66 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.full_observation does not have the independently specified proposition"
+-- full-observation-1
+def LemmaPublicationGateExpected67 : Prop := (
+  open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I),
+        5 ≤ p → Transversal T → p.Coprime m → ∀ γ : I → H m → ℝ → ℝ,
+        (∀ i, Compatible Neg.neg id (γ i)) → ∀ {u v : H m × ZMod p},
+        u ∈ symbols (H m) T → v ∈ symbols (H m) T → 
+         observation μ id γ T u v - target (symbols (H m) T).card =
+          calibrationError Neg.neg u.1 v.1 (mixture (p := p) μ id γ u.1 v.1) +
+          variation (mixture μ id γ u.1 v.1) u.1 v.1 (v.2/u.2) +
+          indicator u.1 v.1 / (p * width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_observation
+    | throwError "LatinPhase.full_observation must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected67 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected67 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.full_observation does not have the independently specified proposition"
+-- exceptional-bound-0
+def LemmaPublicationGateExpected68 : Prop := (
+  open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+        [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E] (μ : Law I),
+        5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) → ∀ {e : ℝ},
+        CloseRanks p z g e → ∀ {a c : E}, 
+         |observation μ z g T (a,x) (c,x) - target (symbols E T).card| ≤
+            2*e + 2/width p + 1/(3*((symbols E T).card:ℝ)) + collision z a c/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.exceptional_bound
+    | throwError "LatinPhase.exceptional_bound must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected68 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected68 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.exceptional_bound does not have the independently specified proposition"
+-- exceptional-bound-1
+def LemmaPublicationGateExpected69 : Prop := (
+  open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+        [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E] (μ : Law I),
+        5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) → ∀ {e : ℝ},
+         ∀ {a c : E}, a ≠ c →
+         |observation μ z g T (a,x) (c,x) - target (symbols E T).card| ≤
+            2*e + 2/width p + 1/(3*((symbols E T).card:ℝ)) + collision z a c/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.exceptional_bound
+    | throwError "LatinPhase.exceptional_bound must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected69 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected69 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.exceptional_bound does not have the independently specified proposition"
+-- subset-bill-0
+def LemmaPublicationGateExpected70 : Prop := (
+  open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+        {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S), S.Nonempty →
+        ∀ {γ : I → ↥S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+        Estimates p (within hs) Subtype.val μ γ ρ u u →
+        midBill μ Subtype.val γ T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (↥S) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_bill
+    | throwError "LatinPhase.subset_bill must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected70 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected70 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.subset_bill does not have the independently specified proposition"
+-- subset-bill-1
+def LemmaPublicationGateExpected71 : Prop := (
+  open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+        {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S), S.Nonempty →
+        ∀ {γ : I → ↥S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+        Estimates p (within hs) Subtype.val μ γ ρ u v →
+        midBill μ Subtype.val γ T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (↥S) T).card ρ u u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_bill
+    | throwError "LatinPhase.subset_bill must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected71 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected71 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.subset_bill does not have the independently specified proposition"
+-- full-bill-0
+def LemmaPublicationGateExpected72 : Prop := (
+  open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+        {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {γ : I → H m → ℝ → ℝ}, 5 ≤ p → Transversal T →
+        Estimates p Neg.neg (id : H m → H m) μ γ ρ u v →
+        ((rows m T).card:ℝ)/2 * (∑ a ∈ symbols (H m) T, ∑ c ∈ symbols (H m) T,
+          if a ≠ c then (0:ℝ) else |observation μ id γ T a c - target (symbols (H m) T).card|) /
+          ((symbols (H m) T).card:ℝ)^2 ≤ ((rows m T).card:ℝ)/2 *
+          (u + 2*v + 1/(width p)^2 + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_bill
+    | throwError "LatinPhase.full_bill must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected72 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected72 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.full_bill does not have the independently specified proposition"
+-- full-bill-2
+def LemmaPublicationGateExpected73 : Prop := (
+  open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+        {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {γ : I → H m → ℝ → ℝ}, 5 ≤ p → Transversal T →
+        
+        ((rows m T).card:ℝ)/2 * (∑ a ∈ symbols (H m) T, ∑ c ∈ symbols (H m) T,
+          if a = c then (0:ℝ) else |observation μ id γ T a c - target (symbols (H m) T).card|) /
+          ((symbols (H m) T).card:ℝ)^2 ≤ ((rows m T).card:ℝ)/2 *
+          (u + 2*v + 1/(width p)^2 + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_bill
+    | throwError "LatinPhase.full_bill must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected73 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected73 (info.levelParams.map Lean.Level.param))) do
+    throwError "LatinPhase.full_bill does not have the independently specified proposition"
+-- finite-phase-0
+def LemmaPublicationGateExpected74 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 2 ≤ p →
+        ∃ T : Finset (ZMod p), Transversal T ∧
+          ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+          (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+            2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+          (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+            (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+            p*indicator a c - indicator (times p a) (times p c)/p) ∧
+          ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+          Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+          midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+            allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase
+    | throwError "LatinPhase.finite_phase must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected74)) do
+    throwError "LatinPhase.finite_phase does not have the independently specified proposition"
+-- finite-phase-1
+def LemmaPublicationGateExpected75 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+        ∃ T : Finset (ZMod p), 
+          ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+          (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+            2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+          (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+            (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+            p*indicator a c - indicator (times p a) (times p c)/p) ∧
+          ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+          Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+          midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+            allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase
+    | throwError "LatinPhase.finite_phase must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected75)) do
+    throwError "LatinPhase.finite_phase does not have the independently specified proposition"
+-- finite-phase-2
+def LemmaPublicationGateExpected76 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+        ∃ T : Finset (ZMod p), Transversal T ∧
+          ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+          (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+            2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+          (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, 
+            (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+            p*indicator a c - indicator (times p a) (times p c)/p) ∧
+          ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+          Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+          midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+            allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase
+    | throwError "LatinPhase.finite_phase must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected76)) do
+    throwError "LatinPhase.finite_phase does not have the independently specified proposition"
+-- finite-phase-3
+def LemmaPublicationGateExpected77 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+        ∃ T : Finset (ZMod p), Transversal T ∧
+          ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+          (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+            2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+          (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+            (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+            p*indicator a c - indicator (times p a) c/p) ∧
+          ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+          Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+          midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+            allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase
+    | throwError "LatinPhase.finite_phase must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected77)) do
+    throwError "LatinPhase.finite_phase does not have the independently specified proposition"
+-- finite-phase-4
+def LemmaPublicationGateExpected78 : Prop := (
+  open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+        ∃ T : Finset (ZMod p), Transversal T ∧
+          ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+          (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+            2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+          (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+            (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+            p*indicator a c - indicator (times p a) (times p c)/p) ∧
+          ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+          
+          midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+            allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase
+    | throwError "LatinPhase.finite_phase must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected78)) do
+    throwError "LatinPhase.finite_phase does not have the independently specified proposition"
+-- genuine-six-0
+def LemmaPublicationGateExpected79 : Prop := (
+  open LatinPhase in B 6 = 24 ∧ rowMean 6 (fun b => beta (theta b ((2,0) : H 6))) = 0 ∧
+          (∑ b : H 6, beta (theta b (res 6 (2,0)))) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.genuine_six
+    | throwError "LatinPhase.genuine_six must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected79)) do
+    throwError "LatinPhase.genuine_six does not have the independently specified proposition"
+-- repeated-prime-failure-0
+def LemmaPublicationGateExpected80 : Prop := (
+  open LatinPhase in let : Fact (Nat.Prime 5) := ⟨by decide⟩; let a : H 25 := (5,0);
+          indicator a 0 = 0 ∧ basicMean pair5 (a,1) (0,2) - rawSquare 5 a 0 = 1/120 ∧
+            basicMean pair5 (a,1) (0,1) - rawSquare 5 a 0 = 1/120
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.repeated_prime_failure
+    | throwError "LatinPhase.repeated_prime_failure must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected80)) do
+    throwError "LatinPhase.repeated_prime_failure does not have the independently specified proposition"
+-- repeated-prime-failure-1
+def LemmaPublicationGateExpected81 : Prop := (
+  open LatinPhase in let : Fact (Nat.Prime 5) := ⟨by decide⟩; let a : H 25 := (5,0);
+          indicator a 0 = 0 ∧ basicMean pair5 (a,1) (0,2) - rawSquare 5 a 0 = 0 ∧
+            basicMean pair5 (a,1) (0,1) - rawSquare 5 a 0 = 1/120
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.repeated_prime_failure
+    | throwError "LatinPhase.repeated_prime_failure must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected81)) do
+    throwError "LatinPhase.repeated_prime_failure does not have the independently specified proposition"

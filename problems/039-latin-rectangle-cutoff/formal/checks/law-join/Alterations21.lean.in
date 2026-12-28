@@ -1,0 +1,80 @@
+import LatinLawTests
+
+open Finset LatinPhase LatinCalibration LatinLaw
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- center-at-zero
+def Alter21 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] (η : ℝ), 0 < η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+    ∀ τ : E → E, Function.Involutive τ → ∀ z : E → LatinPhase.H m, (∀ a, z (τ a) = -z a) →
+    ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      ∀ T : Finset (ZMod p), LatinPhase.Transversal T →
+      |LatinLaw.Literal.actual μ z (LatinCalibration.maps p τ) T - 0| < η)
+example : Alter21 :=
+  @LatinLaw.Checks.limit_read
+
+-- single-transversal
+def Alter22 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] (η : ℝ), 0 < η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+    ∀ τ : E → E, Function.Involutive τ → ∀ z : E → LatinPhase.H m, (∀ a, z (τ a) = -z a) →
+    ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      ∃ T : Finset (ZMod p), LatinPhase.Transversal T →
+      |LatinLaw.Literal.actual μ z (LatinCalibration.maps p τ) T - LatinLaw.aliasPrice z| < η)
+example : Alter22 :=
+  @LatinLaw.Checks.limit_read
+
+-- allow-zero-eta
+def Alter23 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] (η : ℝ), 0 ≤ η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+    ∀ τ : E → E, Function.Involutive τ → ∀ z : E → LatinPhase.H m, (∀ a, z (τ a) = -z a) →
+    ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      ∀ T : Finset (ZMod p), LatinPhase.Transversal T →
+      |LatinLaw.Literal.actual μ z (LatinCalibration.maps p τ) T - LatinLaw.aliasPrice z| < η)
+example : Alter23 :=
+  @LatinLaw.Checks.limit_read
+
+-- opposite-negation
+def Alter24 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] (η : ℝ), 0 < η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+    ∀ τ : E → E, Function.Involutive τ → ∀ z : E → LatinPhase.H m, (∀ a, z (τ a) = z a) →
+    ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      ∀ T : Finset (ZMod p), LatinPhase.Transversal T →
+      |LatinLaw.Literal.actual μ z (LatinCalibration.maps p τ) T - LatinLaw.aliasPrice z| < η)
+example : Alter24 :=
+  @LatinLaw.Checks.limit_read
+
+-- mesh-factor-two
+def Alter25 : Prop := (
+  ∀ (p : ℕ) [Fact p.Prime], LatinCalibration.eps p = 2 * LatinDisc.epsilon p)
+example : Alter25 :=
+  @LatinLaw.eps_eq
+
+-- rate-sign
+def Alter26 : Prop := (
+  ∀ (p : ℕ) [Fact p.Prime] {K : ℝ}, 1 ≤ K → 0 > LatinDisc.rate p K)
+example : Alter26 :=
+  @LatinLaw.rate_nonneg
+
+-- ordinary-price
+def Alter27 : Prop := (
+  ∀ {m : ℕ} [NeZero m] (S : Finset (LatinPhase.H m)), LatinLaw.aliasPrice (LatinPhase.forgetCopy S) =
+  1 * (LatinPhase.B m:ℝ) * S.card / (3 * ((m:ℝ)^2 + S.card)^2))
+example : Alter27 :=
+  @LatinLaw.copy_price
+
+-- lose-copy-classes
+def Alter28 : Prop := (
+  ∀ {m : ℕ} [NeZero m] {S : Finset (LatinPhase.H m)}
+  (hs : LatinPhase.Stable Neg.neg S) {η : ℝ}, 0 < η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+    ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧
+      ∀ T : Finset (ZMod p), LatinPhase.Transversal T →
+      |LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T -
+        2 * (LatinPhase.B m:ℝ) * S.card / (3 * ((m:ℝ)^2)^2)| < η)
+example : Alter28 :=
+  @LatinLaw.copies

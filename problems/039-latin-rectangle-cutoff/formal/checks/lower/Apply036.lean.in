@@ -1,0 +1,78 @@
+import PhysicalControl
+set_option warningAsError true
+set_option maxHeartbeats 150000
+-- uniform-cubic
+def LatinProbe_uniform_cubic : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+example : LatinProbe_uniform_cubic := @LatinFloor.uniform_cubic
+-- cubic-constants
+def LatinProbe_cubic_constants : Prop := (
+∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+example : LatinProbe_cubic_constants := @LatinFloor.cubic_constants
+-- floor-boundary
+def LatinProbe_floor_boundary : Prop := (
+∀ n : ℕ, 24 ≤ n → 2 ≤ ⌊(6 / Real.pi^2)*n⌋₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^2/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+example : LatinProbe_floor_boundary := @LatinFloor.floor_boundary
+-- endpoint-bound
+def LatinProbe_endpoint_bound : Prop := (
+∀ {k n : ℕ}, 0 < k → 24 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^2/96 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+example : LatinProbe_endpoint_bound := @LatinFloor.endpoint_bound
+-- finite-lower
+def LatinProbe_finite_lower : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+example : LatinProbe_finite_lower := @LatinFloor.finite_lower
+-- every-row
+def LatinProbe_every_row : Prop := (
+∀ {n : ℕ}, 2 ≤ n → ∀ p r : Equiv.Perm (Fin n), (n:ℝ)/4 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) r
+)
+example : LatinProbe_every_row := @LatinFloor.every_row
+-- uniform-cubic-8
+def LatinProbe_uniform_cubic_8 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^2 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+example : LatinProbe_uniform_cubic_8 := @LatinFloor.uniform_cubic
+-- uniform-cubic-9
+def LatinProbe_uniform_cubic_9 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^4 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+example : LatinProbe_uniform_cubic_9 := @LatinFloor.uniform_cubic
+-- cubic-constants-3
+def LatinProbe_cubic_constants_3 : Prop := (
+∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^53*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+example : LatinProbe_cubic_constants_3 := @LatinFloor.cubic_constants
+-- floor-boundary-2
+def LatinProbe_floor_boundary_2 : Prop := (
+∀ n : ℕ, 24 ≤ n → 2 ≤ ⌊(6 / Real.pi^2)*n⌋₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^3/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+example : LatinProbe_floor_boundary_2 := @LatinFloor.floor_boundary
+-- endpoint-bound-1
+def LatinProbe_endpoint_bound_1 : Prop := (
+∀ {k n : ℕ}, 0 < k → 24 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^2/48 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+example : LatinProbe_endpoint_bound_1 := @LatinFloor.endpoint_bound
+-- finite-lower-2
+def LatinProbe_finite_lower_2 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/6 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+example : LatinProbe_finite_lower_2 := @LatinFloor.finite_lower
+-- finite-lower-6
+def LatinProbe_finite_lower_6 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)-1)/3| else 0) : ℚ) : ℝ)
+)
+example : LatinProbe_finite_lower_6 := @LatinFloor.finite_lower
+-- finite-lower-7
+def LatinProbe_finite_lower_7 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/2| else 0) : ℚ) : ℝ)
+)
+example : LatinProbe_finite_lower_7 := @LatinFloor.finite_lower
+-- every-row-0
+def LatinProbe_every_row_0 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → ∀ p r : Equiv.Perm (Fin n), (n:ℝ)/2 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) r
+)
+example : LatinProbe_every_row_0 := @LatinFloor.every_row

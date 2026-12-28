@@ -1,0 +1,852 @@
+import Lean
+import LatinRefSlack
+import LatinRefFive
+set_option warningAsError true
+open Lean in
+def expandReference (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinRef.Ordered,``LatinRef.reference,``LatinRef.expected,``LatinRef.rate,``LatinRef.slope,``LatinRef.pad,``LatinRef.baseF,``LatinRef.baseG,``LatinRef.clip,``LatinRef.fiveHits,``LatinPhase.rowKey,``LatinPhase.key,``LatinPhase.priorCount,``LatinPhase.tieCount,``LatinCalibration.hit,``LatinGrid.Layout,``LatinGrid.Rows,``LatinGrid.window,``LatinGrid.width,``LatinRepair.count,``LatinRepair.Good,``LatinRepair.cost].contains n)
+-- realized-window
+def Model0 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model0 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match realized-window LatinRef.realized_window"
+  else throwError "unexpected shape realized-window"
+-- realized-repair
+def Model1 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_repair | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model1 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match realized-repair LatinRef.realized_repair"
+  else throwError "unexpected shape realized-repair"
+-- pairrows
+def Model2 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 2 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2*x))) = ∑ b ∈ L m, ∑ j ∈ LatinPhase.star p, f (score (theta b a) j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.pairRows | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model2 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match pairrows LatinRef.pairRows"
+  else throwError "unexpected shape pairrows"
+-- exterior
+def Model3 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {x : ZMod p} {F g : ℝ → ℝ} {v : ℝ}, (v < 0 ∨ 1 ≤ v) → ∀ a : H m, Quantile F g → ∀ T : Finset (ZMod p), (∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) = ((rows m T).card : ℝ) * F (max 0 (min v 1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.exterior | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model3 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match exterior LatinRef.exterior"
+  else throwError "unexpected shape exterior"
+-- reference-count
+def Model4 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → x ∈ T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 2 * (B m : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.reference_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model4 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match reference-count LatinRef.reference_count"
+  else throwError "unexpected shape reference-count"
+-- edge
+def Model5 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ (x : Fin n) (u : ℝ), |(∑ i : Fin k, if (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2)) ≤ u then (1 : ℝ) else 0) - (k:ℝ) * F (c x).val.1 (max 0 (min (u/n) 1))| ≤ 2*(B m:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.edge | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model5 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match edge LatinRef.edge"
+  else throwError "unexpected shape edge"
+-- window
+def Model6 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (LatinGrid.window P x a b : ℝ) ≤ (((B m:ℝ)/(Fintype.card E:ℝ))*A)*((b:ℝ)-a) + 4*(B m:ℝ) + 2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model6 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match window LatinRef.window"
+  else throwError "unexpected shape window"
+-- repaired
+def Model7 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n q s t : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → (q:ℝ)*(((B m:ℝ)/(Fintype.card E:ℝ))*A) ≤ q-1 → 3*(4*(B m:ℝ)+2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.repaired | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model7 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match repaired LatinRef.repaired"
+  else throwError "unexpected shape repaired"
+-- rank-bounds
+def Model8 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {U : Type*} {n : ℕ} (S : Finset U) (f : U → ℝ) (e : Fin n ≃ ↥S) (P : Equiv.Perm (Fin n)), (∀ i j, f (e i).val < f (e j).val → P i < P j) → ∀ x : Fin n, (S.filter (fun a => f a < f (e x).val)).card ≤ (P x).val ∧ (P x).val < (S.filter (fun a => f a < f (e x).val)).card + (S.filter (fun a => f a = f (e x).val)).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.rank_bounds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model8 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match rank-bounds LatinRef.rank_bounds"
+  else throwError "unexpected shape rank-bounds"
+-- observed-tie
+def Model9 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} , Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, (∀ a, Quantile (F a) (g a)) → ∀ u : E × ZMod p, (tieCount (symbols E T) (rowKey z g (b,j)) u : ℝ) ≤ Fintype.card E
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.observed_tie | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model9 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match observed-tie LatinRef.observed_tie"
+  else throwError "unexpected shape observed-tie"
+-- observed-rank
+def Model10 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} [Nonempty E], Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, Balanced F g → ∀ (c : Fin n ≃ ↥(symbols E T)) (P : Equiv.Perm (Fin n)), (∀ x y, rowKey z g (b,j) (c x).val < rowKey z g (b,j) (c y).val → P x < P y) → ∀ x, |((P x).val:ℝ) + 1/2 - (n:ℝ)*rowKey z g (b,j) (c x).val| ≤ 3*(Fintype.card E:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.observed_rank | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model10 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match observed-rank LatinRef.observed_rank"
+  else throwError "unexpected shape observed-rank"
+-- move-key
+def Model11 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] {τ : E → E} {p : ℕ} {N : ℝ} [Nonempty E] [Fact p.Prime], Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ (i : E × Bool) (a : E) (u : ℝ), 0 ≤ u → u ≤ 1 → |choice p f N i a u - quant (fun t => t + eps p * f.G a t) u| ≤ 64*N/LatinPhase.width p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.move_key | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model11 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match move-key LatinRef.move_key"
+  else throwError "unexpected shape move-key"
+-- has-order
+def Model12 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} , ∀ (z : E → H m) (G : Fin k → E → ℝ → ℝ) (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), ∃ P : Fin k → Equiv.Perm (Fin n), ∀ i x y, rowKey z (G i) (r i).val (c x).val < rowKey z (G i) (r i).val (c y).val → P i x < P i y
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.has_order | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model12 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match has-order LatinRef.has_order"
+  else throwError "unexpected shape has-order"
+-- sorted-near
+def Model13 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} [DecidableEq E] [Nonempty E] [Fact p.Prime] {τ : E → E} {N : ℝ}, Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => choice p f N (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p f) r c i x| ≤ (Fintype.card E:ℝ)*(3+32*N)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.sorted_near | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model13 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match sorted-near LatinRef.sorted_near"
+  else throwError "unexpected shape sorted-near"
+-- realized-near
+def Model14 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} , ∀ ht : Function.Involutive τ, cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p (standard ht)) r c i x| ≤ (Fintype.card E:ℝ)*(3+32*marginN E)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_near | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model14 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match realized-near LatinRef.realized_near"
+  else throwError "unexpected shape realized-near"
+-- repair-with-margin
+def Model15 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {p m q : ℕ} [Fact p.Prime] {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {k n s t : ℕ} [NeZero m] {T : Finset (ZMod p)} , Function.Involutive τ → cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ {η : ℝ}, 0 ≤ η → lipK E ^ 2 ≤ η^2 * LatinPhase.width p → (q:ℝ)*((B m:ℝ)/(Fintype.card E:ℝ)*(1+η)) ≤ q-1 → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.repair_with_margin | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model15 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match repair-with-margin LatinRef.repair_with_margin"
+  else throwError "unexpected shape repair-with-margin"
+-- fixed-room
+def Model16 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], B m < Fintype.card E → let C := (Fintype.card E:ℝ) ; 2 ≤ 2 * Fintype.card E ∧ 0 < 1/(2*C) ∧ 2*C * rate m E (1+1/(2*C)) ≤ 2*C-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.fixed_room | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model16 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match fixed-room LatinRef.fixed_room"
+  else throwError "unexpected shape fixed-room"
+-- two-thirds
+def Model17 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 3*B m = 2*Fintype.card E → 0 < Fintype.card E → 4*rate m E (1+1/8) = 4-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.two_thirds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model17 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match two-thirds LatinRef.two_thirds"
+  else throwError "unexpected shape two-thirds"
+-- space-room
+def Model18 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m q : ℕ} (E : Type*) [Fintype E] {s : ℕ}, B m < Fintype.card E → Fintype.card E ^ 2 ≤ 45*q*s → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.space_room | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model18 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match space-room LatinRef.space_room"
+  else throwError "unexpected shape space-room"
+-- saturated
+def Model19 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 0 < B m → Fintype.card E = B m + 1 → ∀ {y : ℝ}, 0 < y → (Fintype.card E:ℝ)-1 < (Fintype.card E:ℝ)*rate m E (1+y)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.saturated | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model19 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match saturated LatinRef.saturated"
+  else throwError "unexpected shape saturated"
+-- five-transversal
+def Model20 : Prop := (
+open LatinRef LatinPhase LatinCalibration in Transversal ({1,2} : Finset (ZMod 5))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.five_transversal | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model20 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match five-transversal LatinRef.five_transversal"
+  else throwError "unexpected shape five-transversal"
+-- five-counts
+def Model21 : Prop := (
+open LatinRef LatinPhase LatinCalibration in (({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 0 ∧ (({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 2 ∧ ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 2 ∧ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.five_counts | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model21 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match five-counts LatinRef.five_counts"
+  else throwError "unexpected shape five-counts"
+-- five-halving-fails
+def Model22 : Prop := (
+open LatinRef LatinPhase LatinCalibration in 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card ≠ ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card ∧ 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ≠ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ∧ 2*((({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card) = ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.five_halving_fails | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model22 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match five-halving-fails LatinRef.five_halving_fails"
+  else throwError "unexpected shape five-halving-fails"
+-- eighth-slack
+def Model23 : Prop := (
+open LatinRef LatinPhase LatinCalibration in (7:ℝ)-1 < 7*(1-1/8) ∧ (8:ℝ)*(1-1/8) = 8-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.eighth_slack | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model23 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match eighth-slack LatinRef.eighth_slack"
+  else throwError "unexpected shape eighth-slack"
+-- window-strict-lower
+def Model24 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a < (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model24 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch window-strict-lower LatinRef.realized_window"
+  else throwError "unexpected shape window-strict-lower"
+-- window-closed-upper
+def Model25 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val ≤ b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model25 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch window-closed-upper LatinRef.realized_window"
+  else throwError "unexpected shape window-closed-upper"
+-- window-decreasing-slope
+def Model26 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 - LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 - LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model26 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch window-decreasing-slope LatinRef.realized_window"
+  else throwError "unexpected shape window-decreasing-slope"
+-- window-require-strict-on-ties
+def Model27 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), u ≠ v → LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) ≤ LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model27 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch window-require-strict-on-ties LatinRef.realized_window"
+  else throwError "unexpected shape window-require-strict-on-ties"
+-- window-forget-row-residue
+def Model28 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model28 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch window-forget-row-residue LatinRef.realized_window"
+  else throwError "unexpected shape window-forget-row-residue"
+-- repair-drop-sign-symmetry
+def Model29 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_repair | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model29 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repair-drop-sign-symmetry LatinRef.realized_repair"
+  else throwError "unexpected shape repair-drop-sign-symmetry"
+-- repair-inverse-density
+def Model30 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((Fintype.card E : ℝ) / (LatinPhase.B m : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_repair | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model30 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repair-inverse-density LatinRef.realized_repair"
+  else throwError "unexpected shape repair-inverse-density"
+-- repair-reversed-capacity
+def Model31 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≥ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_repair | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model31 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repair-reversed-capacity LatinRef.realized_repair"
+  else throwError "unexpected shape repair-reversed-capacity"
+-- repair-half-displacement
+def Model32 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_repair | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model32 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repair-half-displacement LatinRef.realized_repair"
+  else throwError "unexpected shape repair-half-displacement"
+-- repair-decoupled-variance
+def Model33 : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_repair | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model33 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repair-decoupled-variance LatinRef.realized_repair"
+  else throwError "unexpected shape repair-decoupled-variance"
+-- complete-no-factor
+def Model34 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 1 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2*x))) = ∑ b ∈ L m, ∑ j ∈ LatinPhase.star p, f (score (theta b a) j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.pairRows | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model34 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch complete-no-factor LatinRef.pairRows"
+  else throwError "unexpected shape complete-no-factor"
+-- complete-plus-instead-of-product
+def Model35 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 2 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2+x))) = ∑ b ∈ L m, ∑ j ∈ LatinPhase.star p, f (score (theta b a) j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.pairRows | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model35 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch complete-plus-instead-of-product LatinRef.pairRows"
+  else throwError "unexpected shape complete-plus-instead-of-product"
+-- wrong-field
+def Model36 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 2 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2*x))) = ∑ b ∈ L m, ∑ j ∈ T, f (score (theta b a) j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.pairRows | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model36 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch wrong-field LatinRef.pairRows"
+  else throwError "unexpected shape wrong-field"
+-- zero-exterior
+def Model37 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {x : ZMod p} {F g : ℝ → ℝ} {v : ℝ}, (v ≤ 0 ∨ 1 ≤ v) → ∀ a : H m, Quantile F g → ∀ T : Finset (ZMod p), (∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) = ((rows m T).card : ℝ) * F (max 0 (min v 1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.exterior | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model37 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch zero-exterior LatinRef.exterior"
+  else throwError "unexpected shape zero-exterior"
+-- strict-hit-upper
+def Model38 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {x : ZMod p} {F g : ℝ → ℝ} {v : ℝ}, (v < 0 ∨ 1 ≤ v) → ∀ a : H m, Quantile F g → ∀ T : Finset (ZMod p), (∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) < v then (1:ℝ) else 0) = ((rows m T).card : ℝ) * F (max 0 (min v 1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.exterior | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model38 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch strict-hit-upper LatinRef.exterior"
+  else throwError "unexpected shape strict-hit-upper"
+-- single-field
+def Model39 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → x ∈ T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 1 * (B m : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.reference_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model39 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch single-field LatinRef.reference_count"
+  else throwError "unexpected shape single-field"
+-- clipped-empirical
+def Model40 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → x ∈ T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ max 0 (min v 1) then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 2 * (B m : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.reference_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model40 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch clipped-empirical LatinRef.reference_count"
+  else throwError "unexpected shape clipped-empirical"
+-- omit-representative-membership
+def Model41 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 2 * (B m : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.reference_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model41 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch omit-representative-membership LatinRef.reference_count"
+  else throwError "unexpected shape omit-representative-membership"
+-- count-row-scale
+def Model42 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ (x : Fin n) (u : ℝ), |(∑ i : Fin k, if (k:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2)) ≤ u then (1 : ℝ) else 0) - (k:ℝ) * F (c x).val.1 (max 0 (min (u/n) 1))| ≤ 2*(B m:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.edge | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model42 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch count-row-scale LatinRef.edge"
+  else throwError "unexpected shape count-row-scale"
+-- normalize-by-height
+def Model43 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ (x : Fin n) (u : ℝ), |(∑ i : Fin k, if (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2)) ≤ u then (1 : ℝ) else 0) - (k:ℝ) * F (c x).val.1 (max 0 (min (u/k) 1))| ≤ 2*(B m:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.edge | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model43 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch normalize-by-height LatinRef.edge"
+  else throwError "unexpected shape normalize-by-height"
+-- drop-one-cut
+def Model44 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (LatinGrid.window P x a b : ℝ) ≤ (((B m:ℝ)/(Fintype.card E:ℝ))*A)*((b:ℝ)-a) + 2*(B m:ℝ) + 2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model44 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch drop-one-cut LatinRef.window"
+  else throwError "unexpected shape drop-one-cut"
+-- lose-centers
+def Model45 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 0 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (LatinGrid.window P x a b : ℝ) ≤ (((B m:ℝ)/(Fintype.card E:ℝ))*A)*((b:ℝ)-a) + 4*(B m:ℝ) + 2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.window | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model45 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch lose-centers LatinRef.window"
+  else throwError "unexpected shape lose-centers"
+-- pay-one-buffer
+def Model46 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n q s t : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → (q:ℝ)*(((B m:ℝ)/(Fintype.card E:ℝ))*A) ≤ q-1 → 1*(4*(B m:ℝ)+2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.repaired | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model46 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch pay-one-buffer LatinRef.repaired"
+  else throwError "unexpected shape pay-one-buffer"
+-- forget-log
+def Model47 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n q s t : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → (q:ℝ)*(((B m:ℝ)/(Fintype.card E:ℝ))*A) ≤ q-1 → 3*(4*(B m:ℝ)+2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.repaired | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model47 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch forget-log LatinRef.repaired"
+  else throwError "unexpected shape forget-log"
+-- tie-off-by-one
+def Model48 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {U : Type*} {n : ℕ} (S : Finset U) (f : U → ℝ) (e : Fin n ≃ ↥S) (P : Equiv.Perm (Fin n)), (∀ i j, f (e i).val < f (e j).val → P i < P j) → ∀ x : Fin n, (S.filter (fun a => f a < f (e x).val)).card ≤ (P x).val ∧ (P x).val ≤ (S.filter (fun a => f a < f (e x).val)).card + (S.filter (fun a => f a = f (e x).val)).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.rank_bounds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model48 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch tie-off-by-one LatinRef.rank_bounds"
+  else throwError "unexpected shape tie-off-by-one"
+-- half-pool-again
+def Model49 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} , Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, (∀ a, Quantile (F a) (g a)) → ∀ u : E × ZMod p, (tieCount (symbols E T) (rowKey z g (b,j)) u : ℝ) ≤ (Fintype.card E:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.observed_tie | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model49 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch half-pool-again LatinRef.observed_tie"
+  else throwError "unexpected shape half-pool-again"
+-- drop-center
+def Model50 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} [Nonempty E], Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, (∀ a, Quantile (F a) (g a)) → ∀ (c : Fin n ≃ ↥(symbols E T)) (P : Equiv.Perm (Fin n)), (∀ x y, rowKey z g (b,j) (c x).val < rowKey z g (b,j) (c y).val → P x < P y) → ∀ x, |((P x).val:ℝ) + 1/2 - (n:ℝ)*rowKey z g (b,j) (c x).val| ≤ 3*(Fintype.card E:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.observed_rank | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model50 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch drop-center LatinRef.observed_rank"
+  else throwError "unexpected shape drop-center"
+-- forget-inverse-expansion
+def Model51 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] {τ : E → E} {p : ℕ} {N : ℝ} [Nonempty E] [Fact p.Prime], Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ (i : E × Bool) (a : E) (u : ℝ), 0 ≤ u → u ≤ 1 → |choice p f N i a u - quant (fun t => t + eps p * f.G a t) u| ≤ 32*N/LatinPhase.width p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.move_key | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model51 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch forget-inverse-expansion LatinRef.move_key"
+  else throwError "unexpected shape forget-inverse-expansion"
+-- reverse-order
+def Model52 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} , ∀ (z : E → H m) (G : Fin k → E → ℝ → ℝ) (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), ∃ P : Fin k → Equiv.Perm (Fin n), ∀ i x y, rowKey z (G i) (r i).val (c x).val < rowKey z (G i) (r i).val (c y).val → P i y < P i x
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.has_order | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model52 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch reverse-order LatinRef.has_order"
+  else throwError "unexpected shape reverse-order"
+-- drop-tie-allowance
+def Model53 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} [DecidableEq E] [Nonempty E] [Fact p.Prime] {τ : E → E} {N : ℝ}, Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => choice p f N (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p f) r c i x| ≤ (Fintype.card E:ℝ)*(0+32*N)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.sorted_near | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model53 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch drop-tie-allowance LatinRef.sorted_near"
+  else throwError "unexpected shape drop-tie-allowance"
+-- drop-required-cutoff
+def Model54 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} , ∀ ht : Function.Involutive τ, ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p (standard ht)) r c i x| ≤ (Fintype.card E:ℝ)*(3+32*marginN E)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.realized_near | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model54 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch drop-required-cutoff LatinRef.realized_near"
+  else throwError "unexpected shape drop-required-cutoff"
+-- gap-wrong-direction
+def Model55 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {p m q : ℕ} [Fact p.Prime] {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {k n s t : ℕ} [NeZero m] {T : Finset (ZMod p)} , Function.Involutive τ → cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ {η : ℝ}, 0 ≤ η → lipK E ^ 2 ≤ η^2 * LatinPhase.width p → (q:ℝ)*((B m:ℝ)/(Fintype.card E:ℝ)*(1-η)) ≤ q-1 → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.repair_with_margin | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model55 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch gap-wrong-direction LatinRef.repair_with_margin"
+  else throwError "unexpected shape gap-wrong-direction"
+-- gap-no-largest-field
+def Model56 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {p m q : ℕ} [Fact p.Prime] {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {k n s t : ℕ} [NeZero m] {T : Finset (ZMod p)} , Function.Involutive τ → cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ {η : ℝ}, 0 ≤ η → (q:ℝ)*((B m:ℝ)/(Fintype.card E:ℝ)*(1+η)) ≤ q-1 → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.repair_with_margin | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model56 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch gap-no-largest-field LatinRef.repair_with_margin"
+  else throwError "unexpected shape gap-no-largest-field"
+-- no-density-gap
+def Model57 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], B m ≤ Fintype.card E → let C := (Fintype.card E:ℝ) ; 2 ≤ 2 * Fintype.card E ∧ 0 < 1/(2*C) ∧ 2*C * rate m E (1+1/(2*C)) ≤ 2*C-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.fixed_room | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model57 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch no-density-gap LatinRef.fixed_room"
+  else throwError "unexpected shape no-density-gap"
+-- eighth-increased
+def Model58 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 3*B m = 2*Fintype.card E → 0 < Fintype.card E → 4*rate m E (1+1/7) = 4-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.two_thirds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model58 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch eighth-increased LatinRef.two_thirds"
+  else throwError "unexpected shape eighth-increased"
+-- space-linear-only
+def Model59 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m q : ℕ} (E : Type*) [Fintype E] {s : ℕ}, B m < Fintype.card E → Fintype.card E ^ 1 ≤ 45*q*s → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.space_room | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model59 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch space-linear-only LatinRef.space_room"
+  else throwError "unexpected shape space-linear-only"
+-- saturation-zero
+def Model60 : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 0 < B m → Fintype.card E = B m + 1 → ∀ {y : ℝ}, 0 ≤ y → (Fintype.card E:ℝ)-1 < (Fintype.card E:ℝ)*rate m E (1+y)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.saturated | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model60 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch saturation-zero LatinRef.saturated"
+  else throwError "unexpected shape saturation-zero"
+-- bad-opposite
+def Model61 : Prop := (
+open LatinRef LatinPhase LatinCalibration in Transversal ({1,4} : Finset (ZMod 5))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.five_transversal | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model61 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch bad-opposite LatinRef.five_transversal"
+  else throwError "unexpected shape bad-opposite"
+-- counts-halved
+def Model62 : Prop := (
+open LatinRef LatinPhase LatinCalibration in (({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 1 ∧ (({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 1 ∧ ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 2 ∧ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.five_counts | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model62 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch counts-halved LatinRef.five_counts"
+  else throwError "unexpected shape counts-halved"
+-- false-phase-halving
+def Model63 : Prop := (
+open LatinRef LatinPhase LatinCalibration in 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card ∧ 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ≠ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ∧ 2*((({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card) = ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.five_halving_fails | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model63 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch false-phase-halving LatinRef.five_halving_fails"
+  else throwError "unexpected shape false-phase-halving"
+-- seven-allegedly-enough
+def Model64 : Prop := (
+open LatinRef LatinPhase LatinCalibration in (7:ℝ)-1 ≥ 7*(1-1/8) ∧ (8:ℝ)*(1-1/8) = 8-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRef.eighth_slack | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model64 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandReference info.type
+  let expected ← expandReference (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .instances (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch seven-allegedly-enough LatinRef.eighth_slack"
+  else throwError "unexpected shape seven-allegedly-enough"

@@ -1,0 +1,417 @@
+[
+  {
+    "id": "cutoff-ordered-copies-altered",
+    "theorem": "LatinCutoff.ordered_copies",
+    "type": "∀ m : ℕ, ∀ [NeZero m], 1 ≤ m → ∀ S : Finset (LatinPhase.H m),\n    LatinPhase.Stable Neg.neg S → LatinBridge.OrderedInput (LatinPhase.Copies S) m"
+  },
+  {
+    "id": "cutoff-copy-rate-altered",
+    "theorem": "LatinCutoff.copy_rate",
+    "type": "∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 + 1 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ,\n        P ≤ p → p.Prime → 5 ≤ p →\n        ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)),\n          (LatinRectangle.imbalance L : ℝ) / ((((m^2 + D) * ((p - 1) / 2)) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε"
+  },
+  {
+    "id": "cutoff-estimate14-altered",
+    "theorem": "LatinCutoff.estimate14",
+    "type": "open Filter in ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 →\n        Filter.limsup (fun p : ℕ => let n := ((m^2 + D) * ((p - 1) / 2));\n          ENNReal.ofReal (sInf (Set.range (fun L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) n =>\n            (LatinRectangle.imbalance L : ℝ))) / (n : ℝ)^3))\n          atTop ≤\n        ENNReal.ofReal (5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))"
+  },
+  {
+    "id": "cutoff-uniform-order-iff-altered",
+    "theorem": "LatinCutoff.uniform_order_iff",
+    "type": "∀ {a : ℝ}, 0 < a →\n        ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n          ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n →\n          (∀ L : LatinRectangle.Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ∧\n          ∃ X : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance X : ℝ) ≤ C * (n : ℝ)^3 ∧\n          ∀ L : LatinRectangle.Rectangle k n,\n            LatinRectangle.imbalance X ≤ LatinRectangle.imbalance L)\n          ↔ a ≤ (6 / Real.pi ^ 2))"
+  },
+  {
+    "id": "cutoff-lower-threshold-altered",
+    "theorem": "LatinCutoff.lower_threshold",
+    "type": "open Filter in ∀ {a : ℝ}, 0 < a →\n        ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 1 ≤ k →\n        (k : ℝ) ≤ a * n → ∀ L : LatinRectangle.Rectangle k n,\n        c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a < (6 / Real.pi ^ 2))"
+  },
+  {
+    "id": "cutoff-endpoint-altered",
+    "theorem": "LatinCutoff.endpoint",
+    "type": "∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧\n        (6 / Real.pi ^ 2) - ε < (k : ℝ) / n ∧ (6 / Real.pi ^ 2) < (k : ℝ) / n ∧\n        ∃ L : LatinRectangle.Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n    |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) -\n      k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "cutoff-diagonal-altered",
+    "theorem": "LatinCutoff.diagonal",
+    "type": "open scoped Topology in open Filter in\n        ∃ (n k : ℕ → ℕ) (L : ∀ i, LatinRectangle.Rectangle (k i) (n i)),\n        Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧\n        (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi ^ 2)) ∧\n        Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi ^ 2)) ∧\n        Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^3) atTop (𝓝 1)"
+  },
+  {
+    "id": "cutoff-equation15-altered",
+    "theorem": "LatinCutoff.equation15",
+    "type": "open Filter in ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi ^ 2) → ((6 / Real.pi ^ 2) - a) / 11 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,\n    2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,\n    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,\n    2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,\n    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi ^ 2) - a)"
+  },
+  {
+    "id": "cutoff-upper15-altered",
+    "theorem": "LatinCutoff.upper15",
+    "type": "open Filter in ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi ^ 2) → (Filter.limsup (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,\n    2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,\n    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi ^ 2) - a)"
+  },
+  {
+    "id": "cutoff-zero-from-cutoff-altered",
+    "theorem": "LatinCutoff.zero_from_cutoff",
+    "type": "open Filter in ∀ {a : ℝ}, (6 / Real.pi ^ 2) < a → (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,\n    2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,\n    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) = 0"
+  },
+  {
+    "id": "cutoff-exact-two-thirds-altered",
+    "theorem": "LatinCutoff.exact_two_thirds",
+    "type": "∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime →\n        let k := 24 * ((p - 1) / 2); let n := 35 * ((p - 1) / 2);\n        5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ 3 * k = 2 * n ∧ (k : ℝ) / n = 2/3 ∧\n        ∃ L : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "endpoint-reverse-center",
+    "theorem": "LatinCutoff.endpoint",
+    "type": "∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧\n        (6 / Real.pi ^ 2) - ε < (k : ℝ) / n ∧ (k : ℝ) / n < (6 / Real.pi ^ 2) ∧\n        ∃ L : LatinRectangle.Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n    |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) +\n      k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "endpoint-double-pairs",
+    "theorem": "LatinCutoff.endpoint",
+    "type": "∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧\n        (6 / Real.pi ^ 2) - ε < (k : ℝ) / n ∧ (k : ℝ) / n < (6 / Real.pi ^ 2) ∧\n        ∃ L : LatinRectangle.Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x ≠ y then\n    |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) -\n      k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "uniform-minimizer-direction",
+    "theorem": "LatinCutoff.uniform_order_iff",
+    "type": "∀ {a : ℝ}, 0 < a →\n        ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n          ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n →\n          (∀ L : LatinRectangle.Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ∧\n          ∃ X : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance X : ℝ) ≤ C * (n : ℝ)^3 ∧\n          ∀ L : LatinRectangle.Rectangle k n,\n            LatinRectangle.imbalance L ≤ LatinRectangle.imbalance X)\n          ↔ a < (6 / Real.pi ^ 2))"
+  },
+  {
+    "id": "uniform-no-positive-height",
+    "theorem": "LatinCutoff.uniform_order_iff",
+    "type": "∀ {a : ℝ}, 0 ≤ a →\n        ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n          ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n →\n          (∀ L : LatinRectangle.Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ∧\n          ∃ X : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance X : ℝ) ≤ C * (n : ℝ)^3 ∧\n          ∀ L : LatinRectangle.Rectangle k n,\n            LatinRectangle.imbalance X ≤ LatinRectangle.imbalance L)\n          ↔ a < (6 / Real.pi ^ 2))"
+  },
+  {
+    "id": "rate-quantifier-swap",
+    "theorem": "LatinCutoff.copy_rate",
+    "type": "∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∃ P : ℕ, ∀ ε : ℝ, 0 < ε → ∀ p : ℕ,\n        P ≤ p → p.Prime → 5 ≤ p →\n        ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)),\n          (LatinRectangle.imbalance L : ℝ) / ((((m^2 + D) * ((p - 1) / 2)) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε"
+  },
+  {
+    "id": "cutoff-rational-ray-altered",
+    "theorem": "LatinCutoff.rational_ray",
+    "type": "∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →\n    ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k*u = n*v ∧\n    (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,\n    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "subsets-drop-sign",
+    "theorem": "LatinCutoff.ordered_subsets",
+    "type": "open LatinPhase in ∀ m : ℕ, ∀ [NeZero m], 2 ≤ m →\n     ∀ S : Finset (H m), ∀ [Nonempty ↥S], B m < S.card → LatinBridge.OrderedInput ↥S m"
+  },
+  {
+    "id": "fixed-ray-challenge-0",
+    "theorem": "LatinCutoff.fixed_ray",
+    "type": "open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C < m^2 ∧ B m * v = C * u ∧ ∃ P : ℕ, ∀ ε : ℝ, 0 < ε → ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "fixed-ray-challenge-1",
+    "theorem": "LatinCutoff.fixed_ray",
+    "type": "open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C ≤ m^2 ∧ B m * v = C * u ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "fixed-ray-challenge-2",
+    "theorem": "LatinCutoff.fixed_ray",
+    "type": "open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C < m^2 ∧ B m * u = C * v ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "rational-ray-challenge-1",
+    "theorem": "LatinCutoff.rational_ray",
+    "type": "∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →\n    ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ n ∧ 2 ≤ k ∧ k < n ∧ k*v = n*u ∧\n    (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,\n    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "rational-ray-challenge-2",
+    "theorem": "LatinCutoff.rational_ray",
+    "type": "∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →\n    ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k*v = n*u ∧\n    (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,\n    (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^2 < ε"
+  },
+  {
+    "id": "rounded-challenge-0",
+    "theorem": "LatinCutoff.rounded",
+    "type": "open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∃ C : ℕ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2) + 1; ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ ∨ k = ⌈(u : ℝ)/v*n⌉₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "rounded-challenge-1",
+    "theorem": "LatinCutoff.rounded",
+    "type": "open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∃ C : ℕ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2); ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "rounded-challenge-2",
+    "theorem": "LatinCutoff.rounded",
+    "type": "open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ ε : ℝ, 0 < ε → ∃ C : ℕ, 0 < C ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2); ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ ∨ k = ⌈(u : ℝ)/v*n⌉₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then\n |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε"
+  },
+  {
+    "id": "producer-stage",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m ≤ C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-density",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-tie",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x ≤ P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-rotation",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ ((draw i).1, false)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-double",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x ≠ y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-calibration",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 18*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-power",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^95 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-endpoints",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (if z = x ∧ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "producer-clipping",
+    "theorem": "LatinRound.producer",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ (m p C : ℕ) [NeZero m] [Fact p.Prime], 2 ≤ m → 5 ≤ p → m^96 ≤ p → B m < C → C ≤ 2*m^2 → ∀ U : Pack m C, let : Fintype U.E := U.finite; let : Nonempty U.E := U.ne; let : DecidableEq U.E := U.decEq; let k := B m*((p-1)/2); let N := C*((p-1)/2); ∀ T : Finset (ZMod p), Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin N ≃ ↥(symbols U.E T)) (draw : Fin k → U.E × Bool) (P : LatinGrid.Layout k N), (∀ i x y, rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c x).val < rowKey U.z (LatinCalibration.maps p U.τ (draw i)) (r i).val (c y).val → P i x < P i y) → (m:ℝ)*p*(∑ x : Fin N, ∑ y : Fin N, if x < y then ∑ z : Fin N, (max 0 (if z = x ∨ z = y then 0 else 3*((univ.filter fun i : Fin k => (P i x < P i z ∧ P i z < P i y) ∨ (P i y < P i z ∧ P i z < P i x)).card:ℝ) - (k:ℝ)))^2 else 0) ≤ 9*(k:ℝ)^2*(N.choose 2:ℝ)*((N:ℝ)-2)*((2:ℝ)^20)^2*(Nat.log 2 p + (2:ℝ))^2"
+  },
+  {
+    "id": "rounded-one",
+    "theorem": "LatinRound.rounded",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in LatinActual.RoundedSmall ∨ LatinActual.RoundedRate"
+  },
+  {
+    "id": "small-alpha",
+    "theorem": "LatinRound.small",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 0 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η"
+  },
+  {
+    "id": "small-twice",
+    "theorem": "LatinRound.small",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x ≠ y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η"
+  },
+  {
+    "id": "small-center",
+    "theorem": "LatinRound.small",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/2| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η"
+  },
+  {
+    "id": "small-strict",
+    "theorem": "LatinRound.small",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A ≤ k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η"
+  },
+  {
+    "id": "small-width",
+    "theorem": "LatinRound.small",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌈a*(s:ℝ)⌉₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η"
+  },
+  {
+    "id": "small-different",
+    "theorem": "LatinRound.small",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t < s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ (2/3)*max ((6/Real.pi^2)-a) 0+η"
+  },
+  {
+    "id": "rate-boundary",
+    "theorem": "LatinRound.rate",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K"
+  },
+  {
+    "id": "rate-constant",
+    "theorem": "LatinRound.rate",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∀ K : ℝ, 0 < K → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K"
+  },
+  {
+    "id": "rate-exponent",
+    "theorem": "LatinRound.rate",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^255 ≤ K"
+  },
+  {
+    "id": "rate-witness",
+    "theorem": "LatinRound.rate",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∀ X : Rectangle k s, ∃ Y : Rectangle k t, (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K ∧ (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K"
+  },
+  {
+    "id": "endpoint-exact",
+    "theorem": "LatinRound.endpoint",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 ≤ η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/(6/Real.pi^2)⌉₊ ∧ t = ⌊(k:ℝ)/(6/Real.pi^2)⌋₊ ∧ ⌊(6/Real.pi^2)*(s:ℝ)⌋₊ = k ∧ ⌈(6/Real.pi^2)*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η"
+  },
+  {
+    "id": "endpoint-denominator",
+    "theorem": "LatinRound.endpoint",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/(6/Real.pi^2)⌉₊ ∧ t = ⌊(k:ℝ)/(6/Real.pi^2)⌋₊ ∧ ⌊(6/Real.pi^2)*(s:ℝ)⌋₊ = k ∧ ⌈(6/Real.pi^2)*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η"
+  },
+  {
+    "id": "endpoint-rule",
+    "theorem": "LatinRound.endpoint",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/(6/Real.pi^2)⌉₊ ∧ t = ⌊(k:ℝ)/(6/Real.pi^2)⌋₊ ∧ ⌊(6/Real.pi^2)*(s:ℝ)⌋₊ = k ∧ ⌊(6/Real.pi^2)*(t:ℝ)⌋₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, (((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ (((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η"
+  },
+  {
+    "id": "endpoint-arrays-sign",
+    "theorem": "LatinRound.endpoint_arrays",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∀ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((C-m^2 : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 < C ∧ price = 0) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q"
+  },
+  {
+    "id": "endpoint-arrays-copy",
+    "theorem": "LatinRound.endpoint_arrays",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∀ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((C-m^2 : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 ≥ C ∧ 0 < price) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q"
+  },
+  {
+    "id": "endpoint-arrays-class",
+    "theorem": "LatinRound.endpoint_arrays",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∀ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((m^2-C : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 < C ∧ 0 < price) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q"
+  },
+  {
+    "id": "endpoint-arrays-prime",
+    "theorem": "LatinRound.endpoint_arrays",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ η : ℝ, 0 < η → ∃ M q : ℕ, 2 ≤ M ∧ 2 ≤ q ∧ ∀ A : ℕ, ∃ bound : ℕ, ∃ p : ℕ, bound ≤ p → p.Prime → let a : ℝ := 6/Real.pi^2; let m := modulus M p; let C := ⌈(B m:ℝ)/a⌉₊; let k := height m p; let price := 2*(B m:ℝ)*((C-m^2 : ℕ):ℝ)/(3*(C:ℝ)^2); 5 ≤ p ∧ 2 ≤ m ∧ m^96 ≤ p ∧ A < k ∧ (a ≤ a → m^2 < C ∧ 0 < price) ∧ (a < a → C ≤ m^2 ∧ price = 0) ∧ Sizes a m p k (full C p) ∧ LatinActual.Ready a η ((2:ℝ)^20) m p q"
+  },
+  {
+    "id": "paired-tol",
+    "theorem": "LatinRound.paired",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, ((((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K)) ∧ ((((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K))"
+  },
+  {
+    "id": "paired-unbounded",
+    "theorem": "LatinRound.paired",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∀ η : ℝ, 0 < η → ∃ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, ((((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K)) ∧ ((((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K))"
+  },
+  {
+    "id": "paired-constant",
+    "theorem": "LatinRound.paired",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∀ K : ℝ, 0 < K → ∀ η : ℝ, 0 < η → ∀ A : ℕ, ∃ k : ℕ, A < k ∧ ∃ s t : ℕ, k ≤ t ∧ t ≤ s ∧ s ≤ t+1 ∧ s = ⌈(k:ℝ)/a⌉₊ ∧ t = ⌊(k:ℝ)/a⌋₊ ∧ ⌊a*(s:ℝ)⌋₊ = k ∧ ⌈a*(t:ℝ)⌉₊ = k ∧ ∃ X : Rectangle k s, ∃ Y : Rectangle k t, ((((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (s:ℝ)*(((∑ x : Fin s, ∑ y : Fin s, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((s:ℚ)+1)/3| else 0 : ℚ):ℝ)/(s:ℝ)^3)^256 ≤ K)) ∧ ((((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3) ≤ η ∧ ((6/Real.pi^2) < a → (t:ℝ)*(((∑ x : Fin t, ∑ y : Fin t, if x < y then |(∑ i : Fin k, |((Y.pos i x).val:ℚ) - (Y.pos i y).val|) - (k:ℚ)*((t:ℚ)+1)/3| else 0 : ℚ):ℝ)/(t:ℝ)^3)^256 ≤ K))"
+  },
+  {
+    "id": "sequence-next",
+    "theorem": "LatinRound.sequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ X : ∀ j : ℕ, Pair a K (1/((j:ℝ)+1)), (∀ j, 2 ≤ (X j).k) ∧ (∀ j, (X j).s > (X (j+1)).k) ∧ StrictMono (fun j => (X j).k) ∧ StrictMono (fun j => (X j).s) ∧ StrictMono (fun j => (X j).t)"
+  },
+  {
+    "id": "sequence-height",
+    "theorem": "LatinRound.sequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ X : ∀ j : ℕ, Pair a K (1/((j:ℝ)+1)), (∀ j, 2 ≥ (X j).k) ∧ (∀ j, (X j).s < (X (j+1)).k) ∧ StrictMono (fun j => (X j).k) ∧ StrictMono (fun j => (X j).s) ∧ StrictMono (fun j => (X j).t)"
+  },
+  {
+    "id": "sequence-mono",
+    "theorem": "LatinRound.sequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ X : ∀ j : ℕ, Pair a K (1/((j:ℝ)+1)), (∀ j, 2 ≤ (X j).k) ∧ (∀ j, (X j).s < (X (j+1)).k) ∧ StrictMono (fun j => (X j).k) ∧ StrictMono (fun j => (X j).s) ∧ StrictAnti (fun j => (X j).t)"
+  },
+  {
+    "id": "slope-both",
+    "theorem": "LatinRound.slope",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {a : ℝ}, 0 ≤ a → ∀ {k n : ℕ → ℕ}, StrictMono n → (∀ j, 0 < n j) → (∀ j, ⌊a*(n j:ℝ)⌋₊ = k j ∧ ⌈a*(n j:ℝ)⌉₊ = k j) → Tendsto (fun i => (k i:ℝ)/n i) atTop (𝓝 a)"
+  },
+  {
+    "id": "slope-denominator",
+    "theorem": "LatinRound.slope",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {a : ℝ}, 0 ≤ a → ∀ {k n : ℕ → ℕ}, StrictMono n → (∀ j, 0 < n j) → (∀ j, ⌊a*(n j:ℝ)⌋₊ = k j ∨ ⌈a*(n j:ℝ)⌉₊ = k j) → Tendsto (fun i => (k i:ℝ)/k i) atTop (𝓝 a)"
+  },
+  {
+    "id": "subsequence-endpoint",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "subsequence-lower",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 1 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "subsequence-separate",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j ≥ k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "subsequence-inverse",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌊(k j:ℝ)/a⌋₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "subsequence-common",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k (j+1) ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "subsequence-frequency",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atBot ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "subsequence-together",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∨ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "subsequence-denominator",
+    "theorem": "LatinRound.subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, ∃ (F : ∀ j, Rectangle (k j) (s j)) (C : ∀ j, Rectangle (k j) (t j)), StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ s j = ⌈(k j:ℝ)/a⌉₊ ∧ t j = ⌊(k j:ℝ)/a⌋₊ ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto k atTop atTop ∧ Tendsto s atTop atTop ∧ Tendsto t atTop atTop ∧ Tendsto (fun j => (k j:ℝ)/s j) atTop (𝓝 a) ∧ Tendsto (fun j => (k j:ℝ)/t j) atTop (𝓝 a) ∧ Tendsto (fun j => (((∑ x : Fin (s j), ∑ y : Fin (s j), if x < y then |(∑ i : Fin (k j), |(((F j).pos i x).val:ℚ) - ((F j).pos i y).val|) - ((k j):ℚ)*(((s j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (((∑ x : Fin (t j), ∑ y : Fin (t j), if x < y then |(∑ i : Fin (k j), |(((C j).pos i x).val:ℚ) - ((C j).pos i y).val|) - ((k j):ℚ)*(((t j):ℚ)+1)/3| else 0 : ℚ):ℝ)/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "minimum-maximum",
+    "theorem": "LatinRound.minimum",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {k n : ℕ}, 0 < n → k ≤ n → ∃ M : Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((M.pos i x).val:ℚ) - (M.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3) = (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ 0 ≤ (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ ∃ X : Rectangle k n, (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3)"
+  },
+  {
+    "id": "minimum-range",
+    "theorem": "LatinRound.minimum",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ {k n : ℕ}, 0 < n → k ≥ n → ∃ M : Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((M.pos i x).val:ℚ) - (M.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3) = (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ 0 ≤ (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ∧ ∀ X : Rectangle k n, (sInf (Set.range (fun L : Rectangle k n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3) ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((X.pos i x).val:ℚ) - (X.pos i y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0 : ℚ):ℝ)/(n:ℝ)^3)"
+  },
+  {
+    "id": "minimum-subsequence-pow",
+    "theorem": "LatinRound.minimum_subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^255 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "minimum-subsequence-step",
+    "theorem": "LatinRound.minimum_subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j ≥ k (j+1) ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "minimum-subsequence-floor",
+    "theorem": "LatinRound.minimum_subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ ⌈a*(s j:ℝ)⌉₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 0) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "minimum-subsequence-terminal",
+    "theorem": "LatinRound.minimum_subsequence",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → ∃ K : ℝ, 0 < K ∧ ∃ k s t : ℕ → ℕ, StrictMono k ∧ StrictMono s ∧ StrictMono t ∧ (∀ j, 2 ≤ k j ∧ k j < t j ∧ t j ≤ s j ∧ s j ≤ t j+1 ∧ s j < k (j+1) ∧ ⌊a*(s j:ℝ)⌋₊ = k j ∧ ⌈a*(t j:ℝ)⌉₊ = k j ∧ (sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ (sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3) ≤ 1/((j:ℝ)+1) ∧ ((6/Real.pi^2) < a → (s j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)^256 ≤ K ∧ (t j:ℝ)*(sInf (Set.range (fun L : Rectangle (k j) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)^256 ≤ K)) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌊a*(s j:ℝ)⌋₊) (s j) => (LatinRectangle.imbalance L:ℝ)))/((s j):ℝ)^3)) atTop (𝓝 1) ∧ Tendsto (fun j => (sInf (Set.range (fun L : Rectangle (⌈a*(t j:ℝ)⌉₊) (t j) => (LatinRectangle.imbalance L:ℝ)))/((t j):ℝ)^3)) atTop (𝓝 0)"
+  },
+  {
+    "id": "bounds-cost",
+    "theorem": "LatinRound.bounds",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → let z := (1/3)*max ((6/Real.pi^2)-a) 0; (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z) ∧ (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z)"
+  },
+  {
+    "id": "bounds-range",
+    "theorem": "LatinRound.bounds",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≥ a → a < 1 → let z := (2/3)*max ((6/Real.pi^2)-a) 0; (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z) ∧ (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z)"
+  },
+  {
+    "id": "bounds-positive",
+    "theorem": "LatinRound.bounds",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, 1/2 ≤ a → a < 1 → let z := (2/3)*max ((6/Real.pi^2)-a) 0; (0 < (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z) ∧ (0 ≤ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) ≤ z)"
+  },
+  {
+    "id": "vanishing-strict",
+    "theorem": "LatinRound.vanishing",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) < a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0"
+  },
+  {
+    "id": "vanishing-both",
+    "theorem": "LatinRound.vanishing",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∨ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0"
+  },
+  {
+    "id": "vanishing-limit",
+    "theorem": "LatinRound.vanishing",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (limsup (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0"
+  },
+  {
+    "id": "vanishing-same",
+    "theorem": "LatinRound.vanishing",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0"
+  },
+  {
+    "id": "vanishing-cube",
+    "theorem": "LatinRound.vanishing",
+    "type": "open Filter Finset LatinGrowth LatinPhase LatinRectangle LatinRound in open scoped Topology in ∀ a : ℝ, (6/Real.pi^2) ≤ a → a < 1 → (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌊a*(n:ℝ)⌋₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^3)) atTop) = 0 ∧ (liminf (fun n : ℕ => (sInf (Set.range (fun L : Rectangle (⌈a*(n:ℝ)⌉₊) n => (LatinRectangle.imbalance L:ℝ)))/(n:ℝ)^2)) atTop) = 0"
+  }
+]

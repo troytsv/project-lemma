@@ -1,0 +1,1373 @@
+import Lean
+import PhysicalControl
+set_option warningAsError true
+open Lean in
+def expandScore (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinRectangle.imbalance, ``LatinRectangle.distance, ``LatinRectangle.center, ``LatinFloor.entry_score, ``LatinFloor.energy, ``LatinFloor.weights, ``LatinFloor.pitch, ``LatinFloor.wave].contains n)
+-- uniform-cubic
+def ExactShape0 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape0
+    | throwError "missing reference uniform-cubic"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match uniform-cubic LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic"
+-- rounded-cubic
+def ExactShape1 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌊a*n⌋₊ ∨ k = ⌈a*n⌉₊) → 2 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounded_cubic
+    | throwError "expected theorem LatinFloor.rounded_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape1
+    | throwError "missing reference rounded-cubic"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match rounded-cubic LatinFloor.rounded_cubic"
+  else throwError "shape differed from prediction rounded-cubic"
+-- cubic-on-entries
+def ExactShape2 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape2
+    | throwError "missing reference cubic-on-entries"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match cubic-on-entries LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries"
+-- column-iff
+def ExactShape3 : Prop := (
+∀ {k n : ℕ} (V : (Fin k → Equiv.Perm (Fin n))), (∀ j, Function.Injective (fun i => V i j)) ↔ (∀ x, Function.Injective (fun i => (V i).symm x))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.column_iff
+    | throwError "expected theorem LatinFloor.column_iff"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape3
+    | throwError "missing reference column-iff"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match column-iff LatinFloor.column_iff"
+  else throwError "shape differed from prediction column-iff"
+-- cubic-constants
+def ExactShape4 : Prop := (
+∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_constants
+    | throwError "expected theorem LatinFloor.cubic_constants"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape4
+    | throwError "missing reference cubic-constants"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match cubic-constants LatinFloor.cubic_constants"
+  else throwError "shape differed from prediction cubic-constants"
+-- ceiling-window
+def ExactShape5 : Prop := (
+∀ {a : ℝ} {n k : ℕ}, 0 < a → a < (6 / Real.pi^2) → max (max 9 ⌈3/a⌉₊) ⌈2/((6 / Real.pi^2)-a)⌉₊ ≤ n → 2 ≤ k → k ≤ ⌈a*n⌉₊ → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/24*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.ceiling_window
+    | throwError "expected theorem LatinFloor.ceiling_window"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape5
+    | throwError "missing reference ceiling-window"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match ceiling-window LatinFloor.ceiling_window"
+  else throwError "shape differed from prediction ceiling-window"
+-- floor-boundary
+def ExactShape6 : Prop := (
+∀ n : ℕ, 24 ≤ n → 2 ≤ ⌊(6 / Real.pi^2)*n⌋₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^2/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.floor_boundary
+    | throwError "expected theorem LatinFloor.floor_boundary"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape6
+    | throwError "missing reference floor-boundary"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match floor-boundary LatinFloor.floor_boundary"
+  else throwError "shape differed from prediction floor-boundary"
+-- endpoint-bound
+def ExactShape7 : Prop := (
+∀ {k n : ℕ}, 0 < k → 24 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^2/96 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.endpoint_bound
+    | throwError "expected theorem LatinFloor.endpoint_bound"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape7
+    | throwError "missing reference endpoint-bound"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match endpoint-bound LatinFloor.endpoint_bound"
+  else throwError "shape differed from prediction endpoint-bound"
+-- room-four
+def ExactShape8 : Prop := (
+∀ {n k : ℕ}, 9 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → 4*k ≤ (4-1)*(n-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.room_four
+    | throwError "expected theorem LatinFloor.room_four"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape8
+    | throwError "missing reference room-four"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match room-four LatinFloor.room_four"
+  else throwError "shape differed from prediction room-four"
+-- finite-lower
+def ExactShape9 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape9
+    | throwError "missing reference finite-lower"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match finite-lower LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower"
+-- energy-eq-cut-sum
+def ExactShape10 : Prop := (
+∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|)) = 2 * ∑ j ∈ Finset.range n, (∑ x, if (P x).val < j then v x else 0)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.energy_eq_cut_sum
+    | throwError "expected theorem LatinFloor.energy_eq_cut_sum"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape10
+    | throwError "missing reference energy-eq-cut-sum"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match energy-eq-cut-sum LatinFloor.energy_eq_cut_sum"
+  else throwError "shape differed from prediction energy-eq-cut-sum"
+-- prefix-half
+def ExactShape11 : Prop := (
+∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (∑ x, (v x)^2)/2 ≤ (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.prefix_half
+    | throwError "expected theorem LatinFloor.prefix_half"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape11
+    | throwError "missing reference prefix-half"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match prefix-half LatinFloor.prefix_half"
+  else throwError "shape differed from prediction prefix-half"
+-- signed-real
+def ExactShape12 : Prop := (
+∀ {k n : ℕ} (R : LatinRectangle.Rectangle k n) (v : Fin n → ℝ), (∑ x, v x) = 0 → (∀ x, |v x| ≤ 1) → (∑ i, (-(∑ x, ∑ y, v x * v y * |((R.pos i x).val:ℝ) - (R.pos i y).val|))) ≤ 2 * (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) + (k:ℝ)*((n:ℝ)+1)/3 * ∑ x, (v x)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.signed_real
+    | throwError "expected theorem LatinFloor.signed_real"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape12
+    | throwError "missing reference signed-real"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match signed-real LatinFloor.signed_real"
+  else throwError "shape differed from prediction signed-real"
+-- wave-zero
+def ExactShape13 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_zero
+    | throwError "expected theorem LatinFloor.wave_zero"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape13
+    | throwError "missing reference wave-zero"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match wave-zero LatinFloor.wave_zero"
+  else throwError "shape differed from prediction wave-zero"
+-- wave-norm
+def ExactShape14 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, (Real.cos ((Real.pi/n) * i + (Real.pi/n)/2))^2) = (n:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_norm
+    | throwError "expected theorem LatinFloor.wave_norm"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape14
+    | throwError "missing reference wave-norm"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match wave-norm LatinFloor.wave_norm"
+  else throwError "shape differed from prediction wave-norm"
+-- wave-prefix
+def ExactShape15 : Prop := (
+∀ n j : ℕ, 2 * Real.sin ((Real.pi/n)/2) * (∑ i ∈ Finset.range j, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = Real.sin (Real.pi/n*j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_prefix
+    | throwError "expected theorem LatinFloor.wave_prefix"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape15
+    | throwError "missing reference wave-prefix"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match wave-prefix LatinFloor.wave_prefix"
+  else throwError "shape differed from prediction wave-prefix"
+-- sine-norm
+def ExactShape16 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, Real.sin (Real.pi/n*i)^2) = (n:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.sine_norm
+    | throwError "expected theorem LatinFloor.sine_norm"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape16
+    | throwError "missing reference sine-norm"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match sine-norm LatinFloor.sine_norm"
+  else throwError "shape differed from prediction sine-norm"
+-- first-energy
+def ExactShape17 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → ∀ p : Equiv.Perm (Fin n), (n:ℝ)^3 / Real.pi^2 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.first_energy
+    | throwError "expected theorem LatinFloor.first_energy"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape17
+    | throwError "missing reference first-energy"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match first-energy LatinFloor.first_energy"
+  else throwError "shape differed from prediction first-energy"
+-- every-row
+def ExactShape18 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → ∀ p r : Equiv.Perm (Fin n), (n:ℝ)/4 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) r
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.every_row
+    | throwError "expected theorem LatinFloor.every_row"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape18
+    | throwError "missing reference every-row"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match every-row LatinFloor.every_row"
+  else throwError "shape differed from prediction every-row"
+-- pi-control
+def ExactShape19 : Prop := (
+(25:ℝ)/8 < Real.pi ∧ Real.pi < (63:ℝ)/20
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.pi_control
+    | throwError "expected theorem LatinFloor.pi_control"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape19
+    | throwError "missing reference pi-control"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match pi-control LatinFloor.pi_control"
+  else throwError "shape differed from prediction pi-control"
+-- cutoff-control
+def ExactShape20 : Prop := (
+(3:ℝ)/5 < 6/Real.pi^2 ∧ 6/Real.pi^2 < (59:ℝ)/96
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cutoff_control
+    | throwError "expected theorem LatinFloor.cutoff_control"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape20
+    | throwError "missing reference cutoff-control"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match cutoff-control LatinFloor.cutoff_control"
+  else throwError "shape differed from prediction cutoff-control"
+-- rounding-control
+def ExactShape21 : Prop := (
+⌊(3:ℝ)/5*24⌋₊ = 14 ∧ ⌈(3:ℝ)/5*24⌉₊ = 15 ∧
+       ⌊6/Real.pi^2*24⌋₊ = 14 ∧ 6/Real.pi^2*24 < 15 ∧
+       0 < (24:ℝ)^3/12*(6/Real.pi^2 - 14/24) + 24*(14-3)/24 ∧
+       (24:ℝ)^3/12*(6/Real.pi^2 - 15/24) + 24*(15-3)/24 < 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounding_control
+    | throwError "expected theorem LatinFloor.rounding_control"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape21
+    | throwError "missing reference rounding-control"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match rounding-control LatinFloor.rounding_control"
+  else throwError "shape differed from prediction rounding-control"
+-- width-twenty-four
+def ExactShape22 : Prop := (
+(24:ℤ)^3 - 24 - 2*14*24*25 < 0 ∧
+       (∀ R : LatinRectangle.Rectangle 14 24, (6:ℝ) ≤ (LatinRectangle.imbalance R:ℝ)) ∧
+       Nonempty (LatinRectangle.Rectangle 14 24) ∧ Nonempty (LatinRectangle.Rectangle 15 24)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.width_twenty_four
+    | throwError "expected theorem LatinFloor.width_twenty_four"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape22
+    | throwError "missing reference width-twenty-four"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match width-twenty-four LatinFloor.width_twenty_four"
+  else throwError "shape differed from prediction width-twenty-four"
+-- swap-score
+def ExactShape23 : Prop := (
+LatinRectangle.imbalance LatinFloor.swappedRows = 16/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.swap_score
+    | throwError "expected theorem LatinFloor.swap_score"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape23
+    | throwError "missing reference swap-score"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match swap-score LatinFloor.swap_score"
+  else throwError "shape differed from prediction swap-score"
+-- factor-two
+def ExactShape24 : Prop := (
+(∑ i, LatinFloor.energy LatinFloor.splitSign
+        (LatinFloor.swappedRows.pos i)) - (2:ℝ)*(4+1)/3 * (∑ x, (LatinFloor.splitSign x)^2) =
+        2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) ∧
+        (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) <
+        2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.factor_two
+    | throwError "expected theorem LatinFloor.factor_two"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape24
+    | throwError "missing reference factor-two"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match factor-two LatinFloor.factor_two"
+  else throwError "shape differed from prediction factor-two"
+-- correction-needed
+def ExactShape25 : Prop := (
+LatinRectangle.imbalance LatinFloor.singleton = 0 ∧
+        (LatinRectangle.imbalance LatinFloor.singleton:ℝ) < (2:ℝ)^3/12 * (6/Real.pi^2-1/2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.correction_needed
+    | throwError "expected theorem LatinFloor.correction_needed"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape25
+    | throwError "missing reference correction-needed"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match correction-needed LatinFloor.correction_needed"
+  else throwError "shape differed from prediction correction-needed"
+-- uniform-cubic-0
+def ExactShape26 : Prop := (
+∀ a : ℝ, 0 ≤ a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape26
+    | throwError "missing reference uniform-cubic-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-0 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-0"
+-- uniform-cubic-1
+def ExactShape27 : Prop := (
+∀ a : ℝ, 0 < a → a ≤ (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape27
+    | throwError "missing reference uniform-cubic-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-1 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-1"
+-- uniform-cubic-2
+def ExactShape28 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape28
+    | throwError "missing reference uniform-cubic-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-2 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-2"
+-- uniform-cubic-3
+def ExactShape29 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 ≤ c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape29
+    | throwError "missing reference uniform-cubic-3"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-3 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-3"
+-- uniform-cubic-4
+def ExactShape30 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape30
+    | throwError "missing reference uniform-cubic-4"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-4 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-4"
+-- uniform-cubic-5
+def ExactShape31 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, n ≤ N → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape31
+    | throwError "missing reference uniform-cubic-5"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-5 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-5"
+-- uniform-cubic-6
+def ExactShape32 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 3 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape32
+    | throwError "missing reference uniform-cubic-6"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-6 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-6"
+-- uniform-cubic-7
+def ExactShape33 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) < a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape33
+    | throwError "missing reference uniform-cubic-7"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-7 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-7"
+-- uniform-cubic-8
+def ExactShape34 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^2 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape34
+    | throwError "missing reference uniform-cubic-8"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-8 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-8"
+-- uniform-cubic-9
+def ExactShape35 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^4 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape35
+    | throwError "missing reference uniform-cubic-9"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-9 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-9"
+-- uniform-cubic-10
+def ExactShape36 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∃ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape36
+    | throwError "missing reference uniform-cubic-10"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-10 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-10"
+-- uniform-cubic-11
+def ExactShape37 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∀ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "expected theorem LatinFloor.uniform_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape37
+    | throwError "missing reference uniform-cubic-11"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch uniform-cubic-11 LatinFloor.uniform_cubic"
+  else throwError "shape differed from prediction uniform-cubic-11"
+-- rounded-cubic-0
+def ExactShape38 : Prop := (
+∀ a : ℝ, 0 < a → a ≤ (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌊a*n⌋₊ ∨ k = ⌈a*n⌉₊) → 2 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounded_cubic
+    | throwError "expected theorem LatinFloor.rounded_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape38
+    | throwError "missing reference rounded-cubic-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch rounded-cubic-0 LatinFloor.rounded_cubic"
+  else throwError "shape differed from prediction rounded-cubic-0"
+-- rounded-cubic-1
+def ExactShape39 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌊a*n⌋₊ ∧ k = ⌈a*n⌉₊) → 2 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounded_cubic
+    | throwError "expected theorem LatinFloor.rounded_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape39
+    | throwError "missing reference rounded-cubic-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch rounded-cubic-1 LatinFloor.rounded_cubic"
+  else throwError "shape differed from prediction rounded-cubic-1"
+-- rounded-cubic-2
+def ExactShape40 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌊a*n⌋₊ ∨ k = ⌊a*n⌋₊) → 2 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounded_cubic
+    | throwError "expected theorem LatinFloor.rounded_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape40
+    | throwError "missing reference rounded-cubic-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch rounded-cubic-2 LatinFloor.rounded_cubic"
+  else throwError "shape differed from prediction rounded-cubic-2"
+-- rounded-cubic-3
+def ExactShape41 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌈a*n⌉₊ ∨ k = ⌈a*n⌉₊) → 2 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounded_cubic
+    | throwError "expected theorem LatinFloor.rounded_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape41
+    | throwError "missing reference rounded-cubic-3"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch rounded-cubic-3 LatinFloor.rounded_cubic"
+  else throwError "shape differed from prediction rounded-cubic-3"
+-- rounded-cubic-4
+def ExactShape42 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌊a*n⌋₊ ∨ k = ⌈a*n⌉₊) → 1 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounded_cubic
+    | throwError "expected theorem LatinFloor.rounded_cubic"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape42
+    | throwError "missing reference rounded-cubic-4"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch rounded-cubic-4 LatinFloor.rounded_cubic"
+  else throwError "shape differed from prediction rounded-cubic-4"
+-- cubic-on-entries-0
+def ExactShape43 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => (B i).symm j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape43
+    | throwError "missing reference cubic-on-entries-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-on-entries-0 LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries-0"
+-- cubic-on-entries-1
+def ExactShape44 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), True → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape44
+    | throwError "missing reference cubic-on-entries-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-on-entries-1 LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries-1"
+-- cubic-on-entries-2
+def ExactShape45 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), True ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape45
+    | throwError "missing reference cubic-on-entries-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-on-entries-2 LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries-2"
+-- cubic-on-entries-3
+def ExactShape46 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((V i x).val:ℚ) - (V i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape46
+    | throwError "missing reference cubic-on-entries-3"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-on-entries-3 LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries-3"
+-- cubic-on-entries-4
+def ExactShape47 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B i x).val:ℚ) - (B i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape47
+    | throwError "missing reference cubic-on-entries-4"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-on-entries-4 LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries-4"
+-- cubic-on-entries-5
+def ExactShape48 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x ≠ y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape48
+    | throwError "missing reference cubic-on-entries-5"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-on-entries-5 LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries-5"
+-- cubic-on-entries-6
+def ExactShape49 : Prop := (
+∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "expected theorem LatinFloor.cubic_on_entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape49
+    | throwError "missing reference cubic-on-entries-6"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-on-entries-6 LatinFloor.cubic_on_entries"
+  else throwError "shape differed from prediction cubic-on-entries-6"
+-- column-iff-0
+def ExactShape50 : Prop := (
+∀ {k n : ℕ} (V : (Fin k → Equiv.Perm (Fin n))), (∀ j, Function.Injective (fun i => V i j)) → (∀ x, Function.Injective (fun i => (V i).symm x))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.column_iff
+    | throwError "expected theorem LatinFloor.column_iff"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape50
+    | throwError "missing reference column-iff-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch column-iff-0 LatinFloor.column_iff"
+  else throwError "shape differed from prediction column-iff-0"
+-- cubic-constants-0
+def ExactShape51 : Prop := (
+∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌊3/a⌋₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_constants
+    | throwError "expected theorem LatinFloor.cubic_constants"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape51
+    | throwError "missing reference cubic-constants-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-constants-0 LatinFloor.cubic_constants"
+  else throwError "shape differed from prediction cubic-constants-0"
+-- cubic-constants-1
+def ExactShape52 : Prop := (
+∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/6*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_constants
+    | throwError "expected theorem LatinFloor.cubic_constants"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape52
+    | throwError "missing reference cubic-constants-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-constants-1 LatinFloor.cubic_constants"
+  else throwError "shape differed from prediction cubic-constants-1"
+-- cubic-constants-2
+def ExactShape53 : Prop := (
+∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → min 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_constants
+    | throwError "expected theorem LatinFloor.cubic_constants"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape53
+    | throwError "missing reference cubic-constants-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-constants-2 LatinFloor.cubic_constants"
+  else throwError "shape differed from prediction cubic-constants-2"
+-- cubic-constants-3
+def ExactShape54 : Prop := (
+∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^53*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_constants
+    | throwError "expected theorem LatinFloor.cubic_constants"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape54
+    | throwError "missing reference cubic-constants-3"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cubic-constants-3 LatinFloor.cubic_constants"
+  else throwError "shape differed from prediction cubic-constants-3"
+-- ceiling-window-0
+def ExactShape55 : Prop := (
+∀ {a : ℝ} {n k : ℕ}, 0 < a → a < (6 / Real.pi^2) → max (max 9 ⌈3/a⌉₊) ⌈1/((6 / Real.pi^2)-a)⌉₊ ≤ n → 2 ≤ k → k ≤ ⌈a*n⌉₊ → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/24*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.ceiling_window
+    | throwError "expected theorem LatinFloor.ceiling_window"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape55
+    | throwError "missing reference ceiling-window-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch ceiling-window-0 LatinFloor.ceiling_window"
+  else throwError "shape differed from prediction ceiling-window-0"
+-- ceiling-window-1
+def ExactShape56 : Prop := (
+∀ {a : ℝ} {n k : ℕ}, 0 < a → a < (6 / Real.pi^2) → min (max 9 ⌈3/a⌉₊) ⌈2/((6 / Real.pi^2)-a)⌉₊ ≤ n → 2 ≤ k → k ≤ ⌈a*n⌉₊ → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/24*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.ceiling_window
+    | throwError "expected theorem LatinFloor.ceiling_window"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape56
+    | throwError "missing reference ceiling-window-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch ceiling-window-1 LatinFloor.ceiling_window"
+  else throwError "shape differed from prediction ceiling-window-1"
+-- ceiling-window-2
+def ExactShape57 : Prop := (
+∀ {a : ℝ} {n k : ℕ}, 0 < a → a < (6 / Real.pi^2) → max (max 9 ⌈3/a⌉₊) ⌈2/((6 / Real.pi^2)-a)⌉₊ ≤ n → 2 ≤ k → k < ⌈a*n⌉₊ → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/24*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.ceiling_window
+    | throwError "expected theorem LatinFloor.ceiling_window"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape57
+    | throwError "missing reference ceiling-window-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch ceiling-window-2 LatinFloor.ceiling_window"
+  else throwError "shape differed from prediction ceiling-window-2"
+-- ceiling-window-3
+def ExactShape58 : Prop := (
+∀ {a : ℝ} {n k : ℕ}, 0 < a → a < (6 / Real.pi^2) → max (max 9 ⌈3/a⌉₊) ⌈2/((6 / Real.pi^2)-a)⌉₊ ≤ n → 2 ≤ k → k ≤ ⌈a*n⌉₊ → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.ceiling_window
+    | throwError "expected theorem LatinFloor.ceiling_window"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape58
+    | throwError "missing reference ceiling-window-3"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch ceiling-window-3 LatinFloor.ceiling_window"
+  else throwError "shape differed from prediction ceiling-window-3"
+-- floor-boundary-0
+def ExactShape59 : Prop := (
+∀ n : ℕ, 24 < n → 2 ≤ ⌊(6 / Real.pi^2)*n⌋₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^2/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.floor_boundary
+    | throwError "expected theorem LatinFloor.floor_boundary"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape59
+    | throwError "missing reference floor-boundary-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch floor-boundary-0 LatinFloor.floor_boundary"
+  else throwError "shape differed from prediction floor-boundary-0"
+-- floor-boundary-1
+def ExactShape60 : Prop := (
+∀ n : ℕ, 24 ≤ n → 2 ≤ ⌈(6 / Real.pi^2)*n⌉₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^2/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.floor_boundary
+    | throwError "expected theorem LatinFloor.floor_boundary"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape60
+    | throwError "missing reference floor-boundary-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch floor-boundary-1 LatinFloor.floor_boundary"
+  else throwError "shape differed from prediction floor-boundary-1"
+-- floor-boundary-2
+def ExactShape61 : Prop := (
+∀ n : ℕ, 24 ≤ n → 2 ≤ ⌊(6 / Real.pi^2)*n⌋₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^3/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.floor_boundary
+    | throwError "expected theorem LatinFloor.floor_boundary"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape61
+    | throwError "missing reference floor-boundary-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch floor-boundary-2 LatinFloor.floor_boundary"
+  else throwError "shape differed from prediction floor-boundary-2"
+-- endpoint-bound-0
+def ExactShape62 : Prop := (
+∀ {k n : ℕ}, 0 < k → 24 ≤ n → (k:ℝ) < (6 / Real.pi^2)*n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^2/96 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.endpoint_bound
+    | throwError "expected theorem LatinFloor.endpoint_bound"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape62
+    | throwError "missing reference endpoint-bound-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch endpoint-bound-0 LatinFloor.endpoint_bound"
+  else throwError "shape differed from prediction endpoint-bound-0"
+-- endpoint-bound-1
+def ExactShape63 : Prop := (
+∀ {k n : ℕ}, 0 < k → 24 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^2/48 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.endpoint_bound
+    | throwError "expected theorem LatinFloor.endpoint_bound"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape63
+    | throwError "missing reference endpoint-bound-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch endpoint-bound-1 LatinFloor.endpoint_bound"
+  else throwError "shape differed from prediction endpoint-bound-1"
+-- room-four-0
+def ExactShape64 : Prop := (
+∀ {n k : ℕ}, 9 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → k ≤ (4-1)*(n-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.room_four
+    | throwError "expected theorem LatinFloor.room_four"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape64
+    | throwError "missing reference room-four-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch room-four-0 LatinFloor.room_four"
+  else throwError "shape differed from prediction room-four-0"
+-- room-four-1
+def ExactShape65 : Prop := (
+∀ {n k : ℕ}, 9 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → 4*k ≤ (4-1)*n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.room_four
+    | throwError "expected theorem LatinFloor.room_four"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape65
+    | throwError "missing reference room-four-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch room-four-1 LatinFloor.room_four"
+  else throwError "shape differed from prediction room-four-1"
+-- finite-lower-0
+def ExactShape66 : Prop := (
+∀ {k n : ℕ}, 0 ≤ k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape66
+    | throwError "missing reference finite-lower-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-0 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-0"
+-- finite-lower-1
+def ExactShape67 : Prop := (
+∀ {k n : ℕ}, 0 < k → 1 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape67
+    | throwError "missing reference finite-lower-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-1 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-1"
+-- finite-lower-2
+def ExactShape68 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/6 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape68
+    | throwError "missing reference finite-lower-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-2 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-2"
+-- finite-lower-3
+def ExactShape69 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) - (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape69
+    | throwError "missing reference finite-lower-3"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-3 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-3"
+-- finite-lower-4
+def ExactShape70 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-2)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape70
+    | throwError "missing reference finite-lower-4"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-4 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-4"
+-- finite-lower-5
+def ExactShape71 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x ≠ y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape71
+    | throwError "missing reference finite-lower-5"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-5 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-5"
+-- finite-lower-6
+def ExactShape72 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)-1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape72
+    | throwError "missing reference finite-lower-6"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-6 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-6"
+-- finite-lower-7
+def ExactShape73 : Prop := (
+∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/2| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "expected theorem LatinFloor.finite_lower"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape73
+    | throwError "missing reference finite-lower-7"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch finite-lower-7 LatinFloor.finite_lower"
+  else throwError "shape differed from prediction finite-lower-7"
+-- energy-eq-cut-sum-0
+def ExactShape74 : Prop := (
+∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|)) = 1 * ∑ j ∈ Finset.range n, (∑ x, if (P x).val < j then v x else 0)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.energy_eq_cut_sum
+    | throwError "expected theorem LatinFloor.energy_eq_cut_sum"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape74
+    | throwError "missing reference energy-eq-cut-sum-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch energy-eq-cut-sum-0 LatinFloor.energy_eq_cut_sum"
+  else throwError "shape differed from prediction energy-eq-cut-sum-0"
+-- energy-eq-cut-sum-1
+def ExactShape75 : Prop := (
+∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|)) = 2 * ∑ j ∈ Finset.range n, (∑ x, if (P x).val ≤ j then v x else 0)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.energy_eq_cut_sum
+    | throwError "expected theorem LatinFloor.energy_eq_cut_sum"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape75
+    | throwError "missing reference energy-eq-cut-sum-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch energy-eq-cut-sum-1 LatinFloor.energy_eq_cut_sum"
+  else throwError "shape differed from prediction energy-eq-cut-sum-1"
+-- prefix-half-0
+def ExactShape76 : Prop := (
+∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (∑ x, (v x)^2)/1 ≤ (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.prefix_half
+    | throwError "expected theorem LatinFloor.prefix_half"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape76
+    | throwError "missing reference prefix-half-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch prefix-half-0 LatinFloor.prefix_half"
+  else throwError "shape differed from prediction prefix-half-0"
+-- prefix-half-1
+def ExactShape77 : Prop := (
+∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 1 → (∑ x, (v x)^2)/2 ≤ (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.prefix_half
+    | throwError "expected theorem LatinFloor.prefix_half"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape77
+    | throwError "missing reference prefix-half-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch prefix-half-1 LatinFloor.prefix_half"
+  else throwError "shape differed from prediction prefix-half-1"
+-- signed-real-0
+def ExactShape78 : Prop := (
+∀ {k n : ℕ} (R : LatinRectangle.Rectangle k n) (v : Fin n → ℝ), (∑ x, v x) = 0 → (∀ x, |v x| ≤ 2) → (∑ i, (-(∑ x, ∑ y, v x * v y * |((R.pos i x).val:ℝ) - (R.pos i y).val|))) ≤ 2 * (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) + (k:ℝ)*((n:ℝ)+1)/3 * ∑ x, (v x)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.signed_real
+    | throwError "expected theorem LatinFloor.signed_real"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape78
+    | throwError "missing reference signed-real-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch signed-real-0 LatinFloor.signed_real"
+  else throwError "shape differed from prediction signed-real-0"
+-- signed-real-1
+def ExactShape79 : Prop := (
+∀ {k n : ℕ} (R : LatinRectangle.Rectangle k n) (v : Fin n → ℝ), (∑ x, v x) = 0 → (∀ x, |v x| ≤ 1) → (∑ i, (-(∑ x, ∑ y, v x * v y * |((R.pos i x).val:ℝ) - (R.pos i y).val|))) ≤ 1 * (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) + (k:ℝ)*((n:ℝ)+1)/3 * ∑ x, (v x)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.signed_real
+    | throwError "expected theorem LatinFloor.signed_real"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape79
+    | throwError "missing reference signed-real-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch signed-real-1 LatinFloor.signed_real"
+  else throwError "shape differed from prediction signed-real-1"
+-- signed-real-2
+def ExactShape80 : Prop := (
+∀ {k n : ℕ} (R : LatinRectangle.Rectangle k n) (v : Fin n → ℝ), (∑ x, v x) = 0 → (∀ x, |v x| ≤ 1) → (∑ i, (-(∑ x, ∑ y, v x * v y * |((R.pos i x).val:ℝ) - (R.pos i y).val|))) ≤ 2 * (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) + (k:ℝ)*((n:ℝ)+1)/3 * (n:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.signed_real
+    | throwError "expected theorem LatinFloor.signed_real"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape80
+    | throwError "missing reference signed-real-2"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch signed-real-2 LatinFloor.signed_real"
+  else throwError "shape differed from prediction signed-real-2"
+-- wave-zero-0
+def ExactShape81 : Prop := (
+∀ {n : ℕ}, 1 ≤ n → (∑ i ∈ Finset.range n, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_zero
+    | throwError "expected theorem LatinFloor.wave_zero"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape81
+    | throwError "missing reference wave-zero-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch wave-zero-0 LatinFloor.wave_zero"
+  else throwError "shape differed from prediction wave-zero-0"
+-- wave-norm-0
+def ExactShape82 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, (Real.cos ((Real.pi/n) * i + (Real.pi/n)/2))^3) = (n:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_norm
+    | throwError "expected theorem LatinFloor.wave_norm"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape82
+    | throwError "missing reference wave-norm-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch wave-norm-0 LatinFloor.wave_norm"
+  else throwError "shape differed from prediction wave-norm-0"
+-- wave-norm-1
+def ExactShape83 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, (Real.cos ((Real.pi/n) * i + (Real.pi/n)/2))^2) = (n:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_norm
+    | throwError "expected theorem LatinFloor.wave_norm"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape83
+    | throwError "missing reference wave-norm-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch wave-norm-1 LatinFloor.wave_norm"
+  else throwError "shape differed from prediction wave-norm-1"
+-- wave-prefix-0
+def ExactShape84 : Prop := (
+∀ n j : ℕ, 2 * Real.sin ((Real.pi/n)/2) * (∑ i ∈ Finset.range j, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = Real.sin (Real.pi/n*(j+1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_prefix
+    | throwError "expected theorem LatinFloor.wave_prefix"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape84
+    | throwError "missing reference wave-prefix-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch wave-prefix-0 LatinFloor.wave_prefix"
+  else throwError "shape differed from prediction wave-prefix-0"
+-- sine-norm-0
+def ExactShape85 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, Real.sin (Real.pi/n*i)^4) = (n:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.sine_norm
+    | throwError "expected theorem LatinFloor.sine_norm"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape85
+    | throwError "missing reference sine-norm-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch sine-norm-0 LatinFloor.sine_norm"
+  else throwError "shape differed from prediction sine-norm-0"
+-- first-energy-0
+def ExactShape86 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → ∀ p : Equiv.Perm (Fin n), (n:ℝ)^3 / Real.pi ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.first_energy
+    | throwError "expected theorem LatinFloor.first_energy"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape86
+    | throwError "missing reference first-energy-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch first-energy-0 LatinFloor.first_energy"
+  else throwError "shape differed from prediction first-energy-0"
+-- every-row-0
+def ExactShape87 : Prop := (
+∀ {n : ℕ}, 2 ≤ n → ∀ p r : Equiv.Perm (Fin n), (n:ℝ)/2 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) r
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.every_row
+    | throwError "expected theorem LatinFloor.every_row"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape87
+    | throwError "missing reference every-row-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch every-row-0 LatinFloor.every_row"
+  else throwError "shape differed from prediction every-row-0"
+-- pi-control-0
+def ExactShape88 : Prop := (
+(25:ℝ)/8 ≤ Real.pi ∧ Real.pi < (63:ℝ)/20
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.pi_control
+    | throwError "expected theorem LatinFloor.pi_control"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape88
+    | throwError "missing reference pi-control-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch pi-control-0 LatinFloor.pi_control"
+  else throwError "shape differed from prediction pi-control-0"
+-- cutoff-control-0
+def ExactShape89 : Prop := (
+(3:ℝ)/5 > 6/Real.pi^2 ∧ 6/Real.pi^2 < (59:ℝ)/96
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cutoff_control
+    | throwError "expected theorem LatinFloor.cutoff_control"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape89
+    | throwError "missing reference cutoff-control-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch cutoff-control-0 LatinFloor.cutoff_control"
+  else throwError "shape differed from prediction cutoff-control-0"
+-- rounding-control-0
+def ExactShape90 : Prop := (
+⌊(3:ℝ)/5*24⌋₊ = 14 ∧ ⌈(3:ℝ)/5*24⌉₊ = 14 ∧
+       ⌊6/Real.pi^2*24⌋₊ = 14 ∧ 6/Real.pi^2*24 < 15 ∧
+       0 < (24:ℝ)^3/12*(6/Real.pi^2 - 14/24) + 24*(14-3)/24 ∧
+       (24:ℝ)^3/12*(6/Real.pi^2 - 15/24) + 24*(15-3)/24 < 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounding_control
+    | throwError "expected theorem LatinFloor.rounding_control"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape90
+    | throwError "missing reference rounding-control-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch rounding-control-0 LatinFloor.rounding_control"
+  else throwError "shape differed from prediction rounding-control-0"
+-- rounding-control-1
+def ExactShape91 : Prop := (
+⌊(3:ℝ)/5*24⌋₊ = 14 ∧ ⌈(3:ℝ)/5*24⌉₊ = 15 ∧
+       ⌊6/Real.pi^2*24⌋₊ = 14 ∧ 6/Real.pi^2*24 < 15 ∧
+       0 < (24:ℝ)^3/12*(6/Real.pi^2 - 14/24) + 24*(14-3)/24 ∧
+       (24:ℝ)^3/12*(6/Real.pi^2 - 15/24) + 24*(15-3)/24 > 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounding_control
+    | throwError "expected theorem LatinFloor.rounding_control"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape91
+    | throwError "missing reference rounding-control-1"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch rounding-control-1 LatinFloor.rounding_control"
+  else throwError "shape differed from prediction rounding-control-1"
+-- width-twenty-four-0
+def ExactShape92 : Prop := (
+(24:ℤ)^3 - 24 - 2*14*24*25 < 0 ∧
+       (∀ R : LatinRectangle.Rectangle 14 24, (6:ℝ) < (LatinRectangle.imbalance R:ℝ)) ∧
+       Nonempty (LatinRectangle.Rectangle 14 24) ∧ Nonempty (LatinRectangle.Rectangle 15 24)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.width_twenty_four
+    | throwError "expected theorem LatinFloor.width_twenty_four"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape92
+    | throwError "missing reference width-twenty-four-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch width-twenty-four-0 LatinFloor.width_twenty_four"
+  else throwError "shape differed from prediction width-twenty-four-0"
+-- swap-score-0
+def ExactShape93 : Prop := (
+LatinRectangle.imbalance LatinFloor.swappedRows ≠ 16/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.swap_score
+    | throwError "expected theorem LatinFloor.swap_score"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape93
+    | throwError "missing reference swap-score-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch swap-score-0 LatinFloor.swap_score"
+  else throwError "shape differed from prediction swap-score-0"
+-- factor-two-0
+def ExactShape94 : Prop := (
+(∑ i, LatinFloor.energy LatinFloor.splitSign
+        (LatinFloor.swappedRows.pos i)) - (2:ℝ)*(4+1)/3 * (∑ x, (LatinFloor.splitSign x)^2) =
+        2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) ∧
+        (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) ≤
+        2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.factor_two
+    | throwError "expected theorem LatinFloor.factor_two"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape94
+    | throwError "missing reference factor-two-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch factor-two-0 LatinFloor.factor_two"
+  else throwError "shape differed from prediction factor-two-0"
+-- correction-needed-0
+def ExactShape95 : Prop := (
+LatinRectangle.imbalance LatinFloor.singleton = 0 ∧
+        (LatinRectangle.imbalance LatinFloor.singleton:ℝ) > (2:ℝ)^3/12 * (6/Real.pi^2-1/2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.correction_needed
+    | throwError "expected theorem LatinFloor.correction_needed"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape95
+    | throwError "missing reference correction-needed-0"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch correction-needed-0 LatinFloor.correction_needed"
+  else throwError "shape differed from prediction correction-needed-0"

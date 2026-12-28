@@ -1,0 +1,127 @@
+import Lean
+import Angles
+import Arc
+import Assign
+import Average
+import Bands
+import Bill
+import Broad
+import Capacity
+import CenterBounds
+import Centers
+import Checks
+import ClassWindow
+import Classes
+import Color
+import Conditional
+import CorePhase
+import Correlation
+import Cubic
+import Cut
+import CutoffResult
+import Decay
+import Diagonal
+import Display
+import Distant
+import Estimate
+import EulerDensity
+import Factor
+import FiniteHall
+import FirstRow
+import Fold
+import GapBudget
+import GcdMean
+import Grid
+import GridMass
+import GroupScore
+import Growth
+import Ideal
+import IdealDistance
+import Independent
+import Joint
+import Jordan
+import LatinSpec
+import Leap
+import LeapMean
+import LiteralGrid
+import LowerSelection
+import Margin
+import Mark
+import MarkCost
+import Mass
+import Moments
+import Odds
+import Overload
+import Painting
+import Pair
+import Palette
+import Physical
+import PiWindow
+import Pieces
+import PowerBound
+import PrefixHalf
+import PrimeWidths
+import Proportions
+import Quadratic
+import RangeInf
+import RangeThreshold
+import RankBit
+import RankError
+import Readback
+import RealCuts
+import Repaint
+import Repair
+import Resample
+import Residues
+import Rounding
+import Rush
+import Sections
+import Selection
+import SelectionSpec
+import ShakeScore
+import ShiftCost
+import SignedReal
+import SinePrice
+import Smooth
+import Sorted
+import Spacing
+import Spare
+import Sparse
+import Spill
+import Split
+import Spread
+import Stack
+import Strip
+import Subset
+import Tangent
+import Totient
+import Travel
+import Trivial
+import UniformOrder
+import Variance
+import Wave
+import Williams
+import Window
+import WindowBounds
+
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [`Classical.choice, `Quot.sound, `propext]
+  let forbidden : List Name := []
+  for mod in forbidden do
+    if (env.getModuleIdx? mod).isSome then
+      throwError "excluded exercise imported: {mod}"
+  for mod in [`Angles, `Arc, `Assign, `Average, `Bands, `Bill, `Broad, `Capacity, `CenterBounds, `Centers, `Checks, `ClassWindow, `Classes, `Color, `Conditional, `CorePhase, `Correlation, `Cubic, `Cut, `CutoffResult, `Decay, `Diagonal, `Display, `Distant, `Estimate, `EulerDensity, `Factor, `FiniteHall, `FirstRow, `Fold, `GapBudget, `GcdMean, `Grid, `GridMass, `GroupScore, `Growth, `Ideal, `IdealDistance, `Independent, `Joint, `Jordan, `LatinSpec, `Leap, `LeapMean, `LiteralGrid, `LowerSelection, `Margin, `Mark, `MarkCost, `Mass, `Moments, `Odds, `Overload, `Painting, `Pair, `Palette, `Physical, `PiWindow, `Pieces, `PowerBound, `PrefixHalf, `PrimeWidths, `Proportions, `Quadratic, `RangeInf, `RangeThreshold, `RankBit, `RankError, `Readback, `RealCuts, `Repaint, `Repair, `Resample, `Residues, `Rounding, `Rush, `Sections, `Selection, `SelectionSpec, `ShakeScore, `ShiftCost, `SignedReal, `SinePrice, `Smooth, `Sorted, `Spacing, `Spare, `Sparse, `Spill, `Split, `Spread, `Stack, `Strip, `Subset, `Tangent, `Totient, `Travel, `Trivial, `UniformOrder, `Variance, `Wave, `Williams, `Window, `WindowBounds] do
+    let some idx := env.getModuleIdx? mod | throwError "missing compiled module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing kernel data for {mod}"
+    for decl in data.constNames do
+      unless (env.find? decl).isSome do
+        throwError "missing kernel declaration {decl} in {mod}"
+      let used ← collectAxioms decl
+      let unexpected := used.filter (fun name => !allowed.contains name)
+      unless unexpected.isEmpty do
+        throwError "{mod}/{decl}: disallowed axioms {unexpected}"
+    logInfo m!"REFEREE_MODULE {mod} {data.constNames.size}"

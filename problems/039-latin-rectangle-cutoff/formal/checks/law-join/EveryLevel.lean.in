@@ -1,0 +1,423 @@
+import Lean
+import LatinLawTests
+
+open Finset LatinPhase LatinCalibration LatinLaw
+universe u v
+set_option maxHeartbeats 1800000
+
+def Every0 : Prop := (
+  ∀ {E : Type u} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}, Function.Involutive τ → ∀ a : E,
+   LatinDisc.Controlled (waveSum τ (root E) a) (LatinLaw.bound E))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.controlled | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every0
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every0 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.controlled"
+example : Every0.{u} := @LatinLaw.controlled.{u}
+#print axioms LatinLaw.controlled
+#print axioms Every0
+
+def Every1 : Prop := (
+  ∀ {E : Type u} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   cutoff E ≤ width p → ∀ z : E → H m,
+     LatinDisc.MidApprox p (LatinLaw.bound E) z (maps p τ) (waveSum τ (root E)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.actual_approx | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every1
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every1 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.actual_approx"
+example : Every1.{u} := @LatinLaw.actual_approx.{u}
+#print axioms LatinLaw.actual_approx
+#print axioms Every1
+
+def Every2 : Prop := (
+  ∀ {E : Type u} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m,
+   ∀ (μ : Law (E × Bool)) (a c : E),
+     ∑ r ∈ regular p, |variation (mixture μ z (maps p τ) a c) (z a) (z c) r| ≤
+       (regular p).card * LatinDisc.rate p (LatinLaw.bound E))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.change | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every2
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every2 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.change"
+example : Every2.{u} := @LatinLaw.change.{u}
+#print axioms LatinLaw.change
+#print axioms Every2
+
+def Every3 : Prop := (
+  ∀ {E : Type u} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.estimates | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every3
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every3 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.estimates"
+example : Every3.{u} := @LatinLaw.estimates.{u}
+#print axioms LatinLaw.estimates
+#print axioms Every3
+
+def Every4 : Prop := (
+  ∀ {E : Type u} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+   ∀ T : Finset (ZMod p), Transversal T →
+    |midBill μ z (maps p τ) T - aliasPrice z * (1-1/width p)| ≤
+      ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols E T).card
+        (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+    |midBill μ z (maps p τ) T - aliasPrice z| ≤
+      factor E m * (width p * LatinDisc.rate p (LatinLaw.bound E)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.population | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every4
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every4 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.population"
+example : Every4.{u} := @LatinLaw.population.{u}
+#print axioms LatinLaw.population
+#print axioms Every4
+
+def Every5 : Prop := (
+  ∀ (E : Type u) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] {η : ℝ}, 0 < η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+   ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+    ∀ T : Finset (ZMod p), Transversal T → |midBill μ z (maps p τ) T - aliasPrice z| < η)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.small | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every5
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every5 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.small"
+example : Every5.{u} := @LatinLaw.small.{u}
+#print axioms LatinLaw.small
+#print axioms Every5
+
+def Every6 : Prop := (
+  ∀ (E : Type u) [Fintype E] {p : ℕ} [Fact p.Prime],
+  5 ≤ p → eps p ≤ width p * LatinDisc.rate p (LatinLaw.bound E))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.eps_rate | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every6
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every6 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.eps_rate"
+example : Every6.{u} := @LatinLaw.eps_rate.{u}
+#print axioms LatinLaw.eps_rate
+#print axioms Every6
+
+def Every7 : Prop := (
+  ∀ (E : Type u) [Fintype E] {p : ℕ} [Fact p.Prime] (n : ℕ),
+  width p * LatinPhase.allowance p n (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) =
+     LatinLaw.cost E * eps p + 2*(width p * LatinDisc.rate p (LatinLaw.bound E)) + 25 / width p + 2/(3*(n:ℝ)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.allowance_eq | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every7
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every7 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.allowance_eq"
+example : Every7.{u} := @LatinLaw.allowance_eq.{u}
+#print axioms LatinLaw.allowance_eq
+#print axioms Every7
+
+def Every8 : Prop := (
+  ∀ (E : Type u) [Fintype E] {p : ℕ} [Fact p.Prime] {T : Finset (ZMod p)} [Nonempty E],
+   5 ≤ p → Transversal T →
+   width p * LatinPhase.allowance p (symbols E T).card (near E p) (bill E p)
+      (LatinDisc.rate p (LatinLaw.bound E)) ≤ (LatinLaw.cost E + 29) * (width p * LatinDisc.rate p (LatinLaw.bound E)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.allowance_rate | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every8
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every8 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.allowance_rate"
+example : Every8.{u} := @LatinLaw.allowance_rate.{u}
+#print axioms LatinLaw.allowance_rate
+#print axioms Every8
+
+def Every9 : Prop := (
+  ∀ (E : Type u) [Fintype E] (m : ℕ), 0 ≤ factor E m)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.factor_nonneg | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every9
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every9 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.factor_nonneg"
+example : Every9.{u} := @LatinLaw.factor_nonneg.{u}
+#print axioms LatinLaw.factor_nonneg
+#print axioms Every9
+
+def Every10 : Prop := (
+  ∀ (E : Type u) [Fintype E], 0 ≤ LatinLaw.cost E)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.cost_nonneg | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every10
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every10 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.cost_nonneg"
+example : Every10.{u} := @LatinLaw.cost_nonneg.{u}
+#print axioms LatinLaw.cost_nonneg
+#print axioms Every10
+
+def Every11 : Prop := (
+  ∀ (E : Type u) [Fintype E], 1 ≤ LatinLaw.bound E)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.bound_ge | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every11
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every11 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.bound_ge"
+example : Every11.{u} := @LatinLaw.bound_ge.{u}
+#print axioms LatinLaw.bound_ge
+#print axioms Every11
+
+def Every12 : Prop := (
+  ∀ (E : Type u) [Fintype E], lipK E ≤ LatinLaw.bound E)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.bound_profile | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every12
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every12 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.bound_profile"
+example : Every12.{u} := @LatinLaw.bound_profile.{u}
+#print axioms LatinLaw.bound_profile
+#print axioms Every12
+
+def Every13 : Prop := (
+  ∀ (E : Type u) [Fintype E], midPrice (lipK E) (marginN E) ≤ LatinLaw.bound E)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.bound_price | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every13
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every13 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.bound_price"
+example : Every13.{u} := @LatinLaw.bound_price.{u}
+#print axioms LatinLaw.bound_price
+#print axioms Every13
+
+def Every14 : Prop := (
+  ∀ {E : Type u} [Fintype E] [DecidableEq E] {m : ℕ} (z : E → H m),
+    (∑ a, ∑ c, collision z a c) = ((((univ : Finset E) ×ˢ univ).filter
+        (fun ac : E × E => ac.1 ≠ ac.2 ∧ z ac.1 = z ac.2)).card : ℝ))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.alias_count | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every14
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every14 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.alias_count"
+example : Every14.{u} := @LatinLaw.alias_count.{u}
+#print axioms LatinLaw.alias_count
+#print axioms Every14
+
+def Every15 : Prop := (
+  ∀ {E : Type u} [Fintype E] [DecidableEq E] {m : ℕ} {z : E → H m}, Function.Injective z → aliasPrice z = 0)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.no_alias | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every15
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every15 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.no_alias"
+example : Every15.{u} := @LatinLaw.no_alias.{u}
+#print axioms LatinLaw.no_alias
+#print axioms Every15
+
+def Every16 : Prop := (
+  ∀ {E : Type u} [Fintype E] [DecidableEq E] {m : ℕ} (z : E → H m), 0 ≤ aliasPrice z)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.alias_nonneg | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every16
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every16 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.alias_nonneg"
+example : Every16.{u} := @LatinLaw.alias_nonneg.{u}
+#print axioms LatinLaw.alias_nonneg
+#print axioms Every16
+
+def Every17 : Prop := (
+  ∀ {E : Type u} [Fintype E] [DecidableEq E] {m : ℕ} [Nonempty E] (z : E → H m), aliasPrice z ≤ B m / (3:ℝ))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.alias_le | throwError "not theorem"
+  unless t.levelParams.length == 1 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every17
+  unless p.levelParams.length == 1 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every17 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.alias_le"
+example : Every17.{u} := @LatinLaw.alias_le.{u}
+#print axioms LatinLaw.alias_le
+#print axioms Every17
+
+def Every18 : Prop := (
+  ∀ {I : Type u} {E : Type v} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] (μ : Law I) (z : E → H m)
+   (g : I → E → ℝ → ℝ) (T : Finset (ZMod p)),
+   LatinLaw.Literal.actual μ z g T = midBill μ z g T)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.Literal.actual_eq | throwError "not theorem"
+  unless t.levelParams.length == 2 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every18
+  unless p.levelParams.length == 2 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every18 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.Literal.actual_eq"
+example : Every18.{u,v} := @LatinLaw.Literal.actual_eq.{u,v}
+#print axioms LatinLaw.Literal.actual_eq
+#print axioms Every18
+
+def Every19 : Prop := (
+  ∀ {I : Type u} {E : Type v} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ →
+   5 ≤ p → Transversal T → x ∈ T → ∀ a c : E,
+   |pairDeviation μ z g T (a,x) (c,x) - collision z a c/3| ≤ sameCost p (symbols E T).card ρ)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.same_error | throwError "not theorem"
+  unless t.levelParams.length == 2 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every19
+  unless p.levelParams.length == 2 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every19 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.same_error"
+example : Every19.{u,v} := @LatinLaw.same_error.{u,v}
+#print axioms LatinLaw.same_error
+#print axioms Every19
+
+def Every20 : Prop := (
+  ∀ {I : Type u} {E : Type v} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ →
+   5 ≤ p → Transversal T → x ∈ T → ∀ a c : E,
+   |(∑ y ∈ T.erase x, pairDeviation μ z g T (a,x) (c,y)) -
+      ((T.card:ℝ)-1)*(mismatch τ z a c/(3*width p))| ≤ ((T.card:ℝ)-1)*ordinaryCost p a₀ b₀)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.regular_error | throwError "not theorem"
+  unless t.levelParams.length == 2 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every20
+  unless p.levelParams.length == 2 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every20 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.regular_error"
+example : Every20.{u,v} := @LatinLaw.regular_error.{u,v}
+#print axioms LatinLaw.regular_error
+#print axioms Every20
+
+def Every21 : Prop := (
+  ∀ {I : Type u} {E : Type v} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ → 5 ≤ p → Transversal T → ∀ a c : E,
+   |(∑ x ∈ T, ∑ y ∈ T, pairDeviation μ z g T (a,x) (c,y)) -
+      ((T.card:ℝ)*(T.card-1)*(mismatch τ z a c/(3*width p)) + T.card*(collision z a c/3))| ≤
+      (T.card:ℝ)^2 * LatinPhase.allowance p (symbols E T).card ρ a₀ b₀)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.pair_error | throwError "not theorem"
+  unless t.levelParams.length == 2 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every21
+  unless p.levelParams.length == 2 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every21 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.pair_error"
+example : Every21.{u,v} := @LatinLaw.pair_error.{u,v}
+#print axioms LatinLaw.pair_error
+#print axioms Every21
+
+def Every22 : Prop := (
+  ∀ {I : Type u} {E : Type v} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ → Function.Involutive τ → 5 ≤ p → Transversal T →
+   |(∑ i ∈ symbols E T, ∑ j ∈ symbols E T, pairDeviation μ z g T i j) -
+      ((T.card:ℝ)*(T.card-1)*(2*(∑ a, ∑ c, collision z a c)/(3*width p)) +
+       T.card*((∑ a, ∑ c, collision z a c)/3))| ≤
+      ((symbols E T).card:ℝ)^2 * LatinPhase.allowance p (symbols E T).card ρ a₀ b₀)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.population_error | throwError "not theorem"
+  unless t.levelParams.length == 2 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every22
+  unless p.levelParams.length == 2 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every22 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.population_error"
+example : Every22.{u,v} := @LatinLaw.population_error.{u,v}
+#print axioms LatinLaw.population_error
+#print axioms Every22
+
+def Every23 : Prop := (
+  ∀ {I : Type u} {E : Type v} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ} [Nonempty E],
+   Estimates p τ z μ g ρ a₀ b₀ → Function.Involutive τ → 5 ≤ p → Transversal T →
+    |midBill μ z g T - aliasPrice z*(1-1/width p)| ≤
+      ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols E T).card ρ a₀ b₀)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.centered | throwError "not theorem"
+  unless t.levelParams.length == 2 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every23
+  unless p.levelParams.length == 2 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every23 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.centered"
+example : Every23.{u,v} := @LatinLaw.centered.{u,v}
+#print axioms LatinLaw.centered
+#print axioms Every23
+
+def Every24 : Prop := (
+  ∀ {I : Type u} {E : Type v} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ} [Nonempty E],
+   Estimates p τ z μ g ρ a₀ b₀ → Function.Involutive τ → 5 ≤ p → Transversal T →
+    midBill μ z g T ≤ ((rows m T).card:ℝ)/2 *
+      LatinPhase.allowance p (symbols E T).card ρ a₀ b₀ +
+      (B m:ℝ) * (∑ a, ∑ c, collision z a c) / (3 * (Fintype.card E:ℝ)^2))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinLaw.alias_bill | throwError "not theorem"
+  unless t.levelParams.length == 2 do throwError "wrong universe count"
+  let p ← Lean.getConstInfo ``Every24
+  unless p.levelParams.length == 2 do throwError "expected universe count"
+  let want := Lean.mkConst ``Every24 (t.levelParams.map Lean.Level.param)
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinLaw.alias_bill"
+example : Every24.{u,v} := @LatinLaw.alias_bill.{u,v}
+#print axioms LatinLaw.alias_bill
+#print axioms Every24

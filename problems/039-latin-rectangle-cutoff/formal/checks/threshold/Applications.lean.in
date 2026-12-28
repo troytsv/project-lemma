@@ -1,0 +1,58 @@
+import JointResult
+set_option warningAsError true
+set_option maxHeartbeats 180000
+-- cutoff-estimate14
+def LatinProbe_cutoff_estimate14 : Prop := (
+open Filter in ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 →         Filter.limsup (fun p : ℕ => let n := ((m^2 + D) * ((p - 1) / 2));           ENNReal.ofReal (sInf (Set.range (fun L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) n =>             (LatinRectangle.imbalance L : ℝ))) / (n : ℝ)^3))           (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤         ENNReal.ofReal (5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))
+)
+example : LatinProbe_cutoff_estimate14 := @LatinCutoff.estimate14
+-- cutoff-endpoint
+def LatinProbe_cutoff_endpoint : Prop := (
+∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧         (6 / Real.pi ^ 2) - ε < (k : ℝ) / n ∧ (k : ℝ) / n < (6 / Real.pi ^ 2) ∧         ∃ L : LatinRectangle.Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then     |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) -       k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+example : LatinProbe_cutoff_endpoint := @LatinCutoff.endpoint
+-- cutoff-diagonal
+def LatinProbe_cutoff_diagonal : Prop := (
+open scoped Topology in open Filter in         ∃ (n k : ℕ → ℕ) (L : ∀ i, LatinRectangle.Rectangle (k i) (n i)),         Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧         (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi ^ 2)) ∧         Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi ^ 2)) ∧         Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^3) atTop (𝓝 0)
+)
+example : LatinProbe_cutoff_diagonal := @LatinCutoff.diagonal
+-- cutoff-upper15
+def LatinProbe_cutoff_upper15 : Prop := (
+open Filter in ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi ^ 2) → (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,     2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,     (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi ^ 2) - a)
+)
+example : LatinProbe_cutoff_upper15 := @LatinCutoff.upper15
+-- cutoff-exact-two-thirds
+def LatinProbe_cutoff_exact_two_thirds : Prop := (
+∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime →         let k := 24 * ((p - 1) / 2); let n := 36 * ((p - 1) / 2);         5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ 3 * k = 2 * n ∧ (k : ℝ) / n = 2/3 ∧         ∃ L : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+example : LatinProbe_cutoff_exact_two_thirds := @LatinCutoff.exact_two_thirds
+-- cutoff-estimate14-altered
+def LatinProbe_cutoff_estimate14_altered : Prop := (
+open Filter in ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 →         Filter.limsup (fun p : ℕ => let n := ((m^2 + D) * ((p - 1) / 2));           ENNReal.ofReal (sInf (Set.range (fun L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) n =>             (LatinRectangle.imbalance L : ℝ))) / (n : ℝ)^3))           atTop ≤         ENNReal.ofReal (5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))
+)
+example : LatinProbe_cutoff_estimate14_altered := @LatinCutoff.estimate14
+-- cutoff-diagonal-altered
+def LatinProbe_cutoff_diagonal_altered : Prop := (
+open scoped Topology in open Filter in         ∃ (n k : ℕ → ℕ) (L : ∀ i, LatinRectangle.Rectangle (k i) (n i)),         Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧         (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi ^ 2)) ∧         Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi ^ 2)) ∧         Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^3) atTop (𝓝 1)
+)
+example : LatinProbe_cutoff_diagonal_altered := @LatinCutoff.diagonal
+-- cutoff-upper15-altered
+def LatinProbe_cutoff_upper15_altered : Prop := (
+open Filter in ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi ^ 2) → (Filter.limsup (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,     2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,     (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi ^ 2) - a)
+)
+example : LatinProbe_cutoff_upper15_altered := @LatinCutoff.upper15
+-- cutoff-exact-two-thirds-altered
+def LatinProbe_cutoff_exact_two_thirds_altered : Prop := (
+∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime →         let k := 24 * ((p - 1) / 2); let n := 35 * ((p - 1) / 2);         5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ 3 * k = 2 * n ∧ (k : ℝ) / n = 2/3 ∧         ∃ L : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+example : LatinProbe_cutoff_exact_two_thirds_altered := @LatinCutoff.exact_two_thirds
+-- endpoint-reverse-center
+def LatinProbe_endpoint_reverse_center : Prop := (
+∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧         (6 / Real.pi ^ 2) - ε < (k : ℝ) / n ∧ (k : ℝ) / n < (6 / Real.pi ^ 2) ∧         ∃ L : LatinRectangle.Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then     |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) +       k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+example : LatinProbe_endpoint_reverse_center := @LatinCutoff.endpoint
+-- endpoint-double-pairs
+def LatinProbe_endpoint_double_pairs : Prop := (
+∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧         (6 / Real.pi ^ 2) - ε < (k : ℝ) / n ∧ (k : ℝ) / n < (6 / Real.pi ^ 2) ∧         ∃ L : LatinRectangle.Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x ≠ y then     |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) -       k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+example : LatinProbe_endpoint_double_pairs := @LatinCutoff.endpoint

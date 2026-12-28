@@ -1,0 +1,72 @@
+import LatinLawTests
+
+open Finset LatinPhase LatinCalibration LatinLaw
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- count-negative-slope
+def Alter29 : Prop := (
+  (LatinPhase.regular 5).card = 3 ∧ LatinPhase.width 5 = 4 ∧
+  ((LatinPhase.regular 5).card : ℝ) ≠ LatinPhase.width 5)
+example : Alter29 :=
+  @LatinLaw.Checks.regular_five
+
+-- compute-two-half
+def Alter30 : Prop := (
+  LatinLaw.aliasPrice (fun _ : Bool => (0 : LatinPhase.H 2)) = (1:ℝ)/4)
+example : Alter30 :=
+  @LatinLaw.Checks.two_at_zero
+
+-- singleton-auto-alias
+def Alter31 : Prop := (
+  LatinLaw.aliasPrice (fun _ : Unit => (0 : LatinPhase.H 1)) = 1)
+example : Alter31 :=
+  @LatinLaw.Checks.singleton_price
+
+-- repeated-zero-denied
+def Alter32 : Prop := (
+  ∀ M : ℕ, ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩; M ≤ p ∧
+  ∃ (T : Finset (ZMod p)) (μ : LatinPhase.Law (Bool × Bool)),
+    LatinPhase.Transversal T ∧ LatinCalibration.ExactWeights μ ∧
+    5/8 < LatinLaw.Literal.actual μ (fun _ : Bool => (0 : LatinPhase.H 2)) (LatinCalibration.maps p id) T ∧
+    LatinLaw.Literal.actual μ (fun _ : Bool => (0 : LatinPhase.H 2)) (LatinCalibration.maps p id) T < 5/8)
+example : Alter32 :=
+  @LatinLaw.Checks.live
+
+-- double-lipschitz
+def Alter33 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}, Function.Involutive τ → ∀ a : E,
+   LatinDisc.Controlled (waveSum τ (root E) a) (2*LatinLaw.bound E))
+example : Alter33 :=
+  @LatinLaw.controlled
+
+-- swap-profile-axes
+def Alter34 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   cutoff E ≤ width p → ∀ z : E → H m,
+     LatinDisc.MidApprox p (LatinLaw.bound E) z (maps p τ) (fun a => waveSum τ (root E) (τ a)))
+example : Alter34 :=
+  @LatinLaw.actual_approx
+
+-- slope-set-cardinality
+def Alter35 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m,
+   ∀ (μ : Law (E × Bool)) (a c : E),
+     ∑ r ∈ regular p, |variation (mixture μ z (maps p τ) a c) (z a) (z c) r| ≤
+       (LatinPhase.star p).card * LatinDisc.rate p (LatinLaw.bound E))
+example : Alter35 :=
+  @LatinLaw.change
+
+-- omit-minus-filter
+def Alter36 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m,
+   ∀ (μ : Law (E × Bool)) (a c : E),
+     ∑ r ∈ (LatinPhase.star p).erase 1, |variation (mixture μ z (maps p τ) a c) (z a) (z c) r| ≤
+       (regular p).card * LatinDisc.rate p (LatinLaw.bound E))
+example : Alter36 :=
+  @LatinLaw.change

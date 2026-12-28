@@ -1,0 +1,663 @@
+import FinitePhase
+open LatinPhase Finset
+noncomputable section
+namespace PhaseControl
+
+local instance primeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
+-- fold-identity-1
+def Variantquarter : Prop := (
+open LatinPhase in ∀ t v : ℝ, |(2 * min (Int.fract (t)) (1 - Int.fract (t))) - (2 * min (Int.fract (v)) (1 - Int.fract (v)))| = 1/4 - 2*(Int.fract (t-v) ^ 2 - Int.fract (t-v) + 1/6) - 2*(Int.fract (t+v) ^ 2 - Int.fract (t+v) + 1/6) + (Int.fract (2*t) ^ 2 - Int.fract (2*t) + 1/6) + (Int.fract (2*v) ^ 2 - Int.fract (2*v) + 1/6)
+)
+theorem quarter : ¬ Variantquarter := by
+  intro h
+  have h' := h 0 0
+  norm_num at h'
+
+-- b-product-0
+def Variantjordan : Prop := (
+open LatinPhase in ∀ {m : ℕ}, 0 < m → (B m:ℝ) = (m:ℝ)^2 * (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)))
+)
+theorem jordan : ¬ Variantjordan := by
+  intro h
+  have h' := h (by decide : 0 < 2)
+  rw [B_product (by decide : 0 < 2), Nat.prime_two.primeFactors] at h'
+  norm_num at h'
+
+-- whole-residues-0
+def Variantgcd : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m] (a c : ℕ),
+         (∑ b : ZMod m × ZMod m, beta (theta b (res m (a,c)))) =
+            ((Nat.gcd (Nat.gcd a a) m : ℕ):ℝ)^2/6
+)
+theorem gcd : ¬ Variantgcd := by
+  intro h
+  have h' := h 2 0 1
+  rw [whole_residues, show content 2 (0,1) = 1 by decide] at h'
+  norm_num at h'
+
+-- primitive-grid-1
+def Variantcoordinate : Prop := (
+open LatinPhase in ∀ (a c m : ℕ), 0 < m →
+        (∑ b ∈ prim m, beta (((a*b.1 + c*b.1 : ℕ):ℝ) / m)) =
+          if m ∣ a.gcd c then (B m:ℝ)/6 else 0
+)
+theorem coordinate : ¬ Variantcoordinate := by
+  intro h
+  have h' := h 1 1 2 (by decide)
+  have h₂ := primitive_grid 2 0 2 (by decide)
+  rw [ite_eq_left (by decide : 2 ∣ Nat.gcd 2 0)] at h₂
+  rw [ite_eq_right (by decide : ¬ 2 ∣ Nat.gcd 1 1)] at h'
+  simp only [angleN, zero_mul,add_zero,two_mul, one_mul] at h₂ h'
+  rw [h'] at h₂
+  have hb : (0:ℝ) < B 2 := by exact_mod_cast B_pos (by decide : 0 < 2)
+  linarith
+
+-- line-exact-2
+def Variantcollapsed : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s s)/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel (p*x) (p*y) / p
+)
+theorem collapsed : ¬ Variantcollapsed := by
+  intro h
+  have h' := h (by decide : (2:ZMod 5) ≠ 0) (by decide) (by decide) 0 0
+  have h₁ := same_base_exact (by decide : 5 ≤ 5) 0 0
+  simp only [lineMean,lineSum,one_mul] at h₁
+  let x := (width 5)^2 *
+    ((∑ s ∈ LatinPhase.star 5, raw 0 0 s s)/width 5 - squareMean (p := 5) (raw 0 0))
+  change x = (5:ℕ) * kernel 0 0 - kernel ((5:ℕ)*0) ((5:ℕ)*0)/(5:ℕ) at h'
+  change x = _ at h₁
+  rw [h'] at h₁
+  have hzero := add_left_cancel (show _ + (0:ℝ) = _ from (add_zero _).trans h₁)
+  norm_num [width,beta] at hzero
+
+-- full-product-0
+def Variantratio : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (m : ℕ) [NeZero m], Transversal T → ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)))
+)
+theorem ratio : ¬ Variantratio := by
+  intro h
+  have h' := h 2 pair5_transversal
+  rw [full_product 2 pair5_transversal,Nat.prime_two.primeFactors] at h'
+  norm_num at h'
+
+-- copy-defect-total-0
+def Variantcopies : Prop := (
+open LatinPhase in ∀ {m : ℕ} {S : Finset (H m)} [NeZero m] (hs : Stable Neg.neg S),
+      (∑ a : H m ⊕ ↥S, ∑ c, mismatch (copyNeg hs) (forgetCopy S) a c) = 8*(S.card:ℝ)
+)
+theorem copies : ¬ Variantcopies := by
+  intro h
+  have st : Stable Neg.neg (univ : Finset (H 1)) := fun _ => by simp
+  have h' := h st
+  rw [copy_defect_total st,card_univ,card_H] at h'
+  norm_num at h'
+
+
+-- duplicate-bill-1
+def VariantlooserCopy : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        5 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 + S.card)^2)
+)
+theorem looserCopy : VariantlooserCopy := by
+  intro I _ m p _ _ T μ ρ u v S hs γ hp hT e
+  refine (duplicate_bill hs hp hT e).trans ?_
+  gcongr
+  norm_num
+
+-- full-bill-1
+def VariantlooserWidth : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {γ : I → H m → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p Neg.neg (id : H m → H m) μ γ ρ u v →
+      ((rows m T).card:ℝ)/2 * (∑ a ∈ symbols (H m) T, ∑ c ∈ symbols (H m) T,
+        if a = c then (0:ℝ) else |observation μ id γ T a c - target (symbols (H m) T).card|) /
+        ((symbols (H m) T).card:ℝ)^2 ≤ ((rows m T).card:ℝ)/2 *
+        (u + 2*v + 1/(width p) + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+)
+theorem looserWidth : VariantlooserWidth := by
+  intro I _ m p _ _ T μ ρ u v γ hp hT e
+  refine (full_bill hp hT e).trans ?_
+  change _ ≤ ((rows m T).card:ℝ)/2 *
+    (u + 2*v + 1/width p + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+  have hw : 1 ≤ width p := by
+    unfold width
+    have hd : (5:ℝ) ≤ p := by exact_mod_cast hp
+    linarith
+  have hw' : 0 < width p := by linarith
+  have hs : width p ≤ width p ^ 2 := by nlinarith
+  unfold allowance ordinaryCost sameCost
+  gcongr
+
+
+-- Reverse a field line with fixed classes. It is crucial to keep the
+-- classes in place, even when all phases equal their own negatives.
+local instance primeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
+def T₇ : Finset (ZMod 7) := {1,2,3}
+theorem sign₇ : Transversal T₇ := ⟨by decide, by decide⟩
+def c₂ : H 2 := (1,0)
+def pointLaw : Law Unit := ⟨fun _ => 1, by simp, by simp⟩
+def want (a : H 2) : ℕ := if a = 0 then 2 else 4
+def flag (a : H 2) (x : ℝ) : ℝ := if 7*x = want a then 1 else 0
+theorem goodFlag (_i : Unit) : Compatible Neg.neg (id : H 2 → H 2) flag :=
+  ⟨neg_neg, fun _ => rfl, fun a => congrArg flag ((by decide : ∀ b : H 2, -b=b) a)⟩
+
+def short (r : ℕ) := min (r%14) (14-r%14)
+theorem step₇ (s : ZMod 7) (t : ZMod 2) :
+    7*folded (arg s + arg t) = (short (2*s.val+7*t.val):ℝ) := by
+  let a := 2*s.val+7*t.val
+  have h : arg s + arg t = (a:ℝ) / (14:ℕ) := by
+    simp only [arg,a,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
+    ring
+  rw [h, (arg_nat 14 a).folded_eq]
+  let r := a%14
+  have hr : r < 14 := Nat.mod_lt a (by decide)
+  have hr' : (r:ℝ) < 14 := by exact_mod_cast hr
+  change 7 * folded (((a : ZMod 14).val:ℝ)/ (14:ℕ)) = ((min r (14-r):ℕ):ℝ)
+  rw [ZMod.val_natCast, Nat.cast_ofNat,folded]
+  rw [Int.fract_eq_self.mpr (show (0:ℝ) ≤ (r:ℝ)/14 ∧ (r:ℝ)/14 < 1 from
+      ⟨by positivity,by linarith⟩)]
+  change 7*(2 * min ((r:ℝ)/14) (1-r/14)) = _
+  by_cases h' : r ≤ 14-r
+  · have hr'' : (r:ℝ) ≤ 7 := by exact_mod_cast (show r ≤ 7 by omega)
+    rw [min_eq_left (show (r:ℝ)/14 ≤ 1-r/14 by linarith), min_eq_left h']
+    ring
+  · have hr'' : (7:ℝ) < r := by exact_mod_cast (show 7 < r by omega)
+    rw [min_eq_right (show 1-(r:ℝ)/14 ≤ r/14 by linarith),
+      min_eq_right (le_of_not_ge h'),Nat.cast_sub hr.le,Nat.cast_ofNat]
+    ring
+
+abbrev Cell := H 2 × ZMod 7
+def lit (q : Cell) (u : Cell) : Bool :=
+  decide (short (2*(q.2*u.2).val+7*(dot q.1 u.1).val) = want u.1)
+
+theorem bitKey (q u : Cell) :
+    rowKey id flag q u = if lit q u then 1 else 0 := by
+  simp only [rowKey,key,id,flag,score,theta,step₇,lit,decide_eq_true_eq,Nat.cast_inj]
+
+theorem bitCredit (q u v : Cell) :
+    credit (rowKey id flag q u) (rowKey id flag q v) =
+      (1 + rowKey id flag q v - rowKey id flag q u)/2 := by
+  rw [bitKey,bitKey,credit]
+  cases lit q u <;> cases lit q v <;> norm_num
+
+theorem bitGap (q u v : Cell) :
+    |rowMid T₇ id flag q u - rowMid T₇ id flag q v| =
+      (if lit q u ≠ lit q v then (1:ℝ) else 0) / 2 := by
+  have aux (a : Cell) : credit (rowKey id flag q a) (rowKey id flag q u)
+      - credit (rowKey id flag q a) (rowKey id flag q v)
+      = (rowKey id flag q u - rowKey id flag q v)/2 := by
+    rw [bitCredit,bitCredit]
+    ring
+  simp only [rowMid,← sub_div,← sum_sub_distrib,aux,sum_const,nsmul_eq_mul]
+  rw [show (symbols (H 2) T₇).card = 12 by decide,bitKey,bitKey]
+  cases lit q u <;> cases lit q v <;> norm_num
+
+def countDiff (u v : Cell) :=
+  ((rows 2 T₇).filter fun q => lit q u ≠ lit q v).card
+theorem countObservation (u v : Cell) :
+    observation pointLaw id (fun _ => flag) T₇ u v = (countDiff u v:ℝ)/18 := by
+  simp only [observation, rowDataMean,pointLaw,Fintype.sum_unique,one_mul,bitGap,
+    countDiff, natCast_card_filter, div_eq_mul_inv, ← sum_mul,
+    show (rows 2 T₇).card = 9 by decide,Nat.cast_ofNat]
+  ring
+
+theorem measured :
+    observation pointLaw id (fun _ => flag) T₇ (0,1) (c₂,2) = 1/9 ∧
+    observation pointLaw id (fun _ => flag) T₇ (0,2) (c₂,1) = 2/9 ∧
+    observation pointLaw id (fun _ => flag) T₇ (0,2) (c₂,2) = 2/9 := by
+  simp only [countObservation,
+    show countDiff (0,1) (c₂,2) = 2 by decide,
+    show countDiff (0,2) (c₂,1) = 4 by decide,
+    show countDiff (0,2) (c₂,2) = 4 by decide]
+  norm_num
+
+-- observation-eq-1
+def VariantsameBase : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E}, Transversal T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) (x y : ZMod p),
+      (∑ q ∈ rows m T, ∑ i, μ.w i * |rowMid T z (g i) q (a,x) - rowMid T z (g i) q (c,y)|) /
+          (rows m T).card =
+      rowDataMean m T (fun q => ∑ i, μ.w i *
+        |mid z (g i) q.1 a (q.2*y) - mid z (g i) q.1 c (q.2*y)|)
+)
+theorem sameBase : ¬ VariantsameBase.{0,0} := by
+  intro h
+  have e := h (z := id) (τ := Neg.neg) (g := fun _ => flag) pointLaw sign₇ goodFlag
+    0 c₂ 1 2
+  have t := observation_eq (g := fun _ => flag) pointLaw sign₇ goodFlag 0 c₂ 2 2
+  have eq : observation pointLaw id (fun _ => flag) T₇ (0,1) (c₂,2) =
+      observation pointLaw id (fun _ => flag) T₇ (0,2) (c₂,2) := e.trans t.symm
+  rw [measured.1, measured.2.2] at eq
+  norm_num at eq
+
+-- full-observation-2
+def Variantinverse : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I),
+      5 ≤ p → Transversal T → p.Coprime m → ∀ γ : I → H m → ℝ → ℝ,
+      (∀ i, Compatible Neg.neg id (γ i)) → ∀ {u v : H m × ZMod p},
+      u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v →
+       observation μ id γ T u v - target (symbols (H m) T).card =
+        calibrationError Neg.neg u.1 v.1 (mixture (p := p) μ id γ u.1 v.1) +
+        variation (mixture μ id γ u.1 v.1) u.1 v.1 (u.2/v.2) +
+        indicator u.1 v.1 / (p * width p)
+)
+theorem inverse : ¬ Variantinverse.{0} := by
+  intro h
+  have e := h (u := (0,1)) (v := (c₂,2)) pointLaw (by decide) sign₇ (by decide)
+    (fun _ => flag) goodFlag (by decide) (by decide) (by decide)
+  have t := full_observation (u := (0,2)) (v := (c₂,1)) pointLaw (by decide)
+    sign₇ (by decide) (fun _ => flag) goodFlag (by decide) (by decide) (by decide)
+  have eq := e.trans t.symm
+  rw [measured.1, measured.2.1] at eq
+  linarith only [eq]
+
+-- Two copies of the sole class. Work on actual field representatives.
+open LatinGrid
+def tiny : Finset (H 1) := univ
+theorem stable₁ : Stable Neg.neg tiny := fun _ => by simp [tiny]
+abbrev PairClass := Copies tiny
+abbrev z₁ := forgetCopy tiny
+abbrev swap₁ := copyNeg stable₁
+def plain (_ : Unit) (_ : PairClass) : ℝ → ℝ := id
+theorem good₁ (_i : Unit) : Compatible swap₁ z₁ (plain _i) :=
+  ⟨copy_involution stable₁, copy_phase stable₁, fun _ => rfl⟩
+theorem tiny_card : tiny.card = 1 := by simp [tiny]
+theorem count₂ : Fintype.card PairClass = 2 := by
+  rw [card_copies,tiny_card]
+  decide
+theorem type₁ : B 1 = 1 := by
+  have e := B_product (show 0 < 1 by decide)
+  norm_num at e
+  exact_mod_cast e
+theorem angle₁ (b : H 1) (a : PairClass) : theta b (z₁ a) = 0 := by
+  rw [theta, Subsingleton.elim (dot b (z₁ a)) 0, arg_zero]
+
+variable {p : ℕ} [Fact p.Prime] {s r : ZMod p} {T : Finset (ZMod p)}
+def bottom (p : ℕ) [NeZero p] := band p 1 (p/2+1)
+theorem mem_bottom : s ∈ bottom p ↔ 1 ≤ s.val ∧ s.val < p/2+1 := by
+  simp [bottom,band]
+theorem bottomSigns (hp : 5 ≤ p) : Transversal (bottom p) := by
+  refine ⟨by simp [mem_bottom], ?_⟩
+  intro x hx
+  have h0 : x.val ≠ 0 := fun he => hx (ZMod.val_injective p (by simpa using he))
+  have hd : ¬ 2 ∣ p := by
+    intro h
+    have := (Fact.out : p.Prime).eq_one_or_self_of_dvd 2 h
+    omega
+  have := ZMod.val_lt x
+  rw [mem_bottom,mem_bottom,ZMod.neg_val,ite_eq_right hx]
+  omega
+
+theorem low_score (hs : s ∈ bottom p) : score 0 s = 2*s.val/(p:ℝ) := by
+  have hp : (0:ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
+  have hv := (mem_bottom.mp hs).2
+  have hl : 2*(s.val:ℝ) ≤ p := by exact_mod_cast (show 2*s.val ≤ p by omega)
+  have h1 : (s.val:ℝ)/p ≤ 1/2 := by rw [div_le_iff₀ hp]; linarith
+  rw [score,add_zero,folded,arg,Int.fract_eq_self.mpr ⟨by positivity,by linarith⟩,
+    min_eq_left (by linarith)]
+  ring
+
+theorem zeroNeg (s : ZMod p) : score 0 (-s) = score 0 s := by
+  simp only [score,add_zero,← (arg_neg s).folded_eq, folded_neg]
+
+theorem low_count (hs : s ∈ bottom p) :
+    ∑ t ∈ bottom p, credit (score 0 t) (score 0 s) = (s.val:ℝ)-1/2 := by
+  have hp : (0:ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
+  have H := mem_bottom.mp hs
+  have less : ((bottom p).filter fun t => score 0 t < score 0 s) = band p 1 s.val := by
+    ext t
+    rw [mem_filter,band,mem_filter, and_iff_right (mem_univ _)]
+    by_cases ht : t ∈ bottom p
+    · rw [and_iff_right ht,low_score ht,low_score hs,div_lt_div_iff_of_pos_right hp,
+        mul_lt_mul_iff_right₀ (by norm_num : (0:ℝ) < 2),Nat.cast_lt]
+      exact (and_iff_right (mem_bottom.mp ht).1).symm
+    simp only [ht, false_and, false_iff]
+    simp only [mem_bottom] at ht
+    omega
+  have ties : ((bottom p).filter fun t => score 0 t = score 0 s) = {s} := by
+    ext t
+    rw [mem_filter,mem_singleton]
+    refine ⟨fun ht => ZMod.val_injective p ?_, by rintro rfl;exact ⟨hs,rfl⟩⟩
+    have he := ht.2
+    rw [low_score ht.1,low_score hs,div_left_inj₀ hp.ne',
+       mul_right_inj' (by norm_num : (2:ℝ) ≠ 0),Nat.cast_inj] at he
+    exact he
+  rw [credit_count (bottom p) (score 0) s,priorCount,less,tieCount,ties,
+      card_singleton,card_band (ZMod.val_lt s).le,Nat.cast_sub H.1]
+  push_cast
+  ring
+
+-- CHECK exact_mid
+theorem exact_mid (hp : 5 ≤ p) (b : H 1) (a : PairClass) (hs : s ∈ LatinPhase.star p) :
+    mid z₁ (plain ()) b a s = (p*score 0 s - 1)/width p := by
+  have pos : (0:ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
+  have hT := bottomSigns hp
+  have aux (j : ZMod p) (hj : j ∈ bottom p) :
+      (∑ t ∈ LatinPhase.star p, credit (score 0 t) (score 0 j)) = p*score 0 j - 1 := by
+    rw [← hT.sum_even _ (fun t => by rw [zeroNeg]),low_count hj,low_score hj]
+    field_simp
+  have h : (∑ t ∈ LatinPhase.star p, credit (score 0 t) (score 0 s)) = p*score 0 s - 1 := by
+    by_cases he : s ∈ bottom p
+    · exact aux s he
+    have hn : -s ∈ bottom p := (hT.choose (-s) (neg_ne_zero.mpr (mem_star.mp hs))).mpr
+      (by simpa using he)
+    simpa only [zeroNeg] using aux (-s) hn
+  simp only [mid,key,angle₁,plain,id,h,sum_const,card_univ,count₂,nsmul_eq_mul,Nat.cast_ofNat]
+  field_simp
+
+-- CHECK one_step
+theorem one_step (hp : 5 ≤ p) : CloseRanks p z₁ plain (1/width p) := by
+  rintro ⟨⟩ b _ a s hs
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have h : (p*score 0 s - 1)/width p - score 0 s = (score 0 s - 1)/width p := by
+    field_simp
+    unfold width
+    ring
+  rw [angle₁,exact_mid hp b a hs,h,abs_div,abs_of_pos hw]
+  apply div_le_div_of_nonneg_right _ hw.le
+  have hs' : 0 ≤ score 0 s ∧ score 0 s ≤ 1 := folded_bounds _
+  rw [abs_le]
+  constructor <;> linarith
+
+omit [Fact p.Prime] in
+theorem zero_gap (a c : PairClass) (x : ZMod p) :
+    observation pointLaw z₁ plain T (a,x) (c,x) = 0 := by
+  simp [observation,rowDataMean,rowMid,rowKey,key,angle₁,plain]
+
+def left : PairClass := .inl 0
+def right : PairClass := .inr ⟨0,mem_univ _⟩
+theorem collide : collision z₁ left right = 1 := by
+  rw [collision_bit,ite_eq_left ⟨by decide,rfl⟩]
+
+-- exceptional-bound-2
+def VariantquarterCollision : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E] (μ : Law I),
+      5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) → ∀ {e : ℝ},
+      CloseRanks p z g e → ∀ {a c : E}, a ≠ c →
+       |observation μ z g T (a,x) (c,x) - target (symbols E T).card| ≤
+          2*e + 2/width p + 1/(3*((symbols E T).card:ℝ)) + collision z a c/4
+)
+theorem quarterCollision : ¬ VariantquarterCollision.{0,0} := by
+  intro h
+  let : Fact (Nat.Prime 53) := ⟨by decide⟩
+  have hp : 5 ≤ 53 := by decide
+  obtain ⟨U,hU⟩ := exists_transversal hp
+  obtain ⟨x,hx⟩ := card_pos.mp hU.positive
+  have bad := h pointLaw hp hU hx good₁ (one_step hp) (show left ≠ right by decide)
+  have hs : (symbols PairClass U).card = 52 := by
+    rw [symbol_count, count₂,hU.card]
+  rw [zero_gap,collide,hs] at bad
+  norm_num [target,width] at bad
+
+def dist₁ (p : ℕ) [Fact p.Prime] (a c : PairClass) :
+    H 1 → ZMod p → ZMod p → ℝ := mixture pointLaw z₁ plain a c
+theorem scale (hp : 5 ≤ p) (a c : PairClass) (b : H 1) {s t : ZMod p}
+    (hs : s ∈ LatinPhase.star p) (ht : t ∈ LatinPhase.star p) :
+    dist₁ p a c b s t = p / width p * raw 0 0 s t := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  simp only [dist₁,mixture,pointLaw,Fintype.sum_unique,one_mul,midDist,
+    exact_mid hp b a hs,exact_mid hp b c ht,raw]
+  rw [← sub_div,sub_sub_sub_cancel_right,← mul_sub,div_eq_inv_mul,abs_mul,
+    abs_inv,abs_of_pos hw,abs_mul,abs_of_nonneg (Nat.cast_nonneg _)]
+  ring
+
+theorem product₁ (hp : 5 ≤ p) (a c : PairClass) :
+    productMean (dist₁ p a c) = (p:ℝ) / width p * squareMean (p := p) (raw 0 0) := by
+  have aux (b : H 1) : squareMean (dist₁ p a c b) =
+      (p:ℝ)/width p * squareMean (p := p) (raw 0 0) := by
+    rw [squareMean,squareMean,squareSum,squareSum,← mul_div_assoc]
+    congr 1
+    rw [mul_sum]
+    refine sum_congr rfl fun s hs => ?_
+    rw [mul_sum]
+    exact sum_congr rfl (fun t ht => scale hp a c b hs ht)
+  simp only [productMean,aux,rowMean_const]
+
+theorem line₁ (hp : 5 ≤ p) (a c : PairClass) (hr : r ≠ 0) :
+    rowMean 1 (fun b => lineMean r (dist₁ p a c b)) =
+      (p:ℝ) / width p * lineMean r (raw 0 0) := by
+  have aux (b : H 1) : lineMean r (dist₁ p a c b) =
+      (p:ℝ) / width p * lineMean r (raw 0 0) := by
+    rw [lineMean,lineMean,lineSum,lineSum,← mul_div_assoc]
+    congr 1
+    rw [mul_sum]
+    exact sum_congr rfl (fun s hs => scale hp a c b hs
+       (mem_star.mpr (mul_ne_zero hr (mem_star.mp hs))))
+  simp only [aux,rowMean_const]
+
+theorem square₁ (hp : 5 ≤ p) :
+    squareMean (p := p) (raw 0 0) = ((width p - 2) * (p+1))/(3*p*width p) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have hz : lineMean (1:ZMod p) (raw 0 0) = 0 := by simp [lineMean,lineSum,raw]
+  have aux := same_base_exact hp 0 0
+  rw [hz,kernel_eq,kernel_eq] at aux
+  simp only [sub_self,add_zero,mul_zero,beta_zero] at aux
+  have hp' : (0:ℝ)< p := by exact_mod_cast (Fact.out : p.Prime).pos
+  field_simp at aux ⊢
+  unfold width at aux ⊢
+  apply mul_left_cancel₀ (sub_ne_zero.mpr (ne_of_gt
+    (show (1:ℝ)<p by exact_mod_cast (Fact.out : p.Prime).one_lt)))
+  linarith only [aux]
+
+theorem line₀ (hp : 5 ≤ p) (hr : r ≠ 0) (h1 : r ≠ 1) (hn : r ≠ -1) :
+    lineMean r (raw 0 0) = ((p:ℝ)+1)/(3*p) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have h := line_exact hr h1 hn 0 0
+  rw [square₁ hp,kernel_eq,kernel_eq] at h
+  simp only [sub_self,add_zero,mul_zero,beta_zero] at h
+  have hp' : (0:ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
+  have h0 : (width p)^2 ≠ 0 := by positivity
+  field_simp at h ⊢
+  apply mul_left_cancel₀ h0
+  unfold width at h ⊢
+  linarith only [h]
+
+-- CHECK independent₁
+theorem independent₁ (hp : 5 ≤ p) (a c : PairClass) :
+    productMean (dist₁ p a c) = 1/3 - 4/(3*(width p)^2) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have hp' : (0:ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
+  rw [product₁ hp, square₁ hp]
+  field_simp
+  unfold width
+  ring
+
+-- CHECK ordinary₁
+theorem ordinary₁ (hp : 5 ≤ p) (hT : Transversal T) (a c : PairClass) {x y : ZMod p}
+    (hx : x ∈ T) (hy : y ∈ T) (hne : x ≠ y) :
+    observation pointLaw z₁ plain T (a,x) (c,y) = ((p:ℝ)+1)/(3*width p) := by
+  obtain ⟨hr,h1,hn⟩ := hT.ratio hx hy hne
+  rw [observation_line pointLaw hT hx good₁]
+  change rowMean 1 (fun b => lineMean (y/x) (dist₁ p a c b)) = _
+  rw [line₁ hp a c hr,line₀ hp hr h1 hn]
+  have hp' : (0:ℝ)<p := by exact_mod_cast (Fact.out : p.Prime).pos
+  field_simp
+
+def μcost (p : ℕ) := (width p + 4)/(3*(width p)^2)
+def changeCost (p : ℕ) := 1/(width p)^2
+theorem adjusted (hp : 5 ≤ p) (a c : PairClass) :
+    |calibrationError swap₁ a c (dist₁ p a c)| ≤ μcost p := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have hfix : swap₁ c = c := by
+    cases c with
+    | inl t => exact congrArg Sum.inl (Subsingleton.elim (-t) t)
+    | inr t => exact congrArg Sum.inr (Subsingleton.elim (within stable₁ t) t)
+  rw [calibrationError,independent₁ hp,projection,hfix,count₂,μcost,abs_le]
+  simp only [delta,Nat.cast_ofNat]
+  split <;> constructor <;> field_simp <;> linarith
+
+theorem changed₁ (hp : 5 ≤ p) (a c : PairClass) (hr : r ∈ regular p) :
+    |variation (dist₁ p a c) (z₁ a) (z₁ c) r| ≤ changeCost p := by
+  rw [regular,mem_erase,mem_erase,mem_star] at hr
+  obtain ⟨hn,h1,h0⟩ := hr
+  rw [variation_eq,line₁ hp a c h0,product₁ hp]
+  simp only [rawLine,rawSquare,angle₁,rowMean_const]
+  rw [line₀ hp h0 h1 hn,square₁ hp]
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have hp' : (5:ℝ) ≤ p := by exact_mod_cast hp
+  have hp0 : (0:ℝ) < p := by linarith
+  rw [changeCost, abs_le]
+  constructor <;> field_simp <;> unfold width <;> linarith
+
+-- CHECK model₁
+theorem model₁ (hp : 5 ≤ p) :
+    Estimates p swap₁ z₁ pointLaw plain (1/width p) (μcost p) (changeCost p) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  refine ⟨by positivity,by unfold μcost; positivity,by unfold changeCost; positivity,
+    good₁,one_step hp,adjusted hp,?_⟩
+  intro a c
+  refine le_trans (sum_le_sum (s := regular p) (g := fun _ => changeCost p)
+    (fun r hr => changed₁ hp a c hr)) ?_
+  rw [sum_const,nsmul_eq_mul]
+
+theorem length₂ (hT : Transversal T) : ((symbols PairClass T).card:ℝ) = width p := by
+  rw [symbol_count,count₂,hT.card,width_nat]
+
+theorem price₁ (hp : 5 ≤ p) (hT : Transversal T) (a c : PairClass) {x y : ZMod p}
+    (hx : x ∈ T) (hy : y ∈ T) (hne : x ≠ y) :
+    pairDeviation pointLaw z₁ plain T (a,x) (c,y) = 1/(3*width p) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  rw [pairDeviation,ite_eq_right (fun h => hne (congrArg Prod.snd h)),
+    ordinary₁ hp hT a c hx hy hne,target,length₂ hT,← sub_div]
+  have e : ((p:ℝ) + 1) - (width p + 1) = 1 := by unfold width;ring
+  rw [e, abs_of_pos (by positivity)]
+
+theorem row_price₁ (hp : 5 ≤ p) (hT : Transversal T) (a c : PairClass) {x : ZMod p} (hx : x ∈ T) :
+    (∑ y ∈ T, pairDeviation pointLaw z₁ plain T (a,x) (c,y)) =
+      (if a = c then 0 else (width p + 1)/(3*width p)) +
+      (T.card-1:ℝ)*(1/(3*width p)) := by
+  rw [← add_sum_erase T _ hx]
+  congr 1
+  · have hw := width_pos (Fact.out : p.Prime).one_lt
+    simp only [pairDeviation,Prod.mk.injEq,and_true,zero_gap,target,length₂ hT,zero_sub,abs_neg,
+      abs_of_pos (show 0 < (width p + 1)/(3*width p) by positivity)]
+  · have hn : 1 ≤ T.card := hT.positive
+    calc
+      _ = ∑ _y ∈ T.erase x, 1/(3*width p) := sum_congr rfl fun _y hy =>
+        price₁ hp hT a c hx (mem_erase.mp hy).2 (mem_erase.mp hy).1.symm
+      _ = _ := by rw [sum_const,card_erase_of_mem hx,nsmul_eq_mul,Nat.cast_sub hn,Nat.cast_one]
+
+theorem label_price₁ (hp : 5 ≤ p) (hT : Transversal T) (a : PairClass) {x : ZMod p}
+    (hx : x ∈ T) :
+    (∑ v ∈ symbols PairClass T, pairDeviation pointLaw z₁ plain T (a,x) v) =
+       (2*width p-1)/(3*width p) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have hT' : (T.card:ℝ) = width p/2 := by linarith only [hT.real_card]
+  simp only [symbols,sum_product,row_price₁ hp hT a _ hx,sum_add_distrib]
+  have aux (c : PairClass) : (if a = c then (0:ℝ) else (width p + 1)/(3*width p)) =
+      (width p+1)/(3*width p) - delta a c * ((width p+1)/(3*width p)) := by
+    by_cases e : a=c <;> simp [delta,e]
+  simp only [aux,sum_sub_distrib,delta_sum a (fun _ => (width p+1)/(3*width p)),
+    sum_const,card_univ,count₂,nsmul_eq_mul,Nat.cast_ofNat,hT']
+  ring
+
+-- CHECK total₁
+theorem total₁ (hp : 5 ≤ p) (hT : Transversal T) :
+    midBill pointLaw z₁ plain T = (2*width p-1)/(12*width p) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have hh : (∑ u ∈ symbols PairClass T, ∑ v ∈ symbols PairClass T,
+      pairDeviation pointLaw z₁ plain T u v) =
+      ∑ _ ∈ symbols PairClass T, (2*width p-1)/(3*width p) := by
+    apply sum_congr rfl
+    rintro ⟨a,x⟩ h
+    exact label_price₁ hp hT a (mem_product.mp h).2
+  have hT' : (T.card:ℝ) = width p/2 := by linarith only [hT.real_card]
+  rw [midBill,hh,sum_const,nsmul_eq_mul,length₂ hT,row_count,type₁,one_mul,hT']
+  field_simp
+  ring
+
+-- CHECK excess₁
+theorem excess₁ (hp : 5 ≤ p) (hT : Transversal T) :
+    midBill pointLaw z₁ plain T - ((rows 1 T).card:ℝ)/2 *
+      allowance p (symbols PairClass T).card (1/width p) (μcost p) (changeCost p) =
+        (width p - 40)/(12*width p) := by
+  have hw := width_pos (Fact.out : p.Prime).one_lt
+  have hT' : (T.card:ℝ) = width p/2 := by linarith only [hT.real_card]
+  rw [total₁ hp hT,row_count,type₁,one_mul,hT',allowance,ordinaryCost,sameCost,μcost,
+    changeCost,length₂ hT]
+  field_simp
+  ring
+
+-- duplicate-bill-2
+def VariantwrongPopulation : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        2 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 - S.card)^2)
+)
+theorem wrongPopulation : ¬ VariantwrongPopulation.{0} := by
+  intro h
+  let : Fact (Nat.Prime 53) := ⟨by decide⟩
+  have hp : 5 ≤ 53 := by decide
+  obtain ⟨U,hU⟩ := exists_transversal hp
+  have e := h stable₁ hp hU (model₁ hp)
+  rw [tiny_card] at e
+  have high := excess₁ hp hU
+  have hz : 2 * (B 1:ℝ) * (↑(1:ℕ):ℝ) / (3*((↑(1:ℕ):ℝ)^2 - ↑(1:ℕ))^2) = 0 := by norm_num
+  rw [hz,add_zero] at e
+  have bad := (sub_nonpos.mpr e).trans' high.ge
+  norm_num [width] at bad
+
+/-- Any universal coefficient multiplying B D /(3 C²) in exactly this
+    midpoint estimate must be at least 1. The verified sufficient value is 2.
+    All input bounds and the finite calibration law are fixed as displayed. -/
+-- CHECK unavoidable
+theorem unavoidable (t : ℝ)
+    (hyp : ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → ∀ T : Finset (ZMod p), Transversal T →
+      Estimates p swap₁ z₁ pointLaw plain (1/width p) (μcost p) (changeCost p) →
+      midBill pointLaw z₁ plain T ≤ ((rows 1 T).card:ℝ)/2 *
+        allowance p (symbols PairClass T).card (1/width p) (μcost p) (changeCost p) +
+        t * (B 1:ℝ) * tiny.card / (3*((↑(1:ℕ):ℝ)^2 + tiny.card)^2)) :
+    1 ≤ t := by
+  by_contra! ht
+  have hpos : 0 < 1-t := sub_pos.mpr ht
+  obtain ⟨N,hN⟩ := exists_nat_gt (40/(1-t) + 1)
+  obtain ⟨p,hp0,hp⟩ := Nat.exists_infinite_primes (N+5)
+  let : Fact p.Prime := ⟨hp⟩
+  have h5 : 5 ≤ p := by omega
+  obtain ⟨U,hU⟩ := exists_transversal h5
+  have e := hyp p h5 U hU (model₁ h5)
+  rw [← sub_le_iff_le_add',excess₁ h5 hU,type₁,tiny_card] at e
+  have hN' : (N:ℝ) ≤ p := by exact_mod_cast (show N ≤ p by omega)
+  have hbudget : 40 < width p * (1-t) :=
+    (div_lt_iff₀ hpos).mp (by unfold width; linarith only [hN,hN'])
+  have hw := width_pos hp.one_lt
+  norm_num at e
+  field_simp at e
+  linarith only [hbudget,e]
+
+end PhaseControl
+end
+
+#print axioms PhaseControl.collapsed
+#print axioms PhaseControl.coordinate
+#print axioms PhaseControl.copies
+#print axioms PhaseControl.exact_mid
+#print axioms PhaseControl.excess₁
+#print axioms PhaseControl.gcd
+#print axioms PhaseControl.independent₁
+#print axioms PhaseControl.inverse
+#print axioms PhaseControl.jordan
+#print axioms PhaseControl.looserCopy
+#print axioms PhaseControl.looserWidth
+#print axioms PhaseControl.measured
+#print axioms PhaseControl.model₁
+#print axioms PhaseControl.one_step
+#print axioms PhaseControl.ordinary₁
+#print axioms PhaseControl.quarter
+#print axioms PhaseControl.quarterCollision
+#print axioms PhaseControl.ratio
+#print axioms PhaseControl.sameBase
+#print axioms PhaseControl.total₁
+#print axioms PhaseControl.unavoidable
+#print axioms PhaseControl.wrongPopulation

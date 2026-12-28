@@ -1,0 +1,163 @@
+import Lean
+import LatinLawTests
+
+set_option warningAsError true
+-- physical
+def LemmaPublicationGateExpected0 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m p : ℕ) [NeZero m] [Fact p.Prime]
+    (τ : E → E) (z : E → LatinPhase.H m),
+    Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+    5 ≤ p → LatinCalibration.cutoff E ≤ (p:ℝ)-1 →
+    ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      (∀ a c, ∑ r ∈ LatinPhase.regular p,
+        |LatinPhase.variation (LatinPhase.mixture μ z (LatinCalibration.maps p τ) a c) (z a) (z c) r| ≤
+        ((p-3:ℕ):ℝ) * LatinDisc.rate p (LatinLaw.bound E)) ∧
+      ∀ T : Finset (ZMod p), (0 ∉ T ∧ ∀ x : ZMod p, x ≠ 0 → (x ∈ T ↔ -x ∉ T)) →
+      let U := (((Finset.product (Finset.univ : Finset E) Finset.univ).filter
+        (fun ac : E × E => ac.1 ≠ ac.2 ∧ z ac.1 = z ac.2)).card : ℝ)
+      let Q := Finset.product (LatinPhase.L m) T
+      let A := Finset.product (Finset.univ : Finset E) T
+      let k := (Q.card : ℝ)
+      let n := (A.card : ℝ)
+      let s (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+        LatinCalibration.maps p τ i a.1 (LatinPhase.score (LatinPhase.theta r.1 (z a.1)) (r.2*a.2))
+      let rank (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+        (∑ j ∈ A, if s r i j < s r i a then (1:ℝ) else if s r i j = s r i a then 1/2 else 0) / n
+      let J := k / (2*n^2) * (∑ a ∈ A, ∑ c ∈ A, if a = c then 0 else
+        |(∑ r ∈ Q, ∑ i, μ.w i * |rank r i a - rank r i c|) / k - (n+1)/(3*n)|)
+      |J - LatinPhase.B m * U / (3*(Fintype.card E : ℝ)^2)| ≤
+        LatinLaw.factor E m * (((p:ℝ)-1) * LatinDisc.rate p (LatinLaw.bound E))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.Checks.finite_read
+    | throwError "LatinLaw.Checks.finite_read must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinLaw.Checks.finite_read does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinLaw.Checks.finite_read
+#print axioms LatinLaw.Checks.finite_read
+#print axioms LemmaPublicationGateExpected0
+-- limit
+def LemmaPublicationGateExpected1 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] (η : ℝ), 0 < η →
+    ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+      ∀ τ : E → E, Function.Involutive τ → ∀ z : E → LatinPhase.H m, (∀ a, z (τ a) = -z a) →
+      ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+        ∀ T : Finset (ZMod p), LatinPhase.Transversal T →
+        |LatinLaw.Literal.actual μ z (LatinCalibration.maps p τ) T - LatinLaw.aliasPrice z| < η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.Checks.limit_read
+    | throwError "LatinLaw.Checks.limit_read must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinLaw.Checks.limit_read does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinLaw.Checks.limit_read
+#print axioms LatinLaw.Checks.limit_read
+#print axioms LemmaPublicationGateExpected1
+-- mesh
+def LemmaPublicationGateExpected2 : Prop := (
+  ∀ (p : ℕ) [Fact p.Prime], LatinCalibration.eps p = LatinDisc.epsilon p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.eps_eq
+    | throwError "LatinLaw.eps_eq must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinLaw.eps_eq does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinLaw.eps_eq
+#print axioms LatinLaw.eps_eq
+#print axioms LemmaPublicationGateExpected2
+-- rate
+def LemmaPublicationGateExpected3 : Prop := (
+  ∀ (p : ℕ) [Fact p.Prime] {K : ℝ}, 1 ≤ K → 0 ≤ LatinDisc.rate p K
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.rate_nonneg
+    | throwError "LatinLaw.rate_nonneg must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinLaw.rate_nonneg does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinLaw.rate_nonneg
+#print axioms LatinLaw.rate_nonneg
+#print axioms LemmaPublicationGateExpected3
+-- copy-price
+def LemmaPublicationGateExpected4 : Prop := (
+  ∀ {m : ℕ} [NeZero m] (S : Finset (LatinPhase.H m)), LatinLaw.aliasPrice (LatinPhase.forgetCopy S) =
+    2 * (LatinPhase.B m:ℝ) * S.card / (3 * ((m:ℝ)^2 + S.card)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.copy_price
+    | throwError "LatinLaw.copy_price must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinLaw.copy_price does not have the independently specified proposition"
+example : LemmaPublicationGateExpected4 := @LatinLaw.copy_price
+#print axioms LatinLaw.copy_price
+#print axioms LemmaPublicationGateExpected4
+-- copies
+def LemmaPublicationGateExpected5 : Prop := (
+  ∀ {m : ℕ} [NeZero m] {S : Finset (LatinPhase.H m)}
+    (hs : LatinPhase.Stable Neg.neg S) {η : ℝ}, 0 < η →
+    ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+      ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧
+        ∀ T : Finset (ZMod p), LatinPhase.Transversal T →
+        |LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T -
+          2 * (LatinPhase.B m:ℝ) * S.card / (3 * ((m:ℝ)^2 + S.card)^2)| < η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.copies
+    | throwError "LatinLaw.copies must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinLaw.copies does not have the independently specified proposition"
+example : LemmaPublicationGateExpected5 := @LatinLaw.copies
+#print axioms LatinLaw.copies
+#print axioms LemmaPublicationGateExpected5
+-- five
+def LemmaPublicationGateExpected6 : Prop := (
+  (LatinPhase.regular 5).card = 2 ∧ LatinPhase.width 5 = 4 ∧
+    ((LatinPhase.regular 5).card : ℝ) ≠ LatinPhase.width 5
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.Checks.regular_five
+    | throwError "LatinLaw.Checks.regular_five must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinLaw.Checks.regular_five does not have the independently specified proposition"
+example : LemmaPublicationGateExpected6 := @LatinLaw.Checks.regular_five
+#print axioms LatinLaw.Checks.regular_five
+#print axioms LemmaPublicationGateExpected6
+-- two
+def LemmaPublicationGateExpected7 : Prop := (
+  LatinLaw.aliasPrice (fun _ : Bool => (0 : LatinPhase.H 2)) = (1:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.Checks.two_at_zero
+    | throwError "LatinLaw.Checks.two_at_zero must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinLaw.Checks.two_at_zero does not have the independently specified proposition"
+example : LemmaPublicationGateExpected7 := @LatinLaw.Checks.two_at_zero
+#print axioms LatinLaw.Checks.two_at_zero
+#print axioms LemmaPublicationGateExpected7
+-- one
+def LemmaPublicationGateExpected8 : Prop := (
+  LatinLaw.aliasPrice (fun _ : Unit => (0 : LatinPhase.H 1)) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.Checks.singleton_price
+    | throwError "LatinLaw.Checks.singleton_price must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinLaw.Checks.singleton_price does not have the independently specified proposition"
+example : LemmaPublicationGateExpected8 := @LatinLaw.Checks.singleton_price
+#print axioms LatinLaw.Checks.singleton_price
+#print axioms LemmaPublicationGateExpected8
+-- positive
+def LemmaPublicationGateExpected9 : Prop := (
+  ∀ M : ℕ, ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩; M ≤ p ∧
+    ∃ (T : Finset (ZMod p)) (μ : LatinPhase.Law (Bool × Bool)),
+      LatinPhase.Transversal T ∧ LatinCalibration.ExactWeights μ ∧
+      3/8 < LatinLaw.Literal.actual μ (fun _ : Bool => (0 : LatinPhase.H 2)) (LatinCalibration.maps p id) T ∧
+      LatinLaw.Literal.actual μ (fun _ : Bool => (0 : LatinPhase.H 2)) (LatinCalibration.maps p id) T < 5/8
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinLaw.Checks.live
+    | throwError "LatinLaw.Checks.live must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected9)) do
+    throwError "LatinLaw.Checks.live does not have the independently specified proposition"
+example : LemmaPublicationGateExpected9 := @LatinLaw.Checks.live
+#print axioms LatinLaw.Checks.live
+#print axioms LemmaPublicationGateExpected9

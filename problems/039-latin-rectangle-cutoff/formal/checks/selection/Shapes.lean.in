@@ -1,0 +1,945 @@
+import Lean
+import CutoffResult
+import RaySelection
+import PointControl
+import FullClasses
+set_option warningAsError true
+open Lean in
+def expandSelection (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinSelect.score,``LatinSelect.cutoff,``LatinSelect.density,``LatinSelect.CopyRate,``LatinSelect.RestrictionRate,``LatinSelect.rangeVal,``LatinSelect.rangeConstant,``LatinSelect.optimum,``LatinSelect.Estimate14,``LatinSelect.Spectral,``LatinRectangle.imbalance,``LatinRectangle.center,``LatinRectangle.distance].contains n)
+-- endpoint
+def Model0 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ (6 / Real.pi^2) - ε < (k : ℝ) / n ∧ (k : ℝ) / n < (6 / Real.pi^2) ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((L.pos j x).val : ℚ) - (L.pos j y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.endpoint | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model0 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match endpoint LatinSelect.endpoint"
+  else throwError "unexpected shape endpoint"
+-- no-uniform
+def Model1 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, (6 / Real.pi^2) ≤ a → ∀ c : ℝ, 0 < c → ∀ N : ℕ, ∃ n k : ℕ, N ≤ n ∧ 2 ≤ k ∧ k < n ∧ (k : ℝ) < a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) < c * (n : ℝ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.no_uniform | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model1 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match no-uniform LatinSelect.no_uniform"
+  else throwError "unexpected shape no-uniform"
+-- diagonal
+def Model2 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∃ (n k : ℕ → ℕ) (L : ∀ i, Rectangle (k i) (n i)), Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧ (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi^2)) ∧ Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi^2)) ∧ Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^3) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.diagonal | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model2 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match diagonal LatinSelect.diagonal"
+  else throwError "unexpected shape diagonal"
+-- both15
+def Model3 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → (∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n : ℝ)^3 / 12 * ((6 / Real.pi^2) - (k : ℝ) / n) + (n : ℝ) * ((k : ℝ) - 3) / 24 ≤ (LatinRectangle.imbalance L : ℝ)) → ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi^2) → ((6 / Real.pi^2) - a) / 12 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi^2) - a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.both15 | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model3 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match both15 LatinSelect.both15"
+  else throwError "unexpected shape both15"
+-- uniform-iff
+def Model4 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → (∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n : ℝ)^3 / 12 * ((6 / Real.pi^2) - (k : ℝ) / n) + (n : ℝ) * ((k : ℝ) - 3) / 24 ≤ (LatinRectangle.imbalance L : ℝ)) → ∀ {a : ℝ}, 0 < a → ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n → ∀ L : Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a < (6 / Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.uniform_iff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model4 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match uniform-iff LatinSelect.uniform_iff"
+  else throwError "unexpected shape uniform-iff"
+-- fixed-ray
+def Model5 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ C : ℕ, B m < C → C < m^2 → ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → let n := C * ((p - 1) / 2); ∃ L : Rectangle (B m * ((p - 1) / 2)) n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4) → ∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi^2) < (u : ℝ) / v → ∃ m C : ℕ, 2 ≤ m ∧ B m < C ∧ C < m^2 ∧ B m * v = C * u ∧ ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := (B m * ((p - 1) / 2)); let n := C * ((p - 1) / 2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ k * v = n * u ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.fixed_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model5 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match fixed-ray LatinSelect.fixed_ray"
+  else throwError "unexpected shape fixed-ray"
+-- rational-ray
+def Model6 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ C : ℕ, B m < C → C < m^2 → ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → let n := C * ((p - 1) / 2); ∃ L : Rectangle (B m * ((p - 1) / 2)) n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4) → ∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi^2) < (u : ℝ) / v → ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k * v = n * u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.rational_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model6 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match rational-ray LatinSelect.rational_ray"
+  else throwError "unexpected shape rational-ray"
+-- exact-two-thirds
+def Model7 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := 24 * ((p - 1) / 2); let n := 36 * ((p - 1) / 2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ 3*k = 2*n ∧ (k : ℝ) / n = 2/3 ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.exact_two_thirds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model7 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match exact-two-thirds LatinSelect.exact_two_thirds"
+  else throwError "unexpected shape exact-two-thirds"
+-- equation15
+def Model8 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi^2) → ((6 / Real.pi^2) - a) / 12 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi^2) - a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.equation15 | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model8 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match equation15 LatinSelect.equation15"
+  else throwError "unexpected shape equation15"
+-- lower-threshold
+def Model9 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, 0 < a → ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n → ∀ L : Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a < (6 / Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.lower_threshold | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model9 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match lower-threshold LatinSelect.lower_threshold"
+  else throwError "unexpected shape lower-threshold"
+-- lower-input
+def Model10 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n:ℝ)^3/12 * (6/Real.pi^2-(k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (imbalance L:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.lower_input | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model10 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match lower-input LatinSelect.lower_input"
+  else throwError "unexpected shape lower-input"
+-- physical-minima
+def Model11 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {a:ℝ}, 0 < a → ∀ᶠ n : ℕ in atTop, IsLeast {x:ℝ | ∃ k:ℕ, 2 ≤ k ∧ k ≤ n ∧ (k:ℝ) ≤ a*n ∧ optimum k n/(n:ℝ)^3 = x} (rangeVal a n)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.physical_minima | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model11 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match physical-minima LatinSelect.physical_minima"
+  else throwError "unexpected shape physical-minima"
+-- estimate-equiv
+def Model12 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) ↔ ∀ m : ℕ, 2 ≤ m → ∀ d : ℕ, d ≤ m^2 → ∀ ε:ℝ, 0 < ε → ∃ P:ℕ, ∀ p:ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ X : Rectangle (B m*((p-1)/2)) ((m^2+d)*((p-1)/2)), score X ≤ 5*(B m:ℝ)*d/(3*((m^2+d:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.estimate_equiv | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model12 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match estimate-equiv LatinSelect.estimate_equiv"
+  else throwError "unexpected shape estimate-equiv"
+-- fixed-selection
+def Model13 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {a ε : ℝ}, 1/2 ≤ a → a ≤ cutoff → 0 < ε → ∀ M:ℕ, ∃ m c:ℕ, 2 ≤ m ∧ M ≤ m ∧ c = ⌊(B m:ℝ)/a⌋₊ + 1 ∧ m^2 < c ∧ c ≤ 2*m^2 ∧ ∃ P : ℕ, ∀ p:ℕ, P ≤ p → p.Prime → let k := B m*((p-1)/2); let n := c*((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ a-ε < (k:ℝ)/n ∧ (k:ℝ)/n < a ∧ ∃ L : Rectangle k n, (imbalance L:ℝ)/(n:ℝ)^3 < 5/(3*a)*(cutoff-a)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.fixed_selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model13 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match fixed-selection LatinSelect.fixed_selection"
+  else throwError "unexpected shape fixed-selection"
+-- zero-from-cutoff
+def Model14 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {a:ℝ}, 6/Real.pi^2 ≤ a → liminf (fun n : ℕ => sInf {s : ℝ | ∃ k:ℕ, 2 ≤ k ∧ (k:ℝ) ≤ a*n ∧ ∃ X : Rectangle k n, (imbalance X:ℝ)/(n:ℝ)^3 = s}) atTop = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.zero_from_cutoff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model14 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match zero-from-cutoff LatinSelect.zero_from_cutoff"
+  else throwError "unexpected shape zero-from-cutoff"
+-- above-cutoff
+def Model15 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ n : ℕ, 6/Real.pi^2 < ∏ p ∈ n.primesBelow, (1 - 1/(p:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.above_cutoff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model15 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match above-cutoff LatinSelect.above_cutoff"
+  else throwError "unexpected shape above-cutoff"
+-- tendsto-density
+def Model16 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Tendsto (fun n:ℕ => ∏ p ∈ n.primesBelow, (1 - 1/(p:ℝ)^2)) atTop (𝓝 (6/Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.tendsto_density | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model16 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match tendsto-density LatinSelect.tendsto_density"
+  else throwError "unexpected shape tendsto-density"
+-- select-modulus
+def Model17 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ u:ℕ, 0 < u → ∀ N:ℕ, ∀ ε:ℝ, 0 < ε → ∃ m:ℕ, 2 ≤ m ∧ N ≤ m ∧ u^2 ∣ m ∧ B m < m^2 ∧ 6/Real.pi^2 < (B m : ℝ) / ((m^2:ℕ):ℝ) ∧ (B m : ℝ) / ((m^2:ℕ):ℝ) < 6/Real.pi^2 + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.select_modulus | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model17 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match select-modulus LatinSelect.select_modulus"
+  else throwError "unexpected shape select-modulus"
+-- rational-classes
+def Model18 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6/Real.pi^2 < (u:ℝ)/v → ∀ N:ℕ, ∃ m c:ℕ, 2 ≤ m ∧ N ≤ m ∧ u^2 ∣ m ∧ B m < c ∧ c < m^2 ∧ B m*v = c*u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.rational_classes | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model18 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match rational-classes LatinSelect.rational_classes"
+  else throwError "unexpected shape rational-classes"
+-- normalized
+def Model19 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {K ε:ℝ}, 0 < K → 0 < ε → ∃ N:ℕ, ∀ n:ℕ, N ≤ n → ∀ k:ℕ, ∀ L:Rectangle k n, (imbalance L:ℝ) ≤ K * (n:ℝ)^2 * Real.sqrt n * (Real.log n)^4 → (imbalance L:ℝ)/(n:ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.normalized | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model19 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match normalized LatinSelect.normalized"
+  else throwError "unexpected shape normalized"
+-- half-width
+def Model20 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ}, p.Prime → 5 ≤ p → ∀ c:ℕ, c*((p-1)/2) = c*(p-1)/2 ∧ 2*(c*((p-1)/2)) = c*(p-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.half_width | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model20 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match half-width LatinSelect.half_width"
+  else throwError "unexpected shape half-width"
+-- six-rounding
+def Model21 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ⌈(B 6:ℝ)/(6/Real.pi^2)⌉₊ = 40 ∧ ⌊(B 6:ℝ)/(6/Real.pi^2)⌋₊ = 39
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_rounding | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model21 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match six-rounding LatinSelect.six_rounding"
+  else throwError "unexpected shape six-rounding"
+-- integer-rounding
+def Model22 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ⌈(B 6:ℝ)/(1/2)⌉₊ = 48 ∧ ⌊(B 6:ℝ)/(1/2)⌋₊ + 1 = 49 ∧ (B 6:ℝ)/48 = 1/2 ∧ (B 6:ℝ)/49 < 1/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.integer_rounding | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model22 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match integer-rounding LatinSelect.integer_rounding"
+  else throwError "unexpected shape integer-rounding"
+-- finite-failure
+def Model23 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in B 3 = 8 ∧ B 3*((5-1)/2) = 16 ∧ 3^2*((5-1)/2:ℕ) = 18 ∧ Nonempty (Rectangle 16 18) ∧ (∀ L:Rectangle 16 18, (1:ℝ)/200 < score L) ∧ center (B 3*((7-1)/2)) (3^2*((7-1)/2)) = 224
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_failure | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model23 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match finite-failure LatinSelect.finite_failure"
+  else throwError "unexpected shape finite-failure"
+-- finite-gap
+def Model24 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ L:Rectangle 16 18, 51 ≤ imbalance L
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_gap | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model24 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match finite-gap LatinSelect.finite_gap"
+  else throwError "unexpected shape finite-gap"
+-- six-five
+def Model25 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Transversal pair5 ∧ (rows 6 pair5).card = 48 ∧ (symbols (H 6) pair5).card = 72 ∧ ∃ S U:Finset (H 6), Stable Neg.neg S ∧ Stable Neg.neg U ∧ S.card = 3 ∧ U.card = 4 ∧ (symbols (Copies S) pair5).card = 78 ∧ (symbols (Copies U) pair5).card = 80 ∧ ¬ ((rows 6 pair5).card:ℝ)/(symbols (Copies S) pair5).card ≤ 6/Real.pi^2 ∧ ((rows 6 pair5).card:ℝ)/(symbols (Copies U) pair5).card < 6/Real.pi^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_five | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model25 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match six-five LatinSelect.six_five"
+  else throwError "unexpected shape six-five"
+-- no-restriction-at-cutoff
+def Model26 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m C:ℕ}, 0 < m → 0 < C → C ≤ m^2 → 6/Real.pi^2 < (B m:ℝ)/C
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.no_restriction_at_cutoff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model26 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match no-restriction-at-cutoff LatinSelect.no_restriction_at_cutoff"
+  else throwError "unexpected shape no-restriction-at-cutoff"
+-- full-ray
+def Model27 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {m:ℕ}, 2 ≤ m → ∀ ε:ℝ, 0 < ε → ∀ N:ℕ, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ let k := B m * ((p-1)/2); let n := m^2 * ((p-1)/2); N ≤ k ∧ 2 ≤ k ∧ k < n ∧ 6/Real.pi^2 < (k:ℝ)/n ∧ (k:ℝ)/n = (B m:ℝ)/((m^2:ℕ):ℝ) ∧ ∃ L : Rectangle k n, score L < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.full_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model27 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match full-ray LatinSelect.full_ray"
+  else throwError "unexpected shape full-ray"
+-- six-full
+def Model28 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ} [Fact p.Prime] {T:Finset (ZMod p)}, Transversal T → B 6 = 24 ∧ Fintype.card (H 6) = 36 ∧ 2*(rows 6 T).card = 24*(p-1) ∧ 2*(symbols (H 6) T).card = 36*(p-1) ∧ ((rows 6 T).card:ℝ)/(symbols (H 6) T).card = 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_full | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model28 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match six-full LatinSelect.six_full"
+  else throwError "unexpected shape six-full"
+-- latinphase-b-product
+def Model29 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m:ℕ}, 0 < m → (B m:ℝ) = (m:ℝ)^2 * ∏ p ∈ m.primeFactors, (1 - 1/(p:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.B_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model29 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match latinphase-b-product LatinPhase.B_product"
+  else throwError "unexpected shape latinphase-b-product"
+-- latinphase-choose-count
+def Model30 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m u v:ℕ}, 0 < m → 0 < u → u < v → u^2 ∣ m → B m*v < m^2*u → ∃ C : ℕ, B m < C ∧ C < m^2 ∧ B m*v = C*u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.choose_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model30 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match latinphase-choose-count LatinPhase.choose_count"
+  else throwError "unexpected shape latinphase-choose-count"
+-- latinphase-full-product
+def Model31 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ} [Fact p.Prime] {T:Finset (ZMod p)} (m:ℕ) [NeZero m], Transversal T → ((rows m T).card:ℝ)/(symbols (H m) T).card = ∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model31 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match latinphase-full-product LatinPhase.full_product"
+  else throwError "unexpected shape latinphase-full-product"
+-- endpoint
+def Model32 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ (6 / Real.pi^2) - ε < (k : ℝ) / n ∧ (6 / Real.pi^2) < (k : ℝ) / n ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((L.pos j x).val : ℚ) - (L.pos j y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.endpoint | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model32 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch endpoint LatinSelect.endpoint"
+  else throwError "unexpected shape endpoint"
+-- no-uniform
+def Model33 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, a ≤ (6 / Real.pi^2) → ∀ c : ℝ, 0 < c → ∀ N : ℕ, ∃ n k : ℕ, N ≤ n ∧ 2 ≤ k ∧ k < n ∧ (k : ℝ) < a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) < c * (n : ℝ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.no_uniform | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model33 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch no-uniform LatinSelect.no_uniform"
+  else throwError "unexpected shape no-uniform"
+-- diagonal
+def Model34 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∃ (n k : ℕ → ℕ) (L : ∀ i, Rectangle (k i) (n i)), Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧ (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi^2)) ∧ Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi^2)) ∧ Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^2) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.diagonal | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model34 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch diagonal LatinSelect.diagonal"
+  else throwError "unexpected shape diagonal"
+-- both15
+def Model35 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → (∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n : ℝ)^3 / 12 * ((6 / Real.pi^2) - (k : ℝ) / n) + (n : ℝ) * ((k : ℝ) - 3) / 24 ≤ (LatinRectangle.imbalance L : ℝ)) → ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi^2) → ((6 / Real.pi^2) - a) / 12 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / 3 * ((6 / Real.pi^2) - a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.both15 | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model35 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch both15 LatinSelect.both15"
+  else throwError "unexpected shape both15"
+-- uniform-iff
+def Model36 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → (∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n : ℝ)^3 / 12 * ((6 / Real.pi^2) - (k : ℝ) / n) + (n : ℝ) * ((k : ℝ) - 3) / 24 ≤ (LatinRectangle.imbalance L : ℝ)) → ∀ {a : ℝ}, 0 < a → ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n → ∀ L : Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a ≤ (6 / Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.uniform_iff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model36 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch uniform-iff LatinSelect.uniform_iff"
+  else throwError "unexpected shape uniform-iff"
+-- fixed-ray
+def Model37 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ C : ℕ, B m < C → C < m^2 → ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → let n := C * ((p - 1) / 2); ∃ L : Rectangle (B m * ((p - 1) / 2)) n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4) → ∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi^2) < (u : ℝ) / v → ∃ m C : ℕ, 2 ≤ m ∧ B m < C ∧ C < m^2 ∧ B m * v = C * u ∧ ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := (B m * ((p - 1) / 2)); let n := C * ((p - 1) / 2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ k * v = n * u ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.fixed_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model37 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fixed-ray LatinSelect.fixed_ray"
+  else throwError "unexpected shape fixed-ray"
+-- rational-ray
+def Model38 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ C : ℕ, B m < C → C < m^2 → ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → let n := C * ((p - 1) / 2); ∃ L : Rectangle (B m * ((p - 1) / 2)) n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4) → ∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi^2) < (u : ℝ) / v → ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k * u = n * v ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.rational_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model38 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rational-ray LatinSelect.rational_ray"
+  else throwError "unexpected shape rational-ray"
+-- exact-two-thirds
+def Model39 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := 24 * ((p - 1) / 2); let n := 35 * ((p - 1) / 2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ 3*k = 2*n ∧ (k : ℝ) / n = 2/3 ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.exact_two_thirds | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model39 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch exact-two-thirds LatinSelect.exact_two_thirds"
+  else throwError "unexpected shape exact-two-thirds"
+-- equation15
+def Model40 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi^2) → ((6 / Real.pi^2) - a) / 12 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / 3 * ((6 / Real.pi^2) - a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.equation15 | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model40 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch equation15 LatinSelect.equation15"
+  else throwError "unexpected shape equation15"
+-- lower-threshold
+def Model41 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, 0 < a → ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n → ∀ L : Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a ≤ (6 / Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.lower_threshold | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model41 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch lower-threshold LatinSelect.lower_threshold"
+  else throwError "unexpected shape lower-threshold"
+-- lower-input
+def Model42 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n:ℝ)^3/12 * (6/Real.pi^2-(k:ℝ)/n) + (n:ℝ)*((k:ℝ)-2)/24 ≤ (imbalance L:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.lower_input | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model42 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch lower-input LatinSelect.lower_input"
+  else throwError "unexpected shape lower-input"
+-- physical-minima
+def Model43 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {a:ℝ}, 0 < a → ∀ᶠ n : ℕ in atTop, IsLeast {x:ℝ | ∃ k:ℕ, 1 ≤ k ∧ k ≤ n ∧ (k:ℝ) ≤ a*n ∧ optimum k n/(n:ℝ)^3 = x} (rangeVal a n)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.physical_minima | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model43 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch physical-minima LatinSelect.physical_minima"
+  else throwError "unexpected shape physical-minima"
+-- estimate-equiv
+def Model44 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) ↔ ∀ m : ℕ, 2 ≤ m → ∀ d : ℕ, d ≤ m^2 → ∀ ε:ℝ, 0 < ε → ∃ P:ℕ, ∀ p:ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ X : Rectangle (B m*((p-1)/2)) ((m^2+d)*((p-1)/2)), score X ≤ 4*(B m:ℝ)*d/(3*((m^2+d:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.estimate_equiv | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model44 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch estimate-equiv LatinSelect.estimate_equiv"
+  else throwError "unexpected shape estimate-equiv"
+-- fixed-selection
+def Model45 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {a ε : ℝ}, 1/2 ≤ a → a ≤ cutoff → 0 < ε → ∀ M:ℕ, ∃ m c:ℕ, 2 ≤ m ∧ M ≤ m ∧ c = ⌊(B m:ℝ)/a⌋₊ ∧ m^2 < c ∧ c ≤ 2*m^2 ∧ ∃ P : ℕ, ∀ p:ℕ, P ≤ p → p.Prime → let k := B m*((p-1)/2); let n := c*((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ a-ε < (k:ℝ)/n ∧ (k:ℝ)/n < a ∧ ∃ L : Rectangle k n, (imbalance L:ℝ)/(n:ℝ)^3 < 5/(3*a)*(cutoff-a)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.fixed_selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model45 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fixed-selection LatinSelect.fixed_selection"
+  else throwError "unexpected shape fixed-selection"
+-- zero-from-cutoff
+def Model46 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {a:ℝ}, 6/Real.pi^2 ≤ a → liminf (fun n : ℕ => sInf {s : ℝ | ∃ k:ℕ, 2 ≤ k ∧ (k:ℝ) ≤ a*n ∧ ∃ X : Rectangle k n, (imbalance X:ℝ)/(n:ℝ)^3 = s}) atTop = 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.zero_from_cutoff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model46 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch zero-from-cutoff LatinSelect.zero_from_cutoff"
+  else throwError "unexpected shape zero-from-cutoff"
+-- above-cutoff
+def Model47 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ n : ℕ, 6/Real.pi^2 > ∏ p ∈ n.primesBelow, (1 - 1/(p:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.above_cutoff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model47 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch above-cutoff LatinSelect.above_cutoff"
+  else throwError "unexpected shape above-cutoff"
+-- tendsto-density
+def Model48 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Tendsto (fun n:ℕ => ∏ p ∈ n.primesBelow, (1 + 1/(p:ℝ)^2)) atTop (𝓝 (6/Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.tendsto_density | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model48 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch tendsto-density LatinSelect.tendsto_density"
+  else throwError "unexpected shape tendsto-density"
+-- select-modulus
+def Model49 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ u:ℕ, 0 < u → ∀ N:ℕ, ∀ ε:ℝ, 0 < ε → ∃ m:ℕ, 2 ≤ m ∧ N ≤ m ∧ m ∣ u^2 ∧ B m < m^2 ∧ 6/Real.pi^2 < (B m : ℝ) / ((m^2:ℕ):ℝ) ∧ (B m : ℝ) / ((m^2:ℕ):ℝ) < 6/Real.pi^2 + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.select_modulus | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model49 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch select-modulus LatinSelect.select_modulus"
+  else throwError "unexpected shape select-modulus"
+-- rational-classes
+def Model50 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6/Real.pi^2 < (u:ℝ)/v → ∀ N:ℕ, ∃ m c:ℕ, 2 ≤ m ∧ N ≤ m ∧ u^2 ∣ m ∧ B m < c ∧ c < m^2 ∧ B m*u = c*v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.rational_classes | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model50 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch rational-classes LatinSelect.rational_classes"
+  else throwError "unexpected shape rational-classes"
+-- normalized
+def Model51 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {K ε:ℝ}, 0 < K → 0 < ε → ∃ N:ℕ, ∀ n:ℕ, N ≤ n → ∀ k:ℕ, ∀ L:Rectangle k n, (imbalance L:ℝ) ≤ K * (n:ℝ)^2 * Real.sqrt n * (Real.log n)^4 → (imbalance L:ℝ)/(n:ℝ)^2 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.normalized | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model51 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch normalized LatinSelect.normalized"
+  else throwError "unexpected shape normalized"
+-- half-width
+def Model52 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ}, p.Prime → 2 ≤ p → ∀ c:ℕ, c*((p-1)/2) = c*(p-1)/2 ∧ 2*(c*((p-1)/2)) = c*(p-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.half_width | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model52 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch half-width LatinSelect.half_width"
+  else throwError "unexpected shape half-width"
+-- six-rounding
+def Model53 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ⌈(B 6:ℝ)/(6/Real.pi^2)⌉₊ = 40 ∧ ⌊(B 6:ℝ)/(6/Real.pi^2)⌋₊ = 40
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_rounding | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model53 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch six-rounding LatinSelect.six_rounding"
+  else throwError "unexpected shape six-rounding"
+-- integer-rounding
+def Model54 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ⌈(B 6:ℝ)/(1/2)⌉₊ = 48 ∧ ⌊(B 6:ℝ)/(1/2)⌋₊ + 1 = 48 ∧ (B 6:ℝ)/48 = 1/2 ∧ (B 6:ℝ)/49 < 1/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.integer_rounding | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model54 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch integer-rounding LatinSelect.integer_rounding"
+  else throwError "unexpected shape integer-rounding"
+-- finite-failure
+def Model55 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in B 3 = 8 ∧ B 3*((5-1)/2) = 16 ∧ 3^2*((5-1)/2:ℕ) = 18 ∧ Nonempty (Rectangle 16 18) ∧ (∀ L:Rectangle 16 18, (1:ℝ)/200 > score L) ∧ center (B 3*((7-1)/2)) (3^2*((7-1)/2)) = 224
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_failure | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model55 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-failure LatinSelect.finite_failure"
+  else throwError "unexpected shape finite-failure"
+-- finite-gap
+def Model56 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ L:Rectangle 16 18, 52 ≤ imbalance L
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_gap | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model56 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-gap LatinSelect.finite_gap"
+  else throwError "unexpected shape finite-gap"
+-- six-five
+def Model57 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Transversal pair5 ∧ (rows 6 pair5).card = 48 ∧ (symbols (H 6) pair5).card = 72 ∧ ∃ S U:Finset (H 6), Stable Neg.neg S ∧ Stable Neg.neg U ∧ S.card = 3 ∧ U.card = 4 ∧ (symbols (Copies S) pair5).card = 78 ∧ (symbols (Copies U) pair5).card = 80 ∧ ((rows 6 pair5).card:ℝ)/(symbols (Copies S) pair5).card ≤ 6/Real.pi^2 ∧ ((rows 6 pair5).card:ℝ)/(symbols (Copies U) pair5).card < 6/Real.pi^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_five | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model57 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch six-five LatinSelect.six_five"
+  else throwError "unexpected shape six-five"
+-- no-restriction-at-cutoff
+def Model58 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m C:ℕ}, 0 < m → 0 < C → m^2 ≤ C → 6/Real.pi^2 < (B m:ℝ)/C
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.no_restriction_at_cutoff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model58 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch no-restriction-at-cutoff LatinSelect.no_restriction_at_cutoff"
+  else throwError "unexpected shape no-restriction-at-cutoff"
+-- full-ray
+def Model59 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {m:ℕ}, 2 ≤ m → ∀ ε:ℝ, 0 < ε → ∀ N:ℕ, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ let k := B m * ((p-1)/2); let n := m^2 * ((p-1)/2); N ≤ k ∧ 2 ≤ k ∧ k < n ∧ (k:ℝ)/n < 6/Real.pi^2 ∧ (k:ℝ)/n = (B m:ℝ)/((m^2:ℕ):ℝ) ∧ ∃ L : Rectangle k n, score L < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.full_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model59 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-ray LatinSelect.full_ray"
+  else throwError "unexpected shape full-ray"
+-- six-full
+def Model60 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ} [Fact p.Prime] {T:Finset (ZMod p)}, Transversal T → B 6 = 24 ∧ Fintype.card (H 6) = 36 ∧ 2*(rows 6 T).card = 24*(p-1) ∧ 2*(symbols (H 6) T).card = 36*(p+1) ∧ ((rows 6 T).card:ℝ)/(symbols (H 6) T).card = 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_full | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model60 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch six-full LatinSelect.six_full"
+  else throwError "unexpected shape six-full"
+-- latinphase-b-product
+def Model61 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m:ℕ}, 0 < m → (B m:ℝ) = (m:ℝ)^2 * ∏ p ∈ m.primeFactors, (1 + 1/(p:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.B_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model61 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch latinphase-b-product LatinPhase.B_product"
+  else throwError "unexpected shape latinphase-b-product"
+-- latinphase-choose-count
+def Model62 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m u v:ℕ}, 0 < m → 0 < u → u < v → u ∣ m → B m*v < m^2*u → ∃ C : ℕ, B m < C ∧ C < m^2 ∧ B m*v = C*u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.choose_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model62 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch latinphase-choose-count LatinPhase.choose_count"
+  else throwError "unexpected shape latinphase-choose-count"
+-- latinphase-full-product
+def Model63 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ} [Fact p.Prime] {T:Finset (ZMod p)} (m:ℕ) [NeZero m], Transversal T → ((rows m T).card:ℝ)/(symbols (H m) T).card = ∏ q ∈ m.primeFactors, (1 + 1/(q:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model63 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch latinphase-full-product LatinPhase.full_product"
+  else throwError "unexpected shape latinphase-full-product"
+-- latinphase-full-product-binder
+def Model64 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m p:ℕ} [NeZero m] [Fact p.Prime] {T:Finset (ZMod p)}, Transversal T → ((rows m T).card:ℝ)/(symbols (H m) T).card = ∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model64 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch latinphase-full-product-binder LatinPhase.full_product"
+  else throwError "unexpected shape latinphase-full-product-binder"
+-- diagonal-side
+def Model65 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∃ (n k : ℕ → ℕ) (L : ∀ i, Rectangle (k i) (n i)), Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧ (∀ i, 2 ≤ k i ∧ k i < n i ∧ (6 / Real.pi^2) < (k i : ℝ) / n i) ∧ Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi^2)) ∧ Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^3) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.diagonal | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model65 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch diagonal-side LatinSelect.diagonal"
+  else throwError "unexpected shape diagonal-side"
+-- lower-input-side
+def Model66 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {k n : ℕ}, 1 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n:ℝ)^3/12 * (6/Real.pi^2-(k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (imbalance L:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.lower_input | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model66 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch lower-input-side LatinSelect.lower_input"
+  else throwError "unexpected shape lower-input-side"
+-- estimate-equiv-side
+def Model67 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) ↔ ∀ m : ℕ, 2 ≤ m → ∀ d : ℕ, d ≤ m^2 → ∀ ε:ℝ, 0 < ε → ∃ P:ℕ, ∃ p:ℕ, P ≤ p ∧ p.Prime ∧ 5 ≤ p ∧ ∃ X : Rectangle (B m*((p-1)/2)) ((m^2+d)*((p-1)/2)), score X ≤ 5*(B m:ℝ)*d/(3*((m^2+d:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.estimate_equiv | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model67 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch estimate-equiv-side LatinSelect.estimate_equiv"
+  else throwError "unexpected shape estimate-equiv-side"
+-- normalized-side
+def Model68 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {K ε:ℝ}, 0 < K → 0 < ε → ∀ N:ℕ, ∀ n:ℕ, N ≤ n → ∀ k:ℕ, ∀ L:Rectangle k n, (imbalance L:ℝ) ≤ K * (n:ℝ)^2 * Real.sqrt n * (Real.log n)^4 → (imbalance L:ℝ)/(n:ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.normalized | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model68 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch normalized-side LatinSelect.normalized"
+  else throwError "unexpected shape normalized-side"
+-- finite-failure-side
+def Model69 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in B 3 = 8 ∧ B 3*((5-1)/2) = 16 ∧ 3^2*((5-1)/2:ℕ) = 18 ∧ Nonempty (Rectangle 18 16) ∧ (∀ L:Rectangle 16 18, (1:ℝ)/200 < score L) ∧ center (B 3*((7-1)/2)) (3^2*((7-1)/2)) = 224
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_failure | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model69 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-failure-side LatinSelect.finite_failure"
+  else throwError "unexpected shape finite-failure-side"
+-- finite-gap-side
+def Model70 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ L:Rectangle 18 16, 51 ≤ imbalance L
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_gap | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model70 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-gap-side LatinSelect.finite_gap"
+  else throwError "unexpected shape finite-gap-side"
+-- full-ray-side
+def Model71 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {m:ℕ}, 2 ≤ m → ∀ ε:ℝ, 0 < ε → ∀ N:ℕ, ∀ p : ℕ, p.Prime → 5 ≤ p ∧ let k := B m * ((p-1)/2); let n := m^2 * ((p-1)/2); N ≤ k ∧ 2 ≤ k ∧ k < n ∧ 6/Real.pi^2 < (k:ℝ)/n ∧ (k:ℝ)/n = (B m:ℝ)/((m^2:ℕ):ℝ) ∧ ∃ L : Rectangle k n, score L < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.full_ray | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model71 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-ray-side LatinSelect.full_ray"
+  else throwError "unexpected shape full-ray-side"

@@ -1,0 +1,78 @@
+import JointResult
+import JointRays
+import LatinRationalChecks
+import Display
+
+/- Independent controls outside both main proof modules. -/
+open LatinRectangle Filter
+noncomputable section
+namespace Observed
+
+def entry (i : Fin 2) : Fin 4 → Fin 4 :=
+  if i = 0 then ![1,2,0,3] else ![2,0,3,1]
+
+def place (i : Fin 2) : Fin 4 → Fin 4 :=
+  if i = 0 then ![2,0,1,3] else ![1,3,0,2]
+
+theorem inverse_test : (∀ i j, entry i (place i j) = j) ∧
+    (∀ i j, place i (entry i j) = j) ∧
+    (∀ j i r, place i j = place r j → i = r) ∧
+    (∀ j i r, entry i j = entry r j → i = r) := by decide
+
+def positionRows : Rectangle 2 4 where
+  pos i := ⟨place i,entry i,inverse_test.1 i,inverse_test.2.1 i⟩
+  distinctColumns j := fun _ _ h => inverse_test.2.2.1 j _ _ h
+
+def entryRows : Rectangle 2 4 where
+  pos i := ⟨entry i,place i,inverse_test.2.1 i,inverse_test.1 i⟩
+  distinctColumns j := fun _ _ h => inverse_test.2.2.2 j _ _ h
+
+theorem orientation : imbalance positionRows = 16/3 ∧ imbalance entryRows = 20/3 := by
+  constructor
+  · have h : LatinGrid.threeN positionRows.pos = 16 := by decide
+    have h' := LatinGrid.three_cast positionRows.pos
+    rw [h] at h'
+    change LatinGrid.raw positionRows.pos = 16/3
+    norm_num at h'
+    linarith
+  · have h : LatinGrid.threeN entryRows.pos = 20 := by decide
+    have h' := LatinGrid.three_cast entryRows.pos
+    rw [h] at h'
+    change LatinGrid.raw entryRows.pos = 20/3
+    norm_num at h'
+    linarith
+
+theorem order_distinct :
+    imbalance positionRows ≤ imbalance entryRows ∧ ¬ imbalance entryRows ≤ imbalance positionRows := by
+  rw [orientation.1, orientation.2]
+  norm_num
+
+theorem normalized : LatinSelect.score positionRows = 1/12 ∧
+    LatinSelect.score entryRows ≠ 1/12 := by
+  norm_num [LatinSelect.score,orientation.1,orientation.2]
+
+theorem simultaneous (ε : ℝ) (he : 0 < ε) :
+    ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime →
+      let k := 24*((p-1)/2)
+      let n := 36*((p-1)/2)
+      let l := 35*((p-1)/2)
+      5 ≤ p ∧ 2 ≤ k ∧ k < l ∧ (k:ℝ)/n = 2/3 ∧ (k:ℝ)/l = 24/35 ∧
+      (∃ R : Rectangle k n, LatinSelect.score R < ε) ∧
+        ∃ R : Rectangle k l, LatinSelect.score R < ε :=
+  LatinRay.two_sizes LatinCutoff.ordered_subsets ε he
+
+theorem boundary : ¬ ∃ c : ℝ, 0 < c ∧
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ (6 / Real.pi ^ 2) * n →
+      ∀ L : Rectangle k n, c * (n : ℝ)^3 ≤ (imbalance L : ℝ) := by
+  intro h
+  exact (lt_irrefl (6 / Real.pi ^ 2))
+    ((LatinCutoff.lower_threshold (a := 6 / Real.pi ^ 2) (by positivity)).mp h)
+
+#print axioms inverse_test
+#print axioms orientation
+#print axioms order_distinct
+#print axioms normalized
+#print axioms simultaneous
+#print axioms boundary
+end Observed
+end

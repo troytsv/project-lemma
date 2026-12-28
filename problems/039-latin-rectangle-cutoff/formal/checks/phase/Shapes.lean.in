@@ -1,0 +1,2371 @@
+import Lean
+import FinitePhase
+set_option warningAsError true
+open Lean in
+def expandPhase (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinPhase.H,``LatinPhase.beta,``LatinPhase.folded,``LatinPhase.theta,``LatinPhase.dot,``LatinPhase.arg,``LatinPhase.res,``LatinPhase.rep,``LatinPhase.content,``LatinPhase.L,``LatinPhase.rowMean,``LatinPhase.angleN,``LatinPhase.ell,``LatinPhase.K,``LatinPhase.kernel,``LatinPhase.loss,``LatinPhase.margin,``LatinPhase.origin,``LatinPhase.width,``LatinPhase.raw,``LatinPhase.score,``LatinPhase.star,``LatinPhase.lineMean,``LatinPhase.lineSum,``LatinPhase.squareMean,``LatinPhase.squareSum,``LatinPhase.symmetricData,``LatinPhase.rows,``LatinPhase.symbols,``LatinPhase.rowDataMean,``LatinPhase.basicMean,``LatinPhase.basicScore,``LatinPhase.projection,``LatinPhase.delta,``LatinPhase.target,``LatinPhase.indicator,``LatinPhase.mismatch,``LatinPhase.Stable,``LatinPhase.Copies,``LatinPhase.key,``LatinPhase.rowKey,``LatinPhase.credit,``LatinPhase.observation,``LatinPhase.mixture,``LatinPhase.midDist,``LatinPhase.allowance,``LatinPhase.ordinaryCost,``LatinPhase.sameCost,``LatinPhase.midBill,``LatinPhase.pairDeviation].contains n)
+-- beta-grid
+def Model0 : Prop := (
+open LatinPhase in ∀ {h : ℕ}, 0 < h → ∀ x : ℝ, (∑ j ∈ Finset.range h, beta (x+(j:ℝ)/h)) = beta (h*x)/h
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.beta_grid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model0 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match beta-grid LatinPhase.beta_grid"
+  else throwError "unexpected shape beta-grid"
+-- fold-identity
+def Model1 : Prop := (
+open LatinPhase in ∀ t v : ℝ, |(2 * min (Int.fract (t)) (1 - Int.fract (t))) - (2 * min (Int.fract (v)) (1 - Int.fract (v)))| = 1/3 - 2*(Int.fract (t-v) ^ 2 - Int.fract (t-v) + 1/6) - 2*(Int.fract (t+v) ^ 2 - Int.fract (t+v) + 1/6) + (Int.fract (2*t) ^ 2 - Int.fract (2*t) + 1/6) + (Int.fract (2*v) ^ 2 - Int.fract (2*v) + 1/6)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.fold_identity | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model1 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match fold-identity LatinPhase.fold_identity"
+  else throwError "unexpected shape fold-identity"
+-- ell-folded
+def Model2 : Prop := (
+open LatinPhase in ∀ t : ℝ, (folded t)^2 - folded t + 1/2 = 1/3 + beta (2*t)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ell_folded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model2 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match ell-folded LatinPhase.ell_folded"
+  else throwError "unexpected shape ell-folded"
+-- b-product
+def Model3 : Prop := (
+open LatinPhase in ∀ {m : ℕ}, 0 < m → (B m:ℝ) = (m:ℝ)^2 * (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.B_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model3 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match b-product LatinPhase.B_product"
+  else throwError "unexpected shape b-product"
+-- card-l
+def Model4 : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m], ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+      (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m = 1)).card = B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.card_L | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model4 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match card-l LatinPhase.card_L"
+  else throwError "unexpected shape card-l"
+-- whole-residues
+def Model5 : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m] (a c : ℕ),
+         (∑ b : ZMod m × ZMod m, beta (theta b (res m (a,c)))) =
+            ((Nat.gcd (Nat.gcd a c) m : ℕ):ℝ)^2/6
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.whole_residues | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model5 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match whole-residues LatinPhase.whole_residues"
+  else throwError "unexpected shape whole-residues"
+-- primitive-grid
+def Model6 : Prop := (
+open LatinPhase in ∀ (a c m : ℕ), 0 < m →
+        (∑ b ∈ prim m, beta (((a*b.1 + c*b.2 : ℕ):ℝ) / m)) =
+          if m ∣ a.gcd c then (B m:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_grid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model6 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match primitive-grid LatinPhase.primitive_grid"
+  else throwError "unexpected shape primitive-grid"
+-- primitive-mean
+def Model7 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : ZMod m × ZMod m), (∑ b ∈ ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+      (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m = 1)), (Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) ^ 2 - Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) + 1/6)) / (B m:ℝ) = if a = 0 then (1:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model7 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match primitive-mean LatinPhase.primitive_mean"
+  else throwError "unexpected shape primitive-mean"
+-- k-mean
+def Model8 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a c : H m), (∑ b ∈ L m,
+        (ell (folded (theta b a)) + ell (folded (theta b c)) - 1/3 -
+        |folded (theta b a) - folded (theta b c)|)) / B m = ((if a = c then (1:ℝ) else 0) + (if a = -c then (1:ℝ) else 0)) / 3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.K_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model8 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match k-mean LatinPhase.K_mean"
+  else throwError "unexpected shape k-mean"
+-- self-opposite-mean
+def Model9 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : H m), a = -a → rowMean m (fun b => K b a a) = 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.self_opposite_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model9 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match self-opposite-mean LatinPhase.self_opposite_mean"
+  else throwError "unexpected shape self-opposite-mean"
+-- line-exact
+def Model10 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s (r*s))/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel (p*x) (p*y) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model10 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match line-exact LatinPhase.line_exact"
+  else throwError "unexpected shape line-exact"
+-- same-base-exact
+def Model11 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+      width p ^ 2 * (lineMean (1 : ZMod p) (raw x y) - squareMean (p := p) (raw x y)) =
+        p * kernel x y - kernel (p*x) (p*y) / p +
+          2 * width p * (beta (p*(x-y))/p - p*beta (x-y))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.same_base_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model11 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match same-base-exact LatinPhase.same_base_exact"
+  else throwError "unexpected shape same-base-exact"
+-- line-error
+def Model12 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ,
+      |(width p)^2 * (lineMean r (raw x y) - squareMean (p := p) (raw x y) -
+        kernel x y / width p)| ≤ 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model12 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match line-error LatinPhase.line_error"
+  else throwError "unexpected shape line-error"
+-- regular-error
+def Model13 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ,
+      |(width p)^2 * (lineMean r (raw x y) - 1/3 -
+        (1/3 - |folded x - folded y|) / width p)| ≤ 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model13 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match regular-error LatinPhase.regular_error"
+  else throwError "unexpected shape regular-error"
+-- square-error
+def Model14 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+      |(width p)^2 * (squareMean (p := p) (raw x y) - 1/3 +
+        (ell (folded x) + ell (folded y) - 2/3) / width p)| ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.square_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model14 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match square-error LatinPhase.square_error"
+  else throwError "unexpected shape square-error"
+-- class-diagonal-error
+def Model15 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {a c : H m}, a ≠ c →
+      |width p * (rawLine (1 : ZMod p) a c - 1/3)| ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.class_diagonal_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model15 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match class-diagonal-error LatinPhase.class_diagonal_error"
+  else throwError "unexpected shape class-diagonal-error"
+-- regular-class-exact
+def Model16 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ a c : H m,
+      (width p)^2 * (rawLine r a c - rawSquare p a c) =
+        p * indicator a c - indicator (times p a) (times p c) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_class_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model16 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match regular-class-exact LatinPhase.regular_class_exact"
+  else throwError "unexpected shape regular-class-exact"
+-- diagonal-class-exact
+def Model17 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] , 5 ≤ p → ∀ a c : H m,
+      (width p)^2 * (rawLine (1:ZMod p) a c - rawSquare p a c) =
+        p*indicator a c - indicator (times p a) (times p c) / p +
+        2*width p * (delta (times p a) (times p c) / 6 / p - p*(delta a c / 6))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.diagonal_class_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model17 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match diagonal-class-exact LatinPhase.diagonal_class_exact"
+  else throwError "unexpected shape diagonal-class-exact"
+-- transversal-ratio
+def Model18 : Prop := (
+open LatinPhase in ∀ {p : ℕ} {T : Finset (ZMod p)} {x y : ZMod p} [Fact (Nat.Prime p)], Transversal T → x ∈ T → y ∈ T → x ≠ y → y/x ≠ 0 ∧ y/x ≠ 1 ∧ y/x ≠ -1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Transversal.ratio | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model18 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match transversal-ratio LatinPhase.Transversal.ratio"
+  else throwError "unexpected shape transversal-ratio"
+-- ratio-count
+def Model19 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, 5 ≤ p → Transversal T → x ∈ T →
+        2 * ((T.erase x).image (fun y => y/x)).card = (regular p).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model19 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match ratio-count LatinPhase.ratio_count"
+  else throwError "unexpected shape ratio-count"
+-- physical-to-line
+def Model20 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, Transversal T → x ∈ T →
+        ∀ (y : ZMod p) (D : H m → ZMod p → ZMod p → ℝ),
+        (∀ b ∈ L m, ∀ s t, D (-b) (-s) (-t) = D b s t) →
+        (∑ q ∈ (L m ×ˢ T), D q.1 (q.2*x) (q.2*y)) / (L m ×ˢ T).card =
+        (∑ b ∈ L m, lineMean (y/x) (D b))/B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.physical_to_line | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model20 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match physical-to-line LatinPhase.physical_to_line"
+  else throwError "unexpected shape physical-to-line"
+-- distinct-scores
+def Model21 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → (∑ q ∈ rows m T,
+      |folded (arg (q.2*u.2)+theta q.1 u.1) - folded (arg (q.2*v.2)+theta q.1 v.1)|) /
+        (rows m T).card - rawSquare p u.1 v.1 =
+          ((p:ℝ)+1) / (p * width p) * indicator u.1 v.1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.distinct_scores | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model21 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match distinct-scores LatinPhase.distinct_scores"
+  else throwError "unexpected shape distinct-scores"
+-- projection-gram
+def Model22 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+      Function.Involutive τ → ∀ a c,
+      (∑ i, projection τ a i * projection τ c i) = projection τ a c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_gram | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model22 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match projection-gram LatinPhase.projection_gram"
+  else throwError "unexpected shape projection-gram"
+-- projection-apply
+def Model23 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+      Function.Involutive τ → ∀ (f : E → ℝ) (a : E),
+      (∑ c, projection τ a c * f c) =
+      (f a + f (τ a))/2 - (∑ i, f i)/(Fintype.card E:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_apply | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model23 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match projection-apply LatinPhase.projection_apply"
+  else throwError "unexpected shape projection-apply"
+-- full-cancellation
+def Model24 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a c : H m,
+        1/3 + ((∑ b ∈ L m, K b a c)/B m) / width p -
+          2*((delta a c + delta a (-c))/2 - 1/(Fintype.card (H m):ℝ))/(3*width p) =
+        (((symbols (H m) T).card:ℝ)+1)/(3*(symbols (H m) T).card)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_cancellation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model24 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match full-cancellation LatinPhase.full_cancellation"
+  else throwError "unexpected shape full-cancellation"
+-- full-self-opposite
+def Model25 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a : H m, a = -a →
+      1/3 + (2/3)/width p - 2*(1-1/(m:ℝ)^2)/(3*width p) =
+        target (symbols (H m) T).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_self_opposite | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model25 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match full-self-opposite LatinPhase.full_self_opposite"
+  else throwError "unexpected shape full-self-opposite"
+-- finite-full-remainder
+def Model26 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → 1/3 + (basicMean T u v - rawSquare p u.1 v.1) -
+        2*projection Neg.neg u.1 v.1/(3*width p) =
+        target (symbols (H m) T).card + indicator u.1 v.1/(p*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_full_remainder | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model26 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match finite-full-remainder LatinPhase.finite_full_remainder"
+  else throwError "unexpected shape finite-full-remainder"
+-- cancellation-with-defect
+def Model27 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] {m p : ℕ}
+      [Fintype E] [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)},
+      Transversal T → ∀ (τ : E → E) (z : E → H m) (a c : E),
+        1/3 + rowMean m (fun b => K b (z a) (z c)) / width p -
+          2*projection τ a c/(3*width p) = target (symbols E T).card +
+          (delta (z a) (z c) + delta (z a) (-z c) - delta a c - delta a (τ c)) / (3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.cancellation_with_defect | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model27 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match cancellation-with-defect LatinPhase.cancellation_with_defect"
+  else throwError "unexpected shape cancellation-with-defect"
+-- phase-subset
+def Model28 : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m] (n : ℕ), n ≤ m^2 →
+      ∃ A : Finset (H m), A.card = n ∧ (∀ a, -a ∈ A ↔ a ∈ A)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.phase_subset | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model28 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match phase-subset LatinPhase.phase_subset"
+  else throwError "unexpected shape phase-subset"
+-- ratio-selector
+def Model29 : Prop := (
+open LatinPhase in ∀ {m p u v : ℕ} [NeZero m] [Fact (Nat.Prime p)],
+      5 ≤ p → 0 < u → u < v → u^2 ∣ m → B m * v < m^2 * u →
+        ∃ (S : Finset (H m)) (T : Finset (ZMod p)), Stable Neg.neg S ∧ Transversal T ∧
+        B m < S.card ∧ S.card < m^2 ∧ 0 < (rows m T).card ∧
+        (rows m T).card * v = (symbols (↥S) T).card * u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_selector | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model29 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match ratio-selector LatinPhase.ratio_selector"
+  else throwError "unexpected shape ratio-selector"
+-- square-divides
+def Model30 : Prop := (
+open LatinPhase in ∀ {m u : ℕ}, 0 < m → u^2 ∣ m → u ∣ B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.square_divides | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model30 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match square-divides LatinPhase.square_divides"
+  else throwError "unexpected shape square-divides"
+-- full-product
+def Model31 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (m : ℕ) [NeZero m], Transversal T → ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model31 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match full-product LatinPhase.full_product"
+  else throwError "unexpected shape full-product"
+-- subset-cancellation
+def Model32 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)}
+      {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T →
+      ∀ (hs : Stable Neg.neg S) (a c : ↥S),
+      1/3 + rowMean m (fun b => K b a.val c.val)/width p -
+      2*projection (within hs) a c/(3*width p) = target (symbols (↥S) T).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_cancellation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model32 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match subset-cancellation LatinPhase.subset_cancellation"
+  else throwError "unexpected shape subset-cancellation"
+-- copy-cancellation
+def Model33 : Prop := (
+open LatinPhase in ∀ {m : ℕ} {S : Finset (H m)} [NeZero m]
+      {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T →
+      ∀ (hs : Stable Neg.neg S) (a c : Copies S),
+      1/3 + rowMean m (fun b => K b (forgetCopy S a) (forgetCopy S c)) / width p -
+        2*projection (copyNeg hs) a c/(3*width p) = target (symbols (Copies S) T).card +
+        mismatch (copyNeg hs) (forgetCopy S) a c/(3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.copy_cancellation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model33 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match copy-cancellation LatinPhase.copy_cancellation"
+  else throwError "unexpected shape copy-cancellation"
+-- copy-defect-total
+def Model34 : Prop := (
+open LatinPhase in ∀ {m : ℕ} {S : Finset (H m)} [NeZero m] (hs : Stable Neg.neg S),
+      (∑ a : H m ⊕ ↥S, ∑ c, mismatch (copyNeg hs) (forgetCopy S) a c) = 4*(S.card:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.copy_defect_total | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model34 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match copy-defect-total LatinPhase.copy_defect_total"
+  else throwError "unexpected shape copy-defect-total"
+-- collision-count
+def Model35 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (S : Finset (H m)),
+      ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+        q.1 ≠ q.2 ∧ forgetCopy S q.1 = forgetCopy S q.2).card = 2*S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.collision_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model35 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match collision-count LatinPhase.collision_count"
+  else throwError "unexpected shape collision-count"
+-- affected-count
+def Model36 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)} (hs : Stable Neg.neg S),
+      ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+        mismatch (copyNeg hs) (forgetCopy S) q.1 q.2 ≠ 0).card ≤ 4*S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.affected_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model36 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match affected-count LatinPhase.affected_count"
+  else throwError "unexpected shape affected-count"
+-- compatible-half-pool
+def Model37 : Prop := (
+open LatinPhase in ∀ {E : Type*} {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {τ : E → E} {z : E → H m} {g : E → ℝ → ℝ} {T : Finset (ZMod p)} {j : ZMod p} [Fintype E],
+      Compatible τ z g → Transversal T → j ∈ T → ∀ (b : H m) (f : ℝ → ℝ),
+      2 * (∑ a ∈ symbols E T, f (g a.1 (folded (arg (j*a.2) + theta b (z a.1))))) =
+          ∑ a : E, ∑ s ∈ LatinPhase.star p, f (g a (folded (arg s + theta b (z a))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Compatible.half_pool | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model37 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match compatible-half-pool LatinPhase.Compatible.half_pool"
+  else throwError "unexpected shape compatible-half-pool"
+-- credit-uniform
+def Model38 : Prop := (
+open LatinPhase in ∀ {U : Type*} (A : Finset U) (f : U → ℝ) (i : U), i ∈ A →
+      (∑ j ∈ A, if f j < f i then (1:ℝ) else if f j = f i then 1/2 else 0) / A.card =
+      (∑ r ∈ Finset.range (tieCount A f i),
+        (((priorCount A f i + r : ℕ):ℝ) + 1/2) / A.card) / tieCount A f i
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.credit_uniform | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model38 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match credit-uniform LatinPhase.credit_uniform"
+  else throwError "unexpected shape credit-uniform"
+-- literal-mid
+def Model39 : Prop := (
+open LatinPhase in ∀ {E : Type*} [Fintype E] {m p : ℕ} (T : Finset (ZMod p)) (z : E → H m)
+      (g : E → ℝ → ℝ) (q : H m × ZMod p) (u : E × ZMod p), u ∈ symbols E T →
+      rowMid T z g q u =
+      (∑ r ∈ Finset.range (tieCount (symbols E T) (rowKey z g q) u),
+        (((priorCount (symbols E T) (rowKey z g q) u + r : ℕ):ℝ) + 1/2) /
+          (symbols E T).card) / tieCount (symbols E T) (rowKey z g q) u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.literal_mid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model39 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match literal-mid LatinPhase.literal_mid"
+  else throwError "unexpected shape literal-mid"
+-- observation-eq
+def Model40 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E}, Transversal T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) (x y : ZMod p),
+      (∑ q ∈ rows m T, ∑ i, μ.w i * |rowMid T z (g i) q (a,x) - rowMid T z (g i) q (c,y)|) /
+          (rows m T).card =
+      rowDataMean m T (fun q => ∑ i, μ.w i *
+        |mid z (g i) q.1 a (q.2*x) - mid z (g i) q.1 c (q.2*y)|)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_eq | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model40 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match observation-eq LatinPhase.observation_eq"
+  else throwError "unexpected shape observation-eq"
+-- observation-exact
+def Model41 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) (y : ZMod p), observation μ z g T (a,x) (c,y) -
+        (target (symbols E T).card + mismatch τ z a c / (3*width p)) =
+      calibrationError τ a c (mixture (p := p) μ z g a c) +
+        variation (mixture μ z g a c) (z a) (z c) (y/x) + biasError (z a) (z c) (y/x)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model41 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match observation-exact LatinPhase.observation_exact"
+  else throwError "unexpected shape observation-exact"
+-- observation-sum
+def Model42 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], 5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) {e : ℝ},
+       (∑ r ∈ regular p, |variation (mixture μ z g a c) (z a) (z c) r|) ≤ (regular p).card * e →
+       (∑ y ∈ T.erase x, |observation μ z g T (a,x) (c,y) -
+          (target (symbols E T).card + mismatch τ z a c / (3*width p))|) ≤
+          (T.erase x).card * (|calibrationError τ a c (mixture (p := p) μ z g a c)| +
+            2*e + 1/(width p)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_sum | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model42 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match observation-sum LatinPhase.observation_sum"
+  else throwError "unexpected shape observation-sum"
+-- full-observation
+def Model43 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I),
+      5 ≤ p → Transversal T → p.Coprime m → ∀ γ : I → H m → ℝ → ℝ,
+      (∀ i, Compatible Neg.neg id (γ i)) → ∀ {u v : H m × ZMod p},
+      u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v →
+       observation μ id γ T u v - target (symbols (H m) T).card =
+        calibrationError Neg.neg u.1 v.1 (mixture (p := p) μ id γ u.1 v.1) +
+        variation (mixture μ id γ u.1 v.1) u.1 v.1 (v.2/u.2) +
+        indicator u.1 v.1 / (p * width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_observation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model43 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match full-observation LatinPhase.full_observation"
+  else throwError "unexpected shape full-observation"
+-- exceptional-bound
+def Model44 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E] (μ : Law I),
+      5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) → ∀ {e : ℝ},
+      CloseRanks p z g e → ∀ {a c : E}, a ≠ c →
+       |observation μ z g T (a,x) (c,x) - target (symbols E T).card| ≤
+          2*e + 2/width p + 1/(3*((symbols E T).card:ℝ)) + collision z a c/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.exceptional_bound | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model44 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match exceptional-bound LatinPhase.exceptional_bound"
+  else throwError "unexpected shape exceptional-bound"
+-- subset-bill
+def Model45 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S), S.Nonempty →
+      ∀ {γ : I → ↥S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (within hs) Subtype.val μ γ ρ u v →
+      midBill μ Subtype.val γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (↥S) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model45 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match subset-bill LatinPhase.subset_bill"
+  else throwError "unexpected shape subset-bill"
+-- duplicate-bill
+def Model46 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        2 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 + S.card)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.duplicate_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model46 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match duplicate-bill LatinPhase.duplicate_bill"
+  else throwError "unexpected shape duplicate-bill"
+-- full-bill
+def Model47 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {γ : I → H m → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p Neg.neg (id : H m → H m) μ γ ρ u v →
+      ((rows m T).card:ℝ)/2 * (∑ a ∈ symbols (H m) T, ∑ c ∈ symbols (H m) T,
+        if a = c then (0:ℝ) else |observation μ id γ T a c - target (symbols (H m) T).card|) /
+        ((symbols (H m) T).card:ℝ)^2 ≤ ((rows m T).card:ℝ)/2 *
+        (u + 2*v + 1/(width p)^2 + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model47 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match full-bill LatinPhase.full_bill"
+  else throwError "unexpected shape full-bill"
+-- finite-phase
+def Model48 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+      ∃ T : Finset (ZMod p), Transversal T ∧
+        ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+        (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+          2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+        (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+          (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+          p*indicator a c - indicator (times p a) (times p c)/p) ∧
+        ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+        Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+        midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model48 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match finite-phase LatinPhase.finite_phase"
+  else throwError "unexpected shape finite-phase"
+-- genuine-six
+def Model49 : Prop := (
+open LatinPhase in B 6 = 24 ∧ rowMean 6 (fun b => beta (theta b ((2,0) : H 6))) = 0 ∧
+        (∑ b : H 6, beta (theta b (res 6 (2,0)))) = 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.genuine_six | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model49 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match genuine-six LatinPhase.genuine_six"
+  else throwError "unexpected shape genuine-six"
+-- repeated-prime-failure
+def Model50 : Prop := (
+open LatinPhase in let : Fact (Nat.Prime 5) := ⟨by decide⟩; let a : H 25 := (5,0);
+        indicator a 0 = 0 ∧ basicMean pair5 (a,1) (0,2) - rawSquare 5 a 0 = -(1/120) ∧
+          basicMean pair5 (a,1) (0,1) - rawSquare 5 a 0 = 1/120
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.repeated_prime_failure | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model50 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match repeated-prime-failure LatinPhase.repeated_prime_failure"
+  else throwError "unexpected shape repeated-prime-failure"
+-- beta-grid-0
+def Model51 : Prop := (
+open LatinPhase in ∀ {h : ℕ}, 0 ≤ h → ∀ x : ℝ, (∑ j ∈ Finset.range h, beta (x+(j:ℝ)/h)) = beta (h*x)/h
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.beta_grid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model51 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch beta-grid-0 LatinPhase.beta_grid"
+  else throwError "unexpected shape beta-grid-0"
+-- beta-grid-1
+def Model52 : Prop := (
+open LatinPhase in ∀ {h : ℕ}, 0 < h → ∀ x : ℝ, (∑ j ∈ Finset.range h, beta (x+(j:ℝ)/h)) = beta x/h
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.beta_grid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model52 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch beta-grid-1 LatinPhase.beta_grid"
+  else throwError "unexpected shape beta-grid-1"
+-- fold-identity-0
+def Model53 : Prop := (
+open LatinPhase in ∀ t v : ℝ, |(2 * min (Int.fract (t)) (1 - Int.fract (t))) - (2 * min (Int.fract (v)) (1 - Int.fract (v)))| = 1/3 + 2*(Int.fract (t-v) ^ 2 - Int.fract (t-v) + 1/6) - 2*(Int.fract (t+v) ^ 2 - Int.fract (t+v) + 1/6) + (Int.fract (2*t) ^ 2 - Int.fract (2*t) + 1/6) + (Int.fract (2*v) ^ 2 - Int.fract (2*v) + 1/6)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.fold_identity | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model53 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fold-identity-0 LatinPhase.fold_identity"
+  else throwError "unexpected shape fold-identity-0"
+-- fold-identity-1
+def Model54 : Prop := (
+open LatinPhase in ∀ t v : ℝ, |(2 * min (Int.fract (t)) (1 - Int.fract (t))) - (2 * min (Int.fract (v)) (1 - Int.fract (v)))| = 1/4 - 2*(Int.fract (t-v) ^ 2 - Int.fract (t-v) + 1/6) - 2*(Int.fract (t+v) ^ 2 - Int.fract (t+v) + 1/6) + (Int.fract (2*t) ^ 2 - Int.fract (2*t) + 1/6) + (Int.fract (2*v) ^ 2 - Int.fract (2*v) + 1/6)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.fold_identity | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model54 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fold-identity-1 LatinPhase.fold_identity"
+  else throwError "unexpected shape fold-identity-1"
+-- ell-folded-0
+def Model55 : Prop := (
+open LatinPhase in ∀ t : ℝ, (folded t)^2 - folded t + 1/2 = 1/3 + beta t
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ell_folded | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model55 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ell-folded-0 LatinPhase.ell_folded"
+  else throwError "unexpected shape ell-folded-0"
+-- b-product-0
+def Model56 : Prop := (
+open LatinPhase in ∀ {m : ℕ}, 0 < m → (B m:ℝ) = (m:ℝ)^2 * (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.B_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model56 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch b-product-0 LatinPhase.B_product"
+  else throwError "unexpected shape b-product-0"
+-- card-l-0
+def Model57 : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m], ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+      (fun b => Nat.gcd (Nat.gcd b.1.val b.1.val) m = 1)).card = B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.card_L | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model57 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch card-l-0 LatinPhase.card_L"
+  else throwError "unexpected shape card-l-0"
+-- whole-residues-0
+def Model58 : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m] (a c : ℕ),
+         (∑ b : ZMod m × ZMod m, beta (theta b (res m (a,c)))) =
+            ((Nat.gcd (Nat.gcd a a) m : ℕ):ℝ)^2/6
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.whole_residues | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model58 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch whole-residues-0 LatinPhase.whole_residues"
+  else throwError "unexpected shape whole-residues-0"
+-- whole-residues-1
+def Model59 : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m] (a c : ℕ),
+         (∑ b : ZMod m × ZMod m, beta (theta b (res m (a,c)))) =
+            ((Nat.gcd (Nat.gcd a c) m : ℕ):ℝ)^2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.whole_residues | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model59 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch whole-residues-1 LatinPhase.whole_residues"
+  else throwError "unexpected shape whole-residues-1"
+-- primitive-grid-0
+def Model60 : Prop := (
+open LatinPhase in ∀ (a c m : ℕ), 0 < m →
+        (∑ b ∈ prim m, beta (((a*b.1 + c*b.2 : ℕ):ℝ) / m)) =
+          if m ∣ a then (B m:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_grid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model60 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch primitive-grid-0 LatinPhase.primitive_grid"
+  else throwError "unexpected shape primitive-grid-0"
+-- primitive-grid-1
+def Model61 : Prop := (
+open LatinPhase in ∀ (a c m : ℕ), 0 < m →
+        (∑ b ∈ prim m, beta (((a*b.1 + c*b.1 : ℕ):ℝ) / m)) =
+          if m ∣ a.gcd c then (B m:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_grid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model61 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch primitive-grid-1 LatinPhase.primitive_grid"
+  else throwError "unexpected shape primitive-grid-1"
+-- primitive-mean-0
+def Model62 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : ZMod m × ZMod m), (∑ b ∈ ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+      (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m ≥ 1)), (Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) ^ 2 - Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) + 1/6)) / (B m:ℝ) = if a = 0 then (1:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model62 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch primitive-mean-0 LatinPhase.primitive_mean"
+  else throwError "unexpected shape primitive-mean-0"
+-- primitive-mean-1
+def Model63 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : ZMod m × ZMod m), (∑ b ∈ ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+      (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m = 1)), (Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) ^ 2 - Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) + 1/6)) / (B m:ℝ) = if a ≠ 0 then (1:ℝ)/6 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model63 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch primitive-mean-1 LatinPhase.primitive_mean"
+  else throwError "unexpected shape primitive-mean-1"
+-- primitive-mean-2
+def Model64 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : ZMod m × ZMod m), (∑ b ∈ ((Finset.univ : Finset (ZMod m × ZMod m)).filter
+      (fun b => Nat.gcd (Nat.gcd b.1.val b.2.val) m = 1)), (Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) ^ 2 - Int.fract (((((a.1*b.1 + a.2*b.2).val : ℝ) / m))) + 1/6)) / (B m:ℝ) = if a = 0 then (1:ℝ)/12 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.primitive_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model64 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch primitive-mean-2 LatinPhase.primitive_mean"
+  else throwError "unexpected shape primitive-mean-2"
+-- k-mean-0
+def Model65 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a c : H m), (∑ b ∈ L m,
+        (ell (folded (theta b a)) + ell (folded (theta b c)) - 1/3 -
+        |folded (theta b a) - folded (theta b c)|)) / B m = ((if a = c then (1:ℝ) else 0) + (if a = c then (1:ℝ) else 0)) / 3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.K_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model65 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch k-mean-0 LatinPhase.K_mean"
+  else throwError "unexpected shape k-mean-0"
+-- k-mean-1
+def Model66 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a c : H m), (∑ b ∈ L m,
+        (ell (folded (theta b a)) + ell (folded (theta b c)) - 1/3 -
+        |folded (theta b a) - folded (theta b c)|)) / B m = ((if a = c then (1:ℝ) else 0) - (if a = -c then (1:ℝ) else 0)) / 3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.K_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model66 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch k-mean-1 LatinPhase.K_mean"
+  else throwError "unexpected shape k-mean-1"
+-- self-opposite-mean-0
+def Model67 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : H m), a = -a → rowMean m (fun b => K b a a) = 1/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.self_opposite_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model67 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch self-opposite-mean-0 LatinPhase.self_opposite_mean"
+  else throwError "unexpected shape self-opposite-mean-0"
+-- self-opposite-mean-1
+def Model68 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (a : H m), a ≠ -a → rowMean m (fun b => K b a a) = 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.self_opposite_mean | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model68 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch self-opposite-mean-1 LatinPhase.self_opposite_mean"
+  else throwError "unexpected shape self-opposite-mean-1"
+-- line-exact-0
+def Model69 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 →  r ≠ -1 → ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s (r*s))/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel (p*x) (p*y) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model69 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch line-exact-0 LatinPhase.line_exact"
+  else throwError "unexpected shape line-exact-0"
+-- line-exact-1
+def Model70 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 →  ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s (r*s))/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel (p*x) (p*y) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model70 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch line-exact-1 LatinPhase.line_exact"
+  else throwError "unexpected shape line-exact-1"
+-- line-exact-2
+def Model71 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s s)/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel (p*x) (p*y) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model71 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch line-exact-2 LatinPhase.line_exact"
+  else throwError "unexpected shape line-exact-2"
+-- line-exact-3
+def Model72 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ, let f : ZMod p → ZMod p → ℝ := (fun s t => |folded (((s.val:ℝ)/p)+x) - folded (((t.val:ℝ)/p)+y)|); ((p:ℝ)-1)^2 * ((∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s (r*s))/((p:ℝ)-1) - (∑ s ∈ ((Finset.univ : Finset (ZMod p)).erase 0), ∑ t ∈ ((Finset.univ : Finset (ZMod p)).erase 0), f s t)/((p:ℝ)-1)^2) = p * kernel x y - kernel x y / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model72 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch line-exact-3 LatinPhase.line_exact"
+  else throwError "unexpected shape line-exact-3"
+-- same-base-exact-0
+def Model73 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+      width p ^ 2 * (lineMean (1 : ZMod p) (raw x y) - squareMean (p := p) (raw x y)) =
+        p * kernel x y - kernel (p*x) (p*y) / p +
+          2 * width p * (beta (p*(x-y))/p - p*beta (x+y))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.same_base_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model73 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch same-base-exact-0 LatinPhase.same_base_exact"
+  else throwError "unexpected shape same-base-exact-0"
+-- same-base-exact-1
+def Model74 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+      width p ^ 2 * (lineMean (1 : ZMod p) (raw x y) - squareMean (p := p) (raw x y)) =
+        p * kernel x y - kernel (p*x) (p*y) / p +
+          0 * width p * (beta (p*(x-y))/p - p*beta (x-y))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.same_base_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model74 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch same-base-exact-1 LatinPhase.same_base_exact"
+  else throwError "unexpected shape same-base-exact-1"
+-- line-error-0
+def Model75 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ,
+      |(width p)^2 * (lineMean r (raw x y) - squareMean (p := p) (raw x y) -
+        kernel x y / width p)| ≤ 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.line_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model75 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch line-error-0 LatinPhase.line_error"
+  else throwError "unexpected shape line-error-0"
+-- regular-error-0
+def Model76 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ x y : ℝ,
+      |(width p)^2 * (lineMean r (raw x y) - 1/3 -
+        (1/3 + |folded x - folded y|) / width p)| ≤ 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model76 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch regular-error-0 LatinPhase.regular_error"
+  else throwError "unexpected shape regular-error-0"
+-- square-error-0
+def Model77 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] , 5 ≤ p → ∀ x y : ℝ,
+      |(width p)^2 * (squareMean (p := p) (raw x y) - 1/3 +
+        (ell (folded x) + ell (folded y) - 1/3) / width p)| ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.square_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model77 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch square-error-0 LatinPhase.square_error"
+  else throwError "unexpected shape square-error-0"
+-- class-diagonal-error-0
+def Model78 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] , 5 ≤ p → ∀ {a c : H m}, 
+      |width p * (rawLine (1 : ZMod p) a c - 1/3)| ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.class_diagonal_error | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model78 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch class-diagonal-error-0 LatinPhase.class_diagonal_error"
+  else throwError "unexpected shape class-diagonal-error-0"
+-- regular-class-exact-0
+def Model79 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {r : ZMod p}, r ≠ 0 → r ≠ 1 → r ≠ -1 → ∀ a c : H m,
+      (width p)^2 * (rawLine r a c - rawSquare p a c) =
+        p * indicator a c - indicator (times p a) c / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_class_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model79 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch regular-class-exact-0 LatinPhase.regular_class_exact"
+  else throwError "unexpected shape regular-class-exact-0"
+-- regular-class-exact-1
+def Model80 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {r : ZMod p},  r ≠ 1 → r ≠ -1 → ∀ a c : H m,
+      (width p)^2 * (rawLine r a c - rawSquare p a c) =
+        p * indicator a c - indicator (times p a) (times p c) / p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.regular_class_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model80 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch regular-class-exact-1 LatinPhase.regular_class_exact"
+  else throwError "unexpected shape regular-class-exact-1"
+-- diagonal-class-exact-0
+def Model81 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] , 5 ≤ p → ∀ a c : H m,
+      (width p)^2 * (rawLine (1:ZMod p) a c - rawSquare p a c) =
+        p*indicator a c - indicator (times p a) (times p c) / p +
+        2*width p * (delta (times p a) (times p c) / 6 / p - p*(delta a (-c) / 6))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.diagonal_class_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model81 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch diagonal-class-exact-0 LatinPhase.diagonal_class_exact"
+  else throwError "unexpected shape diagonal-class-exact-0"
+-- transversal-ratio-0
+def Model82 : Prop := (
+open LatinPhase in ∀ {p : ℕ} {T : Finset (ZMod p)} {x y : ZMod p} [Fact (Nat.Prime p)], Transversal T → x ∈ T → y ∈ T →  y/x ≠ 0 ∧ y/x ≠ 1 ∧ y/x ≠ -1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Transversal.ratio | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model82 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch transversal-ratio-0 LatinPhase.Transversal.ratio"
+  else throwError "unexpected shape transversal-ratio-0"
+-- transversal-ratio-1
+def Model83 : Prop := (
+open LatinPhase in ∀ {p : ℕ} {T : Finset (ZMod p)} {x y : ZMod p} [Fact (Nat.Prime p)], Transversal T → x ∈ T → y ≠ 0 → x ≠ y → y/x ≠ 0 ∧ y/x ≠ 1 ∧ y/x ≠ -1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Transversal.ratio | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model83 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch transversal-ratio-1 LatinPhase.Transversal.ratio"
+  else throwError "unexpected shape transversal-ratio-1"
+-- ratio-count-0
+def Model84 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, 5 ≤ p → Transversal T → x ∈ T →
+        2 * ((T).image (fun y => y/x)).card = (regular p).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model84 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ratio-count-0 LatinPhase.ratio_count"
+  else throwError "unexpected shape ratio-count-0"
+-- ratio-count-1
+def Model85 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, 5 ≤ p → Transversal T → x ∈ T →
+        3 * ((T.erase x).image (fun y => y/x)).card = (regular p).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model85 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ratio-count-1 LatinPhase.ratio_count"
+  else throwError "unexpected shape ratio-count-1"
+-- physical-to-line-0
+def Model86 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, Transversal T → x ∈ T →
+        ∀ (y : ZMod p) (D : H m → ZMod p → ZMod p → ℝ),
+        (∀ b ∈ L m, ∀ s t, D (-b) (-s) t = D b s t) →
+        (∑ q ∈ (L m ×ˢ T), D q.1 (q.2*x) (q.2*y)) / (L m ×ˢ T).card =
+        (∑ b ∈ L m, lineMean (y/x) (D b))/B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.physical_to_line | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model86 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch physical-to-line-0 LatinPhase.physical_to_line"
+  else throwError "unexpected shape physical-to-line-0"
+-- physical-to-line-1
+def Model87 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p}, Transversal T → x ∈ T →
+        ∀ (y : ZMod p) (D : H m → ZMod p → ZMod p → ℝ),
+        (∀ b ∈ L m, ∀ s t, D (-b) (-s) (-t) = D b s t) →
+        (∑ q ∈ (L m ×ˢ T), D q.1 (q.2*x) (q.2*x)) / (L m ×ˢ T).card =
+        (∑ b ∈ L m, lineMean (y/x) (D b))/B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.physical_to_line | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model87 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch physical-to-line-1 LatinPhase.physical_to_line"
+  else throwError "unexpected shape physical-to-line-1"
+-- distinct-scores-0
+def Model88 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T →  ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → (∑ q ∈ rows m T,
+      |folded (arg (q.2*u.2)+theta q.1 u.1) - folded (arg (q.2*v.2)+theta q.1 v.1)|) /
+        (rows m T).card - rawSquare p u.1 v.1 =
+          ((p:ℝ)+1) / (p * width p) * indicator u.1 v.1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.distinct_scores | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model88 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch distinct-scores-0 LatinPhase.distinct_scores"
+  else throwError "unexpected shape distinct-scores-0"
+-- distinct-scores-1
+def Model89 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T →  (∑ q ∈ rows m T,
+      |folded (arg (q.2*u.2)+theta q.1 u.1) - folded (arg (q.2*v.2)+theta q.1 v.1)|) /
+        (rows m T).card - rawSquare p u.1 v.1 =
+          ((p:ℝ)+1) / (p * width p) * indicator u.1 v.1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.distinct_scores | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model89 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch distinct-scores-1 LatinPhase.distinct_scores"
+  else throwError "unexpected shape distinct-scores-1"
+-- distinct-scores-2
+def Model90 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → (∑ q ∈ rows m T,
+      |folded (arg (q.2*u.2)+theta q.1 u.1) - folded (arg (q.2*v.2)+theta q.1 v.1)|) /
+        (rows m T).card - rawSquare p u.1 v.1 =
+          ((p:ℝ)-1) / (p * width p) * indicator u.1 v.1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.distinct_scores | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model90 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch distinct-scores-2 LatinPhase.distinct_scores"
+  else throwError "unexpected shape distinct-scores-2"
+-- projection-gram-0
+def Model91 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+       ∀ a c,
+      (∑ i, projection τ a i * projection τ c i) = projection τ a c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_gram | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model91 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch projection-gram-0 LatinPhase.projection_gram"
+  else throwError "unexpected shape projection-gram-0"
+-- projection-gram-1
+def Model92 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+      Function.Involutive τ → ∀ a c,
+      (∑ i, projection τ a i * projection τ a i) = projection τ a c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_gram | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model92 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch projection-gram-1 LatinPhase.projection_gram"
+  else throwError "unexpected shape projection-gram-1"
+-- projection-apply-0
+def Model93 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+      Function.Involutive τ → ∀ (f : E → ℝ) (a : E),
+      (∑ c, projection τ a c * f c) =
+      (f a + f a)/2 - (∑ i, f i)/(Fintype.card E:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_apply | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model93 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch projection-apply-0 LatinPhase.projection_apply"
+  else throwError "unexpected shape projection-apply-0"
+-- full-cancellation-0
+def Model94 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a c : H m,
+        1/3 + ((∑ b ∈ L m, K b a c)/B m) / width p -
+          2*((delta a c + delta a c)/2 - 1/(Fintype.card (H m):ℝ))/(3*width p) =
+        (((symbols (H m) T).card:ℝ)+1)/(3*(symbols (H m) T).card)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_cancellation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model94 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-cancellation-0 LatinPhase.full_cancellation"
+  else throwError "unexpected shape full-cancellation-0"
+-- full-cancellation-1
+def Model95 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a c : H m,
+        1/3 + ((∑ b ∈ L m, K b a c)/B m) / width p -
+          2*((delta a c + delta a (-c))/2 - 1/(Fintype.card (H m):ℝ))/(3*width p) =
+        (((symbols (H m) T).card:ℝ)+0)/(3*(symbols (H m) T).card)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_cancellation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model95 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-cancellation-1 LatinPhase.full_cancellation"
+  else throwError "unexpected shape full-cancellation-1"
+-- full-self-opposite-0
+def Model96 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T → ∀ a : H m, a = -a →
+      1/3 + (1/3)/width p - 2*(1-1/(m:ℝ)^2)/(3*width p) =
+        target (symbols (H m) T).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_self_opposite | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model96 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-self-opposite-0 LatinPhase.full_self_opposite"
+  else throwError "unexpected shape full-self-opposite-0"
+-- finite-full-remainder-0
+def Model97 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T →  ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → 1/3 + (basicMean T u v - rawSquare p u.1 v.1) -
+        2*projection Neg.neg u.1 v.1/(3*width p) =
+        target (symbols (H m) T).card + indicator u.1 v.1/(p*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_full_remainder | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model97 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-full-remainder-0 LatinPhase.finite_full_remainder"
+  else throwError "unexpected shape finite-full-remainder-0"
+-- finite-full-remainder-1
+def Model98 : Prop := (
+open LatinPhase in ∀ {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, 5 ≤ p → Transversal T → p.Coprime m → ∀ {u v : H m × ZMod p}, u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v → 1/3 + (basicMean T u v - rawSquare p u.1 v.1) -
+        2*projection Neg.neg u.1 v.1/(3*width p) =
+        target (symbols (H m) T).card - indicator u.1 v.1/(p*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_full_remainder | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model98 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-full-remainder-1 LatinPhase.finite_full_remainder"
+  else throwError "unexpected shape finite-full-remainder-1"
+-- cancellation-with-defect-0
+def Model99 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] {m p : ℕ}
+      [Fintype E] [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)},
+      Transversal T → ∀ (τ : E → E) (z : E → H m) (a c : E),
+        1/3 + rowMean m (fun b => K b (z a) (z c)) / width p -
+          2*projection τ a c/(3*width p) = target (symbols E T).card +
+          (delta (z a) (z c) + delta (z a) (-z c) - delta a c - delta (z a) (z (τ c))) / (3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.cancellation_with_defect | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model99 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch cancellation-with-defect-0 LatinPhase.cancellation_with_defect"
+  else throwError "unexpected shape cancellation-with-defect-0"
+-- cancellation-with-defect-1
+def Model100 : Prop := (
+open LatinPhase in ∀ {E : Type*} [DecidableEq E] {m p : ℕ}
+      [Fintype E] [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)},
+      Transversal T → ∀ (τ : E → E) (z : E → H m) (a c : E),
+        1/3 + rowMean m (fun b => K b (z a) (z c)) / width p -
+          2*projection τ a c/(3*width p) = target (symbols E T).card +
+          (delta (z a) (z c) + delta (z a) (z c) - delta a c - delta a (τ c)) / (3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.cancellation_with_defect | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model100 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch cancellation-with-defect-1 LatinPhase.cancellation_with_defect"
+  else throwError "unexpected shape cancellation-with-defect-1"
+-- phase-subset-0
+def Model101 : Prop := (
+open LatinPhase in ∀ (m : ℕ) [NeZero m] (n : ℕ), n ≤ m^2 + 1 →
+      ∃ A : Finset (H m), A.card = n ∧ (∀ a, -a ∈ A ↔ a ∈ A)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.phase_subset | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model101 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch phase-subset-0 LatinPhase.phase_subset"
+  else throwError "unexpected shape phase-subset-0"
+-- ratio-selector-0
+def Model102 : Prop := (
+open LatinPhase in ∀ {m p u v : ℕ} [NeZero m] [Fact (Nat.Prime p)],
+      5 ≤ p → 0 < u → u < v → u ∣ m → B m * v < m^2 * u →
+        ∃ (S : Finset (H m)) (T : Finset (ZMod p)), Stable Neg.neg S ∧ Transversal T ∧
+        B m < S.card ∧ S.card < m^2 ∧ 0 < (rows m T).card ∧
+        (rows m T).card * v = (symbols (↥S) T).card * u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_selector | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model102 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ratio-selector-0 LatinPhase.ratio_selector"
+  else throwError "unexpected shape ratio-selector-0"
+-- ratio-selector-1
+def Model103 : Prop := (
+open LatinPhase in ∀ {m p u v : ℕ} [NeZero m] [Fact (Nat.Prime p)],
+      5 ≤ p → 0 < u → u < v → u^2 ∣ m → B m * v < m^2 * v →
+        ∃ (S : Finset (H m)) (T : Finset (ZMod p)), Stable Neg.neg S ∧ Transversal T ∧
+        B m < S.card ∧ S.card < m^2 ∧ 0 < (rows m T).card ∧
+        (rows m T).card * v = (symbols (↥S) T).card * u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_selector | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model103 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ratio-selector-1 LatinPhase.ratio_selector"
+  else throwError "unexpected shape ratio-selector-1"
+-- ratio-selector-2
+def Model104 : Prop := (
+open LatinPhase in ∀ {m p u v : ℕ} [NeZero m] [Fact (Nat.Prime p)],
+      5 ≤ p → 0 < u → u < v → u^2 ∣ m → B m * v < m^2 * u →
+        ∃ (S : Finset (H m)) (T : Finset (ZMod p)), Stable Neg.neg S ∧ Transversal T ∧
+        B m < S.card ∧ S.card < m^2 ∧ 0 < (rows m T).card ∧
+        (rows m T).card * v = (symbols (↥S) T).card * v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.ratio_selector | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model104 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ratio-selector-2 LatinPhase.ratio_selector"
+  else throwError "unexpected shape ratio-selector-2"
+-- square-divides-0
+def Model105 : Prop := (
+open LatinPhase in ∀ {m u : ℕ}, 0 < m → u ∣ m → u ∣ B m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.square_divides | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model105 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch square-divides-0 LatinPhase.square_divides"
+  else throwError "unexpected shape square-divides-0"
+-- full-product-0
+def Model106 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (m : ℕ) [NeZero m], Transversal T → ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_product | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model106 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-product-0 LatinPhase.full_product"
+  else throwError "unexpected shape full-product-0"
+-- subset-cancellation-0
+def Model107 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)}
+      {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T →
+      ∀ (hs : Stable Neg.neg S) (a c : ↥S),
+      1/3 + rowMean m (fun b => K b a.val c.val)/width p -
+      2*projection (within hs) a c/(3*width p) = target (symbols (H m) T).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_cancellation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model107 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subset-cancellation-0 LatinPhase.subset_cancellation"
+  else throwError "unexpected shape subset-cancellation-0"
+-- copy-cancellation-0
+def Model108 : Prop := (
+open LatinPhase in ∀ {m : ℕ} {S : Finset (H m)} [NeZero m]
+      {p : ℕ} [Fact (Nat.Prime p)] {T : Finset (ZMod p)}, Transversal T →
+      ∀ (hs : Stable Neg.neg S) (a c : Copies S),
+      1/3 + rowMean m (fun b => K b (forgetCopy S a) (forgetCopy S c)) / width p -
+        2*projection (copyNeg hs) a c/(3*width p) = target (symbols (Copies S) T).card -
+        mismatch (copyNeg hs) (forgetCopy S) a c/(3*width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.copy_cancellation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model108 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch copy-cancellation-0 LatinPhase.copy_cancellation"
+  else throwError "unexpected shape copy-cancellation-0"
+-- copy-defect-total-0
+def Model109 : Prop := (
+open LatinPhase in ∀ {m : ℕ} {S : Finset (H m)} [NeZero m] (hs : Stable Neg.neg S),
+      (∑ a : H m ⊕ ↥S, ∑ c, mismatch (copyNeg hs) (forgetCopy S) a c) = 8*(S.card:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.copy_defect_total | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model109 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch copy-defect-total-0 LatinPhase.copy_defect_total"
+  else throwError "unexpected shape copy-defect-total-0"
+-- collision-count-0
+def Model110 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (S : Finset (H m)),
+      ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+        q.1 = q.2 ∧ forgetCopy S q.1 = forgetCopy S q.2).card = 2*S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.collision_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model110 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch collision-count-0 LatinPhase.collision_count"
+  else throwError "unexpected shape collision-count-0"
+-- collision-count-1
+def Model111 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] (S : Finset (H m)),
+      ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+        q.1 ≠ q.2 ∧ forgetCopy S q.1 = forgetCopy S q.2).card = S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.collision_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model111 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch collision-count-1 LatinPhase.collision_count"
+  else throwError "unexpected shape collision-count-1"
+-- affected-count-0
+def Model112 : Prop := (
+open LatinPhase in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)} (hs : Stable Neg.neg S),
+      ((Finset.univ : Finset (Copies S × Copies S)).filter fun q =>
+        mismatch (copyNeg hs) (forgetCopy S) q.1 q.2 ≠ 0).card = 4*S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.affected_count | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model112 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch affected-count-0 LatinPhase.affected_count"
+  else throwError "unexpected shape affected-count-0"
+-- compatible-half-pool-0
+def Model113 : Prop := (
+open LatinPhase in ∀ {E : Type*} {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {τ : E → E} {z : E → H m} {g : E → ℝ → ℝ} {T : Finset (ZMod p)} {j : ZMod p} [Fintype E],
+      Compatible τ z g → Transversal T →  ∀ (b : H m) (f : ℝ → ℝ),
+      2 * (∑ a ∈ symbols E T, f (g a.1 (folded (arg (j*a.2) + theta b (z a.1))))) =
+          ∑ a : E, ∑ s ∈ LatinPhase.star p, f (g a (folded (arg s + theta b (z a))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Compatible.half_pool | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model113 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch compatible-half-pool-0 LatinPhase.Compatible.half_pool"
+  else throwError "unexpected shape compatible-half-pool-0"
+-- compatible-half-pool-1
+def Model114 : Prop := (
+open LatinPhase in ∀ {E : Type*} {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {τ : E → E} {z : E → H m} {g : E → ℝ → ℝ} {T : Finset (ZMod p)} {j : ZMod p} [Fintype E],
+      Function.Involutive τ → Transversal T → j ∈ T → ∀ (b : H m) (f : ℝ → ℝ),
+      2 * (∑ a ∈ symbols E T, f (g a.1 (folded (arg (j*a.2) + theta b (z a.1))))) =
+          ∑ a : E, ∑ s ∈ LatinPhase.star p, f (g a (folded (arg s + theta b (z a))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Compatible.half_pool | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model114 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch compatible-half-pool-1 LatinPhase.Compatible.half_pool"
+  else throwError "unexpected shape compatible-half-pool-1"
+-- compatible-half-pool-2
+def Model115 : Prop := (
+open LatinPhase in ∀ {E : Type*} {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {τ : E → E} {z : E → H m} {g : E → ℝ → ℝ} {T : Finset (ZMod p)} {j : ZMod p} [Fintype E],
+      Compatible τ z g → Transversal T → j ∈ T → ∀ (b : H m) (f : ℝ → ℝ),
+      3 * (∑ a ∈ symbols E T, f (g a.1 (folded (arg (j*a.2) + theta b (z a.1))))) =
+          ∑ a : E, ∑ s ∈ LatinPhase.star p, f (g a (folded (arg s + theta b (z a))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.Compatible.half_pool | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model115 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch compatible-half-pool-2 LatinPhase.Compatible.half_pool"
+  else throwError "unexpected shape compatible-half-pool-2"
+-- credit-uniform-0
+def Model116 : Prop := (
+open LatinPhase in ∀ {U : Type*} (A : Finset U) (f : U → ℝ) (i : U), i ∈ A →
+      (∑ j ∈ A, if f j < f i then (1:ℝ) else if f j = f i then 0 else 0) / A.card =
+      (∑ r ∈ Finset.range (tieCount A f i),
+        (((priorCount A f i + r : ℕ):ℝ) + 1/2) / A.card) / tieCount A f i
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.credit_uniform | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model116 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch credit-uniform-0 LatinPhase.credit_uniform"
+  else throwError "unexpected shape credit-uniform-0"
+-- credit-uniform-1
+def Model117 : Prop := (
+open LatinPhase in ∀ {U : Type*} (A : Finset U) (f : U → ℝ) (i : U), i ∈ A →
+      (∑ j ∈ A, if f j ≤ f i then (1:ℝ) else if f j = f i then 1/2 else 0) / A.card =
+      (∑ r ∈ Finset.range (tieCount A f i),
+        (((priorCount A f i + r : ℕ):ℝ) + 1/2) / A.card) / tieCount A f i
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.credit_uniform | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model117 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch credit-uniform-1 LatinPhase.credit_uniform"
+  else throwError "unexpected shape credit-uniform-1"
+-- literal-mid-0
+def Model118 : Prop := (
+open LatinPhase in ∀ {E : Type*} [Fintype E] {m p : ℕ} (T : Finset (ZMod p)) (z : E → H m)
+      (g : E → ℝ → ℝ) (q : H m × ZMod p) (u : E × ZMod p), u ∈ symbols E T →
+      rowMid T z g q u =
+      (∑ r ∈ Finset.range (tieCount (symbols E T) (rowKey z g q) u),
+        (((priorCount (symbols E T) (rowKey z g q) u + r : ℕ):ℝ) + 0) /
+          (symbols E T).card) / tieCount (symbols E T) (rowKey z g q) u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.literal_mid | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model118 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch literal-mid-0 LatinPhase.literal_mid"
+  else throwError "unexpected shape literal-mid-0"
+-- observation-eq-0
+def Model119 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E}, Transversal T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) (x y : ZMod p),
+      (∑ q ∈ rows m T, ∑ i, ∑ j, μ.w i * μ.w j * |rowMid T z (g i) q (a,x) - rowMid T z (g j) q (c,y)|) /
+          (rows m T).card =
+      rowDataMean m T (fun q => ∑ i, μ.w i *
+        |mid z (g i) q.1 a (q.2*x) - mid z (g i) q.1 c (q.2*y)|)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_eq | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model119 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch observation-eq-0 LatinPhase.observation_eq"
+  else throwError "unexpected shape observation-eq-0"
+-- observation-eq-1
+def Model120 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E}, Transversal T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) (x y : ZMod p),
+      (∑ q ∈ rows m T, ∑ i, μ.w i * |rowMid T z (g i) q (a,x) - rowMid T z (g i) q (c,y)|) /
+          (rows m T).card =
+      rowDataMean m T (fun q => ∑ i, μ.w i *
+        |mid z (g i) q.1 a (q.2*y) - mid z (g i) q.1 c (q.2*y)|)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_eq | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model120 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch observation-eq-1 LatinPhase.observation_eq"
+  else throwError "unexpected shape observation-eq-1"
+-- observation-exact-0
+def Model121 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) (y : ZMod p), observation μ z g T (a,x) (c,y) -
+        (target (symbols E T).card + mismatch τ z a c / (3*width p)) =
+      calibrationError τ a c (mixture (p := p) μ z g a c) +
+        variation (mixture μ z g a c) (z a) (z c) (y/x) - biasError (z a) (z c) (y/x)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model121 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch observation-exact-0 LatinPhase.observation_exact"
+  else throwError "unexpected shape observation-exact-0"
+-- observation-exact-1
+def Model122 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], Transversal T →  (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) (y : ZMod p), observation μ z g T (a,x) (c,y) -
+        (target (symbols E T).card + mismatch τ z a c / (3*width p)) =
+      calibrationError τ a c (mixture (p := p) μ z g a c) +
+        variation (mixture μ z g a c) (z a) (z c) (y/x) + biasError (z a) (z c) (y/x)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_exact | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model122 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch observation-exact-1 LatinPhase.observation_exact"
+  else throwError "unexpected shape observation-exact-1"
+-- observation-sum-0
+def Model123 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], 5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) {e : ℝ},
+       (∑ r ∈ regular p, |variation (mixture μ z g a c) (z a) (z c) r|) ≤ (regular p).card * e →
+       (∑ y ∈ T, |observation μ z g T (a,x) (c,y) -
+          (target (symbols E T).card + mismatch τ z a c / (3*width p))|) ≤
+          (T.erase x).card * (|calibrationError τ a c (mixture (p := p) μ z g a c)| +
+            2*e + 1/(width p)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_sum | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model123 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch observation-sum-0 LatinPhase.observation_sum"
+  else throwError "unexpected shape observation-sum-0"
+-- observation-sum-1
+def Model124 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} (μ : Law I) {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E], 5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) →
+      ∀ (a c : E) {e : ℝ},
+       (∑ r ∈ regular p, |variation (mixture μ z g a c) (z a) (z c) r|) ≤ (regular p).card * e →
+       (∑ y ∈ T.erase x, |observation μ z g T (a,x) (c,y) -
+          (target (symbols E T).card + mismatch τ z a c / (3*width p))|) ≤
+          (T.erase x).card * (|calibrationError τ a c (mixture (p := p) μ z g a c)| +
+            e + 1/(width p)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.observation_sum | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model124 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch observation-sum-1 LatinPhase.observation_sum"
+  else throwError "unexpected shape observation-sum-1"
+-- full-observation-0
+def Model125 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I),
+      5 ≤ p → Transversal T →  ∀ γ : I → H m → ℝ → ℝ,
+      (∀ i, Compatible Neg.neg id (γ i)) → ∀ {u v : H m × ZMod p},
+      u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v →
+       observation μ id γ T u v - target (symbols (H m) T).card =
+        calibrationError Neg.neg u.1 v.1 (mixture (p := p) μ id γ u.1 v.1) +
+        variation (mixture μ id γ u.1 v.1) u.1 v.1 (v.2/u.2) +
+        indicator u.1 v.1 / (p * width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_observation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model125 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-observation-0 LatinPhase.full_observation"
+  else throwError "unexpected shape full-observation-0"
+-- full-observation-1
+def Model126 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I),
+      5 ≤ p → Transversal T → p.Coprime m → ∀ γ : I → H m → ℝ → ℝ,
+      (∀ i, Compatible Neg.neg id (γ i)) → ∀ {u v : H m × ZMod p},
+      u ∈ symbols (H m) T → v ∈ symbols (H m) T → 
+       observation μ id γ T u v - target (symbols (H m) T).card =
+        calibrationError Neg.neg u.1 v.1 (mixture (p := p) μ id γ u.1 v.1) +
+        variation (mixture μ id γ u.1 v.1) u.1 v.1 (v.2/u.2) +
+        indicator u.1 v.1 / (p * width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_observation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model126 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-observation-1 LatinPhase.full_observation"
+  else throwError "unexpected shape full-observation-1"
+-- full-observation-2
+def Model127 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} (μ : Law I),
+      5 ≤ p → Transversal T → p.Coprime m → ∀ γ : I → H m → ℝ → ℝ,
+      (∀ i, Compatible Neg.neg id (γ i)) → ∀ {u v : H m × ZMod p},
+      u ∈ symbols (H m) T → v ∈ symbols (H m) T → u ≠ v →
+       observation μ id γ T u v - target (symbols (H m) T).card =
+        calibrationError Neg.neg u.1 v.1 (mixture (p := p) μ id γ u.1 v.1) +
+        variation (mixture μ id γ u.1 v.1) u.1 v.1 (u.2/v.2) +
+        indicator u.1 v.1 / (p * width p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_observation | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model127 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-observation-2 LatinPhase.full_observation"
+  else throwError "unexpected shape full-observation-2"
+-- exceptional-bound-0
+def Model128 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E] (μ : Law I),
+      5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) → ∀ {e : ℝ},
+      CloseRanks p z g e → ∀ {a c : E}, 
+       |observation μ z g T (a,x) (c,x) - target (symbols E T).card| ≤
+          2*e + 2/width p + 1/(3*((symbols E T).card:ℝ)) + collision z a c/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.exceptional_bound | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model128 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch exceptional-bound-0 LatinPhase.exceptional_bound"
+  else throwError "unexpected shape exceptional-bound-0"
+-- exceptional-bound-1
+def Model129 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E] (μ : Law I),
+      5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) → ∀ {e : ℝ},
+       ∀ {a c : E}, a ≠ c →
+       |observation μ z g T (a,x) (c,x) - target (symbols E T).card| ≤
+          2*e + 2/width p + 1/(3*((symbols E T).card:ℝ)) + collision z a c/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.exceptional_bound | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model129 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch exceptional-bound-1 LatinPhase.exceptional_bound"
+  else throwError "unexpected shape exceptional-bound-1"
+-- exceptional-bound-2
+def Model130 : Prop := (
+open LatinPhase in ∀ {I : Type*} {E : Type*} [Fintype I] [Fintype E] {m p : ℕ}
+      [NeZero m] [Fact (Nat.Prime p)] {T : Finset (ZMod p)} {x : ZMod p} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} [DecidableEq E] (μ : Law I),
+      5 ≤ p → Transversal T → x ∈ T → (∀ i, Compatible τ z (g i)) → ∀ {e : ℝ},
+      CloseRanks p z g e → ∀ {a c : E}, a ≠ c →
+       |observation μ z g T (a,x) (c,x) - target (symbols E T).card| ≤
+          2*e + 2/width p + 1/(3*((symbols E T).card:ℝ)) + collision z a c/4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.exceptional_bound | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model130 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch exceptional-bound-2 LatinPhase.exceptional_bound"
+  else throwError "unexpected shape exceptional-bound-2"
+-- subset-bill-0
+def Model131 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S), S.Nonempty →
+      ∀ {γ : I → ↥S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (within hs) Subtype.val μ γ ρ u u →
+      midBill μ Subtype.val γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (↥S) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model131 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subset-bill-0 LatinPhase.subset_bill"
+  else throwError "unexpected shape subset-bill-0"
+-- subset-bill-1
+def Model132 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S), S.Nonempty →
+      ∀ {γ : I → ↥S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (within hs) Subtype.val μ γ ρ u v →
+      midBill μ Subtype.val γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (↥S) T).card ρ u u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.subset_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model132 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch subset-bill-1 LatinPhase.subset_bill"
+  else throwError "unexpected shape subset-bill-1"
+-- duplicate-bill-0
+def Model133 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        1 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 + S.card)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.duplicate_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model133 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch duplicate-bill-0 LatinPhase.duplicate_bill"
+  else throwError "unexpected shape duplicate-bill-0"
+-- duplicate-bill-1
+def Model134 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        5 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 + S.card)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.duplicate_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model134 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch duplicate-bill-1 LatinPhase.duplicate_bill"
+  else throwError "unexpected shape duplicate-bill-1"
+-- duplicate-bill-2
+def Model135 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {S : Finset (H m)} (hs : Stable Neg.neg S)
+      {γ : I → Copies S → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p (copyNeg hs) (forgetCopy S) μ γ ρ u v →
+      midBill μ (forgetCopy S) γ T ≤ ((rows m T).card:ℝ)/2 *
+        allowance p (symbols (Copies S) T).card ρ u v +
+        2 * (B m:ℝ) * S.card / (3*((m:ℝ)^2 - S.card)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.duplicate_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model135 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch duplicate-bill-2 LatinPhase.duplicate_bill"
+  else throwError "unexpected shape duplicate-bill-2"
+-- full-bill-0
+def Model136 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {γ : I → H m → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p Neg.neg (id : H m → H m) μ γ ρ u v →
+      ((rows m T).card:ℝ)/2 * (∑ a ∈ symbols (H m) T, ∑ c ∈ symbols (H m) T,
+        if a ≠ c then (0:ℝ) else |observation μ id γ T a c - target (symbols (H m) T).card|) /
+        ((symbols (H m) T).card:ℝ)^2 ≤ ((rows m T).card:ℝ)/2 *
+        (u + 2*v + 1/(width p)^2 + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model136 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-bill-0 LatinPhase.full_bill"
+  else throwError "unexpected shape full-bill-0"
+-- full-bill-1
+def Model137 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {γ : I → H m → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      Estimates p Neg.neg (id : H m → H m) μ γ ρ u v →
+      ((rows m T).card:ℝ)/2 * (∑ a ∈ symbols (H m) T, ∑ c ∈ symbols (H m) T,
+        if a = c then (0:ℝ) else |observation μ id γ T a c - target (symbols (H m) T).card|) /
+        ((symbols (H m) T).card:ℝ)^2 ≤ ((rows m T).card:ℝ)/2 *
+        (u + 2*v + 1/(width p) + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model137 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-bill-1 LatinPhase.full_bill"
+  else throwError "unexpected shape full-bill-1"
+-- full-bill-2
+def Model138 : Prop := (
+open LatinPhase in ∀ {I : Type*} [Fintype I] {m p : ℕ} [NeZero m] [Fact (Nat.Prime p)]
+      {T : Finset (ZMod p)} {μ : Law I} {ρ u v : ℝ} {γ : I → H m → ℝ → ℝ}, 5 ≤ p → Transversal T →
+      
+      ((rows m T).card:ℝ)/2 * (∑ a ∈ symbols (H m) T, ∑ c ∈ symbols (H m) T,
+        if a = c then (0:ℝ) else |observation μ id γ T a c - target (symbols (H m) T).card|) /
+        ((symbols (H m) T).card:ℝ)^2 ≤ ((rows m T).card:ℝ)/2 *
+        (u + 2*v + 1/(width p)^2 + 2/width p * (2*ρ + 2/width p + 1/(3*((symbols (H m) T).card:ℝ))))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_bill | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model138 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch full-bill-2 LatinPhase.full_bill"
+  else throwError "unexpected shape full-bill-2"
+-- finite-phase-0
+def Model139 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 2 ≤ p →
+      ∃ T : Finset (ZMod p), Transversal T ∧
+        ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+        (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+          2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+        (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+          (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+          p*indicator a c - indicator (times p a) (times p c)/p) ∧
+        ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+        Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+        midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model139 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-phase-0 LatinPhase.finite_phase"
+  else throwError "unexpected shape finite-phase-0"
+-- finite-phase-1
+def Model140 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+      ∃ T : Finset (ZMod p), 
+        ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+        (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+          2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+        (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+          (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+          p*indicator a c - indicator (times p a) (times p c)/p) ∧
+        ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+        Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+        midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model140 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-phase-1 LatinPhase.finite_phase"
+  else throwError "unexpected shape finite-phase-1"
+-- finite-phase-2
+def Model141 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+      ∃ T : Finset (ZMod p), Transversal T ∧
+        ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+        (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+          2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+        (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, 
+          (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+          p*indicator a c - indicator (times p a) (times p c)/p) ∧
+        ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+        Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+        midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model141 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-phase-2 LatinPhase.finite_phase"
+  else throwError "unexpected shape finite-phase-2"
+-- finite-phase-3
+def Model142 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+      ∃ T : Finset (ZMod p), Transversal T ∧
+        ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+        (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+          2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+        (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+          (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+          p*indicator a c - indicator (times p a) c/p) ∧
+        ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+        Estimates p Neg.neg (id : H m → H m) μ g ρ u v →
+        midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model142 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-phase-3 LatinPhase.finite_phase"
+  else throwError "unexpected shape finite-phase-3"
+-- finite-phase-4
+def Model143 : Prop := (
+open LatinPhase in ∀ {p : ℕ} [Fact (Nat.Prime p)] (m : ℕ) [NeZero m], 5 ≤ p →
+      ∃ T : Finset (ZMod p), Transversal T ∧
+        ((rows m T).card:ℝ) / (symbols (H m) T).card = (∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)) ∧
+        (∀ a c : H m, 1/3 + rowMean m (fun b => K b a c) / width p -
+          2*projection Neg.neg a c/(3*width p) = target (symbols (H m) T).card) ∧
+        (∀ a c : H m, ∀ x ∈ T, ∀ y ∈ T, x ≠ y →
+          (width p)^2 * (basicMean T (a,x) (c,y) - rawSquare p a c) =
+          p*indicator a c - indicator (times p a) (times p c)/p) ∧
+        ∀ (I : Type) [Fintype I] (μ : Law I) (g : I → H m → ℝ → ℝ) (ρ u v : ℝ),
+        
+        midBill μ id g T ≤ ((rows m T).card:ℝ)/2 *
+          allowance p (symbols (H m) T).card ρ u v
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.finite_phase | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model143 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-phase-4 LatinPhase.finite_phase"
+  else throwError "unexpected shape finite-phase-4"
+-- genuine-six-0
+def Model144 : Prop := (
+open LatinPhase in B 6 = 24 ∧ rowMean 6 (fun b => beta (theta b ((2,0) : H 6))) = 0 ∧
+        (∑ b : H 6, beta (theta b (res 6 (2,0)))) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.genuine_six | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model144 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch genuine-six-0 LatinPhase.genuine_six"
+  else throwError "unexpected shape genuine-six-0"
+-- repeated-prime-failure-0
+def Model145 : Prop := (
+open LatinPhase in let : Fact (Nat.Prime 5) := ⟨by decide⟩; let a : H 25 := (5,0);
+        indicator a 0 = 0 ∧ basicMean pair5 (a,1) (0,2) - rawSquare 5 a 0 = 1/120 ∧
+          basicMean pair5 (a,1) (0,1) - rawSquare 5 a 0 = 1/120
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.repeated_prime_failure | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model145 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repeated-prime-failure-0 LatinPhase.repeated_prime_failure"
+  else throwError "unexpected shape repeated-prime-failure-0"
+-- repeated-prime-failure-1
+def Model146 : Prop := (
+open LatinPhase in let : Fact (Nat.Prime 5) := ⟨by decide⟩; let a : H 25 := (5,0);
+        indicator a 0 = 0 ∧ basicMean pair5 (a,1) (0,2) - rawSquare 5 a 0 = 0 ∧
+          basicMean pair5 (a,1) (0,1) - rawSquare 5 a 0 = 1/120
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.repeated_prime_failure | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model146 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandPhase info.type
+  let expected ← expandPhase (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repeated-prime-failure-1 LatinPhase.repeated_prime_failure"
+  else throwError "unexpected shape repeated-prime-failure-1"

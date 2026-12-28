@@ -1,0 +1,30 @@
+import Lean
+import FinitePhase
+
+set_option warningAsError true
+-- beta-grid
+def LemmaPublicationGateExpected0 : Prop := (
+  open LatinPhase in ∀ {h : ℕ}, 0 < h → ∀ x : ℝ, (∑ j ∈ Finset.range h, beta (x+(j:ℝ)/h)) = beta (h*x)/h
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.beta_grid
+    | throwError "LatinPhase.beta_grid must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinPhase.beta_grid does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinPhase.beta_grid
+#print axioms LatinPhase.beta_grid
+#print axioms LemmaPublicationGateExpected0
+-- projection-gram
+def LemmaPublicationGateExpected1 : Prop := (
+  open LatinPhase in ∀ {E : Type*} [DecidableEq E] [Fintype E] {τ : E → E},
+        Function.Involutive τ → ∀ a c,
+        (∑ i, projection τ a i * projection τ c i) = projection τ a c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.projection_gram
+    | throwError "LatinPhase.projection_gram must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinPhase.projection_gram does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinPhase.projection_gram
+#print axioms LatinPhase.projection_gram
+#print axioms LemmaPublicationGateExpected1

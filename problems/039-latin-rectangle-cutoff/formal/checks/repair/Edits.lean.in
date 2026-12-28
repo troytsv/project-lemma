@@ -1,0 +1,266 @@
+import Lean
+import LatinRepairTest
+import LatinRepairLiteral
+
+set_option warningAsError true
+-- repair-repair-intervals-closed-window
+def LemmaPublicationGateExpected0 : Prop := (
+  ∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val ≤ b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "LatinRepair.repair_intervals must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinRepair.repair_intervals does not have the independently specified proposition"
+-- repair-repair-intervals-no-slack
+def LemmaPublicationGateExpected1 : Prop := (
+  ∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "LatinRepair.repair_intervals must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinRepair.repair_intervals does not have the independently specified proposition"
+-- repair-repair-intervals-coupled-scales
+def LemmaPublicationGateExpected2 : Prop := (
+  ∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "LatinRepair.repair_intervals must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinRepair.repair_intervals does not have the independently specified proposition"
+-- repair-repair-intervals-weak-movement
+def LemmaPublicationGateExpected3 : Prop := (
+  ∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| ≤ 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "LatinRepair.repair_intervals must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinRepair.repair_intervals does not have the independently specified proposition"
+-- repair-entries-forward-window
+def LemmaPublicationGateExpected4 : Prop := (
+  ∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ (E i x).val ∧ (E i x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "LatinRepair.entries must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinRepair.entries does not have the independently specified proposition"
+-- repair-entries-input-columns
+def LemmaPublicationGateExpected5 : Prop := (
+  ∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => E i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "LatinRepair.entries must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinRepair.entries does not have the independently specified proposition"
+-- repair-entries-forward-movement
+def LemmaPublicationGateExpected6 : Prop := (
+  ∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |((F i x).val : ℚ) - (E i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "LatinRepair.entries must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinRepair.entries does not have the independently specified proposition"
+-- repair-entries-ordered-score
+def LemmaPublicationGateExpected7 : Prop := (
+  ∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x ≠ y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "LatinRepair.entries must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinRepair.entries does not have the independently specified proposition"
+-- height-square
+def LemmaPublicationGateExpected8 : Prop := (
+  ∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → k ≤ n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.height
+    | throwError "LatinRepair.height must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinRepair.height does not have the independently specified proposition"
+-- common-threshold-no-slack
+def LemmaPublicationGateExpected9 : Prop := (
+  ∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → ∀ (d : g.Idx) (x : Fin n) (u : LatinGrid.Coin (LatinGrid.width q s)), (∑ i, if g.land u (P i x) = d then (1:ℚ) else 0) ≤ g.len d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fixed_load
+    | throwError "LatinRepair.fixed_load must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected9)) do
+    throwError "LatinRepair.fixed_load does not have the independently specified proposition"
+-- overflow-union-no-capacity
+def LemmaPublicationGateExpected10 : Prop := (
+  ∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), 2 ≤ q → 0 < s → LatinGrid.odds (g.overflow P) ≤ (n:ℚ)*n*(1/(2:ℚ)^(12*s))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.risk
+    | throwError "LatinRepair.risk must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected10)) do
+    throwError "LatinRepair.risk does not have the independently specified proposition"
+-- exponential-budget-larger-n
+def LemmaPublicationGateExpected11 : Prop := (
+  ∀ {n s : ℕ}, 0 < s → n ≤ 2^(6*s) → (n:ℚ)*n*(1/(2:ℚ)^(12*s)) ≤ 1/4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.risk_budget
+    | throwError "LatinRepair.risk_budget must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected11)) do
+    throwError "LatinRepair.risk_budget does not have the independently specified proposition"
+-- strict-move-one-bin
+def LemmaPublicationGateExpected12 : Prop := (
+  ∀ {n w : ℕ} (g : LatinGrid.Strip n w) (u : LatinGrid.Coin w) (p r : Fin n), g.base r = g.land u p → |(r.val:ℚ)-p.val| < w
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.local_move
+    | throwError "LatinRepair.local_move must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected12)) do
+    throwError "LatinRepair.local_move does not have the independently specified proposition"
+-- paired-drift-strict
+def LemmaPublicationGateExpected13 : Prop := (
+  ∀ {k n : ℕ} (P Q : Fin k → Equiv.Perm (Fin n)), 2 * |LatinGrid.raw Q - LatinGrid.raw P| < ∑ x, ∑ y, |LatinGrid.rowDist Q x y - LatinGrid.rowDist P x y|
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.raw_change
+    | throwError "LatinRepair.raw_change must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected13)) do
+    throwError "LatinRepair.raw_change does not have the independently specified proposition"
+-- repair-risk-variance
+def LemmaPublicationGateExpected14 : Prop := (
+  ∀ {k n w t : ℕ} (g : LatinGrid.Strip n w) (P : Fin k → Equiv.Perm (Fin n)), k < n → 0 < t → n ≤ t^2 → LatinGrid.odds (g.overflow P) ≤ 1/4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t w
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.paint
+    | throwError "LatinRepair.paint must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected14)) do
+    throwError "LatinRepair.paint does not have the independently specified proposition"
+-- window-capacity-width
+def LemmaPublicationGateExpected15 : Prop := (
+  ∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s < n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair
+    | throwError "LatinRepair.repair must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected15)) do
+    throwError "LatinRepair.repair does not have the independently specified proposition"
+-- fourth-root-old-square
+def LemmaPublicationGateExpected16 : Prop := (
+  ∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ ρ*((b:ℚ)-a)+E) → (q:ℚ)*ρ ≤ q-1 → 3*E ≤ 131072*(q:ℚ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val:ℚ)-(P i x).val| < 2*((262144 * q^2 * s : ℕ):ℚ)) ∧ LatinRectangle.imbalance R ≤ LatinGrid.raw P + 160*(k:ℚ)*n*((262144 * q^2 * s : ℕ):ℚ)^2 + 6*(n:ℚ)^2*s^2*((262144 * q^2 * s : ℕ):ℚ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fourth_root
+    | throwError "LatinRepair.fourth_root must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected16)) do
+    throwError "LatinRepair.fourth_root does not have the independently specified proposition"
+-- reference-window-strict-cut
+def LemmaPublicationGateExpected17 : Prop := (
+  ∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x < u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.window_from_counts
+    | throwError "LatinRepair.window_from_counts must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected17)) do
+    throwError "LatinRepair.window_from_counts does not have the independently specified proposition"
+-- reference-window-missed-edge
+def LemmaPublicationGateExpected18 : Prop := (
+  ∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x ≤ u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a < b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.window_from_counts
+    | throwError "LatinRepair.window_from_counts must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected18)) do
+    throwError "LatinRepair.window_from_counts does not have the independently specified proposition"
+-- repair-counts-no-discrepancy
+def LemmaPublicationGateExpected19 : Prop := (
+  ∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → (q:ℝ)*ρ ≤ q-1 → 3*(2*δ + 2*ρ*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_counts
+    | throwError "LatinRepair.repair_counts must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected19)) do
+    throwError "LatinRepair.repair_counts does not have the independently specified proposition"
+-- normalized-price-scale
+def LemmaPublicationGateExpected20 : Prop := (
+  ∀ {k n t w : ℕ}, k ≤ t → 0 < n → (160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w) / (n:ℚ)^3 ≤ (160*(w:ℚ)^2 + 6*t*w)/n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.price
+    | throwError "LatinRepair.price must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected20)) do
+    throwError "LatinRepair.price does not have the independently specified proposition"
+-- tolerance-no-positive
+def LemmaPublicationGateExpected21 : Prop := (
+  ∀ {k n t w : ℕ}, k ≤ n → 0 < n → t^2 ≤ 4*n → ∀ {ε : ℝ}, (w:ℝ)^2 ≤ ε^2*n → (((160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w):ℚ):ℝ)/(n:ℝ)^3 ≤ 160*ε^2 + 12*ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.tolerance
+    | throwError "LatinRepair.tolerance must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected21)) do
+    throwError "LatinRepair.tolerance does not have the independently specified proposition"
+-- fourth-rate-no-bottom
+def LemmaPublicationGateExpected22 : Prop := (
+  ∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R (s^2) (LatinGrid.width q s) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2))/s
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fourth_rate
+    | throwError "LatinRepair.fourth_rate must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected22)) do
+    throwError "LatinRepair.fourth_rate does not have the independently specified proposition"
+-- all-prior-scales-admit
+def LemmaPublicationGateExpected23 : Prop := (
+  ∀ {z : ℕ}, 0 < z → ∀ {p u : ℕ}, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → LatinGrid.Sparse u (LatinRepair.Triples.rows z)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.excludes_old
+    | throwError "LatinRepair.Triples.excludes_old must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected23)) do
+    throwError "LatinRepair.Triples.excludes_old does not have the independently specified proposition"
+-- two-thirds-too-early
+def LemmaPublicationGateExpected24 : Prop := (
+  ∀ (L : ℕ), 111 ≤ L → let z := L^4; let P := LatinRepair.Triples.rows z; (∃ i j, i ≠ j ∧ P i = P j) ∧ (∀ p u : ℕ, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → ¬LatinGrid.Sparse u P) ∧ LatinRepair.Capacity P 4 (3*L) ∧ (∃ R : LatinRectangle.Rectangle (24*z) (36*z), LatinRepair.Good P R (5*L^2) (LatinGrid.width 4 (3*L)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / ((36*z:ℕ):ℚ)^3 ≤ (80/3:ℚ)*2^44/(L:ℚ)^2 + (5/2:ℚ)*2^22/L)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.scaled
+    | throwError "LatinRepair.Triples.scaled must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected24)) do
+    throwError "LatinRepair.Triples.scaled does not have the independently specified proposition"
+-- literal-scores-other-palette
+def LemmaPublicationGateExpected25 : Prop := (
+  LatinGrid.raw LatinRepair.Literal.rows = 124 ∧ LatinRectangle.imbalance LatinRepair.Literal.output = 128 ∧ LatinRectangle.imbalance LatinRepair.Literal.alt = 128
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.scores
+    | throwError "LatinRepair.Literal.scores must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected25)) do
+    throwError "LatinRepair.Literal.scores does not have the independently specified proposition"
+-- literal-forward-readback
+def LemmaPublicationGateExpected26 : Prop := (
+  LatinGrid.raw (fun i => (LatinRepair.Literal.rows i).symm) = 124 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.output.pos i).symm) = 104 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.alt.pos i).symm) = 104 ∧ LatinRectangle.imbalance LatinRepair.Literal.output ≠ LatinRectangle.imbalance LatinRepair.Literal.alt
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.forward
+    | throwError "LatinRepair.Literal.forward must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected26)) do
+    throwError "LatinRepair.Literal.forward does not have the independently specified proposition"
+-- literal-realizes-tail
+def LemmaPublicationGateExpected27 : Prop := (
+  (∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.output.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ (∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.alt.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ LatinRepair.Literal.desk.len 3 = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.realizes
+    | throwError "LatinRepair.Literal.realizes must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected27)) do
+    throwError "LatinRepair.Literal.realizes does not have the independently specified proposition"
+-- literal-adverse-miss-bin-two
+def LemmaPublicationGateExpected28 : Prop := (
+  ¬LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.coins ∧ LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.bad ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 4) = 1)).card = 3 ∧ LatinRepair.Literal.desk.len 1 = 2 ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 5) = 2)).card = 2 ∧ LatinRepair.Literal.desk.len 2 = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.adverse
+    | throwError "LatinRepair.Literal.adverse must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected28)) do
+    throwError "LatinRepair.Literal.adverse does not have the independently specified proposition"

@@ -1,0 +1,1711 @@
+import Lean
+import LatinDiscGrowing
+import LatinDiscModesTest
+import LatinDiscLiteral
+import LatinDiscSharp
+
+set_option warningAsError true
+-- disc-0
+def Correct0 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ b : ZMod p, (∑ x : ZMod p, chi p (x*b)) = if b=0 then (p:ℂ) else 0
+)
+def Twin0 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ b : ZMod p, (∑ x : ZMod p, chi p (x*b)) = if b=0 then (p:ℂ) else 0
+)
+def Variant0 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ b : ZMod p, (∑ x : ZMod p, chi p (x*b)) = if b=1 then (p:ℂ) else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.orth | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct0 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin0 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant0 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case0")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.orth does not have the independently specified proposition"
+-- disc-1
+def Correct1 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ z : ZMod p → ℂ, (∑ i : ZMod p, ‖(∑ s, z s * chi p (-(i*s)))/(p:ℂ)‖^2) = (∑ s, ‖z s‖^2)/(p:ℝ)
+)
+def Twin1 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ z : ZMod p → ℂ, (∑ i : ZMod p, ‖(∑ s, z s * chi p (-(i*s)))/(p:ℂ)‖^2) = (∑ s, ‖z s‖^2)/(p:ℝ)
+)
+def Variant1 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ z : ZMod p → ℂ, (∑ i : ZMod p, ‖(∑ s, z s * chi p (-(i*s)))/(p:ℂ)‖^2) = (∑ s, ‖z s‖^2)/((p:ℝ)-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.parseval | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct1 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin1 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant1 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.parseval does not have the independently specified proposition"
+-- disc-2
+def Correct2 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, err r (fun s t => chi p (i*s+j*t)) = if j=0 then 0 else if i+r*j=0 then 1 else 0
+)
+def Twin2 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, err r (fun s t => chi p (i*s+j*t)) = if j=0 then 0 else if i+r*j=0 then 1 else 0
+)
+def Variant2 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, err r (fun s t => chi p (i*s+j*t)) = if j=0 then 0 else if i-r*j=0 then 1 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.pure_mode | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct2 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin2 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant2 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.pure_mode does not have the independently specified proposition"
+-- disc-3
+def Correct3 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s*mode i j s t) = if j=0 then 0 else hat z (-(i+r*j))
+)
+def Twin3 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s*mode i j s t) = if j=0 then 0 else hat z (-(i+r*j))
+)
+def Variant3 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z t*mode i j s t) = if j=0 then 0 else hat z (-(i+r*j))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.first_mode | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct3 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin3 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant3 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case3")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.first_mode does not have the independently specified proposition"
+-- disc-4
+def Correct4 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r : ZMod p, r ≠ 0 → ∀ g, err r g = err r⁻¹ (fun s t => g t s)
+)
+def Twin4 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r : ZMod p, r ≠ 0 → ∀ g, err r g = err r⁻¹ (fun s t => g t s)
+)
+def Variant4 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r : ZMod p, r ≠ 0 → ∀ g, err r g = err r (fun s t => g t s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.err_reverse | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct4 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin4 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant4 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case4")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.err_reverse does not have the independently specified proposition"
+-- disc-5
+def Correct5 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ R : Finset (ZMod p), ∀ g : ZMod p → ZMod p → ℂ, (∑ r ∈ R, ‖err r g‖) ≤ (∑ i, ∑ j, ‖(∑ t, ((∑ s, g s t * chi p (-(i*s)))/(p:ℂ)) * chi p (-(j*t)))/(p:ℂ)‖)
+)
+def Twin5 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ R : Finset (ZMod p), ∀ g : ZMod p → ZMod p → ℂ, (∑ r ∈ R, ‖err r g‖) ≤ (∑ i, ∑ j, ‖(∑ t, ((∑ s, g s t * chi p (-(i*s)))/(p:ℂ)) * chi p (-(j*t)))/(p:ℂ)‖)
+)
+def Variant5 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ R : Finset (ZMod p), ∀ g : ZMod p → ZMod p → ℂ, (∑ r ∈ R, ‖err r g‖) ≤ (∑ i, ∑ j, ‖(∑ t, ((∑ s, g s t * chi p (-(i*t)))/(p:ℂ)) * chi p (-(j*t)))/(p:ℂ)‖)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.pure_bound | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct5 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin5 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant5 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.pure_bound does not have the independently specified proposition"
+-- disc-6
+def Correct6 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+def Twin6 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+def Variant6 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.complete | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct6 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin6 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant6 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.complete does not have the independently specified proposition"
+-- disc-7
+def Correct7 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 5 ≤ p → ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g/((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ)
+)
+def Twin7 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 5 ≤ p → ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g/((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ)
+)
+def Variant7 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g/((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.restricted | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct7 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin7 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant7 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case7")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.restricted does not have the independently specified proposition"
+-- disc-8
+def Correct8 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (r : ZMod p) (D : ZMod p → ZMod p → ℝ) {M : ℝ}, (∀ s t, |D s t| ≤ M) → |lineMean r D-squareMean D-((∑ s, D s (r*s))/(p:ℝ)-(∑ s, ∑ t, D s t)/(p:ℝ)/(p:ℝ))| ≤ 6*M/(p:ℝ)
+)
+def Twin8 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (r : ZMod p) (D : ZMod p → ZMod p → ℝ) {M : ℝ}, (∀ s t, |D s t| ≤ M) → |lineMean r D-squareMean D-((∑ s, D s (r*s))/(p:ℝ)-(∑ s, ∑ t, D s t)/(p:ℝ)/(p:ℝ))| ≤ 6*M/(p:ℝ)
+)
+def Variant8 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (r : ZMod p) (D : ZMod p → ZMod p → ℝ) {M : ℝ}, (∀ s t, |D s t| ≤ M) → |lineMean r D-squareMean D-((∑ s, D s (r*s))/(p:ℝ)-(∑ s, ∑ t, D s t)/(p:ℝ)/(p:ℝ))| ≤ 0*M/(p:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.axes_cost | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct8 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin8 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant8 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.axes_cost does not have the independently specified proposition"
+-- disc-9
+def Correct9 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (z : ZMod p → ℂ) {M V : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ s, ‖z (s+1)-z s‖) ≤ V → (∑ i, ‖hat z i‖) ≤ ((Nat.log 2 p:ℝ)+2)*(M+V)
+)
+def Twin9 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (z : ZMod p → ℂ) {M V : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ s, ‖z (s+1)-z s‖) ≤ V → (∑ i, ‖hat z i‖) ≤ ((Nat.log 2 p:ℝ)+2)*(M+V)
+)
+def Variant9 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (z : ZMod p → ℂ) {M V : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ s, ‖z (s+0)-z s‖) ≤ V → (∑ i, ‖hat z i‖) ≤ ((Nat.log 2 p:ℝ)+2)*(M+V)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.bv | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct9 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin9 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant9 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.bv does not have the independently specified proposition"
+-- disc-10
+def Correct10 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {u : ℝ}, 0 ≤ u → ∀ x y : ℝ, (if u < folded (x+y)-folded (x-y) then (1:ℝ) else 0) = flag u x*flag u y + flag u (-x)*flag u (-y)
+)
+def Twin10 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {u : ℝ}, 0 ≤ u → ∀ x y : ℝ, (if u < folded (x+y)-folded (x-y) then (1:ℝ) else 0) = flag u x*flag u y + flag u (-x)*flag u (-y)
+)
+def Variant10 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {u : ℝ}, 0 ≤ u → ∀ x y : ℝ, (if u ≤ folded (x+y)-folded (x-y) then (1:ℝ) else 0) = flag u x*flag u y + flag u (-x)*flag u (-y)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.gap_level | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct10 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin10 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant10 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case10")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.gap_level does not have the independently specified proposition"
+-- disc-11
+def Correct11 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ x y : ℝ, |folded (x+y) - folded (x-y)| = min (folded (2*x)) (folded (2*y))
+)
+def Twin11 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ x y : ℝ, |folded (x+y) - folded (x-y)| = min (folded (2*x)) (folded (2*y))
+)
+def Variant11 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ x y : ℝ, |folded (x+y) - folded (x-y)| = max (folded (2*x)) (folded (2*y))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.gap_abs | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct11 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin11 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant11 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case11")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.gap_abs does not have the independently specified proposition"
+-- disc-12
+def Correct12 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (x y : ℝ) {u : ℝ}, 0 ≤ u → ∀ r : ZMod p, r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)) → (∑ s, if |score x s-score y (r*s)| ≤ u then (1:ℝ) else 0) ≤ 8*((p:ℝ)*u+1)
+)
+def Twin12 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (x y : ℝ) {u : ℝ}, 0 ≤ u → ∀ r : ZMod p, r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)) → (∑ s, if |score x s-score y (r*s)| ≤ u then (1:ℝ) else 0) ≤ 8*((p:ℝ)*u+1)
+)
+def Variant12 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (x y : ℝ) {u : ℝ}, 0 ≤ u → ∀ r : ZMod p, r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase 0) → (∑ s, if |score x s-score y (r*s)| ≤ u then (1:ℝ) else 0) ≤ 8*((p:ℝ)*u+1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.line_band | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct12 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin12 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant12 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.line_band does not have the independently specified proposition"
+-- disc-13
+def Correct13 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 5 ≤ p → ∀ x y : ℝ, ∀ c : ZMod p → ℝ, rMass (fun s t => |score x s-score y t+c s| - |score x s-score y t|) ≤ (|c 0| + 5*levels p*(∑ s, |c (s+1)-c s|))*slopeCost p
+)
+def Twin13 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 5 ≤ p → ∀ x y : ℝ, ∀ c : ZMod p → ℝ, rMass (fun s t => |score x s-score y t+c s| - |score x s-score y t|) ≤ (|c 0| + 5*levels p*(∑ s, |c (s+1)-c s|))*slopeCost p
+)
+def Variant13 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 5 ≤ p → ∀ x y : ℝ, ∀ c : ZMod p → ℝ, rMass (fun s t => |score x s-score y t+c t| - |score x s-score y t|) ≤ (|c 0| + 5*levels p*(∑ s, |c (s+1)-c s|))*slopeCost p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.slice_cost | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct13 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin13 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant13 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.slice_cost does not have the independently specified proposition"
+-- disc-14
+def Correct14 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {F G : ℝ → ℝ} {l d A : ℝ}, 5 ≤ p → ∀ x y : ℝ, Controlled F l → Controlled G l → Amplitude F A → Amplitude G A → ∀ X Y : ZMod p → ℝ, 0 ≤ d → Faithful x F X d → Faithful y G Y d → actualMean (change x y X Y) ≤ (smoothPrice p l+roughPrice p d)/((p-3:ℕ):ℝ) + 12*(2*(l*(2*A+2*d)+2*d))*((2*A+2*d)+1/(p:ℝ)) + 6*(2*A+2*d)/(p:ℝ)
+)
+def Twin14 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {F G : ℝ → ℝ} {l d A : ℝ}, 5 ≤ p → ∀ x y : ℝ, Controlled F l → Controlled G l → Amplitude F A → Amplitude G A → ∀ X Y : ZMod p → ℝ, 0 ≤ d → Faithful x F X d → Faithful y G Y d → actualMean (change x y X Y) ≤ (smoothPrice p l+roughPrice p d)/((p-3:ℕ):ℝ) + 12*(2*(l*(2*A+2*d)+2*d))*((2*A+2*d)+1/(p:ℝ)) + 6*(2*A+2*d)/(p:ℝ)
+)
+def Variant14 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {F G : ℝ → ℝ} {l d A : ℝ}, 5 ≤ p → ∀ x y : ℝ, Controlled F l → Controlled G l → Amplitude F A → Amplitude G A → ∀ X Y : ZMod p → ℝ, 0 ≤ d → Faithful x F X d → Faithful y G Y d → actualMean (change x y X Y) ≤ (smoothPrice p l+0)/((p-3:ℕ):ℝ) + 12*(2*(l*(2*A+2*d)+2*d))*((2*A+2*d)+1/(p:ℝ)) + 6*(2*A+2*d)/(p:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.separated_bound | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct14 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin14 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant14 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.separated_bound does not have the independently specified proposition"
+-- disc-15
+def Correct15 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin15 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant15 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ 1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct15 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin15 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant15 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-16
+def Correct16 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {K η : ℝ}, 1 ≤ K → 0 < η → ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → ∀ x y : ℝ, ∀ F G : ℝ → ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → ((p:ℝ)-1)*((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p-3:ℕ):ℝ)) < η
+)
+def Twin16 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {K η : ℝ}, 1 ≤ K → 0 < η → ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → ∀ x y : ℝ, ∀ F G : ℝ → ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → ((p:ℝ)-1)*((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p-3:ℕ):ℝ)) < η
+)
+def Variant16 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {K η : ℝ}, 1 ≤ K → 0 < η → ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], 1 ≤ p → ∀ x y : ℝ, ∀ F G : ℝ → ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → ((p:ℝ)-1)*((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p-3:ℕ):ℝ)) < η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_small | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct16 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin16 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant16 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case16")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_small does not have the independently specified proposition"
+-- disc-17
+def Correct17 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin17 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant17 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c (s+t)|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct17 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin17 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant17 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed does not have the independently specified proposition"
+-- disc-18
+def Correct18 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; actualMean (change 0 0 Literal.X Literal.X) = 1/20
+)
+def Twin18 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; actualMean (change 0 0 Literal.X Literal.X) = 1/20
+)
+def Variant18 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; actualMean (change 0 0 Literal.X Literal.X) = 2/25
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Literal.actual_mean | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct18 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin18 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant18 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.Literal.actual_mean does not have the independently specified proposition"
+-- disc-19
+def Correct19 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; allDiff 3 (change 0 0 Literal.X Literal.X) = 2/25
+)
+def Twin19 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; allDiff 3 (change 0 0 Literal.X Literal.X) = 2/25
+)
+def Variant19 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; allDiff 3 (change 0 0 Literal.X Literal.X) = 1/20
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Literal.complete_three | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct19 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin19 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant19 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.Literal.complete_three does not have the independently specified proposition"
+-- disc-20
+def Correct20 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (R : Finset (ZMod p)) (i j : ZMod p) (z : ZMod p → ℂ) {M : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ r ∈ R, ‖err r (fun s t => z s * chi p (i*s + j*t))‖) ≤ Real.sqrt R.card * M
+)
+def Twin20 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (R : Finset (ZMod p)) (i j : ZMod p) (z : ZMod p → ℂ) {M : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ r ∈ R, ‖err r (fun s t => z s * chi p (i*s + j*t))‖) ≤ Real.sqrt R.card * M
+)
+def Variant20 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (R : Finset (ZMod p)) (i j : ZMod p) (z : ZMod p → ℂ) {M : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ r ∈ R, ‖err r (fun s t => z s * chi p (i*s + j*t))‖) ≤ 1 * M
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.first_one | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct20 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin20 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant20 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.first_one does not have the independently specified proposition"
+-- disc-21
+def Correct21 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s * mode i 0 s t) = 0
+)
+def Twin21 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s * mode i 0 s t) = 0
+)
+def Variant21 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z t * mode i 0 s t) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Counter.zero_test | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct21 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin21 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant21 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case21")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.Counter.zero_test does not have the independently specified proposition"
+-- disc-22
+def Correct22 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ r : ZMod p, ‖err r (fun s t => chi p (s*s) * mode 0 1 s t)‖ = 1 / Real.sqrt p
+)
+def Twin22 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ r : ZMod p, ‖err r (fun s t => chi p (s*s) * mode 0 1 s t)‖ = 1 / Real.sqrt p
+)
+def Variant22 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ r : ZMod p, ‖err r (fun s t => chi p (s+s) * mode 0 1 s t)‖ = 1 / Real.sqrt p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Hostile.slope_exact | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct22 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin22 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant22 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.Hostile.slope_exact does not have the independently specified proposition"
+-- disc-23
+def Correct23 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → meanErr R (fun s t => chi p (s*s)*mode 0 1 s t) = 1/Real.sqrt p
+)
+def Twin23 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → meanErr R (fun s t => chi p (s*s)*mode 0 1 s t) = 1/Real.sqrt p
+)
+def Variant23 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 2 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → meanErr R (fun s t => chi p (s*s)*mode 0 1 s t) = 1/Real.sqrt p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Hostile.mean_exact | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct23 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin23 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant23 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case23")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.Hostile.mean_exact does not have the independently specified proposition"
+-- disc-24
+def Correct24 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → rMass (fun (_s t : ZMod p) => (chi p t).re) ≤ 1 ∧ ∃ z : ZMod p → ℝ, (∀ s, |z s| ≤ 1) ∧ 1/Real.sqrt p/2 ≤ (∑ r ∈ R, |allDiff r (fun s t => z s*(chi p t).re)|)/(R.card:ℝ)
+)
+def Twin24 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → rMass (fun (_s t : ZMod p) => (chi p t).re) ≤ 1 ∧ ∃ z : ZMod p → ℝ, (∀ s, |z s| ≤ 1) ∧ 1/Real.sqrt p/2 ≤ (∑ r ∈ R, |allDiff r (fun s t => z s*(chi p t).re)|)/(R.card:ℝ)
+)
+def Variant24 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → rMass (fun (_s t : ZMod p) => (chi p t).re) ≤ 1 ∧ ∃ z : ZMod p → ℝ, (∀ s, |z s| ≤ 1) ∧ 1/Real.sqrt p/1 ≤ (∑ r ∈ R, |allDiff r (fun s t => z s*(chi p t).re)|)/(R.card:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Hostile.real_lower | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct24 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin24 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant24 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.Hostile.real_lower does not have the independently specified proposition"
+-- disc-25
+def Correct25 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ p : ℕ, ∀ [Fact p.Prime], 3 ≤ p → mass (mode (0 : ZMod p) 1) / width p < meanErr (LatinPhase.star p) (fun s t => Counter.flipW p s*mode 0 1 s t)
+)
+def Twin25 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ p : ℕ, ∀ [Fact p.Prime], 3 ≤ p → mass (mode (0 : ZMod p) 1) / width p < meanErr (LatinPhase.star p) (fun s t => Counter.flipW p s*mode 0 1 s t)
+)
+def Variant25 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ p : ℕ, ∀ [Fact p.Prime], 3 ≤ p → mass (mode (0 : ZMod p) 1) / width p ≤ meanErr (LatinPhase.star p) (fun s t => Counter.flipW p s*mode 0 1 s t)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Counter.fails_pure_rate | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct25 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin25 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant25 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.Counter.fails_pure_rate does not have the independently specified proposition"
+-- disc-26
+def Correct26 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} {A B : ℝ}, 5 ≤ p → 1 ≤ A → 1 ≤ B → B ≤ Real.sqrt ((p:ℝ)-1) → priceWith p ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*B) ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*A) (A*B/((p:ℝ)-1)) ≤ 7000*A^2*B*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin26 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} {A B : ℝ}, 5 ≤ p → 1 ≤ A → 1 ≤ B → B ≤ Real.sqrt ((p:ℝ)-1) → priceWith p ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*B) ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*A) (A*B/((p:ℝ)-1)) ≤ 7000*A^2*B*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant26 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} {A B : ℝ}, 5 ≤ p → 1 ≤ A → 1 ≤ B → B ≤ Real.sqrt ((p:ℝ)-1) → priceWith p ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*B) ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*A) (A*B/((p:ℝ)-1)) ≤ 7000*A*B*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.scaled_price | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct26 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin26 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant26 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.scaled_price does not have the independently specified proposition"
+-- disc-27
+def Correct27 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin27 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant27 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^4*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed_growth | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct27 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin27 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant27 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed_growth does not have the independently specified proposition"
+-- disc-28
+def Correct28 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+def Twin28 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+def Variant28 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/id ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.complete | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct28 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin28 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant28 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.complete does not have the independently specified proposition"
+-- disc-29
+def Correct29 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+def Twin29 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+def Variant29 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g t s)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.complete | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct29 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin29 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant29 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.complete does not have the independently specified proposition"
+-- disc-30
+def Correct30 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s*mode i j s t) = if j=0 then 0 else hat z (-(i+r*j))
+)
+def Twin30 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s*mode i j s t) = if j=0 then 0 else hat z (-(i+r*j))
+)
+def Variant30 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s*mode i j s t) = if j=0 then 1 else hat z (-(i+r*j))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.first_mode | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct30 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin30 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant30 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.first_mode does not have the independently specified proposition"
+-- disc-31
+def Correct31 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin31 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant31 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 0*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct31 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin31 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant31 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-32
+def Correct32 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin32 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant32 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct32 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin32 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant32 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-33
+def Correct33 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin33 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant33 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-1) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct33 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin33 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant33 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-34
+def Correct34 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin34 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant34 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s = 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct34 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin34 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant34 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case34")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-35
+def Correct35 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin35 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant35 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^1|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct35 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin35 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant35 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-36
+def Correct36 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin36 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant36 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r+s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct36 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin36 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant36 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-37
+def Correct37 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin37 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant37 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌊Real.sqrt ((p:ℝ)-1)⌋₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct37 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin37 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant37 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-38
+def Correct38 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin38 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant38 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct38 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin38 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant38 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-39
+def Correct39 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin39 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant39 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s+Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct39 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin39 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant39 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-40
+def Correct40 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Twin40 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+def Variant40 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → Nat.Coprime p 3 → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct40 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin40 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant40 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case40")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+-- disc-41
+def Correct41 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin41 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant41 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, 2*μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct41 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin41 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant41 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed does not have the independently specified proposition"
+-- disc-42
+def Correct42 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin42 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant42 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z a) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct42 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin42 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant42 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed does not have the independently specified proposition"
+-- disc-43
+def Correct43 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin43 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant43 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ (∅ : Finset (H m)), ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct43 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin43 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant43 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed does not have the independently specified proposition"
+-- disc-44
+def Correct44 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin44 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant44 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.star p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct44 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin44 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant44 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed does not have the independently specified proposition"
+-- disc-45
+def Correct45 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin45 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant45 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s = 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct45 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin45 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant45 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  IO.FS.withFile "direct.txt" .append (fun h => h.putStrLn "case45")
+  let .ok false := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type u
+    | throwError "changed type accepted or kernel exception"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed does not have the independently specified proposition"
+-- disc-46
+def Correct46 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin46 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant46 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^2 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed_growth | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct46 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin46 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant46 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed_growth does not have the independently specified proposition"
+-- disc-47
+def Correct47 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin47 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant47 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)^3) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed_growth | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct47 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin47 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant47 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed_growth does not have the independently specified proposition"
+-- disc-48
+def Correct48 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Twin48 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+def Variant48 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^6/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed_growth | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Correct48 | throwError "reference"
+  let .defnInfo twin ← Lean.getConstInfo ``Twin48 | throwError "twin"
+  let .defnInfo alt ← Lean.getConstInfo ``Variant48 | throwError "variant"
+  for args in [ref.levelParams,twin.levelParams,alt.levelParams] do
+    unless info.levelParams.length == args.length do throwError "universes"
+  let lv := info.levelParams.map Lean.Level.param
+  let v := ref.value.instantiateLevelParams ref.levelParams lv
+  let w := twin.value.instantiateLevelParams twin.levelParams lv
+  let u := alt.value.instantiateLevelParams alt.levelParams lv
+  let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type v
+    | throwError "kernel mismatch or exception on original"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v w) do
+    throwError "positive twin mismatch"
+  unless ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq v u) do
+    throwError "LatinDisc.changed_growth does not have the independently specified proposition"

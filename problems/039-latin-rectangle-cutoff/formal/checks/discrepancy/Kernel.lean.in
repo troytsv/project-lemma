@@ -1,0 +1,445 @@
+import Lean
+import LatinDiscGrowing
+import LatinDiscModesTest
+import LatinDiscLiteral
+import LatinDiscSharp
+
+set_option warningAsError true
+-- disc-0
+def LemmaPublicationGateExpected0 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ b : ZMod p, (∑ x : ZMod p, chi p (x*b)) = if b=0 then (p:ℂ) else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.orth
+    | throwError "LatinDisc.orth must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected0)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.orth does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinDisc.orth
+#print axioms LatinDisc.orth
+#print axioms LemmaPublicationGateExpected0
+-- disc-1
+def LemmaPublicationGateExpected1 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ z : ZMod p → ℂ, (∑ i : ZMod p, ‖(∑ s, z s * chi p (-(i*s)))/(p:ℂ)‖^2) = (∑ s, ‖z s‖^2)/(p:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.parseval
+    | throwError "LatinDisc.parseval must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected1)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.parseval does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinDisc.parseval
+#print axioms LatinDisc.parseval
+#print axioms LemmaPublicationGateExpected1
+-- disc-2
+def LemmaPublicationGateExpected2 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, err r (fun s t => chi p (i*s+j*t)) = if j=0 then 0 else if i+r*j=0 then 1 else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.pure_mode
+    | throwError "LatinDisc.pure_mode must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected2)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.pure_mode does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinDisc.pure_mode
+#print axioms LatinDisc.pure_mode
+#print axioms LemmaPublicationGateExpected2
+-- disc-3
+def LemmaPublicationGateExpected3 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i j : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s*mode i j s t) = if j=0 then 0 else hat z (-(i+r*j))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.first_mode
+    | throwError "LatinDisc.first_mode must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected3)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.first_mode does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinDisc.first_mode
+#print axioms LatinDisc.first_mode
+#print axioms LemmaPublicationGateExpected3
+-- disc-4
+def LemmaPublicationGateExpected4 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r : ZMod p, r ≠ 0 → ∀ g, err r g = err r⁻¹ (fun s t => g t s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.err_reverse
+    | throwError "LatinDisc.err_reverse must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected4)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.err_reverse does not have the independently specified proposition"
+example : LemmaPublicationGateExpected4 := @LatinDisc.err_reverse
+#print axioms LatinDisc.err_reverse
+#print axioms LemmaPublicationGateExpected4
+-- disc-5
+def LemmaPublicationGateExpected5 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ R : Finset (ZMod p), ∀ g : ZMod p → ZMod p → ℂ, (∑ r ∈ R, ‖err r g‖) ≤ (∑ i, ∑ j, ‖(∑ t, ((∑ s, g s t * chi p (-(i*s)))/(p:ℂ)) * chi p (-(j*t)))/(p:ℂ)‖)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.pure_bound
+    | throwError "LatinDisc.pure_bound must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected5)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.pure_bound does not have the independently specified proposition"
+example : LemmaPublicationGateExpected5 := @LatinDisc.pure_bound
+#print axioms LatinDisc.pure_bound
+#print axioms LemmaPublicationGateExpected5
+-- disc-6
+def LemmaPublicationGateExpected6 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g/((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1) ∧ ((∑ r ∈ (univ.erase (0 : ZMod p)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((univ.erase (0 : ZMod p)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p:ℝ)-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.complete
+    | throwError "LatinDisc.complete must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected6)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.complete does not have the independently specified proposition"
+example : LemmaPublicationGateExpected6 := @LatinDisc.complete
+#print axioms LatinDisc.complete
+#print axioms LemmaPublicationGateExpected6
+-- disc-7
+def LemmaPublicationGateExpected7 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 5 ≤ p → ∀ (g : ZMod p → ZMod p → ℂ) (z : ZMod p → ℂ) {M : ℝ}, (∀ u, ‖z u‖ ≤ M) → ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, g s (r*s))/(p:ℂ)-(∑ s, ∑ t, g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g/((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z s*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z s*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ) ∧ ((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), ‖(∑ s, z (r*s)*g s (r*s))/(p:ℂ)-(∑ s, ∑ t, z t*g s t)/(p:ℂ)/(p:ℂ)‖)/((((univ.erase (0 : ZMod p)).erase 1).erase (-1)).card:ℝ)) ≤ mass g*M/Real.sqrt ((p-3:ℕ):ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.restricted
+    | throwError "LatinDisc.restricted must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected7)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.restricted does not have the independently specified proposition"
+example : LemmaPublicationGateExpected7 := @LatinDisc.restricted
+#print axioms LatinDisc.restricted
+#print axioms LemmaPublicationGateExpected7
+-- disc-8
+def LemmaPublicationGateExpected8 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (r : ZMod p) (D : ZMod p → ZMod p → ℝ) {M : ℝ}, (∀ s t, |D s t| ≤ M) → |lineMean r D-squareMean D-((∑ s, D s (r*s))/(p:ℝ)-(∑ s, ∑ t, D s t)/(p:ℝ)/(p:ℝ))| ≤ 6*M/(p:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.axes_cost
+    | throwError "LatinDisc.axes_cost must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected8)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.axes_cost does not have the independently specified proposition"
+example : LemmaPublicationGateExpected8 := @LatinDisc.axes_cost
+#print axioms LatinDisc.axes_cost
+#print axioms LemmaPublicationGateExpected8
+-- disc-9
+def LemmaPublicationGateExpected9 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (z : ZMod p → ℂ) {M V : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ s, ‖z (s+1)-z s‖) ≤ V → (∑ i, ‖hat z i‖) ≤ ((Nat.log 2 p:ℝ)+2)*(M+V)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.bv
+    | throwError "LatinDisc.bv must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected9)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.bv does not have the independently specified proposition"
+example : LemmaPublicationGateExpected9 := @LatinDisc.bv
+#print axioms LatinDisc.bv
+#print axioms LemmaPublicationGateExpected9
+-- disc-10
+def LemmaPublicationGateExpected10 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {u : ℝ}, 0 ≤ u → ∀ x y : ℝ, (if u < folded (x+y)-folded (x-y) then (1:ℝ) else 0) = flag u x*flag u y + flag u (-x)*flag u (-y)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.gap_level
+    | throwError "LatinDisc.gap_level must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected10)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.gap_level does not have the independently specified proposition"
+example : LemmaPublicationGateExpected10 := @LatinDisc.gap_level
+#print axioms LatinDisc.gap_level
+#print axioms LemmaPublicationGateExpected10
+-- disc-11
+def LemmaPublicationGateExpected11 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ x y : ℝ, |folded (x+y) - folded (x-y)| = min (folded (2*x)) (folded (2*y))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.gap_abs
+    | throwError "LatinDisc.gap_abs must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected11)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.gap_abs does not have the independently specified proposition"
+example : LemmaPublicationGateExpected11 := @LatinDisc.gap_abs
+#print axioms LatinDisc.gap_abs
+#print axioms LemmaPublicationGateExpected11
+-- disc-12
+def LemmaPublicationGateExpected12 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (x y : ℝ) {u : ℝ}, 0 ≤ u → ∀ r : ZMod p, r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)) → (∑ s, if |score x s-score y (r*s)| ≤ u then (1:ℝ) else 0) ≤ 8*((p:ℝ)*u+1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.line_band
+    | throwError "LatinDisc.line_band must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected12)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.line_band does not have the independently specified proposition"
+example : LemmaPublicationGateExpected12 := @LatinDisc.line_band
+#print axioms LatinDisc.line_band
+#print axioms LemmaPublicationGateExpected12
+-- disc-13
+def LemmaPublicationGateExpected13 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 5 ≤ p → ∀ x y : ℝ, ∀ c : ZMod p → ℝ, rMass (fun s t => |score x s-score y t+c s| - |score x s-score y t|) ≤ (|c 0| + 5*levels p*(∑ s, |c (s+1)-c s|))*slopeCost p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.slice_cost
+    | throwError "LatinDisc.slice_cost must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected13)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.slice_cost does not have the independently specified proposition"
+example : LemmaPublicationGateExpected13 := @LatinDisc.slice_cost
+#print axioms LatinDisc.slice_cost
+#print axioms LemmaPublicationGateExpected13
+-- disc-14
+def LemmaPublicationGateExpected14 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {F G : ℝ → ℝ} {l d A : ℝ}, 5 ≤ p → ∀ x y : ℝ, Controlled F l → Controlled G l → Amplitude F A → Amplitude G A → ∀ X Y : ZMod p → ℝ, 0 ≤ d → Faithful x F X d → Faithful y G Y d → actualMean (change x y X Y) ≤ (smoothPrice p l+roughPrice p d)/((p-3:ℕ):ℝ) + 12*(2*(l*(2*A+2*d)+2*d))*((2*A+2*d)+1/(p:ℝ)) + 6*(2*A+2*d)/(p:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.separated_bound
+    | throwError "LatinDisc.separated_bound must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected14)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.separated_bound does not have the independently specified proposition"
+example : LemmaPublicationGateExpected14 := @LatinDisc.separated_bound
+#print axioms LatinDisc.separated_bound
+#print axioms LemmaPublicationGateExpected14
+-- disc-15
+def LemmaPublicationGateExpected15 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ {K : ℝ} {F G : ℝ → ℝ}, 5 ≤ p → 1 ≤ K → ∀ x y : ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → (∑ r ∈ (univ.filter (fun r : ZMod p => r ≠ 0 ∧ r ≠ 1 ∧ r ≠ -1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p:ℝ)-3) ≤ 7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_change
+    | throwError "LatinDisc.folded_change must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected15)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.folded_change does not have the independently specified proposition"
+example : LemmaPublicationGateExpected15 := @LatinDisc.folded_change
+#print axioms LatinDisc.folded_change
+#print axioms LemmaPublicationGateExpected15
+-- disc-16
+def LemmaPublicationGateExpected16 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {K η : ℝ}, 1 ≤ K → 0 < η → ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → ∀ x y : ℝ, ∀ F G : ℝ → ℝ, ((∀ x, 0 ≤ x → x ≤ 1 → |F x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |F x-F y| ≤ K*|x-y|)) → ((∀ x, 0 ≤ x → x ≤ 1 → |G x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |G x-G y| ≤ K*|x-y|)) → ∀ X Y : ZMod p → ℝ, (∀ s, s ≠ 0 → |X s-((folded (((s).val:ℝ)/p+x))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F (folded (((s).val:ℝ)/p+x)))| ≤ K/((p:ℝ)-1)) → (∀ s, s ≠ 0 → |Y s-((folded (((s).val:ℝ)/p+y))-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*G (folded (((s).val:ℝ)/p+y)))| ≤ K/((p:ℝ)-1)) → ((p:ℝ)-1)*((∑ r ∈ (((univ.erase (0 : ZMod p)).erase 1).erase (-1)), |(∑ s ∈ (univ.erase (0 : ZMod p)), (|X s-Y (r*s)|-|(folded (((s).val:ℝ)/p+x)) - (folded ((((r*s)).val:ℝ)/p+y))|))/((p:ℝ)-1)-(∑ s ∈ (univ.erase (0 : ZMod p)), (∑ t ∈ (univ.erase (0 : ZMod p)), (|X s-Y t|-|(folded (((s).val:ℝ)/p+x)) - (folded (((t).val:ℝ)/p+y))|)))/((p:ℝ)-1)^2|)/((p-3:ℕ):ℝ)) < η
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.folded_small
+    | throwError "LatinDisc.folded_small must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected16)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.folded_small does not have the independently specified proposition"
+example : LemmaPublicationGateExpected16 := @LatinDisc.folded_small
+#print axioms LatinDisc.folded_small
+#print axioms LemmaPublicationGateExpected16
+-- disc-17
+def LemmaPublicationGateExpected17 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → ∀ (μ : Law I) (z : E → H m)
+    (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ), (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ K) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ K*|x-y|))) → (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card * (7000*K^3*((Nat.log 2 p : ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed
+    | throwError "LatinDisc.changed must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected17 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected17 (info.levelParams.map Lean.Level.param))
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.changed does not have the independently specified proposition"
+example : LemmaPublicationGateExpected17 := @LatinDisc.changed
+#print axioms LatinDisc.changed
+#print axioms LemmaPublicationGateExpected17
+-- disc-18
+def LemmaPublicationGateExpected18 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; actualMean (change 0 0 Literal.X Literal.X) = 1/20
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Literal.actual_mean
+    | throwError "LatinDisc.Literal.actual_mean must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected18)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.Literal.actual_mean does not have the independently specified proposition"
+example : LemmaPublicationGateExpected18 := @LatinDisc.Literal.actual_mean
+#print axioms LatinDisc.Literal.actual_mean
+#print axioms LemmaPublicationGateExpected18
+-- disc-19
+def LemmaPublicationGateExpected19 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  letI : Fact (Nat.Prime 5) := ⟨by decide⟩; allDiff 3 (change 0 0 Literal.X Literal.X) = 2/25
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Literal.complete_three
+    | throwError "LatinDisc.Literal.complete_three must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected19)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.Literal.complete_three does not have the independently specified proposition"
+example : LemmaPublicationGateExpected19 := @LatinDisc.Literal.complete_three
+#print axioms LatinDisc.Literal.complete_three
+#print axioms LemmaPublicationGateExpected19
+-- disc-20
+def LemmaPublicationGateExpected20 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ (R : Finset (ZMod p)) (i j : ZMod p) (z : ZMod p → ℂ) {M : ℝ}, (∀ s, ‖z s‖ ≤ M) → (∑ r ∈ R, ‖err r (fun s t => z s * chi p (i*s + j*t))‖) ≤ Real.sqrt R.card * M
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.first_one
+    | throwError "LatinDisc.first_one must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected20)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.first_one does not have the independently specified proposition"
+example : LemmaPublicationGateExpected20 := @LatinDisc.first_one
+#print axioms LatinDisc.first_one
+#print axioms LemmaPublicationGateExpected20
+-- disc-21
+def LemmaPublicationGateExpected21 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], ∀ r i : ZMod p, ∀ z : ZMod p → ℂ, err r (fun s t => z s * mode i 0 s t) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Counter.zero_test
+    | throwError "LatinDisc.Counter.zero_test must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected21)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.Counter.zero_test does not have the independently specified proposition"
+example : LemmaPublicationGateExpected21 := @LatinDisc.Counter.zero_test
+#print axioms LatinDisc.Counter.zero_test
+#print axioms LemmaPublicationGateExpected21
+-- disc-22
+def LemmaPublicationGateExpected22 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ r : ZMod p, ‖err r (fun s t => chi p (s*s) * mode 0 1 s t)‖ = 1 / Real.sqrt p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Hostile.slope_exact
+    | throwError "LatinDisc.Hostile.slope_exact must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected22)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.Hostile.slope_exact does not have the independently specified proposition"
+example : LemmaPublicationGateExpected22 := @LatinDisc.Hostile.slope_exact
+#print axioms LatinDisc.Hostile.slope_exact
+#print axioms LemmaPublicationGateExpected22
+-- disc-23
+def LemmaPublicationGateExpected23 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → meanErr R (fun s t => chi p (s*s)*mode 0 1 s t) = 1/Real.sqrt p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Hostile.mean_exact
+    | throwError "LatinDisc.Hostile.mean_exact must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected23)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.Hostile.mean_exact does not have the independently specified proposition"
+example : LemmaPublicationGateExpected23 := @LatinDisc.Hostile.mean_exact
+#print axioms LatinDisc.Hostile.mean_exact
+#print axioms LemmaPublicationGateExpected23
+-- disc-24
+def LemmaPublicationGateExpected24 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} [Fact p.Prime], 3 ≤ p → ∀ R : Finset (ZMod p), R.Nonempty → rMass (fun (_s t : ZMod p) => (chi p t).re) ≤ 1 ∧ ∃ z : ZMod p → ℝ, (∀ s, |z s| ≤ 1) ∧ 1/Real.sqrt p/2 ≤ (∑ r ∈ R, |allDiff r (fun s t => z s*(chi p t).re)|)/(R.card:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Hostile.real_lower
+    | throwError "LatinDisc.Hostile.real_lower must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected24)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.Hostile.real_lower does not have the independently specified proposition"
+example : LemmaPublicationGateExpected24 := @LatinDisc.Hostile.real_lower
+#print axioms LatinDisc.Hostile.real_lower
+#print axioms LemmaPublicationGateExpected24
+-- disc-25
+def LemmaPublicationGateExpected25 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ p : ℕ, ∀ [Fact p.Prime], 3 ≤ p → mass (mode (0 : ZMod p) 1) / width p < meanErr (LatinPhase.star p) (fun s t => Counter.flipW p s*mode 0 1 s t)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.Counter.fails_pure_rate
+    | throwError "LatinDisc.Counter.fails_pure_rate must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected25)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.Counter.fails_pure_rate does not have the independently specified proposition"
+example : LemmaPublicationGateExpected25 := @LatinDisc.Counter.fails_pure_rate
+#print axioms LatinDisc.Counter.fails_pure_rate
+#print axioms LemmaPublicationGateExpected25
+-- disc-26
+def LemmaPublicationGateExpected26 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {p : ℕ} {A B : ℝ}, 5 ≤ p → 1 ≤ A → 1 ≤ B → B ≤ Real.sqrt ((p:ℝ)-1) → priceWith p ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*B) ((1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*A) (A*B/((p:ℝ)-1)) ≤ 7000*A^2*B*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.scaled_price
+    | throwError "LatinDisc.scaled_price must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected26)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.scaled_price does not have the independently specified proposition"
+example : LemmaPublicationGateExpected26 := @LatinDisc.scaled_price
+#print axioms LatinDisc.scaled_price
+#print axioms LemmaPublicationGateExpected26
+-- disc-27
+def LemmaPublicationGateExpected27 : Prop := (
+  open Finset LatinPhase LatinDisc in
+  ∀ {I E : Type*} [Fintype I] [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime],
+    5 ≤ p → ∀ {K : ℝ}, 1 ≤ K → K*(m:ℝ)^3 ≤ Real.sqrt ((p:ℝ)-1) →
+    ∀ (μ : Law I) (z : E → H m) (g : I → E → ℝ → ℝ) (F : E → ℝ → ℝ),
+    (∀ a, ((∀ x, 0 ≤ x → x ≤ 1 → |(F a) x| ≤ (K*(m:ℝ)^3)) ∧ (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → |(F a) x-(F a) y| ≤ (K*(m:ℝ)^3)*|x-y|))) →
+    (∀ a, ∀ u : ℝ, 0 ≤ u → u ≤ 1 → |F a u| ≤ K*(m:ℝ)) →
+    (∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 → |mid z (g i) b a s-((score (theta b (z a)) s)-(1/(⌈Real.sqrt ((p:ℝ)-1)⌉₊:ℝ))*F a (score (theta b (z a)) s))| ≤ K^2*(m:ℝ)^4/((p:ℝ)-1)) →
+    ∀ a c : E, (∑ r ∈ LatinPhase.regular p,
+      |variation (fun b s t => ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t|) (z a) (z c) r|) ≤
+    (LatinPhase.regular p).card *
+    (7000*K^3*(m:ℝ)^5*((Nat.log 2 p:ℝ)+2)^3/(((p:ℝ)-1)*Real.sqrt ((p:ℝ)-1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinDisc.changed_growth
+    | throwError "LatinDisc.changed_growth must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected27 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected27 (info.levelParams.map Lean.Level.param))
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinDisc.changed_growth does not have the independently specified proposition"
+example : LemmaPublicationGateExpected27 := @LatinDisc.changed_growth
+#print axioms LatinDisc.changed_growth
+#print axioms LemmaPublicationGateExpected27

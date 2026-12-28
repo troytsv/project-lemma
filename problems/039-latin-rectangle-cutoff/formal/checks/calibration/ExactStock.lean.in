@@ -1,0 +1,262 @@
+import Lean
+import LatinCases
+
+set_option warningAsError true
+-- raw
+def LemmaPublicationGateExpected0 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+      (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+    Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+    let R := Fintype.card E
+    let J := Nat.sqrt (R-1)+1
+    let N := 15*R
+    let K := 8*R*J^3
+    let A := 14+32*N
+    let d := (p:ℝ)-1
+    let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+    let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+    (2*(K+32*N))^2 ≤ p-1 →
+    ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+      let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+        let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+        (∑ c : E, ∑ t ∈ LatinPhase.star p,
+          if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+          ((R:ℝ)*d)
+      (∀ i a, g i (τ a) = g i a) ∧
+      (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+        |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+          ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+      ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+        let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+        |(∑ b ∈ LatinPhase.L m,
+          (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+            ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+          (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.checked
+    | throwError "LatinCalibration.Checks.checked must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinCalibration.Checks.checked does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinCalibration.Checks.checked
+#print axioms LatinCalibration.Checks.checked
+#print axioms LemmaPublicationGateExpected0
+-- ordered-tie
+def LemmaPublicationGateExpected1 : Prop := (
+  ∀ (k n : ℕ) (r : ℝ), 2 ≤ k → k ≤ n →
+      LatinCalibration.Checks.tiePairDistance k n r = ((k:ℝ)+1)/(3*(n:ℝ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.tie_pair_exact
+    | throwError "LatinCalibration.Checks.tie_pair_exact must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinCalibration.Checks.tie_pair_exact does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinCalibration.Checks.tie_pair_exact
+#print axioms LatinCalibration.Checks.tie_pair_exact
+#print axioms LemmaPublicationGateExpected1
+-- three-in-ten
+def LemmaPublicationGateExpected2 : Prop := (
+  ∀ r : ℝ, LatinCalibration.Checks.tiePairDistance 3 10 r = 2/15
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.tie_three_ten
+    | throwError "LatinCalibration.Checks.tie_three_ten must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinCalibration.Checks.tie_three_ten does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinCalibration.Checks.tie_three_ten
+#print axioms LatinCalibration.Checks.tie_three_ten
+#print axioms LemmaPublicationGateExpected2
+-- two-in-ten
+def LemmaPublicationGateExpected3 : Prop := (
+  ∀ r : ℝ, LatinCalibration.Checks.tiePairDistance 2 10 r = 1/10
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.tie_two_ten
+    | throwError "LatinCalibration.Checks.tie_two_ten must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinCalibration.Checks.tie_two_ten does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinCalibration.Checks.tie_two_ten
+#print axioms LatinCalibration.Checks.tie_two_ten
+#print axioms LemmaPublicationGateExpected3
+-- swapped
+def LemmaPublicationGateExpected4 : Prop := (
+  ∀ (N : ℝ) (i : Bool × Bool), LatinCalibration.probe Bool.not N i = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.one_orbit
+    | throwError "LatinCalibration.Checks.one_orbit must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinCalibration.Checks.one_orbit does not have the independently specified proposition"
+example : LemmaPublicationGateExpected4 := @LatinCalibration.Checks.one_orbit
+#print axioms LatinCalibration.Checks.one_orbit
+#print axioms LemmaPublicationGateExpected4
+-- singleton
+def LemmaPublicationGateExpected5 : Prop := (
+  ∀ (N : ℝ) (i : Unit × Bool), LatinCalibration.probe id N i = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.singleton
+    | throwError "LatinCalibration.Checks.singleton must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinCalibration.Checks.singleton does not have the independently specified proposition"
+example : LemmaPublicationGateExpected5 := @LatinCalibration.Checks.singleton
+#print axioms LatinCalibration.Checks.singleton
+#print axioms LemmaPublicationGateExpected5
+-- below-cutoff
+def LemmaPublicationGateExpected6 : Prop := (
+  LatinPhase.width 5 < LatinCalibration.cutoff Bool
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.small_width
+    | throwError "LatinCalibration.Checks.small_width must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinCalibration.Checks.small_width does not have the independently specified proposition"
+example : LemmaPublicationGateExpected6 := @LatinCalibration.Checks.small_width
+#print axioms LatinCalibration.Checks.small_width
+#print axioms LemmaPublicationGateExpected6
+-- correction
+def LemmaPublicationGateExpected7 : Prop := (
+  LatinCalibration.Riemann (fun t => (1-2*t)*LatinCalibration.control t) 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.control_integral
+    | throwError "LatinCalibration.control_integral must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinCalibration.control_integral does not have the independently specified proposition"
+example : LemmaPublicationGateExpected7 := @LatinCalibration.control_integral
+#print axioms LatinCalibration.control_integral
+#print axioms LemmaPublicationGateExpected7
+-- sawtooth
+def LemmaPublicationGateExpected8 : Prop := (
+  ∀ {h : ℕ}, 0 < h → ∀ x : ℝ, (∑ j ∈ Finset.range h, Int.fract (x+(j:ℝ)/h)) = Int.fract (h*x) + ((h:ℝ)-1)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.fract_grid
+    | throwError "LatinCalibration.fract_grid must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinCalibration.fract_grid does not have the independently specified proposition"
+example : LemmaPublicationGateExpected8 := @LatinCalibration.fract_grid
+#print axioms LatinCalibration.fract_grid
+#print axioms LemmaPublicationGateExpected8
+-- rounding
+def LemmaPublicationGateExpected9 : Prop := (
+  ∀ (p : ℕ) [Fact p.Prime], |LatinCalibration.eps p ^ 2 - 1/LatinPhase.width p| ≤ 2*LatinCalibration.eps p/LatinPhase.width p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.eps_err
+    | throwError "LatinCalibration.eps_err must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected9)) do
+    throwError "LatinCalibration.eps_err does not have the independently specified proposition"
+example : LemmaPublicationGateExpected9 := @LatinCalibration.eps_err
+#print axioms LatinCalibration.eps_err
+#print axioms LemmaPublicationGateExpected9
+-- preimages
+def LemmaPublicationGateExpected10 : Prop := (
+  ∀ {p : ℕ} [NeZero p] (x t : ℝ), (∑ s ∈ LatinPhase.star p, if LatinPhase.score x s = t then (1:ℝ) else 0) ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.score_mass
+    | throwError "LatinCalibration.score_mass must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected10)) do
+    throwError "LatinCalibration.score_mass does not have the independently specified proposition"
+example : LemmaPublicationGateExpected10 := @LatinCalibration.score_mass
+#print axioms LatinCalibration.score_mass
+#print axioms LemmaPublicationGateExpected10
+-- cdf-count
+def LemmaPublicationGateExpected11 : Prop := (
+  ∀ (p : ℕ) [Fact p.Prime] (x t : ℝ), 0 ≤ t → t ≤ 1 → |(∑ s ∈ LatinPhase.star p, LatinCalibration.hit (LatinPhase.score x s) t) - LatinPhase.width p * t| ≤ 4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.fold_star
+    | throwError "LatinCalibration.fold_star must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected11)) do
+    throwError "LatinCalibration.fold_star does not have the independently specified proposition"
+example : LemmaPublicationGateExpected11 := @LatinCalibration.fold_star
+#print axioms LatinCalibration.fold_star
+#print axioms LemmaPublicationGateExpected11
+-- tagged-live
+def LemmaPublicationGateExpected12 : Prop := (
+  ∀ {δ : ℝ}, 0 < δ → ∃ (n : ℕ) (x tag : ℕ → ℝ), LatinCalibration.Tagged n x tag δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.tagged_exists
+    | throwError "LatinCalibration.tagged_exists must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected12)) do
+    throwError "LatinCalibration.tagged_exists does not have the independently specified proposition"
+example : LemmaPublicationGateExpected12 := @LatinCalibration.tagged_exists
+#print axioms LatinCalibration.tagged_exists
+#print axioms LemmaPublicationGateExpected12
+-- tagged-unique
+def LemmaPublicationGateExpected13 : Prop := (
+  ∀ {f : ℝ → ℝ} {A B : ℝ}, LatinCalibration.Riemann f A → LatinCalibration.Riemann f B → A = B
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.riemann_unique
+    | throwError "LatinCalibration.riemann_unique must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected13)) do
+    throwError "LatinCalibration.riemann_unique does not have the independently specified proposition"
+example : LemmaPublicationGateExpected13 := @LatinCalibration.riemann_unique
+#print axioms LatinCalibration.riemann_unique
+#print axioms LemmaPublicationGateExpected13
+-- rule-live
+def LemmaPublicationGateExpected14 : Prop := (
+  ∀ S : Finset ℝ, Nonempty (LatinCalibration.Rule S)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.rule_exists
+    | throwError "LatinCalibration.rule_exists must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected14)) do
+    throwError "LatinCalibration.rule_exists does not have the independently specified proposition"
+example : LemmaPublicationGateExpected14 := @LatinCalibration.rule_exists
+#print axioms LatinCalibration.rule_exists
+#print axioms LemmaPublicationGateExpected14
+-- nonempty-range
+def LemmaPublicationGateExpected15 : Prop := (
+  ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩;
+      LatinCalibration.cutoff Bool ≤ LatinPhase.width p ∧
+        LatinCalibration.Literal.Pairwise p (id : Bool → Bool) (fun _ => (0 : LatinPhase.H 2))
+          (LatinCalibration.maps p id)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.live_input
+    | throwError "LatinCalibration.Checks.live_input must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected15)) do
+    throwError "LatinCalibration.Checks.live_input does not have the independently specified proposition"
+example : LemmaPublicationGateExpected15 := @LatinCalibration.Checks.live_input
+#print axioms LatinCalibration.Checks.live_input
+#print axioms LemmaPublicationGateExpected15
+-- short-margin
+def LemmaPublicationGateExpected16 : Prop := (
+  (1 : ℝ) < (Fintype.card Bool : ℝ)*1 ∧
+      (∀ i a, |LatinCalibration.Checks.marginSkew i a - LatinCalibration.probe id 1 i a| ≤ 1) ∧
+      (¬ ∃ μ : LatinPhase.Law (Bool × Bool), ∀ a,
+        ∑ i, μ.w i * (∑ c, LatinPhase.projection id a c * LatinCalibration.Checks.marginSkew i c) = 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.margin_short
+    | throwError "LatinCalibration.Checks.margin_short must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected16)) do
+    throwError "LatinCalibration.Checks.margin_short does not have the independently specified proposition"
+example : LemmaPublicationGateExpected16 := @LatinCalibration.Checks.margin_short
+#print axioms LatinCalibration.Checks.margin_short
+#print axioms LemmaPublicationGateExpected16
+-- closed-margin
+def LemmaPublicationGateExpected17 : Prop := (
+  (Fintype.card Bool : ℝ)*1 = 2 ∧
+      (∀ a, LatinCalibration.Checks.marginDirection (id a) = LatinCalibration.Checks.marginDirection a) ∧
+      (∑ a, LatinCalibration.Checks.marginDirection a) = 0 ∧
+      (∃ a, LatinCalibration.Checks.marginDirection a ≠ 0) ∧
+      (∀ i a, |LatinCalibration.Checks.marginZero i a - LatinCalibration.probe id 2 i a| ≤ 1) ∧
+      (¬ ∃ i, 0 < ∑ a, LatinCalibration.Checks.marginDirection a * LatinCalibration.Checks.marginZero i a) ∧
+      (∃ μ : LatinPhase.Law (Bool × Bool), ∀ a,
+        ∑ i, μ.w i * (∑ c, LatinPhase.projection id a c * LatinCalibration.Checks.marginZero i c) = 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCalibration.Checks.margin_closed
+    | throwError "LatinCalibration.Checks.margin_closed must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected17)) do
+    throwError "LatinCalibration.Checks.margin_closed does not have the independently specified proposition"
+example : LemmaPublicationGateExpected17 := @LatinCalibration.Checks.margin_closed
+#print axioms LatinCalibration.Checks.margin_closed
+#print axioms LemmaPublicationGateExpected17

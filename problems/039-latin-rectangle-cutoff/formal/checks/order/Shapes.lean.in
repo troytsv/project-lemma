@@ -1,0 +1,58 @@
+import Lean
+import UniformOrder
+set_option warningAsError true
+open Lean in
+def expandSelection (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinSelect.score,``LatinSelect.cutoff,``LatinSelect.density,``LatinSelect.CopyRate,``LatinSelect.RestrictionRate,``LatinSelect.rangeVal,``LatinSelect.rangeConstant,``LatinSelect.optimum,``LatinSelect.Estimate14,``LatinSelect.Spectral,``LatinRectangle.imbalance,``LatinRectangle.center,``LatinRectangle.distance].contains n)
+-- uniform-order-iff
+def Model0 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a:ℝ}, 0 < a → ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ L : Rectangle k n, c*(n:ℝ)^3 ≤ (imbalance L:ℝ)) ∧ ∃ X : Rectangle k n, (imbalance X:ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ L : Rectangle k n, imbalance X ≤ imbalance L) ↔ a < 6 / Real.pi^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.uniform_order_iff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model0 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match uniform-order-iff LatinSelect.uniform_order_iff"
+  else throwError "unexpected shape uniform-order-iff"
+-- latinfloor-uniform-cubic
+def Model1 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ a : ℝ, 0 < a → a < 6/Real.pi^2 → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ L : Rectangle k n, c*(n:ℝ)^3 ≤ (imbalance L:ℝ)) ∧ ∃ X : Rectangle k n, (imbalance X:ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ L : Rectangle k n, imbalance X ≤ imbalance L
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model1 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match latinfloor-uniform-cubic LatinFloor.uniform_cubic"
+  else throwError "unexpected shape latinfloor-uniform-cubic"
+-- uniform-order-iff
+def Model2 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a:ℝ}, 0 < a → ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ L : Rectangle k n, c*(n:ℝ)^3 ≤ (imbalance L:ℝ)) ∧ ∃ X : Rectangle k n, (imbalance X:ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ L : Rectangle k n, imbalance X ≤ imbalance L) ↔ a ≤ 6 / Real.pi^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.uniform_order_iff | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model2 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch uniform-order-iff LatinSelect.uniform_order_iff"
+  else throwError "unexpected shape uniform-order-iff"
+-- latinfloor-uniform-cubic
+def Model3 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ a : ℝ, 0 < a → a ≤ 6/Real.pi^2 → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ L : Rectangle k n, c*(n:ℝ)^3 ≤ (imbalance L:ℝ)) ∧ ∃ X : Rectangle k n, (imbalance X:ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ L : Rectangle k n, imbalance X ≤ imbalance L
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model3 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandSelection info.type
+  let expected ← expandSelection (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch latinfloor-uniform-cubic LatinFloor.uniform_cubic"
+  else throwError "unexpected shape latinfloor-uniform-cubic"

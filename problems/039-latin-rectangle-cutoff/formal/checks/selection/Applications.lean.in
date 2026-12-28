@@ -1,0 +1,76 @@
+import Lean
+import CutoffResult
+import RaySelection
+import PointControl
+import FullClasses
+set_option warningAsError true
+-- diagonal
+def ApplicationType0 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∃ (n k : ℕ → ℕ) (L : ∀ i, Rectangle (k i) (n i)), Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧ (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi^2)) ∧ Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi^2)) ∧ Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^3) atTop (𝓝 0)
+)
+example : ApplicationType0 := @LatinSelect.diagonal
+-- lower-input
+def ApplicationType1 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n:ℝ)^3/12 * (6/Real.pi^2-(k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (imbalance L:ℝ)
+)
+example : ApplicationType1 := @LatinSelect.lower_input
+-- estimate-equiv
+def ApplicationType2 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) ↔ ∀ m : ℕ, 2 ≤ m → ∀ d : ℕ, d ≤ m^2 → ∀ ε:ℝ, 0 < ε → ∃ P:ℕ, ∀ p:ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ X : Rectangle (B m*((p-1)/2)) ((m^2+d)*((p-1)/2)), score X ≤ 5*(B m:ℝ)*d/(3*((m^2+d:ℕ):ℝ)^2)+ε
+)
+example : ApplicationType2 := @LatinSelect.estimate_equiv
+-- normalized
+def ApplicationType3 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {K ε:ℝ}, 0 < K → 0 < ε → ∃ N:ℕ, ∀ n:ℕ, N ≤ n → ∀ k:ℕ, ∀ L:Rectangle k n, (imbalance L:ℝ) ≤ K * (n:ℝ)^2 * Real.sqrt n * (Real.log n)^4 → (imbalance L:ℝ)/(n:ℝ)^3 < ε
+)
+example : ApplicationType3 := @LatinSelect.normalized
+-- finite-failure
+def ApplicationType4 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in B 3 = 8 ∧ B 3*((5-1)/2) = 16 ∧ 3^2*((5-1)/2:ℕ) = 18 ∧ Nonempty (Rectangle 16 18) ∧ (∀ L:Rectangle 16 18, (1:ℝ)/200 < score L) ∧ center (B 3*((7-1)/2)) (3^2*((7-1)/2)) = 224
+)
+example : ApplicationType4 := @LatinSelect.finite_failure
+-- finite-gap
+def ApplicationType5 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ L:Rectangle 16 18, 51 ≤ imbalance L
+)
+example : ApplicationType5 := @LatinSelect.finite_gap
+-- full-ray
+def ApplicationType6 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {m:ℕ}, 2 ≤ m → ∀ ε:ℝ, 0 < ε → ∀ N:ℕ, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ let k := B m * ((p-1)/2); let n := m^2 * ((p-1)/2); N ≤ k ∧ 2 ≤ k ∧ k < n ∧ 6/Real.pi^2 < (k:ℝ)/n ∧ (k:ℝ)/n = (B m:ℝ)/((m^2:ℕ):ℝ) ∧ ∃ L : Rectangle k n, score L < ε
+)
+example : ApplicationType6 := @LatinSelect.full_ray
+-- diagonal
+def ApplicationType7 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∃ (n k : ℕ → ℕ) (L : ∀ i, Rectangle (k i) (n i)), Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧ (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi^2)) ∧ Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi^2)) ∧ Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^2) atTop (𝓝 0)
+)
+example : ApplicationType7 := @LatinSelect.diagonal
+-- lower-input
+def ApplicationType8 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n:ℝ)^3/12 * (6/Real.pi^2-(k:ℝ)/n) + (n:ℝ)*((k:ℝ)-2)/24 ≤ (imbalance L:ℝ)
+)
+example : ApplicationType8 := @LatinSelect.lower_input
+-- estimate-equiv
+def ApplicationType9 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) ↔ ∀ m : ℕ, 2 ≤ m → ∀ d : ℕ, d ≤ m^2 → ∀ ε:ℝ, 0 < ε → ∃ P:ℕ, ∀ p:ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ X : Rectangle (B m*((p-1)/2)) ((m^2+d)*((p-1)/2)), score X ≤ 4*(B m:ℝ)*d/(3*((m^2+d:ℕ):ℝ)^2)+ε
+)
+example : ApplicationType9 := @LatinSelect.estimate_equiv
+-- normalized
+def ApplicationType10 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {K ε:ℝ}, 0 < K → 0 < ε → ∃ N:ℕ, ∀ n:ℕ, N ≤ n → ∀ k:ℕ, ∀ L:Rectangle k n, (imbalance L:ℝ) ≤ K * (n:ℝ)^2 * Real.sqrt n * (Real.log n)^4 → (imbalance L:ℝ)/(n:ℝ)^2 < ε
+)
+example : ApplicationType10 := @LatinSelect.normalized
+-- finite-failure
+def ApplicationType11 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in B 3 = 8 ∧ B 3*((5-1)/2) = 16 ∧ 3^2*((5-1)/2:ℕ) = 18 ∧ Nonempty (Rectangle 16 18) ∧ (∀ L:Rectangle 16 18, (1:ℝ)/200 > score L) ∧ center (B 3*((7-1)/2)) (3^2*((7-1)/2)) = 224
+)
+example : ApplicationType11 := @LatinSelect.finite_failure
+-- finite-gap
+def ApplicationType12 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ L:Rectangle 16 18, 52 ≤ imbalance L
+)
+example : ApplicationType12 := @LatinSelect.finite_gap
+-- full-ray
+def ApplicationType13 : Prop := (
+open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {m:ℕ}, 2 ≤ m → ∀ ε:ℝ, 0 < ε → ∀ N:ℕ, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ let k := B m * ((p-1)/2); let n := m^2 * ((p-1)/2); N ≤ k ∧ 2 ≤ k ∧ k < n ∧ (k:ℝ)/n < 6/Real.pi^2 ∧ (k:ℝ)/n = (B m:ℝ)/((m^2:ℕ):ℝ) ∧ ∃ L : Rectangle k n, score L < ε
+)
+example : ApplicationType13 := @LatinSelect.full_ray

@@ -1,0 +1,324 @@
+import LatinRefSlack
+import LatinRefFive
+set_option warningAsError true
+set_option maxHeartbeats 120000
+-- realized-window
+def LatinProbe_realized_window : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+example : LatinProbe_realized_window := @LatinRef.realized_window
+-- realized-repair
+def LatinProbe_realized_repair : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+example : LatinProbe_realized_repair := @LatinRef.realized_repair
+-- pairrows
+def LatinProbe_pairrows : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 2 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2*x))) = ∑ b ∈ L m, ∑ j ∈ LatinPhase.star p, f (score (theta b a) j)
+)
+example : LatinProbe_pairrows := @LatinRef.pairRows
+-- exterior
+def LatinProbe_exterior : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {x : ZMod p} {F g : ℝ → ℝ} {v : ℝ}, (v < 0 ∨ 1 ≤ v) → ∀ a : H m, Quantile F g → ∀ T : Finset (ZMod p), (∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) = ((rows m T).card : ℝ) * F (max 0 (min v 1))
+)
+example : LatinProbe_exterior := @LatinRef.exterior
+-- reference-count
+def LatinProbe_reference_count : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → x ∈ T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 2 * (B m : ℝ)
+)
+example : LatinProbe_reference_count := @LatinRef.reference_count
+-- edge
+def LatinProbe_edge : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ (x : Fin n) (u : ℝ), |(∑ i : Fin k, if (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2)) ≤ u then (1 : ℝ) else 0) - (k:ℝ) * F (c x).val.1 (max 0 (min (u/n) 1))| ≤ 2*(B m:ℝ)
+)
+example : LatinProbe_edge := @LatinRef.edge
+-- window
+def LatinProbe_window : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (LatinGrid.window P x a b : ℝ) ≤ (((B m:ℝ)/(Fintype.card E:ℝ))*A)*((b:ℝ)-a) + 4*(B m:ℝ) + 2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D
+)
+example : LatinProbe_window := @LatinRef.window
+-- repaired
+def LatinProbe_repaired : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n q s t : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → (q:ℝ)*(((B m:ℝ)/(Fintype.card E:ℝ))*A) ≤ q-1 → 3*(4*(B m:ℝ)+2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_repaired := @LatinRef.repaired
+-- rank-bounds
+def LatinProbe_rank_bounds : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {U : Type*} {n : ℕ} (S : Finset U) (f : U → ℝ) (e : Fin n ≃ ↥S) (P : Equiv.Perm (Fin n)), (∀ i j, f (e i).val < f (e j).val → P i < P j) → ∀ x : Fin n, (S.filter (fun a => f a < f (e x).val)).card ≤ (P x).val ∧ (P x).val < (S.filter (fun a => f a < f (e x).val)).card + (S.filter (fun a => f a = f (e x).val)).card
+)
+example : LatinProbe_rank_bounds := @LatinRef.rank_bounds
+-- observed-tie
+def LatinProbe_observed_tie : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} , Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, (∀ a, Quantile (F a) (g a)) → ∀ u : E × ZMod p, (tieCount (symbols E T) (rowKey z g (b,j)) u : ℝ) ≤ Fintype.card E
+)
+example : LatinProbe_observed_tie := @LatinRef.observed_tie
+-- observed-rank
+def LatinProbe_observed_rank : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} [Nonempty E], Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, Balanced F g → ∀ (c : Fin n ≃ ↥(symbols E T)) (P : Equiv.Perm (Fin n)), (∀ x y, rowKey z g (b,j) (c x).val < rowKey z g (b,j) (c y).val → P x < P y) → ∀ x, |((P x).val:ℝ) + 1/2 - (n:ℝ)*rowKey z g (b,j) (c x).val| ≤ 3*(Fintype.card E:ℝ)
+)
+example : LatinProbe_observed_rank := @LatinRef.observed_rank
+-- move-key
+def LatinProbe_move_key : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] {τ : E → E} {p : ℕ} {N : ℝ} [Nonempty E] [Fact p.Prime], Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ (i : E × Bool) (a : E) (u : ℝ), 0 ≤ u → u ≤ 1 → |choice p f N i a u - quant (fun t => t + eps p * f.G a t) u| ≤ 64*N/LatinPhase.width p
+)
+example : LatinProbe_move_key := @LatinRef.move_key
+-- has-order
+def LatinProbe_has_order : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} , ∀ (z : E → H m) (G : Fin k → E → ℝ → ℝ) (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), ∃ P : Fin k → Equiv.Perm (Fin n), ∀ i x y, rowKey z (G i) (r i).val (c x).val < rowKey z (G i) (r i).val (c y).val → P i x < P i y
+)
+example : LatinProbe_has_order := @LatinRef.has_order
+-- sorted-near
+def LatinProbe_sorted_near : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} [DecidableEq E] [Nonempty E] [Fact p.Prime] {τ : E → E} {N : ℝ}, Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => choice p f N (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p f) r c i x| ≤ (Fintype.card E:ℝ)*(3+32*N)
+)
+example : LatinProbe_sorted_near := @LatinRef.sorted_near
+-- realized-near
+def LatinProbe_realized_near : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} , ∀ ht : Function.Involutive τ, cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p (standard ht)) r c i x| ≤ (Fintype.card E:ℝ)*(3+32*marginN E)
+)
+example : LatinProbe_realized_near := @LatinRef.realized_near
+-- repair-with-margin
+def LatinProbe_repair_with_margin : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {p m q : ℕ} [Fact p.Prime] {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {k n s t : ℕ} [NeZero m] {T : Finset (ZMod p)} , Function.Involutive τ → cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ {η : ℝ}, 0 ≤ η → lipK E ^ 2 ≤ η^2 * LatinPhase.width p → (q:ℝ)*((B m:ℝ)/(Fintype.card E:ℝ)*(1+η)) ≤ q-1 → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_repair_with_margin := @LatinRef.repair_with_margin
+-- fixed-room
+def LatinProbe_fixed_room : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], B m < Fintype.card E → let C := (Fintype.card E:ℝ) ; 2 ≤ 2 * Fintype.card E ∧ 0 < 1/(2*C) ∧ 2*C * rate m E (1+1/(2*C)) ≤ 2*C-1
+)
+example : LatinProbe_fixed_room := @LatinRef.fixed_room
+-- two-thirds
+def LatinProbe_two_thirds : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 3*B m = 2*Fintype.card E → 0 < Fintype.card E → 4*rate m E (1+1/8) = 4-1
+)
+example : LatinProbe_two_thirds := @LatinRef.two_thirds
+-- space-room
+def LatinProbe_space_room : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m q : ℕ} (E : Type*) [Fintype E] {s : ℕ}, B m < Fintype.card E → Fintype.card E ^ 2 ≤ 45*q*s → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s
+)
+example : LatinProbe_space_room := @LatinRef.space_room
+-- saturated
+def LatinProbe_saturated : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 0 < B m → Fintype.card E = B m + 1 → ∀ {y : ℝ}, 0 < y → (Fintype.card E:ℝ)-1 < (Fintype.card E:ℝ)*rate m E (1+y)
+)
+example : LatinProbe_saturated := @LatinRef.saturated
+-- five-transversal
+def LatinProbe_five_transversal : Prop := (
+open LatinRef LatinPhase LatinCalibration in Transversal ({1,2} : Finset (ZMod 5))
+)
+example : LatinProbe_five_transversal := @LatinRef.five_transversal
+-- five-counts
+def LatinProbe_five_counts : Prop := (
+open LatinRef LatinPhase LatinCalibration in (({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 0 ∧ (({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 2 ∧ ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 2 ∧ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 2
+)
+example : LatinProbe_five_counts := @LatinRef.five_counts
+-- five-halving-fails
+def LatinProbe_five_halving_fails : Prop := (
+open LatinRef LatinPhase LatinCalibration in 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card ≠ ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card ∧ 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ≠ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ∧ 2*((({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card) = ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card
+)
+example : LatinProbe_five_halving_fails := @LatinRef.five_halving_fails
+-- eighth-slack
+def LatinProbe_eighth_slack : Prop := (
+open LatinRef LatinPhase LatinCalibration in (7:ℝ)-1 < 7*(1-1/8) ∧ (8:ℝ)*(1-1/8) = 8-1
+)
+example : LatinProbe_eighth_slack := @LatinRef.eighth_slack
+-- window-strict-lower
+def LatinProbe_window_strict_lower : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a < (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+example : LatinProbe_window_strict_lower := @LatinRef.realized_window
+-- window-closed-upper
+def LatinProbe_window_closed_upper : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val ≤ b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+example : LatinProbe_window_closed_upper := @LatinRef.realized_window
+-- window-decreasing-slope
+def LatinProbe_window_decreasing_slope : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 - LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 - LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+example : LatinProbe_window_decreasing_slope := @LatinRef.realized_window
+-- window-require-strict-on-ties
+def LatinProbe_window_require_strict_on_ties : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), u ≠ v → LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) ≤ LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+example : LatinProbe_window_require_strict_on_ties := @LatinRef.realized_window
+-- window-forget-row-residue
+def LatinProbe_window_forget_row_residue : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((c v).val.2)) → (P i u).val < (P i v).val) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → ((Finset.sum Finset.univ (fun i : Fin k => if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) : ℚ) : ℝ) ≤ (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((b : ℝ) - a) + 4 * (LatinPhase.B m : ℝ) + 2 * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))
+)
+example : LatinProbe_window_forget_row_residue := @LatinRef.realized_window
+-- repair-drop-sign-symmetry
+def LatinProbe_repair_drop_sign_symmetry : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+example : LatinProbe_repair_drop_sign_symmetry := @LatinRef.realized_repair
+-- repair-inverse-density
+def LatinProbe_repair_inverse_density : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((Fintype.card E : ℝ) / (LatinPhase.B m : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+example : LatinProbe_repair_inverse_density := @LatinRef.realized_repair
+-- repair-reversed-capacity
+def LatinProbe_repair_reversed_capacity : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≥ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+example : LatinProbe_repair_reversed_capacity := @LatinRef.realized_repair
+-- repair-half-displacement
+def LatinProbe_repair_half_displacement : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+example : LatinProbe_repair_half_displacement := @LatinRef.realized_repair
+-- repair-decoupled-variance
+def LatinProbe_repair_decoupled_variance : Prop := (
+∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} {q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}, Function.Involutive τ → LatinCalibration.cutoff E ≤ LatinPhase.width p → ∀ (z : E → LatinPhase.H m), (∀ a : E, z (τ a) = -z a) → LatinPhase.Transversal T → ∀ (r : Fin k ≃ ↥(LatinPhase.rows m T)) (c : Fin n ≃ ↥(LatinPhase.symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), (∀ (i : Fin k) (u v : Fin n), LatinCalibration.maps p τ (draw i) (c u).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c u).val.1)) ((r i).val.2 * (c u).val.2)) < LatinCalibration.maps p τ (draw i) (c v).val.1 (LatinPhase.score (LatinPhase.theta (r i).val.1 (z (c v).val.1)) ((r i).val.2 * (c v).val.2)) → (P i u).val < (P i v).val) → (q : ℝ) * (((LatinPhase.B m : ℝ) / (Fintype.card E : ℝ)) * (1 + LatinCalibration.eps p * LatinCalibration.lipK E)) ≤ (q : ℝ) - 1 → 3 * (4 * (LatinPhase.B m : ℝ) + 2 * ((Fintype.card E : ℝ) * (3 + 32 * LatinCalibration.marginN E))) ≤ 131072 * (q : ℝ) * s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val : ℚ) - (P i x).val| < 2 * (LatinGrid.width q s : ℚ)) ∧ LatinRepair.drift P R.pos ≤ 2 * (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| ≤ (160 * (k : ℚ) * n * (LatinGrid.width q s : ℚ)^2 + 6 * (n : ℚ)^2 * t * (LatinGrid.width q s : ℚ))
+)
+example : LatinProbe_repair_decoupled_variance := @LatinRef.realized_repair
+-- complete-no-factor
+def LatinProbe_complete_no_factor : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 1 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2*x))) = ∑ b ∈ L m, ∑ j ∈ LatinPhase.star p, f (score (theta b a) j)
+)
+example : LatinProbe_complete_no_factor := @LatinRef.pairRows
+-- complete-plus-instead-of-product
+def LatinProbe_complete_plus_instead_of_product : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 2 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2+x))) = ∑ b ∈ L m, ∑ j ∈ LatinPhase.star p, f (score (theta b a) j)
+)
+example : LatinProbe_complete_plus_instead_of_product := @LatinRef.pairRows
+-- wrong-field
+def LatinProbe_wrong_field : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} , Transversal T → x ∈ T → ∀ a : H m, ∀ f : ℝ → ℝ, 2 * (∑ r ∈ rows m T, f (score (theta r.1 a) (r.2*x))) = ∑ b ∈ L m, ∑ j ∈ T, f (score (theta b a) j)
+)
+example : LatinProbe_wrong_field := @LatinRef.pairRows
+-- zero-exterior
+def LatinProbe_zero_exterior : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {x : ZMod p} {F g : ℝ → ℝ} {v : ℝ}, (v ≤ 0 ∨ 1 ≤ v) → ∀ a : H m, Quantile F g → ∀ T : Finset (ZMod p), (∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) = ((rows m T).card : ℝ) * F (max 0 (min v 1))
+)
+example : LatinProbe_zero_exterior := @LatinRef.exterior
+-- strict-hit-upper
+def LatinProbe_strict_hit_upper : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {x : ZMod p} {F g : ℝ → ℝ} {v : ℝ}, (v < 0 ∨ 1 ≤ v) → ∀ a : H m, Quantile F g → ∀ T : Finset (ZMod p), (∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) < v then (1:ℝ) else 0) = ((rows m T).card : ℝ) * F (max 0 (min v 1))
+)
+example : LatinProbe_strict_hit_upper := @LatinRef.exterior
+-- single-field
+def LatinProbe_single_field : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → x ∈ T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 1 * (B m : ℝ)
+)
+example : LatinProbe_single_field := @LatinRef.reference_count
+-- clipped-empirical
+def LatinProbe_clipped_empirical : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → x ∈ T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ max 0 (min v 1) then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 2 * (B m : ℝ)
+)
+example : LatinProbe_clipped_empirical := @LatinRef.reference_count
+-- omit-representative-membership
+def LatinProbe_omit_representative_membership : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p} {F g : ℝ → ℝ} , Transversal T → ∀ a : H m, Quantile F g → ∀ v : ℝ, |(∑ r ∈ rows m T, if g (score (theta r.1 a) (r.2*x)) ≤ v then (1:ℝ) else 0) - ((rows m T).card : ℝ) * F (max 0 (min v 1))| ≤ 2 * (B m : ℝ)
+)
+example : LatinProbe_omit_representative_membership := @LatinRef.reference_count
+-- count-row-scale
+def LatinProbe_count_row_scale : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ (x : Fin n) (u : ℝ), |(∑ i : Fin k, if (k:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2)) ≤ u then (1 : ℝ) else 0) - (k:ℝ) * F (c x).val.1 (max 0 (min (u/n) 1))| ≤ 2*(B m:ℝ)
+)
+example : LatinProbe_count_row_scale := @LatinRef.edge
+-- normalize-by-height
+def LatinProbe_normalize_by_height : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ (x : Fin n) (u : ℝ), |(∑ i : Fin k, if (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2)) ≤ u then (1 : ℝ) else 0) - (k:ℝ) * F (c x).val.1 (max 0 (min (u/k) 1))| ≤ 2*(B m:ℝ)
+)
+example : LatinProbe_normalize_by_height := @LatinRef.edge
+-- drop-one-cut
+def LatinProbe_drop_one_cut : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (LatinGrid.window P x a b : ℝ) ≤ (((B m:ℝ)/(Fintype.card E:ℝ))*A)*((b:ℝ)-a) + 2*(B m:ℝ) + 2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D
+)
+example : LatinProbe_drop_one_cut := @LatinRef.window
+-- lose-centers
+def LatinProbe_lose_centers : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 0 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (LatinGrid.window P x a b : ℝ) ≤ (((B m:ℝ)/(Fintype.card E:ℝ))*A)*((b:ℝ)-a) + 4*(B m:ℝ) + 2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D
+)
+example : LatinProbe_lose_centers := @LatinRef.window
+-- pay-one-buffer
+def LatinProbe_pay_one_buffer : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n q s t : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → (q:ℝ)*(((B m:ℝ)/(Fintype.card E:ℝ))*A) ≤ q-1 → 1*(4*(B m:ℝ)+2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_pay_one_buffer := @LatinRef.repaired
+-- forget-log
+def LatinProbe_forget_log : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m p k n q s t : ℕ} [NeZero m] {T : Finset (ZMod p)} {E : Type*} [Fintype E] {F g : E → ℝ → ℝ} [Fact p.Prime] [Nonempty E], ∀ z : E → H m, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), (∀ a, Quantile (F a) (g a)) → ∀ {A D : ℝ}, 0 ≤ A → (∀ a l u, 0 ≤ l → l ≤ u → u ≤ 1 → F a u - F a l ≤ A*(u-l)) → ∀ P : Fin k → Equiv.Perm (Fin n), 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - (n:ℝ) * g (c x).val.1 (score (theta (r i).val.1 (z (c x).val.1)) ((r i).val.2*(c x).val.2))| ≤ D) → (q:ℝ)*(((B m:ℝ)/(Fintype.card E:ℝ))*A) ≤ q-1 → 3*(4*(B m:ℝ)+2*(((B m:ℝ)/(Fintype.card E:ℝ))*A)*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_forget_log := @LatinRef.repaired
+-- tie-off-by-one
+def LatinProbe_tie_off_by_one : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {U : Type*} {n : ℕ} (S : Finset U) (f : U → ℝ) (e : Fin n ≃ ↥S) (P : Equiv.Perm (Fin n)), (∀ i j, f (e i).val < f (e j).val → P i < P j) → ∀ x : Fin n, (S.filter (fun a => f a < f (e x).val)).card ≤ (P x).val ∧ (P x).val ≤ (S.filter (fun a => f a < f (e x).val)).card + (S.filter (fun a => f a = f (e x).val)).card
+)
+example : LatinProbe_tie_off_by_one := @LatinRef.rank_bounds
+-- half-pool-again
+def LatinProbe_half_pool_again : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} , Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, (∀ a, Quantile (F a) (g a)) → ∀ u : E × ZMod p, (tieCount (symbols E T) (rowKey z g (b,j)) u : ℝ) ≤ (Fintype.card E:ℝ)/2
+)
+example : LatinProbe_half_pool_again := @LatinRef.observed_tie
+-- drop-center
+def LatinProbe_drop_center : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {j : ZMod p} {τ : E → E} {z : E → H m} {F g : E → ℝ → ℝ} [Nonempty E], Transversal T → j ∈ T → Compatible τ z g → ∀ b : H m, (∀ a, Quantile (F a) (g a)) → ∀ (c : Fin n ≃ ↥(symbols E T)) (P : Equiv.Perm (Fin n)), (∀ x y, rowKey z g (b,j) (c x).val < rowKey z g (b,j) (c y).val → P x < P y) → ∀ x, |((P x).val:ℝ) + 1/2 - (n:ℝ)*rowKey z g (b,j) (c x).val| ≤ 3*(Fintype.card E:ℝ)
+)
+example : LatinProbe_drop_center := @LatinRef.observed_rank
+-- forget-inverse-expansion
+def LatinProbe_forget_inverse_expansion : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] {τ : E → E} {p : ℕ} {N : ℝ} [Nonempty E] [Fact p.Prime], Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ (i : E × Bool) (a : E) (u : ℝ), 0 ≤ u → u ≤ 1 → |choice p f N i a u - quant (fun t => t + eps p * f.G a t) u| ≤ 32*N/LatinPhase.width p
+)
+example : LatinProbe_forget_inverse_expansion := @LatinRef.move_key
+-- reverse-order
+def LatinProbe_reverse_order : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} , ∀ (z : E → H m) (G : Fin k → E → ℝ → ℝ) (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), ∃ P : Fin k → Equiv.Perm (Fin n), ∀ i x y, rowKey z (G i) (r i).val (c x).val < rowKey z (G i) (r i).val (c y).val → P i y < P i x
+)
+example : LatinProbe_reverse_order := @LatinRef.has_order
+-- drop-tie-allowance
+def LatinProbe_drop_tie_allowance : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] {m p k n : ℕ} [NeZero m] {T : Finset (ZMod p)} [DecidableEq E] [Nonempty E] [Fact p.Prime] {τ : E → E} {N : ℝ}, Function.Involutive τ → ∀ f : Signal τ, 0 ≤ N → eps p * LatinCalibration.scale f.K N ≤ 1/2 → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => choice p f N (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p f) r c i x| ≤ (Fintype.card E:ℝ)*(0+32*N)
+)
+example : LatinProbe_drop_tie_allowance := @LatinRef.sorted_near
+-- drop-required-cutoff
+def LatinProbe_drop_required_cutoff : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} , ∀ ht : Function.Involutive τ, ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ i x, |((P i x).val:ℝ)+1/2 - reference z (baseG p (standard ht)) r c i x| ≤ (Fintype.card E:ℝ)*(3+32*marginN E)
+)
+example : LatinProbe_drop_required_cutoff := @LatinRef.realized_near
+-- gap-wrong-direction
+def LatinProbe_gap_wrong_direction : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {p m q : ℕ} [Fact p.Prime] {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {k n s t : ℕ} [NeZero m] {T : Finset (ZMod p)} , Function.Involutive τ → cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ {η : ℝ}, 0 ≤ η → lipK E ^ 2 ≤ η^2 * LatinPhase.width p → (q:ℝ)*((B m:ℝ)/(Fintype.card E:ℝ)*(1-η)) ≤ q-1 → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_gap_wrong_direction := @LatinRef.repair_with_margin
+-- gap-no-largest-field
+def LatinProbe_gap_no_largest_field : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {p m q : ℕ} [Fact p.Prime] {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E] {τ : E → E} {k n s t : ℕ} [NeZero m] {T : Finset (ZMod p)} , Function.Involutive τ → cutoff E ≤ LatinPhase.width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)), Ordered z (fun i => maps p τ (draw i)) r c P → ∀ {η : ℝ}, 0 ≤ η → (q:ℝ)*((B m:ℝ)/(Fintype.card E:ℝ)*(1+η)) ≤ q-1 → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_gap_no_largest_field := @LatinRef.repair_with_margin
+-- no-density-gap
+def LatinProbe_no_density_gap : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], B m ≤ Fintype.card E → let C := (Fintype.card E:ℝ) ; 2 ≤ 2 * Fintype.card E ∧ 0 < 1/(2*C) ∧ 2*C * rate m E (1+1/(2*C)) ≤ 2*C-1
+)
+example : LatinProbe_no_density_gap := @LatinRef.fixed_room
+-- space-linear-only
+def LatinProbe_space_linear_only : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m q : ℕ} (E : Type*) [Fintype E] {s : ℕ}, B m < Fintype.card E → Fintype.card E ^ 1 ≤ 45*q*s → 3*(4*(B m:ℝ)+2*((Fintype.card E:ℝ)*(3+32*marginN E))) ≤ 131072*(q:ℝ)*s
+)
+example : LatinProbe_space_linear_only := @LatinRef.space_room
+-- saturation-zero
+def LatinProbe_saturation_zero : Prop := (
+open LatinRef LatinPhase LatinCalibration in ∀ {m : ℕ} (E : Type*) [Fintype E], 0 < B m → Fintype.card E = B m + 1 → ∀ {y : ℝ}, 0 ≤ y → (Fintype.card E:ℝ)-1 < (Fintype.card E:ℝ)*rate m E (1+y)
+)
+example : LatinProbe_saturation_zero := @LatinRef.saturated
+-- bad-opposite
+def LatinProbe_bad_opposite : Prop := (
+open LatinRef LatinPhase LatinCalibration in Transversal ({1,4} : Finset (ZMod 5))
+)
+example : LatinProbe_bad_opposite := @LatinRef.five_transversal
+-- counts-halved
+def LatinProbe_counts_halved : Prop := (
+open LatinRef LatinPhase LatinCalibration in (({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 1 ∧ (({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 1 ∧ ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = 2 ∧ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card = 2
+)
+example : LatinProbe_counts_halved := @LatinRef.five_counts
+-- false-phase-halving
+def LatinProbe_false_phase_halving : Prop := (
+open LatinRef LatinPhase LatinCalibration in 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card = ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card ∧ 2*(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ≠ ((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card ∧ 2*((({1,2} : Finset (ZMod 5)).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+(({1,2} : Finset (ZMod 5)).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card) = ((LatinPhase.star 5).filter (fun j => score (1/3) (j*1) ≤ 1/2)).card+((LatinPhase.star 5).filter (fun j => score (-(1/3)) (j*1) ≤ 1/2)).card
+)
+example : LatinProbe_false_phase_halving := @LatinRef.five_halving_fails
+-- seven-allegedly-enough
+def LatinProbe_seven_allegedly_enough : Prop := (
+open LatinRef LatinPhase LatinCalibration in (7:ℝ)-1 ≥ 7*(1-1/8) ∧ (8:ℝ)*(1-1/8) = 8-1
+)
+example : LatinProbe_seven_allegedly_enough := @LatinRef.eighth_slack

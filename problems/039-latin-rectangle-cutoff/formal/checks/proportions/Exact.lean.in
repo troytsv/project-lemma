@@ -1,0 +1,58 @@
+import Lean
+import JointRays
+
+set_option warningAsError true
+-- cutoff-rational-ray
+def LemmaPublicationGateExpected0 : Prop := (
+  ∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi ^ 2) < (u : ℝ) / v →
+      ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k*v = n*u ∧
+      (k : ℝ)/n = (u : ℝ)/v ∧ ∃ L : LatinRectangle.Rectangle k n,
+      (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rational_ray
+    | throwError "LatinCutoff.rational_ray must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinCutoff.rational_ray does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinCutoff.rational_ray
+#print axioms LatinCutoff.rational_ray
+#print axioms LemmaPublicationGateExpected0
+-- cutoff-ordered-subsets
+def LemmaPublicationGateExpected1 : Prop := (
+  open LatinPhase in ∀ m : ℕ, ∀ [NeZero m], 2 ≤ m →
+       ∀ S : Finset (H m), ∀ [Nonempty ↥S], B m < S.card → Stable Neg.neg S → LatinBridge.OrderedInput ↥S m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.ordered_subsets
+    | throwError "LatinCutoff.ordered_subsets must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinCutoff.ordered_subsets does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinCutoff.ordered_subsets
+#print axioms LatinCutoff.ordered_subsets
+#print axioms LemmaPublicationGateExpected1
+-- cutoff-fixed-ray
+def LemmaPublicationGateExpected2 : Prop := (
+  open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∀ M : ℕ, ∃ m C : ℕ, 2 ≤ m ∧ M ≤ m ∧ u^2 ∣ m ∧ B m < C ∧ C < m^2 ∧ B m * v = C * u ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := B m * ((p-1)/2); let n := C * ((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ k*v = n*u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ⌊(u : ℝ)/v*n⌋₊ = k ∧ ⌈(u : ℝ)/v*n⌉₊ = k ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+   |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.fixed_ray
+    | throwError "LatinCutoff.fixed_ray must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinCutoff.fixed_ray does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinCutoff.fixed_ray
+#print axioms LatinCutoff.fixed_ray
+#print axioms LemmaPublicationGateExpected2
+-- cutoff-rounded
+def LemmaPublicationGateExpected3 : Prop := (
+  open LatinRectangle LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6 / Real.pi ^ 2 < (u : ℝ) / v → ∃ C : ℕ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let n := C * ((p-1)/2); ∀ k : ℕ, k = ⌊(u : ℝ)/v*n⌋₊ ∨ k = ⌈(u : ℝ)/v*n⌉₊ → 2 ≤ k ∧ k < n ∧ k*v = n*u ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+   |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.rounded
+    | throwError "LatinCutoff.rounded must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinCutoff.rounded does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinCutoff.rounded
+#print axioms LatinCutoff.rounded
+#print axioms LemmaPublicationGateExpected3

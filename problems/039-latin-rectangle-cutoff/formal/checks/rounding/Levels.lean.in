@@ -1,0 +1,22 @@
+import Lean
+import LatinRoundRay
+set_option warningAsError true
+theorem TinyFixed : ∀ A : Type, A = A := fun _ => rfl
+def SpecFixed : Prop := ∀ A : Type, A = A
+universe u
+theorem TinyGeneral : ∀ A : Type u, A = A := fun _ => rfl
+def SpecGeneral : Prop := ∀ A : Type u, A = A
+example : SpecFixed := @TinyFixed
+example : SpecGeneral.{u} := @TinyGeneral.{u}
+open Lean in
+run_cmd Lean.Elab.Command.liftTermElabM do
+  for (th,sp,fixed) in [(``TinyFixed,``SpecFixed,true),(``TinyGeneral,``SpecGeneral,false)] do
+    let .thmInfo info ← getConstInfo th | throwError "not a theorem"
+    let check ← Meta.withTransparency .all (Meta.isDefEq info.type (mkConst sp))
+    let args := info.levelParams.map Level.param
+    let ok ← Meta.withTransparency .all (Meta.isDefEq info.type (mkConst sp args))
+    unless check == fixed && ok do throwError "bare-constant behavior changed"
+    IO.println s!"{th} bare={check} applied={ok}"
+  for th in [``LatinRound.producer,``LatinRound.subsequence,``LatinRound.vanishing,``LatinRound.minimum_subsequence] do
+    let .thmInfo info ← getConstInfo th | throwError "not a theorem"
+    unless info.levelParams.isEmpty do throwError "unexpected universe"

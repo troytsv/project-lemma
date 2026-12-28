@@ -1,0 +1,81 @@
+import LatinLawTests
+
+open Finset LatinPhase LatinCalibration LatinLaw
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- no-negatives
+def Alter53 : Prop := (
+  ∀ {E : Type} [Fintype E] [DecidableEq E] {m : ℕ} (z : E → H m), 0 > aliasPrice z)
+example : Alter53 :=
+  @LatinLaw.alias_nonneg
+
+-- halve-bound
+def Alter54 : Prop := (
+  ∀ {E : Type} [Fintype E] [DecidableEq E] {m : ℕ} [Nonempty E] (z : E → H m), aliasPrice z ≤ B m / (6:ℝ))
+example : Alter54 :=
+  @LatinLaw.alias_le
+
+-- twice-the-bill
+def Alter55 : Prop := (
+  ∀ {I : Type} {E : Type} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] (μ : Law I) (z : E → H m)
+   (g : I → E → ℝ → ℝ) (T : Finset (ZMod p)),
+   LatinLaw.Literal.actual μ z g T = 2 * midBill μ z g T)
+example : Alter55 :=
+  @LatinLaw.Literal.actual_eq
+
+-- same-side-denominator
+def Alter56 : Prop := (
+  ∀ {I : Type} {E : Type} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ →
+   5 ≤ p → Transversal T → x ∈ T → ∀ a c : E,
+   |pairDeviation μ z g T (a,x) (c,x) - collision z a c/6| ≤ sameCost p (symbols E T).card ρ)
+example : Alter56 :=
+  @LatinLaw.same_error
+
+-- wrong-partner-count
+def Alter57 : Prop := (
+  ∀ {I : Type} {E : Type} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {x : ZMod p}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ →
+   5 ≤ p → Transversal T → x ∈ T → ∀ a c : E,
+   |(∑ y ∈ T.erase x, pairDeviation μ z g T (a,x) (c,y)) -
+      ((T.card:ℝ)-0)*(mismatch τ z a c/(3*width p))| ≤ ((T.card:ℝ)-1)*ordinaryCost p a₀ b₀)
+example : Alter57 :=
+  @LatinLaw.regular_error
+
+-- partner-count-square
+def Alter58 : Prop := (
+  ∀ {I : Type} {E : Type} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ → 5 ≤ p → Transversal T → ∀ a c : E,
+   |(∑ x ∈ T, ∑ y ∈ T, pairDeviation μ z g T (a,x) (c,y)) -
+      ((T.card:ℝ)*(T.card+1)*(mismatch τ z a c/(3*width p)) + T.card*(collision z a c/3))| ≤
+      (T.card:ℝ)^2 * LatinPhase.allowance p (symbols E T).card ρ a₀ b₀)
+example : Alter58 :=
+  @LatinLaw.pair_error
+
+-- summed-mismatch-once
+def Alter59 : Prop := (
+  ∀ {I : Type} {E : Type} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ}, Estimates p τ z μ g ρ a₀ b₀ → Function.Involutive τ → 5 ≤ p → Transversal T →
+   |(∑ i ∈ symbols E T, ∑ j ∈ symbols E T, pairDeviation μ z g T i j) -
+      ((T.card:ℝ)*(T.card-1)*(1*(∑ a, ∑ c, collision z a c)/(3*width p)) +
+       T.card*((∑ a, ∑ c, collision z a c)/3))| ≤
+      ((symbols E T).card:ℝ)^2 * LatinPhase.allowance p (symbols E T).card ρ a₀ b₀)
+example : Alter59 :=
+  @LatinLaw.population_error
+
+-- wrong-half-width
+def Alter60 : Prop := (
+  ∀ {I : Type} {E : Type} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ} [Nonempty E],
+   Estimates p τ z μ g ρ a₀ b₀ → Function.Involutive τ → 5 ≤ p → Transversal T →
+    |midBill μ z g T - aliasPrice z*(1-2/width p)| ≤
+      ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols E T).card ρ a₀ b₀)
+example : Alter60 :=
+  @LatinLaw.centered

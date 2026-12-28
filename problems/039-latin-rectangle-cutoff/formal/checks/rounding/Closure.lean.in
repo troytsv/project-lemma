@@ -1,0 +1,58 @@
+import Lean
+import LatinRoundRay
+/- Replay only. Visit the type and body from every source module directly.
+   Equality of declaration names is not used to discard duplicate entries. -/
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let modules : Array Name := #[`Angles, `Arc, `Assign, `Average, `Bands, `Bias, `Bill, `Capacity, `Center, `CenterBounds, `Centers, `Checks, `ClassLines, `Classes, `Color, `Conditional, `Copies, `CorePhase, `Correlation, `Credit, `Cut, `Decay, `Display, `Distant, `Distribution, `Estimate, `EulerDensity, `Exceptional, `Factor, `FiniteHall, `Fold, `FoldLaw, `GapBudget, `GcdMean, `Grid, `GridMass, `GroupScore, `Growth, `Ideal, `IdealDistance, `Independent, `Jordan, `Keys, `Labels, `LatinActualAlong, `LatinActualBoth, `LatinActualFinite, `LatinActualJoin, `LatinActualProducer, `LatinActualRaw, `LatinActualResult, `LatinActualSet, `LatinActualSpace, `LatinActualStage, `LatinAdjust, `LatinBTAngles, `LatinBTBasic, `LatinBTBridge, `LatinBTComparison, `LatinBTCompress, `LatinBTCore, `LatinBTCount, `LatinBTDensity, `LatinBTDet, `LatinBTDiagonal, `LatinBTDouble, `LatinBTEntries, `LatinBTField, `LatinBTFold, `LatinBTGram, `LatinBTGrid, `LatinBTLevels, `LatinBTMass, `LatinBTNine, `LatinBTPotential, `LatinBTPrimitive, `LatinBTRate, `LatinBTShift, `LatinBTSlope, `LatinBTSpectrum, `LatinBTTransfer, `LatinBTTransform, `LatinBTTranslate, `LatinBTVariation, `LatinBTWeight, `LatinBTWindow, `LatinBTYoung, `LatinCalibrated, `LatinDirections, `LatinDiscAlgebra, `LatinDiscAxes, `LatinDiscBand, `LatinDiscBase, `LatinDiscBound, `LatinDiscCost, `LatinDiscCount, `LatinDiscDyadic, `LatinDiscEstimate, `LatinDiscFlagTV, `LatinDiscFold, `LatinDiscGeometry, `LatinDiscInvert, `LatinDiscJoin, `LatinDiscLevel, `LatinDiscLimit, `LatinDiscMatrix, `LatinDiscModes, `LatinDiscNumerics, `LatinDiscPrice, `LatinDiscReal, `LatinDiscRemainder, `LatinDiscShifts, `LatinDiscSlice, `LatinDiscUniform, `LatinDiscWinding, `LatinDiscWindow, `LatinEnergyIdentity, `LatinEnergyPack, `LatinEpsilon, `LatinEstimate, `LatinExistRule, `LatinFold, `LatinGram, `LatinGrowthAfter, `LatinGrowthArray, `LatinGrowthBand, `LatinGrowthBudget, `LatinGrowthCharges, `LatinGrowthCoefficients, `LatinGrowthColumns, `LatinGrowthEnergy, `LatinGrowthForecast, `LatinGrowthLoss, `LatinGrowthMoment, `LatinGrowthNormalize, `LatinGrowthPack, `LatinGrowthPair, `LatinGrowthPhysical, `LatinGrowthPrefix, `LatinGrowthRatio, `LatinGrowthRays, `LatinGrowthRetained, `LatinGrowthScale, `LatinGrowthSeed, `LatinGrowthSlope, `LatinGrowthStage, `LatinGrowthStep, `LatinGrowthTail, `LatinGrowthWidths, `LatinHull, `LatinInverse, `LatinLawAliases, `LatinLawBounds, `LatinLawDecay, `LatinLawJoin, `LatinLawMesh, `LatinLawPair, `LatinLawProfiles, `LatinLawRegular, `LatinLawSame, `LatinLinear, `LatinMidpoint, `LatinMixture, `LatinMoments, `LatinOrderedCells, `LatinOrderedData, `LatinOrderedFinite, `LatinOrderedPrice, `LatinPhaseAverage, `LatinPool, `LatinProduct, `LatinProfile, `LatinQuickActual, `LatinQuickBase, `LatinQuickChoice, `LatinQuickCuts, `LatinQuickEdit, `LatinQuickEnergy, `LatinQuickPairs, `LatinQuickPick, `LatinQuickPotential, `LatinQuickSample, `LatinQuickSize, `LatinQuickTail, `LatinQuickUnordered, `LatinRank, `LatinRational, `LatinRealizeBase, `LatinRealizeBill, `LatinRealizeBoard, `LatinRealizeCalibrated, `LatinRealizeChoice, `LatinRealizeDarts, `LatinRealizeDistance, `LatinRealizeEnergy, `LatinRealizeHalf, `LatinRealizeJoin, `LatinRealizeLaw, `LatinRealizeMean, `LatinRealizeMid, `LatinRealizeOrder, `LatinRealizePhase, `LatinRealizeSort, `LatinRealizeTie, `LatinRealizeUnpack, `LatinRealizeVariance, `LatinRefActual, `LatinRefBase, `LatinRefCount, `LatinRefCuts, `LatinRefOrder, `LatinRefRank, `LatinRefRows, `LatinRefSorted, `LatinRepairBoard, `LatinRepairLoad, `LatinRepairMove, `LatinRepairRate, `LatinRepairReference, `LatinRoundLimits, `LatinRoundMinimum, `LatinRoundProducer, `LatinRoundRay, `LatinRoundResult, `LatinRoundSequence, `LatinRule, `LatinSCAggregate, `LatinSCBridge, `LatinSCCharges, `LatinSCCollision, `LatinSCCov, `LatinSCCover, `LatinSCDefs, `LatinSCExpand, `LatinSCLocal, `LatinSCOrder, `LatinSCPrice, `LatinSCReal, `LatinSCScale, `LatinSCShift, `LatinSCSignal, `LatinSCTent, `LatinSCVariance, `LatinSCVolume, `LatinSCWave, `LatinSCWay, `LatinSaw, `LatinScore, `LatinShortEnergy, `LatinShortGap, `LatinShortIdentity, `LatinShortMoment, `LatinShortOrdered, `LatinShortPhysical, `LatinShortPrefix, `LatinShortPrice, `LatinShortRank, `LatinShortRaw, `LatinShortScale, `LatinShortWindow, `LatinSignals, `LatinSpec, `LatinStationary, `LatinTentBasis, `LatinTentGeometry, `LatinTentMoments, `LatinTents, `LatinTies, `LatinUniform, `Leap, `LeapMean, `LiteralGrid, `Margin, `Marginal, `Mark, `MarkCost, `Mass, `Mixture, `Moments, `Odds, `Overload, `Painting, `Pair, `PairBudget, `Palette, `Physical, `PiWindow, `Pieces, `Population, `PowerBound, `Pricing, `PrimeWidths, `Primitive, `Projection, `Quadratic, `RankBit, `RankError, `Ratios, `RawBounds, `RawLines, `Readback, `Repaint, `Repair, `Resample, `Residues, `Restriction, `Rush, `Sections, `SelectionSpec, `ShakeScore, `ShiftCost, `Signs, `Smooth, `Sorted, `Spacing, `Spare, `Sparse, `Spill, `Split, `Spread, `Stack, `Strip, `Subset, `SumStar, `Tangent, `Totient, `Transfer, `Travel, `Variance, `WholeGrid, `Williams, `Window]
+  for n in [`LatinActualBoundary, `LatinEnergyBoundaries, `LatinEnergyProbe, `LatinEnergySigned] do
+    if (env.getModuleIdx? n).isSome then throwError "forbidden module {n}"
+  let mut repeated : NameSet := {}
+  let mut project : Std.HashSet Name := {}
+  let mut external : Std.HashSet Name := {}
+  let mut count := 0
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing module data {mod}"
+    unless data.constNames == data.constants.map (·.name) do
+      throwError "mismatched name array in {mod}"
+    for decl in data.constNames do
+      if project.contains decl then repeated := repeated.insert decl
+      project := project.insert decl
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing module data {mod}"
+    let ins := data.imports.map (·.module) |>.filter (fun name => modules.contains name)
+    IO.println ("INPUT " ++ (toJson #[toJson mod,toJson ins]).compress)
+    for info in data.constants do
+      count := count + 1 
+      if repeated.contains info.name then
+        let .thmInfo c := info | throwError "duplicate kind {info.name}"
+        let some (.thmInfo d) := env.find? info.name | throwError "duplicate import"
+        unless c.type == d.type && c.levelParams == d.levelParams && c.value == d.value do
+          throwError "repeated theorem mismatch {info.name} at {mod}"
+      match info with
+      | .axiomInfo _ => throwError "local axiom at {mod}/{info.name}"
+      | .quotInfo _ => throwError "local quotient primitive at {mod}/{info.name}"
+      | _ => pure ()
+      let mut used := #[]
+      for dep in info.getUsedConstantsAsSet do
+        if project.contains dep then
+          used := used.push dep
+        else if !external.contains dep then
+          unless (env.find? dep).isSome do
+            throwError "missing upstream dependency {dep} in {mod}/{info.name}"
+          let axs ← collectAxioms dep
+          for ax in axs do
+            unless [`Classical.choice, `Quot.sound, `propext].contains ax do
+              throwError "disallowed {ax} at {mod}/{info.name} through {dep}"
+          external := external.insert dep
+      let kind := match info with
+        | .thmInfo _ => "theorem"
+        | .defnInfo _ => "definition"
+        | _ => "other"
+      IO.println ("LOCAL " ++ (toJson #[toJson mod,toJson info.name,toJson kind,toJson (used.qsort Name.lt)]).compress)
+  IO.println s!"TOTAL {count} {project.size} {external.size}"

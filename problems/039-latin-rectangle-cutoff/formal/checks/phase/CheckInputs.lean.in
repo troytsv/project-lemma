@@ -1,0 +1,73 @@
+import FinitePhase
+
+open Finset LatinPhase
+noncomputable section
+namespace PhaseReader
+
+variable {I E : Type*} [Fintype I] [Fintype E] [DecidableEq E]
+  {m p : ℕ} [NeZero m] [Fact p.Prime] (T : Finset (ZMod p))
+  (τ : E → E) (z : E → H m) (μ : Law I) (g : I → E → ℝ → ℝ)
+
+theorem signs : Transversal T ↔ 0 ∉ T ∧ ∀ j : ZMod p, j ≠ 0 → (j ∈ T ↔ -j ∉ T) :=
+  ⟨fun h => ⟨h.zero_notMem,h.choose⟩, fun h => ⟨h.1,h.2⟩⟩
+
+omit [Fintype I] [Fintype E] [DecidableEq E] [NeZero m] in
+theorem classes (i : I) : Compatible τ z (g i) ↔ (∀ a, τ (τ a) = a) ∧
+    (∀ a, z (τ a) = -z a) ∧ (∀ a, g i (τ a) = g i a) :=
+  ⟨fun h => ⟨h.involutive,h.phase,h.even⟩,fun h => ⟨h.1,h.2.1,h.2.2⟩⟩
+
+theorem weights : (∀ i, 0 ≤ μ.w i) ∧ (∑ i, μ.w i) = 1 := ⟨μ.nonneg,μ.sum_one⟩
+
+omit [Fintype I] [DecidableEq E] [NeZero m] in
+theorem compare_mid (i : I) (b : H m) (a : E) (s : ZMod p) :
+    mid z (g i) b a s =
+      (∑ c, ∑ t ∈ (univ : Finset (ZMod p)).erase 0,
+        if key z (g i) b c t < key z (g i) b a s then (1:ℝ)
+        else if key z (g i) b c t = key z (g i) b a s then 1/2 else 0) /
+        ((Fintype.card E:ℝ)*((p:ℝ)-1)) := rfl
+
+omit [DecidableEq E] [NeZero m] in
+theorem distances (a c : E) (b : H m) (s t : ZMod p) :
+    mixture μ z g a c b s t =
+      ∑ i, μ.w i * |mid z (g i) b a s - mid z (g i) b c t| := rfl
+
+theorem inputs (ρ u v : ℝ) :
+    Estimates p τ z μ g ρ u v ↔
+      0 ≤ ρ ∧ 0 ≤ u ∧ 0 ≤ v ∧
+      (∀ i, Compatible τ z (g i)) ∧
+      (∀ i b, b ∈ L m → ∀ a s, s ∈ (univ : Finset (ZMod p)).erase 0 →
+        |mid z (g i) b a s - folded (arg s + theta b (z a))| ≤ ρ) ∧
+      (∀ a c, |rowMean m (fun b => squareMean (p := p) (mixture μ z g a c b)) -
+        (1/3 - 2*projection τ a c/(3*((p:ℝ)-1)))| ≤ u) ∧
+      (∀ a c, ∑ r ∈ regular p,
+         |rowMean m (fun b =>
+            lineMean r (fun s t => mixture μ z g a c b s t - raw (theta b (z a)) (theta b (z c)) s t) -
+            squareMean (p := p) (fun s t =>
+              mixture μ z g a c b s t - raw (theta b (z a)) (theta b (z c)) s t))| ≤
+              (regular p).card * v) := by
+  constructor
+  · intro h
+    exact ⟨h.radius,h.cal_nonneg,h.var_nonneg,h.compatible,h.close,h.calibrated,h.changed⟩
+  · rintro ⟨h₁,h₂,h₃,h₄,h₅,h₆,h₇⟩
+    exact ⟨h₁,h₂,h₃,h₄,h₅,h₆,h₇⟩
+
+omit [Fact p.Prime] in
+theorem actual_charge :
+    midBill μ z g T =
+      ((L m ×ˢ T).card:ℝ)/2 *
+      (∑ a ∈ ((univ : Finset E) ×ˢ T), ∑ c ∈ ((univ : Finset E) ×ˢ T),
+        if a = c then 0 else
+        |(∑ q ∈ (L m ×ˢ T), ∑ i, μ.w i *
+           |rowMid T z (g i) q a - rowMid T z (g i) q c|) / (L m ×ˢ T).card -
+           target (symbols E T).card|) / ((symbols E T).card:ℝ)^2 := rfl
+
+end PhaseReader
+end
+
+#print axioms PhaseReader.signs
+#print axioms PhaseReader.classes
+#print axioms PhaseReader.weights
+#print axioms PhaseReader.compare_mid
+#print axioms PhaseReader.distances
+#print axioms PhaseReader.inputs
+#print axioms PhaseReader.actual_charge

@@ -1,0 +1,274 @@
+import LatinRepairTest
+import LatinRepairLiteral
+set_option warningAsError true
+set_option maxHeartbeats 80000
+-- repair-repair-intervals
+def LatinProbe_repair_repair_intervals : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_repair_intervals := @LatinRepair.repair_intervals
+-- repair-entries
+def LatinProbe_repair_entries : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_entries := @LatinRepair.entries
+-- height
+def LatinProbe_height : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → k < n
+)
+example : LatinProbe_height := @LatinRepair.height
+-- common-threshold
+def LatinProbe_common_threshold : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → ∀ (d : g.Idx) (x : Fin n) (u : LatinGrid.Coin (LatinGrid.width q s)), (∑ i, if g.land u (P i x) = d then (1:ℚ) else 0) + 131072 * q * (s:ℚ) ≤ g.len d
+)
+example : LatinProbe_common_threshold := @LatinRepair.fixed_load
+-- overflow-union
+def LatinProbe_overflow_union : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → LatinGrid.odds (g.overflow P) ≤ (n:ℚ)*n*(1/(2:ℚ)^(12*s))
+)
+example : LatinProbe_overflow_union := @LatinRepair.risk
+-- exponential-budget
+def LatinProbe_exponential_budget : Prop := (
+∀ {n s : ℕ}, 0 < s → n ≤ 2^(6*s-1) → (n:ℚ)*n*(1/(2:ℚ)^(12*s)) ≤ 1/4
+)
+example : LatinProbe_exponential_budget := @LatinRepair.risk_budget
+-- strict-move
+def LatinProbe_strict_move : Prop := (
+∀ {n w : ℕ} (g : LatinGrid.Strip n w) (u : LatinGrid.Coin w) (p r : Fin n), g.base r = g.land u p → |(r.val:ℚ)-p.val| < 2*w
+)
+example : LatinProbe_strict_move := @LatinRepair.local_move
+-- paired-drift
+def LatinProbe_paired_drift : Prop := (
+∀ {k n : ℕ} (P Q : Fin k → Equiv.Perm (Fin n)), 2 * |LatinGrid.raw Q - LatinGrid.raw P| ≤ ∑ x, ∑ y, |LatinGrid.rowDist Q x y - LatinGrid.rowDist P x y|
+)
+example : LatinProbe_paired_drift := @LatinRepair.raw_change
+-- repair-risk
+def LatinProbe_repair_risk : Prop := (
+∀ {k n w t : ℕ} (g : LatinGrid.Strip n w) (P : Fin k → Equiv.Perm (Fin n)), k < n → 0 < t → k ≤ t^2 → LatinGrid.odds (g.overflow P) ≤ 1/4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t w
+)
+example : LatinProbe_repair_risk := @LatinRepair.paint
+-- window-capacity
+def LatinProbe_window_capacity : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_window_capacity := @LatinRepair.repair
+-- fourth-root
+def LatinProbe_fourth_root : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ ρ*((b:ℚ)-a)+E) → (q:ℚ)*ρ ≤ q-1 → 3*E ≤ 131072*(q:ℚ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^4 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val:ℚ)-(P i x).val| < 2*((262144 * q^2 * s : ℕ):ℚ)) ∧ LatinRectangle.imbalance R ≤ LatinGrid.raw P + 160*(k:ℚ)*n*((262144 * q^2 * s : ℕ):ℚ)^2 + 6*(n:ℚ)^2*s^2*((262144 * q^2 * s : ℕ):ℚ)
+)
+example : LatinProbe_fourth_root := @LatinRepair.fourth_root
+-- reference-window
+def LatinProbe_reference_window : Prop := (
+∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x ≤ u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+example : LatinProbe_reference_window := @LatinRepair.window_from_counts
+-- repair-counts
+def LatinProbe_repair_counts : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x ≤ u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → (q:ℝ)*ρ ≤ q-1 → 3*(2*δ + 2*ρ*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_repair_counts := @LatinRepair.repair_counts
+-- normalized-price
+def LatinProbe_normalized_price : Prop := (
+∀ {k n t w : ℕ}, k ≤ n → 0 < n → (160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w) / (n:ℚ)^3 ≤ (160*(w:ℚ)^2 + 6*t*w)/n
+)
+example : LatinProbe_normalized_price := @LatinRepair.price
+-- tolerance
+def LatinProbe_tolerance : Prop := (
+∀ {k n t w : ℕ}, k ≤ n → 0 < n → t^2 ≤ 4*n → ∀ {ε : ℝ}, 0 ≤ ε → (w:ℝ)^2 ≤ ε^2*n → (((160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w):ℚ):ℝ)/(n:ℝ)^3 ≤ 160*ε^2 + 12*ε
+)
+example : LatinProbe_tolerance := @LatinRepair.tolerance
+-- fourth-rate
+def LatinProbe_fourth_rate : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → (s-1)^4 < n → n ≤ s^4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R (s^2) (LatinGrid.width q s) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2))/s
+)
+example : LatinProbe_fourth_rate := @LatinRepair.fourth_rate
+-- triple-density
+def LatinProbe_triple_density : Prop := (
+∀ {z : ℕ} (x : Fin (36*z)) (a b : ℕ), a ≤ b → LatinGrid.window (LatinRepair.Triples.rows z) x a b ≤ (3/4:ℚ)*((b:ℚ)-a)+9/4
+)
+example : LatinProbe_triple_density := @LatinRepair.Triples.affine
+-- all-prior-scales
+def LatinProbe_all_prior_scales : Prop := (
+∀ {z : ℕ}, 0 < z → ∀ {p u : ℕ}, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → ¬ LatinGrid.Sparse u (LatinRepair.Triples.rows z)
+)
+example : LatinProbe_all_prior_scales := @LatinRepair.Triples.excludes_old
+-- two-thirds
+def LatinProbe_two_thirds : Prop := (
+∀ (L : ℕ), 112 ≤ L → let z := L^4; let P := LatinRepair.Triples.rows z; (∃ i j, i ≠ j ∧ P i = P j) ∧ (∀ p u : ℕ, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → ¬LatinGrid.Sparse u P) ∧ LatinRepair.Capacity P 4 (3*L) ∧ (∃ R : LatinRectangle.Rectangle (24*z) (36*z), LatinRepair.Good P R (5*L^2) (LatinGrid.width 4 (3*L)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / ((36*z:ℕ):ℚ)^3 ≤ (80/3:ℚ)*2^44/(L:ℚ)^2 + (5/2:ℚ)*2^22/L)
+)
+example : LatinProbe_two_thirds := @LatinRepair.Triples.scaled
+-- literal-scores
+def LatinProbe_literal_scores : Prop := (
+LatinGrid.raw LatinRepair.Literal.rows = 124 ∧ LatinRectangle.imbalance LatinRepair.Literal.output = 128 ∧ LatinRectangle.imbalance LatinRepair.Literal.alt = 122
+)
+example : LatinProbe_literal_scores := @LatinRepair.Literal.scores
+-- literal-forward
+def LatinProbe_literal_forward : Prop := (
+LatinGrid.raw (fun i => (LatinRepair.Literal.rows i).symm) = 110 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.output.pos i).symm) = 104 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.alt.pos i).symm) = 104 ∧ LatinRectangle.imbalance LatinRepair.Literal.output ≠ LatinRectangle.imbalance LatinRepair.Literal.alt
+)
+example : LatinProbe_literal_forward := @LatinRepair.Literal.forward
+-- literal-realizes
+def LatinProbe_literal_realizes : Prop := (
+(∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.output.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ (∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.alt.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ LatinRepair.Literal.desk.len 3 = 3
+)
+example : LatinProbe_literal_realizes := @LatinRepair.Literal.realizes
+-- literal-adverse
+def LatinProbe_literal_adverse : Prop := (
+¬LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.coins ∧ LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.bad ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 4) = 1)).card = 3 ∧ LatinRepair.Literal.desk.len 1 = 2 ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 5) = 2)).card = 3 ∧ LatinRepair.Literal.desk.len 2 = 2
+)
+example : LatinProbe_literal_adverse := @LatinRepair.Literal.adverse
+-- repair-repair-intervals-closed-window
+def LatinProbe_repair_repair_intervals_closed_window : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val ≤ b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_repair_intervals_closed_window := @LatinRepair.repair_intervals
+-- repair-repair-intervals-no-slack
+def LatinProbe_repair_repair_intervals_no_slack : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_repair_intervals_no_slack := @LatinRepair.repair_intervals
+-- repair-repair-intervals-coupled-scales
+def LatinProbe_repair_repair_intervals_coupled_scales : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_repair_intervals_coupled_scales := @LatinRepair.repair_intervals
+-- repair-repair-intervals-weak-movement
+def LatinProbe_repair_repair_intervals_weak_movement : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| ≤ 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_repair_intervals_weak_movement := @LatinRepair.repair_intervals
+-- repair-repair-intervals-half-drift
+def LatinProbe_repair_repair_intervals_half_drift : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_repair_intervals_half_drift := @LatinRepair.repair_intervals
+-- repair-entries-forward-window
+def LatinProbe_repair_entries_forward_window : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ (E i x).val ∧ (E i x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_entries_forward_window := @LatinRepair.entries
+-- repair-entries-input-columns
+def LatinProbe_repair_entries_input_columns : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => E i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_entries_input_columns := @LatinRepair.entries
+-- repair-entries-forward-movement
+def LatinProbe_repair_entries_forward_movement : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |((F i x).val : ℚ) - (E i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_entries_forward_movement := @LatinRepair.entries
+-- repair-entries-ordered-score
+def LatinProbe_repair_entries_ordered_score : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x ≠ y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+example : LatinProbe_repair_entries_ordered_score := @LatinRepair.entries
+-- height-square
+def LatinProbe_height_square : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → k ≤ n
+)
+example : LatinProbe_height_square := @LatinRepair.height
+-- common-threshold-no-slack
+def LatinProbe_common_threshold_no_slack : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → ∀ (d : g.Idx) (x : Fin n) (u : LatinGrid.Coin (LatinGrid.width q s)), (∑ i, if g.land u (P i x) = d then (1:ℚ) else 0) ≤ g.len d
+)
+example : LatinProbe_common_threshold_no_slack := @LatinRepair.fixed_load
+-- overflow-union-no-capacity
+def LatinProbe_overflow_union_no_capacity : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), 2 ≤ q → 0 < s → LatinGrid.odds (g.overflow P) ≤ (n:ℚ)*n*(1/(2:ℚ)^(12*s))
+)
+example : LatinProbe_overflow_union_no_capacity := @LatinRepair.risk
+-- exponential-budget-larger-n
+def LatinProbe_exponential_budget_larger_n : Prop := (
+∀ {n s : ℕ}, 0 < s → n ≤ 2^(6*s) → (n:ℚ)*n*(1/(2:ℚ)^(12*s)) ≤ 1/4
+)
+example : LatinProbe_exponential_budget_larger_n := @LatinRepair.risk_budget
+-- strict-move-one-bin
+def LatinProbe_strict_move_one_bin : Prop := (
+∀ {n w : ℕ} (g : LatinGrid.Strip n w) (u : LatinGrid.Coin w) (p r : Fin n), g.base r = g.land u p → |(r.val:ℚ)-p.val| < w
+)
+example : LatinProbe_strict_move_one_bin := @LatinRepair.local_move
+-- paired-drift-strict
+def LatinProbe_paired_drift_strict : Prop := (
+∀ {k n : ℕ} (P Q : Fin k → Equiv.Perm (Fin n)), 2 * |LatinGrid.raw Q - LatinGrid.raw P| < ∑ x, ∑ y, |LatinGrid.rowDist Q x y - LatinGrid.rowDist P x y|
+)
+example : LatinProbe_paired_drift_strict := @LatinRepair.raw_change
+-- repair-risk-variance
+def LatinProbe_repair_risk_variance : Prop := (
+∀ {k n w t : ℕ} (g : LatinGrid.Strip n w) (P : Fin k → Equiv.Perm (Fin n)), k < n → 0 < t → n ≤ t^2 → LatinGrid.odds (g.overflow P) ≤ 1/4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t w
+)
+example : LatinProbe_repair_risk_variance := @LatinRepair.paint
+-- window-capacity-width
+def LatinProbe_window_capacity_width : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s < n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_window_capacity_width := @LatinRepair.repair
+-- fourth-root-old-square
+def LatinProbe_fourth_root_old_square : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ ρ*((b:ℚ)-a)+E) → (q:ℚ)*ρ ≤ q-1 → 3*E ≤ 131072*(q:ℚ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val:ℚ)-(P i x).val| < 2*((262144 * q^2 * s : ℕ):ℚ)) ∧ LatinRectangle.imbalance R ≤ LatinGrid.raw P + 160*(k:ℚ)*n*((262144 * q^2 * s : ℕ):ℚ)^2 + 6*(n:ℚ)^2*s^2*((262144 * q^2 * s : ℕ):ℚ)
+)
+example : LatinProbe_fourth_root_old_square := @LatinRepair.fourth_root
+-- reference-window-strict-cut
+def LatinProbe_reference_window_strict_cut : Prop := (
+∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x < u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+example : LatinProbe_reference_window_strict_cut := @LatinRepair.window_from_counts
+-- reference-window-missed-edge
+def LatinProbe_reference_window_missed_edge : Prop := (
+∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x ≤ u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a < b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+example : LatinProbe_reference_window_missed_edge := @LatinRepair.window_from_counts
+-- repair-counts-no-discrepancy
+def LatinProbe_repair_counts_no_discrepancy : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → (q:ℝ)*ρ ≤ q-1 → 3*(2*δ + 2*ρ*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+example : LatinProbe_repair_counts_no_discrepancy := @LatinRepair.repair_counts
+-- normalized-price-scale
+def LatinProbe_normalized_price_scale : Prop := (
+∀ {k n t w : ℕ}, k ≤ t → 0 < n → (160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w) / (n:ℚ)^3 ≤ (160*(w:ℚ)^2 + 6*t*w)/n
+)
+example : LatinProbe_normalized_price_scale := @LatinRepair.price
+-- tolerance-no-positive
+def LatinProbe_tolerance_no_positive : Prop := (
+∀ {k n t w : ℕ}, k ≤ n → 0 < n → t^2 ≤ 4*n → ∀ {ε : ℝ}, (w:ℝ)^2 ≤ ε^2*n → (((160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w):ℚ):ℝ)/(n:ℝ)^3 ≤ 160*ε^2 + 12*ε
+)
+example : LatinProbe_tolerance_no_positive := @LatinRepair.tolerance
+-- fourth-rate-no-bottom
+def LatinProbe_fourth_rate_no_bottom : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R (s^2) (LatinGrid.width q s) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2))/s
+)
+example : LatinProbe_fourth_rate_no_bottom := @LatinRepair.fourth_rate
+-- triple-density-sharp
+def LatinProbe_triple_density_sharp : Prop := (
+∀ {z : ℕ} (x : Fin (36*z)) (a b : ℕ), a ≤ b → LatinGrid.window (LatinRepair.Triples.rows z) x a b < (3/4:ℚ)*((b:ℚ)-a)+9/4
+)
+example : LatinProbe_triple_density_sharp := @LatinRepair.Triples.affine
+-- all-prior-scales-admit
+def LatinProbe_all_prior_scales_admit : Prop := (
+∀ {z : ℕ}, 0 < z → ∀ {p u : ℕ}, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → LatinGrid.Sparse u (LatinRepair.Triples.rows z)
+)
+example : LatinProbe_all_prior_scales_admit := @LatinRepair.Triples.excludes_old
+-- two-thirds-too-early
+def LatinProbe_two_thirds_too_early : Prop := (
+∀ (L : ℕ), 111 ≤ L → let z := L^4; let P := LatinRepair.Triples.rows z; (∃ i j, i ≠ j ∧ P i = P j) ∧ (∀ p u : ℕ, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → ¬LatinGrid.Sparse u P) ∧ LatinRepair.Capacity P 4 (3*L) ∧ (∃ R : LatinRectangle.Rectangle (24*z) (36*z), LatinRepair.Good P R (5*L^2) (LatinGrid.width 4 (3*L)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / ((36*z:ℕ):ℚ)^3 ≤ (80/3:ℚ)*2^44/(L:ℚ)^2 + (5/2:ℚ)*2^22/L)
+)
+example : LatinProbe_two_thirds_too_early := @LatinRepair.Triples.scaled
+-- literal-scores-other-palette
+def LatinProbe_literal_scores_other_palette : Prop := (
+LatinGrid.raw LatinRepair.Literal.rows = 124 ∧ LatinRectangle.imbalance LatinRepair.Literal.output = 128 ∧ LatinRectangle.imbalance LatinRepair.Literal.alt = 128
+)
+example : LatinProbe_literal_scores_other_palette := @LatinRepair.Literal.scores
+-- literal-forward-readback
+def LatinProbe_literal_forward_readback : Prop := (
+LatinGrid.raw (fun i => (LatinRepair.Literal.rows i).symm) = 124 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.output.pos i).symm) = 104 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.alt.pos i).symm) = 104 ∧ LatinRectangle.imbalance LatinRepair.Literal.output ≠ LatinRectangle.imbalance LatinRepair.Literal.alt
+)
+example : LatinProbe_literal_forward_readback := @LatinRepair.Literal.forward
+-- literal-realizes-tail
+def LatinProbe_literal_realizes_tail : Prop := (
+(∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.output.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ (∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.alt.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ LatinRepair.Literal.desk.len 3 = 2
+)
+example : LatinProbe_literal_realizes_tail := @LatinRepair.Literal.realizes
+-- literal-adverse-miss-bin-two
+def LatinProbe_literal_adverse_miss_bin_two : Prop := (
+¬LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.coins ∧ LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.bad ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 4) = 1)).card = 3 ∧ LatinRepair.Literal.desk.len 1 = 2 ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 5) = 2)).card = 2 ∧ LatinRepair.Literal.desk.len 2 = 2
+)
+example : LatinProbe_literal_adverse_miss_bin_two := @LatinRepair.Literal.adverse

@@ -1,0 +1,66 @@
+import Lean
+import JointRays
+import JointResult
+import LatinCases
+import LatinDiscGrowing
+import LatinDiscLiteral
+import LatinDiscModesTest
+import LatinDiscSharp
+import LatinLawTests
+import LatinOrderedLiteral
+import LatinOrderedMargin
+import LatinRationalChecks
+import LatinRefFive
+import LatinRepairLiteral
+import LatinRepairTest
+import PhysicalControl
+import RateChecks
+import RateControl
+
+/- Replay only. Visit the type and body from every source module directly.
+   Equality of declaration names is not used to discard duplicate entries. -/
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let modules : Array Name := #[`AngleControl, `Angles, `Arc, `Assign, `Average, `Bands, `Bias, `Bill, `Boundary, `Broad, `Capacity, `Center, `CenterBounds, `Centers, `Checks, `ClassLines, `ClassWindow, `Classes, `Color, `Conditional, `Copies, `CorePhase, `Correlation, `Credit, `Cubic, `Cut, `CutoffResult, `Decay, `Diagonal, `Display, `Distant, `Distribution, `EntryCubic, `Estimate, `EulerDensity, `Exceptional, `Factor, `FiniteHall, `FinitePhase, `FirstRow, `FloorEdge, `Fold, `FoldLaw, `FullClasses, `GapBudget, `GcdMean, `Grid, `GridMass, `GroupScore, `Growth, `Ideal, `IdealDistance, `Independent, `Joint, `JointRays, `JointResult, `Jordan, `Keys, `Labels, `LatinAdjust, `LatinBridge, `LatinCalibrated, `LatinCalibration, `LatinCases, `LatinDirections, `LatinDiscAlgebra, `LatinDiscAxes, `LatinDiscBand, `LatinDiscBase, `LatinDiscBound, `LatinDiscCost, `LatinDiscCount, `LatinDiscDyadic, `LatinDiscEstimate, `LatinDiscFlagTV, `LatinDiscFold, `LatinDiscGeometry, `LatinDiscGrowing, `LatinDiscInvert, `LatinDiscJoin, `LatinDiscLevel, `LatinDiscLimit, `LatinDiscLiteral, `LatinDiscMatrix, `LatinDiscModes, `LatinDiscModesTest, `LatinDiscNumerics, `LatinDiscPrice, `LatinDiscReal, `LatinDiscRemainder, `LatinDiscScale, `LatinDiscSharp, `LatinDiscShifts, `LatinDiscSlice, `LatinDiscUniform, `LatinDiscWinding, `LatinDiscWindow, `LatinEmpirical, `LatinEpsilon, `LatinEstimate, `LatinExistRule, `LatinFive, `LatinFold, `LatinGram, `LatinHull, `LatinIntegral, `LatinInverse, `LatinLawAliases, `LatinLawBounds, `LatinLawContract, `LatinLawDecay, `LatinLawJoin, `LatinLawLiteral, `LatinLawMesh, `LatinLawPair, `LatinLawProfiles, `LatinLawRegular, `LatinLawSame, `LatinLawTests, `LatinLinear, `LatinLiteral, `LatinMarginCase, `LatinMidpoint, `LatinMixture, `LatinMoments, `LatinOrderedCells, `LatinOrderedData, `LatinOrderedFinite, `LatinOrderedJoin, `LatinOrderedLiteral, `LatinOrderedMargin, `LatinOrderedPrice, `LatinOrderedWire, `LatinPhaseAverage, `LatinPhasePhysical, `LatinPool, `LatinProduct, `LatinProfile, `LatinRank, `LatinRational, `LatinRationalChecks, `LatinRationalClasses, `LatinRationalRay, `LatinRealizeBase, `LatinRealizeBill, `LatinRealizeBoard, `LatinRealizeCalibrated, `LatinRealizeChoice, `LatinRealizeDarts, `LatinRealizeDistance, `LatinRealizeEnergy, `LatinRealizeHalf, `LatinRealizeJoin, `LatinRealizeLaw, `LatinRealizeMean, `LatinRealizeMid, `LatinRealizeOrder, `LatinRealizePhase, `LatinRealizeSort, `LatinRealizeTie, `LatinRealizeUnpack, `LatinRealizeVariance, `LatinRefActual, `LatinRefBase, `LatinRefCount, `LatinRefCuts, `LatinRefFive, `LatinRefOrder, `LatinRefRank, `LatinRefRows, `LatinRefSlack, `LatinRefSorted, `LatinRepairBoard, `LatinRepairLiteral, `LatinRepairLoad, `LatinRepairMove, `LatinRepairRate, `LatinRepairReference, `LatinRepairTest, `LatinRule, `LatinSaw, `LatinScore, `LatinSignals, `LatinSpec, `LatinStationary, `LatinTentBasis, `LatinTentGeometry, `LatinTentMoments, `LatinTents, `LatinTieCase, `LatinTies, `LatinUniform, `Leap, `LeapMean, `LiteralGrid, `LowerSelection, `Margin, `Marginal, `Mark, `MarkCost, `Mass, `Mixture, `Moments, `Normalization, `Odds, `Orders, `Overload, `Painting, `Pair, `PairBudget, `Palette, `Physical, `PhysicalControl, `PiWindow, `Pieces, `PointControl, `Population, `PowerBound, `PrefixHalf, `Pricing, `PrimeWidths, `Primitive, `Projection, `Proportions, `Quadratic, `RangeInf, `RangeThreshold, `RankBit, `RankError, `RateBudget, `RateChecks, `RateControl, `RateDrawing, `RateExact, `RateField, `RateInputs, `RateJoin, `RateLimit, `RateOrdered, `RatePhysical, `RatePrice, `RateScale, `RateTail, `RateTies, `RateWire, `Ratios, `RawBounds, `RawLines, `RaySelection, `Readback, `RealCuts, `Repaint, `Repair, `Resample, `Residues, `Restriction, `Rounding, `Roundings, `Rush, `Sections, `Selection, `SelectionSpec, `ShakeScore, `ShiftCost, `SignedReal, `Signs, `SinePrice, `Six, `Smooth, `Sorted, `Spacing, `Spare, `Sparse, `Spill, `Split, `Spread, `Stack, `Stress, `Strip, `Subset, `SumStar, `Tangent, `Totient, `Transfer, `Travel, `Trivial, `UniformOrder, `Variance, `Wave, `WholeGrid, `Williams, `Window, `WindowBounds]
+  let mut project : Std.HashSet Name := {}
+  let mut external : Std.HashSet Name := {}
+  let mut count := 0
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing module data {mod}"
+    unless data.constNames == data.constants.map (·.name) do
+      throwError "mismatched name array in {mod}"
+    for decl in data.constNames do
+      project := project.insert decl
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing module data {mod}"
+    let ins := data.imports.map (·.module) |>.filter (fun name => modules.contains name)
+    IO.println ("INPUT " ++ (toJson #[toJson mod,toJson ins]).compress)
+    for info in data.constants do
+      count := count + 1
+      match info with
+      | .axiomInfo _ => throwError "local axiom at {mod}/{info.name}"
+      | .quotInfo _ => throwError "local quotient primitive at {mod}/{info.name}"
+      | _ => pure ()
+      let mut used := #[]
+      for dep in info.getUsedConstantsAsSet do
+        if project.contains dep then
+          used := used.push dep
+        else if !external.contains dep then
+          unless (env.find? dep).isSome do
+            throwError "missing upstream dependency {dep} in {mod}/{info.name}"
+          let axs ← collectAxioms dep
+          for ax in axs do
+            unless [`Classical.choice, `Quot.sound, `propext].contains ax do
+              throwError "disallowed {ax} at {mod}/{info.name} through {dep}"
+          external := external.insert dep
+      let kind := match info with
+        | .thmInfo _ => "theorem"
+        | .defnInfo _ => "definition"
+        | _ => "other"
+      IO.println ("LOCAL " ++ (toJson #[toJson mod,toJson info.name,toJson kind,toJson (used.qsort Name.lt)]).compress)
+  IO.println s!"TOTAL {count} {project.size} {external.size}"

@@ -1,0 +1,17 @@
+import LatinLawTests
+
+open Finset LatinPhase LatinCalibration LatinLaw
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- omit-multiplicities
+def Alter61 : Prop := (
+  ∀ {I : Type} {E : Type} [Fintype I] [Fintype E] [DecidableEq E]
+   {m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+   {μ : Law I} {z : E → H m} {g : I → E → ℝ → ℝ} {τ : E → E} {ρ a₀ b₀ : ℝ} [Nonempty E],
+   Estimates p τ z μ g ρ a₀ b₀ → Function.Involutive τ → 5 ≤ p → Transversal T →
+    midBill μ z g T ≤ ((rows m T).card:ℝ)/2 *
+      LatinPhase.allowance p (symbols E T).card ρ a₀ b₀ +
+      (B m:ℝ) * (∑ a, ∑ c, collision z a c) / (3 * (Fintype.card E:ℝ)^3))
+example : Alter61 :=
+  @LatinLaw.alias_bill

@@ -1,0 +1,26 @@
+import Lean
+import LatinRefSlack
+import LatinRefFive
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let modules : List Name := [`Classes, `CorePhase, `Signs, `Angles, `Distribution, `SumStar, `Grid, `Residues, `WholeGrid, `Jordan, `Primitive, `FoldLaw, `Bias, `RawLines, `Marginal, `RawBounds, `LatinPhaseAverage, `ClassLines, `Labels, `LatinRefRows, `Keys, `Credit, `LatinTies, `Projection, `Center, `Transfer, `Ratios, `Mixture, `LatinStationary, `LatinRational, `LatinDirections, `LatinHull, `LatinPool, `LatinSaw, `LatinScore, `LatinRule, `LatinInverse, `LatinFold, `LatinRefCuts, `Pair, `Bands, `Spread, `Correlation, `Mass, `Quadratic, `Totient, `Variance, `Independent, `Williams, `Sorted, `Average, `Resample, `GcdMean, `Arc, `Fold, `Ideal, `IdealDistance, `Cut, `Moments, `RankError, `GroupScore, `Split, `Stack, `LiteralGrid, `Checks, `Readback, `Travel, `LatinSpec, `Spare, `Repair, `Leap, `LeapMean, `GapBudget, `ShakeScore, `Mark, `MarkCost, `Spacing, `RankBit, `GridMass, `Centers, `Physical, `Display, `FiniteHall, `Color, `Odds, `Factor, `Tangent, `PowerBound, `Growth, `Decay, `Overload, `Subset, `Conditional, `Spill, `Distant, `Rush, `Window, `Sparse, `Strip, `Assign, `Sections, `Pieces, `Margin, `Capacity, `Painting, `Palette, `CenterBounds, `Smooth, `Bill, `ShiftCost, `Repaint, `LatinRepairLoad, `LatinRepairMove, `LatinRepairBoard, `LatinRepairReference, `LatinRefCount, `LatinRefRank, `LatinRank, `LatinRefSorted, `LatinTents, `LatinTentMoments, `LatinTentGeometry, `LatinSignals, `LatinTentBasis, `LatinLinear, `LatinExistRule, `LatinMoments, `LatinGram, `LatinProduct, `LatinEpsilon, `LatinProfile, `LatinRefBase, `LatinRefOrder, `Restriction, `Copies, `Exceptional, `PairBudget, `LatinAdjust, `LatinEstimate, `LatinCalibrated, `LatinMidpoint, `LatinMixture, `LatinUniform, `LatinRefActual, `LatinRefSlack, `LatinRefFive]
+  let mut home : NameSet := {}
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "unimported: {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing: {mod}"
+    for d in data.constNames do home := home.insert d
+  let mut todo : List Name := [`LatinRef.realized_window, `LatinRef.realized_repair, `LatinRef.repair_with_margin]
+  let mut seen : NameSet := {}
+  repeat
+    let d :: rest := todo | break
+    todo := rest
+    if seen.contains d then continue
+    unless home.contains d do throwError "foreign declaration {d}"
+    seen := seen.insert d
+    let some obj := env.find? d | throwError "absent {d}"
+    let deps := obj.getUsedConstantsAsSet.toList.filter (fun x => home.contains x)
+    todo := deps ++ todo
+    IO.println s!"EDGE {d} {deps}"
+  IO.println s!"DONE {seen.toList.length}"

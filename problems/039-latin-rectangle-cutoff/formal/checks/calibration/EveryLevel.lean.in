@@ -1,0 +1,382 @@
+import Lean
+import LatinCases
+
+open Finset LatinPhase LatinCalibration
+universe u
+set_option maxHeartbeats 1800000
+
+def Every0 : Prop := (
+  ∀ (E : Type u) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.Checks.literal | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every0
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every0 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.Checks.literal"
+example : Every0.{u} := @LatinCalibration.Checks.literal.{u}
+#print axioms LatinCalibration.Checks.literal
+#print axioms Every0
+
+def Every1 : Prop := (
+  ∀ {E : Type u} [Fintype E] [Nonempty E] [DecidableEq E] {m p : ℕ} [NeZero m] [Fact p.Prime] {τ : E → E},
+    Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → cutoff E ≤ width p →
+    let G := waveSum τ (root E)
+    let g := maps p τ
+    let F := fun i a t => t + eps p * G a t + (probe τ (marginN E) i a / width p) * control t
+    (∀ a, G a 0 = 0 ∧ G a 1 = 0 ∧ G (τ a) = G a) ∧
+    (∀ t, ∑ a, G a t = 0) ∧
+    (∀ a, Riemann (fun t => (1-2*t)*G a t) 0) ∧
+    (∀ a c, Riemann (fun t => G a t * G c t) (projection τ a c / 3)) ∧
+    (∀ a u v, |G a v - G a u| ≤ lipK E * |v-u|) ∧
+    (∀ i, Compatible τ z (g i)) ∧
+    (∀ i, Balanced (F i) (g i)) ∧
+    (∀ i b a t, 0 ≤ t → t ≤ 1 → |cdf p z (g i) b a t - F i a t| ≤ 14 / width p) ∧
+    (∀ i b a, Riemann (fun t => (1-2*t)*(cdf p z (g i) b a t-t)) (cost p z (g i) b a)) ∧
+    (∀ i b a c, Riemann (fun t => cdf p z (g i) b a t + cdf p z (g i) b c t -
+      2*cdf p z (g i) b a t*cdf p z (g i) b c t) (squareMean (p := p) (midDist z (g i) a c b))) ∧
+    (∀ i a, |width p * err p z (g i) a - probe τ (marginN E) i a| ≤ 14) ∧
+    (∀ i b (u : E × ZMod p), (tieCount (full E p) (entries z (g i) b) u : ℝ) ≤ 2 * (Fintype.card E:ℝ)) ∧
+    (∀ i b a (s : ZMod p), let v := score (theta b (z a)) s
+       |mid z (g i) b a s - (v - eps p * G a v)| ≤ midPrice (lipK E) (marginN E) / width p) ∧
+    CloseRanks p z g (near E p) ∧
+    ∃ μ : Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      (∀ a, |∑ i, μ.w i * err p z (g i) a| ≤ 1/(3*width p^2)) ∧
+      ∀ a c, |calibrationError (p := p) τ a c (mixture μ z g a c)| ≤ bill E p)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.calibration | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every1
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every1 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.calibration"
+example : Every1.{u} := @LatinCalibration.calibration.{u}
+#print axioms LatinCalibration.calibration
+#print axioms Every1
+
+def Every2 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E],
+    Function.Involutive τ → cutoff E ≤ width p → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) →
+    ∃ μ : Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      (∀ a, |∑ i, μ.w i * err p z (maps p τ i) a| ≤ 1/(3*width p^2)) ∧
+      ∀ a c, |calibrationError (p := p) τ a c (mixture μ z (maps p τ) a c)| ≤ bill E p)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.main_law | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every2
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every2 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.main_law"
+example : Every2.{u} := @LatinCalibration.main_law.{u}
+#print axioms LatinCalibration.main_law
+#print axioms Every2
+
+def Every3 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E],
+    Function.Involutive τ → cutoff E ≤ width p → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) →
+    ∃ μ : Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧ ∀ v : ℝ, 0 ≤ v →
+    (∀ a c, ∑ r ∈ regular p, |variation (mixture μ z (maps p τ) a c) (z a) (z c) r| ≤
+      (regular p).card * v) →
+    Estimates p τ z μ (maps p τ) (near E p) (bill E p) v)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.phase_bridge | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every3
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every3 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.phase_bridge"
+example : Every3.{u} := @LatinCalibration.phase_bridge.{u}
+#print axioms LatinCalibration.phase_bridge
+#print axioms Every3
+
+def Every4 : Prop := (
+  ∀ {E : Type u} [Fintype E] [DecidableEq E] {τ : E → E} [Nonempty E], Function.Involutive τ →
+    (∀ a, Riemann (fun t => (1-2*t)*waveSum τ (root E) a t) 0) ∧
+    ∀ a c, Riemann (fun t => waveSum τ (root E) a t * waveSum τ (root E) c t)
+      (projection τ a c / 3))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.five | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every4
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every4 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.five"
+example : Every4.{u} := @LatinCalibration.five.{u}
+#print axioms LatinCalibration.five
+#print axioms Every4
+
+def Every5 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m p : ℕ} [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E], Function.Involutive τ → cutoff E ≤ width p →
+    ∀ (z : E → H m) (i : E × Bool) (b : H m) (a : E) (s : ZMod p),
+    |mid z (maps p τ i) b a s - (score (theta b (z a)) s -
+      eps p * waveSum τ (root E) a (score (theta b (z a)) s))| ≤
+        midPrice (lipK E) (marginN E) / width p)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.expansion | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every5
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every5 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.expansion"
+example : Every5.{u} := @LatinCalibration.expansion.{u}
+#print axioms LatinCalibration.expansion
+#print axioms Every5
+
+def Every6 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E],
+    Function.Involutive τ → cutoff E ≤ width p → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) →
+    ∀ {T : Finset (ZMod p)}, Transversal T → ∀ {j : ZMod p}, j ∈ T →
+    ∀ (i : E × Bool) (b : H m) (a : E) (x : ZMod p), x ∈ T →
+    let A := symbols E T
+    let k := rowKey z (maps p τ i) (b,j)
+    let u := score (theta b (z a)) (j*x)
+    |(∑ r ∈ range (tieCount A k (a,x)), (((priorCount A k (a,x)+r : ℕ) : ℝ)+1/2) / A.card) /
+      (tieCount A k (a,x) : ℝ) - (u - eps p * waveSum τ (root E) a u)| ≤
+        midPrice (lipK E) (marginN E) / width p)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.observed_expansion | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every6
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every6 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.observed_expansion"
+example : Every6.{u} := @LatinCalibration.observed_expansion.{u}
+#print axioms LatinCalibration.observed_expansion
+#print axioms Every6
+
+def Every7 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E], Function.Involutive τ → cutoff E ≤ width p →
+    ∀ z : E → H m, CloseRanks p z (maps p τ) (near E p))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.maps_close | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every7
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every7 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.maps_close"
+example : Every7.{u} := @LatinCalibration.maps_close.{u}
+#print axioms LatinCalibration.maps_close
+#print axioms Every7
+
+def Every8 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] [Nonempty E] {τ : E → E},
+    Function.Involutive τ → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) → (2*(Checks.K E + 32*Checks.N E))^2 ≤ p-1 →
+    Literal.Midpoint p z (waveSum τ (root E)) (maps p τ) ∧ Literal.Pairwise p τ z (maps p τ))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.Checks.original | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every8
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every8 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.Checks.original"
+example : Every8.{u} := @LatinCalibration.Checks.original.{u}
+#print axioms LatinCalibration.Checks.original
+#print axioms Every8
+
+def Every9 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m : ℕ} [NeZero m] (p : ℕ) [Fact p.Prime] (z : E → H m)
+    (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    Literal.Midpoint p z G g ↔
+      ∀ (i : E × Bool) (b : H m), b ∈ L m → ∀ (a : E) (s : ZMod p), s ∈ LatinPhase.star p →
+        |mid z (g i) b a s - (score (theta b (z a)) s -
+          eps p * G a (score (theta b (z a)) s))| ≤ midPrice (lipK E) (marginN E) / width p)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.Checks.midpoint_iff | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every9
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every9 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.Checks.midpoint_iff"
+example : Every9.{u} := @LatinCalibration.Checks.midpoint_iff.{u}
+#print axioms LatinCalibration.Checks.midpoint_iff
+#print axioms Every9
+
+def Every10 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m : ℕ} [NeZero m] [DecidableEq E] (p : ℕ) [Fact p.Prime]
+    (τ : E → E) (z : E → H m) (g : E × Bool → E → ℝ → ℝ),
+    Literal.Pairwise p τ z g ↔
+      ∃ μ : Law (E × Bool), ∀ a c, |calibrationError (p := p) τ a c (mixture μ z g a c)| ≤ bill E p)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.Checks.pairwise_iff | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every10
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every10 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.Checks.pairwise_iff"
+example : Every10.{u} := @LatinCalibration.Checks.pairwise_iff.{u}
+#print axioms LatinCalibration.Checks.pairwise_iff
+#print axioms Every10
+
+def Every11 : Prop := (
+  ∀ {E : Type u} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}, Function.Involutive τ →
+    ∀ v : E → ℝ, (∀ i, v (τ i) = v i) → (∑ i, v i) = 0 → (∃ i, v i ≠ 0) →
+    ∀ {C N : ℝ}, 0 ≤ C → (Fintype.card E : ℝ) * C < N → ∀ Y : E × Bool → E → ℝ,
+    (∀ i a, |Y i a - (if i.2 then N else -N) * projection τ i.1 a| ≤ C) →
+    ∃ i, 0 < ∑ a, v a * Y i a)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.directions | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every11
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every11 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.directions"
+example : Every11.{u} := @LatinCalibration.directions.{u}
+#print axioms LatinCalibration.directions
+#print axioms Every11
+
+def Every12 : Prop := (
+  ∀ {E : Type u} [Fintype E] {τ : E → E} {C N : ℝ} [Nonempty E] [DecidableEq E],
+    Function.Involutive τ → 0 < N → (Fintype.card E : ℝ)*C ≤ N →
+    ∀ Y : E × Bool → E → ℝ, (∀ i a, |Y i a - probe τ N i a| ≤ C) →
+    ∃ μ : Law (E × Bool), (Fraction N → (∀ i a, Fraction (Y i a)) → ExactWeights μ) ∧
+      ∀ a, ∑ i, μ.w i * (∑ c, projection τ a c * Y i c) = 0)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.zero_hull | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every12
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every12 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.zero_hull"
+example : Every12.{u} := @LatinCalibration.zero_hull.{u}
+#print axioms LatinCalibration.zero_hull
+#print axioms Every12
+
+def Every13 : Prop := (
+  ∀ {I : Type u} [Fintype I] [Nonempty I] (P : I → I → ℝ),
+    (∀ i j, 0 ≤ P i j) → (∀ i, ∑ j, P i j = 1) →
+    ∃ μ : Law I, (∀ j, ∑ i, μ.w i * P i j = μ.w j) ∧
+      ((∀ i j, Fraction (P i j)) → ExactWeights μ))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.stationary | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every13
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every13 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.stationary"
+example : Every13.{u} := @LatinCalibration.stationary.{u}
+#print axioms LatinCalibration.stationary
+#print axioms Every13
+
+def Every14 : Prop := (
+  ∀ {U : Type u} (A : Finset U), A.Nonempty → ∀ f : U → ℝ,
+    ∑ i ∈ A, (LatinCalibration.midpoint A f i ^ 2 - LatinCalibration.midpoint A f i + 1/2 - 1/3) =
+      -(∑ i ∈ A, (tieCount A f i : ℝ)^2) / (12 * (A.card : ℝ)^2))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.tie_exact | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every14
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every14 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.tie_exact"
+example : Every14.{u} := @LatinCalibration.tie_exact.{u}
+#print axioms LatinCalibration.tie_exact
+#print axioms Every14
+
+def Every15 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m : ℕ} {F g : E → ℝ → ℝ} [Nonempty E] (p : ℕ) [Fact p.Prime],
+    Balanced F g → ∀ (z : E → H m) (b : H m) (a : E) (t : ℝ), 0 ≤ t → t ≤ 1 →
+    |cdf p z g b a t - F a t| ≤ 14 / width p)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.cdf_close | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every15
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every15 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.cdf_close"
+example : Every15.{u} := @LatinCalibration.cdf_close.{u}
+#print axioms LatinCalibration.cdf_close
+#print axioms Every15
+
+def Every16 : Prop := (
+  ∀ {E : Type u} [Fintype E] [DecidableEq E] {τ : E → E} {m : ℕ} [Nonempty E] [NeZero m]
+    (p : ℕ) [Fact p.Prime] (f : Signal τ) (N : ℝ) (i : E × Bool),
+    Balanced (profile p f N i) (choice p f N i) → ∀ (z : E → H m) (a : E),
+    |width p * err p z (choice p f N i) a - probe τ N i a| ≤ 14)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.err_shift | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every16
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every16 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.err_shift"
+example : Every16.{u} := @LatinCalibration.err_shift.{u}
+#print axioms LatinCalibration.err_shift
+#print axioms Every16
+
+def Every17 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m : ℕ} [Nonempty E] (p : ℕ) [Fact p.Prime]
+    (z : E → H m) (g : E → ℝ → ℝ) (b : H m) (a : E),
+    Riemann (fun t => (1-2*t)*(cdf p z g b a t-t)) (cost p z g b a))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.cost_integral | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every17
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every17 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.cost_integral"
+example : Every17.{u} := @LatinCalibration.cost_integral.{u}
+#print axioms LatinCalibration.cost_integral
+#print axioms Every17
+
+def Every18 : Prop := (
+  ∀ {E : Type u} [Fintype E] {m : ℕ} [Nonempty E] (p : ℕ) [Fact p.Prime]
+    (z : E → H m) (g : E → ℝ → ℝ) (b : H m) (a c : E),
+    Riemann (fun t => cdf p z g b a t + cdf p z g b c t - 2*cdf p z g b a t*cdf p z g b c t)
+      (squareMean (p := p) (midDist z g a c b)))
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo t ← Lean.getConstInfo ``LatinCalibration.distance_integral | throwError "not theorem"
+  let [v] := t.levelParams | throwError "expected arbitrary level"
+  let p ← Lean.getConstInfo ``Every18
+  unless p.levelParams.length == 1 do throwError "expected one level"
+  let want := Lean.mkConst ``Every18 [.param v]
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq t.type want) do
+    throwError "polymorphic mismatch for LatinCalibration.distance_integral"
+example : Every18.{u} := @LatinCalibration.distance_integral.{u}
+#print axioms LatinCalibration.distance_integral
+#print axioms Every18

@@ -1,0 +1,1427 @@
+import Lean
+import PhysicalControl
+
+set_option warningAsError true
+-- literal-pair
+def LemmaPublicationGateExpected0 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ j l x y : ℕ, x < m → y < m →
+        (Finset.filter (fun p : ℕ × ℕ =>
+          (p.1 + j*p.2)%m = x ∧ (p.1 + l*p.2)%m = y)
+          (Finset.product (Finset.range m) (Finset.range m))).card =
+          let d := Nat.gcd m ((j:ℤ)-l).natAbs
+          if x%d = y%d then d else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.literal_pair
+    | throwError "LatinGrid.literal_pair must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinGrid.literal_pair does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinGrid.literal_pair
+#print axioms LatinGrid.literal_pair
+#print axioms LemmaPublicationGateExpected0
+-- pair-law
+def LemmaPublicationGateExpected1 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ j l x y : ZMod m,
+          (Finset.univ.filter (fun p : ZMod m × ZMod m =>
+            p.1 + j*p.2 = x ∧ p.1 + l*p.2 = y)).card =
+            let d := Nat.gcd (j-l).val m
+            if x.val%d = y.val%d then d else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.pair_law
+    | throwError "LatinGrid.pair_law must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinGrid.pair_law does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinGrid.pair_law
+#print axioms LatinGrid.pair_law
+#print axioms LemmaPublicationGateExpected1
+-- dev-bound
+def LemmaPublicationGateExpected2 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ {S : Finset (ZMod m)}, LatinGrid.TwoBands S →
+         ∀ {d r : ℕ}, d ∣ m → r < d →
+         |∑ x ∈ Finset.univ.filter (fun x : ZMod m => x.val%d = r),
+         ((if x ∈ S then (1:ℚ) else 0) - (S.card:ℚ)/m)| ≤ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.dev_bound
+    | throwError "LatinGrid.dev_bound must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinGrid.dev_bound does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinGrid.dev_bound
+#print axioms LatinGrid.dev_bound
+#print axioms LemmaPublicationGateExpected2
+-- dev-energy
+def LemmaPublicationGateExpected3 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ {S : Finset (ZMod m)}, LatinGrid.TwoBands S →
+          ∀ {d : ℕ}, d ∣ m →
+          (∑ r ∈ Finset.range d, (∑ x ∈ Finset.univ.filter
+           (fun x : ZMod m => x.val%d = r),
+            ((if x ∈ S then (1:ℚ) else 0) - (S.card:ℚ)/m))^2) ≤ d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.dev_energy
+    | throwError "LatinGrid.dev_energy must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinGrid.dev_energy does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinGrid.dev_energy
+#print axioms LatinGrid.dev_energy
+#print axioms LemmaPublicationGateExpected3
+-- lag-count
+def LemmaPublicationGateExpected4 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ j : ZMod m, ∀ {d : ℕ}, d ∣ m →
+          (Finset.univ.filter (fun l : ZMod m => Nat.gcd (j-l).val m = d)).card
+          = Nat.totient (m/d)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.lag_count
+    | throwError "LatinGrid.lag_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinGrid.lag_count does not have the independently specified proposition"
+example : LemmaPublicationGateExpected4 := @LatinGrid.lag_count
+#print axioms LatinGrid.lag_count
+#print axioms LemmaPublicationGateExpected4
+-- ratio-le
+def LemmaPublicationGateExpected5 : Prop := (
+  ∀ {m : ℕ} [NeZero m], (m:ℚ)/m.totient ≤ 2*(∑ d ∈ m.divisors, (1:ℚ)/d)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.ratio_le
+    | throwError "LatinGrid.ratio_le must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinGrid.ratio_le does not have the independently specified proposition"
+example : LemmaPublicationGateExpected5 := @LatinGrid.ratio_le
+#print axioms LatinGrid.ratio_le
+#print axioms LemmaPublicationGateExpected5
+-- mean-score
+def LemmaPublicationGateExpected6 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), ∀ {α : Type} [Fintype α] [Nonempty α] (V : α → ZMod m),
+        (∑ p : ZMod m × α, ∑ j, c j *
+         (if p.1 + j * V p.2 ∈ S j then (1:ℚ) else 0))/Fintype.card (ZMod m × α)
+         = ∑ j, c j * (((S j).card : ℚ) / m)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.mean_score
+    | throwError "LatinGrid.mean_score must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinGrid.mean_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected6 := @LatinGrid.mean_score
+#print axioms LatinGrid.mean_score
+#print axioms LemmaPublicationGateExpected6
+-- all-slopes
+def LemmaPublicationGateExpected7 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → (∑ p : ZMod m × ZMod m, (∑ i, c i * ((if p.1 + i*p.2 ∈ S i then (1:ℚ) else 0) - ((S i).card:ℚ)/m))^2)/(m:ℚ)^2 ≤ (∑ d ∈ m.divisors, (1:ℚ)/d) * ∑ i, c i ^ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.all_slopes
+    | throwError "LatinGrid.all_slopes must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinGrid.all_slopes does not have the independently specified proposition"
+example : LemmaPublicationGateExpected7 := @LatinGrid.all_slopes
+#print axioms LatinGrid.all_slopes
+#print axioms LemmaPublicationGateExpected7
+-- unrestricted
+def LemmaPublicationGateExpected8 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → let f : ZMod m × ZMod m → ℚ := fun p => (∑ i, c i * (if p.1 + i * (p.2 : ZMod m) ∈ S i then (1:ℚ) else 0)); let N := (Fintype.card (ZMod m × ZMod m) : ℚ); (∑ p, (f p - (∑ q, f q)/N)^2)/N ≤ (∑ d ∈ m.divisors, (d.totient:ℚ)/(d:ℚ)^2) * ∑ i, c i ^ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.unrestricted
+    | throwError "LatinGrid.unrestricted must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinGrid.unrestricted does not have the independently specified proposition"
+example : LemmaPublicationGateExpected8 := @LatinGrid.unrestricted
+#print axioms LatinGrid.unrestricted
+#print axioms LemmaPublicationGateExpected8
+-- condition
+def LemmaPublicationGateExpected9 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → let f : ZMod m × (ZMod m)ˣ → ℚ := fun p => (∑ i, c i * (if p.1 + i * (p.2 : ZMod m) ∈ S i then (1:ℚ) else 0)); let N := (Fintype.card (ZMod m × (ZMod m)ˣ) : ℚ); (∑ p, (f p - (∑ q, f q)/N)^2)/N ≤ (m:ℚ)/m.totient * ((∑ d ∈ m.divisors, (d.totient:ℚ)/(d:ℚ)^2) * ∑ i, c i ^ 2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.condition
+    | throwError "LatinGrid.condition must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected9)) do
+    throwError "LatinGrid.condition does not have the independently specified proposition"
+example : LemmaPublicationGateExpected9 := @LatinGrid.condition
+#print axioms LatinGrid.condition
+#print axioms LemmaPublicationGateExpected9
+-- unit-variance
+def LemmaPublicationGateExpected10 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ (S : ZMod m → Finset (ZMod m)) (c : ZMod m → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → let f : ZMod m × (ZMod m)ˣ → ℚ := fun p => (∑ i, c i * (if p.1 + i * (p.2 : ZMod m) ∈ S i then (1:ℚ) else 0)); let N := (Fintype.card (ZMod m × (ZMod m)ˣ) : ℚ); (∑ p, (f p - (∑ q, f q)/N)^2)/N ≤ 32 * ∑ i, c i ^ 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.unit_variance
+    | throwError "LatinGrid.unit_variance must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected10)) do
+    throwError "LatinGrid.unit_variance does not have the independently specified proposition"
+example : LemmaPublicationGateExpected10 := @LatinGrid.unit_variance
+#print axioms LatinGrid.unit_variance
+#print axioms LemmaPublicationGateExpected10
+-- two-grids
+def LemmaPublicationGateExpected11 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ {n : ℕ} [NeZero n] (S : ZMod m → Finset (ZMod m))
+          (T : ZMod n → Finset (ZMod n)) (c : ZMod m → ℚ) (b : ZMod n → ℚ), (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ m ∧ S i = (Finset.univ.filter (fun x : ZMod m => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod m => d ≤ x.val ∧ x.val < e))) → (∀ i, ∃ a b d e : ℕ, a ≤ b ∧ b ≤ d ∧ d ≤ e ∧ e ≤ n ∧ T i = (Finset.univ.filter (fun x : ZMod n => a ≤ x.val ∧ x.val < b)) ∪ (Finset.univ.filter (fun x : ZMod n => d ≤ x.val ∧ x.val < e))) → (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → (∑ d ∈ n.divisors, (1:ℚ)/d) ≤ 4 →
+          LatinGrid.variance (fun p : (ZMod m × (ZMod m)ˣ) × (ZMod n × (ZMod n)ˣ) =>
+            LatinGrid.unitScore S c p.1 + LatinGrid.unitScore T b p.2) ≤
+              32*((∑ j, c j ^ 2) + (∑ l, b l ^ 2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.two_grids
+    | throwError "LatinGrid.two_grids must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected11)) do
+    throwError "LatinGrid.two_grids does not have the independently specified proposition"
+example : LemmaPublicationGateExpected11 := @LatinGrid.two_grids
+#print axioms LatinGrid.two_grids
+#print axioms LemmaPublicationGateExpected11
+-- single
+def LemmaPublicationGateExpected12 : Prop := (
+  LatinGrid.countAt 1 7 5 0 0 = 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.single
+    | throwError "LatinGrid.single must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected12)) do
+    throwError "LatinGrid.single does not have the independently specified proposition"
+example : LemmaPublicationGateExpected12 := @LatinGrid.single
+#print axioms LatinGrid.single
+#print axioms LemmaPublicationGateExpected12
+-- repeated
+def LemmaPublicationGateExpected13 : Prop := (
+  LatinGrid.countAt 4 2 2 1 1 = 4 ∧ LatinGrid.countAt 4 2 2 1 3 = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.repeated
+    | throwError "LatinGrid.repeated must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected13)) do
+    throwError "LatinGrid.repeated does not have the independently specified proposition"
+example : LemmaPublicationGateExpected13 := @LatinGrid.repeated
+#print axioms LatinGrid.repeated
+#print axioms LemmaPublicationGateExpected13
+-- composite
+def LemmaPublicationGateExpected14 : Prop := (
+  LatinGrid.countAt 6 0 2 1 3 = 2 ∧ LatinGrid.countAt 6 0 2 1 4 = 0 ∧
+            LatinGrid.countAt 6 2 0 1 3 = 2 ∧ LatinGrid.countAt 6 0 1 1 4 = 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.composite
+    | throwError "LatinGrid.composite must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected14)) do
+    throwError "LatinGrid.composite does not have the independently specified proposition"
+example : LemmaPublicationGateExpected14 := @LatinGrid.composite
+#print axioms LatinGrid.composite
+#print axioms LemmaPublicationGateExpected14
+-- sign-flip
+def LemmaPublicationGateExpected15 : Prop := (
+  let U := (Finset.range 4).filter (fun v => v.Coprime 4);
+        LatinGrid.atFour (Finset.range 4) 0 = 1/16 ∧ LatinGrid.atFour U 0 = -1/16 ∧
+        LatinGrid.atFour (Finset.range 4) 2 = 1/16 ∧ LatinGrid.atFour U 2 = 3/16
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.sign_flip
+    | throwError "LatinGrid.sign_flip must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected15)) do
+    throwError "LatinGrid.sign_flip does not have the independently specified proposition"
+example : LemmaPublicationGateExpected15 := @LatinGrid.sign_flip
+#print axioms LatinGrid.sign_flip
+#print axioms LemmaPublicationGateExpected15
+-- good-split
+def LemmaPublicationGateExpected16 : Prop := (
+  ∀ k : ℕ, 2 ≤ k → ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ a+b=k ∧ (∑ d ∈ a.divisors, (1:ℚ)/d) ≤ 4 ∧ (∑ d ∈ b.divisors, (1:ℚ)/d) ≤ 4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.good_split
+    | throwError "LatinGrid.good_split must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected16)) do
+    throwError "LatinGrid.good_split does not have the independently specified proposition"
+example : LemmaPublicationGateExpected16 := @LatinGrid.good_split
+#print axioms LatinGrid.good_split
+#print axioms LemmaPublicationGateExpected16
+-- arc-sum
+def LemmaPublicationGateExpected17 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ u v : ZMod m, let d := Nat.gcd v.val m;
+          let t : ℚ := (u.val%d : ℕ)
+          (∑ j : ZMod m, ((u+j*v).val:ℚ) * ((m:ℚ) - (u+j*v).val)) =
+            (m:ℚ) * (((m:ℚ)^2-(d:ℚ)^2)/6+t*(d-t))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.arc_sum
+    | throwError "LatinGrid.arc_sum must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected17)) do
+    throwError "LatinGrid.arc_sum does not have the independently specified proposition"
+example : LemmaPublicationGateExpected17 := @LatinGrid.arc_sum
+#print axioms LatinGrid.arc_sum
+#print axioms LemmaPublicationGateExpected17
+-- folded-identity
+def LemmaPublicationGateExpected18 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ x y : ZMod m,
+         let F (z : ZMod m) : ℚ := 2 * ((min z.val (m-z.val) : ℕ) : ℚ)
+         let B (z : ZMod m) : ℚ := z.val * ((m:ℚ) - z.val)
+         (m:ℚ) * |F x - F y| = 2*B (x+y)+2*B (x-y)-B (x+x)-B (y+y)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.folded_identity
+    | throwError "LatinGrid.folded_identity must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected18)) do
+    throwError "LatinGrid.folded_identity does not have the independently specified proposition"
+example : LemmaPublicationGateExpected18 := @LatinGrid.folded_identity
+#print axioms LatinGrid.folded_identity
+#print axioms LemmaPublicationGateExpected18
+-- mean-cost
+def LemmaPublicationGateExpected19 : Prop := (
+  ∀ {m : ℕ} [NeZero m], (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → ∀ j : ZMod m,
+         (∑ v : (ZMod m)ˣ, ((Nat.gcd (j-(v:ZMod m)).val m):ℚ)^2) /
+           Fintype.card (ZMod m)ˣ ≤ 32*m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.mean_cost
+    | throwError "LatinGrid.mean_cost must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected19)) do
+    throwError "LatinGrid.mean_cost does not have the independently specified proposition"
+example : LemmaPublicationGateExpected19 := @LatinGrid.mean_cost
+#print axioms LatinGrid.mean_cost
+#print axioms LemmaPublicationGateExpected19
+-- tier-inj
+def LemmaPublicationGateExpected20 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ p : (ZMod m × (ZMod m)ˣ), Function.Injective (fun j : ZMod m =>
+           let r := (p.1+j*(p.2:ZMod m)).val
+           if 2*r < m then 2*r else 2*(m-r)-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.tier_inj
+    | throwError "LatinGrid.tier_inj must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected20)) do
+    throwError "LatinGrid.tier_inj does not have the independently specified proposition"
+example : LemmaPublicationGateExpected20 := @LatinGrid.tier_inj
+#print axioms LatinGrid.tier_inj
+#print axioms LemmaPublicationGateExpected20
+-- ideal-condition
+def LemmaPublicationGateExpected21 : Prop := (
+  ∀ {m : ℕ} [NeZero m], ∀ {n : ℕ}, (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → m ≤ n → ∀ p : (ZMod m × (ZMod m)ˣ), (∑ q : (ZMod m × (ZMod m)ˣ), |(n:ℚ)/m * (∑ j, |(LatinGrid.tier p j:ℚ) -
+          LatinGrid.tier q j|) - m * ((n:ℚ)+1)/3|) / Fintype.card (ZMod m × (ZMod m)ˣ) ≤ 24*n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.ideal_condition
+    | throwError "LatinGrid.ideal_condition must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected21)) do
+    throwError "LatinGrid.ideal_condition does not have the independently specified proposition"
+example : LemmaPublicationGateExpected21 := @LatinGrid.ideal_condition
+#print axioms LatinGrid.ideal_condition
+#print axioms LemmaPublicationGateExpected21
+-- sorted-val
+def LemmaPublicationGateExpected22 : Prop := (
+  ∀ {n : ℕ} (r : Fin n → ℕ) (x : Fin n),
+         ((LatinGrid.sorted r x).val:ℚ) = ∑ z, if r z < r x + (if z < x then 1 else 0)
+         then (1:ℚ) else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.sorted_val
+    | throwError "LatinGrid.sorted_val must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected22)) do
+    throwError "LatinGrid.sorted_val does not have the independently specified proposition"
+example : LemmaPublicationGateExpected22 := @LatinGrid.sorted_val
+#print axioms LatinGrid.sorted_val
+#print axioms LemmaPublicationGateExpected22
+-- indep-var
+def LemmaPublicationGateExpected23 : Prop := (
+  ∀ {α ι : Type} [Fintype α] [Nonempty α] [Fintype ι] [DecidableEq ι],
+         ∀ (s : Finset ι) (f : ι → α → ℚ),
+         let μ (i : ι) := (∑ u, f i u)/Fintype.card α
+         (∑ p : ι → α, (∑ i ∈ s, (f i (p i)-μ i))^2) / Fintype.card (ι → α) =
+         ∑ i ∈ s, (∑ u, (f i u-μ i)^2)/Fintype.card α
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.indep_var
+    | throwError "LatinGrid.indep_var must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected23)) do
+    throwError "LatinGrid.indep_var does not have the independently specified proposition"
+example : LemmaPublicationGateExpected23 := @LatinGrid.indep_var
+#print axioms LatinGrid.indep_var
+#print axioms LemmaPublicationGateExpected23
+-- stack-position
+def LemmaPublicationGateExpected24 : Prop := (
+  ∀ {a b k n : ℕ} (e : (Fin k ≃ (ZMod a ⊕ ZMod b))) (z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) (i : Fin k) (x : Fin n),
+         let W (d : ℕ) (v : ZMod d) := if 2*v.val < d then 2*v.val else 2*(d-v.val)-1
+         let R (y : Fin n) := Sum.elim
+          (fun j => W a ((z.1 y).1 + j*((z.1 y).2:ZMod a)))
+          (fun j => W b ((z.2 y).1 + j*((z.2 y).2:ZMod b))) (e i)
+         ((LatinGrid.stack e z i x).val:ℚ) =
+          ∑ y, if R y < R x + (if y < x then 1 else 0) then (1:ℚ) else 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.stack_position
+    | throwError "LatinGrid.stack_position must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected24)) do
+    throwError "LatinGrid.stack_position does not have the independently specified proposition"
+example : LemmaPublicationGateExpected24 := @LatinGrid.stack_position
+#print axioms LatinGrid.stack_position
+#print axioms LemmaPublicationGateExpected24
+-- group-cost
+def LemmaPublicationGateExpected25 : Prop := (
+  ∀ {m n : ℕ} [NeZero m] {x y : Fin n}, x ≠ y → (∑ d ∈ m.divisors, (1:ℚ)/d) ≤ 4 → m ≤ n → (∑ g : Fin n → (ZMod m × (ZMod m)ˣ), |(∑ j : ZMod m,
+          |((LatinGrid.placed g j x).val:ℚ) - (LatinGrid.placed g j y).val|) -
+          m*((n:ℚ)+1)/3|) / Fintype.card (Fin n → (ZMod m × (ZMod m)ˣ)) ≤ 32*n+10*m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.group_cost
+    | throwError "LatinGrid.group_cost must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected25)) do
+    throwError "LatinGrid.group_cost does not have the independently specified proposition"
+example : LemmaPublicationGateExpected25 := @LatinGrid.group_cost
+#print axioms LatinGrid.group_cost
+#print axioms LemmaPublicationGateExpected25
+-- expected-raw
+def LemmaPublicationGateExpected26 : Prop := (
+  ∀ k n : ℕ, 2 ≤ k → k ≤ n → ∃ a b : ℕ, ∃ _ : NeZero a, ∃ _ : NeZero b, a+b=k ∧ (∑ d ∈ a.divisors, (1:ℚ)/d) ≤ 4 ∧ (∑ d ∈ b.divisors, (1:ℚ)/d) ≤ 4 ∧ ∃ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), let P := LatinGrid.stack e z; (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ 38*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.expected_raw
+    | throwError "LatinGrid.expected_raw must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected26)) do
+    throwError "LatinGrid.expected_raw does not have the independently specified proposition"
+example : LemmaPublicationGateExpected26 := @LatinGrid.expected_raw
+#print axioms LatinGrid.expected_raw
+#print axioms LemmaPublicationGateExpected26
+-- some-raw
+def LemmaPublicationGateExpected27 : Prop := (
+  ∀ k n : ℕ, 2 ≤ k → k ≤ n → ∃ P : Fin k → Equiv.Perm (Fin n), (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ 38*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.some_raw
+    | throwError "LatinGrid.some_raw must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected27)) do
+    throwError "LatinGrid.some_raw does not have the independently specified proposition"
+example : LemmaPublicationGateExpected27 := @LatinGrid.some_raw
+#print axioms LatinGrid.some_raw
+#print axioms LemmaPublicationGateExpected27
+-- raw-repeats
+def LemmaPublicationGateExpected28 : Prop := (
+  ∀ (e : Fin 2 ≃ (ZMod 1 ⊕ ZMod 1))
+          (z : (Fin 10 → (ZMod 1 × (ZMod 1)ˣ)) × (Fin 10 → (ZMod 1 × (ZMod 1)ˣ)))
+          (x : Fin 10), LatinGrid.stack e z 0 x = LatinGrid.stack e z 1 x
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.raw_repeats
+    | throwError "LatinGrid.raw_repeats must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected28)) do
+    throwError "LatinGrid.raw_repeats does not have the independently specified proposition"
+example : LemmaPublicationGateExpected28 := @LatinGrid.raw_repeats
+#print axioms LatinGrid.raw_repeats
+#print axioms LemmaPublicationGateExpected28
+-- six-path
+def LemmaPublicationGateExpected29 : Prop := (
+  List.map (fun j : ZMod 6 => LatinGrid.will (j*1)) [0,1,2,3,4,5] =
+            [0,2,4,5,3,1] ∧
+          List.map (fun j : ZMod 6 => LatinGrid.will (j*2)) [0,1,2,3,4,5] =
+            [0,4,3,0,4,3]
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.six_path
+    | throwError "LatinGrid.six_path must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected29)) do
+    throwError "LatinGrid.six_path does not have the independently specified proposition"
+example : LemmaPublicationGateExpected29 := @LatinGrid.six_path
+#print axioms LatinGrid.six_path
+#print axioms LemmaPublicationGateExpected29
+-- tie-count
+def LemmaPublicationGateExpected30 : Prop := (
+  (LatinGrid.sorted (fun _ : Fin 2 => 0) 0).val = 0 ∧
+          (LatinGrid.sorted (fun _ : Fin 2 => 0) 1).val = 1 ∧
+          (Finset.univ.filter (fun _ : Fin 2 => (0:ℕ) < 0)).card = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.tie_count
+    | throwError "LatinGrid.tie_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected30)) do
+    throwError "LatinGrid.tie_count does not have the independently specified proposition"
+example : LemmaPublicationGateExpected30 := @LatinGrid.tie_count
+#print axioms LatinGrid.tie_count
+#print axioms LemmaPublicationGateExpected30
+-- spare
+def LemmaPublicationGateExpected31 : Prop := (
+  ∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)), 4*k+2 ≤ n →
+          ∀ (i : Fin k) (x : Fin n), ∃ y : Fin n, |((P i y).val:ℚ) - (P i x).val| ≤ 2*k ∧
+           (∀ j, P i y ≠ P j x) ∧ (∀ j, P i x ≠ P j y)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.spare
+    | throwError "LatinGrid.spare must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected31)) do
+    throwError "LatinGrid.spare does not have the independently specified proposition"
+example : LemmaPublicationGateExpected31 := @LatinGrid.spare
+#print axioms LatinGrid.spare
+#print axioms LemmaPublicationGateExpected31
+-- repair
+def LemmaPublicationGateExpected32 : Prop := (
+  ∀ {k n : ℕ}, 4*k+2 ≤ n → ∀ (B : Finset (Fin k × Fin n))
+          (P : Fin k → Equiv.Perm (Fin n)),
+          (∀ i j x, i ≠ j → P i x = P j x → (i,x) ∈ B ∨ (j,x) ∈ B) →
+           ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((L.pos i x).val:ℚ) - (L.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) + 4*k*n*(B.card:ℚ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.repair
+    | throwError "LatinGrid.repair must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected32)) do
+    throwError "LatinGrid.repair does not have the independently specified proposition"
+example : LemmaPublicationGateExpected32 := @LatinGrid.repair
+#print axioms LatinGrid.repair
+#print axioms LemmaPublicationGateExpected32
+-- step-twice
+def LemmaPublicationGateExpected33 : Prop := (
+  ∀ {k n : ℕ} (a : Fin k × Bool), ∀ p : Fin n,
+         LatinGrid.step a (LatinGrid.step a p) = p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.step_twice
+    | throwError "LatinGrid.step_twice must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected33)) do
+    throwError "LatinGrid.step_twice does not have the independently specified proposition"
+example : LemmaPublicationGateExpected33 := @LatinGrid.step_twice
+#print axioms LatinGrid.step_twice
+#print axioms LemmaPublicationGateExpected33
+-- step-inj
+def LemmaPublicationGateExpected34 : Prop := (
+  ∀ {k n : ℕ} {p : Fin n}, (k ≤ p.val ∧ p.val+k < n) →
+          Function.Injective (fun a : Fin k × Bool => LatinGrid.step a p)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.step_inj
+    | throwError "LatinGrid.step_inj must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected34)) do
+    throwError "LatinGrid.step_inj does not have the independently specified proposition"
+example : LemmaPublicationGateExpected34 := @LatinGrid.step_inj
+#print axioms LatinGrid.step_inj
+#print axioms LemmaPublicationGateExpected34
+-- gap-far
+def LemmaPublicationGateExpected35 : Prop := (
+  ∀ {k n : ℕ} {p q : Fin n},
+         (k ≤ p.val ∧ p.val+k < n) → (k ≤ q.val ∧ q.val+k < n) →
+         p.val+2*k ≤ q.val →
+         (∑ a : Fin k × Bool,
+           (|((LatinGrid.step a p).val:ℚ) - (LatinGrid.step a q).val| -
+             |(p.val:ℚ) - q.val|))/Fintype.card (Fin k × Bool) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.gap_far
+    | throwError "LatinGrid.gap_far must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected35)) do
+    throwError "LatinGrid.gap_far does not have the independently specified proposition"
+example : LemmaPublicationGateExpected35 := @LatinGrid.gap_far
+#print axioms LatinGrid.gap_far
+#print axioms LemmaPublicationGateExpected35
+-- shake-raw
+def LemmaPublicationGateExpected36 : Prop := (
+  ∀ {k n : ℕ} [NeZero k] (P : (Fin k → Equiv.Perm (Fin n))), k^3 ≤ n^2 → (∑ ω : (Fin k → Fin k × Bool), let Q := LatinGrid.shaken P ω; (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((Q i x).val:ℚ) - (Q i y).val|) - k*((n:ℚ)+1)/3| else 0)) / (Fintype.card (Fin k → Fin k × Bool) : ℚ) ≤ (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) + 10*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.shake_raw
+    | throwError "LatinGrid.shake_raw must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected36)) do
+    throwError "LatinGrid.shake_raw does not have the independently specified proposition"
+example : LemmaPublicationGateExpected36 := @LatinGrid.shake_raw
+#print axioms LatinGrid.shake_raw
+#print axioms LemmaPublicationGateExpected36
+-- marks-cover
+def LemmaPublicationGateExpected37 : Prop := (
+  ∀ {k n : ℕ} (P : (Fin k → Equiv.Perm (Fin n))) (T : Fin k → Fin n → ℚ) (ω : (Fin k → Fin k × Bool)),
+         ∀ i j x, i ≠ j → LatinGrid.step (ω i) (P i x) = LatinGrid.step (ω j) (P j x) →
+          (i,x) ∈ LatinGrid.marks P T ω ∨ (j,x) ∈ LatinGrid.marks P T ω
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.marks_cover
+    | throwError "LatinGrid.marks_cover must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected37)) do
+    throwError "LatinGrid.marks_cover does not have the independently specified proposition"
+example : LemmaPublicationGateExpected37 := @LatinGrid.marks_cover
+#print axioms LatinGrid.marks_cover
+#print axioms LemmaPublicationGateExpected37
+-- one-site
+def LemmaPublicationGateExpected38 : Prop := (
+  ∀ {k n : ℕ} {p : Fin n}, (k ≤ p.val ∧ p.val+k < n) →
+          ∀ q : Fin n, (∑ a : Fin k × Bool, if q = LatinGrid.step a p then (1:ℚ) else 0) /
+          Fintype.card (Fin k × Bool) ≤ 1/(2*k)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.one_site
+    | throwError "LatinGrid.one_site must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected38)) do
+    throwError "LatinGrid.one_site does not have the independently specified proposition"
+example : LemmaPublicationGateExpected38 := @LatinGrid.one_site
+#print axioms LatinGrid.one_site
+#print axioms LemmaPublicationGateExpected38
+-- collision
+def LemmaPublicationGateExpected39 : Prop := (
+  ∀ {k n : ℕ} [NeZero k] (P : (Fin k → Equiv.Perm (Fin n))) {i j : Fin k} {x : Fin n},
+          j ≠ i → (k ≤ (P i x).val ∧ (P i x).val+k < n) → (∑ ω : (Fin k → Fin k × Bool),
+            if LatinGrid.step (ω j) (P j x) = LatinGrid.step (ω i) (P i x)
+            then (1:ℚ) else 0) / (Fintype.card (Fin k → Fin k × Bool) : ℚ) ≤ 1/(2*k)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.collision
+    | throwError "LatinGrid.collision must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected39)) do
+    throwError "LatinGrid.collision does not have the independently specified proposition"
+example : LemmaPublicationGateExpected39 := @LatinGrid.collision
+#print axioms LatinGrid.collision
+#print axioms LemmaPublicationGateExpected39
+-- rank-expected
+def LemmaPublicationGateExpected40 : Prop := (
+  ∀ {k m n : ℕ} [NeZero m] (x : Fin n) (j : ZMod m), 0 < k →
+          (∑ g : (Fin n → ZMod m × (ZMod m)ˣ), |((LatinGrid.placed g j x).val:ℚ) - n/(m:ℚ)*LatinGrid.tier (g x) j|) /
+          Fintype.card (Fin n → ZMod m × (ZMod m)ˣ) ≤ 1+n/(m:ℚ)+(n+(k:ℚ)^2)/(2*k)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.rank_expected
+    | throwError "LatinGrid.rank_expected must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected40)) do
+    throwError "LatinGrid.rank_expected does not have the independently specified proposition"
+example : LemmaPublicationGateExpected40 := @LatinGrid.rank_expected
+#print axioms LatinGrid.rank_expected
+#print axioms LemmaPublicationGateExpected40
+-- grid-spaced
+def LemmaPublicationGateExpected41 : Prop := (
+  ∀ {a b k n : ℕ} [NeZero a] [NeZero b], a+b=k → 0 < n → ∀ (e : (Fin k ≃ (ZMod a ⊕ ZMod b))) (z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) (x : Fin n) (r R : ℚ), 0 ≤ R →
+          ((Finset.univ.filter (fun i : Fin k => |LatinGrid.grid e z i x - r| ≤ R)).card:ℚ)
+           ≤ 2+2*R*k/n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.grid_spaced
+    | throwError "LatinGrid.grid_spaced must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected41)) do
+    throwError "LatinGrid.grid_spaced does not have the independently specified proposition"
+example : LemmaPublicationGateExpected41 := @LatinGrid.grid_spaced
+#print axioms LatinGrid.grid_spaced
+#print axioms LemmaPublicationGateExpected41
+-- mean-grid-mass
+def LemmaPublicationGateExpected42 : Prop := (
+  ∀ {k n a b : ℕ} [NeZero a] [NeZero b], 0 < k → 2*k ≤ n → a+b=k → ∀ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), (∑ i, ∑ x, |((LatinGrid.stack e z i x).val:ℚ) - LatinGrid.grid e z i x|)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ (n:ℚ)*(3*(n:ℚ)+(k:ℚ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.mean_grid_mass
+    | throwError "LatinGrid.mean_grid_mass must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected42)) do
+    throwError "LatinGrid.mean_grid_mass does not have the independently specified proposition"
+example : LemmaPublicationGateExpected42 := @LatinGrid.mean_grid_mass
+#print axioms LatinGrid.mean_grid_mass
+#print axioms LemmaPublicationGateExpected42
+-- grid-marks
+def LemmaPublicationGateExpected43 : Prop := (
+  ∀ {k n a b : ℕ} [NeZero a] [NeZero b] [NeZero k], 2*k ≤ n → a+b=k → ∀ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), (∑ ω : (Fin k → Fin k × Bool), ((LatinGrid.marks (LatinGrid.stack e z) (LatinGrid.grid e z) ω).card:ℚ))/(Fintype.card (Fin k → Fin k × Bool) : ℚ)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ 6*(k:ℚ)^2+7*n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.grid_marks
+    | throwError "LatinGrid.grid_marks must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected43)) do
+    throwError "LatinGrid.grid_marks does not have the independently specified proposition"
+example : LemmaPublicationGateExpected43 := @LatinGrid.grid_marks
+#print axioms LatinGrid.grid_marks
+#print axioms LemmaPublicationGateExpected43
+-- expected-price
+def LemmaPublicationGateExpected44 : Prop := (
+  ∀ {a b k n : ℕ} [NeZero a] [NeZero b] [NeZero k],
+           a+b=k → 4*k+2 ≤ n → k^3 ≤ n^2 → (∑ d ∈ a.divisors, (1:ℚ)/d) ≤ 4 → (∑ d ∈ b.divisors, (1:ℚ)/d) ≤ 4 → ∀ e : (Fin k ≃ (ZMod a ⊕ ZMod b)), (∑ z : (Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ)), (∑ ω : (Fin k → Fin k × Bool), let P := LatinGrid.shaken (LatinGrid.stack e z) ω; (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0) + 4*k*n*((LatinGrid.marks (LatinGrid.stack e z) (LatinGrid.grid e z) ω).card:ℚ))/(Fintype.card (Fin k → Fin k × Bool) : ℚ)) / Fintype.card ((Fin n → (ZMod a × (ZMod a)ˣ)) × (Fin n → (ZMod b × (ZMod b)ˣ))) ≤ 79*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.expected_price
+    | throwError "LatinGrid.expected_price must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected44)) do
+    throwError "LatinGrid.expected_price does not have the independently specified proposition"
+example : LemmaPublicationGateExpected44 := @LatinGrid.expected_price
+#print axioms LatinGrid.expected_price
+#print axioms LemmaPublicationGateExpected44
+-- centers
+def LemmaPublicationGateExpected45 : Prop := (
+  ∀ k n : ℕ, 2 ≤ k → 4*k+2 ≤ n → k^3 ≤ n^2 → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((L.pos i x).val:ℚ) - (L.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ 79*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.centers
+    | throwError "LatinGrid.centers must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected45)) do
+    throwError "LatinGrid.centers does not have the independently specified proposition"
+example : LemmaPublicationGateExpected45 := @LatinGrid.centers
+#print axioms LatinGrid.centers
+#print axioms LemmaPublicationGateExpected45
+-- latin-entries
+def LemmaPublicationGateExpected46 : Prop := (
+  ∀ k n : ℕ, 2 ≤ k → 4*k+2 ≤ n → k^3 ≤ n^2 → ∃ L : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => L i j)) ∧ (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |(((L i).symm x).val:ℚ) - ((L i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ 79*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.latin_entries
+    | throwError "LatinGrid.latin_entries must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected46)) do
+    throwError "LatinGrid.latin_entries does not have the independently specified proposition"
+example : LemmaPublicationGateExpected46 := @LatinGrid.latin_entries
+#print axioms LatinGrid.latin_entries
+#print axioms LemmaPublicationGateExpected46
+-- new-clash
+def LemmaPublicationGateExpected47 : Prop := (
+  LatinGrid.opening false 0 0 = LatinGrid.opening false 1 0 ∧
+          (∀ j, LatinGrid.traded false 1 0 j ≠ LatinGrid.traded false 1 1 j) ∧
+          LatinGrid.traded false 1 1 0 = LatinGrid.traded false 1 2 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.new_clash
+    | throwError "LatinGrid.new_clash must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected47)) do
+    throwError "LatinGrid.new_clash does not have the independently specified proposition"
+example : LemmaPublicationGateExpected47 := @LatinGrid.new_clash
+#print axioms LatinGrid.new_clash
+#print axioms LemmaPublicationGateExpected47
+-- all-rows-clear
+def LemmaPublicationGateExpected48 : Prop := (
+  (∀ j i l, LatinGrid.traded false 0 i j = LatinGrid.traded false 0 l j → i = l) ∧
+          (∀ j i l, LatinGrid.traded true 1 i j = LatinGrid.traded true 1 l j → i = l)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.all_rows_clear
+    | throwError "LatinGrid.all_rows_clear must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected48)) do
+    throwError "LatinGrid.all_rows_clear does not have the independently specified proposition"
+example : LemmaPublicationGateExpected48 := @LatinGrid.all_rows_clear
+#print axioms LatinGrid.all_rows_clear
+#print axioms LemmaPublicationGateExpected48
+-- edge-clash
+def LemmaPublicationGateExpected49 : Prop := (
+  LatinGrid.coincident 0 = 12 ∧ LatinGrid.coincident 3 = 6 ∧
+          (∑ a : Fin 3 × Bool, (LatinGrid.step a (3 : Fin 14)).val) = 18 ∧
+          (∑ a : Fin 3 × Bool, (LatinGrid.step a (0 : Fin 14)).val) = 6
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.edge_clash
+    | throwError "LatinGrid.edge_clash must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected49)) do
+    throwError "LatinGrid.edge_clash does not have the independently specified proposition"
+example : LemmaPublicationGateExpected49 := @LatinGrid.edge_clash
+#print axioms LatinGrid.edge_clash
+#print axioms LemmaPublicationGateExpected49
+-- three-cast
+def LemmaPublicationGateExpected50 : Prop := (
+  ∀ {k n : ℕ} (P : (Fin k → Equiv.Perm (Fin n))), let D (x y : ℕ) := (x-y)+(y-x)
+          ((∑ x, ∑ y, if x < y then
+           D (3 * ∑ i, D (P i x).val (P i y).val) (k*(n+1)) else 0 : ℕ) : ℚ) = 3 * (∑ x, ∑ y, if x < y then
+              |(∑ i : Fin k, |((P i x).val:ℚ) - (P i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.three_cast
+    | throwError "LatinGrid.three_cast must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected50)) do
+    throwError "LatinGrid.three_cast does not have the independently specified proposition"
+example : LemmaPublicationGateExpected50 := @LatinGrid.three_cast
+#print axioms LatinGrid.three_cast
+#print axioms LemmaPublicationGateExpected50
+-- display-score
+def LemmaPublicationGateExpected51 : Prop := (
+  3 * LatinRectangle.imbalance LatinGrid.exampleTable = 504 ∧
+          3 * LatinGrid.raw LatinGrid.displayed = 480
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.display_score
+    | throwError "LatinGrid.display_score must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected51)) do
+    throwError "LatinGrid.display_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected51 := @LatinGrid.display_score
+#print axioms LatinGrid.display_score
+#print axioms LemmaPublicationGateExpected51
+-- locate-read
+def LemmaPublicationGateExpected52 : Prop := (
+  (∀ i j, LatinGrid.locate i (LatinGrid.textRow i j) = j) ∧
+          (∀ i x, LatinGrid.textRow i (LatinGrid.locate i x) = x) ∧
+          (∀ j i l, LatinGrid.textRow i j = LatinGrid.textRow l j → i = l) ∧
+          (∀ x i l, LatinGrid.locate i x = LatinGrid.locate l x → i = l)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.locate_read
+    | throwError "LatinGrid.locate_read must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected52)) do
+    throwError "LatinGrid.locate_read does not have the independently specified proposition"
+example : LemmaPublicationGateExpected52 := @LatinGrid.locate_read
+#print axioms LatinGrid.locate_read
+#print axioms LemmaPublicationGateExpected52
+-- original-rows
+def LemmaPublicationGateExpected53 : Prop := (
+  ∀ a i p q, LatinGrid.opening a i p = LatinGrid.opening a i q → p = q
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.original_rows
+    | throwError "LatinGrid.original_rows must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected53)) do
+    throwError "LatinGrid.original_rows does not have the independently specified proposition"
+example : LemmaPublicationGateExpected53 := @LatinGrid.original_rows
+#print axioms LatinGrid.original_rows
+#print axioms LemmaPublicationGateExpected53
+-- broad-centers
+def LemmaPublicationGateExpected54 : Prop := (
+  ∀ k n q : ℕ, 2 ≤ k → 2 ≤ q → q*k ≤ (q-1)*(n-1) → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 2^46*(q:ℚ)^4*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.broad_centers
+    | throwError "LatinGrid.broad_centers must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected54)) do
+    throwError "LatinGrid.broad_centers does not have the independently specified proposition"
+example : LemmaPublicationGateExpected54 := @LatinGrid.broad_centers
+#print axioms LatinGrid.broad_centers
+#print axioms LemmaPublicationGateExpected54
+-- broad-entries
+def LemmaPublicationGateExpected55 : Prop := (
+  ∀ k n q : ℕ, 2 ≤ k → 2 ≤ q → q*k ≤ (q-1)*(n-1) → ∃ A : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => A i j)) ∧ (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |(((A i).symm x).val:ℚ) - (((A i).symm y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 2^46*(q:ℚ)^4*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.broad_entries
+    | throwError "LatinGrid.broad_entries must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected55)) do
+    throwError "LatinGrid.broad_entries does not have the independently specified proposition"
+example : LemmaPublicationGateExpected55 := @LatinGrid.broad_entries
+#print axioms LatinGrid.broad_entries
+#print axioms LemmaPublicationGateExpected55
+-- half-height
+def LemmaPublicationGateExpected56 : Prop := (
+  ∀ k : ℕ, 2 ≤ k → ∃ L : LatinRectangle.Rectangle k (2*k+1), (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*(((2*k+1:ℕ):ℚ)+1)/3| else 0) ≤ 2^50*((2*k+1:ℕ):ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.half_height
+    | throwError "LatinGrid.half_height must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected56)) do
+    throwError "LatinGrid.half_height does not have the independently specified proposition"
+example : LemmaPublicationGateExpected56 := @LatinGrid.half_height
+#print axioms LatinGrid.half_height
+#print axioms LemmaPublicationGateExpected56
+-- scale-choice
+def LemmaPublicationGateExpected57 : Prop := (
+  ∀ {n : ℕ}, 0 < n → ∃ s : ℕ, 0 < s ∧ n ≤ s^2 ∧ s^2 ≤ 4*n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.scale_choice
+    | throwError "LatinGrid.scale_choice must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected57)) do
+    throwError "LatinGrid.scale_choice does not have the independently specified proposition"
+example : LemmaPublicationGateExpected57 := @LatinGrid.scale_choice
+#print axioms LatinGrid.scale_choice
+#print axioms LemmaPublicationGateExpected57
+-- basic-bound
+def LemmaPublicationGateExpected58 : Prop := (
+  ∀ {k n : ℕ}, k < n → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ (n:ℚ)^4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.basic_bound
+    | throwError "LatinGrid.basic_bound must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected58)) do
+    throwError "LatinGrid.basic_bound does not have the independently specified proposition"
+example : LemmaPublicationGateExpected58 := @LatinGrid.basic_bound
+#print axioms LatinGrid.basic_bound
+#print axioms LemmaPublicationGateExpected58
+-- sparse-rows
+def LemmaPublicationGateExpected59 : Prop := (
+  ∀ {k n s : ℕ}, 0 < s → n ≤ s^2 → 2 ≤ k → k < n → ∃ P : (Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (l r : ℕ), l ≤ r → r ≤ n →
+          (∑ i, if l ≤ (P i x).val ∧ (P i x).val < r then (1:ℚ) else 0) ≤
+           k/((n:ℚ)-1)*((r:ℚ)-l) + 1300*s) ∧ (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((P i x).val:ℚ) - ((P i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 76*(n:ℚ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.sparse_rows
+    | throwError "LatinGrid.sparse_rows must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected59)) do
+    throwError "LatinGrid.sparse_rows does not have the independently specified proposition"
+example : LemmaPublicationGateExpected59 := @LatinGrid.sparse_rows
+#print axioms LatinGrid.sparse_rows
+#print axioms LemmaPublicationGateExpected59
+-- large-layout
+def LemmaPublicationGateExpected60 : Prop := (
+  ∀ {k n q s : ℕ}, 0 < s → n ≤ s^2 → 2 ≤ q → 2 ≤ k →
+          q*k ≤ (q-1)*(n-1) → 4*(262144*q^2*s : ℕ) ≤ n → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ 76*(n:ℚ)^3 + 166*(n:ℚ)^2*((262144*q^2*s : ℕ):ℚ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.large_layout
+    | throwError "LatinGrid.large_layout must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected60)) do
+    throwError "LatinGrid.large_layout does not have the independently specified proposition"
+example : LemmaPublicationGateExpected60 := @LatinGrid.large_layout
+#print axioms LatinGrid.large_layout
+#print axioms LemmaPublicationGateExpected60
+-- margin
+def LemmaPublicationGateExpected61 : Prop := (
+  ∀ {n k s q ℓ : ℕ}, 2 ≤ q → 2 ≤ k → q*k ≤ (q-1)*(n-1) → (262144*q^2*s : ℕ) ≤ ℓ → (k/((n:ℚ)-1))*ℓ + 3900*s + 131072*q*(s:ℚ) ≤ ℓ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.margin
+    | throwError "LatinGrid.margin must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected61)) do
+    throwError "LatinGrid.margin does not have the independently specified proposition"
+example : LemmaPublicationGateExpected61 := @LatinGrid.margin
+#print axioms LatinGrid.margin
+#print axioms LemmaPublicationGateExpected61
+-- loc-mean
+def LemmaPublicationGateExpected62 : Prop := (
+  ∀ {n m : ℕ} [NeZero m] (x : Fin n) (p : (ZMod m × (ZMod m)ˣ)) (j : ZMod m), (∑ g : (Fin n → (ZMod m × (ZMod m)ˣ)), ((LatinGrid.placed (Function.update g x p) j x).val:ℚ)) / Fintype.card (Fin n → (ZMod m × (ZMod m)ˣ)) = (((n:ℚ)-1)*LatinGrid.tier p j +
+              ∑ z ∈ Finset.univ.erase x, ((if z < x then 1 else 0 : ℕ):ℚ)) / m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.loc_mean
+    | throwError "LatinGrid.loc_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected62)) do
+    throwError "LatinGrid.loc_mean does not have the independently specified proposition"
+example : LemmaPublicationGateExpected62 := @LatinGrid.loc_mean
+#print axioms LatinGrid.loc_mean
+#print axioms LemmaPublicationGateExpected62
+-- symm-power-moment
+def LemmaPublicationGateExpected63 : Prop := (
+  ∀ {α : Type} [Fintype α] [Nonempty α] {s : ℕ},
+          0 < s → ∀ f : α → ℕ, (∀ u, f u ≤ s) →
+          (∑ x, (∑ y, (1+1/(s:ℚ))^(f x) / (1+1/(s:ℚ))^(f y)) / Fintype.card α) /
+            Fintype.card α ≤
+          1 + 9*((∑ x, ((f x:ℚ)-(∑ y, (f y:ℚ))/Fintype.card α)^2)/Fintype.card α)/(s:ℚ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.symm_power_moment
+    | throwError "LatinGrid.symm_power_moment must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected63)) do
+    throwError "LatinGrid.symm_power_moment does not have the independently specified proposition"
+example : LemmaPublicationGateExpected63 := @LatinGrid.symm_power_moment
+#print axioms LatinGrid.symm_power_moment
+#print axioms LemmaPublicationGateExpected63
+-- overload
+def LemmaPublicationGateExpected64 : Prop := (
+  ∀ {ι α : Type} [Fintype ι] [DecidableEq ι] [Fintype α] [Nonempty α]
+          {q s ℓ : ℕ}, 2 ≤ q → 0 < s → ℓ ≤ 2*(262144*q^2*s : ℕ) → ∀ f : ι → α → ℕ,
+          (∀ i u, f i u ≤ 1) →
+          (∑ i, (∑ u, (f i u:ℚ))/Fintype.card α) + 131072*q*(s:ℚ) ≤ ℓ →
+          LatinGrid.odds (fun g : ι → α => ℓ < ∑ i, f i (g i)) ≤ 1/(2:ℚ)^(12*s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.overload
+    | throwError "LatinGrid.overload must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected64)) do
+    throwError "LatinGrid.overload does not have the independently specified proposition"
+example : LemmaPublicationGateExpected64 := @LatinGrid.overload
+#print axioms LatinGrid.overload
+#print axioms LemmaPublicationGateExpected64
+-- colorbin
+def LemmaPublicationGateExpected65 : Prop := (
+  ∀ {k n w : ℕ}, k < n → ∀ S : Fin k → Finset (Fin n),
+          (∀ i, (S i).card = w) → (∀ x, (Finset.univ.filter (fun i => x ∈ S i)).card ≤ w) →
+          ∃ e : (i : Fin k) → (Fin w ≃ ↥(S i)), ∀ j, Function.Injective (fun i => (e i j).val)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.colorBin
+    | throwError "LatinGrid.colorBin must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected65)) do
+    throwError "LatinGrid.colorBin does not have the independently specified proposition"
+example : LemmaPublicationGateExpected65 := @LatinGrid.colorBin
+#print axioms LatinGrid.colorBin
+#print axioms LemmaPublicationGateExpected65
+-- realize-bins
+def LemmaPublicationGateExpected66 : Prop := (
+  ∀ {k n b : ℕ}, k < n → ∀ (bin : Fin n → Fin b) (D : Fin k → Fin n → Fin b),
+          (∀ i d, (Finset.univ.filter (fun x => D i x = d)).card = (Finset.univ.filter (fun p => bin p = d)).card) →
+          (∀ d x, (Finset.univ.filter (fun i => D i x = d)).card ≤ (Finset.univ.filter (fun p => bin p = d)).card) →
+          ∃ R : LatinRectangle.Rectangle k n, ∀ i x, bin (R.pos i x) = D i x
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.realize_bins
+    | throwError "LatinGrid.realize_bins must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected66)) do
+    throwError "LatinGrid.realize_bins does not have the independently specified proposition"
+example : LemmaPublicationGateExpected66 := @LatinGrid.realize_bins
+#print axioms LatinGrid.realize_bins
+#print axioms LemmaPublicationGateExpected66
+-- strip-shift-mean
+def LemmaPublicationGateExpected67 : Prop := (
+  ∀ {n w : ℕ} (g : LatinGrid.Strip n w) (p : Fin n),
+          (3*w ≤ p.val ∧ p.val+3*w < n) →
+          (∑ u : Fin (2*w), (g.center (g.land u p) - p.val))/Fintype.card (Fin (2*w)) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.Strip.shift_mean
+    | throwError "LatinGrid.Strip.shift_mean must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected67)) do
+    throwError "LatinGrid.Strip.shift_mean does not have the independently specified proposition"
+example : LemmaPublicationGateExpected67 := @LatinGrid.Strip.shift_mean
+#print axioms LatinGrid.Strip.shift_mean
+#print axioms LemmaPublicationGateExpected67
+-- strip-capacity-risk
+def LemmaPublicationGateExpected68 : Prop := (
+  ∀ {q k n s : ℕ} (b : LatinGrid.Strip n (262144*q^2*s : ℕ)) (P : (Fin k → Equiv.Perm (Fin n))), (∀ (x : Fin n) (l r : ℕ), l ≤ r → r ≤ n →
+          (∑ i, if l ≤ (P i x).val ∧ (P i x).val < r then (1:ℚ) else 0) ≤
+           k/((n:ℚ)-1)*((r:ℚ)-l) + 1300*s) → 0 < s → n ≤ s^2 → 2 ≤ q → 2 ≤ k → q*k ≤ (q-1)*(n-1) →
+          LatinGrid.odds (fun ω : Fin k → Fin (2*(262144*q^2*s : ℕ)) => ∃ (x : Fin n) (d : Fin (b.last+1)),
+            b.len d < (Finset.univ.filter (fun i => b.land (ω i) (P i x) = d)).card) ≤ 1/4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.Strip.capacity_risk
+    | throwError "LatinGrid.Strip.capacity_risk must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected68)) do
+    throwError "LatinGrid.Strip.capacity_risk does not have the independently specified proposition"
+example : LemmaPublicationGateExpected68 := @LatinGrid.Strip.capacity_risk
+#print axioms LatinGrid.Strip.capacity_risk
+#print axioms LemmaPublicationGateExpected68
+-- palette-variance
+def LemmaPublicationGateExpected69 : Prop := (
+  ∀ {n b k : ℕ} (bin : Fin n → Fin b) (C : Fin n → ℚ),
+          (∀ x y, bin x = bin y → C x = C y) →
+          (∀ d, ∑ x ∈ Finset.univ.filter (fun x => bin x = d), ((x.val:ℚ)-C x) = 0) →
+          ∀ {w : ℚ}, 0 ≤ w → (∀ x : Fin n, |(x.val:ℚ)-C x| ≤ w) →
+          ∀ p : Fin k → Fin n, Function.Injective p → ∀ c : Fin k → ℚ, (∀ i, |c i| ≤ 1) →
+          let U := {r : Equiv.Perm (Fin n) // ∀ x, bin (r x) = bin x}
+          (∑ r : U, (∑ i, c i * (((r.val (p i)).val:ℚ) - C (p i)))^2) / Fintype.card U ≤
+            2*(k:ℚ)*w^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.palette_variance
+    | throwError "LatinGrid.palette_variance must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected69)) do
+    throwError "LatinGrid.palette_variance does not have the independently specified proposition"
+example : LemmaPublicationGateExpected69 := @LatinGrid.palette_variance
+#print axioms LatinGrid.palette_variance
+#print axioms LemmaPublicationGateExpected69
+-- strip-joint
+def LemmaPublicationGateExpected70 : Prop := (
+  ∀ {k n q s : ℕ} (_g : LatinGrid.Strip n (262144*q^2*s : ℕ)) (P : (Fin k → Equiv.Perm (Fin n))), (∀ (x : Fin n) (l r : ℕ), l ≤ r → r ≤ n →
+          (∑ i, if l ≤ (P i x).val ∧ (P i x).val < r then (1:ℚ) else 0) ≤
+           k/((n:ℚ)-1)*((r:ℚ)-l) + 1300*s) → 0 < s → n ≤ s^2 → 2 ≤ q → 2 ≤ k → q*k ≤ (q-1)*(n-1) → ∃ L : LatinRectangle.Rectangle k n, (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((L.pos i x).val:ℚ) - ((L.pos i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x, ∑ y, if x < y then |(∑ i : Fin k, |((P i x).val:ℚ) - ((P i y).val:ℚ)|) - k*((n:ℚ)+1)/3| else 0) + 160*(k:ℚ)*n*((262144*q^2*s : ℕ):ℚ)^2 + 6*(n:ℚ)^2*s*(262144*q^2*s : ℕ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.Strip.joint
+    | throwError "LatinGrid.Strip.joint must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected70)) do
+    throwError "LatinGrid.Strip.joint does not have the independently specified proposition"
+example : LemmaPublicationGateExpected70 := @LatinGrid.Strip.joint
+#print axioms LatinGrid.Strip.joint
+#print axioms LemmaPublicationGateExpected70
+-- seven-read
+def LemmaPublicationGateExpected71 : Prop := (
+  (∀ i j, LatinGrid.locateSeven i (LatinGrid.entrySeven i j) = j) ∧
+          (∀ i x, LatinGrid.entrySeven i (LatinGrid.locateSeven i x) = x) ∧
+          (∀ j i l, LatinGrid.entrySeven i j = LatinGrid.entrySeven l j → i = l) ∧
+          (∀ x i l, LatinGrid.locateSeven i x = LatinGrid.locateSeven l x → i = l)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.seven_read
+    | throwError "LatinGrid.seven_read must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected71)) do
+    throwError "LatinGrid.seven_read does not have the independently specified proposition"
+example : LemmaPublicationGateExpected71 := @LatinGrid.seven_read
+#print axioms LatinGrid.seven_read
+#print axioms LemmaPublicationGateExpected71
+-- seven-score
+def LemmaPublicationGateExpected72 : Prop := (
+  LatinRectangle.imbalance LatinGrid.seven = 52 ∧ LatinGrid.raw LatinGrid.sevenRows = 44
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.seven_score
+    | throwError "LatinGrid.seven_score must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected72)) do
+    throwError "LatinGrid.seven_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected72 := @LatinGrid.seven_score
+#print axioms LatinGrid.seven_score
+#print axioms LemmaPublicationGateExpected72
+-- equality-control
+def LemmaPublicationGateExpected73 : Prop := (
+  (2:ℕ)*3 = (2-1)*(7-1) ∧ ¬ (2:ℕ)*3 ≤ (2-1)*(6-1) ∧
+          (3:ℕ)*4 = (3-1)*(7-1) ∧ ¬(2:ℕ)*4 ≤ (2-1)*(7-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.equality_control
+    | throwError "LatinGrid.equality_control must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected73)) do
+    throwError "LatinGrid.equality_control does not have the independently specified proposition"
+example : LemmaPublicationGateExpected73 := @LatinGrid.equality_control
+#print axioms LatinGrid.equality_control
+#print axioms LemmaPublicationGateExpected73
+-- large-control
+def LemmaPublicationGateExpected74 : Prop := (
+  let k : ℕ := 2^51
+          let n : ℕ := 2*k+1
+          let s : ℕ := 2^26+1
+          2*k = (2-1)*(n-1) ∧ n < 4*k+2 ∧ n^2 < k^3 ∧
+          4*(262144*2^2*s) ≤ n ∧ n ≤ s^2 ∧ s^2 ≤ 4*n ∧ 2^46*2^4 < k
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.large_control
+    | throwError "LatinGrid.large_control must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected74)) do
+    throwError "LatinGrid.large_control does not have the independently specified proposition"
+example : LemmaPublicationGateExpected74 := @LatinGrid.large_control
+#print axioms LatinGrid.large_control
+#print axioms LemmaPublicationGateExpected74
+-- shared-ok
+def LemmaPublicationGateExpected75 : Prop := (
+  ∀ u : Fin 4, ¬ ∃ (x : Fin 9) (d : LatinGrid.mini.Idx), LatinGrid.mini.len d <
+          (Finset.univ.filter (fun i => LatinGrid.mini.land u (LatinGrid.posNine i x) = d)).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.shared_ok
+    | throwError "LatinGrid.shared_ok must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected75)) do
+    throwError "LatinGrid.shared_ok does not have the independently specified proposition"
+example : LemmaPublicationGateExpected75 := @LatinGrid.shared_ok
+#print axioms LatinGrid.shared_ok
+#print axioms LemmaPublicationGateExpected75
+-- split-bad
+def LemmaPublicationGateExpected76 : Prop := (
+  LatinGrid.mini.overflow LatinGrid.nineRows ![0,1,1,0] ∧
+          (Finset.univ.filter (fun i => LatinGrid.mini.land (![0,1,1,0] i) (LatinGrid.posNine i 0) = 1)).card = 4 ∧
+          LatinGrid.mini.len 1 = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.split_bad
+    | throwError "LatinGrid.split_bad must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected76)) do
+    throwError "LatinGrid.split_bad does not have the independently specified proposition"
+example : LemmaPublicationGateExpected76 := @LatinGrid.split_bad
+#print axioms LatinGrid.split_bad
+#print axioms LemmaPublicationGateExpected76
+-- missing-factor
+def LemmaPublicationGateExpected77 : Prop := (
+  (3:ℕ) ≤ (4-1)*(2-1) ∧ ¬(4:ℕ)*3 ≤ (4-1)*(2-1) ∧
+         ¬ Nonempty (LatinRectangle.Rectangle 3 2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.missing_factor
+    | throwError "LatinGrid.missing_factor must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected77)) do
+    throwError "LatinGrid.missing_factor does not have the independently specified proposition"
+example : LemmaPublicationGateExpected77 := @LatinGrid.missing_factor
+#print axioms LatinGrid.missing_factor
+#print axioms LemmaPublicationGateExpected77
+-- flap-read
+def LemmaPublicationGateExpected78 : Prop := (
+  List.map (fun u => (LatinGrid.oddTail.land u 4).val) [0,1,2,3,4,5,6,7] =
+          [0,0,0,1,1,1,1,1] ∧ List.map (fun u => (LatinGrid.oddTail.land u 7).val)
+          [0,1,2,3,4,5,6,7] = [2,2,2,1,1,1,1,1] ∧
+          (∀ u, (LatinGrid.oddTail.land u 11).val = 2 ∧ (LatinGrid.oddTail.land u 12).val = 3) ∧
+          LatinGrid.oddTail.len 3 = 7
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinGrid.flap_read
+    | throwError "LatinGrid.flap_read must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected78)) do
+    throwError "LatinGrid.flap_read does not have the independently specified proposition"
+example : LemmaPublicationGateExpected78 := @LatinGrid.flap_read
+#print axioms LatinGrid.flap_read
+#print axioms LemmaPublicationGateExpected78
+-- uniform-cubic
+def LemmaPublicationGateExpected79 : Prop := (
+  ∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.uniform_cubic
+    | throwError "LatinFloor.uniform_cubic must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected79)) do
+    throwError "LatinFloor.uniform_cubic does not have the independently specified proposition"
+example : LemmaPublicationGateExpected79 := @LatinFloor.uniform_cubic
+#print axioms LatinFloor.uniform_cubic
+#print axioms LemmaPublicationGateExpected79
+-- rounded-cubic
+def LemmaPublicationGateExpected80 : Prop := (
+  ∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, (k = ⌊a*n⌋₊ ∨ k = ⌈a*n⌉₊) → 2 ≤ k ∧ (∀ R : LatinRectangle.Rectangle k n, c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((B.pos i x).val:ℚ) - (B.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounded_cubic
+    | throwError "LatinFloor.rounded_cubic must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected80)) do
+    throwError "LatinFloor.rounded_cubic does not have the independently specified proposition"
+example : LemmaPublicationGateExpected80 := @LatinFloor.rounded_cubic
+#print axioms LatinFloor.rounded_cubic
+#print axioms LemmaPublicationGateExpected80
+-- cubic-on-entries
+def LemmaPublicationGateExpected81 : Prop := (
+  ∀ a : ℝ, 0 < a → a < (6 / Real.pi^2) → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 2 ≤ k → (k:ℝ) ≤ a*n → (∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → c*(n:ℝ)^3 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)) ∧ ∃ B : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => B i j)) ∧ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) ≤ C*(n:ℝ)^3 ∧ ∀ V : (Fin k → Equiv.Perm (Fin n)), (∀ j, Function.Injective (fun i => V i j)) → (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((B i).symm x).val:ℚ) - ((B i).symm y).val|) - k*((n:ℚ)+1)/3| else 0) ≤ (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((V i).symm x).val:ℚ) - ((V i).symm y).val|) - k*((n:ℚ)+1)/3| else 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_on_entries
+    | throwError "LatinFloor.cubic_on_entries must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected81)) do
+    throwError "LatinFloor.cubic_on_entries does not have the independently specified proposition"
+example : LemmaPublicationGateExpected81 := @LatinFloor.cubic_on_entries
+#print axioms LatinFloor.cubic_on_entries
+#print axioms LemmaPublicationGateExpected81
+-- column-iff
+def LemmaPublicationGateExpected82 : Prop := (
+  ∀ {k n : ℕ} (V : (Fin k → Equiv.Perm (Fin n))), (∀ j, Function.Injective (fun i => V i j)) ↔ (∀ x, Function.Injective (fun i => (V i).symm x))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.column_iff
+    | throwError "LatinFloor.column_iff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected82)) do
+    throwError "LatinFloor.column_iff does not have the independently specified proposition"
+example : LemmaPublicationGateExpected82 := @LatinFloor.column_iff
+#print axioms LatinFloor.column_iff
+#print axioms LemmaPublicationGateExpected82
+-- cubic-constants
+def LemmaPublicationGateExpected83 : Prop := (
+  ∀ {n k : ℕ} {a : ℝ}, 0 < a → a < (6 / Real.pi^2) → max 9 ⌈3/a⌉₊ ≤ n → 2 ≤ k → (k:ℝ) ≤ a*n → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/12*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cubic_constants
+    | throwError "LatinFloor.cubic_constants must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected83)) do
+    throwError "LatinFloor.cubic_constants does not have the independently specified proposition"
+example : LemmaPublicationGateExpected83 := @LatinFloor.cubic_constants
+#print axioms LatinFloor.cubic_constants
+#print axioms LemmaPublicationGateExpected83
+-- ceiling-window
+def LemmaPublicationGateExpected84 : Prop := (
+  ∀ {a : ℝ} {n k : ℕ}, 0 < a → a < (6 / Real.pi^2) → max (max 9 ⌈3/a⌉₊) ⌈2/((6 / Real.pi^2)-a)⌉₊ ≤ n → 2 ≤ k → k ≤ ⌈a*n⌉₊ → (∀ R : LatinRectangle.Rectangle k n, ((6 / Real.pi^2)-a)/24*(n:ℝ)^3 ≤ ((LatinRectangle.imbalance R : ℚ) : ℝ)) ∧ ∃ B : LatinRectangle.Rectangle k n, ((LatinRectangle.imbalance B : ℚ) : ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle k n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.ceiling_window
+    | throwError "LatinFloor.ceiling_window must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected84)) do
+    throwError "LatinFloor.ceiling_window does not have the independently specified proposition"
+example : LemmaPublicationGateExpected84 := @LatinFloor.ceiling_window
+#print axioms LatinFloor.ceiling_window
+#print axioms LemmaPublicationGateExpected84
+-- floor-boundary
+def LemmaPublicationGateExpected85 : Prop := (
+  ∀ n : ℕ, 24 ≤ n → 2 ≤ ⌊(6 / Real.pi^2)*n⌋₊ ∧ (∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (n:ℝ)^2/96 ≤ (LatinRectangle.imbalance R:ℝ)) ∧ ∃ B : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, (LatinRectangle.imbalance B:ℝ) ≤ 2^54*(n:ℝ)^3 ∧ ∀ R : LatinRectangle.Rectangle ⌊(6 / Real.pi^2)*n⌋₊ n, LatinRectangle.imbalance B ≤ LatinRectangle.imbalance R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.floor_boundary
+    | throwError "LatinFloor.floor_boundary must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected85)) do
+    throwError "LatinFloor.floor_boundary does not have the independently specified proposition"
+example : LemmaPublicationGateExpected85 := @LatinFloor.floor_boundary
+#print axioms LatinFloor.floor_boundary
+#print axioms LemmaPublicationGateExpected85
+-- endpoint-bound
+def LemmaPublicationGateExpected86 : Prop := (
+  ∀ {k n : ℕ}, 0 < k → 24 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^2/96 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.endpoint_bound
+    | throwError "LatinFloor.endpoint_bound must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected86)) do
+    throwError "LatinFloor.endpoint_bound does not have the independently specified proposition"
+example : LemmaPublicationGateExpected86 := @LatinFloor.endpoint_bound
+#print axioms LatinFloor.endpoint_bound
+#print axioms LemmaPublicationGateExpected86
+-- room-four
+def LemmaPublicationGateExpected87 : Prop := (
+  ∀ {n k : ℕ}, 9 ≤ n → (k:ℝ) ≤ (6 / Real.pi^2)*n → 4*k ≤ (4-1)*(n-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.room_four
+    | throwError "LatinFloor.room_four must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected87)) do
+    throwError "LatinFloor.room_four does not have the independently specified proposition"
+example : LemmaPublicationGateExpected87 := @LatinFloor.room_four
+#print axioms LatinFloor.room_four
+#print axioms LemmaPublicationGateExpected87
+-- finite-lower
+def LemmaPublicationGateExpected88 : Prop := (
+  ∀ {k n : ℕ}, 0 < k → 2 ≤ n → ∀ R : LatinRectangle.Rectangle k n, (n:ℝ)^3/12 * ((6 / Real.pi^2) - (k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.finite_lower
+    | throwError "LatinFloor.finite_lower must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected88)) do
+    throwError "LatinFloor.finite_lower does not have the independently specified proposition"
+example : LemmaPublicationGateExpected88 := @LatinFloor.finite_lower
+#print axioms LatinFloor.finite_lower
+#print axioms LemmaPublicationGateExpected88
+-- energy-eq-cut-sum
+def LemmaPublicationGateExpected89 : Prop := (
+  ∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|)) = 2 * ∑ j ∈ Finset.range n, (∑ x, if (P x).val < j then v x else 0)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.energy_eq_cut_sum
+    | throwError "LatinFloor.energy_eq_cut_sum must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected89)) do
+    throwError "LatinFloor.energy_eq_cut_sum does not have the independently specified proposition"
+example : LemmaPublicationGateExpected89 := @LatinFloor.energy_eq_cut_sum
+#print axioms LatinFloor.energy_eq_cut_sum
+#print axioms LemmaPublicationGateExpected89
+-- prefix-half
+def LemmaPublicationGateExpected90 : Prop := (
+  ∀ {n : ℕ} (v : Fin n → ℝ) (P : Equiv.Perm (Fin n)), (∑ x, v x) = 0 → (∑ x, (v x)^2)/2 ≤ (-(∑ x, ∑ y, v x * v y * |((P x).val:ℝ) - (P y).val|))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.prefix_half
+    | throwError "LatinFloor.prefix_half must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected90)) do
+    throwError "LatinFloor.prefix_half does not have the independently specified proposition"
+example : LemmaPublicationGateExpected90 := @LatinFloor.prefix_half
+#print axioms LatinFloor.prefix_half
+#print axioms LemmaPublicationGateExpected90
+-- signed-real
+def LemmaPublicationGateExpected91 : Prop := (
+  ∀ {k n : ℕ} (R : LatinRectangle.Rectangle k n) (v : Fin n → ℝ), (∑ x, v x) = 0 → (∀ x, |v x| ≤ 1) → (∑ i, (-(∑ x, ∑ y, v x * v y * |((R.pos i x).val:ℝ) - (R.pos i y).val|))) ≤ 2 * (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val:ℚ) - (R.pos i y).val|) - k*((n:ℚ)+1)/3| else 0) : ℚ) : ℝ) + (k:ℝ)*((n:ℝ)+1)/3 * ∑ x, (v x)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.signed_real
+    | throwError "LatinFloor.signed_real must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected91)) do
+    throwError "LatinFloor.signed_real does not have the independently specified proposition"
+example : LemmaPublicationGateExpected91 := @LatinFloor.signed_real
+#print axioms LatinFloor.signed_real
+#print axioms LemmaPublicationGateExpected91
+-- wave-zero
+def LemmaPublicationGateExpected92 : Prop := (
+  ∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_zero
+    | throwError "LatinFloor.wave_zero must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected92)) do
+    throwError "LatinFloor.wave_zero does not have the independently specified proposition"
+example : LemmaPublicationGateExpected92 := @LatinFloor.wave_zero
+#print axioms LatinFloor.wave_zero
+#print axioms LemmaPublicationGateExpected92
+-- wave-norm
+def LemmaPublicationGateExpected93 : Prop := (
+  ∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, (Real.cos ((Real.pi/n) * i + (Real.pi/n)/2))^2) = (n:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_norm
+    | throwError "LatinFloor.wave_norm must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected93)) do
+    throwError "LatinFloor.wave_norm does not have the independently specified proposition"
+example : LemmaPublicationGateExpected93 := @LatinFloor.wave_norm
+#print axioms LatinFloor.wave_norm
+#print axioms LemmaPublicationGateExpected93
+-- wave-prefix
+def LemmaPublicationGateExpected94 : Prop := (
+  ∀ n j : ℕ, 2 * Real.sin ((Real.pi/n)/2) * (∑ i ∈ Finset.range j, Real.cos ((Real.pi/n) * i + (Real.pi/n)/2)) = Real.sin (Real.pi/n*j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.wave_prefix
+    | throwError "LatinFloor.wave_prefix must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected94)) do
+    throwError "LatinFloor.wave_prefix does not have the independently specified proposition"
+example : LemmaPublicationGateExpected94 := @LatinFloor.wave_prefix
+#print axioms LatinFloor.wave_prefix
+#print axioms LemmaPublicationGateExpected94
+-- sine-norm
+def LemmaPublicationGateExpected95 : Prop := (
+  ∀ {n : ℕ}, 2 ≤ n → (∑ i ∈ Finset.range n, Real.sin (Real.pi/n*i)^2) = (n:ℝ)/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.sine_norm
+    | throwError "LatinFloor.sine_norm must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected95)) do
+    throwError "LatinFloor.sine_norm does not have the independently specified proposition"
+example : LemmaPublicationGateExpected95 := @LatinFloor.sine_norm
+#print axioms LatinFloor.sine_norm
+#print axioms LemmaPublicationGateExpected95
+-- first-energy
+def LemmaPublicationGateExpected96 : Prop := (
+  ∀ {n : ℕ}, 2 ≤ n → ∀ p : Equiv.Perm (Fin n), (n:ℝ)^3 / Real.pi^2 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) p
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.first_energy
+    | throwError "LatinFloor.first_energy must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected96)) do
+    throwError "LatinFloor.first_energy does not have the independently specified proposition"
+example : LemmaPublicationGateExpected96 := @LatinFloor.first_energy
+#print axioms LatinFloor.first_energy
+#print axioms LemmaPublicationGateExpected96
+-- every-row
+def LemmaPublicationGateExpected97 : Prop := (
+  ∀ {n : ℕ}, 2 ≤ n → ∀ p r : Equiv.Perm (Fin n), (n:ℝ)/4 ≤ LatinFloor.energy (fun x => Real.cos ((Real.pi/n) * (p x).val + (Real.pi/n)/2)) r
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.every_row
+    | throwError "LatinFloor.every_row must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected97)) do
+    throwError "LatinFloor.every_row does not have the independently specified proposition"
+example : LemmaPublicationGateExpected97 := @LatinFloor.every_row
+#print axioms LatinFloor.every_row
+#print axioms LemmaPublicationGateExpected97
+-- pi-control
+def LemmaPublicationGateExpected98 : Prop := (
+  (25:ℝ)/8 < Real.pi ∧ Real.pi < (63:ℝ)/20
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.pi_control
+    | throwError "LatinFloor.pi_control must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected98)) do
+    throwError "LatinFloor.pi_control does not have the independently specified proposition"
+example : LemmaPublicationGateExpected98 := @LatinFloor.pi_control
+#print axioms LatinFloor.pi_control
+#print axioms LemmaPublicationGateExpected98
+-- cutoff-control
+def LemmaPublicationGateExpected99 : Prop := (
+  (3:ℝ)/5 < 6/Real.pi^2 ∧ 6/Real.pi^2 < (59:ℝ)/96
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.cutoff_control
+    | throwError "LatinFloor.cutoff_control must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected99)) do
+    throwError "LatinFloor.cutoff_control does not have the independently specified proposition"
+example : LemmaPublicationGateExpected99 := @LatinFloor.cutoff_control
+#print axioms LatinFloor.cutoff_control
+#print axioms LemmaPublicationGateExpected99
+-- rounding-control
+def LemmaPublicationGateExpected100 : Prop := (
+  ⌊(3:ℝ)/5*24⌋₊ = 14 ∧ ⌈(3:ℝ)/5*24⌉₊ = 15 ∧
+         ⌊6/Real.pi^2*24⌋₊ = 14 ∧ 6/Real.pi^2*24 < 15 ∧
+         0 < (24:ℝ)^3/12*(6/Real.pi^2 - 14/24) + 24*(14-3)/24 ∧
+         (24:ℝ)^3/12*(6/Real.pi^2 - 15/24) + 24*(15-3)/24 < 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.rounding_control
+    | throwError "LatinFloor.rounding_control must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected100)) do
+    throwError "LatinFloor.rounding_control does not have the independently specified proposition"
+example : LemmaPublicationGateExpected100 := @LatinFloor.rounding_control
+#print axioms LatinFloor.rounding_control
+#print axioms LemmaPublicationGateExpected100
+-- width-twenty-four
+def LemmaPublicationGateExpected101 : Prop := (
+  (24:ℤ)^3 - 24 - 2*14*24*25 < 0 ∧
+         (∀ R : LatinRectangle.Rectangle 14 24, (6:ℝ) ≤ (LatinRectangle.imbalance R:ℝ)) ∧
+         Nonempty (LatinRectangle.Rectangle 14 24) ∧ Nonempty (LatinRectangle.Rectangle 15 24)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.width_twenty_four
+    | throwError "LatinFloor.width_twenty_four must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected101)) do
+    throwError "LatinFloor.width_twenty_four does not have the independently specified proposition"
+example : LemmaPublicationGateExpected101 := @LatinFloor.width_twenty_four
+#print axioms LatinFloor.width_twenty_four
+#print axioms LemmaPublicationGateExpected101
+-- swap-score
+def LemmaPublicationGateExpected102 : Prop := (
+  LatinRectangle.imbalance LatinFloor.swappedRows = 16/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.swap_score
+    | throwError "LatinFloor.swap_score must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected102)) do
+    throwError "LatinFloor.swap_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected102 := @LatinFloor.swap_score
+#print axioms LatinFloor.swap_score
+#print axioms LemmaPublicationGateExpected102
+-- factor-two
+def LemmaPublicationGateExpected103 : Prop := (
+  (∑ i, LatinFloor.energy LatinFloor.splitSign
+          (LatinFloor.swappedRows.pos i)) - (2:ℝ)*(4+1)/3 * (∑ x, (LatinFloor.splitSign x)^2) =
+          2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) ∧
+          (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ) <
+          2 * (LatinRectangle.imbalance LatinFloor.swappedRows:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.factor_two
+    | throwError "LatinFloor.factor_two must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected103)) do
+    throwError "LatinFloor.factor_two does not have the independently specified proposition"
+example : LemmaPublicationGateExpected103 := @LatinFloor.factor_two
+#print axioms LatinFloor.factor_two
+#print axioms LemmaPublicationGateExpected103
+-- correction-needed
+def LemmaPublicationGateExpected104 : Prop := (
+  LatinRectangle.imbalance LatinFloor.singleton = 0 ∧
+          (LatinRectangle.imbalance LatinFloor.singleton:ℝ) < (2:ℝ)^3/12 * (6/Real.pi^2-1/2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinFloor.correction_needed
+    | throwError "LatinFloor.correction_needed must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected104)) do
+    throwError "LatinFloor.correction_needed does not have the independently specified proposition"
+example : LemmaPublicationGateExpected104 := @LatinFloor.correction_needed
+#print axioms LatinFloor.correction_needed
+#print axioms LemmaPublicationGateExpected104

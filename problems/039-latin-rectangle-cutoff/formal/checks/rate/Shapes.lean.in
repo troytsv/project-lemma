@@ -1,0 +1,775 @@
+import Lean
+import RateExact
+import RateControl
+import RateChecks
+set_option warningAsError true
+open Lean in
+def expandTransfer (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinBridge.CommonLaw,``LatinBridge.OrderedArray,``LatinBridge.LawInput,``LatinBridge.DrawInput,``LatinBridge.OrderedInput,``LatinBridge.RawAt,``LatinBridge.spread,``LatinBridge.Sample,``LatinBridge.LawAt,``LatinBridge.drawing,``LatinBridge.OneSet,``LatinBridge.Paired,``LatinSelect.CopyRate,``LatinSelect.score,``LatinSelect.Estimate14,``LatinSelect.optimum,``LatinGrid.raw,``LatinRef.Ordered,``LatinRectangle.imbalance,``LatinRectangle.center,``LatinRectangle.distance,``LatinRepair.cost,``LatinRepair.Good,``LatinGrid.width,``LatinRef.pad,``LatinCalibration.marginN,``LatinPhase.midBill,``LatinPhase.allowance,``LatinPhase.ordinaryCost,``LatinPhase.sameCost].contains n)
+-- selection
+def Model0 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model0 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match selection LatinBridge.selection"
+  else throwError "unexpected shape selection"
+-- actual-law
+def Model1 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.actual_law | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model1 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match actual-law LatinBridge.actual_law"
+  else throwError "unexpected shape actual-law"
+-- finite-join
+def Model2 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.finite_join | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model2 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match finite-join LatinBridge.finite_join"
+  else throwError "unexpected shape finite-join"
+-- two-rate
+def Model3 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 2*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.two_rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model3 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match two-rate LatinBridge.two_rate"
+  else throwError "unexpected shape two-rate"
+-- copy-rate
+def Model4 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 5*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.copy_rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model4 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match copy-rate LatinBridge.copy_rate"
+  else throwError "unexpected shape copy-rate"
+-- fixed-classes
+def Model5 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m], 2 ≤ m → ∀ {S : Finset (H m)} (hs : Stable Neg.neg S), Paired hs → ∀ {ε : ℝ}, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m*((p-1)/2)) ((m^2+S.card)*((p-1)/2)), LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.fixed_classes | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model5 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match fixed-classes LatinBridge.fixed_classes"
+  else throwError "unexpected shape fixed-classes"
+-- via-ordered
+def Model6 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m], 2 ≤ m → ∀ {S : Finset (H m)} (_hs : Stable Neg.neg S), OrderedInput (Copies S) m → ∀ {ε : ℝ}, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m*((p-1)/2)) ((m^2+S.card)*((p-1)/2)), LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.via_ordered | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model6 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match via-ordered LatinBridge.via_ordered"
+  else throwError "unexpected shape via-ordered"
+-- pair-inputs
+def Model7 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)} (hs : Stable Neg.neg S), LawInput hs → DrawInput hs → Paired hs
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.pair_inputs | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model7 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match pair-inputs LatinBridge.pair_inputs"
+  else throwError "unexpected shape pair-inputs"
+-- supply
+def Model8 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in CommonLaw → OrderedArray → OneSet
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.supply | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model8 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match supply LatinBridge.supply"
+  else throwError "unexpected shape supply"
+-- ordered-join
+def Model9 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (H m), Stable Neg.neg S → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff (Copies S) ≤ width p → ∀ τ : (Copies S) → (Copies S), Function.Involutive τ → ∀ z : (Copies S) → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols (Copies S) T)), ∃ (d : Fin k → (Copies S) × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + η) + (k:ℝ)*n*(Fintype.card (Copies S):ℝ)^2/2 + 2 * ((Fintype.card (Copies S):ℝ) * midPrice (lipK (Copies S)) (marginN (Copies S)) / 2 + ((Fintype.card (Copies S):ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 5*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_join | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model9 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match ordered-join LatinBridge.ordered_join"
+  else throwError "unexpected shape ordered-join"
+-- ordered-score
+def Model10 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m : ℕ} [NeZero m] , B m < Fintype.card E → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff E ≤ width p → ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), ∃ (d : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + η) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2 * ((Fintype.card E:ℝ) * midPrice (lipK E) (marginN E) / 2 + ((Fintype.card E:ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ)) → ∀ {ε : ℝ}, 0 < ε → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∃ R : Rectangle (B m*((p-1)/2)) (Fintype.card E*((p-1)/2)), LatinSelect.score R ≤ LatinLaw.aliasPrice z + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_score | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model10 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match ordered-score LatinBridge.ordered_score"
+  else throwError "unexpected shape ordered-score"
+-- one-array
+def Model11 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m : ℕ} [NeZero m] {p k n s : ℕ} [Fact p.Prime], B m < Fintype.card E → ∀ {δ : ℝ}, 0 < δ → δ ≤ 1 → Ready E p n s δ → ∀ {τ : E → E}, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ {T : Finset (ZMod p)}, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) {J : ℝ}, (∃ (d : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (J + δ/3) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2 * ((Fintype.card E:ℝ) * midPrice (lipK E) (marginN E) / 2 + ((Fintype.card E:ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ)) → ∃ R : Rectangle k n, LatinSelect.score R ≤ J + δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.one_array | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model11 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match one-array LatinBridge.one_array"
+  else throwError "unexpected shape one-array"
+-- physical
+def Model12 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] {k n s m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {δ J : ℝ} {τ : E → E}, B m < Fintype.card E → Ready E p n s δ → k ≤ n → 0 < δ → δ ≤ 1 → Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (draw i)) r c P → (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + drawing E k n → ∃ R : Rectangle k n, LatinRepair.Good P R (s^2) (LatinGrid.width (2*Fintype.card E) s) ∧ LatinSelect.score R ≤ J + δ/3 + δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.physical | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model12 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match physical LatinBridge.physical"
+  else throwError "unexpected shape physical"
+-- field-score
+def Model13 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m p s : ℕ} [NeZero m] [Fact p.Prime] {S : Finset (H m)} {T : Finset (ZMod p)} {K δ : ℝ} {μ : Law (Copies S × Bool)}, 2 ≤ m → ∀ hs : Stable Neg.neg S, 5 ≤ p → Transversal T → 0 < δ → δ ≤ 1 → Ready (Copies S) p (symbols (Copies S) T).card s δ → ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols (Copies S) T).card (near (Copies S) p) (bill (Copies S) p) (LatinDisc.rate p K) ≤ δ/3 → LawAt hs p K μ → ∀ (r : Fin (rows m T).card ≃ ↥(rows m T)) (c : Fin (symbols (Copies S) T).card ≃ ↥(symbols (Copies S) T)), Sample hs μ T r c → ∃ R : Rectangle (rows m T).card (symbols (Copies S) T).card, LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2) + δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.field_score | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model13 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match field-score LatinBridge.field_score"
+  else throwError "unexpected shape field-score"
+-- choose-scale
+def Model14 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (E : Type) [Fintype E] [Nonempty E] {δ : ℝ}, 0 < δ → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → ∀ n : ℕ, width p ≤ 2*(n:ℝ) → ∃ s : ℕ, Ready E p n s δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.choose_scale | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model14 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match choose-scale LatinBridge.choose_scale"
+  else throwError "unexpected shape choose-scale"
+-- fourth-scale
+def Model15 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n M q : ℕ}, M^4 < n → 64*(262144*q^2) ≤ M → ∃ s : ℕ, M < s ∧ 0 < s ∧ (s-1)^4 < n ∧ n ≤ s^4 ∧ s^4 ≤ 16*n ∧ 4*LatinGrid.width q s ≤ n ∧ n ≤ 2^(6*s-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.fourth_scale | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model15 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match fourth-scale LatinBridge.fourth_scale"
+  else throwError "unexpected shape fourth-scale"
+-- population-identity
+def Model16 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (E : Type) [Fintype E] {p n : ℕ} [Fact p.Prime], 0 < n → ∀ v : ℝ, width p * LatinPhase.allowance p n (near E p) (bill E p) v = totalPrice (lipK E) (marginN E) * eps p + 2*width p*v + 25/width p + 4*eps p*LatinCalibration.scale (lipK E) (marginN E) + 2/(3*(n:ℝ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.population_identity | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model16 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match population-identity LatinBridge.population_identity"
+  else throwError "unexpected shape population-identity"
+-- population-tail
+def Model17 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (m : ℕ) (E : Type) [Fintype E] {K δ : ℝ}, 1 ≤ K → 0 < δ → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → ∀ k n : ℕ, 2 * (k:ℝ) = (B m:ℝ)*width p → width p ≤ 2*(n:ℝ) → (k:ℝ)/2 * LatinPhase.allowance p n (near E p) (bill E p) (LatinDisc.rate p K) ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.population_tail | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model17 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match population-tail LatinBridge.population_tail"
+  else throwError "unexpected shape population-tail"
+-- repair-price-sharp
+def Model18 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n k s q : ℕ}, k ≤ n → 0 < n → 0 < s → s^4 ≤ 16*n → LatinRepair.cost k n (s^2) (LatinGrid.width q s) / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2)*s)/(s:ℚ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repair_price_sharp | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model18 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match repair-price-sharp LatinBridge.repair_price_sharp"
+  else throwError "unexpected shape repair-price-sharp"
+-- repair-price
+def Model19 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n k s q : ℕ} {δ : ℝ}, k ≤ n → 0 < n → 0 < s → s^4 ≤ 16*n → 0 < δ → δ ≤ 1 → 512*(262144*(q:ℝ)^2) ≤ δ*s → (LatinRepair.cost k n (s^2) (LatinGrid.width q s) : ℝ) / (n:ℝ)^3 ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repair_price | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model19 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match repair-price LatinBridge.repair_price"
+  else throwError "unexpected shape repair-price"
+-- drawing-price
+def Model20 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] {k n s p : ℕ} {δ : ℝ} [Nonempty E], Ready E p n s δ → k ≤ n → 0 < δ → drawing E k n / (n:ℝ)^3 ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.drawing_price | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model20 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match drawing-price LatinBridge.drawing_price"
+  else throwError "unexpected shape drawing-price"
+-- repaired-score
+def Model21 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] {k n s p : ℕ} {δ J : ℝ} {P : LatinGrid.Layout k n} {R : Rectangle k n}, Ready E p n s δ → k ≤ n → 0 < δ → δ ≤ 1 → (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + drawing E k n → LatinRepair.Good P R (s^2) (LatinGrid.width (2*Fintype.card E) s) → (imbalance R:ℝ)/(n:ℝ)^3 ≤ J + δ/3 + δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repaired_score | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model21 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match repaired-score LatinBridge.repaired_score"
+  else throwError "unexpected shape repaired-score"
+-- width-rate-control
+def Model22 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {q u k : ℕ}, 2 ≤ q → k ≤ u^4 → 512*(262144*q^2) ≤ u → 4*LatinGrid.width q u ≤ u^4 ∧ 4*LatinGrid.width q (u^2) ≤ u^4 ∧ (LatinRepair.cost k (u^4) (u^2) (LatinGrid.width q u) : ℝ) / ((u^4 : ℕ) : ℝ)^3 ≤ 1/3 ∧ 6 ≤ (LatinRepair.cost k (u^4) (u^2) (LatinGrid.width q (u^2)) : ℝ) / ((u^4 : ℕ) : ℝ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.width_rate_control | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model22 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match width-rate-control LatinBridge.width_rate_control"
+  else throwError "unexpected shape width-rate-control"
+-- constants-four
+def Model23 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in B 2 = 3 ∧ LatinRef.pad (Fin 4) (marginN (Fin 4)) = 7692 ∧ spread (Fin 4) = 2235927/2 ∧ LatinRef.pad (Fin 4) (marginN (Fin 4)) < spread (Fin 4) ∧ 4-1 < 4*LatinRef.rate 2 (Fin 4) (1+1/8) ∧ 8*LatinRef.rate 2 (Fin 4) (1+1/8) ≤ 8-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.constants_four | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model23 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == true then IO.println "SHAPE match constants-four LatinBridge.constants_four"
+  else throwError "unexpected shape constants-four"
+-- selection-law-first
+def Model24 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ < p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model24 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch selection-law-first LatinBridge.selection"
+  else throwError "unexpected shape selection-law-first"
+-- selection-tie-half
+def Model25 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 3 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model25 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch selection-tie-half LatinBridge.selection"
+  else throwError "unexpected shape selection-tie-half"
+-- selection-copy-endpoint
+def Model26 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D < m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model26 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch selection-copy-endpoint LatinBridge.selection"
+  else throwError "unexpected shape selection-copy-endpoint"
+-- selection-score-power
+def Model27 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^2 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model27 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch selection-score-power LatinBridge.selection"
+  else throwError "unexpected shape selection-score-power"
+-- selection-leading-constant
+def Model28 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 4 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model28 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch selection-leading-constant LatinBridge.selection"
+  else throwError "unexpected shape selection-leading-constant"
+-- selection-reference
+def Model29 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * LatinRef.pad (LatinPhase.Copies S) (LatinCalibration.marginN (LatinPhase.Copies S)) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model29 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch selection-reference LatinBridge.selection"
+  else throwError "unexpected shape selection-reference"
+-- selection-variance
+def Model30 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 3 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model30 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch selection-variance LatinBridge.selection"
+  else throwError "unexpected shape selection-variance"
+-- actual-law-floor
+def Model31 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 2 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.actual_law | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model31 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch actual-law-floor LatinBridge.actual_law"
+  else throwError "unexpected shape actual-law-floor"
+-- finite-join-ties
+def Model32 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * LatinRef.pad (LatinPhase.Copies S) (LatinCalibration.marginN (LatinPhase.Copies S)) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.finite_join | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model32 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch finite-join-ties LatinBridge.finite_join"
+  else throwError "unexpected shape finite-join-ties"
+-- two-rate-double
+def Model33 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 1*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.two_rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model33 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch two-rate-double LatinBridge.two_rate"
+  else throwError "unexpected shape two-rate-double"
+-- two-rate-early
+def Model34 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, p ≤ P → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 2*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.two_rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model34 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch two-rate-early LatinBridge.two_rate"
+  else throwError "unexpected shape two-rate-early"
+-- two-rate-tolerance
+def Model35 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 ≤ ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 2*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.two_rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model35 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch two-rate-tolerance LatinBridge.two_rate"
+  else throwError "unexpected shape two-rate-tolerance"
+-- copy-rate-upper
+def Model36 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 4*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.copy_rate | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model36 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch copy-rate-upper LatinBridge.copy_rate"
+  else throwError "unexpected shape copy-rate-upper"
+-- fixed-classes-shape
+def Model37 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m], 2 ≤ m → ∀ {S : Finset (H m)} (hs : Stable Neg.neg S), Paired hs → ∀ {ε : ℝ}, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m*((p-1)/2)) ((m^2+1+S.card)*((p-1)/2)), LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.fixed_classes | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model37 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fixed-classes-shape LatinBridge.fixed_classes"
+  else throwError "unexpected shape fixed-classes-shape"
+-- via-ordered-denom
+def Model38 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m], 2 ≤ m → ∀ {S : Finset (H m)} (_hs : Stable Neg.neg S), OrderedInput (Copies S) m → ∀ {ε : ℝ}, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m*((p-1)/2)) ((m^2+S.card)*((p-1)/2)), LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(4*((m^2+S.card:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.via_ordered | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model38 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch via-ordered-denom LatinBridge.via_ordered"
+  else throwError "unexpected shape via-ordered-denom"
+-- pair-inputs-law
+def Model39 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)} (hs : Stable Neg.neg S), DrawInput hs → Paired hs
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.pair_inputs | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model39 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch pair-inputs-law LatinBridge.pair_inputs"
+  else throwError "unexpected shape pair-inputs-law"
+-- supply-order
+def Model40 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in CommonLaw → OneSet
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.supply | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model40 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch supply-order LatinBridge.supply"
+  else throwError "unexpected shape supply-order"
+-- ordered-join-cost
+def Model41 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (H m), Stable Neg.neg S → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff (Copies S) ≤ width p → ∀ τ : (Copies S) → (Copies S), Function.Involutive τ → ∀ z : (Copies S) → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols (Copies S) T)), ∃ (d : Fin k → (Copies S) × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + η) + (k:ℝ)*n*(Fintype.card (Copies S):ℝ)^2/2 + 2 * ((Fintype.card (Copies S):ℝ) * midPrice (marginN (Copies S)) (marginN (Copies S)) / 2 + ((Fintype.card (Copies S):ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 5*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_join | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model41 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ordered-join-cost LatinBridge.ordered_join"
+  else throwError "unexpected shape ordered-join-cost"
+-- ordered-join-onebit
+def Model42 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (H m), Stable Neg.neg S → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff (Copies S) ≤ width p → ∀ τ : (Copies S) → (Copies S), Function.Involutive τ → ∀ z : (Copies S) → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols (Copies S) T)), ∃ (d : Fin k → (Copies S) × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + 2*η) + (k:ℝ)*n*(Fintype.card (Copies S):ℝ)^2/2 + 2 * ((Fintype.card (Copies S):ℝ) * midPrice (lipK (Copies S)) (marginN (Copies S)) / 2 + ((Fintype.card (Copies S):ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 5*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_join | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model42 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ordered-join-onebit LatinBridge.ordered_join"
+  else throwError "unexpected shape ordered-join-onebit"
+-- ordered-join-common
+def Model43 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (H m), Stable Neg.neg S → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff (Copies S) ≤ width p → ∀ τ : (Copies S) → (Copies S), Function.Involutive τ → ∀ z : (Copies S) → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols (Copies S) T)), ∃ (d : Fin k → (Copies S) × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ ((d i).1,!(d i).2)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + η) + (k:ℝ)*n*(Fintype.card (Copies S):ℝ)^2/2 + 2 * ((Fintype.card (Copies S):ℝ) * midPrice (lipK (Copies S)) (marginN (Copies S)) / 2 + ((Fintype.card (Copies S):ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 5*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_join | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model43 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ordered-join-common LatinBridge.ordered_join"
+  else throwError "unexpected shape ordered-join-common"
+-- ordered-score-tight
+def Model44 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m : ℕ} [NeZero m] , B m ≤ Fintype.card E → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff E ≤ width p → ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), ∃ (d : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + η) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2 * ((Fintype.card E:ℝ) * midPrice (lipK E) (marginN E) / 2 + ((Fintype.card E:ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ)) → ∀ {ε : ℝ}, 0 < ε → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∃ R : Rectangle (B m*((p-1)/2)) (Fintype.card E*((p-1)/2)), LatinSelect.score R ≤ LatinLaw.aliasPrice z + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_score | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model44 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch ordered-score-tight LatinBridge.ordered_score"
+  else throwError "unexpected shape ordered-score-tight"
+-- one-array-third
+def Model45 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m : ℕ} [NeZero m] {p k n s : ℕ} [Fact p.Prime], B m < Fintype.card E → ∀ {δ : ℝ}, 0 < δ → δ ≤ 1 → Ready E p n s δ → ∀ {τ : E → E}, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ {T : Finset (ZMod p)}, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) {J : ℝ}, (∃ (d : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (J + δ/2) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2 * ((Fintype.card E:ℝ) * midPrice (lipK E) (marginN E) / 2 + ((Fintype.card E:ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ)) → ∃ R : Rectangle k n, LatinSelect.score R ≤ J + δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.one_array | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model45 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch one-array-third LatinBridge.one_array"
+  else throwError "unexpected shape one-array-third"
+-- physical-time
+def Model46 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] {k n s m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {δ J : ℝ} {τ : E → E}, B m < Fintype.card E → Ready E p n s δ → k ≤ n → 0 < δ → δ ≤ 1 → Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (draw i)) r c P → (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + drawing E k n → ∃ R : Rectangle k n, LatinRepair.Good P R (s^3) (LatinGrid.width (2*Fintype.card E) s) ∧ LatinSelect.score R ≤ J + δ/3 + δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.physical | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model46 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch physical-time LatinBridge.physical"
+  else throwError "unexpected shape physical-time"
+-- field-score-half
+def Model47 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m p s : ℕ} [NeZero m] [Fact p.Prime] {S : Finset (H m)} {T : Finset (ZMod p)} {K δ : ℝ} {μ : Law (Copies S × Bool)}, 2 ≤ m → ∀ hs : Stable Neg.neg S, 5 ≤ p → Transversal T → 0 < δ → δ ≤ 1 → Ready (Copies S) p (symbols (Copies S) T).card s δ → ((rows m T).card:ℝ)/3 * LatinPhase.allowance p (symbols (Copies S) T).card (near (Copies S) p) (bill (Copies S) p) (LatinDisc.rate p K) ≤ δ/3 → LawAt hs p K μ → ∀ (r : Fin (rows m T).card ≃ ↥(rows m T)) (c : Fin (symbols (Copies S) T).card ≃ ↥(symbols (Copies S) T)), Sample hs μ T r c → ∃ R : Rectangle (rows m T).card (symbols (Copies S) T).card, LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2) + δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.field_score | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model47 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch field-score-half LatinBridge.field_score"
+  else throwError "unexpected shape field-score-half"
+-- choose-scale-width
+def Model48 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (E : Type) [Fintype E] [Nonempty E] {δ : ℝ}, 0 < δ → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → ∀ n : ℕ, width p ≤ 3*(n:ℝ) → ∃ s : ℕ, Ready E p n s δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.choose_scale | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model48 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch choose-scale-width LatinBridge.choose_scale"
+  else throwError "unexpected shape choose-scale-width"
+-- fourth-scale-exponential
+def Model49 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n M q : ℕ}, M^4 < n → 64*(262144*q^2) ≤ M → ∃ s : ℕ, M < s ∧ 0 < s ∧ (s-1)^4 < n ∧ n ≤ s^4 ∧ s^4 ≤ 16*n ∧ 4*LatinGrid.width q s ≤ n ∧ n ≤ 2^(6*s-2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.fourth_scale | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model49 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fourth-scale-exponential LatinBridge.fourth_scale"
+  else throwError "unexpected shape fourth-scale-exponential"
+-- fourth-scale-perfect
+def Model50 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n M q : ℕ}, M^4 < n → 64*(262144*q^2) ≤ M → ∃ s : ℕ, M < s ∧ 0 < s ∧ (s-1)^4 < n ∧ n < s^4 ∧ s^4 ≤ 16*n ∧ 4*LatinGrid.width q s ≤ n ∧ n ≤ 2^(6*s-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.fourth_scale | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model50 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch fourth-scale-perfect LatinBridge.fourth_scale"
+  else throwError "unexpected shape fourth-scale-perfect"
+-- population-identity-slopes
+def Model51 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (E : Type) [Fintype E] {p n : ℕ} [Fact p.Prime], 0 < n → ∀ v : ℝ, width p * LatinPhase.allowance p n (near E p) (bill E p) v = totalPrice (lipK E) (marginN E) * eps p + 2*v + 25/width p + 4*eps p*LatinCalibration.scale (lipK E) (marginN E) + 2/(3*(n:ℝ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.population_identity | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model51 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch population-identity-slopes LatinBridge.population_identity"
+  else throwError "unexpected shape population-identity-slopes"
+-- population-tail-rank
+def Model52 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (m : ℕ) (E : Type) [Fintype E] {K δ : ℝ}, 1 ≤ K → 0 < δ → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → ∀ k n : ℕ, 3 * (k:ℝ) = (B m:ℝ)*width p → width p ≤ 2*(n:ℝ) → (k:ℝ)/2 * LatinPhase.allowance p n (near E p) (bill E p) (LatinDisc.rate p K) ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.population_tail | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model52 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch population-tail-rank LatinBridge.population_tail"
+  else throwError "unexpected shape population-tail-rank"
+-- repair-price-sharp-linear
+def Model53 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n k s q : ℕ}, k ≤ n → 0 < n → 0 < s → s^4 ≤ 16*n → LatinRepair.cost k n (s^2) (LatinGrid.width q s) / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2))/(s:ℚ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repair_price_sharp | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model53 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repair-price-sharp-linear LatinBridge.repair_price_sharp"
+  else throwError "unexpected shape repair-price-sharp-linear"
+-- repair-price-fixed-q
+def Model54 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n k s q : ℕ} {δ : ℝ}, k ≤ n → 0 < n → 0 < s → s^4 ≤ 16*n → 0 < δ → δ ≤ 1 → 512*(262144*(q:ℝ)^1) ≤ δ*s → (LatinRepair.cost k n (s^2) (LatinGrid.width q s) : ℝ) / (n:ℝ)^3 ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repair_price | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model54 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repair-price-fixed-q LatinBridge.repair_price"
+  else throwError "unexpected shape repair-price-fixed-q"
+-- drawing-price-norm
+def Model55 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] {k n s p : ℕ} {δ : ℝ} [Nonempty E], Ready E p n s δ → k ≤ n → 0 < δ → drawing E k n / (n:ℝ)^2 ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.drawing_price | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model55 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch drawing-price-norm LatinBridge.drawing_price"
+  else throwError "unexpected shape drawing-price-norm"
+-- repaired-score-wrong-q
+def Model56 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] {k n s p : ℕ} {δ J : ℝ} {P : LatinGrid.Layout k n} {R : Rectangle k n}, Ready E p n s δ → k ≤ n → 0 < δ → δ ≤ 1 → (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + drawing E k n → LatinRepair.Good P R (s^2) (LatinGrid.width (1*Fintype.card E) s) → (imbalance R:ℝ)/(n:ℝ)^3 ≤ J + δ/3 + δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repaired_score | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model56 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch repaired-score-wrong-q LatinBridge.repaired_score"
+  else throwError "unexpected shape repaired-score-wrong-q"
+-- width-rate-control-square
+def Model57 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {q u k : ℕ}, 2 ≤ q → k ≤ u^4 → 512*(262144*q^2) ≤ u → 4*LatinGrid.width q u ≤ u^4 ∧ 4*LatinGrid.width q (u^2) ≤ u^4 ∧ (LatinRepair.cost k (u^4) (u^2) (LatinGrid.width q u) : ℝ) / ((u^4 : ℕ) : ℝ)^3 ≤ 1/3 ∧ 6 ≥ (LatinRepair.cost k (u^4) (u^2) (LatinGrid.width q (u^2)) : ℝ) / ((u^4 : ℕ) : ℝ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.width_rate_control | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model57 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch width-rate-control-square LatinBridge.width_rate_control"
+  else throwError "unexpected shape width-rate-control-square"
+-- constants-four-conflate
+def Model58 : Prop := (
+open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in B 2 = 3 ∧ LatinRef.pad (Fin 4) (marginN (Fin 4)) = 7692 ∧ spread (Fin 4) = 7692 ∧ LatinRef.pad (Fin 4) (marginN (Fin 4)) < spread (Fin 4) ∧ 4-1 < 4*LatinRef.rate 2 (Fin 4) (1+1/8) ∧ 8*LatinRef.rate 2 (Fin 4) (1+1/8) ≤ 8-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.constants_four | throwError "kernel theorem missing"
+  let .defnInfo ref ← Lean.getConstInfo ``Model58 | throwError "reference missing"
+  unless info.levelParams.length == ref.levelParams.length do throwError "levels differ"
+  let actual ← expandTransfer info.type
+  let expected ← expandTransfer (ref.value.instantiateLevelParams ref.levelParams (info.levelParams.map Lean.Level.param))
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual expected)
+  if same == false then IO.println "SHAPE mismatch constants-four-conflate LatinBridge.constants_four"
+  else throwError "unexpected shape constants-four-conflate"

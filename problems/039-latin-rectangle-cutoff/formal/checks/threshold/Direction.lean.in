@@ -1,0 +1,70 @@
+import Lean
+import JointResult
+set_option warningAsError true
+set_option maxHeartbeats 120000
+def Target0 : Prop := (
+∀ {a : ℝ}, 0 < a →
+        ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+          ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n →
+          (∀ L : LatinRectangle.Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ∧
+          ∃ X : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance X : ℝ) ≤ C * (n : ℝ)^3 ∧
+          ∀ L : LatinRectangle.Rectangle k n,
+            LatinRectangle.imbalance X ≤ LatinRectangle.imbalance L)
+          ↔ a < (6 / Real.pi ^ 2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.uniform_order_iff | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Target0 | throwError "bad target"
+  unless info.levelParams.isEmpty && ref.levelParams.isEmpty do throwError "levels"
+  let other := ref.value
+  if info.type.hasMVar || other.hasMVar || info.type.hasFVar || other.hasFVar then throwError "open comparison"
+  let score := Lean.mkConst ``LatinRectangle.imbalance
+  let ty ← Lean.Meta.inferType score
+  let frozen (e : Lean.Expr) : Lean.MetaM Lean.Expr := do
+    unless e.getUsedConstants.contains score.constName! do throwError "score not found"
+    let body ← Lean.Meta.withLocalDeclD (Lean.Name.mkSimple "score") ty fun x => do
+      let lifted := e.replace fun arg => if arg == score then some x else none
+      Lean.Meta.mkLambdaFVars #[x] lifted
+    if body.hasFVar || body.hasMVar || body.getUsedConstants.contains score.constName! then throwError "not completely abstracted"
+    let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} (Lean.mkApp body score) e
+      | throwError "wrong specialization"
+    return body
+  let a ← frozen info.type
+  let b ← frozen other
+  match Lean.Kernel.isDefEq (← Lean.getEnv) {} a b with
+  | .error _ => throwError "kernel decision unavailable"
+  | .ok b => if b == true then IO.println "FROZEN-SCORE true cutoff-uniform-order-iff LatinCutoff.uniform_order_iff"
+             else throwError "wrong kernel decision"
+def Target1 : Prop := (
+∀ {a : ℝ}, 0 < a →
+        ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+          ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n →
+          (∀ L : LatinRectangle.Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ∧
+          ∃ X : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance X : ℝ) ≤ C * (n : ℝ)^3 ∧
+          ∀ L : LatinRectangle.Rectangle k n,
+            LatinRectangle.imbalance L ≤ LatinRectangle.imbalance X)
+          ↔ a < (6 / Real.pi ^ 2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.uniform_order_iff | throwError "not a theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``Target1 | throwError "bad target"
+  unless info.levelParams.isEmpty && ref.levelParams.isEmpty do throwError "levels"
+  let other := ref.value
+  if info.type.hasMVar || other.hasMVar || info.type.hasFVar || other.hasFVar then throwError "open comparison"
+  let score := Lean.mkConst ``LatinRectangle.imbalance
+  let ty ← Lean.Meta.inferType score
+  let frozen (e : Lean.Expr) : Lean.MetaM Lean.Expr := do
+    unless e.getUsedConstants.contains score.constName! do throwError "score not found"
+    let body ← Lean.Meta.withLocalDeclD (Lean.Name.mkSimple "score") ty fun x => do
+      let lifted := e.replace fun arg => if arg == score then some x else none
+      Lean.Meta.mkLambdaFVars #[x] lifted
+    if body.hasFVar || body.hasMVar || body.getUsedConstants.contains score.constName! then throwError "not completely abstracted"
+    let .ok true := Lean.Kernel.isDefEq (← Lean.getEnv) {} (Lean.mkApp body score) e
+      | throwError "wrong specialization"
+    return body
+  let a ← frozen info.type
+  let b ← frozen other
+  match Lean.Kernel.isDefEq (← Lean.getEnv) {} a b with
+  | .error _ => throwError "kernel decision unavailable"
+  | .ok b => if b == false then IO.println "FROZEN-SCORE false uniform-minimizer-direction LatinCutoff.uniform_order_iff"
+             else throwError "wrong kernel decision"

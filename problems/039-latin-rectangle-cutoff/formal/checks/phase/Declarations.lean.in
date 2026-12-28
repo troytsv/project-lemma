@@ -1,0 +1,58 @@
+import Lean
+import Classes
+import CorePhase
+import Distribution
+import FoldLaw
+import Grid
+import Jordan
+import Angles
+import Residues
+import WholeGrid
+import Primitive
+import Bias
+import Signs
+import SumStar
+import RawLines
+import Marginal
+import RawBounds
+import LatinPhaseAverage
+import ClassLines
+import Labels
+import Projection
+import Center
+import Transfer
+import Ratios
+import Keys
+import Mixture
+import Credit
+import Restriction
+import Orders
+import Copies
+import Pricing
+import Exceptional
+import PairBudget
+import Population
+import LatinPhasePhysical
+import FinitePhase
+
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [`Classical.choice, `Quot.sound, `propext]
+  let forbidden : List Name := []
+  for mod in forbidden do
+    if (env.getModuleIdx? mod).isSome then
+      throwError "excluded exercise imported: {mod}"
+  for mod in [`Classes, `CorePhase, `Distribution, `FoldLaw, `Grid, `Jordan, `Angles, `Residues, `WholeGrid, `Primitive, `Bias, `Signs, `SumStar, `RawLines, `Marginal, `RawBounds, `LatinPhaseAverage, `ClassLines, `Labels, `Projection, `Center, `Transfer, `Ratios, `Keys, `Mixture, `Credit, `Restriction, `Orders, `Copies, `Pricing, `Exceptional, `PairBudget, `Population, `LatinPhasePhysical, `FinitePhase] do
+    let some idx := env.getModuleIdx? mod | throwError "missing compiled module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing kernel data for {mod}"
+    for decl in data.constNames do
+      unless (env.find? decl).isSome do
+        throwError "missing kernel declaration {decl} in {mod}"
+      let used ← collectAxioms decl
+      let unexpected := used.filter (fun name => !allowed.contains name)
+      unless unexpected.isEmpty do
+        throwError "{mod}/{decl}: disallowed axioms {unexpected}"
+    logInfo m!"REFEREE_MODULE {mod} {data.constNames.size}"

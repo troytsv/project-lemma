@@ -1,0 +1,626 @@
+import LatinCases
+
+open Finset LatinPhase LatinCalibration
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- two-independent-draws
+def Alter0 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * (∑ j, w j * |rank i b a s - rank j b c t|)) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter0 :=
+  @LatinCalibration.Checks.checked
+
+-- same-residue
+def Alter1 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ i, w i * |rank i b a s - rank i b c s|) / d) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter1 :=
+  @LatinCalibration.Checks.checked
+
+-- independent-rows
+def Alter2 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m, ∑ b' ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b' c t|) / d^2) / (LatinPhase.B m:ℝ)^2 -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter2 :=
+  @LatinCalibration.Checks.checked
+
+-- only-diagonal
+def Alter3 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a : E, let c := a;
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter3 :=
+  @LatinCalibration.Checks.checked
+
+-- opposite-draw
+def Alter4 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * (∑ j : E × Bool, (if i.1=j.1 ∧ i.2 ≠ j.2 then (1:ℝ) else 0)*|rank i b a s - rank j b c t|)) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter4 :=
+  @LatinCalibration.Checks.checked
+
+-- full-tie-credit
+def Alter5 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter5 :=
+  @LatinCalibration.Checks.checked
+
+-- exclude-tie-credit
+def Alter6 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 0 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter6 :=
+  @LatinCalibration.Checks.checked
+
+-- cutoff-lower
+def Alter7 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter7 :=
+  @LatinCalibration.Checks.checked
+
+-- without-sign
+def Alter8 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter8 :=
+  @LatinCalibration.Checks.checked
+
+-- fixed-omitted
+def Alter9 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if False then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter9 :=
+  @LatinCalibration.Checks.checked
+
+-- zero-correction
+def Alter10 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 0*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter10 :=
+  @LatinCalibration.Checks.checked
+
+-- off-sign
+def Alter11 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 + 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter11 :=
+  @LatinCalibration.Checks.checked
+
+-- miscenter
+def Alter12 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 2/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter12 :=
+  @LatinCalibration.Checks.checked
+
+-- rank-unscaled
+def Alter13 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*1)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter13 :=
+  @LatinCalibration.Checks.checked
+
+-- offset-rank
+def Alter14 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s + ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter14 :=
+  @LatinCalibration.Checks.checked
+
+-- wrong-power
+def Alter15 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^3) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter15 :=
+  @LatinCalibration.Checks.checked
+
+-- mass-two
+def Alter16 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E]
+    (m p : ℕ) [NeZero m] [Fact p.Prime] (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  let R := Fintype.card E
+  let J := Nat.sqrt (R-1)+1
+  let N := 15*R
+  let K := 8*R*J^3
+  let A := 14+32*N
+  let d := (p:ℝ)-1
+  let ε : ℝ := 1/((Nat.sqrt (p-2):ℝ)+1)
+  let score := fun (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+    LatinPhase.folded (LatinPhase.arg s + LatinPhase.theta b (z a))
+  (2*(K+32*N))^2 ≤ p-1 →
+  ∃ (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    let rank := fun (i : E × Bool) (b : LatinPhase.H m) (a : E) (s : ZMod p) =>
+      let h := fun (c : E) (t : ZMod p) => g i c (score b c t)
+      (∑ c : E, ∑ t ∈ LatinPhase.star p,
+        if h c t < h a s then (1:ℝ) else if h c t = h a s then 1/2 else 0) /
+        ((R:ℝ)*d)
+    (∀ i a, g i (τ a) = g i a) ∧
+    (∀ i b, b ∈ LatinPhase.L m → ∀ a s, s ∈ LatinPhase.star p →
+      |rank i b a s - (score b a s - ε * G a (score b a s))| ≤
+        ((5+K*(K+32*N)+32*N : ℕ):ℝ)/d) ∧
+    ∃ w : E × Bool → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 2 ∧ ∀ a c : E,
+      let P := ((if a=c then (1:ℝ) else 0)+(if a=τ c then (1:ℝ) else 0))/2 - 1/(R:ℝ)
+      |(∑ b ∈ LatinPhase.L m,
+        (∑ s ∈ LatinPhase.star p, ∑ t ∈ LatinPhase.star p,
+          ∑ i, w i * |rank i b a s - rank i b c t|) / d^2) / (LatinPhase.B m:ℝ) -
+        (1/3 - 2*P/(3*d))| ≤ ((2*A*(2*K+A)+2 : ℕ):ℝ)*ε/d)
+example : Alter16 :=
+  @LatinCalibration.Checks.checked
+
+-- pair-too-small
+def Alter17 : Prop := (
+  ∀ (k n : ℕ) (r : ℝ), 1 ≤ k → k ≤ n →
+    LatinCalibration.Checks.tiePairDistance k n r = ((k:ℝ)+1)/(3*(n:ℝ)))
+example : Alter17 :=
+  @LatinCalibration.Checks.tie_pair_exact
+
+-- ordered-normalizer
+def Alter18 : Prop := (
+  ∀ (k n : ℕ) (r : ℝ), 2 ≤ k → k ≤ n →
+    LatinCalibration.Checks.tiePairDistance k n r = ((k:ℝ)+1)/(2*(n:ℝ)))
+example : Alter18 :=
+  @LatinCalibration.Checks.tie_pair_exact
+
+-- three-pretend-midpoint
+def Alter19 : Prop := (
+  ∀ r : ℝ, LatinCalibration.Checks.tiePairDistance 3 10 r = 0)
+example : Alter19 :=
+  @LatinCalibration.Checks.tie_three_ten
+
+-- two-as-three
+def Alter20 : Prop := (
+  ∀ r : ℝ, LatinCalibration.Checks.tiePairDistance 2 10 r = 2/15)
+example : Alter20 :=
+  @LatinCalibration.Checks.tie_two_ten
+
+-- two-fixed-classes
+def Alter21 : Prop := (
+  ∀ (N : ℝ) (i : Bool × Bool), LatinCalibration.probe id N i = 0)
+example : Alter21 :=
+  @LatinCalibration.Checks.one_orbit
+
+-- singleton-nonzero
+def Alter22 : Prop := (
+  ∀ (N : ℝ) (i : Unit × Bool), LatinCalibration.probe id N i ≠ 0)
+example : Alter22 :=
+  @LatinCalibration.Checks.singleton
+
+-- apply-uniform-too-early
+def Alter23 : Prop := (
+  LatinPhase.width 5 ≥ LatinCalibration.cutoff Bool)
+example : Alter23 :=
+  @LatinCalibration.Checks.small_width

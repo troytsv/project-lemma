@@ -1,0 +1,777 @@
+import Lean
+import LatinRepairTest
+import LatinRepairLiteral
+set_option warningAsError true
+open Lean in
+def expandScore (e : Expr) : CoreM Expr :=
+  Meta.deltaExpand e (fun n => [``LatinRectangle.imbalance, ``LatinRectangle.center, ``LatinRectangle.distance, ``LatinGrid.Layout, ``LatinGrid.Rows, ``LatinGrid.raw, ``LatinGrid.rowDist, ``LatinGrid.distanceTarget, ``LatinGrid.width, ``LatinGrid.window, ``LatinGrid.Sparse, ``LatinGrid.density, ``LatinGrid.costBit, ``LatinRepair.Capacity, ``LatinRepair.Good, ``LatinRepair.cost, ``LatinRepair.drift, ``LatinRepair.count].contains n)
+-- repair-repair-intervals
+def ExactShape0 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "expected theorem LatinRepair.repair_intervals"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape0
+    | throwError "missing reference repair-repair-intervals"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match repair-repair-intervals LatinRepair.repair_intervals"
+  else throwError "shape differed from prediction repair-repair-intervals"
+-- repair-entries
+def ExactShape1 : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "expected theorem LatinRepair.entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape1
+    | throwError "missing reference repair-entries"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match repair-entries LatinRepair.entries"
+  else throwError "shape differed from prediction repair-entries"
+-- height
+def ExactShape2 : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → k < n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.height
+    | throwError "expected theorem LatinRepair.height"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape2
+    | throwError "missing reference height"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match height LatinRepair.height"
+  else throwError "shape differed from prediction height"
+-- common-threshold
+def ExactShape3 : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → ∀ (d : g.Idx) (x : Fin n) (u : LatinGrid.Coin (LatinGrid.width q s)), (∑ i, if g.land u (P i x) = d then (1:ℚ) else 0) + 131072 * q * (s:ℚ) ≤ g.len d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fixed_load
+    | throwError "expected theorem LatinRepair.fixed_load"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape3
+    | throwError "missing reference common-threshold"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match common-threshold LatinRepair.fixed_load"
+  else throwError "shape differed from prediction common-threshold"
+-- overflow-union
+def ExactShape4 : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → LatinGrid.odds (g.overflow P) ≤ (n:ℚ)*n*(1/(2:ℚ)^(12*s))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.risk
+    | throwError "expected theorem LatinRepair.risk"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape4
+    | throwError "missing reference overflow-union"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match overflow-union LatinRepair.risk"
+  else throwError "shape differed from prediction overflow-union"
+-- exponential-budget
+def ExactShape5 : Prop := (
+∀ {n s : ℕ}, 0 < s → n ≤ 2^(6*s-1) → (n:ℚ)*n*(1/(2:ℚ)^(12*s)) ≤ 1/4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.risk_budget
+    | throwError "expected theorem LatinRepair.risk_budget"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape5
+    | throwError "missing reference exponential-budget"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match exponential-budget LatinRepair.risk_budget"
+  else throwError "shape differed from prediction exponential-budget"
+-- strict-move
+def ExactShape6 : Prop := (
+∀ {n w : ℕ} (g : LatinGrid.Strip n w) (u : LatinGrid.Coin w) (p r : Fin n), g.base r = g.land u p → |(r.val:ℚ)-p.val| < 2*w
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.local_move
+    | throwError "expected theorem LatinRepair.local_move"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape6
+    | throwError "missing reference strict-move"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match strict-move LatinRepair.local_move"
+  else throwError "shape differed from prediction strict-move"
+-- paired-drift
+def ExactShape7 : Prop := (
+∀ {k n : ℕ} (P Q : Fin k → Equiv.Perm (Fin n)), 2 * |LatinGrid.raw Q - LatinGrid.raw P| ≤ ∑ x, ∑ y, |LatinGrid.rowDist Q x y - LatinGrid.rowDist P x y|
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.raw_change
+    | throwError "expected theorem LatinRepair.raw_change"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape7
+    | throwError "missing reference paired-drift"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match paired-drift LatinRepair.raw_change"
+  else throwError "shape differed from prediction paired-drift"
+-- repair-risk
+def ExactShape8 : Prop := (
+∀ {k n w t : ℕ} (g : LatinGrid.Strip n w) (P : Fin k → Equiv.Perm (Fin n)), k < n → 0 < t → k ≤ t^2 → LatinGrid.odds (g.overflow P) ≤ 1/4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t w
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.paint
+    | throwError "expected theorem LatinRepair.paint"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape8
+    | throwError "missing reference repair-risk"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match repair-risk LatinRepair.paint"
+  else throwError "shape differed from prediction repair-risk"
+-- window-capacity
+def ExactShape9 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair
+    | throwError "expected theorem LatinRepair.repair"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape9
+    | throwError "missing reference window-capacity"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match window-capacity LatinRepair.repair"
+  else throwError "shape differed from prediction window-capacity"
+-- fourth-root
+def ExactShape10 : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ ρ*((b:ℚ)-a)+E) → (q:ℚ)*ρ ≤ q-1 → 3*E ≤ 131072*(q:ℚ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^4 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val:ℚ)-(P i x).val| < 2*((262144 * q^2 * s : ℕ):ℚ)) ∧ LatinRectangle.imbalance R ≤ LatinGrid.raw P + 160*(k:ℚ)*n*((262144 * q^2 * s : ℕ):ℚ)^2 + 6*(n:ℚ)^2*s^2*((262144 * q^2 * s : ℕ):ℚ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fourth_root
+    | throwError "expected theorem LatinRepair.fourth_root"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape10
+    | throwError "missing reference fourth-root"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match fourth-root LatinRepair.fourth_root"
+  else throwError "shape differed from prediction fourth-root"
+-- reference-window
+def ExactShape11 : Prop := (
+∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x ≤ u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.window_from_counts
+    | throwError "expected theorem LatinRepair.window_from_counts"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape11
+    | throwError "missing reference reference-window"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match reference-window LatinRepair.window_from_counts"
+  else throwError "shape differed from prediction reference-window"
+-- repair-counts
+def ExactShape12 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x ≤ u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → (q:ℝ)*ρ ≤ q-1 → 3*(2*δ + 2*ρ*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_counts
+    | throwError "expected theorem LatinRepair.repair_counts"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape12
+    | throwError "missing reference repair-counts"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match repair-counts LatinRepair.repair_counts"
+  else throwError "shape differed from prediction repair-counts"
+-- normalized-price
+def ExactShape13 : Prop := (
+∀ {k n t w : ℕ}, k ≤ n → 0 < n → (160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w) / (n:ℚ)^3 ≤ (160*(w:ℚ)^2 + 6*t*w)/n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.price
+    | throwError "expected theorem LatinRepair.price"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape13
+    | throwError "missing reference normalized-price"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match normalized-price LatinRepair.price"
+  else throwError "shape differed from prediction normalized-price"
+-- tolerance
+def ExactShape14 : Prop := (
+∀ {k n t w : ℕ}, k ≤ n → 0 < n → t^2 ≤ 4*n → ∀ {ε : ℝ}, 0 ≤ ε → (w:ℝ)^2 ≤ ε^2*n → (((160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w):ℚ):ℝ)/(n:ℝ)^3 ≤ 160*ε^2 + 12*ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.tolerance
+    | throwError "expected theorem LatinRepair.tolerance"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape14
+    | throwError "missing reference tolerance"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match tolerance LatinRepair.tolerance"
+  else throwError "shape differed from prediction tolerance"
+-- fourth-rate
+def ExactShape15 : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → (s-1)^4 < n → n ≤ s^4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R (s^2) (LatinGrid.width q s) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2))/s
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fourth_rate
+    | throwError "expected theorem LatinRepair.fourth_rate"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape15
+    | throwError "missing reference fourth-rate"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match fourth-rate LatinRepair.fourth_rate"
+  else throwError "shape differed from prediction fourth-rate"
+-- triple-density
+def ExactShape16 : Prop := (
+∀ {z : ℕ} (x : Fin (36*z)) (a b : ℕ), a ≤ b → LatinGrid.window (LatinRepair.Triples.rows z) x a b ≤ (3/4:ℚ)*((b:ℚ)-a)+9/4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.affine
+    | throwError "expected theorem LatinRepair.Triples.affine"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape16
+    | throwError "missing reference triple-density"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match triple-density LatinRepair.Triples.affine"
+  else throwError "shape differed from prediction triple-density"
+-- all-prior-scales
+def ExactShape17 : Prop := (
+∀ {z : ℕ}, 0 < z → ∀ {p u : ℕ}, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → ¬ LatinGrid.Sparse u (LatinRepair.Triples.rows z)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.excludes_old
+    | throwError "expected theorem LatinRepair.Triples.excludes_old"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape17
+    | throwError "missing reference all-prior-scales"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match all-prior-scales LatinRepair.Triples.excludes_old"
+  else throwError "shape differed from prediction all-prior-scales"
+-- two-thirds
+def ExactShape18 : Prop := (
+∀ (L : ℕ), 112 ≤ L → let z := L^4; let P := LatinRepair.Triples.rows z; (∃ i j, i ≠ j ∧ P i = P j) ∧ (∀ p u : ℕ, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → ¬LatinGrid.Sparse u P) ∧ LatinRepair.Capacity P 4 (3*L) ∧ (∃ R : LatinRectangle.Rectangle (24*z) (36*z), LatinRepair.Good P R (5*L^2) (LatinGrid.width 4 (3*L)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / ((36*z:ℕ):ℚ)^3 ≤ (80/3:ℚ)*2^44/(L:ℚ)^2 + (5/2:ℚ)*2^22/L)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.scaled
+    | throwError "expected theorem LatinRepair.Triples.scaled"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape18
+    | throwError "missing reference two-thirds"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match two-thirds LatinRepair.Triples.scaled"
+  else throwError "shape differed from prediction two-thirds"
+-- literal-scores
+def ExactShape19 : Prop := (
+LatinGrid.raw LatinRepair.Literal.rows = 124 ∧ LatinRectangle.imbalance LatinRepair.Literal.output = 128 ∧ LatinRectangle.imbalance LatinRepair.Literal.alt = 122
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.scores
+    | throwError "expected theorem LatinRepair.Literal.scores"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape19
+    | throwError "missing reference literal-scores"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match literal-scores LatinRepair.Literal.scores"
+  else throwError "shape differed from prediction literal-scores"
+-- literal-forward
+def ExactShape20 : Prop := (
+LatinGrid.raw (fun i => (LatinRepair.Literal.rows i).symm) = 110 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.output.pos i).symm) = 104 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.alt.pos i).symm) = 104 ∧ LatinRectangle.imbalance LatinRepair.Literal.output ≠ LatinRectangle.imbalance LatinRepair.Literal.alt
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.forward
+    | throwError "expected theorem LatinRepair.Literal.forward"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape20
+    | throwError "missing reference literal-forward"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match literal-forward LatinRepair.Literal.forward"
+  else throwError "shape differed from prediction literal-forward"
+-- literal-realizes
+def ExactShape21 : Prop := (
+(∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.output.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ (∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.alt.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ LatinRepair.Literal.desk.len 3 = 3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.realizes
+    | throwError "expected theorem LatinRepair.Literal.realizes"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape21
+    | throwError "missing reference literal-realizes"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match literal-realizes LatinRepair.Literal.realizes"
+  else throwError "shape differed from prediction literal-realizes"
+-- literal-adverse
+def ExactShape22 : Prop := (
+¬LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.coins ∧ LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.bad ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 4) = 1)).card = 3 ∧ LatinRepair.Literal.desk.len 1 = 2 ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 5) = 2)).card = 3 ∧ LatinRepair.Literal.desk.len 2 = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.adverse
+    | throwError "expected theorem LatinRepair.Literal.adverse"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape22
+    | throwError "missing reference literal-adverse"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == true then IO.println "SHAPE match literal-adverse LatinRepair.Literal.adverse"
+  else throwError "shape differed from prediction literal-adverse"
+-- repair-repair-intervals-closed-window
+def ExactShape23 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val ≤ b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "expected theorem LatinRepair.repair_intervals"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape23
+    | throwError "missing reference repair-repair-intervals-closed-window"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-repair-intervals-closed-window LatinRepair.repair_intervals"
+  else throwError "shape differed from prediction repair-repair-intervals-closed-window"
+-- repair-repair-intervals-no-slack
+def ExactShape24 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "expected theorem LatinRepair.repair_intervals"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape24
+    | throwError "missing reference repair-repair-intervals-no-slack"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-repair-intervals-no-slack LatinRepair.repair_intervals"
+  else throwError "shape differed from prediction repair-repair-intervals-no-slack"
+-- repair-repair-intervals-coupled-scales
+def ExactShape25 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "expected theorem LatinRepair.repair_intervals"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape25
+    | throwError "missing reference repair-repair-intervals-coupled-scales"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-repair-intervals-coupled-scales LatinRepair.repair_intervals"
+  else throwError "shape differed from prediction repair-repair-intervals-coupled-scales"
+-- repair-repair-intervals-weak-movement
+def ExactShape26 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| ≤ 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ 2 * (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "expected theorem LatinRepair.repair_intervals"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape26
+    | throwError "missing reference repair-repair-intervals-weak-movement"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-repair-intervals-weak-movement LatinRepair.repair_intervals"
+  else throwError "shape differed from prediction repair-repair-intervals-weak-movement"
+-- repair-repair-intervals-half-drift
+def ExactShape27 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1 : ℚ) else 0) ≤ ρ * ((b : ℚ) - a) + E) → (q : ℚ) * ρ ≤ (q : ℚ) - 1 → 3 * E ≤ 131072 * (q : ℚ) * s → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ (i : Fin k) (x : Fin n), |((R.pos i x).val : ℚ) - (P i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ (∑ x : Fin n, ∑ y : Fin n, |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - (∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|)|) ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((R.pos i x).val : ℚ) - (R.pos i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((P i x).val : ℚ) - (P i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_intervals
+    | throwError "expected theorem LatinRepair.repair_intervals"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape27
+    | throwError "missing reference repair-repair-intervals-half-drift"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-repair-intervals-half-drift LatinRepair.repair_intervals"
+  else throwError "shape differed from prediction repair-repair-intervals-half-drift"
+-- repair-entries-forward-window
+def ExactShape28 : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ (E i x).val ∧ (E i x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "expected theorem LatinRepair.entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape28
+    | throwError "missing reference repair-entries-forward-window"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-entries-forward-window LatinRepair.entries"
+  else throwError "shape differed from prediction repair-entries-forward-window"
+-- repair-entries-input-columns
+def ExactShape29 : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => E i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "expected theorem LatinRepair.entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape29
+    | throwError "missing reference repair-entries-input-columns"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-entries-input-columns LatinRepair.entries"
+  else throwError "shape differed from prediction repair-entries-input-columns"
+-- repair-entries-forward-movement
+def ExactShape30 : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |((F i x).val : ℚ) - (E i x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "expected theorem LatinRepair.entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape30
+    | throwError "missing reference repair-entries-forward-movement"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-entries-forward-movement LatinRepair.entries"
+  else throwError "shape differed from prediction repair-entries-forward-movement"
+-- repair-entries-forward-score
+def ExactShape31 : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((F i x).val : ℚ) - (F i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "expected theorem LatinRepair.entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape31
+    | throwError "missing reference repair-entries-forward-score"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-entries-forward-score LatinRepair.entries"
+  else throwError "shape differed from prediction repair-entries-forward-score"
+-- repair-entries-ordered-score
+def ExactShape32 : Prop := (
+∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x ≠ y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.entries
+    | throwError "expected theorem LatinRepair.entries"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape32
+    | throwError "missing reference repair-entries-ordered-score"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-entries-ordered-score LatinRepair.entries"
+  else throwError "shape differed from prediction repair-entries-ordered-score"
+-- height-square
+def ExactShape33 : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → k ≤ n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.height
+    | throwError "expected theorem LatinRepair.height"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape33
+    | throwError "missing reference height-square"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch height-square LatinRepair.height"
+  else throwError "shape differed from prediction height-square"
+-- common-threshold-no-slack
+def ExactShape34 : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → ∀ (d : g.Idx) (x : Fin n) (u : LatinGrid.Coin (LatinGrid.width q s)), (∑ i, if g.land u (P i x) = d then (1:ℚ) else 0) ≤ g.len d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fixed_load
+    | throwError "expected theorem LatinRepair.fixed_load"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape34
+    | throwError "missing reference common-threshold-no-slack"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch common-threshold-no-slack LatinRepair.fixed_load"
+  else throwError "shape differed from prediction common-threshold-no-slack"
+-- overflow-union-no-capacity
+def ExactShape35 : Prop := (
+∀ {k n q s : ℕ} (g : LatinGrid.Strip n (LatinGrid.width q s)) (P : Fin k → Equiv.Perm (Fin n)), 2 ≤ q → 0 < s → LatinGrid.odds (g.overflow P) ≤ (n:ℚ)*n*(1/(2:ℚ)^(12*s))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.risk
+    | throwError "expected theorem LatinRepair.risk"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape35
+    | throwError "missing reference overflow-union-no-capacity"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch overflow-union-no-capacity LatinRepair.risk"
+  else throwError "shape differed from prediction overflow-union-no-capacity"
+-- exponential-budget-larger-n
+def ExactShape36 : Prop := (
+∀ {n s : ℕ}, 0 < s → n ≤ 2^(6*s) → (n:ℚ)*n*(1/(2:ℚ)^(12*s)) ≤ 1/4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.risk_budget
+    | throwError "expected theorem LatinRepair.risk_budget"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape36
+    | throwError "missing reference exponential-budget-larger-n"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch exponential-budget-larger-n LatinRepair.risk_budget"
+  else throwError "shape differed from prediction exponential-budget-larger-n"
+-- strict-move-one-bin
+def ExactShape37 : Prop := (
+∀ {n w : ℕ} (g : LatinGrid.Strip n w) (u : LatinGrid.Coin w) (p r : Fin n), g.base r = g.land u p → |(r.val:ℚ)-p.val| < w
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.local_move
+    | throwError "expected theorem LatinRepair.local_move"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape37
+    | throwError "missing reference strict-move-one-bin"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch strict-move-one-bin LatinRepair.local_move"
+  else throwError "shape differed from prediction strict-move-one-bin"
+-- paired-drift-strict
+def ExactShape38 : Prop := (
+∀ {k n : ℕ} (P Q : Fin k → Equiv.Perm (Fin n)), 2 * |LatinGrid.raw Q - LatinGrid.raw P| < ∑ x, ∑ y, |LatinGrid.rowDist Q x y - LatinGrid.rowDist P x y|
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.raw_change
+    | throwError "expected theorem LatinRepair.raw_change"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape38
+    | throwError "missing reference paired-drift-strict"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch paired-drift-strict LatinRepair.raw_change"
+  else throwError "shape differed from prediction paired-drift-strict"
+-- repair-risk-variance
+def ExactShape39 : Prop := (
+∀ {k n w t : ℕ} (g : LatinGrid.Strip n w) (P : Fin k → Equiv.Perm (Fin n)), k < n → 0 < t → n ≤ t^2 → LatinGrid.odds (g.overflow P) ≤ 1/4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t w
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.paint
+    | throwError "expected theorem LatinRepair.paint"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape39
+    | throwError "missing reference repair-risk-variance"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-risk-variance LatinRepair.paint"
+  else throwError "shape differed from prediction repair-risk-variance"
+-- window-capacity-width
+def ExactShape40 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s < n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair
+    | throwError "expected theorem LatinRepair.repair"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape40
+    | throwError "missing reference window-capacity-width"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch window-capacity-width LatinRepair.repair"
+  else throwError "shape differed from prediction window-capacity-width"
+-- fourth-root-old-square
+def ExactShape41 : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {ρ E : ℚ}, (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → (∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ ρ*((b:ℚ)-a)+E) → (q:ℚ)*ρ ≤ q-1 → 3*E ≤ 131072*(q:ℚ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^2 → ∃ R : LatinRectangle.Rectangle k n, (∀ i x, |((R.pos i x).val:ℚ)-(P i x).val| < 2*((262144 * q^2 * s : ℕ):ℚ)) ∧ LatinRectangle.imbalance R ≤ LatinGrid.raw P + 160*(k:ℚ)*n*((262144 * q^2 * s : ℕ):ℚ)^2 + 6*(n:ℚ)^2*s^2*((262144 * q^2 * s : ℕ):ℚ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fourth_root
+    | throwError "expected theorem LatinRepair.fourth_root"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape41
+    | throwError "missing reference fourth-root-old-square"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch fourth-root-old-square LatinRepair.fourth_root"
+  else throwError "shape differed from prediction fourth-root-old-square"
+-- reference-window-strict-cut
+def ExactShape42 : Prop := (
+∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x < u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a ≤ b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.window_from_counts
+    | throwError "expected theorem LatinRepair.window_from_counts"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape42
+    | throwError "missing reference reference-window-strict-cut"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch reference-window-strict-cut LatinRepair.window_from_counts"
+  else throwError "shape differed from prediction reference-window-strict-cut"
+-- reference-window-missed-edge
+def ExactShape43 : Prop := (
+∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x u, |(∑ i : Fin k, if Z i x ≤ u then (1:ℝ) else 0) - F x u| ≤ δ) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → ∀ (x : Fin n) (a b : ℕ), a < b → (((∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0):ℚ):ℝ) ≤ ρ*((b:ℝ)-a) + 2*δ + 2*ρ*D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.window_from_counts
+    | throwError "expected theorem LatinRepair.window_from_counts"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape43
+    | throwError "missing reference reference-window-missed-edge"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch reference-window-missed-edge LatinRepair.window_from_counts"
+  else throwError "shape differed from prediction reference-window-missed-edge"
+-- repair-counts-no-discrepancy
+def ExactShape44 : Prop := (
+∀ {k n q s t : ℕ} (P : Fin k → Equiv.Perm (Fin n)) (Z : Fin k → Fin n → ℝ) (F : Fin n → ℝ → ℝ) {ρ D δ : ℝ}, 0 ≤ D → (∀ i x, |((P i x).val:ℝ) + 1/2 - Z i x| ≤ D) → (∀ x a b, a ≤ b → F x b - F x a ≤ ρ*(b-a)) → (q:ℝ)*ρ ≤ q-1 → 3*(2*δ + 2*ρ*D) ≤ 131072*(q:ℝ)*s → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.repair_counts
+    | throwError "expected theorem LatinRepair.repair_counts"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape44
+    | throwError "missing reference repair-counts-no-discrepancy"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch repair-counts-no-discrepancy LatinRepair.repair_counts"
+  else throwError "shape differed from prediction repair-counts-no-discrepancy"
+-- normalized-price-scale
+def ExactShape45 : Prop := (
+∀ {k n t w : ℕ}, k ≤ t → 0 < n → (160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w) / (n:ℚ)^3 ≤ (160*(w:ℚ)^2 + 6*t*w)/n
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.price
+    | throwError "expected theorem LatinRepair.price"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape45
+    | throwError "missing reference normalized-price-scale"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch normalized-price-scale LatinRepair.price"
+  else throwError "shape differed from prediction normalized-price-scale"
+-- tolerance-no-positive
+def ExactShape46 : Prop := (
+∀ {k n t w : ℕ}, k ≤ n → 0 < n → t^2 ≤ 4*n → ∀ {ε : ℝ}, (w:ℝ)^2 ≤ ε^2*n → (((160*(k:ℚ)*n*(w:ℚ)^2 + 6*(n:ℚ)^2*t*w):ℚ):ℝ)/(n:ℝ)^3 ≤ 160*ε^2 + 12*ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.tolerance
+    | throwError "expected theorem LatinRepair.tolerance"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape46
+    | throwError "missing reference tolerance-no-positive"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch tolerance-no-positive LatinRepair.tolerance"
+  else throwError "shape differed from prediction tolerance-no-positive"
+-- fourth-rate-no-bottom
+def ExactShape47 : Prop := (
+∀ {k n q s : ℕ} (P : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3*(q:ℚ)*(∑ i : Fin k, if a ≤ (P i x).val ∧ (P i x).val < b then (1:ℚ) else 0) ≤ 3*((q:ℚ)-1)*((b:ℚ)-a) + 131072*(q:ℚ)^2*s) → 2 ≤ q → 0 < s → 4 * LatinGrid.width q s ≤ n → n ≤ s^4 → ∃ R : LatinRectangle.Rectangle k n, LatinRepair.Good P R (s^2) (LatinGrid.width q s) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2))/s
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.fourth_rate
+    | throwError "expected theorem LatinRepair.fourth_rate"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape47
+    | throwError "missing reference fourth-rate-no-bottom"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch fourth-rate-no-bottom LatinRepair.fourth_rate"
+  else throwError "shape differed from prediction fourth-rate-no-bottom"
+-- triple-density-sharp
+def ExactShape48 : Prop := (
+∀ {z : ℕ} (x : Fin (36*z)) (a b : ℕ), a ≤ b → LatinGrid.window (LatinRepair.Triples.rows z) x a b < (3/4:ℚ)*((b:ℚ)-a)+9/4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.affine
+    | throwError "expected theorem LatinRepair.Triples.affine"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape48
+    | throwError "missing reference triple-density-sharp"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch triple-density-sharp LatinRepair.Triples.affine"
+  else throwError "shape differed from prediction triple-density-sharp"
+-- all-prior-scales-admit
+def ExactShape49 : Prop := (
+∀ {z : ℕ}, 0 < z → ∀ {p u : ℕ}, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → LatinGrid.Sparse u (LatinRepair.Triples.rows z)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.excludes_old
+    | throwError "expected theorem LatinRepair.Triples.excludes_old"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape49
+    | throwError "missing reference all-prior-scales-admit"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch all-prior-scales-admit LatinRepair.Triples.excludes_old"
+  else throwError "shape differed from prediction all-prior-scales-admit"
+-- two-thirds-too-early
+def ExactShape50 : Prop := (
+∀ (L : ℕ), 111 ≤ L → let z := L^4; let P := LatinRepair.Triples.rows z; (∃ i j, i ≠ j ∧ P i = P j) ∧ (∀ p u : ℕ, 2 ≤ p → LatinGrid.Strip (36*z) (LatinGrid.width p u) → ¬LatinGrid.Sparse u P) ∧ LatinRepair.Capacity P 4 (3*L) ∧ (∃ R : LatinRectangle.Rectangle (24*z) (36*z), LatinRepair.Good P R (5*L^2) (LatinGrid.width 4 (3*L)) ∧ |LatinRectangle.imbalance R - LatinGrid.raw P| / ((36*z:ℕ):ℚ)^3 ≤ (80/3:ℚ)*2^44/(L:ℚ)^2 + (5/2:ℚ)*2^22/L)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Triples.scaled
+    | throwError "expected theorem LatinRepair.Triples.scaled"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape50
+    | throwError "missing reference two-thirds-too-early"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch two-thirds-too-early LatinRepair.Triples.scaled"
+  else throwError "shape differed from prediction two-thirds-too-early"
+-- literal-scores-other-palette
+def ExactShape51 : Prop := (
+LatinGrid.raw LatinRepair.Literal.rows = 124 ∧ LatinRectangle.imbalance LatinRepair.Literal.output = 128 ∧ LatinRectangle.imbalance LatinRepair.Literal.alt = 128
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.scores
+    | throwError "expected theorem LatinRepair.Literal.scores"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape51
+    | throwError "missing reference literal-scores-other-palette"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch literal-scores-other-palette LatinRepair.Literal.scores"
+  else throwError "shape differed from prediction literal-scores-other-palette"
+-- literal-forward-readback
+def ExactShape52 : Prop := (
+LatinGrid.raw (fun i => (LatinRepair.Literal.rows i).symm) = 124 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.output.pos i).symm) = 104 ∧ LatinGrid.raw (fun i => (LatinRepair.Literal.alt.pos i).symm) = 104 ∧ LatinRectangle.imbalance LatinRepair.Literal.output ≠ LatinRectangle.imbalance LatinRepair.Literal.alt
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.forward
+    | throwError "expected theorem LatinRepair.Literal.forward"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape52
+    | throwError "missing reference literal-forward-readback"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch literal-forward-readback LatinRepair.Literal.forward"
+  else throwError "shape differed from prediction literal-forward-readback"
+-- literal-realizes-tail
+def ExactShape53 : Prop := (
+(∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.output.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ (∀ i x, LatinRepair.Literal.desk.base (LatinRepair.Literal.alt.pos i x) = LatinRepair.Literal.desk.land (LatinRepair.Literal.coins i) (LatinRepair.Literal.rows i x)) ∧ LatinRepair.Literal.desk.len 3 = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.realizes
+    | throwError "expected theorem LatinRepair.Literal.realizes"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape53
+    | throwError "missing reference literal-realizes-tail"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch literal-realizes-tail LatinRepair.Literal.realizes"
+  else throwError "shape differed from prediction literal-realizes-tail"
+-- literal-adverse-miss-bin-two
+def ExactShape54 : Prop := (
+¬LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.coins ∧ LatinRepair.Literal.desk.overflow LatinRepair.Literal.rows LatinRepair.Literal.bad ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 4) = 1)).card = 3 ∧ LatinRepair.Literal.desk.len 1 = 2 ∧ (Finset.univ.filter (fun i => LatinRepair.Literal.desk.land (LatinRepair.Literal.bad i) (LatinRepair.Literal.rows i 5) = 2)).card = 2 ∧ LatinRepair.Literal.desk.len 2 = 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinRepair.Literal.adverse
+    | throwError "expected theorem LatinRepair.Literal.adverse"
+  let .defnInfo expected ← Lean.getConstInfo ``ExactShape54
+    | throwError "missing reference literal-adverse-miss-bin-two"
+  let actual ← expandScore info.type
+  let ref ← expandScore expected.value
+  let same ← Lean.Meta.withTransparency .reducible (Lean.Meta.isDefEq actual ref)
+  if same == false then IO.println "SHAPE mismatch literal-adverse-miss-bin-two LatinRepair.Literal.adverse"
+  else throwError "shape differed from prediction literal-adverse-miss-bin-two"

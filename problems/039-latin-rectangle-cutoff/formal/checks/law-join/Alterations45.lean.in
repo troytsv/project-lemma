@@ -1,0 +1,58 @@
+import LatinLawTests
+
+open Finset LatinPhase LatinCalibration LatinLaw
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- wrong-29
+def Alter45 : Prop := (
+  ∀ (E : Type) [Fintype E] {p : ℕ} [Fact p.Prime] {T : Finset (ZMod p)} [Nonempty E],
+   5 ≤ p → Transversal T →
+   width p * LatinPhase.allowance p (symbols E T).card (near E p) (bill E p)
+      (LatinDisc.rate p (LatinLaw.bound E)) ≤ (LatinLaw.cost E + 28) * (width p * LatinDisc.rate p (LatinLaw.bound E)))
+example : Alter45 :=
+  @LatinLaw.allowance_rate
+
+-- factor-impossible
+def Alter46 : Prop := (
+  ∀ (E : Type) [Fintype E] (m : ℕ), 0 > factor E m)
+example : Alter46 :=
+  @LatinLaw.factor_nonneg
+
+-- cost-impossible
+def Alter47 : Prop := (
+  ∀ (E : Type) [Fintype E], 0 > LatinLaw.cost E)
+example : Alter47 :=
+  @LatinLaw.cost_nonneg
+
+-- one-to-two
+def Alter48 : Prop := (
+  ∀ (E : Type) [Fintype E], 2 ≤ LatinLaw.bound E)
+example : Alter48 :=
+  @LatinLaw.bound_ge
+
+-- multiply-profile
+def Alter49 : Prop := (
+  ∀ (E : Type) [Fintype E], 2 * lipK E ≤ LatinLaw.bound E)
+example : Alter49 :=
+  @LatinLaw.bound_profile
+
+-- negative-margin
+def Alter50 : Prop := (
+  ∀ (E : Type) [Fintype E], midPrice (lipK E) (-marginN E) ≤ LatinLaw.bound E)
+example : Alter50 :=
+  @LatinLaw.bound_price
+
+-- count-self
+def Alter51 : Prop := (
+  ∀ {E : Type} [Fintype E] [DecidableEq E] {m : ℕ} (z : E → H m),
+    (∑ a, ∑ c, collision z a c) = ((((univ : Finset E) ×ˢ univ).filter
+        (fun ac : E × E => ac.1 = ac.2 ∧ z ac.1 = z ac.2)).card : ℝ))
+example : Alter51 :=
+  @LatinLaw.alias_count
+
+-- injective-positive
+def Alter52 : Prop := (
+  ∀ {E : Type} [Fintype E] [DecidableEq E] {m : ℕ} {z : E → H m}, Function.Injective z → aliasPrice z > 0)
+example : Alter52 :=
+  @LatinLaw.no_alias

@@ -1,0 +1,73 @@
+import Lean
+import LatinRepairTest
+import LatinRepairLiteral
+
+namespace Probe
+open LatinRepair.Literal
+
+def ScoreInv (k n : ℕ) (F : Fin k → Equiv.Perm (Fin n)) : ℚ := (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)
+def SpecInv : Prop := (∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((F i).symm x).val : ℚ) - ((F i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)))
+def ExtractInv : Prop := (∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |ScoreInv k n F - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)))
+theorem factorInv : SpecInv = ExtractInv := rfl
+
+def ScoreFwd (k n : ℕ) (F : Fin k → Equiv.Perm (Fin n)) : ℚ := (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((F i x).val : ℚ) - (F i y).val|) - k * ((n : ℚ) + 1) / 3| else 0)
+def SpecFwd : Prop := (∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |(∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |((F i x).val : ℚ) - (F i y).val|) - k * ((n : ℚ) + 1) / 3| else 0) - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)))
+def ExtractFwd : Prop := (∀ {k n q s t : ℕ} (E : Fin k → Equiv.Perm (Fin n)), (∀ (x : Fin n) (a b : ℕ), a ≤ b → b ≤ n → 3 * (q : ℚ) * (∑ i : Fin k, if a ≤ ((E i).symm x).val ∧ ((E i).symm x).val < b then (1 : ℚ) else 0) ≤ 3 * ((q : ℚ) - 1) * ((b : ℚ) - a) + 131072 * (q : ℚ)^2 * s) → 2 ≤ q → 0 < s → 4 * (262144 * q^2 * s : ℕ) ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 → ∃ F : Fin k → Equiv.Perm (Fin n), (∀ c : Fin n, Function.Injective (fun i : Fin k => F i c)) ∧ (∀ (i : Fin k) (x : Fin n), |(((F i).symm x).val : ℚ) - ((E i).symm x).val| < 2 * ((262144 * q^2 * s : ℕ) : ℚ)) ∧ |ScoreFwd k n F - (∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ i : Fin k, |(((E i).symm x).val : ℚ) - ((E i).symm y).val|) - k * ((n : ℚ) + 1) / 3| else 0)| ≤ (160 * (k : ℚ) * n * ((262144 * q^2 * s : ℕ) : ℚ)^2 + 6 * (n : ℚ)^2 * t * ((262144 * q^2 * s : ℕ) : ℚ)))
+theorem factorFwd : SpecFwd = ExtractFwd := rfl
+
+theorem trueContract : SpecInv := @LatinRepair.entries
+
+def board (i : Fin 3) := (output.pos i).symm
+
+theorem unequal : ScoreInv ≠ ScoreFwd := by
+  intro e
+  have h : ScoreInv 3 9 board = ScoreFwd 3 9 board := by rw [e]
+  change LatinRectangle.imbalance output = LatinGrid.raw (fun i => (output.pos i).symm) at h
+  rw [scores.2.1, forward.2.1] at h
+  norm_num at h
+
+theorem uniqueAtThree :
+    LatinGrid.window (LatinRepair.Triples.rows 1) 0 0 1 = 3 := by
+  unfold LatinGrid.window
+  rw [Finset.sum_boole]
+  have count : (Finset.univ.filter (fun i : Fin (24*1) =>
+      0 ≤ (LatinRepair.Triples.col i (0 : Fin (36*1))).val ∧
+      (LatinRepair.Triples.col i (0 : Fin (36*1))).val < 1)).card = 3 := by decide
+  rw [show (3 : ℚ) = ((3 : ℕ) : ℚ) by norm_num]
+  exact congrArg Nat.cast count
+
+theorem counter : ¬(∀ {z : ℕ} (x : Fin (36*z)) (a b : ℕ), a ≤ b → LatinGrid.window (LatinRepair.Triples.rows z) x a b < (3/4:ℚ)*((b:ℚ)-a)+9/4) := by
+  intro h
+  have hh := h (z:=1) 0 0 1 (by decide)
+  rw [uniqueAtThree] at hh
+  norm_num at hh
+#print axioms factorInv
+#print axioms factorFwd
+#print axioms trueContract
+#print axioms unequal
+#print axioms uniqueAtThree
+#print axioms counter
+end Probe
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let modules : List Name := [`Classes, `Pair, `Bands, `Spread, `Correlation, `Mass, `Quadratic, `Totient, `Variance, `Independent, `Williams, `Sorted, `Average, `Resample, `GcdMean, `Arc, `Fold, `Ideal, `IdealDistance, `Cut, `Moments, `RankError, `GroupScore, `Split, `Stack, `LiteralGrid, `Checks, `Readback, `Travel, `LatinSpec, `Spare, `Repair, `Leap, `LeapMean, `GapBudget, `ShakeScore, `Mark, `MarkCost, `Spacing, `RankBit, `GridMass, `Centers, `Physical, `Display, `FiniteHall, `Color, `Odds, `Factor, `Tangent, `PowerBound, `Growth, `Decay, `Overload, `Subset, `Conditional, `Spill, `Distant, `Rush, `Window, `Sparse, `Strip, `Assign, `Sections, `Pieces, `Margin, `Capacity, `Painting, `Palette, `CenterBounds, `Smooth, `Bill, `ShiftCost, `Repaint, `LatinRepairLoad, `LatinRepairMove, `LatinRepairBoard, `LatinRepairReference, `LatinRepairRate, `LatinRepairTest, `LatinRepairLiteral]
+  let mut home : NameSet := {}
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "unimported: {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing: {mod}"
+    for d in data.constNames do home := home.insert d
+  let mut todo : List Name := [`LatinRepair.repair_intervals, `LatinRepair.entries, `LatinRepair.fourth_rate, `LatinRepair.fourth_root, `LatinRepair.repair_counts, `LatinRepair.Triples.scaled]
+  let mut seen : NameSet := {}
+  repeat
+    let d :: rest := todo | break
+    todo := rest
+    if seen.contains d then continue
+    unless home.contains d do throwError "foreign declaration {d}"
+    seen := seen.insert d
+    let some obj := env.find? d | throwError "absent {d}"
+    let deps := obj.getUsedConstantsAsSet.toList.filter (fun x => home.contains x)
+    todo := deps ++ todo
+    IO.println s!"EDGE {d} {deps}"
+  IO.println s!"DONE {seen.toList.length}"

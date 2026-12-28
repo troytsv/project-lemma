@@ -1,0 +1,129 @@
+import LatinLawTests
+
+open Finset
+set_option maxHeartbeats 300000
+theorem product_check (I : Type) [Fintype I] (μ : LatinPhase.Law I) :
+    ∃ ν : LatinPhase.Law (I × I), (∀ i j, ν.w (i,j) = μ.w i * μ.w j) ∧
+    ∀ gap : I → I → ℝ,
+      (∑ a, ν.w a * gap a.1 a.2) = ∑ i, μ.w i * (∑ j, μ.w j * gap i j) := by
+  let w : I × I → ℝ := fun a => μ.w a.1 * μ.w a.2
+  have total : ∑ a, w a = 1 := by
+    rw [Fintype.sum_prod_type]
+    simp only [w, ← mul_sum, μ.sum_one, mul_one]
+  refine ⟨⟨w,fun a => mul_nonneg (μ.nonneg a.1) (μ.nonneg a.2),total⟩, fun _ _ => rfl, ?_⟩
+  intro gap
+  rw [Fintype.sum_prod_type]
+  simp only [w, mul_sum, mul_assoc]
+#print axioms product_check
+
+def Original : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m p : ℕ) [NeZero m] [Fact p.Prime]
+  (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  5 ≤ p → LatinCalibration.cutoff E ≤ (p:ℝ)-1 →
+  ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+    (∀ a c, ∑ r ∈ LatinPhase.regular p,
+      |LatinPhase.variation (LatinPhase.mixture μ z (LatinCalibration.maps p τ) a c) (z a) (z c) r| ≤
+      ((p-3:ℕ):ℝ) * LatinDisc.rate p (LatinLaw.bound E)) ∧
+    ∀ T : Finset (ZMod p), (0 ∉ T ∧ ∀ x : ZMod p, x ≠ 0 → (x ∈ T ↔ -x ∉ T)) →
+    let U := (((Finset.product (Finset.univ : Finset E) Finset.univ).filter
+      (fun ac : E × E => ac.1 ≠ ac.2 ∧ z ac.1 = z ac.2)).card : ℝ)
+    let Q := Finset.product (LatinPhase.L m) T
+    let A := Finset.product (Finset.univ : Finset E) T
+    let k := (Q.card : ℝ)
+    let n := (A.card : ℝ)
+    let s (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      LatinCalibration.maps p τ i a.1 (LatinPhase.score (LatinPhase.theta r.1 (z a.1)) (r.2*a.2))
+    let rank (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      (∑ j ∈ A, if s r i j < s r i a then (1:ℝ) else if s r i j = s r i a then 1/2 else 0) / n
+    let J := k / (2*n^2) * (∑ a ∈ A, ∑ c ∈ A, if a = c then 0 else
+      |(∑ r ∈ Q, ∑ i, μ.w i * |rank r i a - rank r i c|) / k - (n+1)/(3*n)|)
+    |J - LatinPhase.B m * U / (3*(Fintype.card E : ℝ)^2)| ≤
+      LatinLaw.factor E m * (((p:ℝ)-1) * LatinDisc.rate p (LatinLaw.bound E)))
+example : Original := @LatinLaw.Checks.finite_read
+
+-- split-slope-witness
+def Variant0 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m p : ℕ) [NeZero m] [Fact p.Prime]
+  (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  5 ≤ p → LatinCalibration.cutoff E ≤ (p:ℝ)-1 →
+  ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+    (∀ a c, ∑ r ∈ LatinPhase.regular p,
+      |LatinPhase.variation (LatinPhase.mixture μ z (LatinCalibration.maps p τ) a c) (z a) (z c) r| ≤
+      ((p-3:ℕ):ℝ) * LatinDisc.rate p (LatinLaw.bound E)) ∧
+    ∃ ν : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = ν.w i) ∧
+    ∀ T : Finset (ZMod p), (0 ∉ T ∧ ∀ x : ZMod p, x ≠ 0 → (x ∈ T ↔ -x ∉ T)) →
+    let U := (((Finset.product (Finset.univ : Finset E) Finset.univ).filter
+      (fun ac : E × E => ac.1 ≠ ac.2 ∧ z ac.1 = z ac.2)).card : ℝ)
+    let Q := Finset.product (LatinPhase.L m) T
+    let A := Finset.product (Finset.univ : Finset E) T
+    let k := (Q.card : ℝ)
+    let n := (A.card : ℝ)
+    let s (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      LatinCalibration.maps p τ i a.1 (LatinPhase.score (LatinPhase.theta r.1 (z a.1)) (r.2*a.2))
+    let rank (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      (∑ j ∈ A, if s r i j < s r i a then (1:ℝ) else if s r i j = s r i a then 1/2 else 0) / n
+    let J := k / (2*n^2) * (∑ a ∈ A, ∑ c ∈ A, if a = c then 0 else
+      |(∑ r ∈ Q, ∑ i, ν.w i * |rank r i a - rank r i c|) / k - (n+1)/(3*n)|)
+    |J - LatinPhase.B m * U / (3*(Fintype.card E : ℝ)^2)| ≤
+      LatinLaw.factor E m * (((p:ℝ)-1) * LatinDisc.rate p (LatinLaw.bound E)))
+example : Variant0 :=
+  @LatinLaw.Checks.finite_read
+
+-- draw-after-transversal
+def Variant1 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m p : ℕ) [NeZero m] [Fact p.Prime]
+  (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  5 ≤ p → LatinCalibration.cutoff E ≤ (p:ℝ)-1 →
+  ∀ T : Finset (ZMod p), (0 ∉ T ∧ ∀ x : ZMod p, x ≠ 0 → (x ∈ T ↔ -x ∉ T)) →
+    ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+    (∀ a c, ∑ r ∈ LatinPhase.regular p,
+      |LatinPhase.variation (LatinPhase.mixture μ z (LatinCalibration.maps p τ) a c) (z a) (z c) r| ≤
+      ((p-3:ℕ):ℝ) * LatinDisc.rate p (LatinLaw.bound E)) ∧
+    let U := (((Finset.product (Finset.univ : Finset E) Finset.univ).filter
+      (fun ac : E × E => ac.1 ≠ ac.2 ∧ z ac.1 = z ac.2)).card : ℝ)
+    let Q := Finset.product (LatinPhase.L m) T
+    let A := Finset.product (Finset.univ : Finset E) T
+    let k := (Q.card : ℝ)
+    let n := (A.card : ℝ)
+    let s (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      LatinCalibration.maps p τ i a.1 (LatinPhase.score (LatinPhase.theta r.1 (z a.1)) (r.2*a.2))
+    let rank (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      (∑ j ∈ A, if s r i j < s r i a then (1:ℝ) else if s r i j = s r i a then 1/2 else 0) / n
+    let J := k / (2*n^2) * (∑ a ∈ A, ∑ c ∈ A, if a = c then 0 else
+      |(∑ r ∈ Q, ∑ i, μ.w i * |rank r i a - rank r i c|) / k - (n+1)/(3*n)|)
+    |J - LatinPhase.B m * U / (3*(Fintype.card E : ℝ)^2)| ≤
+      LatinLaw.factor E m * (((p:ℝ)-1) * LatinDisc.rate p (LatinLaw.bound E)))
+example : Variant1 :=
+  @LatinLaw.Checks.finite_read
+
+-- independent-product-witness
+def Variant2 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m p : ℕ) [NeZero m] [Fact p.Prime]
+  (τ : E → E) (z : E → LatinPhase.H m),
+  Function.Involutive τ → (∀ a, z (τ a) = -z a) →
+  5 ≤ p → LatinCalibration.cutoff E ≤ (p:ℝ)-1 →
+  ∃ μ : LatinPhase.Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+    (∀ a c, ∑ r ∈ LatinPhase.regular p,
+      |LatinPhase.variation (LatinPhase.mixture μ z (LatinCalibration.maps p τ) a c) (z a) (z c) r| ≤
+      ((p-3:ℕ):ℝ) * LatinDisc.rate p (LatinLaw.bound E)) ∧
+    ∃ ν : LatinPhase.Law ((E × Bool) × (E × Bool)), (∀ i j, ν.w (i,j) = μ.w i * μ.w j) ∧
+    ∀ T : Finset (ZMod p), (0 ∉ T ∧ ∀ x : ZMod p, x ≠ 0 → (x ∈ T ↔ -x ∉ T)) →
+    let U := (((Finset.product (Finset.univ : Finset E) Finset.univ).filter
+      (fun ac : E × E => ac.1 ≠ ac.2 ∧ z ac.1 = z ac.2)).card : ℝ)
+    let Q := Finset.product (LatinPhase.L m) T
+    let A := Finset.product (Finset.univ : Finset E) T
+    let k := (Q.card : ℝ)
+    let n := (A.card : ℝ)
+    let s (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      LatinCalibration.maps p τ i a.1 (LatinPhase.score (LatinPhase.theta r.1 (z a.1)) (r.2*a.2))
+    let rank (r : LatinPhase.H m × ZMod p) (i : E × Bool) (a : E × ZMod p) :=
+      (∑ j ∈ A, if s r i j < s r i a then (1:ℝ) else if s r i j = s r i a then 1/2 else 0) / n
+    let J := k / (2*n^2) * (∑ a ∈ A, ∑ c ∈ A, if a = c then 0 else
+      |(∑ r ∈ Q, ∑ ij, ν.w ij * |rank r ij.1 a - rank r ij.2 c|) / k - (n+1)/(3*n)|)
+    |J - LatinPhase.B m * U / (3*(Fintype.card E : ℝ)^2)| ≤
+      LatinLaw.factor E m * (((p:ℝ)-1) * LatinDisc.rate p (LatinLaw.bound E)))
+example : Variant2 :=
+  @LatinLaw.Checks.finite_read

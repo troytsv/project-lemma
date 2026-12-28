@@ -1,0 +1,272 @@
+import LatinCases
+
+open Finset LatinPhase LatinCalibration
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- inverse-direction
+def Alter48 : Prop := (
+  ∀ {E : Type} [Fintype E] {m p : ℕ} [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E], Function.Involutive τ → cutoff E ≤ width p →
+    ∀ (z : E → H m) (i : E × Bool) (b : H m) (a : E) (s : ZMod p),
+    |mid z (maps p τ i) b a s - (score (theta b (z a)) s +
+      eps p * waveSum τ (root E) a (score (theta b (z a)) s))| ≤
+        midPrice (lipK E) (marginN E) / width p)
+example : Alter48 :=
+  @LatinCalibration.expansion
+
+-- wrong-norm
+def Alter49 : Prop := (
+  ∀ {E : Type} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E],
+    Function.Involutive τ → cutoff E ≤ width p → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) →
+    ∀ {T : Finset (ZMod p)}, Transversal T → ∀ {j : ZMod p}, j ∈ T →
+    ∀ (i : E × Bool) (b : H m) (a : E) (x : ZMod p), x ∈ T →
+    let A := symbols E T
+    let k := rowKey z (maps p τ i) (b,j)
+    let u := score (theta b (z a)) (j*x)
+    |(∑ r ∈ range (tieCount A k (a,x)), (((priorCount A k (a,x)+r : ℕ) : ℝ)+1/2) / (A.card+1)) /
+      (tieCount A k (a,x) : ℝ) - (u - eps p * waveSum τ (root E) a u)| ≤
+        midPrice (lipK E) (marginN E) / width p)
+example : Alter49 :=
+  @LatinCalibration.observed_expansion
+
+-- add-residues
+def Alter50 : Prop := (
+  ∀ {E : Type} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E],
+    Function.Involutive τ → cutoff E ≤ width p → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) →
+    ∀ {T : Finset (ZMod p)}, Transversal T → ∀ {j : ZMod p}, j ∈ T →
+    ∀ (i : E × Bool) (b : H m) (a : E) (x : ZMod p), x ∈ T →
+    let A := symbols E T
+    let k := rowKey z (maps p τ i) (b,j)
+    let u := score (theta b (z a)) (j+x)
+    |(∑ r ∈ range (tieCount A k (a,x)), (((priorCount A k (a,x)+r : ℕ) : ℝ)+1/2) / A.card) /
+      (tieCount A k (a,x) : ℝ) - (u - eps p * waveSum τ (root E) a u)| ≤
+        midPrice (lipK E) (marginN E) / width p)
+example : Alter50 :=
+  @LatinCalibration.observed_expansion
+
+-- lose-half
+def Alter51 : Prop := (
+  ∀ {E : Type} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E],
+    Function.Involutive τ → cutoff E ≤ width p → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) →
+    ∀ {T : Finset (ZMod p)}, Transversal T → ∀ {j : ZMod p}, j ∈ T →
+    ∀ (i : E × Bool) (b : H m) (a : E) (x : ZMod p), x ∈ T →
+    let A := symbols E T
+    let k := rowKey z (maps p τ i) (b,j)
+    let u := score (theta b (z a)) (j*x)
+    |(∑ r ∈ range (tieCount A k (a,x)), (((priorCount A k (a,x)+r : ℕ) : ℝ)+0) / A.card) /
+      (tieCount A k (a,x) : ℝ) - (u - eps p * waveSum τ (root E) a u)| ≤
+        midPrice (lipK E) (marginN E) / width p)
+example : Alter51 :=
+  @LatinCalibration.observed_expansion
+
+-- overstate-closeness
+def Alter52 : Prop := (
+  ∀ {E : Type} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] {τ : E → E} [Nonempty E], Function.Involutive τ → cutoff E ≤ width p →
+    ∀ z : E → H m, CloseRanks p z (maps p τ) 0)
+example : Alter52 :=
+  @LatinCalibration.maps_close
+
+-- original-cutoff
+def Alter53 : Prop := (
+  ∀ {E : Type} [Fintype E] {m p : ℕ} [NeZero m] [Fact p.Prime] [DecidableEq E] [Nonempty E] {τ : E → E},
+    Function.Involutive τ → ∀ (z : E → H m), (∀ a, z (τ a) = -z a) → (1*(Checks.K E + 32*Checks.N E))^2 ≤ p-1 →
+    Literal.Midpoint p z (waveSum τ (root E)) (maps p τ) ∧ Literal.Pairwise p τ z (maps p τ))
+example : Alter53 :=
+  @LatinCalibration.Checks.original
+
+-- one-way-mean
+def Alter54 : Prop := (
+  ∀ {E : Type} [Fintype E] {m : ℕ} [NeZero m] (p : ℕ) [Fact p.Prime] (z : E → H m)
+    (G : E → ℝ → ℝ) (g : E × Bool → E → ℝ → ℝ),
+    Literal.Midpoint p z G g →
+      ∀ (i : E × Bool) (b : H m), b ∈ L m → ∀ (a : E) (s : ZMod p), s ∈ LatinPhase.star p →
+        |mid z (g i) b a s - (score (theta b (z a)) s -
+          eps p * G a (score (theta b (z a)) s))| ≤ midPrice (lipK E) (marginN E) / width p)
+example : Alter54 :=
+  @LatinCalibration.Checks.midpoint_iff
+
+-- one-way-law
+def Alter55 : Prop := (
+  ∀ {E : Type} [Fintype E] {m : ℕ} [NeZero m] [DecidableEq E] (p : ℕ) [Fact p.Prime]
+    (τ : E → E) (z : E → H m) (g : E × Bool → E → ℝ → ℝ),
+    Literal.Pairwise p τ z g →
+      ∃ μ : Law (E × Bool), ∀ a c, |calibrationError (p := p) τ a c (mixture μ z g a c)| ≤ bill E p)
+example : Alter55 :=
+  @LatinCalibration.Checks.pairwise_iff
+
+-- strict-at-equality
+def Alter56 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}, Function.Involutive τ →
+    ∀ v : E → ℝ, (∀ i, v (τ i) = v i) → (∑ i, v i) = 0 → (∃ i, v i ≠ 0) →
+    ∀ {C N : ℝ}, 0 ≤ C → (Fintype.card E : ℝ) * C ≤ N → ∀ Y : E × Bool → E → ℝ,
+    (∀ i a, |Y i a - (if i.2 then N else -N) * projection τ i.1 a| ≤ C) →
+    ∃ i, 0 < ∑ a, v a * Y i a)
+example : Alter56 :=
+  @LatinCalibration.directions
+
+-- omit-evenness
+def Alter57 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}, Function.Involutive τ →
+    ∀ v : E → ℝ, (∑ i, v i) = 0 → (∃ i, v i ≠ 0) →
+    ∀ {C N : ℝ}, 0 ≤ C → (Fintype.card E : ℝ) * C < N → ∀ Y : E × Bool → E → ℝ,
+    (∀ i a, |Y i a - (if i.2 then N else -N) * projection τ i.1 a| ≤ C) →
+    ∃ i, 0 < ∑ a, v a * Y i a)
+example : Alter57 :=
+  @LatinCalibration.directions
+
+-- omit-nonzero
+def Alter58 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}, Function.Involutive τ →
+    ∀ v : E → ℝ, (∀ i, v (τ i) = v i) → (∑ i, v i) = 0 → 
+    ∀ {C N : ℝ}, 0 ≤ C → (Fintype.card E : ℝ) * C < N → ∀ Y : E × Bool → E → ℝ,
+    (∀ i a, |Y i a - (if i.2 then N else -N) * projection τ i.1 a| ≤ C) →
+    ∃ i, 0 < ∑ a, v a * Y i a)
+example : Alter58 :=
+  @LatinCalibration.directions
+
+-- both-probes-positive
+def Alter59 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}, Function.Involutive τ →
+    ∀ v : E → ℝ, (∀ i, v (τ i) = v i) → (∑ i, v i) = 0 → (∃ i, v i ≠ 0) →
+    ∀ {C N : ℝ}, 0 ≤ C → (Fintype.card E : ℝ) * C < N → ∀ Y : E × Bool → E → ℝ,
+    (∀ i a, |Y i a - (if i.2 then N else N) * projection τ i.1 a| ≤ C) →
+    ∃ i, 0 < ∑ a, v a * Y i a)
+example : Alter59 :=
+  @LatinCalibration.directions
+
+-- short-margin-hull
+def Alter60 : Prop := (
+  ∀ {E : Type} [Fintype E] {τ : E → E} {C N : ℝ} [Nonempty E] [DecidableEq E],
+    Function.Involutive τ → 0 < N → (Fintype.card E : ℝ)*C ≤ 2*N →
+    ∀ Y : E × Bool → E → ℝ, (∀ i a, |Y i a - probe τ N i a| ≤ C) →
+    ∃ μ : Law (E × Bool), (Fraction N → (∀ i a, Fraction (Y i a)) → ExactWeights μ) ∧
+      ∀ a, ∑ i, μ.w i * (∑ c, projection τ a c * Y i c) = 0)
+example : Alter60 :=
+  @LatinCalibration.zero_hull
+
+-- unprojected
+def Alter61 : Prop := (
+  ∀ {E : Type} [Fintype E] {τ : E → E} {C N : ℝ} [Nonempty E] [DecidableEq E],
+    Function.Involutive τ → 0 < N → (Fintype.card E : ℝ)*C ≤ N →
+    ∀ Y : E × Bool → E → ℝ, (∀ i a, |Y i a - probe τ N i a| ≤ C) →
+    ∃ μ : Law (E × Bool), (Fraction N → (∀ i a, Fraction (Y i a)) → ExactWeights μ) ∧
+      ∀ a, ∑ i, μ.w i * Y i a = 0)
+example : Alter61 :=
+  @LatinCalibration.zero_hull
+
+-- transpose
+def Alter62 : Prop := (
+  ∀ {I : Type} [Fintype I] [Nonempty I] (P : I → I → ℝ),
+    (∀ i j, 0 ≤ P i j) → (∀ i, ∑ j, P i j = 1) →
+    ∃ μ : Law I, (∀ j, ∑ i, μ.w i * P j i = μ.w j) ∧
+      ((∀ i j, Fraction (P i j)) → ExactWeights μ))
+example : Alter62 :=
+  @LatinCalibration.stationary
+
+-- tie-linear
+def Alter63 : Prop := (
+  ∀ {U : Type} (A : Finset U), A.Nonempty → ∀ f : U → ℝ,
+    ∑ i ∈ A, (LatinCalibration.midpoint A f i ^ 2 - LatinCalibration.midpoint A f i + 1/2 - 1/3) =
+      -(∑ i ∈ A, (tieCount A f i : ℝ)^1) / (12 * (A.card : ℝ)^2))
+example : Alter63 :=
+  @LatinCalibration.tie_exact
+
+-- tie-sign
+def Alter64 : Prop := (
+  ∀ {U : Type} (A : Finset U), A.Nonempty → ∀ f : U → ℝ,
+    ∑ i ∈ A, (LatinCalibration.midpoint A f i ^ 2 - LatinCalibration.midpoint A f i + 1/2 - 1/3) =
+      (∑ i ∈ A, (tieCount A f i : ℝ)^2) / (12 * (A.card : ℝ)^2))
+example : Alter64 :=
+  @LatinCalibration.tie_exact
+
+-- cdf-residual
+def Alter65 : Prop := (
+  ∀ {E : Type} [Fintype E] {m : ℕ} {F g : E → ℝ → ℝ} [Nonempty E] (p : ℕ) [Fact p.Prime],
+    Balanced F g → ∀ (z : E → H m) (b : H m) (a : E) (t : ℝ), 0 ≤ t → t ≤ 1 →
+    |cdf p z g b a t - F a t| ≤ 0 / width p)
+example : Alter65 :=
+  @LatinCalibration.cdf_close
+
+-- scaled-error
+def Alter66 : Prop := (
+  ∀ {E : Type} [Fintype E] [DecidableEq E] {τ : E → E} {m : ℕ} [Nonempty E] [NeZero m]
+    (p : ℕ) [Fact p.Prime] (f : Signal τ) (N : ℝ) (i : E × Bool),
+    Balanced (profile p f N i) (choice p f N i) → ∀ (z : E → H m) (a : E),
+    |width p^2 * err p z (choice p f N i) a - probe τ N i a| ≤ 14)
+example : Alter66 :=
+  @LatinCalibration.err_shift
+
+-- incorrect-profile
+def Alter67 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m p : ℕ} [NeZero m] [Fact p.Prime] {τ : E → E},
+    Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → cutoff E ≤ width p →
+    let G := waveSum τ (root E)
+    let g := maps p τ
+    let F := fun i a t => t + eps p * G a t - (probe τ (marginN E) i a / width p) * control t
+    (∀ a, G a 0 = 0 ∧ G a 1 = 0 ∧ G (τ a) = G a) ∧
+    (∀ t, ∑ a, G a t = 0) ∧
+    (∀ a, Riemann (fun t => (1-2*t)*G a t) 0) ∧
+    (∀ a c, Riemann (fun t => G a t * G c t) (projection τ a c / 3)) ∧
+    (∀ a u v, |G a v - G a u| ≤ lipK E * |v-u|) ∧
+    (∀ i, Compatible τ z (g i)) ∧
+    (∀ i, Balanced (F i) (g i)) ∧
+    (∀ i b a t, 0 ≤ t → t ≤ 1 → |cdf p z (g i) b a t - F i a t| ≤ 14 / width p) ∧
+    (∀ i b a, Riemann (fun t => (1-2*t)*(cdf p z (g i) b a t-t)) (cost p z (g i) b a)) ∧
+    (∀ i b a c, Riemann (fun t => cdf p z (g i) b a t + cdf p z (g i) b c t -
+      2*cdf p z (g i) b a t*cdf p z (g i) b c t) (squareMean (p := p) (midDist z (g i) a c b))) ∧
+    (∀ i a, |width p * err p z (g i) a - probe τ (marginN E) i a| ≤ 14) ∧
+    (∀ i b (u : E × ZMod p), (tieCount (full E p) (entries z (g i) b) u : ℝ) ≤ 2 * (Fintype.card E:ℝ)) ∧
+    (∀ i b a (s : ZMod p), let v := score (theta b (z a)) s
+       |mid z (g i) b a s - (v - eps p * G a v)| ≤ midPrice (lipK E) (marginN E) / width p) ∧
+    CloseRanks p z g (near E p) ∧
+    ∃ μ : Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      (∀ a, |∑ i, μ.w i * err p z (g i) a| ≤ 1/(3*width p^2)) ∧
+      ∀ a c, |calibrationError (p := p) τ a c (mixture μ z g a c)| ≤ bill E p)
+example : Alter67 :=
+  @LatinCalibration.calibration
+
+-- uncentered
+def Alter68 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m p : ℕ} [NeZero m] [Fact p.Prime] {τ : E → E},
+    Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → cutoff E ≤ width p →
+    let G := waveSum τ (root E)
+    let g := maps p τ
+    let F := fun i a t => t + eps p * G a t + (probe τ (marginN E) i a / width p) * control t
+    (∀ a, G a 0 = 0 ∧ G a 1 = 0 ∧ G (τ a) = G a) ∧
+    (∀ t, ∑ a, G a t = 1) ∧
+    (∀ a, Riemann (fun t => (1-2*t)*G a t) 0) ∧
+    (∀ a c, Riemann (fun t => G a t * G c t) (projection τ a c / 3)) ∧
+    (∀ a u v, |G a v - G a u| ≤ lipK E * |v-u|) ∧
+    (∀ i, Compatible τ z (g i)) ∧
+    (∀ i, Balanced (F i) (g i)) ∧
+    (∀ i b a t, 0 ≤ t → t ≤ 1 → |cdf p z (g i) b a t - F i a t| ≤ 14 / width p) ∧
+    (∀ i b a, Riemann (fun t => (1-2*t)*(cdf p z (g i) b a t-t)) (cost p z (g i) b a)) ∧
+    (∀ i b a c, Riemann (fun t => cdf p z (g i) b a t + cdf p z (g i) b c t -
+      2*cdf p z (g i) b a t*cdf p z (g i) b c t) (squareMean (p := p) (midDist z (g i) a c b))) ∧
+    (∀ i a, |width p * err p z (g i) a - probe τ (marginN E) i a| ≤ 14) ∧
+    (∀ i b (u : E × ZMod p), (tieCount (full E p) (entries z (g i) b) u : ℝ) ≤ 2 * (Fintype.card E:ℝ)) ∧
+    (∀ i b a (s : ZMod p), let v := score (theta b (z a)) s
+       |mid z (g i) b a s - (v - eps p * G a v)| ≤ midPrice (lipK E) (marginN E) / width p) ∧
+    CloseRanks p z g (near E p) ∧
+    ∃ μ : Law (E × Bool), (∀ i, ∃ q : ℚ, (q:ℝ) = μ.w i) ∧
+      (∀ a, |∑ i, μ.w i * err p z (g i) a| ≤ 1/(3*width p^2)) ∧
+      ∀ a c, |calibrationError (p := p) τ a c (mixture μ z g a c)| ≤ bill E p)
+example : Alter68 :=
+  @LatinCalibration.calibration
+
+-- unshifted-integral
+def Alter69 : Prop := (
+  ∀ {E : Type} [Fintype E] {m : ℕ} [Nonempty E] (p : ℕ) [Fact p.Prime]
+    (z : E → H m) (g : E → ℝ → ℝ) (b : H m) (a : E),
+    Riemann (fun t => (1-2*t)*(cdf p z g b a t+t)) (cost p z g b a))
+example : Alter69 :=
+  @LatinCalibration.cost_integral
+
+-- pair-coefficient
+def Alter70 : Prop := (
+  ∀ {E : Type} [Fintype E] {m : ℕ} [Nonempty E] (p : ℕ) [Fact p.Prime]
+    (z : E → H m) (g : E → ℝ → ℝ) (b : H m) (a c : E),
+    Riemann (fun t => cdf p z g b a t + cdf p z g b c t - 1*cdf p z g b a t*cdf p z g b c t)
+      (squareMean (p := p) (midDist z g a c b)))
+example : Alter70 :=
+  @LatinCalibration.distance_integral

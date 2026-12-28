@@ -1,0 +1,294 @@
+import Lean
+import RateExact
+import RateControl
+import RateChecks
+
+set_option warningAsError true
+-- selection
+def LemmaPublicationGateExpected0 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K)) → (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.selection
+    | throwError "LatinBridge.selection must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinBridge.selection does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinBridge.selection
+#print axioms LatinBridge.selection
+#print axioms LemmaPublicationGateExpected0
+-- actual-law
+def LemmaPublicationGateExpected1 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∃ K : ℝ, 1 ≤ K ∧ ∃ P₀ : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], P₀ ≤ p → 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∃ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ ∧ LatinPhase.Estimates p (LatinPhase.copyNeg hs) (LatinPhase.forgetCopy S) μ (LatinCalibration.maps p (LatinPhase.copyNeg hs)) (LatinCalibration.near (LatinPhase.Copies S) p) (LatinCalibration.bill (LatinPhase.Copies S) p) (LatinDisc.rate p K))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.actual_law
+    | throwError "LatinBridge.actual_law must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinBridge.actual_law does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinBridge.actual_law
+#print axioms LatinBridge.actual_law
+#print axioms LemmaPublicationGateExpected1
+-- finite-join
+def LemmaPublicationGateExpected2 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (LatinPhase.H m), ∀ hs : LatinPhase.Stable Neg.neg S, ∀ p : ℕ, ∀ [Fact p.Prime], 5 ≤ p → LatinCalibration.cutoff (LatinPhase.Copies S) ≤ LatinPhase.width p → ∀ μ : LatinPhase.Law (LatinPhase.Copies S × Bool), LatinCalibration.ExactWeights μ → ∀ T : Finset (ZMod p), LatinPhase.Transversal T → ∀ (r : Fin (LatinPhase.rows m T).card ≃ ↥(LatinPhase.rows m T)) (c : Fin (LatinPhase.symbols (LatinPhase.Copies S) T).card ≃ ↥(LatinPhase.symbols (LatinPhase.Copies S) T)), ∃ (draw : Fin (LatinPhase.rows m T).card → LatinPhase.Copies S × Bool) (P : LatinGrid.Layout (LatinPhase.rows m T).card (LatinPhase.symbols (LatinPhase.Copies S) T).card), LatinRef.Ordered (LatinPhase.forgetCopy S) (fun i => LatinCalibration.maps p (LatinPhase.copyNeg hs) (draw i)) r c P ∧ (LatinGrid.raw P : ℝ) ≤ ((LatinPhase.symbols (LatinPhase.Copies S) T).card : ℝ)^3 * LatinPhase.midBill μ (LatinPhase.forgetCopy S) (LatinCalibration.maps p (LatinPhase.copyNeg hs)) T + (((LatinPhase.rows m T).card : ℝ) * (LatinPhase.symbols (LatinPhase.Copies S) T).card * (Fintype.card (LatinPhase.Copies S) : ℝ)^2 / 2 + 2 * ((Fintype.card (LatinPhase.Copies S) : ℝ) * LatinCalibration.midPrice (LatinCalibration.lipK (LatinPhase.Copies S)) (LatinCalibration.marginN (LatinPhase.Copies S)) / 2 + ((Fintype.card (LatinPhase.Copies S) : ℝ)-1)/2) * Real.sqrt (LatinPhase.rows m T).card * ((LatinPhase.symbols (LatinPhase.Copies S) T).card.choose 2 : ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ threshold : ℕ, ∀ p : ℕ, threshold ≤ p → p.Prime → 5 ≤ p → ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)), (LatinRectangle.imbalance L : ℝ) / (((m^2 + D) * ((p - 1) / 2) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.finite_join
+    | throwError "LatinBridge.finite_join must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinBridge.finite_join does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinBridge.finite_join
+#print axioms LatinBridge.finite_join
+#print axioms LemmaPublicationGateExpected2
+-- two-rate
+def LemmaPublicationGateExpected3 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 2*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.two_rate
+    | throwError "LatinBridge.two_rate must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinBridge.two_rate does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinBridge.two_rate
+#print axioms LatinBridge.two_rate
+#print axioms LemmaPublicationGateExpected3
+-- copy-rate
+def LemmaPublicationGateExpected4 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in OneSet → ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 5*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.copy_rate
+    | throwError "LatinBridge.copy_rate must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinBridge.copy_rate does not have the independently specified proposition"
+example : LemmaPublicationGateExpected4 := @LatinBridge.copy_rate
+#print axioms LatinBridge.copy_rate
+#print axioms LemmaPublicationGateExpected4
+-- fixed-classes
+def LemmaPublicationGateExpected5 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m], 2 ≤ m → ∀ {S : Finset (H m)} (hs : Stable Neg.neg S), Paired hs → ∀ {ε : ℝ}, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m*((p-1)/2)) ((m^2+S.card)*((p-1)/2)), LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.fixed_classes
+    | throwError "LatinBridge.fixed_classes must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinBridge.fixed_classes does not have the independently specified proposition"
+example : LemmaPublicationGateExpected5 := @LatinBridge.fixed_classes
+#print axioms LatinBridge.fixed_classes
+#print axioms LemmaPublicationGateExpected5
+-- via-ordered
+def LemmaPublicationGateExpected6 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m], 2 ≤ m → ∀ {S : Finset (H m)} (_hs : Stable Neg.neg S), OrderedInput (Copies S) m → ∀ {ε : ℝ}, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m*((p-1)/2)) ((m^2+S.card)*((p-1)/2)), LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.via_ordered
+    | throwError "LatinBridge.via_ordered must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinBridge.via_ordered does not have the independently specified proposition"
+example : LemmaPublicationGateExpected6 := @LatinBridge.via_ordered
+#print axioms LatinBridge.via_ordered
+#print axioms LemmaPublicationGateExpected6
+-- pair-inputs
+def LemmaPublicationGateExpected7 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m : ℕ} [NeZero m] {S : Finset (H m)} (hs : Stable Neg.neg S), LawInput hs → DrawInput hs → Paired hs
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.pair_inputs
+    | throwError "LatinBridge.pair_inputs must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinBridge.pair_inputs does not have the independently specified proposition"
+example : LemmaPublicationGateExpected7 := @LatinBridge.pair_inputs
+#print axioms LatinBridge.pair_inputs
+#print axioms LemmaPublicationGateExpected7
+-- supply
+def LemmaPublicationGateExpected8 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in CommonLaw → OrderedArray → OneSet
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.supply
+    | throwError "LatinBridge.supply must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinBridge.supply does not have the independently specified proposition"
+example : LemmaPublicationGateExpected8 := @LatinBridge.supply
+#print axioms LatinBridge.supply
+#print axioms LemmaPublicationGateExpected8
+-- ordered-join
+def LemmaPublicationGateExpected9 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in (∀ m : ℕ, ∀ [NeZero m], 2 ≤ m → ∀ S : Finset (H m), Stable Neg.neg S → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff (Copies S) ≤ width p → ∀ τ : (Copies S) → (Copies S), Function.Involutive τ → ∀ z : (Copies S) → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols (Copies S) T)), ∃ (d : Fin k → (Copies S) × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + η) + (k:ℝ)*n*(Fintype.card (Copies S):ℝ)^2/2 + 2 * ((Fintype.card (Copies S):ℝ) * midPrice (lipK (Copies S)) (marginN (Copies S)) / 2 + ((Fintype.card (Copies S):ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ))) → (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ R : Rectangle (B m * ((p-1)/2)) ((m^2+D)*((p-1)/2)), (imbalance R:ℝ) / (((m^2+D)*((p-1)/2):ℕ):ℝ)^3 ≤ 5*(B m:ℝ)*D/(3*((m^2+D:ℕ):ℝ)^2)+ε) ∧ LatinSelect.Estimate14
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_join
+    | throwError "LatinBridge.ordered_join must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected9)) do
+    throwError "LatinBridge.ordered_join does not have the independently specified proposition"
+example : LemmaPublicationGateExpected9 := @LatinBridge.ordered_join
+#print axioms LatinBridge.ordered_join
+#print axioms LemmaPublicationGateExpected9
+-- ordered-score
+def LemmaPublicationGateExpected10 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m : ℕ} [NeZero m] , B m < Fintype.card E → (∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → cutoff E ≤ width p → ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ T : Finset (ZMod p), Transversal T → ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)), ∃ (d : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (LatinLaw.aliasPrice z + η) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2 * ((Fintype.card E:ℝ) * midPrice (lipK E) (marginN E) / 2 + ((Fintype.card E:ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ)) → ∀ {ε : ℝ}, 0 < ε → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → 5 ≤ p → ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∃ R : Rectangle (B m*((p-1)/2)) (Fintype.card E*((p-1)/2)), LatinSelect.score R ≤ LatinLaw.aliasPrice z + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.ordered_score
+    | throwError "LatinBridge.ordered_score must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected10)) do
+    throwError "LatinBridge.ordered_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected10 := @LatinBridge.ordered_score
+#print axioms LatinBridge.ordered_score
+#print axioms LemmaPublicationGateExpected10
+-- one-array
+def LemmaPublicationGateExpected11 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {m : ℕ} [NeZero m] {p k n s : ℕ} [Fact p.Prime], B m < Fintype.card E → ∀ {δ : ℝ}, 0 < δ → δ ≤ 1 → Ready E p n s δ → ∀ {τ : E → E}, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ {T : Finset (ZMod p)}, Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) {J : ℝ}, (∃ (d : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (d i)) r c P ∧ (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3 * (J + δ/3) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2 * ((Fintype.card E:ℝ) * midPrice (lipK E) (marginN E) / 2 + ((Fintype.card E:ℝ) - 1)/2) * Real.sqrt k * (n.choose 2:ℝ)) → ∃ R : Rectangle k n, LatinSelect.score R ≤ J + δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.one_array
+    | throwError "LatinBridge.one_array must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected11)) do
+    throwError "LatinBridge.one_array does not have the independently specified proposition"
+example : LemmaPublicationGateExpected11 := @LatinBridge.one_array
+#print axioms LatinBridge.one_array
+#print axioms LemmaPublicationGateExpected11
+-- physical
+def LemmaPublicationGateExpected12 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] {k n s m p : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)} {δ J : ℝ} {τ : E → E}, B m < Fintype.card E → Ready E p n s δ → k ≤ n → 0 < δ → δ ≤ 1 → Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)) (draw : Fin k → E × Bool) (P : LatinGrid.Layout k n), LatinRef.Ordered z (fun i => maps p τ (draw i)) r c P → (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + drawing E k n → ∃ R : Rectangle k n, LatinRepair.Good P R (s^2) (LatinGrid.width (2*Fintype.card E) s) ∧ LatinSelect.score R ≤ J + δ/3 + δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.physical
+    | throwError "LatinBridge.physical must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected12)) do
+    throwError "LatinBridge.physical does not have the independently specified proposition"
+example : LemmaPublicationGateExpected12 := @LatinBridge.physical
+#print axioms LatinBridge.physical
+#print axioms LemmaPublicationGateExpected12
+-- field-score
+def LemmaPublicationGateExpected13 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {m p s : ℕ} [NeZero m] [Fact p.Prime] {S : Finset (H m)} {T : Finset (ZMod p)} {K δ : ℝ} {μ : Law (Copies S × Bool)}, 2 ≤ m → ∀ hs : Stable Neg.neg S, 5 ≤ p → Transversal T → 0 < δ → δ ≤ 1 → Ready (Copies S) p (symbols (Copies S) T).card s δ → ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols (Copies S) T).card (near (Copies S) p) (bill (Copies S) p) (LatinDisc.rate p K) ≤ δ/3 → LawAt hs p K μ → ∀ (r : Fin (rows m T).card ≃ ↥(rows m T)) (c : Fin (symbols (Copies S) T).card ≃ ↥(symbols (Copies S) T)), Sample hs μ T r c → ∃ R : Rectangle (rows m T).card (symbols (Copies S) T).card, LatinSelect.score R ≤ 2*(B m:ℝ)*S.card/(3*((m^2+S.card:ℕ):ℝ)^2) + δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.field_score
+    | throwError "LatinBridge.field_score must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected13)) do
+    throwError "LatinBridge.field_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected13 := @LatinBridge.field_score
+#print axioms LatinBridge.field_score
+#print axioms LemmaPublicationGateExpected13
+-- choose-scale
+def LemmaPublicationGateExpected14 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (E : Type) [Fintype E] [Nonempty E] {δ : ℝ}, 0 < δ → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → ∀ n : ℕ, width p ≤ 2*(n:ℝ) → ∃ s : ℕ, Ready E p n s δ
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.choose_scale
+    | throwError "LatinBridge.choose_scale must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected14)) do
+    throwError "LatinBridge.choose_scale does not have the independently specified proposition"
+example : LemmaPublicationGateExpected14 := @LatinBridge.choose_scale
+#print axioms LatinBridge.choose_scale
+#print axioms LemmaPublicationGateExpected14
+-- fourth-scale
+def LemmaPublicationGateExpected15 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n M q : ℕ}, M^4 < n → 64*(262144*q^2) ≤ M → ∃ s : ℕ, M < s ∧ 0 < s ∧ (s-1)^4 < n ∧ n ≤ s^4 ∧ s^4 ≤ 16*n ∧ 4*LatinGrid.width q s ≤ n ∧ n ≤ 2^(6*s-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.fourth_scale
+    | throwError "LatinBridge.fourth_scale must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected15)) do
+    throwError "LatinBridge.fourth_scale does not have the independently specified proposition"
+example : LemmaPublicationGateExpected15 := @LatinBridge.fourth_scale
+#print axioms LatinBridge.fourth_scale
+#print axioms LemmaPublicationGateExpected15
+-- population-identity
+def LemmaPublicationGateExpected16 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (E : Type) [Fintype E] {p n : ℕ} [Fact p.Prime], 0 < n → ∀ v : ℝ, width p * LatinPhase.allowance p n (near E p) (bill E p) v = totalPrice (lipK E) (marginN E) * eps p + 2*width p*v + 25/width p + 4*eps p*LatinCalibration.scale (lipK E) (marginN E) + 2/(3*(n:ℝ))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.population_identity
+    | throwError "LatinBridge.population_identity must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected16)) do
+    throwError "LatinBridge.population_identity does not have the independently specified proposition"
+example : LemmaPublicationGateExpected16 := @LatinBridge.population_identity
+#print axioms LatinBridge.population_identity
+#print axioms LemmaPublicationGateExpected16
+-- population-tail
+def LemmaPublicationGateExpected17 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ (m : ℕ) (E : Type) [Fintype E] {K δ : ℝ}, 1 ≤ K → 0 < δ → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p → ∀ k n : ℕ, 2 * (k:ℝ) = (B m:ℝ)*width p → width p ≤ 2*(n:ℝ) → (k:ℝ)/2 * LatinPhase.allowance p n (near E p) (bill E p) (LatinDisc.rate p K) ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.population_tail
+    | throwError "LatinBridge.population_tail must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected17)) do
+    throwError "LatinBridge.population_tail does not have the independently specified proposition"
+example : LemmaPublicationGateExpected17 := @LatinBridge.population_tail
+#print axioms LatinBridge.population_tail
+#print axioms LemmaPublicationGateExpected17
+-- repair-price-sharp
+def LemmaPublicationGateExpected18 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n k s q : ℕ}, k ≤ n → 0 < n → 0 < s → s^4 ≤ 16*n → LatinRepair.cost k n (s^2) (LatinGrid.width q s) / (n:ℚ)^3 ≤ (2560*(262144*(q:ℚ)^2)^2 + 96*(262144*(q:ℚ)^2)*s)/(s:ℚ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repair_price_sharp
+    | throwError "LatinBridge.repair_price_sharp must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected18)) do
+    throwError "LatinBridge.repair_price_sharp does not have the independently specified proposition"
+example : LemmaPublicationGateExpected18 := @LatinBridge.repair_price_sharp
+#print axioms LatinBridge.repair_price_sharp
+#print axioms LemmaPublicationGateExpected18
+-- repair-price
+def LemmaPublicationGateExpected19 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {n k s q : ℕ} {δ : ℝ}, k ≤ n → 0 < n → 0 < s → s^4 ≤ 16*n → 0 < δ → δ ≤ 1 → 512*(262144*(q:ℝ)^2) ≤ δ*s → (LatinRepair.cost k n (s^2) (LatinGrid.width q s) : ℝ) / (n:ℝ)^3 ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repair_price
+    | throwError "LatinBridge.repair_price must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected19)) do
+    throwError "LatinBridge.repair_price does not have the independently specified proposition"
+example : LemmaPublicationGateExpected19 := @LatinBridge.repair_price
+#print axioms LatinBridge.repair_price
+#print axioms LemmaPublicationGateExpected19
+-- drawing-price
+def LemmaPublicationGateExpected20 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] {k n s p : ℕ} {δ : ℝ} [Nonempty E], Ready E p n s δ → k ≤ n → 0 < δ → drawing E k n / (n:ℝ)^3 ≤ δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.drawing_price
+    | throwError "LatinBridge.drawing_price must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected20)) do
+    throwError "LatinBridge.drawing_price does not have the independently specified proposition"
+example : LemmaPublicationGateExpected20 := @LatinBridge.drawing_price
+#print axioms LatinBridge.drawing_price
+#print axioms LemmaPublicationGateExpected20
+-- repaired-score
+def LemmaPublicationGateExpected21 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {E : Type} [Fintype E] [Nonempty E] {k n s p : ℕ} {δ J : ℝ} {P : LatinGrid.Layout k n} {R : Rectangle k n}, Ready E p n s δ → k ≤ n → 0 < δ → δ ≤ 1 → (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + drawing E k n → LatinRepair.Good P R (s^2) (LatinGrid.width (2*Fintype.card E) s) → (imbalance R:ℝ)/(n:ℝ)^3 ≤ J + δ/3 + δ/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.repaired_score
+    | throwError "LatinBridge.repaired_score must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected21)) do
+    throwError "LatinBridge.repaired_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected21 := @LatinBridge.repaired_score
+#print axioms LatinBridge.repaired_score
+#print axioms LemmaPublicationGateExpected21
+-- width-rate-control
+def LemmaPublicationGateExpected22 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in ∀ {q u k : ℕ}, 2 ≤ q → k ≤ u^4 → 512*(262144*q^2) ≤ u → 4*LatinGrid.width q u ≤ u^4 ∧ 4*LatinGrid.width q (u^2) ≤ u^4 ∧ (LatinRepair.cost k (u^4) (u^2) (LatinGrid.width q u) : ℝ) / ((u^4 : ℕ) : ℝ)^3 ≤ 1/3 ∧ 6 ≤ (LatinRepair.cost k (u^4) (u^2) (LatinGrid.width q (u^2)) : ℝ) / ((u^4 : ℕ) : ℝ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.width_rate_control
+    | throwError "LatinBridge.width_rate_control must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected22)) do
+    throwError "LatinBridge.width_rate_control does not have the independently specified proposition"
+example : LemmaPublicationGateExpected22 := @LatinBridge.width_rate_control
+#print axioms LatinBridge.width_rate_control
+#print axioms LemmaPublicationGateExpected22
+-- constants-four
+def LemmaPublicationGateExpected23 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinRectangle LatinBridge in B 2 = 3 ∧ LatinRef.pad (Fin 4) (marginN (Fin 4)) = 7692 ∧ spread (Fin 4) = 2235927/2 ∧ LatinRef.pad (Fin 4) (marginN (Fin 4)) < spread (Fin 4) ∧ 4-1 < 4*LatinRef.rate 2 (Fin 4) (1+1/8) ∧ 8*LatinRef.rate 2 (Fin 4) (1+1/8) ≤ 8-1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinBridge.constants_four
+    | throwError "LatinBridge.constants_four must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected23)) do
+    throwError "LatinBridge.constants_four does not have the independently specified proposition"
+example : LemmaPublicationGateExpected23 := @LatinBridge.constants_four
+#print axioms LatinBridge.constants_four
+#print axioms LemmaPublicationGateExpected23

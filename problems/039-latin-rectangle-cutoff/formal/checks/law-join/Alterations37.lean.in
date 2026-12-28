@@ -1,0 +1,94 @@
+import LatinLawTests
+
+open Finset LatinPhase LatinCalibration LatinLaw
+set_option maxErrors 80
+set_option maxHeartbeats 160000
+
+-- zero-radius
+def Alter37 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) 0 (bill E p) (LatinDisc.rate p (LatinLaw.bound E)))
+example : Alter37 :=
+  @LatinLaw.estimates
+
+-- padded-center
+def Alter38 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+   ∀ T : Finset (ZMod p), Transversal T →
+    |midBill μ z (maps p τ) T - aliasPrice z * (1-0/width p)| ≤
+      ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols E T).card
+        (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+    |midBill μ z (maps p τ) T - aliasPrice z| ≤
+      factor E m * (width p * LatinDisc.rate p (LatinLaw.bound E)))
+example : Alter38 :=
+  @LatinLaw.population
+
+-- second-side-rate
+def Alter39 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+   ∀ T : Finset (ZMod p), Transversal T →
+    |midBill μ z (maps p τ) T - aliasPrice z * (1-1/width p)| ≤
+      ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols E T).card
+        (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+    |midBill μ z (maps p τ) T - aliasPrice z| ≤
+      factor E m * ((2 * width p) * LatinDisc.rate p (LatinLaw.bound E)))
+example : Alter39 :=
+  @LatinLaw.population
+
+-- target-k-value
+def Alter40 : Prop := (
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E] {τ : E → E}
+   {m p : ℕ} [NeZero m] [Fact p.Prime], Function.Involutive τ →
+   5 ≤ p → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+   ∀ T : Finset (ZMod p), Transversal T →
+    |midBill μ z (maps p τ) T - aliasPrice z * (1-1/width p)| ≤
+      ((symbols E T).card:ℝ)/2 * LatinPhase.allowance p (symbols E T).card
+        (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+    |midBill μ z (maps p τ) T - aliasPrice z| ≤
+      factor E m * (width p * LatinDisc.rate p (LatinLaw.bound E)))
+example : Alter40 :=
+  @LatinLaw.population
+
+-- uniform-limit-erases-alias
+def Alter41 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] {η : ℝ}, 0 < η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+   ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+    ∀ T : Finset (ZMod p), Transversal T → |midBill μ z (maps p τ) T - 0| < η)
+example : Alter41 :=
+  @LatinLaw.small
+
+-- shrink-classes
+def Alter42 : Prop := (
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] {η : ℝ}, 0 < η →
+  ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+   ∃ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+   ∃ μ : Law (E × Bool), ExactWeights μ ∧ Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+    ∀ T : Finset (ZMod p), Transversal T → |midBill μ z (maps p τ) T - aliasPrice z| < η)
+example : Alter42 :=
+  @LatinLaw.small
+
+-- penalty-raw-rate
+def Alter43 : Prop := (
+  ∀ (E : Type) [Fintype E] {p : ℕ} [Fact p.Prime],
+  5 ≤ p → eps p ≤ 2 * LatinDisc.rate p (LatinLaw.bound E))
+example : Alter43 :=
+  @LatinLaw.eps_rate
+
+-- wrong-25
+def Alter44 : Prop := (
+  ∀ (E : Type) [Fintype E] {p : ℕ} [Fact p.Prime] (n : ℕ),
+  width p * LatinPhase.allowance p n (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) =
+     LatinLaw.cost E * eps p + 2*(width p * LatinDisc.rate p (LatinLaw.bound E)) + 24 / width p + 2/(3*(n:ℝ)))
+example : Alter44 :=
+  @LatinLaw.allowance_eq

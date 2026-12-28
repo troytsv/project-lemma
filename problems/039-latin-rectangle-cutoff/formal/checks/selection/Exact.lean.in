@@ -1,0 +1,391 @@
+import Lean
+import CutoffResult
+import RaySelection
+import PointControl
+import FullClasses
+
+set_option warningAsError true
+-- endpoint
+def LemmaPublicationGateExpected0 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ (6 / Real.pi^2) - ε < (k : ℝ) / n ∧ (k : ℝ) / n < (6 / Real.pi^2) ∧ ∃ L : Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((L.pos j x).val : ℚ) - (L.pos j y).val|) - k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.endpoint
+    | throwError "LatinSelect.endpoint must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinSelect.endpoint does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinSelect.endpoint
+#print axioms LatinSelect.endpoint
+#print axioms LemmaPublicationGateExpected0
+-- no-uniform
+def LemmaPublicationGateExpected1 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, (6 / Real.pi^2) ≤ a → ∀ c : ℝ, 0 < c → ∀ N : ℕ, ∃ n k : ℕ, N ≤ n ∧ 2 ≤ k ∧ k < n ∧ (k : ℝ) < a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) < c * (n : ℝ)^3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.no_uniform
+    | throwError "LatinSelect.no_uniform must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinSelect.no_uniform does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinSelect.no_uniform
+#print axioms LatinSelect.no_uniform
+#print axioms LemmaPublicationGateExpected1
+-- diagonal
+def LemmaPublicationGateExpected2 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∃ (n k : ℕ → ℕ) (L : ∀ i, Rectangle (k i) (n i)), Tendsto n atTop atTop ∧ Tendsto k atTop atTop ∧ (∀ i, 2 ≤ k i ∧ k i < n i ∧ (k i : ℝ) / n i < (6 / Real.pi^2)) ∧ Tendsto (fun i => (k i : ℝ) / n i) atTop (𝓝 (6 / Real.pi^2)) ∧ Tendsto (fun i => (LatinRectangle.imbalance (L i) : ℝ) / (n i : ℝ)^3) atTop (𝓝 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.diagonal
+    | throwError "LatinSelect.diagonal must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinSelect.diagonal does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinSelect.diagonal
+#print axioms LatinSelect.diagonal
+#print axioms LemmaPublicationGateExpected2
+-- both15
+def LemmaPublicationGateExpected3 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → (∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n : ℝ)^3 / 12 * ((6 / Real.pi^2) - (k : ℝ) / n) + (n : ℝ) * ((k : ℝ) - 3) / 24 ≤ (LatinRectangle.imbalance L : ℝ)) → ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi^2) → ((6 / Real.pi^2) - a) / 12 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi^2) - a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.both15
+    | throwError "LatinSelect.both15 must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinSelect.both15 does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinSelect.both15
+#print axioms LatinSelect.both15
+#print axioms LemmaPublicationGateExpected3
+-- uniform-iff
+def LemmaPublicationGateExpected4 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → (∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n : ℝ)^3 / 12 * ((6 / Real.pi^2) - (k : ℝ) / n) + (n : ℝ) * ((k : ℝ) - 3) / 24 ≤ (LatinRectangle.imbalance L : ℝ)) → ∀ {a : ℝ}, 0 < a → ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n → ∀ L : Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a < (6 / Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.uniform_iff
+    | throwError "LatinSelect.uniform_iff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinSelect.uniform_iff does not have the independently specified proposition"
+example : LemmaPublicationGateExpected4 := @LatinSelect.uniform_iff
+#print axioms LatinSelect.uniform_iff
+#print axioms LemmaPublicationGateExpected4
+-- fixed-ray
+def LemmaPublicationGateExpected5 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ C : ℕ, B m < C → C < m^2 → ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → let n := C * ((p - 1) / 2); ∃ L : Rectangle (B m * ((p - 1) / 2)) n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4) → ∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi^2) < (u : ℝ) / v → ∃ m C : ℕ, 2 ≤ m ∧ B m < C ∧ C < m^2 ∧ B m * v = C * u ∧ ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := (B m * ((p - 1) / 2)); let n := C * ((p - 1) / 2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ k * v = n * u ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.fixed_ray
+    | throwError "LatinSelect.fixed_ray must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinSelect.fixed_ray does not have the independently specified proposition"
+example : LemmaPublicationGateExpected5 := @LatinSelect.fixed_ray
+#print axioms LatinSelect.fixed_ray
+#print axioms LemmaPublicationGateExpected5
+-- rational-ray
+def LemmaPublicationGateExpected6 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ C : ℕ, B m < C → C < m^2 → ∃ K : ℝ, 0 < K ∧ ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → 5 ≤ p → let n := C * ((p - 1) / 2); ∃ L : Rectangle (B m * ((p - 1) / 2)) n, (LatinRectangle.imbalance L : ℝ) ≤ K * (n : ℝ)^2 * Real.sqrt n * (Real.log n)^4) → ∀ {u v : ℕ}, 0 < u → u < v → (6 / Real.pi^2) < (u : ℝ) / v → ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧ k * v = n * u ∧ (k : ℝ) / n = (u : ℝ) / v ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.rational_ray
+    | throwError "LatinSelect.rational_ray must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinSelect.rational_ray does not have the independently specified proposition"
+example : LemmaPublicationGateExpected6 := @LatinSelect.rational_ray
+#print axioms LatinSelect.rational_ray
+#print axioms LemmaPublicationGateExpected6
+-- exact-two-thirds
+def LemmaPublicationGateExpected7 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ, P ≤ p → p.Prime → let k := 24 * ((p - 1) / 2); let n := 36 * ((p - 1) / 2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ ((p - 1) / 2) ≤ k ∧ 3*k = 2*n ∧ (k : ℝ) / n = 2/3 ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.exact_two_thirds
+    | throwError "LatinSelect.exact_two_thirds must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinSelect.exact_two_thirds does not have the independently specified proposition"
+example : LemmaPublicationGateExpected7 := @LatinSelect.exact_two_thirds
+#print axioms LatinSelect.exact_two_thirds
+#print axioms LemmaPublicationGateExpected7
+-- equation15
+def LemmaPublicationGateExpected8 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi^2) → ((6 / Real.pi^2) - a) / 12 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ, 2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : Rectangle k n, (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi^2) - a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.equation15
+    | throwError "LatinSelect.equation15 must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinSelect.equation15 does not have the independently specified proposition"
+example : LemmaPublicationGateExpected8 := @LatinSelect.equation15
+#print axioms LatinSelect.equation15
+#print axioms LemmaPublicationGateExpected8
+-- lower-threshold
+def LemmaPublicationGateExpected9 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) → ∀ {a : ℝ}, 0 < a → ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n → ∀ L : Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a < (6 / Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.lower_threshold
+    | throwError "LatinSelect.lower_threshold must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected9)) do
+    throwError "LatinSelect.lower_threshold does not have the independently specified proposition"
+example : LemmaPublicationGateExpected9 := @LatinSelect.lower_threshold
+#print axioms LatinSelect.lower_threshold
+#print axioms LemmaPublicationGateExpected9
+-- lower-input
+def LemmaPublicationGateExpected10 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {k n : ℕ}, 2 ≤ k → k ≤ n → ∀ L : Rectangle k n, (n:ℝ)^3/12 * (6/Real.pi^2-(k:ℝ)/n) + (n:ℝ)*((k:ℝ)-3)/24 ≤ (imbalance L:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.lower_input
+    | throwError "LatinSelect.lower_input must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected10)) do
+    throwError "LatinSelect.lower_input does not have the independently specified proposition"
+example : LemmaPublicationGateExpected10 := @LatinSelect.lower_input
+#print axioms LatinSelect.lower_input
+#print axioms LemmaPublicationGateExpected10
+-- physical-minima
+def LemmaPublicationGateExpected11 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {a:ℝ}, 0 < a → ∀ᶠ n : ℕ in atTop, IsLeast {x:ℝ | ∃ k:ℕ, 2 ≤ k ∧ k ≤ n ∧ (k:ℝ) ≤ a*n ∧ optimum k n/(n:ℝ)^3 = x} (rangeVal a n)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.physical_minima
+    | throwError "LatinSelect.physical_minima must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected11)) do
+    throwError "LatinSelect.physical_minima does not have the independently specified proposition"
+example : LemmaPublicationGateExpected11 := @LatinSelect.physical_minima
+#print axioms LatinSelect.physical_minima
+#print axioms LemmaPublicationGateExpected11
+-- estimate-equiv
+def LemmaPublicationGateExpected12 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in (∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → Filter.limsup (fun p : ℕ => let n := (m^2 + D) * ((p - 1) / 2); ENNReal.ofReal ((sInf (Set.range (fun L : Rectangle (B m * ((p - 1) / 2)) n => (LatinRectangle.imbalance L : ℝ)))) / (n : ℝ)^3)) (atTop ⊓ Filter.principal {p : ℕ | p.Prime}) ≤ ENNReal.ofReal (5 * (B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2))) ↔ ∀ m : ℕ, 2 ≤ m → ∀ d : ℕ, d ≤ m^2 → ∀ ε:ℝ, 0 < ε → ∃ P:ℕ, ∀ p:ℕ, P ≤ p → p.Prime → 5 ≤ p → ∃ X : Rectangle (B m*((p-1)/2)) ((m^2+d)*((p-1)/2)), score X ≤ 5*(B m:ℝ)*d/(3*((m^2+d:ℕ):ℝ)^2)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.estimate_equiv
+    | throwError "LatinSelect.estimate_equiv must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected12)) do
+    throwError "LatinSelect.estimate_equiv does not have the independently specified proposition"
+example : LemmaPublicationGateExpected12 := @LatinSelect.estimate_equiv
+#print axioms LatinSelect.estimate_equiv
+#print axioms LemmaPublicationGateExpected12
+-- fixed-selection
+def LemmaPublicationGateExpected13 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {a ε : ℝ}, 1/2 ≤ a → a ≤ cutoff → 0 < ε → ∀ M:ℕ, ∃ m c:ℕ, 2 ≤ m ∧ M ≤ m ∧ c = ⌊(B m:ℝ)/a⌋₊ + 1 ∧ m^2 < c ∧ c ≤ 2*m^2 ∧ ∃ P : ℕ, ∀ p:ℕ, P ≤ p → p.Prime → let k := B m*((p-1)/2); let n := c*((p-1)/2); 5 ≤ p ∧ 2 ≤ k ∧ k < n ∧ (p-1)/2 ≤ k ∧ a-ε < (k:ℝ)/n ∧ (k:ℝ)/n < a ∧ ∃ L : Rectangle k n, (imbalance L:ℝ)/(n:ℝ)^3 < 5/(3*a)*(cutoff-a)+ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.fixed_selection
+    | throwError "LatinSelect.fixed_selection must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected13)) do
+    throwError "LatinSelect.fixed_selection does not have the independently specified proposition"
+example : LemmaPublicationGateExpected13 := @LatinSelect.fixed_selection
+#print axioms LatinSelect.fixed_selection
+#print axioms LemmaPublicationGateExpected13
+-- zero-from-cutoff
+def LemmaPublicationGateExpected14 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {a:ℝ}, 6/Real.pi^2 ≤ a → liminf (fun n : ℕ => sInf {s : ℝ | ∃ k:ℕ, 2 ≤ k ∧ (k:ℝ) ≤ a*n ∧ ∃ X : Rectangle k n, (imbalance X:ℝ)/(n:ℝ)^3 = s}) atTop = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.zero_from_cutoff
+    | throwError "LatinSelect.zero_from_cutoff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected14)) do
+    throwError "LatinSelect.zero_from_cutoff does not have the independently specified proposition"
+example : LemmaPublicationGateExpected14 := @LatinSelect.zero_from_cutoff
+#print axioms LatinSelect.zero_from_cutoff
+#print axioms LemmaPublicationGateExpected14
+-- above-cutoff
+def LemmaPublicationGateExpected15 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ n : ℕ, 6/Real.pi^2 < ∏ p ∈ n.primesBelow, (1 - 1/(p:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.above_cutoff
+    | throwError "LatinSelect.above_cutoff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected15)) do
+    throwError "LatinSelect.above_cutoff does not have the independently specified proposition"
+example : LemmaPublicationGateExpected15 := @LatinSelect.above_cutoff
+#print axioms LatinSelect.above_cutoff
+#print axioms LemmaPublicationGateExpected15
+-- tendsto-density
+def LemmaPublicationGateExpected16 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Tendsto (fun n:ℕ => ∏ p ∈ n.primesBelow, (1 - 1/(p:ℝ)^2)) atTop (𝓝 (6/Real.pi^2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.tendsto_density
+    | throwError "LatinSelect.tendsto_density must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected16)) do
+    throwError "LatinSelect.tendsto_density does not have the independently specified proposition"
+example : LemmaPublicationGateExpected16 := @LatinSelect.tendsto_density
+#print axioms LatinSelect.tendsto_density
+#print axioms LemmaPublicationGateExpected16
+-- select-modulus
+def LemmaPublicationGateExpected17 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ u:ℕ, 0 < u → ∀ N:ℕ, ∀ ε:ℝ, 0 < ε → ∃ m:ℕ, 2 ≤ m ∧ N ≤ m ∧ u^2 ∣ m ∧ B m < m^2 ∧ 6/Real.pi^2 < (B m : ℝ) / ((m^2:ℕ):ℝ) ∧ (B m : ℝ) / ((m^2:ℕ):ℝ) < 6/Real.pi^2 + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.select_modulus
+    | throwError "LatinSelect.select_modulus must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected17)) do
+    throwError "LatinSelect.select_modulus does not have the independently specified proposition"
+example : LemmaPublicationGateExpected17 := @LatinSelect.select_modulus
+#print axioms LatinSelect.select_modulus
+#print axioms LemmaPublicationGateExpected17
+-- rational-classes
+def LemmaPublicationGateExpected18 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {u v : ℕ}, 0 < u → u < v → 6/Real.pi^2 < (u:ℝ)/v → ∀ N:ℕ, ∃ m c:ℕ, 2 ≤ m ∧ N ≤ m ∧ u^2 ∣ m ∧ B m < c ∧ c < m^2 ∧ B m*v = c*u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.rational_classes
+    | throwError "LatinSelect.rational_classes must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected18)) do
+    throwError "LatinSelect.rational_classes does not have the independently specified proposition"
+example : LemmaPublicationGateExpected18 := @LatinSelect.rational_classes
+#print axioms LatinSelect.rational_classes
+#print axioms LemmaPublicationGateExpected18
+-- normalized
+def LemmaPublicationGateExpected19 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {K ε:ℝ}, 0 < K → 0 < ε → ∃ N:ℕ, ∀ n:ℕ, N ≤ n → ∀ k:ℕ, ∀ L:Rectangle k n, (imbalance L:ℝ) ≤ K * (n:ℝ)^2 * Real.sqrt n * (Real.log n)^4 → (imbalance L:ℝ)/(n:ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.normalized
+    | throwError "LatinSelect.normalized must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected19)) do
+    throwError "LatinSelect.normalized does not have the independently specified proposition"
+example : LemmaPublicationGateExpected19 := @LatinSelect.normalized
+#print axioms LatinSelect.normalized
+#print axioms LemmaPublicationGateExpected19
+-- half-width
+def LemmaPublicationGateExpected20 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ}, p.Prime → 5 ≤ p → ∀ c:ℕ, c*((p-1)/2) = c*(p-1)/2 ∧ 2*(c*((p-1)/2)) = c*(p-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.half_width
+    | throwError "LatinSelect.half_width must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected20)) do
+    throwError "LatinSelect.half_width does not have the independently specified proposition"
+example : LemmaPublicationGateExpected20 := @LatinSelect.half_width
+#print axioms LatinSelect.half_width
+#print axioms LemmaPublicationGateExpected20
+-- six-rounding
+def LemmaPublicationGateExpected21 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ⌈(B 6:ℝ)/(6/Real.pi^2)⌉₊ = 40 ∧ ⌊(B 6:ℝ)/(6/Real.pi^2)⌋₊ = 39
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_rounding
+    | throwError "LatinSelect.six_rounding must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected21)) do
+    throwError "LatinSelect.six_rounding does not have the independently specified proposition"
+example : LemmaPublicationGateExpected21 := @LatinSelect.six_rounding
+#print axioms LatinSelect.six_rounding
+#print axioms LemmaPublicationGateExpected21
+-- integer-rounding
+def LemmaPublicationGateExpected22 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ⌈(B 6:ℝ)/(1/2)⌉₊ = 48 ∧ ⌊(B 6:ℝ)/(1/2)⌋₊ + 1 = 49 ∧ (B 6:ℝ)/48 = 1/2 ∧ (B 6:ℝ)/49 < 1/2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.integer_rounding
+    | throwError "LatinSelect.integer_rounding must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected22)) do
+    throwError "LatinSelect.integer_rounding does not have the independently specified proposition"
+example : LemmaPublicationGateExpected22 := @LatinSelect.integer_rounding
+#print axioms LatinSelect.integer_rounding
+#print axioms LemmaPublicationGateExpected22
+-- finite-failure
+def LemmaPublicationGateExpected23 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in B 3 = 8 ∧ B 3*((5-1)/2) = 16 ∧ 3^2*((5-1)/2:ℕ) = 18 ∧ Nonempty (Rectangle 16 18) ∧ (∀ L:Rectangle 16 18, (1:ℝ)/200 < score L) ∧ center (B 3*((7-1)/2)) (3^2*((7-1)/2)) = 224
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_failure
+    | throwError "LatinSelect.finite_failure must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected23)) do
+    throwError "LatinSelect.finite_failure does not have the independently specified proposition"
+example : LemmaPublicationGateExpected23 := @LatinSelect.finite_failure
+#print axioms LatinSelect.finite_failure
+#print axioms LemmaPublicationGateExpected23
+-- finite-gap
+def LemmaPublicationGateExpected24 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ L:Rectangle 16 18, 51 ≤ imbalance L
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.finite_gap
+    | throwError "LatinSelect.finite_gap must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected24)) do
+    throwError "LatinSelect.finite_gap does not have the independently specified proposition"
+example : LemmaPublicationGateExpected24 := @LatinSelect.finite_gap
+#print axioms LatinSelect.finite_gap
+#print axioms LemmaPublicationGateExpected24
+-- six-five
+def LemmaPublicationGateExpected25 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Transversal pair5 ∧ (rows 6 pair5).card = 48 ∧ (symbols (H 6) pair5).card = 72 ∧ ∃ S U:Finset (H 6), Stable Neg.neg S ∧ Stable Neg.neg U ∧ S.card = 3 ∧ U.card = 4 ∧ (symbols (Copies S) pair5).card = 78 ∧ (symbols (Copies U) pair5).card = 80 ∧ ¬ ((rows 6 pair5).card:ℝ)/(symbols (Copies S) pair5).card ≤ 6/Real.pi^2 ∧ ((rows 6 pair5).card:ℝ)/(symbols (Copies U) pair5).card < 6/Real.pi^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_five
+    | throwError "LatinSelect.six_five must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected25)) do
+    throwError "LatinSelect.six_five does not have the independently specified proposition"
+example : LemmaPublicationGateExpected25 := @LatinSelect.six_five
+#print axioms LatinSelect.six_five
+#print axioms LemmaPublicationGateExpected25
+-- no-restriction-at-cutoff
+def LemmaPublicationGateExpected26 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m C:ℕ}, 0 < m → 0 < C → C ≤ m^2 → 6/Real.pi^2 < (B m:ℝ)/C
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.no_restriction_at_cutoff
+    | throwError "LatinSelect.no_restriction_at_cutoff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected26)) do
+    throwError "LatinSelect.no_restriction_at_cutoff does not have the independently specified proposition"
+example : LemmaPublicationGateExpected26 := @LatinSelect.no_restriction_at_cutoff
+#print axioms LatinSelect.no_restriction_at_cutoff
+#print axioms LemmaPublicationGateExpected26
+-- full-ray
+def LemmaPublicationGateExpected27 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in Estimate14 → ∀ {m:ℕ}, 2 ≤ m → ∀ ε:ℝ, 0 < ε → ∀ N:ℕ, ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ let k := B m * ((p-1)/2); let n := m^2 * ((p-1)/2); N ≤ k ∧ 2 ≤ k ∧ k < n ∧ 6/Real.pi^2 < (k:ℝ)/n ∧ (k:ℝ)/n = (B m:ℝ)/((m^2:ℕ):ℝ) ∧ ∃ L : Rectangle k n, score L < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.full_ray
+    | throwError "LatinSelect.full_ray must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected27)) do
+    throwError "LatinSelect.full_ray does not have the independently specified proposition"
+example : LemmaPublicationGateExpected27 := @LatinSelect.full_ray
+#print axioms LatinSelect.full_ray
+#print axioms LemmaPublicationGateExpected27
+-- six-full
+def LemmaPublicationGateExpected28 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ} [Fact p.Prime] {T:Finset (ZMod p)}, Transversal T → B 6 = 24 ∧ Fintype.card (H 6) = 36 ∧ 2*(rows 6 T).card = 24*(p-1) ∧ 2*(symbols (H 6) T).card = 36*(p-1) ∧ ((rows 6 T).card:ℝ)/(symbols (H 6) T).card = 2/3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinSelect.six_full
+    | throwError "LatinSelect.six_full must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected28)) do
+    throwError "LatinSelect.six_full does not have the independently specified proposition"
+example : LemmaPublicationGateExpected28 := @LatinSelect.six_full
+#print axioms LatinSelect.six_full
+#print axioms LemmaPublicationGateExpected28
+-- latinphase-b-product
+def LemmaPublicationGateExpected29 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m:ℕ}, 0 < m → (B m:ℝ) = (m:ℝ)^2 * ∏ p ∈ m.primeFactors, (1 - 1/(p:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.B_product
+    | throwError "LatinPhase.B_product must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected29)) do
+    throwError "LatinPhase.B_product does not have the independently specified proposition"
+example : LemmaPublicationGateExpected29 := @LatinPhase.B_product
+#print axioms LatinPhase.B_product
+#print axioms LemmaPublicationGateExpected29
+-- latinphase-choose-count
+def LemmaPublicationGateExpected30 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {m u v:ℕ}, 0 < m → 0 < u → u < v → u^2 ∣ m → B m*v < m^2*u → ∃ C : ℕ, B m < C ∧ C < m^2 ∧ B m*v = C*u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.choose_count
+    | throwError "LatinPhase.choose_count must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected30)) do
+    throwError "LatinPhase.choose_count does not have the independently specified proposition"
+example : LemmaPublicationGateExpected30 := @LatinPhase.choose_count
+#print axioms LatinPhase.choose_count
+#print axioms LemmaPublicationGateExpected30
+-- latinphase-full-product
+def LemmaPublicationGateExpected31 : Prop := (
+  open scoped Topology in open Filter LatinRectangle LatinSelect LatinPhase in ∀ {p:ℕ} [Fact p.Prime] {T:Finset (ZMod p)} (m:ℕ) [NeZero m], Transversal T → ((rows m T).card:ℝ)/(symbols (H m) T).card = ∏ q ∈ m.primeFactors, (1 - 1/(q:ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinPhase.full_product
+    | throwError "LatinPhase.full_product must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected31)) do
+    throwError "LatinPhase.full_product does not have the independently specified proposition"
+example : LemmaPublicationGateExpected31 := @LatinPhase.full_product
+#print axioms LatinPhase.full_product
+#print axioms LemmaPublicationGateExpected31

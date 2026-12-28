@@ -1,0 +1,119 @@
+import Lean
+import JointResult
+
+set_option warningAsError true
+-- cutoff-ordered-copies-altered
+def LemmaPublicationGateExpected0 : Prop := (
+  ∀ m : ℕ, ∀ [NeZero m], 1 ≤ m → ∀ S : Finset (LatinPhase.H m),
+      LatinPhase.Stable Neg.neg S → LatinBridge.OrderedInput (LatinPhase.Copies S) m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.ordered_copies
+    | throwError "LatinCutoff.ordered_copies must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected0)) do
+    throwError "LatinCutoff.ordered_copies does not have the independently specified proposition"
+-- cutoff-copy-rate-altered
+def LemmaPublicationGateExpected1 : Prop := (
+  ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 + 1 → ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∀ p : ℕ,
+          P ≤ p → p.Prime → 5 ≤ p →
+          ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)),
+            (LatinRectangle.imbalance L : ℝ) / ((((m^2 + D) * ((p - 1) / 2)) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.copy_rate
+    | throwError "LatinCutoff.copy_rate must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected1)) do
+    throwError "LatinCutoff.copy_rate does not have the independently specified proposition"
+-- cutoff-uniform-order-iff-altered
+def LemmaPublicationGateExpected2 : Prop := (
+  ∀ {a : ℝ}, 0 < a →
+          ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+            ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n →
+            (∀ L : LatinRectangle.Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ∧
+            ∃ X : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance X : ℝ) ≤ C * (n : ℝ)^3 ∧
+            ∀ L : LatinRectangle.Rectangle k n,
+              LatinRectangle.imbalance X ≤ LatinRectangle.imbalance L)
+            ↔ a ≤ (6 / Real.pi ^ 2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.uniform_order_iff
+    | throwError "LatinCutoff.uniform_order_iff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected2)) do
+    throwError "LatinCutoff.uniform_order_iff does not have the independently specified proposition"
+-- cutoff-lower-threshold-altered
+def LemmaPublicationGateExpected3 : Prop := (
+  open Filter in ∀ {a : ℝ}, 0 < a →
+          ((∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, 1 ≤ k →
+          (k : ℝ) ≤ a * n → ∀ L : LatinRectangle.Rectangle k n,
+          c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ↔ a < (6 / Real.pi ^ 2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.lower_threshold
+    | throwError "LatinCutoff.lower_threshold must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected3)) do
+    throwError "LatinCutoff.lower_threshold does not have the independently specified proposition"
+-- cutoff-endpoint-altered
+def LemmaPublicationGateExpected4 : Prop := (
+  ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n k : ℕ, N ≤ k ∧ 2 ≤ k ∧ k < n ∧
+          (6 / Real.pi ^ 2) - ε < (k : ℝ) / n ∧ (6 / Real.pi ^ 2) < (k : ℝ) / n ∧
+          ∃ L : LatinRectangle.Rectangle k n, ((∑ x : Fin n, ∑ y : Fin n, if x < y then
+      |(∑ i : Fin k, |((L.pos i x).val : ℚ) - (L.pos i y).val|) -
+        k * ((n : ℚ) + 1) / 3| else 0 : ℚ) : ℝ) / (n : ℝ)^3 < ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.endpoint
+    | throwError "LatinCutoff.endpoint must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected4)) do
+    throwError "LatinCutoff.endpoint does not have the independently specified proposition"
+-- cutoff-equation15-altered
+def LemmaPublicationGateExpected5 : Prop := (
+  open Filter in ∀ {a : ℝ}, 1/2 ≤ a → a ≤ (6 / Real.pi ^ 2) → ((6 / Real.pi ^ 2) - a) / 11 ≤ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,
+      2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,
+      (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ∧ (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,
+      2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,
+      (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) ≤ 5 / (3 * a) * ((6 / Real.pi ^ 2) - a)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.equation15
+    | throwError "LatinCutoff.equation15 must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected5)) do
+    throwError "LatinCutoff.equation15 does not have the independently specified proposition"
+-- cutoff-zero-from-cutoff-altered
+def LemmaPublicationGateExpected6 : Prop := (
+  open Filter in ∀ {a : ℝ}, (6 / Real.pi ^ 2) < a → (Filter.liminf (fun n : ℕ => sInf {x : ℝ | ∃ k : ℕ,
+      2 ≤ k ∧ (k : ℝ) ≤ a * n ∧ ∃ L : LatinRectangle.Rectangle k n,
+      (LatinRectangle.imbalance L : ℝ) / (n : ℝ)^3 = x}) atTop) = 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.zero_from_cutoff
+    | throwError "LatinCutoff.zero_from_cutoff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected6)) do
+    throwError "LatinCutoff.zero_from_cutoff does not have the independently specified proposition"
+-- uniform-no-positive-height
+def LemmaPublicationGateExpected7 : Prop := (
+  ∀ {a : ℝ}, 0 ≤ a →
+          ((∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+            ∀ k : ℕ, 2 ≤ k → (k : ℝ) ≤ a * n →
+            (∀ L : LatinRectangle.Rectangle k n, c * (n : ℝ)^3 ≤ (LatinRectangle.imbalance L : ℝ)) ∧
+            ∃ X : LatinRectangle.Rectangle k n, (LatinRectangle.imbalance X : ℝ) ≤ C * (n : ℝ)^3 ∧
+            ∀ L : LatinRectangle.Rectangle k n,
+              LatinRectangle.imbalance X ≤ LatinRectangle.imbalance L)
+            ↔ a < (6 / Real.pi ^ 2))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.uniform_order_iff
+    | throwError "LatinCutoff.uniform_order_iff must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected7)) do
+    throwError "LatinCutoff.uniform_order_iff does not have the independently specified proposition"
+-- rate-quantifier-swap
+def LemmaPublicationGateExpected8 : Prop := (
+  ∀ m : ℕ, 2 ≤ m → ∀ D : ℕ, D ≤ m^2 → ∃ P : ℕ, ∀ ε : ℝ, 0 < ε → ∀ p : ℕ,
+          P ≤ p → p.Prime → 5 ≤ p →
+          ∃ L : LatinRectangle.Rectangle (LatinPhase.B m * ((p - 1) / 2)) ((m^2 + D) * ((p - 1) / 2)),
+            (LatinRectangle.imbalance L : ℝ) / ((((m^2 + D) * ((p - 1) / 2)) : ℕ) : ℝ)^3 ≤ 5 * (LatinPhase.B m : ℝ) * D / (3 * ((m^2 + D : ℕ) : ℝ)^2) + ε
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinCutoff.copy_rate
+    | throwError "LatinCutoff.copy_rate must be a kernel theorem"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq info.type (Lean.mkConst ``LemmaPublicationGateExpected8)) do
+    throwError "LatinCutoff.copy_rate does not have the independently specified proposition"

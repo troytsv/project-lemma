@@ -1,0 +1,421 @@
+import Lean
+import LatinOrderedMargin
+import LatinOrderedLiteral
+
+set_option warningAsError true
+-- ordered-0
+def LemmaPublicationGateExpected0 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ {E : Type*} [Fintype E] [DecidableEq E] {m : ℕ} [Nonempty E] [NeZero m]
+      {p : ℕ} [Fact p.Prime] {τ : E → E},
+      Function.Involutive τ → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+      0 ≤ (midPrice (lipK E) (marginN E)) ∧ (∀ i, Compatible τ z (maps p τ i)) ∧
+      (∀ i b (u : E × ZMod p), (((symbols E (univ.erase (0 : ZMod p))).filter
+         (fun v => key z (maps p τ i) b v.1 v.2 = key z (maps p τ i) b u.1 u.2)).card:ℝ) ≤ 2*(Fintype.card E:ℝ)) ∧
+      ∀ i, ∀ b ∈ L m, ∀ a, ∀ s : ZMod p, s ≠ 0 →
+        let x := score (theta b (z a)) s
+        |mid z (maps p τ i) b a s - (x - eps p * waveSum τ (LatinCalibration.root E) a x)| ≤ (midPrice (lipK E) (marginN E))/((p:ℝ)-1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.data
+    | throwError "LatinOrdered.data must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected0 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected0 (info.levelParams.map Lean.Level.param))
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.data does not have the independently specified proposition"
+example : LemmaPublicationGateExpected0 := @LatinOrdered.data
+#print axioms LatinOrdered.data
+#print axioms LemmaPublicationGateExpected0
+-- ordered-1
+def LemmaPublicationGateExpected1 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ {k n : ℕ} (P : Fin k → Equiv.Perm (Fin n)) {J a η M D : ℝ}, 0 < n →
+      (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + (k:ℝ)*n*M^2/2 + 2*D*Real.sqrt k*(n.choose 2) →
+      |J-a| < η → (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((P j x).val:ℚ)-(P j y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0):ℚ):ℝ)/(n:ℝ)^3 < a+η + (k:ℝ)*M^2/(2*(n:ℝ)^2) + D*Real.sqrt k*((n:ℝ)-1)/(n:ℝ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.normalize
+    | throwError "LatinOrdered.normalize must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected1)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.normalize does not have the independently specified proposition"
+example : LemmaPublicationGateExpected1 := @LatinOrdered.normalize
+#print axioms LatinOrdered.normalize
+#print axioms LemmaPublicationGateExpected1
+-- ordered-2
+def LemmaPublicationGateExpected2 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ {E : Type*} [Fintype E] [Nonempty E] [DecidableEq E] {m p k n : ℕ} [NeZero m] [Fact p.Prime] {τ : E → E} {T : Finset (ZMod p)}, Function.Involutive τ → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ μ : Law (E × Bool), Transversal T → ∀ (r : Fin k ≃ ↥(L m ×ˢ T)) (c : Fin n ≃ ↥((univ : Finset E) ×ˢ T)), ∃ (w : Fin k → (E × Bool) × Bool) (P : Fin k → Equiv.Perm (Fin n)),
+      (∀ i, 0 < μ.w (w i).1) ∧
+      P = (fun i => LatinRealize.layout
+        (fun x => rowKey z (maps p τ (w i).1) (r i).val (c x).val) (w i).2) ∧
+      (∀ i x y, rowKey z (maps p τ (w i).1) (r i).val (c x).val <
+        rowKey z (maps p τ (w i).1) (r i).val (c y).val → P i x < P i y) ∧
+      (∀ i x, |((P i x).val:ℝ)+1/2-(n:ℝ)*(anchor p τ z (r i).val.1 (c x).val.1 ((r i).val.2*(c x).val.2))| ≤ ((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)) ∧
+      (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((P j x).val:ℚ)-(P j y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0):ℚ):ℝ) ≤ (n:ℝ)^3*(((rows m T).card:ℝ)/2 * (∑ u ∈ symbols E T, ∑ v ∈ symbols E T, if u=v then 0 else |((∑ q ∈ rows m T, ∑ i, μ.w i * |rowMid T z (maps p τ i) q u - rowMid T z (maps p τ i) q v|) / ((rows m T).card:ℝ))-((((symbols E T).card:ℝ)+1)/(3*((symbols E T).card:ℝ)))|) / ((symbols E T).card:ℝ)^2) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2*((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)*Real.sqrt k*(n.choose 2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.at_law
+    | throwError "LatinOrdered.at_law must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected2 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected2 (info.levelParams.map Lean.Level.param))
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.at_law does not have the independently specified proposition"
+example : LemmaPublicationGateExpected2 := @LatinOrdered.at_law
+#print axioms LatinOrdered.at_law
+#print axioms LemmaPublicationGateExpected2
+-- ordered-3
+def LemmaPublicationGateExpected3 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ {E : Type*} [Fintype E] [Nonempty E] [DecidableEq E] {m p k n : ℕ} [NeZero m] [Fact p.Prime] {τ : E → E} {T : Finset (ZMod p)}, Function.Involutive τ → cutoff E ≤ width p → ∀ z : E → H m, (∀ a, z (τ a) = -z a) → ∀ μ : Law (E × Bool), Transversal T → ∀ (r : Fin k ≃ ↥(L m ×ˢ T)) (c : Fin n ≃ ↥((univ : Finset E) ×ˢ T)) {η : ℝ}, |midBill μ z (maps p τ) T - LatinLaw.aliasPrice z| < η →
+      ∃ (w : Fin k → (E × Bool) × Bool) (P : Fin k → Equiv.Perm (Fin n)),
+      (∀ i, 0 < μ.w (w i).1) ∧
+      P = (fun i => LatinRealize.layout
+        (fun x => rowKey z (maps p τ (w i).1) (r i).val (c x).val) (w i).2) ∧
+      (∀ i x y, rowKey z (maps p τ (w i).1) (r i).val (c x).val <
+        rowKey z (maps p τ (w i).1) (r i).val (c y).val → P i x < P i y) ∧
+      (∀ i x, |((P i x).val:ℝ)+1/2-(n:ℝ)*(anchor p τ z (r i).val.1 (c x).val.1 ((r i).val.2*(c x).val.2))| ≤ ((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)) ∧
+      (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((P j x).val:ℚ)-(P j y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0):ℚ):ℝ) ≤ (n:ℝ)^3*(((rows m T).card:ℝ)/2 * (∑ u ∈ symbols E T, ∑ v ∈ symbols E T, if u=v then 0 else |((∑ q ∈ rows m T, ∑ i, μ.w i * |rowMid T z (maps p τ i) q u - rowMid T z (maps p τ i) q v|) / ((rows m T).card:ℝ))-((((symbols E T).card:ℝ)+1)/(3*((symbols E T).card:ℝ)))|) / ((symbols E T).card:ℝ)^2) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2*((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)*Real.sqrt k*(n.choose 2) ∧
+      (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((P j x).val:ℚ)-(P j y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0):ℚ):ℝ)/(n:ℝ)^3 < ((B m:ℝ) * (∑ a : E, ∑ b : E, collision z a b) / (3 * (Fintype.card E:ℝ)^2)) + η + (k:ℝ)*(Fintype.card E:ℝ)^2/(2*(n:ℝ)^2) + ((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)*Real.sqrt k*((n:ℝ)-1)/(n:ℝ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.finite
+    | throwError "LatinOrdered.finite must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected3 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected3 (info.levelParams.map Lean.Level.param))
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.finite does not have the independently specified proposition"
+example : LemmaPublicationGateExpected3 := @LatinOrdered.finite
+#print axioms LatinOrdered.finite
+#print axioms LemmaPublicationGateExpected3
+-- ordered-4
+def LemmaPublicationGateExpected4 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ (E : Type*) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m] {η : ℝ},
+      0 < η → ∃ N : ℕ, 5 ≤ N ∧ ∀ p : ℕ, ∀ [Fact p.Prime], N ≤ p →
+      cutoff E ≤ width p ∧ ∀ τ : E → E, Function.Involutive τ → ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+  ∃ μ : Law (E × Bool),
+      (∀ i, Fraction (μ.w i)) ∧
+      Estimates p τ z μ (maps p τ) (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+      ∀ T : Finset (ZMod p), Transversal T →
+      |midBill μ z (maps p τ) T - ((B m:ℝ) * (∑ a : E, ∑ b : E, collision z a b) / (3 * (Fintype.card E:ℝ)^2))| < η ∧
+      |midBill μ z (maps p τ) T - ((B m:ℝ) * (∑ a : E, ∑ b : E, collision z a b) / (3 * (Fintype.card E:ℝ)^2))*(1-1/((p:ℝ)-1))| ≤
+        ((rows m T).card:ℝ)/2 * LatinPhase.allowance p (symbols E T).card
+          (near E p) (bill E p) (LatinDisc.rate p (LatinLaw.bound E)) ∧
+      ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(L m ×ˢ T)) (c : Fin n ≃ ↥((univ : Finset E) ×ˢ T)),
+      ∃ (w : Fin k → (E × Bool) × Bool) (P : Fin k → Equiv.Perm (Fin n)),
+      (∀ i, 0 < μ.w (w i).1) ∧
+      P = (fun i => LatinRealize.layout
+        (fun x => rowKey z (maps p τ (w i).1) (r i).val (c x).val) (w i).2) ∧
+      (∀ i x y, rowKey z (maps p τ (w i).1) (r i).val (c x).val <
+        rowKey z (maps p τ (w i).1) (r i).val (c y).val → P i x < P i y) ∧
+      (∀ i x, |((P i x).val:ℝ)+1/2-(n:ℝ)*(anchor p τ z (r i).val.1 (c x).val.1 ((r i).val.2*(c x).val.2))| ≤ ((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)) ∧
+      (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((P j x).val:ℚ)-(P j y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0):ℚ):ℝ) ≤ (n:ℝ)^3*(((rows m T).card:ℝ)/2 * (∑ u ∈ symbols E T, ∑ v ∈ symbols E T, if u=v then 0 else |((∑ q ∈ rows m T, ∑ i, μ.w i * |rowMid T z (maps p τ i) q u - rowMid T z (maps p τ i) q v|) / ((rows m T).card:ℝ))-((((symbols E T).card:ℝ)+1)/(3*((symbols E T).card:ℝ)))|) / ((symbols E T).card:ℝ)^2) + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2*((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)*Real.sqrt k*(n.choose 2) ∧
+      (((∑ x : Fin n, ∑ y : Fin n, if x < y then |(∑ j : Fin k, |((P j x).val:ℚ)-(P j y).val|) - (k:ℚ)*((n:ℚ)+1)/3| else 0):ℚ):ℝ)/(n:ℝ)^3 < ((B m:ℝ) * (∑ a : E, ∑ b : E, collision z a b) / (3 * (Fintype.card E:ℝ)^2)) + η + (k:ℝ)*(Fintype.card E:ℝ)^2/(2*(n:ℝ)^2) + ((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)*Real.sqrt k*((n:ℝ)-1)/(n:ℝ)^2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.small
+    | throwError "LatinOrdered.small must be a kernel theorem"
+  let .defnInfo ref ← Lean.getConstInfo ``LemmaPublicationGateExpected4 | throwError "reference kind"
+  unless info.levelParams.length == ref.levelParams.length do throwError "level parameters differ"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected4 (info.levelParams.map Lean.Level.param))
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.small does not have the independently specified proposition"
+example : LemmaPublicationGateExpected4 := @LatinOrdered.small
+#print axioms LatinOrdered.small
+#print axioms LemmaPublicationGateExpected4
+-- ordered-5
+def LemmaPublicationGateExpected5 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ {E : Type} [Fintype E] [DecidableEq E] {m p k n : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+      {τ : E → E} {z : E → H m} {r : Fin k ≃ ↥(rows m T)} {c : Fin n ≃ ↥(symbols E T)}
+      {μ : Law (E × Bool)} {η : ℝ}, |midBill μ z (maps p τ) T - LatinLaw.aliasPrice z| < η →
+      Produces μ τ z r c η → LatinBridge.RawAt τ z r c (LatinLaw.aliasPrice z + η)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.rawAt
+    | throwError "LatinOrdered.rawAt must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected5)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.rawAt does not have the independently specified proposition"
+example : LemmaPublicationGateExpected5 := @LatinOrdered.rawAt
+#print axioms LatinOrdered.rawAt
+#print axioms LemmaPublicationGateExpected5
+-- ordered-6
+def LemmaPublicationGateExpected6 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ (E : Type) [Fintype E] [Nonempty E] [DecidableEq E] (m : ℕ) [NeZero m],
+    ∀ η : ℝ, 0 < η → ∃ N : ℕ, ∀ p : ℕ, ∀ [Fact p.Prime],
+      N ≤ p → 5 ≤ p → cutoff E ≤ width p →
+      ∀ τ : E → E, Function.Involutive τ →
+      ∀ z : E → H m, (∀ a, z (τ a) = -z a) →
+      ∀ T : Finset (ZMod p), Transversal T →
+      ∀ k n : ℕ, ∀ (r : Fin k ≃ ↥(rows m T)) (c : Fin n ≃ ↥(symbols E T)),
+      ∃ (draw : Fin k → E × Bool) (P : Fin k → Equiv.Perm (Fin n)),
+        (∀ (i : Fin k) (x y : Fin n),
+          rowKey z (maps p τ (draw i)) (r i).val (c x).val <
+          rowKey z (maps p τ (draw i)) (r i).val (c y).val → P i x < P i y) ∧
+        (((∑ x : Fin n, ∑ y : Fin n, if x < y then
+            |(∑ j : Fin k, |((P j x).val:ℚ) - (P j y).val|) - (k:ℚ)*((n:ℚ)+1)/3|
+            else 0) : ℚ) : ℝ) ≤
+          (n:ℝ)^3 * ((B m:ℝ) * (∑ a : E, ∑ b : E, collision z a b) /
+            (3 * (Fintype.card E:ℝ)^2) + η) +
+          (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 +
+          2 * ((Fintype.card E:ℝ)*midPrice (lipK E) (marginN E)/2 +
+            ((Fintype.card E:ℝ)-1)/2) * Real.sqrt k * (Nat.choose n 2:ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.bridge
+    | throwError "LatinOrdered.bridge must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected6)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.bridge does not have the independently specified proposition"
+example : LemmaPublicationGateExpected6 := @LatinOrdered.bridge
+#print axioms LatinOrdered.bridge
+#print axioms LemmaPublicationGateExpected6
+-- ordered-7
+def LemmaPublicationGateExpected7 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  ∀ {E : Type} [Fintype E] [Nonempty E] [DecidableEq E]
+      {m p k n q s t : ℕ} [NeZero m] [Fact p.Prime] {T : Finset (ZMod p)}
+      {τ : E → E}, Function.Involutive τ → cutoff E ≤ width p → ∀ z : E → H m,
+      (∀ a, z (τ a) = -z a) → Transversal T → ∀ (r : Fin k ≃ ↥(L m ×ˢ T)) (c : Fin n ≃ ↥((univ : Finset E) ×ˢ T)) {J : ℝ}, LatinBridge.RawAt τ z r c J →
+      ∀ {δ : ℝ}, 0 ≤ δ → lipK E ^ 2 ≤ δ^2 * width p →
+      (q:ℝ)*LatinRef.rate m E (1+δ) ≤ q-1 →
+      3*(4*(B m:ℝ)+2*LatinRef.pad E (marginN E)) ≤ 131072*(q:ℝ)*s →
+      2 ≤ q → 0 < s → 4*LatinGrid.width q s ≤ n → n ≤ 2^(6*s-1) → 0 < t → k ≤ t^2 →
+      ∃ (P : LatinGrid.Layout k n) (R : LatinRectangle.Rectangle k n),
+        (LatinGrid.raw P:ℝ) ≤ (n:ℝ)^3*J + (k:ℝ)*n*(Fintype.card E:ℝ)^2/2 + 2*((Fintype.card E:ℝ)*(midPrice (lipK E) (marginN E))/2+((Fintype.card E:ℝ)-1)/2)*Real.sqrt k*(n.choose 2) ∧ LatinRepair.Good P R t (LatinGrid.width q s)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.repair_check
+    | throwError "LatinOrdered.Probe.repair_check must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected7)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.repair_check does not have the independently specified proposition"
+example : LemmaPublicationGateExpected7 := @LatinOrdered.Probe.repair_check
+#print axioms LatinOrdered.Probe.repair_check
+#print axioms LemmaPublicationGateExpected7
+-- ordered-8
+def LemmaPublicationGateExpected8 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in Function.Involutive swapEnds ∧ (∀ a, labels (swapEnds a) = -labels a) ∧ Transversal bases
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.phase_check
+    | throwError "LatinOrdered.Probe.phase_check must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected8)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.phase_check does not have the independently specified proposition"
+example : LemmaPublicationGateExpected8 := @LatinOrdered.Probe.phase_check
+#print axioms LatinOrdered.Probe.phase_check
+#print axioms LemmaPublicationGateExpected8
+-- ordered-9
+def LemmaPublicationGateExpected9 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in B 1 = 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.primitive_one
+    | throwError "LatinOrdered.Probe.primitive_one must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected9)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.primitive_one does not have the independently specified proposition"
+example : LemmaPublicationGateExpected9 := @LatinOrdered.Probe.primitive_one
+#print axioms LatinOrdered.Probe.primitive_one
+#print axioms LemmaPublicationGateExpected9
+-- ordered-10
+def LemmaPublicationGateExpected10 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in (rows 1 bases).card = 3 ∧ (symbols (Fin 3) bases).card = 9
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.dimensions
+    | throwError "LatinOrdered.Probe.dimensions must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected10)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.dimensions does not have the independently specified proposition"
+example : LemmaPublicationGateExpected10 := @LatinOrdered.Probe.dimensions
+#print axioms LatinOrdered.Probe.dimensions
+#print axioms LemmaPublicationGateExpected10
+-- ordered-11
+def LemmaPublicationGateExpected11 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in (∑ a, ∑ c, collision labels a c) = 6
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.aliases_six
+    | throwError "LatinOrdered.Probe.aliases_six must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected11)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.aliases_six does not have the independently specified proposition"
+example : LemmaPublicationGateExpected11 := @LatinOrdered.Probe.aliases_six
+#print axioms LatinOrdered.Probe.aliases_six
+#print axioms LemmaPublicationGateExpected11
+-- ordered-12
+def LemmaPublicationGateExpected12 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in LatinLaw.aliasPrice labels = 2/9
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.alias_price
+    | throwError "LatinOrdered.Probe.alias_price must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected12)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.alias_price does not have the independently specified proposition"
+example : LemmaPublicationGateExpected12 := @LatinOrdered.Probe.alias_price
+#print axioms LatinOrdered.Probe.alias_price
+#print axioms LemmaPublicationGateExpected12
+-- ordered-13
+def LemmaPublicationGateExpected13 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in LatinLaw.aliasPrice labels * (1-1/width 7) = 5/27
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.finite_center
+    | throwError "LatinOrdered.Probe.finite_center must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected13)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.finite_center does not have the independently specified proposition"
+example : LemmaPublicationGateExpected13 := @LatinOrdered.Probe.finite_center
+#print axioms LatinOrdered.Probe.finite_center
+#print axioms LemmaPublicationGateExpected13
+-- ordered-14
+def LemmaPublicationGateExpected14 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in unorderedAliases = 3 ∧ LatinLaw.aliasPrice labels ≠ (B 1 : ℝ)*unorderedAliases/(3*(Fintype.card (Fin 3):ℝ)^2)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.unordered_fails
+    | throwError "LatinOrdered.Probe.unordered_fails must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected14)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.unordered_fails does not have the independently specified proposition"
+example : LemmaPublicationGateExpected14 := @LatinOrdered.Probe.unordered_fails
+#print axioms LatinOrdered.Probe.unordered_fails
+#print axioms LemmaPublicationGateExpected14
+-- ordered-15
+def LemmaPublicationGateExpected15 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in (∀ i x, entry i (position i x) = x) ∧ (∀ i j, position i (entry i j) = j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.inverse_check
+    | throwError "LatinOrdered.Probe.inverse_check must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected15)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.inverse_check does not have the independently specified proposition"
+example : LemmaPublicationGateExpected15 := @LatinOrdered.Probe.inverse_check
+#print axioms LatinOrdered.Probe.inverse_check
+#print axioms LemmaPublicationGateExpected15
+-- ordered-16
+def LemmaPublicationGateExpected16 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in ∀ (i : Fin 3) (x y : Fin 9), layout i x < layout i y ↔ key14 i x < key14 i y ∨ (key14 i x = key14 i y ∧ x < y)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.stable_order
+    | throwError "LatinOrdered.Probe.stable_order must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected16)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.stable_order does not have the independently specified proposition"
+example : LemmaPublicationGateExpected16 := @LatinOrdered.Probe.stable_order
+#print axioms LatinOrdered.Probe.stable_order
+#print axioms LemmaPublicationGateExpected16
+-- ordered-17
+def LemmaPublicationGateExpected17 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in layout 0 1 = layout 1 1 ∧ (0 : Fin 3) ≠ 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.needs_repair
+    | throwError "LatinOrdered.Probe.needs_repair must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected17)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.needs_repair does not have the independently specified proposition"
+example : LemmaPublicationGateExpected17 := @LatinOrdered.Probe.needs_repair
+#print axioms LatinOrdered.Probe.needs_repair
+#print axioms LemmaPublicationGateExpected17
+-- ordered-18
+def LemmaPublicationGateExpected18 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in LatinGrid.raw layout = 88
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.raw_score
+    | throwError "LatinOrdered.Probe.raw_score must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected18)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.raw_score does not have the independently specified proposition"
+example : LemmaPublicationGateExpected18 := @LatinOrdered.Probe.raw_score
+#print axioms LatinOrdered.Probe.raw_score
+#print axioms LemmaPublicationGateExpected18
+-- ordered-19
+def LemmaPublicationGateExpected19 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in (4:ZMod 7)*6 = 3 ∧ (4:ZMod 7)*6 ≠ 6 ∧ (∀ i x, testKey i (decide (i ≠ 0)) x = key14 i x)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.row_product
+    | throwError "LatinOrdered.Probe.row_product must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected19)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.row_product does not have the independently specified proposition"
+example : LemmaPublicationGateExpected19 := @LatinOrdered.Probe.row_product
+#print axioms LatinOrdered.Probe.row_product
+#print axioms LemmaPublicationGateExpected19
+-- ordered-20
+def LemmaPublicationGateExpected20 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in ∀ i : Fin 3, ∀ b : Bool, mid18 i b 0 = mid18 i b 2 ∧ mid18 i b 0 = (if b then ![10,6,2] i else ![15,9,3] i)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.pair_mids
+    | throwError "LatinOrdered.Probe.pair_mids must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected20)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.pair_mids does not have the independently specified proposition"
+example : LemmaPublicationGateExpected20 := @LatinOrdered.Probe.pair_mids
+#print axioms LatinOrdered.Probe.pair_mids
+#print axioms LemmaPublicationGateExpected20
+-- ordered-21
+def LemmaPublicationGateExpected21 : Prop := (
+  open Finset LatinPhase LatinCalibration LatinOrdered in
+  open LatinOrdered.Probe in (∀ i : Fin 3, ∀ b : Bool, gapAt i b b = 0) ∧
+      ((∑ i : Fin 3, (gapAt i false false + 2*gapAt i false true +
+          2*gapAt i true false + 4*gapAt i true true) : ℕ) : ℚ) / (3*9*18) = 2/27
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let .thmInfo info ← Lean.getConstInfo ``LatinOrdered.Probe.wrong_product
+    | throwError "LatinOrdered.Probe.wrong_product must be a kernel theorem"
+  let .ok eq := Lean.Kernel.isDefEq (← Lean.getEnv) {} info.type (Lean.mkConst ``LemmaPublicationGateExpected21)
+    | throwError "kernel exception comparing exact types"
+  unless eq do
+    throwError "LatinOrdered.Probe.wrong_product does not have the independently specified proposition"
+example : LemmaPublicationGateExpected21 := @LatinOrdered.Probe.wrong_product
+#print axioms LatinOrdered.Probe.wrong_product
+#print axioms LemmaPublicationGateExpected21

@@ -1,0 +1,106 @@
+import Lean
+import FinitePhase
+set_option warningAsError true
+#check @LatinPhase.beta_grid
+#print axioms LatinPhase.beta_grid
+#check @LatinPhase.primitive_mean
+#print axioms LatinPhase.primitive_mean
+#check @LatinPhase.K_mean
+#print axioms LatinPhase.K_mean
+#check @LatinPhase.full_cancellation
+#print axioms LatinPhase.full_cancellation
+#check @LatinPhase.finite_full_remainder
+#print axioms LatinPhase.finite_full_remainder
+#check @LatinPhase.observation_exact
+#print axioms LatinPhase.observation_exact
+#check @LatinPhase.observation_sum
+#print axioms LatinPhase.observation_sum
+#check @LatinPhase.full_observation
+#print axioms LatinPhase.full_observation
+#check @LatinPhase.Estimates.all_pairs
+#print axioms LatinPhase.Estimates.all_pairs
+#check @LatinPhase.subset_bill
+#print axioms LatinPhase.subset_bill
+#check @LatinPhase.duplicate_bill
+#print axioms LatinPhase.duplicate_bill
+#check @LatinPhase.ratio_selector
+#print axioms LatinPhase.ratio_selector
+#check @LatinPhase.finite_phase
+#print axioms LatinPhase.finite_phase
+#print LatinPhase.beta
+#print LatinPhase.folded
+#print LatinPhase.ell
+#print LatinPhase.K
+#print LatinPhase.indicator
+#print LatinPhase.delta
+#print LatinPhase.kernel
+#print LatinPhase.theta
+#print LatinPhase.arg
+#print LatinPhase.content
+#print LatinPhase.B
+#print LatinPhase.L
+#print LatinPhase.prim
+#print LatinPhase.times
+#print LatinPhase.Transversal
+#print LatinPhase.regular
+#print LatinPhase.width
+#print LatinPhase.raw
+#print LatinPhase.score
+#print LatinPhase.lineMean
+#print LatinPhase.squareMean
+#print LatinPhase.rowMean
+#print LatinPhase.rowDataMean
+#print LatinPhase.basicScore
+#print LatinPhase.basicMean
+#print LatinPhase.symbols
+#print LatinPhase.rows
+#print LatinPhase.target
+#print LatinPhase.projection
+#print LatinPhase.mismatch
+#print LatinPhase.collision
+#print LatinPhase.Copies
+#print LatinPhase.copyNeg
+#print LatinPhase.forgetCopy
+#print LatinPhase.Compatible
+#print LatinPhase.Law
+#print LatinPhase.key
+#print LatinPhase.credit
+#print LatinPhase.rowMid
+#print LatinPhase.mid
+#print LatinPhase.midDist
+#print LatinPhase.observation
+#print LatinPhase.mixture
+#print LatinPhase.Estimates
+#print LatinPhase.CloseRanks
+#print LatinPhase.variation
+#print LatinPhase.calibrationError
+#print LatinPhase.pairDeviation
+#print LatinPhase.midBill
+#print LatinPhase.allowance
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let modules : List Name := [`Classes, `CorePhase, `Distribution, `FoldLaw, `Grid, `Jordan, `Angles, `Residues, `WholeGrid, `Primitive, `Bias, `Signs, `SumStar, `RawLines, `Marginal, `RawBounds, `LatinPhaseAverage, `ClassLines, `Labels, `Projection, `Center, `Transfer, `Ratios, `Keys, `Mixture, `Credit, `Restriction, `Orders, `Copies, `Pricing, `Exceptional, `PairBudget, `Population, `LatinPhasePhysical, `FinitePhase]
+  let mut home : NameSet := {}
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "not imported: {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing: {mod}"
+    for decl in data.constNames do
+      home := home.insert decl
+  let mut printed : NameSet := {}
+  for root in [`LatinPhase.primitive_mean, `LatinPhase.regular_class_exact, `LatinPhase.full_cancellation, `LatinPhase.finite_phase, `LatinPhase.literal_mid, `LatinPhase.projection_gram, `LatinPhase.distinct_scores, `LatinPhase.observation_exact, `LatinPhase.full_observation, `LatinPhase.ratio_selector, `LatinPhase.subset_cancellation, `LatinPhase.subset_bill, `LatinPhase.copy_cancellation, `LatinPhase.collision_count, `LatinPhase.affected_count, `LatinPhase.copy_price, `LatinPhase.duplicate_bill, `LatinPhase.repeated_prime_failure, `LatinPhase.genuine_six] do
+    let mut pending : List Name := [root]
+    let mut seen : NameSet := {}
+    repeat
+      let d :: rest := pending | break
+      pending := rest
+      if seen.contains d then continue
+      seen := seen.insert d
+      let some obj := env.find? d | throwError "missing: {d}"
+      let clues := obj.getUsedConstantsAsSet.toList.filter (fun t => home.contains t)
+      pending := clues ++ pending
+      if !printed.contains d then
+        printed := printed.insert d
+        IO.println ("EDGE\t" ++ toString d ++ "\t" ++ String.intercalate "\t" (clues.map toString))
+    IO.println s!"ROOT {root} {seen.toList.length}"
+  IO.println s!"UNION {printed.toList.length}"

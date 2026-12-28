@@ -1,0 +1,33 @@
+import Lean
+import RateExact
+import RateControl
+import RateChecks
+set_option warningAsError true
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let modules : List Name := [`Angles, `Arc, `Assign, `LatinPhaseAverage, `Bands, `Bias, `Bill, `Capacity, `Center, `CenterBounds, `Centers, `Checks, `ClassLines, `Classes, `Color, `Conditional, `Copies, `CorePhase, `Correlation, `Credit, `Cut, `Decay, `Display, `Distant, `Distribution, `Estimate, `Exceptional, `Factor, `FiniteHall, `Fold, `FoldLaw, `GapBudget, `GcdMean, `Grid, `GridMass, `GroupScore, `Growth, `Ideal, `IdealDistance, `Independent, `Jordan, `Keys, `Labels, `LatinAdjust, `LatinCalibrated, `LatinDirections, `LatinDiscAlgebra, `LatinDiscAxes, `LatinDiscBand, `LatinDiscBase, `LatinDiscBound, `LatinDiscCost, `LatinDiscCount, `LatinDiscDyadic, `LatinDiscEstimate, `LatinDiscFlagTV, `LatinDiscFold, `LatinDiscGeometry, `LatinDiscInvert, `LatinDiscJoin, `LatinDiscLevel, `LatinDiscLimit, `LatinDiscMatrix, `LatinDiscModes, `LatinDiscNumerics, `LatinDiscPrice, `LatinDiscReal, `LatinDiscRemainder, `LatinDiscShifts, `LatinDiscSlice, `LatinDiscUniform, `LatinDiscWinding, `LatinDiscWindow, `LatinEpsilon, `LatinEstimate, `LatinExistRule, `LatinFold, `LatinGram, `LatinHull, `LatinInverse, `LatinLawAliases, `LatinLawBounds, `LatinLawDecay, `LatinLawJoin, `LatinLawMesh, `LatinLawPair, `LatinLawProfiles, `LatinLawRegular, `LatinLawSame, `LatinLinear, `LatinMidpoint, `LatinMixture, `LatinMoments, `LatinPool, `LatinProduct, `LatinProfile, `LatinRank, `LatinRational, `LatinRefActual, `LatinRefBase, `LatinRefCount, `LatinRefCuts, `LatinRefOrder, `LatinRefRank, `LatinRefRows, `LatinRefSlack, `LatinRefSorted, `Average, `LatinRepairBoard, `LatinRepairLoad, `LatinRepairMove, `Physical, `LatinRepairRate, `LatinRepairReference, `LatinRule, `LatinSaw, `LatinScore, `LatinSignals, `LatinSpec, `LatinStationary, `LatinTentBasis, `LatinTentGeometry, `LatinTentMoments, `LatinTents, `LatinTies, `LatinUniform, `Leap, `LeapMean, `LiteralGrid, `Margin, `Marginal, `Mark, `MarkCost, `Mass, `Mixture, `Moments, `Odds, `Overload, `Painting, `Pair, `PairBudget, `Palette, `Pieces, `Population, `PowerBound, `Pricing, `Primitive, `Projection, `Quadratic, `RankBit, `RankError, `RateBudget, `RateChecks, `RateControl, `RateDrawing, `RateExact, `RateField, `RateInputs, `RateJoin, `RateLimit, `RateOrdered, `RatePhysical, `RatePrice, `RateScale, `RateTail, `RateTies, `RateWire, `Ratios, `RawBounds, `RawLines, `Readback, `Repaint, `Repair, `Resample, `Residues, `Restriction, `Rush, `Sections, `SelectionSpec, `ShakeScore, `ShiftCost, `Signs, `Smooth, `Sorted, `Spacing, `Spare, `Sparse, `Spill, `Split, `Spread, `Stack, `Strip, `Subset, `SumStar, `Tangent, `Totient, `Transfer, `Travel, `Variance, `WholeGrid, `Williams, `Window]
+  let mut home : NameSet := {}
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "not imported: {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing: {mod}"
+    for decl in data.constNames do
+      home := home.insert decl
+  let mut printed : NameSet := {}
+  for root in [`LatinBridge.actual_law, `LatinBridge.copy_rate, `LatinBridge.field_score, `LatinBridge.finite_join, `LatinBridge.ordered_join, `LatinBridge.physical, `LatinBridge.selection, `LatinBridge.two_rate, `LatinBridge.width_rate_control] do
+    let mut pending : List Name := [root]
+    let mut seen : NameSet := {}
+    repeat
+      let d :: rest := pending | break
+      pending := rest
+      if seen.contains d then continue
+      seen := seen.insert d
+      let some obj := env.find? d | throwError "missing: {d}"
+      let clues := obj.getUsedConstantsAsSet.toList.filter (fun t => home.contains t || ([] : List Name).contains t)
+      pending := (clues.filter fun t => home.contains t) ++ pending
+      if !printed.contains d then
+        printed := printed.insert d
+        IO.println ("EDGE\t" ++ toString d ++ "\t" ++ String.intercalate "\t" (clues.map toString))
+    IO.println s!"ROOT {root} {seen.toList.length}"
+  IO.println s!"UNION {printed.toList.length}"

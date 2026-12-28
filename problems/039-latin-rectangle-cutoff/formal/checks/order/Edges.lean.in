@@ -1,0 +1,31 @@
+import Lean
+import UniformOrder
+set_option warningAsError true
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let modules : List Name := [`Angles, `Arc, `Assign, `Average, `Bands, `Bill, `Broad, `Capacity, `CenterBounds, `Centers, `Checks, `ClassWindow, `Classes, `Color, `Conditional, `CorePhase, `Correlation, `Cubic, `Cut, `CutoffResult, `Decay, `Diagonal, `Display, `Distant, `Estimate, `EulerDensity, `Factor, `FiniteHall, `FirstRow, `Fold, `GapBudget, `GcdMean, `Grid, `GridMass, `GroupScore, `Growth, `Ideal, `IdealDistance, `Independent, `Joint, `Jordan, `LatinSpec, `Leap, `LeapMean, `LiteralGrid, `LowerSelection, `Margin, `Mark, `MarkCost, `Mass, `Moments, `Odds, `Overload, `Painting, `Pair, `Palette, `Physical, `PiWindow, `Pieces, `PowerBound, `PrefixHalf, `PrimeWidths, `Proportions, `Quadratic, `RangeInf, `RangeThreshold, `RankBit, `RankError, `Readback, `RealCuts, `Repaint, `Repair, `Resample, `Residues, `Rounding, `Rush, `Sections, `Selection, `SelectionSpec, `ShakeScore, `ShiftCost, `SignedReal, `SinePrice, `Smooth, `Sorted, `Spacing, `Spare, `Sparse, `Spill, `Split, `Spread, `Stack, `Strip, `Subset, `Tangent, `Totient, `Travel, `Trivial, `UniformOrder, `Variance, `Wave, `Williams, `Window, `WindowBounds]
+  let mut home : NameSet := {}
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "not imported: {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing: {mod}"
+    for decl in data.constNames do
+      home := home.insert decl
+  let mut printed : NameSet := {}
+  for root in [`LatinSelect.uniform_order_iff] do
+    let mut pending : List Name := [root]
+    let mut seen : NameSet := {}
+    repeat
+      let d :: rest := pending | break
+      pending := rest
+      if seen.contains d then continue
+      seen := seen.insert d
+      let some obj := env.find? d | throwError "missing: {d}"
+      let clues := obj.getUsedConstantsAsSet.toList.filter (fun t => home.contains t || ([`EulerProduct.eulerProduct_completely_multiplicative, `Nat.exists_infinite_primes, `hasSum_zeta_two, `isLittleO_log_rpow_rpow_atTop] : List Name).contains t)
+      pending := (clues.filter fun t => home.contains t) ++ pending
+      if !printed.contains d then
+        printed := printed.insert d
+        IO.println ("EDGE\t" ++ toString d ++ "\t" ++ String.intercalate "\t" (clues.map toString))
+    IO.println s!"ROOT {root} {seen.toList.length}"
+  IO.println s!"UNION {printed.toList.length}"

@@ -1,0 +1,83 @@
+import Lean
+import Angles
+import LatinPhaseAverage
+import Bias
+import Center
+import ClassLines
+import ClassWindow
+import Classes
+import Copies
+import CorePhase
+import Credit
+import CutoffResult
+import Diagonal
+import Distribution
+import Estimate
+import EulerDensity
+import Exceptional
+import FinitePhase
+import FirstRow
+import FoldLaw
+import FullClasses
+import Grid
+import Jordan
+import Keys
+import Labels
+import LatinSpec
+import LowerSelection
+import Marginal
+import Mixture
+import Normalization
+import Orders
+import PairBudget
+import LatinPhasePhysical
+import PiWindow
+import PointControl
+import Population
+import PrefixHalf
+import Pricing
+import PrimeWidths
+import Primitive
+import Projection
+import RangeInf
+import RangeThreshold
+import Ratios
+import RawBounds
+import RawLines
+import RaySelection
+import RealCuts
+import Residues
+import Restriction
+import Rounding
+import Selection
+import SelectionSpec
+import SignedReal
+import Signs
+import SinePrice
+import Six
+import SumStar
+import Transfer
+import Wave
+import WholeGrid
+
+set_option warningAsError true
+set_option maxHeartbeats 0
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [`Classical.choice, `Quot.sound, `propext]
+  let forbidden : List Name := []
+  for mod in forbidden do
+    if (env.getModuleIdx? mod).isSome then
+      throwError "excluded exercise imported: {mod}"
+  for mod in [`Angles, `LatinPhaseAverage, `Bias, `Center, `ClassLines, `ClassWindow, `Classes, `Copies, `CorePhase, `Credit, `CutoffResult, `Diagonal, `Distribution, `Estimate, `EulerDensity, `Exceptional, `FinitePhase, `FirstRow, `FoldLaw, `FullClasses, `Grid, `Jordan, `Keys, `Labels, `LatinSpec, `LowerSelection, `Marginal, `Mixture, `Normalization, `Orders, `PairBudget, `LatinPhasePhysical, `PiWindow, `PointControl, `Population, `PrefixHalf, `Pricing, `PrimeWidths, `Primitive, `Projection, `RangeInf, `RangeThreshold, `Ratios, `RawBounds, `RawLines, `RaySelection, `RealCuts, `Residues, `Restriction, `Rounding, `Selection, `SelectionSpec, `SignedReal, `Signs, `SinePrice, `Six, `SumStar, `Transfer, `Wave, `WholeGrid] do
+    let some idx := env.getModuleIdx? mod | throwError "missing compiled module {mod}"
+    let some data := env.header.moduleData[idx]? | throwError "missing kernel data for {mod}"
+    for decl in data.constNames do
+      unless (env.find? decl).isSome do
+        throwError "missing kernel declaration {decl} in {mod}"
+      let used ← collectAxioms decl
+      let unexpected := used.filter (fun name => !allowed.contains name)
+      unless unexpected.isEmpty do
+        throwError "{mod}/{decl}: disallowed axioms {unexpected}"
+    logInfo m!"REFEREE_MODULE {mod} {data.constNames.size}"
