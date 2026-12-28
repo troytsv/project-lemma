@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{002}
-\newcommand{\PLversion}{2.0.5}
+\newcommand{\PLversion}{2.0.6}
 \usepackage{booktabs}
 % Native XeTeX colour specials keep the figures independent of graphics packages.
 \ifdefined\XeTeXversion
@@ -77,7 +77,7 @@
 }
 \title{Pair Coverings at Ratio 3/10:\\The Exact Value of \(C(40, 12, 2)\)}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{21 December 2026}
+\date{28 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -98,18 +98,18 @@ Gordon, Patashnik and Kuperberg \cite{gkp} give the values at \(s=2,3\). Doublin
 
 Label the hypothetical fifteen blocks \(1,\ldots,15\). The \emph{type} of a point is the set of labels of blocks containing it. Its \emph{rank} is the size of this set. Of the forty points, at least twenty have rank four. Call them \emph{low} and the others \emph{high}. A repeated low type saves a choice of row in an incidence matrix, but it uses up much of the overlap allowed in the remaining rows.
 
-Sections~\ref{reduction} and~\ref{designs} exploit that restriction. With two to four repeated low types, sixteen marked layouts suffice. None extends even to the required twenty low points. Section~\ref{weighted} treats fewer repetitions by a trace inequality. Section~\ref{family} explains why three lists of multiplicities suffice for all the fifteen-block constructions.
+Sections~\ref{reduction} and~\ref{designs} exploit that restriction. With two to four repeated low types, sixteen marked layouts suffice. None extends even to the required twenty low points. Section~\ref{weighted} treats fewer repetitions by a trace inequality. Section~5 generalizes the cross-pair count behind the reduction. Section~\ref{family} explains why three lists of multiplicities suffice for all the fifteen-block constructions.
 
 \clearpage
 \section{Reduction to small multiplicity}\label{reduction}
-Pad a cover by at most fifteen blocks to a list of fifteen full blocks, allowing repetitions. Every two types meet. A point of rank \(r\) meets \(11r\) partners counted with multiplicity, so its \emph{excess} above one meeting with each partner is \(11r-39\). Thus \(r\ge4\), and a low point has just five units to spare. If \(n\) points are low, then
+Pad a cover by at most fifteen blocks to a list of fifteen full blocks, allowing repetitions. Every two types meet. A point of rank \(r\) meets \(11r\) partners counted with multiplicity, so its \emph{excess} above one meeting with each partner is \(11r-39\). For a pair of distinct points write \(e\) for its number of shared blocks minus one. Thus \(r\ge4\), and a low point has just five units to spare. If \(n\) points are low, then
 \[
   180=15\cdot12\ \ge\ 4n+5(40-n),\qquad n\ge20 .
 \]
 A twin of a low point meets it four times, consuming three units. Two twins would cost six. Write \(d\) for the number of doubled low types.
 
 \paragraph{Why doubled types meet just once.}
-Including self-intersection gives a low type eight units of excess. Its two copies, when present, cost three apiece. Only two units remain for all other points. A second doubled type cannot meet the first in three blocks. If they meet in two, each spends the entire balance on the other. Each of the remaining 36 points must then meet both types exactly once.
+Including self-intersection gives a low type eight units of excess. Its two copies, when present, cost three apiece. Only two units remain for all other points. A second doubled type cannot meet the first in three blocks. If they meet in two, each spends the entire balance on the other. The other 36 points must each meet both types just once.
 
 Write the types as \(T=\{A,B,C,D\}\) and \(U=\{A,B,E,F\}\). The sixteen points in the free slots of \(A,B\) form a set \(X\). Each of the other twenty points, forming \(Y\), lies in one of \(C,D\) and one of \(E,F\) (Figure~\ref{fig:slots}).
 
@@ -165,14 +165,49 @@ With seven doubles, all other low types are singletons. High points have at most
 
 For full blocks there are four six-line cores. For the first three, packing either fails on the singleton rows or reaches twenty low points. The other twenty then have rank five. Their possible types, excess budgets and loads exclude every completion. At the last leaf of the third core every eligible type uses a block with only four places left. Graded prices exclude the fourth core. Thus \(d\le5\) for full blocks.
 
-\paragraph{Triple intersections.} Distinct low types sharing three blocks form a matching. Fix a pivot and two partners. Each partner misses one pivot block. Its fourth block must contain everyone meeting the pivot only in that missed block. If both miss the same block their rows coincide. Otherwise the two exclusive groups have total size \(18\le s\le19\). Each of the other two exclusive groups \(G\) satisfies \(7|G|\le54+3t_G\), where \(t_G\) counts its memberships in the two forced residual blocks. These two groups contain at least \(36-s\) points and have at most \(22-s\) such memberships together. Thus \(7(36-s)\le108+3(22-s)\), forcing \(s\ge20\). See \texttt{formal/TRIPLE-MATCHING.md} for both counts.
+\paragraph{Triple intersections.}
+In a full cover, join two distinct low types when they share three blocks. We show that these edges form a matching. The key is that \emph{at most one block can consist entirely of low points}.
 
-Each matched pair has types \(S+a,S+b\), where \(|S|=3\). Blocks \(a,b\) share at least eight higher-rank points, or ten if one type is doubled. For example, the other type uses two of the pivot's five excess units and misses \(a\), so at least eight partners in \(a\) meet the pivot only there. They must belong to \(b\). A rank-four point cannot belong to two blocks with at least seven common points, since its other six partners in their intersection would already consume six excess units. For a doubled partner the corresponding count gives ten.
+Indeed, suppose all twelve points of a block \(U\) are low. Let \(k_i=|U\cap B_i|\) for the fourteen other blocks. Each member of \(U\) occurs three more times. In each \(B_i\), the \(k_i(k_i-1)\) ordered pairs from \(U\) are all repeated meetings. Thus
+\[
+ \sum_i k_i=36,\qquad
+ 60=4\cdot36-6\cdot14\le\sum_i k_i(k_i-1)\le12\cdot5=60,
+\]
+where the lower bound uses \((k_i-2)(k_i-3)\ge0\). Every \(k_i\) is two or three, and every member spends all five units on other members of \(U\). With two such blocks, each point in their intersection would spend all five units within that intersection. A pair supplies at most three per point. A triple would give an odd total of fifteen, although each repetition counts twice.
+
+\clearpage
+\paragraph{The four groups at a pivot.}
+Fix a low point \(p\) and two distinct low points each sharing exactly three blocks with \(p\). Call these two its partners and the four blocks through \(p\) the anchors. The other eleven blocks are residual. Each partner misses one anchor and belongs to one residual block.
+
+For each anchor take its \emph{exclusive group}, the points meeting \(p\) only in that anchor. A partner's residual block must contain the entire group of the anchor it misses, since the partner must meet every point there. The partners use four of the pivot's five excess units. Of the other 37 points, at most one lies in more than one anchor. Together the four groups contain at least 36 points.
+
+\emph{Same missed anchor.} Its eleven places besides \(p\) contain neither partner, so at least ten belong to its group. If the partners used different residual blocks, at least ten points would share three blocks. Each would spend at least \(2\cdot9=18\) units of excess, more than the sixteen available at rank five. Ten points of rank at least six use up all \(180-4\cdot40=20\) incidences above rank four. Everyone else is low, including every point in the other three anchors. This contradicts uniqueness of the all-low block. The partners thus have the same row. Their two places and the ten group members fill their residual block.
+
+\emph{Different missed anchors.} Each missed anchor contains one partner. Of the ten places besides that partner and \(p\), at least nine belong to its exclusive group. Each group member is high, having at least eight repeated meetings in the forced residual block. The two forced blocks must differ, since the disjoint groups alone need at least eighteen places. Write \(s\) for the combined size of these groups. If \(s\ge20\), the twenty extra incidences are exhausted and both common anchors consist entirely of low points. By the preceding uniqueness argument, \(18\le s\le19\). This upper bound is essential, since the inequality below allows \(112\le114\) at \(s=20\).
+
+Consider the exclusive group \(G\) of either common anchor. Let it have \(m\) low and \(h\) high points, so \(h\le20-s\le2\). In each residual block let \(\ell,u\) count these low and high points, and \(k\) count all members of that anchor. Over the eleven residual blocks,
+\[
+ \sum\ell=3m,\qquad \sum u\ge4h,\qquad \sum\ell k\le(3+5)m.
+\]
+The last sum counts, for each low member, three meetings with itself and at most five repeats with others from its anchor.
+
+On each of the nine ordinary residual blocks, \((\ell-2)(\ell+u-3)\ge0\) since \(\ell,u\) are integers and \(0\le u\le2\). Hence \(5\ell+2u\le\ell(\ell+u)+6\le\ell k+6\). On each forced block the partner belongs to the anchor but lies outside \(G\), so \(k\ge\ell+u+1\) and \(5\ell+2u\le\ell k+3(\ell+u)\). If \(t_G\) counts memberships of \(G\) in the two forced blocks, summation gives
+\[
+ 15m+8h\le8m+9\cdot6+3t_G,\qquad 7|G|\le7m+8h\le54+3t_G.
+\]
+Together the two remaining groups have at least \(36-s\) points. The forced blocks have only \(24-2-s\) places left after their respective partners and groups. Adding the bounds gives
+\[
+ 7(36-s)\le108+3(22-s),\qquad 78\le4s,
+\]
+contradicting \(s\le19\). This proves the matching. See \texttt{formal/TRIPLE-MATCHING.md}.
+
+\paragraph{The two differing blocks.}
+Write \(S+a\) for \(S\cup\{a\}\). In a matched pair \(S+a,S+b\), the second point uses two of the first point's five excess units and misses \(a\). At most three of the eleven others in \(a\) can therefore meet the first point again. The remaining eight or more must belong to \(b\). Each point in both blocks is high, having spent at least seven units there. With a doubled type, take its two copies as partners. The same-anchor case gives ten common high points.
 
 \clearpage
 \paragraph{Choosing five lines.} For \(d=2\) we need three more lines forming a linear family with the doubles. In a twenty-point sample including both copies of each doubled type, at least twelve singleton types meet both doubles exactly once. Join two such singletons if they meet more than once. Every vertex has degree at most five. If there are at least thirteen, greedy selection finds three pairwise single intersections. At twelve, absence of such a triple forces two disjoint six-cliques. Indeed, the nonneighbors of any vertex form a clique of size at least six, hence exactly six. This consumes their entire excess. Any nonedge among the remaining six would then give the desired triple. The other four singletons exhaust the four units left on the two doubled types. Choose two charged to the same doubled type.
 
-Let \(M\) be the matrix of the twelve clique rows, the two doubled types and the two chosen singletons. With \(J\) the all-ones matrix, \(MM^\top-J=M(I-J/16)M^\top\) has rank at most fifteen. The two six-cliques contribute rank twelve and the doubled rows contribute two more. After projecting out the doubled rows, the two chosen singletons have diagonal \(8/3\) and off-diagonal \(e-1/3\) for \(0\le e\le2\), so they contribute rank two. Rank sixteen is impossible.
+Let \(M\) be the matrix of the twelve clique rows, the two doubled types and the two chosen singletons. Writing \(J_k\) for the all-ones matrix of order \(k\), \(MM^\top-J_{16}=M(I-J_{15}/16)M^\top\) has rank at most fifteen. The two six-cliques contribute rank twelve and the doubled rows contribute two more. After projecting out the doubled rows, the two chosen singletons have diagonal \(8/3\) and off-diagonal \(e-1/3\) for \(0\le e\le2\), so they contribute rank two. Rank sixteen is impossible.
 
 \section{Eight residual designs on 33 points}\label{designs}
 \begin{theorem}[Marked-five reduction]\label{marked}
@@ -187,7 +222,7 @@ Each coordinate on at least two lines gives a clique of line indices. The clique
 
 One class has even degree at every coordinate. Each point meets all five lines, hence contributes at least six meetings by parity. Each fixed point contributes at least eight since its own line has size four. This exceeds the capacity \(5\cdot4\cdot12=240=40\cdot6\).
 
-For each surviving layout write \(R_1,\ldots,R_5\) for its lines, with \(R_1,R_2\) marked. Put
+For each surviving layout write \(R_1,\ldots,R_5\) for its lines, with \(R_1,R_2\) marked. Using brackets for indicators, put
 \[
  c_i = 12 - 2[\,i\in R_1\,] - 2[\,i\in R_2\,]
        - \sum_{j=3}^5 [\,i\in R_j\,].
@@ -218,13 +253,14 @@ Figure~\ref{fig:five} illustrates the subtraction of the seven fixed points. In 
 We next keep track of \emph{all} doubles to get a smaller extension test.
 
 \paragraph{The exact-five cases.}
-With exactly five doubled types, forgetting the marks gives four normalized cores. The even-degree core is impossible by the counting argument above. In the other three cores, ten fixed points from the doubles would require at least ten additional distinct singleton low rows. Lean verifies packing certificates that rule out all three selections. Each proof uses a complete initial set of candidates, explicit symmetry transports and necessary incidence constraints. Thus a full cover would have at most four doubled types. To pass to blocks of size at most twelve, reserve both copies of each double and fill only with unreserved points. The capacity-twelve bound of six leaves at least twenty-eight points unreserved. Pair coverage and each reserved incidence row are preserved.
+With exactly five doubled types, forgetting the marks gives four normalized cores. The even-degree core is impossible by the counting argument above. In the other three cores, ten fixed points from the doubles would require at least ten additional distinct singleton low rows. Lean verifies packing certificates that rule out all three selections. Each proof uses a complete initial set of candidates, explicit symmetry transports and necessary incidence constraints. Thus a full cover would have at most four doubled types. To pass to blocks of size at most twelve, reserve both copies of each double and fill only with unreserved points. The capacity-twelve bound of six leaves at least twenty-eight points unreserved. This preserves pair coverage and all reserved rows.
 
 \subsection{Four doubled types cannot share a block}
 \begin{theorem}\label{pencil}
 In an indexed cover on forty points with fifteen blocks of size at most twelve,
 every block belongs to at most three distinct doubled rank-four types.
 \end{theorem}
+\begin{proof}
 Suppose four doubled types share a central block in a full cover. Since distinct doubled types meet exactly once, their remaining coordinates form four disjoint triples. Call the four types \emph{rays} and the three noncentral blocks of each ray its \emph{petals}. This leaves two spare blocks. The center contains eight copies of the rays and four other points. Each of the 28 exterior points must meet every ray in a petal, and each exterior rank-four point is therefore a four-letter ternary word. These low words are distinct because all four doubled types have already been used. There are at least eight of them.
 
 A petal contains at most seven exterior low points. If eight shared one petal, their other three letters would give at least seven equal-letter pairs in each position, from the most balanced split \(3,3,2\). This gives at least 42 ordered repeat incidences, exceeding their combined excess budget of 40. Consequently each of the four other center points needs at least two petals to meet all exterior low points. The twelve petal blocks have exactly
@@ -242,6 +278,7 @@ At most sixteen exterior points can use the spares, leaving at least twelve dist
 The two petals and the spare of each center point partition the exterior into groups of sizes \(9,9,10\). The eight petal endpoints are distinct because an endpoint already contains two ray copies, nine exterior points and a center point. Each exterior low point misses both spares and chooses one endpoint from each center pair, so we obtain at least eight distinct binary words indexed by the four pairs. Every point in a spare's exterior group misses the petal pairs of its own two center points. It must meet each low word on the opposite pair of positions. This supplies at least two binary patterns on that opposite pair that meet every low word. If all patterns are complete, ten points cannot use one symbol of a petal with only nine exterior places. If a bit is missing, either completion gives an agreeing pattern because the other bit must supply the meeting. The complements of two distinct agreeing patterns are excluded from the low projection. Each of the two disjoint pairs of positions thus has at most two low patterns, so there are at most four low words.
 
 The modules \texttt{PencilSlack}, \texttt{PencilAllHigh}, \texttt{PencilCode} and \texttt{PencilExclusion} check the word arguments and the capacities in Lean. Padding while protecting the doubled types preserves any pencil in an undersized cover.
+\end{proof}
 
 \subsection{Four rays with distinct exterior low types}
 Now take any four-ray pencil in a full cover. The rays need not be doubled. We show that some exterior low type must repeat. Let \(W\) comprise its \(N\) distinct exterior low types as ternary words of length four. Any two agree in at least one position by pair coverage. Agreement in three would force every low point to avoid the intersection of the two differing petal blocks by the triple-intersection budget. The ray point lies in both blocks, a contradiction. Thus the only possible Hamming distances are 2 and 3.
@@ -264,13 +301,18 @@ Reducing modulo three and comparing three positions shows that all margins are m
 
 If the exterior low types were distinct, \(N=8\) and all twelve center points would be low. Their 36 further memberships in fourteen blocks give at least \(8\cdot6+6\cdot2=60\) ordered repeats, attained at eight loads of three and six of two. This uses all \(12\cdot5\) units. Hence every center point meets each exterior word exactly once. A two-petal center point using different rays would split \(W\) into the disjoint sets using its two symbols. For those symbols the joint count would be zero and the marginal counts would sum to eight. The corresponding feature sum would be \(-16\), whose square exceeds the total \(27\cdot8\cdot(9-8)=216\). Again both petals lie on one ray, forcing omissions on two rays. The resulting mixed alphabet of sizes \(2,2,3,3\) has 36 candidate words. Lean checks the complete include-or-exclude search and finds that a family with the required distances has at most seven words. This contradicts \(N=8\).
 
-This excludes both layouts with doubles only on rays. Each remaining pencil layout has a single doubled transverse word, say \(0000\). Its twin costs three units, so at most two other words can have two zeros. The \(N+1\) exterior low points give \(N\in\{7,8\}\).
+The markings in Section~3.3 specify all doubles. We have excluded the pencils with two or three doubles all on rays. The three remaining pencils each have one doubled transverse word, say \(0000\). Its twin costs three units, so at most two other words have two zeros. The \(N+1\) exterior lows give \(N=7\) or~8. Lean checks both sizes with this bound and one or two agreements per word pair.
 
-A pair of petals \emph{hits} a word using either petal. Lean enumerates these families for both sizes with one or two agreements per pair of words and the excess bound at \(0000\). At \(N=7\) there are at most two pairs that hit each word exactly once. But the eight physical exterior low points force the center block to consist entirely of low points. Its two-petal points use one spare block each. The spare capacities and the distinctness of these center types force at least four distinct pairs that hit each word exactly once, a contradiction. At \(N=8\) the census gives at most one hitting pair, and both its symbols lie on the same ray. Consequently every two-petal center point uses a single ray. Center capacities again force missing symbols on two different rays, and the mixed-alphabet bound rules out eight words. This eliminates the remaining three marked pencil layouts.
+At \(N=7\) at most two petal pairs meet every word exactly once. Eight exterior lows force all twelve center points low. Their 60 internal repeats exhaust \(12\cdot5\), so each meets every exterior point exactly once. All twenty highs have rank five since \(20\cdot4+20\cdot5=180\). Each meets every ray once, using one petal per ray and one spare.
+
+Take four two-petal center points as above. Each uses one spare and its pair meets every low word once. Equal pairs with the same spare would double a type using a spare, yet neither rays nor \(0000\) use spares. With different spares, any high meets one point on its spare and must meet the other on a shared petal, meeting the first twice. Thus the four pairs are distinct, a contradiction.
+
+At \(N=8\) at most one pair meets every word, and any such pair lies on one ray. Again two rays must omit symbols, so the mixed-alphabet bound allows at most seven words.
 
 \clearpage
 \subsection{Marking all the doubles}
 For \(d=2,3,4\) the selection can include \emph{every} double. All the remaining types among the five are singletons. Table~\ref{tab:layouts} records the layouts after one permutation of the original fifteen blocks. The last column anticipates the extension test of Section~\ref{certified-exclusion}.
+\datatitle{tab:layouts}{The sixteen layouts. Each has five distinct rows. Their \(5+d\) points need \(15-d\) more low points to make twenty. A clean extra meets each doubled type exactly once.}
 \begin{center}\small
 \begin{tabular}{cccrrr}\toprule
 \(d\) & Layouts & Doubled rows & Fixed points & Extras & Clean extras required\\\midrule
@@ -279,7 +321,6 @@ For \(d=2,3,4\) the selection can include \emph{every} double. All the remaining
 4 & 4 & first four & 9 & 11 & 3\\
 \bottomrule\end{tabular}
 \end{center}
-\datatitle{tab:layouts}{The sixteen layouts. Each has five distinct rows. Their \(5+d\) points need \(15-d\) more low points to make twenty. A clean extra meets each doubled type exactly once.}
 For exactly two or three doubles, the two marked lines have the minority multiplicity, and the line permutations preserve this distinction. Each eight-entry catalogue loses its two pencil layouts, one by the distinct-exterior argument and one by the transverse argument. For exactly four doubles, the fifth line is the unique singleton. Of the six catalogue entries, Theorem~\ref{pencil} rules out the one with four doubled rays, and the transverse argument rules out the one with three doubled rays and a doubled transverse type. The resulting 16 marked layouts come from two five-row geometries up to relabeling when the marks are ignored. Section~\ref{certified-exclusion} excludes all sixteen layouts.
 
 \subsection{The certified finite exclusion}\label{certified-exclusion}
@@ -298,7 +339,7 @@ In each marking, the finite catalogue lists the eligible clean masks and gives c
 
 \paragraph{The first marking with four doubles.} In Figure~\ref{fig:five}, now double the first four types and keep \(170\) single. Nine points are now fixed, so eleven extras are needed. The mask \(928=2^5+2^7+2^8+2^9\) is clean. It meets each double once. Its intersection with the singleton \(170\) in blocks \(6,8\) is allowed.
 
-This marking has 46 clean masks after local exclusions. Its five orbit representatives are \(6273\), \(2092\), \(2352\), \(928\) and \(1920\). Color trees exclude the first three. A sample containing \(1920\) would relabel to one containing \(6273\) or \(2352\). Thus the three required clean masks must be the entire orbit of \(928\).
+This marking has 46 clean masks after local exclusions. Its five orbit representatives are \(6273\), \(2092\), \(2352\), \(928\) and \(1920\). Color trees exclude the first three. Each of the three masks in the \(928\) orbit shares three blocks with \(1920\). By the matching, \(1920\) can accompany at most one of them. Hence the three required clean masks must form the entire orbit of \(928\).
 
 Of the other eight extras, at most six can spend excess on \(263\), \(537\) or \(1121\), two per double. At least two must meet all three exactly once. The finite test places all six candidates for these rows in the already excluded \(6273\) orbit. This excludes the marking.
 
@@ -332,6 +373,7 @@ For mixed pairs, \((e-1/3)^2\le1/9+7e/3\) for \(0\le e\le3\). For distinct chose
  X\le nt/9+7C/3,\qquad H\le4t^2/9+160t/3.
 \]
 The coefficient of \(C\) vanishes since \(2w(7/3)=13/15\). Bounding \(m,d\) by \(6,1\) in (1) gives an upper bound \(U\) for \(L+2wX+w^2H\). Table~\ref{tab:trace} contradicts the trace inequality.
+\datatitle{tab:trace}{Trace differences at \(w=13/70\). The factor \(1050^2\) clears denominators. Each column uses \(t=60-2n\) rank-five points.}
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}\toprule
 \(n\)&20&21&22&23\\
@@ -340,26 +382,55 @@ The coefficient of \(C\) vanishes since \(2w(7/3)=13/15\). Bounding \(m,d\) by \
 &72\,260\,000&227\,345\,400&389\,285\,600&558\,080\,600\\
 \bottomrule\end{tabular}
 \end{center}
-\datatitle{tab:trace}{Trace differences at \(w=13/70\). The factor \(1050^2\) clears denominators. Each column uses \(t=60-2n\) rank-five points.}
 Every difference is positive, so fifteen blocks are impossible. Doubling a sixteen-block \((20,6,2)\) cover suffices. The script \texttt{family/verify.py} checks all 780 pairs and the corresponding Lean module constructs the sixteen twelve-subsets.
 
+\clearpage
 \paragraph{A sharper estimate.}
-Here \(Q=4m+12d\) is the sum of \(2[e=2]+6[e=3]\) over ordered pairs of distinct low points. Write \(C'\) for the excess between low and \emph{chosen} high points, counted once. Subtracting \(C'\) from the high points' budget gives
+We now prove the exclusion of \(d=0,1\) used in Theorem~\ref{marked}, without the exchange forest or the marked tests. Keep the notation of (1), so \(Q=4m+12d\), and allow the weight \(w\) to vary. The trace is \(44n/15+10wt/3\), and the trace bound reads
 \[
- H\le 4t^2/9+160t/3-(8/3)C'.
+ (44n/15+10wt/3)^2\le14(L+2wX+w^2 H).
 \]
-Replacing \(C\) by \(C'\) makes (1) an upper bound. At \(w=1/5\) the net coefficient of \(C'\) is \(-1/25\). For \(20\le n\le24\) take \(t=60-2n\). For \(n\ge25\) use only low rows. Both ranges give \(Q>2n\), verified in Lean for arbitrary indexed blocks of capacity at most twelve. Without doubles the matching gives \(m\le n/2\), a contradiction. Only \(13/70\) cancels the original mixed term. The sharper bound needs no cancellation.
+ Let \(C'\) count the excess between low and \emph{chosen} high points, once per pair. We can replace \(C\) by \(C'\le C\) for an upper bound in (1). Counting only the chosen points in \(X\), and subtracting \(C'\) from their budget in \(H\), gives
+\[
+ X\le nt/9+7C'/3,\qquad H\le 4t^2/9+160t/3-(8/3)C'.
+\]
+At \(w=1/5\) the net coefficient of \(C'\) is \(-1/25\), so we may discard that term. For \(20\le n\le25\) take \(t=60-2n\). Substituting in the trace inequality and writing \(j=n-20\) gives
+\[
+ 1575(Q-2n)\ge 309j^2+12480j+3600.
+\]
+For \(n\ge26\), use \(961n^2\le20370n+1575Q\) from the low rows alone. Thus \(Q>2n\) always, and \(Q>2n+14\) for \(n\ge22\). Lean verifies these lower bounds for arbitrary indexed covers with block sizes at most twelve. The low rows alone would still allow \(Q=64\) at \(n=25\).
+
+Without doubles the matching gives \(m\le n/2\), a contradiction. With one double, set aside one copy when counting pairs. The remaining \(n-1\) distinct low rows form at most \(\lfloor(n-1)/2\rfloor\) matched pairs. Restoring the copy adds at most one pair, so \(Q\le2n+14\) and \(4\mid Q\). Only \(n=20,21\) remain.
+
+\paragraph{Why twenty-one fails.}
+Suppose \(n=21\). The nineteen high points use only one incidence above rank five. Choose eighteen rank-five points. Let \(R\) count ordered pairs of distinct chosen points with identical rows. For distinct chosen points \(e=4\) precisely on these pairs. Using
+\[
+ (e-2/3)^2\le4/9+5e/3+4[\,e=4\,]
+ \quad\text{gives}\quad
+ H\le4t^2/9+112t/3+4R-5C'/3.
+\]
+Now \(w=1/5\) cancels \(C'\) exactly. Substitute \(n=21,t=18\) in the trace bound to obtain
+\[
+ 175Q+28R\ge11\,187.
+\]
+Each chosen point spends four of its sixteen units per twin, so \(R\le18\cdot4=72\). Even with \(R=72\), taking \(Q=52\) gives only \(11\,116\). Since \(4\mid Q\) and \(Q\le56\), we need \(Q=56\), hence \(R\ge50\).
+
+Thus \(m=11\). Restoring the copy must have added a pair, so the doubled type has a triple partner. By Section~\ref{reduction}, the two differing blocks have ten high points in common. Each chosen point there spends at least nine units on these meetings alone. A twin costs four units, at most one of which was counted in the nine. Thus it has at most two twins, since \(9+3\cdot3>16\).
+
+Group the chosen points by row. Classes of size at least four fit only in the \(40-21-10=9\) places outside the low points and the common group. At most one class has size five. Allowing two twins per chosen point, a third for members of classes of size at least four and a fourth for those of size five gives \(R\le36+9+5=50\). Equality leaves no unused allowance, so every chosen point has a twin.
+
+A low point cannot spend three units on a chosen point, since the chosen point's twin would cost another three. Thus \(e\le2\) on mixed pairs and \(X\le nt/9+4C'/3\). At \(w=1/4\) the coefficient of \(C'\) is negative. Even discarding it, substitution of \(Q=56,R=50\) gives \((\operatorname{tr}A)^2-14\operatorname{tr}(A^2)\ge1768/25>0\), a contradiction. Hence one double forces \(n=20\) and \(Q\le54\), that is, \(Q\le52\) by divisibility.
 
 \clearpage
 \paragraph{Projected frame bound for twenty low points.}
 In a full cover with \(n=20\) the other twenty points all have rank five. Group these by type, with sizes \(m_i\). A point spends \(4(m_i-1)\) of its sixteen excess units on twins, so \(m_i\le5\). In a group of five the budget is exhausted. Every other point meets that type exactly once. For the \(k\le4\) groups of five, the centered representatives have positive definite Gram matrix \(4I-(2/3)J\).
 
-Project away the span of their representatives. The rank bound becomes \(14-k\), and projection subtracts \(\delta,2\delta,4\delta\) from low--low, low--high and high--high entries, respectively, where \(\delta=k/(36-6k)\). Give the low points weight one and one representative of each other group a weight chosen for the group-size partition. The per-row budgets bound the resulting squared Gram entries. For each of the 192 partitions of twenty into parts at most five, the Lean checker verifies a rational weight certificate whose trace squared exceeds \(14-k\) times the energy upper bound under \(Q\le52\). Lean checks the partition list and the implication for incidence rows. Thus twenty low points force \(Q>52\), regardless of the low-type multiplicities.
+Project away the span of their representatives. The rank bound becomes \(14-k\), and projection subtracts \(\delta,2\delta,4\delta\) from low--low, low--high and high--high entries, respectively, where \(\delta=k/(36-6k)\). Indeed, the inverse Gram matrix divides the all-ones vector by \(4-2k/3\), and the centered inner products with the removed representatives are \(-1/3\) for low rows and \(-2/3\) for high rows. Give the low points weight one and one representative of each other group a weight chosen for the group-size partition. For a remaining high row \(i\), excess \(e\) against another group \(j\) costs \(m_j e\) of its \(16-4(m_i-1)\) units. The checker bounds the sum of squares by maximizing row contributions separately. For the partition with a five, a four and eleven singletons, first transfer \(e/10\) from the contribution of each singleton to that of the size-four group, using their mutual excess \(e\). These terms cancel on actual rows. For each of the 192 partitions of twenty into parts at most five, the Lean checker verifies a rational weight certificate whose trace squared exceeds \(14-k\) times the energy upper bound under \(Q\le52\). Lean checks the partition list and the implication for incidence rows. Thus twenty low points force \(Q>52\), regardless of the low-type multiplicities.
 
-The population argument in \texttt{formal/RANK-FIVE.md} shows that one double forces \(n=20\) and \(Q\le52\). Thus \(d=1\) is impossible. Together with the matching for \(d=0\), the marked tests for \(2\le d\le4\) and the large-core exclusions for \(d\ge5\), this gives the full result.
+This contradicts the one-double bound \(Q\le52\). See \texttt{formal/RANK-FIVE.md} for the population argument and \texttt{formal/weights/README.md} for the certificate calculation. The exclusions of \(d=0,1\) now justify the selection in Theorem~\ref{marked}.
 
 \section{An exact bipartite covering theorem}
-Figure~\ref{fig:slots} leaves little slack in the area bound. Scaling that rectangle reveals the precise obstruction to covering it with nine blocks.
+Figure~\ref{fig:slots} leaves little slack in the area bound. We scale that rectangle by a positive integer \(s\).
 \begin{theorem}
 Let two disjoint sets have sizes \(16s\) and \(20s\), with \(s>0\). Cover every cross pair by blocks of total size at most \(12s\). The minimum number of blocks is nine if \(3\mid s\), and ten otherwise.
 \end{theorem}
@@ -369,10 +440,11 @@ A block meeting the two sides in \(a,b\) points covers \(ab\le36s^2\) cross pair
 At \(s=1\) this recovers the obstruction of Section~\ref{reduction}. At \(s=3\), nine rectangles of size \(16\) by \(20\) partition all \(48\cdot60\) pairs.
 
 \section{The entire ratio family}\label{family}
-The fourteen-block bound \(7v\le23k\) \cite{mills14} gives \(C(10s,3s,2)\ge15\). At \(s=1\) each point needs five triples, forcing at least \(\lceil 50/3\rceil=17\) triples. Take the twelve affine lines on nine points and five triples joining a tenth point to the nine old ones in pairs, repeating one old point. At \(s=2\) a fifteen-block cover would double to a forty-point cover with every type repeated. This contradicts the verified existence of a low singleton, giving the known twenty-point value without assuming the forty-point optimum.
+The fourteen-block bound \(7v\le23k\) \cite{mills14} gives \(C(10s,3s,2)\ge15\), since \(70s>69s\). At \(s=1\) each point needs five triples, forcing at least \(\lceil 50/3\rceil=17\) triples. Take the twelve affine lines on nine points and five triples joining a tenth point to the nine old ones in pairs, repeating one old point. At \(s=2\) a fifteen-block cover would double to a forty-point cover with every type repeated. This contradicts the verified existence of a low singleton, giving the known twenty-point value without assuming the forty-point optimum.
 
 \clearpage
 Table~\ref{tab:family} gives twenty pairwise-intersecting types on fifteen coordinates and their multiplicities at \(s=3,5,7\). Here we write masks in hexadecimal, again with coordinate 1 in the least significant bit. We converted the original block list of Arhan Canli (Quantavane) \cite{canli}, used under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY~4.0}, into incidence masks. We retained the original multiplicities for \(s=7\) and assigned new multiplicities for \(s=3,5\). A separate repository contains a fifteen-block witness for the same parameter in a commit dated 17 October 2026 \cite{covering-hunt}.
+\datatitle{tab:family}{Multiplicities at scales \(s=3,5,7\). Read both halves of a column together. The twenty masks give a single intersecting family, including types of multiplicity zero at a given scale.}
 \begin{center}\small
 \begin{tabular}{rrrr@{\qquad}rrrr}\toprule
 mask & 3 & 5 & 7 & mask & 3 & 5 & 7\\\midrule
@@ -388,19 +460,18 @@ mask & 3 & 5 & 7 & mask & 3 & 5 & 7\\\midrule
 1960 & 2 & 1 & 3 & 6810 & 2 & 3 & 4 \\
 \bottomrule\end{tabular}
 \end{center}
-\datatitle{tab:family}{Multiplicities at scales \(s=3,5,7\). Read both halves of a column together. The twenty masks give a single intersecting family, including types of multiplicity zero at a given scale.}
 For instance, \(\mathtt{0191}\) denotes blocks \(1,5,8,9\). At \(s=8\), adding the columns for \(3\) and \(5\) assigns this type \(2+3=5\) points. The block labels are the same at both scales.
 Each seed column has \(10s\) points and at most \(3s\) memberships per block. Fill slack to obtain full blocks. Adding multiplicity columns adds both total point counts and block loads. Common support guarantees cross coverage. Twice the first column gives \(s=6\). Starting at \(5,6,7\) and adding the first column proves the upper bound at every \(s\ge5\). At \(s=4\), doubling the historical \(s=2\) construction gives sixteen blocks, and Sections~\ref{certified-exclusion} and~\ref{weighted} give the matching lower bound. This establishes Theorem~\ref{main}.
 
 \paragraph{Four residual graphs.}
 A complementary reduction describes four residual covering problems. Remove the two points of a doubled four-type and its four blocks. Each of the remaining 38 points has a nonempty signature on these blocks. Each coordinate occurs ten times, leaving two incidences above one per point. Up to permuting coordinates, the nonsingleton signatures are a triple, two equal pairs, two pairs meeting once, or two disjoint pairs. The singleton counts follow from the four margins. Two remaining points need a common residual block precisely when their signatures are disjoint. Conversely, any eleven blocks of size at most twelve covering these pairs reconstruct a fifteen-block cover. Lean checks both implications, including the relabelings. The four graphs have \(523,524,523,523\) required pairs, respectively. Theorem~\ref{main} implies that none has an eleven-block cover.
 
-Each graph admits a twelve-block cover. The equal-pair example comes from removing four blocks of the historical doubled construction. Point exchanges give covers of the other three graphs. Conversely, lifting any residual cover with \(b\) blocks gives \(4+b\) blocks on forty points, so the verified fourteen-block lower bound gives \(b\ge11\). The separate residual bounds give eleven or twelve. With the forty-point exclusion, the minimum is twelve in each case.
+Each graph admits a twelve-block cover. The equal-pair example comes from removing four blocks of the historical doubled construction. Point exchanges give covers of the other three graphs. All four covers are checked in \texttt{formal/AnchorWitness.lean}. Conversely, lifting any residual cover with \(b\) blocks gives \(4+b\) blocks on forty points, so the verified fourteen-block lower bound gives \(b\ge11\). Theorem~\ref{main} rules out eleven, so all four minima equal twelve.
 
 \clearpage
 \section*{Related work}
 
-Gordon, Patashnik and Kuperberg \cite{gkp} give the small designs from which the sixteen-block upper bound follows. The common support in Table~\ref{tab:family} comes from the seventy-point construction \cite{canli}. Both ends of our family argument thus use earlier constructions. The fourteen-block inequality \cite{mills14} supplies a uniform lower bound. The later fifteen-block density bound \cite{fifteen} alone does not exclude \(40\) points at capacity twelve, since \(27\cdot12/8=40.5\). The integer obstruction at forty needs finer information about repeated rows.
+Gordon, Patashnik and Kuperberg \cite{gkp} give the small designs from which the sixteen-block upper bound follows. The common support in Table~\ref{tab:family} comes from the seventy-point construction \cite{canli}. Both ends of our family argument thus use earlier constructions. Gordon's \href{https://zenodo.org/records/10779737}{2024 La Jolla data} credit Michael Dambmann with a sixteen-block cover at \((40,12,2)\) and Jan de Heer and Steve Muir with a fifteen-block cover at \((50,15,2)\). The fourteen-block inequality \cite{mills14} supplies a uniform lower bound. The later fifteen-block density bound \cite{fifteen} alone does not exclude \(40\) points at capacity twelve, since \(27\cdot12/8=40.5\). The integer obstruction at forty needs finer information about repeated rows.
 
 Replication and excess matrices have a long history \cite{greig,horsley}. In particular, Greig, Li and van Rees used the same five-unit budget to exclude triple repetition in a thirteen-block problem. Area bounds and grids also occur in the study of mapping schemas \cite{afrati,koumarelas}.
 
@@ -413,12 +484,12 @@ The exceptional scale \(s=4\) lies between two different ways of composing cover
 
 In the Problem 002 directory, \texttt{solution/replay.py} runs the conventional checks. The proof in \texttt{formal/Problem002.lean} gives the exclusion, the equality and the full ratio family. In the same directory, \texttt{OriginalFrameFinal.lean} gives the exchange-forest proof and \texttt{BipartiteExact.lean} treats cross pairs. The 42 statement checks include the indexed capacity model, its relation to the usual covering number and every positive scale. The supplemental verification with Lean 4.36.0 covers these statements and their dependencies. The permitted axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
-The source archive includes the certificates, \texttt{formal/VERIFICATION.md} and the proof inputs from Paper 001 \cite{mills14}.
+The archive includes the proof of the fourteen-block bound from Paper 001 \cite{mills14}. The catalogues, pencil counts, marked-layout exclusions and projected frame tests use finite certificates or computations. See \texttt{formal/VERIFICATION.md} for the correspondence with the checked statements.
 \par\smallskip\noindent{\small\ttfamily
-\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.5}%
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.6}%
 \href{\releaseurl}{\releaseurl}\par}
 
-\paragraph{Contributions.} Troy Valiyaparampil selected the problem and requested independent checks. AI systems in OpenAI Codex developed the proofs, designed and ran the enumerations, wrote the Lean formalizations and drafted the paper. Separate Codex sessions reviewed the search reductions and closing argument.
+\paragraph{Contributions.} Troy Valiyaparampil directed the research and set the verification standards. He selected the problem and requested independent checks. AI systems in OpenAI Codex developed the proofs, designed and ran the enumerations, wrote the Lean formalizations and drafted the paper. Separate Codex sessions reviewed the search reductions and closing argument. Gemini~Neon reviewed the mathematics and presentation of version~2.0.5 and an earlier revision of this edition.
 
 \clearpage
 \PLreferences

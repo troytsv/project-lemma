@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{005}
-\newcommand{\PLversion}{1.0.5}
+\newcommand{\PLversion}{1.0.6}
 \ifdefined\XeTeXversion\else
   \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
 \fi
@@ -65,11 +65,11 @@
   pdfsubject={Chomp on interval-generated semigroups, with winning openings and repeated position profiles for the 22 bounded entries.},
   pdfkeywords={Chomp, numerical semigroups, poset games, minimax, proof certificates, MSC 91A46, 20M14}}
 \newcommand{\Spos}{S_{>0}}
-\newcommand{\releaseurl}{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.5}
-\newcommand{\sourceurl}{https://github.com/troytsv/project-lemma/tree/interval-semigroup-chomp-v1.0.5/problems/005-interval-semigroup-chomp}
+\newcommand{\releaseurl}{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.6}
+\newcommand{\sourceurl}{https://github.com/troytsv/project-lemma/tree/interval-semigroup-chomp-v1.0.6/problems/005-interval-semigroup-chomp}
 \title{Twenty-Two Outcomes for Chomp on\\Interval-Generated Numerical Semigroups}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{19 December 2026}
+\date{28 December 2026}
 \newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
   \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
 % The same picture coordinates are used in both TeX engines.
@@ -177,21 +177,22 @@ check covers every legal opening through \(72\). The proof below
 uses the matching profiles to carry Bob's winning label to all
 later openings.
 
-For a listed semigroup write \(G=\mathbb N\setminus S\), and let
-\(g=\max G\). Each
-position after a positive move is a down-set of \(S\), with zero
-excluded from its playable elements. If \(x\) is the least omitted
-positive element of \(S\), the position has the form
+For a listed semigroup put \(G=\mathbb N\setminus S\) and \(g=\max G\).
+Each move removes an upper set, so the playable position is a down-set
+of \((\Spos,\leq_S)\). Adjoining \(0\) gives a down-set of \(S\).
+If \(x\) is the least omitted element of \(\Spos\), the position is
 \[
   P(x,C)=\{y\in\Spos : y<x\}\;\cup\;\{x+d:d\in C\},
   \qquad C\subseteq G.
 \]
-Indeed, a surviving \(y>x\) with \(y-x\in S\) would force \(x\)
-to survive. A legal suffix \(C\) uses only offsets with \(x+d\in S\)
-and is closed under available predecessors within those offsets.
-These conditions suffice for \(P(x,C)\) to be a down-set. The full
-position after an opening at \(x\) uses all such available offsets
-in \(G\). This state description is the one in
+A survivor \(x+d>x\) has \(d\in G\), since \(d\in S\) would force
+\(x\) to survive. A suffix \(C\) is legal if for each \(d\in C\)
+we have \(x+d\in S\) and \(C\) contains every \(e\in G\) with
+\(x+e\in S\) and \(d-e\in S\). Then \(P(x,C)\) is a down-set of
+\(\Spos\). Every positive predecessor below \(x\) is present.
+A predecessor \(x+e\ge x\) of \(x+d\) has \(e\in G\), since
+\(e\in S\) would give \(d=e+(d-e)\in S\). The \emph{full} position
+after opening at \(x\) uses all \(d\in G\) with \(x+d\in S\)
 \cite[Section~6]{gmkn}.
 
 There are two orders of induction. A move at \(y<x\) replaces the
@@ -334,6 +335,8 @@ The independent checker regenerates the semigroup by sums of the
 given generators, constructs boards using actual integers, and
 computes each retained move by deletion of its upper set. Each
 replayed row is compared in full with its archived outcome vector.
+Before advancing past a row, the checker requires a winning label
+for its full position, except at a final Alice opening.
 For the thirteen Bob entries, both windows are compared row by row.
 The run used one Python process and took 59.345 summed minimax CPU
 seconds on the recorded host. Some winning states need only one
@@ -342,15 +345,17 @@ actually examined. Earlier far moves are covered by the induction
 above. The checker rejects both a changed final opening label and
 a displaced repeated-window start.
 
-The Lean contracts use \texttt{Spec.WinsBy} for the nine Alice
-statements and \texttt{Spec.SecondWins} for the thirteen Bob
-statements, with the exact arguments in Table~\ref{tab:outcomes}.
+The definitions in \texttt{formal/Specification.lean} use
+\texttt{Spec.WinsBy} with \(a,k,m\) for the nine Alice entries in
+Table~\ref{tab:outcomes} and \texttt{Spec.SecondWins} with \(a,k\)
+for the thirteen Bob entries. The triples \((l,u;g)\) belong to
+the certificates.
 The first contract specifies a legal opening and a losing remainder.
 The second gives a winning reply strategy after any legal opening
 in the infinite game. The specifications use sums of lists of
 generators and finite-play relations. The bridges link these to
 physical deletion and finite-position loss, the checked recurrence,
-and the suffix-window argument. The complete release gate includes a
+and the suffix-window argument. The original verification included a
 clean Lean~4.36.0 replay, independent exact-type checks, and a
 transitive axiom audit. The accepted axioms are propositional
 extensionality, classical choice and quotient soundness.
@@ -360,10 +365,10 @@ In the \href{\sourceurl}{source archive}, run \texttt{python check\_profiles.py}
 each of the twenty-two decompressed inputs. The original timings
 are in \texttt{data/independent-replay.json}.
 \par\smallskip\noindent{\ttfamily\footnotesize
-\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.5}%
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.6}%
 \href{\tagaddress}{\tagaddress}\par}
 
-\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex computed the outcomes, developed the suffix and certificate proofs, wrote the Lean formalization and drafted the paper. Separate Codex sessions checked the certificates.
+\paragraph{Contributions.} Troy Valiyaparampil directed the research and set the verification standards. AI systems in OpenAI Codex computed the outcomes, developed the suffix and certificate proofs, wrote the Lean formalization and drafted the paper. Separate Codex sessions checked the certificates. Gemini Neon reviewed the mathematics and presentation of version~1.0.5.
 
 \raggedright
 \PLreferences

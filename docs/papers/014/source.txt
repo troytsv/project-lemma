@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{014}
-\newcommand{\PLversion}{1.0.5}
+\newcommand{\PLversion}{1.0.6}
 \DeclareMathSizes{10}{10}{8}{7}
 \DeclareMathSizes{10.95}{10.95}{8}{7}
 \ifdefined\XeTeXversion\else
@@ -65,9 +65,11 @@
 \newcommand{\D}{\Delta}
 \title{Progression Bounds for Dihedral Difference Bases\\and the Case of Order 242}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{19 December 2026}
+\date{28 December 2026}
+\AddToHook{env/theorem/begin}{\relpenalty=10000 \emergencystretch=1.5em}
 \newcommand{\datatitle}[2]{\par\smallskip\refstepcounter{table}\label{#1}%
-  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\smallskip}
+  \noindent{\normalfont\small\textbf{Table~\thetable.} #2\par}\nobreak
+  \AddToHookNext{env/array/begin}{\normalfont}}
 \newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
   \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
 % The same picture coordinates are used in both TeX engines.
@@ -140,6 +142,7 @@ sequence with $p\to\infty$.
 For a difference basis of size 23 in $D_{242}$, the cardinality $a$
 of either component and the length $m$ of any enclosing unit-step
 progression satisfy the following bounds.
+\datatitle{tab:span}{Necessary lengths at order \(242\) for a putative basis of size \(23\).}
 \[
 \begin{array}{c|rrrrrr}
    a & 9 & 10 & 11 & 12 & 13 & 14 \\
@@ -148,8 +151,6 @@ progression satisfy the following bounds.
 \]
 These are all possible component sizes allowed by the mixed-sum count.
 \end{theorem}
-
-\datatitle{tab:span}{Necessary lengths at order \(242\) for a putative basis of size \(23\).}
 
 \subsection*{Covering sums and differences}
 Put $R=\Z/n\Z$. With one exponent set negated if required by the
@@ -320,17 +321,17 @@ must use a different rotation set and obey Table~\ref{tab:span}
 on both components. The progression bounds leave that unrestricted
 question open.
 
-\section*{Verification}
-
-The \href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-242-v1.0.5/problems/014-dihedral-difference-bases-242}{tagged source} includes the two finite searches, Lean contracts,
-pinned library manifest and replay instructions.
-The scripts \texttt{checks/check\_span.py} and \texttt{checks/check\_witness.py}
-test the progression bounds and the polygon permutations, respectively.
+\paragraph{Verification.}
+The \href{https://github.com/troytsv/project-lemma/tree/dihedral-difference-bases-242-v1.0.6/problems/014-dihedral-difference-bases-242}{source} includes six Lean modules from Paper~007 for the lower bound~23.
+Lean proves Theorem~1 and the finite inequalities in Theorems~2 and~3.
+For the coset exclusion, the kernel checks all \(11^4\) prefixes in~(6).
+See \texttt{formal/VERIFICATION.md} for the ten theorem checks and the separate
+C and Python tests.
 \par\smallskip\noindent{\ttfamily\footnotesize
-\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.5}%
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.6}%
 \href{\tagaddress}{\tagaddress}\par}
 
-\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex selected the case of order 242, found the 24-element bases, proved the gap bound, implemented the searches, formalized the results in Lean and drafted the paper.
+\paragraph{Contributions.} Troy Valiyaparampil directed the research and set the verification standards. AI systems in OpenAI Codex selected the case of order 242, found the 24-element bases, proved the gap bound, implemented the searches, formalized the results in Lean and drafted the paper. Gemini Neon reviewed the mathematics and presentation of version 1.0.5.
 
 \raggedright
 \PLreferences

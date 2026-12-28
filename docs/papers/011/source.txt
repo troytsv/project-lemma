@@ -36,7 +36,7 @@
     \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
 % End Project Lemma series layout
 \newcommand{\PLnumber}{011}
-\newcommand{\PLversion}{3.0.5}
+\newcommand{\PLversion}{3.0.6}
 \DeclareMathSizes{10}{10}{8}{8}
 \DeclareMathSizes{10.95}{10.95}{8}{8}
 \ifdefined\XeTeXversion\else
@@ -64,7 +64,7 @@
 \newcommand{\ab}[1]{\left|#1\right|}
 \title{Finite Bounds for Two-Row\\Latin Rectangle Imbalance}
 \author{Troy Valiyaparampil\\{\small Independent researcher}}
-\date{19 December 2026}
+\date{28 December 2026}
 \newcommand{\figtitle}[2]{\par\smallskip\refstepcounter{figure}\label{#1}%
   \noindent{\normalfont\small\textbf{Figure~\thefigure.} #2\par}\medskip}
 % The same picture coordinates are used in both TeX engines.
@@ -88,16 +88,16 @@ convergence theorem of Li and Ganesh.
 \PLsubjects{Latin rectangle, spatial balance, permuton, autocorrelation}{05B15, 05C12}
 
 \section{The finite bound and the limit}
-Each row of a two-row Latin rectangle is a permutation of the symbols
-$0,\ldots,n-1$, and the entries in each column differ. Write $p_i(u)$ for
-the column of symbol $u$ in row $i$. The two-row spatial imbalance
-\cite{diaz,li} and its minimum are
+Let $n\ge2$ be an integer. A two-row Latin rectangle $L$ consists of two
+permutations of $0,\ldots,n-1$ that differ in every column. Write $p_i(u)$
+for the column of symbol $u$ in row $i$. The imbalance \cite{diaz,li} and
+its minimum are
 \[
  D_{uv}=\sum_{i=1}^{2}|p_i(u)-p_i(v)|,\quad t_n=2(n+1)/3,\quad
  I(L)=\sum_{u<v}|D_{uv}-t_n|,\quad M_n=\min_L I(L).
 \]
-There are $n-d$ unordered pairs at distance $d$ in each row, so $t_n$ is
-the mean of $D_{uv}$ on distinct pairs.
+Each row has $n-d$ pairs at distance $d$ for $1\le d<n$, so $t_n$ is the
+mean of $D_{uv}$ over $u<v$. Throughout, $q$ is a positive integer.
 
 \begin{theorem}\label{main}
 For $q\ge1$, $n=48q$, and every two-row Latin rectangle $L$ of order $n$,
@@ -107,28 +107,28 @@ For $q\ge1$, $n=48q$, and every two-row Latin rectangle $L$ of order $n$,
 \]
 \end{theorem}
 \section*{Related work}
-Problem 010 gives the asymptotic lower bound \(1/12\)
-for each fixed row count \cite{prior}. For two rows it suffices to
-use orders \(48q\). Li and Ganesh prove convergence of
-$M_n/n^3$ and identify its limit with a minimum over permutons
-\cite[Proposition~10]{li}. Together with the construction of
-version~2 \cite{second}, Theorem~\ref{main} gives
+Project Lemma~010 \cite{prior} gives the asymptotic lower bound $1/12$
+for each fixed row count. Li and Ganesh \cite[Proposition~10]{li} prove
+that $M_n/n^3$ converges to a minimum over permutons. Thus orders $48q$
+suffice for the lower bound. Theorem~\ref{main} and the construction
+in Version~2 \cite{second} of this paper give
 \[
  \boxed{\displaystyle
   0.10916135\ldots=\frac{1047949}{9600000}\ \le\
   \lim_{n\to\infty}\frac{M_n}{n^3}\ \le\
-  \frac{256}{2187}=0.11705532\ldots .}
+  \frac{256}{2187}=0.11705532\ldots}\,.
 \]
-The previous lower bound was \(2999/32400\) \cite{second}.
-The new bound exceeds \(5/48\) by \(15983/3200000\).
+The median and tail estimate in Version~2 \cite[\S3]{second} gave
+$2999/32400$. Each tail band spans at most half the ranks, so even
+without its penalty the estimate gives at most $1/12+(1/2)^3/6=5/48$
+in the limit. The new bound exceeds this by $15983/3200000$.
 
 \paragraph{The mesh and a pair on its boundary.}
-For the normalized gap sum \(D_{uv}/n\), the shortfall below \(2/3\) changes slope at \(32/48\).
-With \(48\) subdivisions the threshold passes through grid vertices,
-and each mesh interval spans exactly \(q\) rank steps when \(n=48q\).
-For example, take \(n=96\), \(p_1(u)=u\) and \(p_2(u)=u+1\bmod96\),
-then exchange the second-row positions of symbols \(31\) and \(33\).
-Symbols \(0,31\) now have gaps \(31,33\), whose sum is exactly \(2n/3\).
+The shortfall $\max(2/3-D_{uv}/n,0)$ changes slope at $D_{uv}/n=32/48$.
+With $48$ subdivisions the threshold passes through grid vertices,
+and each interval spans $q$ rank steps. At $n=96$ take $p_1(u)=u$,
+$p_2(u)=(u+1)\bmod96$ and swap the second-row positions of $31$ and $33$.
+The gaps for $0,31$ are $31,33$, summing to $2n/3$ (Figure~\ref{fig:threshold}).
 
 \newpage
 \section{A minorant of the physical shortfall}
@@ -137,7 +137,7 @@ Draw two symbols $u,v$ independently and uniformly, allowing equality.
 Put $a=|p_1(u)-p_1(v)|/n$ and $b=|p_2(u)-p_2(v)|/n$. The ordered sum
 of $(t_n-D_{uv})_+$ off the diagonal equals $I(L)$: on unordered pairs
 the total signed deviation vanishes, and ordering doubles the deficit.
-Adding the $n$ diagonal terms gives
+Since $2n/3\le t_n$, adding the $n$ diagonal terms gives
 \[
  \mathbb E K(a,b)\le \frac{I(L)+nt_n}{n^3}.
 \]
@@ -151,7 +151,7 @@ integers $w_{kr}$, extended periodically in $r$. At a knot $d/m$ define
 \]
 Interpolate linearly between knots. The functions are even under periodic
 extension to the real line with period $2$. For a second list of integers
-$v_i$, define $F(i/m)=v_i/D$ and interpolate in the same way.
+$v_0,\ldots,v_m$, set $F(i/m)=v_i/D$ and interpolate linearly.
 The certificate contains ten waves and 22 triples $(k,l,c)$ with $c\ge0$.
 Its minorant is
 \[
@@ -202,8 +202,8 @@ by the diagonal bound. The integer check covers \(49^2\) knots and all \(32\) cu
 \PLat{308}{38}{\PLpaint{sea}{\(s=t=1/2,\qquad K=0\)}}
 \PLat{308}{15}{\(\displaystyle\frac{(1-s)(1-t)}{48}=\frac{1}{192}>0\)}
 \end{picture}
-\figtitle{fig:threshold}{The vertical line crosses the threshold at the midpoint.
-The product on the right agrees with \(K\) at all four corners but exceeds it at the midpoint.}
+\figtitle{fig:threshold}{The dashed slice $s=1/2$ meets $t=1-s$ at the midpoint.
+The product on the right matches $K$ at all four corners but exceeds it at the midpoint.}
 \end{figure}
 
 \newpage
@@ -266,7 +266,7 @@ remain open here.
 \section*{Verification}
 
 The data file \texttt{dual-48-10-3.json} is in the
-\texttt{certificate/} directory of the \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v3.0.5/problems/011-two-row-latin-imbalance}{tagged source}.
+\texttt{certificate/} directory of the \href{https://github.com/troytsv/project-lemma/tree/two-row-latin-imbalance-v3.0.6/problems/011-two-row-latin-imbalance}{tagged source}.
 The same directory contains the separate evaluator \texttt{check.py}
 and its tests in \texttt{controls.py}. Numerical linear programming was used to find the coefficients.
 The evaluator recomputes every integer correlation and checks the
@@ -274,15 +274,28 @@ vertex and threshold-diagonal inequalities. Controls alter weights and
 potential entries, and exhibit a bilinear function that passes the corner
 tests while exceeding the shortfall inside a cut cell.
 
-Lean checks the physical rectangle model, the exact finite bound and its
-rational-tolerance consequence on the orders $48q$. The release retains
-the earlier all-order upper bounds. The real-limit corollary uses the
-convergence statement of Li and Ganesh's Proposition~10.
+Lean verifies Theorem~\ref{main} for the two-row rectangle model.
+For every rational $\varepsilon>0$ it also proves that there is an integer $Q$
+such that for every $q\ge Q$ and every two-row Latin rectangle $L$ of order $n=48q$,
+\[
+ I(L)/n^3\ge B-\varepsilon.
+\]
+The earlier constructions in Version~2 \cite[Theorem~1]{second} give
+\[
+ \begin{aligned}
+ M_n&\le(256/2187)n^3+2n^2  &&\text{for every positive multiple of }18,\\
+ M_n&\le(256/2187)n^3+53n^2 &&\text{for every }n\ge20.
+ \end{aligned}
+\]
+The \href{https://github.com/troytsv/project-lemma/blob/two-row-latin-imbalance-v3.0.6/problems/011-two-row-latin-imbalance/formal/VERIFICATION.md}{verification guide}
+lists the Lean theorems for both constructions and the lower bound.
+The passage to the full real limit uses the convergence theorem of
+Li and Ganesh \cite[Proposition~10]{li}.
 \par\smallskip\noindent{\ttfamily\footnotesize
-\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.5}%
+\def\tagaddress{https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.6}%
 \href{\tagaddress}{\tagaddress}\par}
 
-\paragraph{Contributions.} Troy Valiyaparampil directed the investigation. AI systems in OpenAI Codex developed the arguments, performed the computations, wrote the Lean proofs and drafted the paper. GPT-6.2 Sol checked coefficients and normalizations and formalized the cyclic correlations and rank averages.
+\paragraph{Contributions.} Troy Valiyaparampil directed the research and set the verification standards. OpenAI Codex developed the arguments, performed the computations, wrote the Lean proofs and drafted the paper. The Sol model verified the coefficients and normalizations and formalized the cyclic correlations and rank averages. Gemini Neon reviewed the mathematics and presentation of version 3.0.5.
 
 \raggedright
 \PLreferences
