@@ -10,7 +10,7 @@ Imagine fourteen machines that can each store 90 records. You may copy a record 
 
 Here is the obstruction at 295. The proof gives a budget of $69\times90=6{,}210$. The records use $21\times295=6{,}195$ units before an extra charge for overlaps. Divide $4\times90-295=65$ by three. The remainder is two, so the extra charge is $9\times2=18$. This puts the total three units over budget.
 
-Passing this arithmetic test alone would leave open whether an arrangement exists. [Table 1 in the paper](paper/paper.pdf#page=9) gives one. Start with row six, which places 87 records at capacity 27. Add three copies of row zero with fresh record names. This adds 207 records and 63 slots per machine, bringing the totals to 294 and 90.
+Passing this arithmetic test alone would leave open whether an arrangement exists. [Table 5 in the paper](paper/paper.pdf#page=9) gives one. Start with row six, which places 87 records at capacity 27. Add three copies of row zero with fresh record names. This adds 207 records and 63 slots per machine, bringing the totals to 294 and 90.
 
 ## Why do those rows combine?
 

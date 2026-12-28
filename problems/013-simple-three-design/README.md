@@ -1,6 +1,6 @@
 # Halving and Intersection Restrictions for Triple Designs on Sixteen Points
 
-**Problem 013.** Can eighty distinct seven-point blocks cover each triple on sixteen points exactly five times? Any solution has at most five points in common between two different blocks. Deleting any three points from every block therefore leaves eighty distinct sets. Existence remains open. [Paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.1) · [Lean proof](formal/NoSix.lean)
+**Problem 013.** Can eighty distinct seven-point blocks cover each triple on sixteen points exactly five times? Any solution has at most five points in common between two different blocks. Deleting any three points from every block therefore leaves eighty distinct sets. Existence remains open. [Paper and source archive](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.6) · [Lean proof](formal/NoSix.lean)
 
 ## Why one exchange is impossible
 
@@ -14,7 +14,7 @@ Version 5 fixes 35 blocks through point 15. On removing that point, every pair o
 
 Fix one point and keep the 35 blocks containing it. Remove that point from each block. Every pair of the other fifteen points then occurs together exactly five times. If each triple occurs once or twice, the 35 blocks have just one possible disjointness graph. They split into seven rings of five. Each block is disjoint from its two neighbours in its ring and meets all other blocks. This is a theorem about actual point sets and assumes no symmetry.
 
-The rings give a code previously classified by Sven Polak. Ziba Eslami had already excluded its block family as the neighbourhood of a point in the sought design. Consequently, at every point of a hypothetical design, some quartet through that point occurs zero times or at least three times. [Pentagon proof](formal/Pentagons.lean) · [Code reconstruction](formal/LeeEncoding.lean) · [Prior work](PRIORITY.md)
+The rings give a code classified by Sven Polak. Ziba Eslami reports that none of the designs in her enumeration extends to the required 16-point design. The application needs this exclusion even when the larger design loses the order-seven symmetry. Under that assumption, every point in any solution lies in a quartet occurring zero times or at least three times. [Pentagon proof](formal/Pentagons.lean) · [Code reconstruction](formal/LeeEncoding.lean) · [Prior work](PRIORITY.md)
 
 ## Halving and overlapping blocks
 

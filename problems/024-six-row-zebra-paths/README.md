@@ -1,10 +1,10 @@
 # Longest Zebra Paths on Six-Row Boards
 
-[Paper](paper/paper.pdf) · [Interactive paths](https://troytsv.github.io/project-lemma/papers/024/walkthrough.html) · [How the construction works](GUIDE.md) · [Build a path](paths/README.md) · [Formal statements](Statement.lean) · [Verification](formal/VERIFICATION.md)
+[Paper](paper/paper.pdf) · [Version 1.0.4](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.4) · [Interactive paths](https://troytsv.github.io/project-lemma/papers/024/walkthrough.html) · [How the construction works](GUIDE.md) · [Build a path](paths/README.md) · [Formal statements](Statement.lean) · [Verification](formal/VERIFICATION.md)
 
 How many squares can a zebra visit without returning to a square? A zebra changes its two coordinates by 2 and 3 in either order. On a board with six rows and $n$ columns, the endpoints are free and geometric crossings are allowed.
 
-For **every width from 14 onward**, the minimum number of unvisited squares is four when $n$ is 2 modulo 4, and three otherwise. At width 13 the maximum is 74, so the threshold is sharp.
+For **every width from 14 onward**, the minimum number of unvisited squares is four when $n$ is 2 modulo 4, and three otherwise. At width 13 this rule would give 75 visits. [Table 1](paper/paper.pdf#page=1) gives the maximum of 74, so the threshold is sharp.
 
 | Width | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
