@@ -1,0 +1,267 @@
+{
+  "archive": {
+    "bytes": 2822546,
+    "sha256": "de09bbb7a041ab8ca0b4e587eb1a7b29f0ef1ad28bb5682d57fc890fcdbaedbd",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/sixteen-block-maxima-v1.0.0/sixteen-block-maxima-v1.0.0-sources.zip"
+  },
+  "basis": "same-commit",
+  "contracts": {
+    "claims": [
+      {
+        "id": "threshold",
+        "theorem": "Capacity16.threshold",
+        "type": "∀ (k v : Nat), 3 ≤ k → ((∃ slots : Fin 16 → Finset (Fin v), (∀ i : Fin 16, (slots i).card ≤ k) ∧ ∀ a b : Fin v, a ≠ b → ∃ i : Fin 16, a ∈ slots i ∧ b ∈ slots i) ↔ v ≤ (if k = 13 then 44 else 31 * k / 9 - (if k % 27 ∈ [3, 7, 8, 9, 12, 13, 14, 18, 19, 23, 24, 25] then 1 else 0)))"
+      },
+      {
+        "id": "design",
+        "theorem": "Capacity16.design",
+        "type": "∀ (k v : Nat), 3 ≤ k → k ≤ v → ((∃ blocks : Finset (Finset (Fin v)), blocks.card ≤ 16 ∧ (∀ U ∈ blocks, U.card = k) ∧ ∀ a b : Fin v, a ≠ b → ∃ U ∈ blocks, a ∈ U ∧ b ∈ U) ↔ v ≤ (if k = 13 then 44 else 31 * k / 9 - (if k % 27 ∈ [3, 7, 8, 9, 12, 13, 14, 18, 19, 23, 24, 25] then 1 else 0)))"
+      },
+      {
+        "id": "local-bound",
+        "theorem": "Capacity16.local_bound",
+        "type": "∀ {k v : Nat} {types : Finset (Finset Nat)} {count : Finset Nat → Nat}, Capacity16.Weighted k v types count → 3 ≤ k → 41 * k ≤ 12 * v → 7 ≤ (types.filter (fun U => U.card = 4)).card → (∀ U ∈ types, 4 ≤ U.card) → (24 * k ≤ 7 * v → 5 * v ≤ 15 * k + 12 * ((4 * k - v) / 3) ∨ 4 * v ≤ 13 * k + 4 * ((4 * k - v) / 3) ∨ (7 * v = 24 * k ∧ 21 ∣ k)) ∧ ¬ ((k = 19 ∧ v = 65) ∨ (k = 24 ∧ v = 82) ∨ (k = 40 ∧ v = 137))"
+      },
+      {
+        "id": "fields",
+        "theorem": "Capacity16.weighted_iff",
+        "type": "∀ (k v : Nat) (A : Finset (Finset Nat)) (w : Finset Nat → Nat),\n  Capacity16.Weighted k v A w ↔\n  (∀ S ∈ A, S ⊆ Finset.range 16) ∧\n  (∀ S ∈ A, ∀ T ∈ A, (S ∩ T).Nonempty) ∧\n  (∀ S ∈ A, 0 < w S) ∧\n  (∑ S ∈ A, w S) = v ∧\n  (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then w S else 0) ≤ k)"
+      },
+      {
+        "id": "lower",
+        "theorem": "Capacity16.attain",
+        "type": "∀ k v : Nat, 3 ≤ k → v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)) → (∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j))"
+      },
+      {
+        "id": "exclusion",
+        "theorem": "Eight.no_cover",
+        "type": "¬ (∃ B : (Fin 16 → Finset (Fin 27)), ((∀ j : Fin 16, (B j).card ≤ 8) ∧\n  ∀ x y : Fin 27, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j))"
+      },
+      {
+        "id": "price",
+        "theorem": "Capacity16.price_from_local",
+        "type": "(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},\n  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →\n  7 ≤ (A.filter (fun S => S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →\n  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →\n∀ k v : Nat, 3 ≤ k → 24*k ≤ 7*v → ∀ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j) → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))"
+      },
+      {
+        "id": "absent",
+        "theorem": "Capacity16.absent_from_local",
+        "type": "(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},\n  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →\n  7 ≤ (A.filter (fun S => S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →\n  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →\n∀ k v : Nat, (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137) → ¬ (∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j))"
+      },
+      {
+        "id": "max",
+        "theorem": "Capacity16.maximum_from_local",
+        "type": "(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},\n  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →\n  7 ≤ (A.filter (fun S => S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →\n  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →\n∀ k v : Nat, 3 ≤ k → ((∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j)) ↔ v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)))"
+      },
+      {
+        "id": "extend",
+        "theorem": "Capacity16.full_iff",
+        "type": "∀ k v : Nat, 3 ≤ k → k ≤ v → ((∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j)) ↔ (∃ D : Finset (Finset (Fin v)), D.card ≤ 16 ∧ (∀ S ∈ D, S.card = k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ S ∈ D, x ∈ S ∧ y ∈ S))"
+      },
+      {
+        "id": "achieve",
+        "theorem": "Capacity16.full_attain",
+        "type": "∀ k v : Nat, 3 ≤ k → k ≤ v → v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)) → (∃ D : Finset (Finset (Fin v)), D.card ≤ 16 ∧ (∀ S ∈ D, S.card = k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ S ∈ D, x ∈ S ∧ y ∈ S)"
+      },
+      {
+        "id": "distinct",
+        "theorem": "Capacity16.distinct_from_local",
+        "type": "(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},\n  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →\n  7 ≤ (A.filter (fun S => S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →\n  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →\n∀ k v : Nat, 3 ≤ k → k ≤ v → ((∃ D : Finset (Finset (Fin v)), D.card ≤ 16 ∧ (∀ S ∈ D, S.card = k) ∧\n  ∀ x y : Fin v, x ≠ y → ∃ S ∈ D, x ∈ S ∧ y ∈ S) ↔ v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)))"
+      },
+      {
+        "id": "named-rows",
+        "theorem": "Capacity16.IntegerExit.presentations",
+        "type": "Heavy16.Certificate.pencils7 = Capacity16.Pencil7.pencils7 ∧ Heavy16.Certificate.grid7 = Capacity16.Grid.grid7 ∧ Heavy16.Certificate.fourth7 = Capacity16.Tetra.seven"
+      },
+      {
+        "id": "whole-family",
+        "theorem": "Capacity16.IntegerExit.transport",
+        "type": "∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → ∀ f : Equiv.Perm Nat, (∀ i, 16 ≤ i → f i = i) → Capacity16.Weighted k v (A.image (fun S => S.image f)) (fun S => w (S.image f.symm)) ∧ (∀ S : Finset Nat, w ((S.image f).image f.symm) = w S) ∧ (∀ i : Nat, Capacity16.Weighted.load (A.image (fun S => S.image f)) (fun S => w (S.image f.symm)) (f i) = Capacity16.Weighted.load A w i) ∧ Capacity16.Weighted.fours (A.image (fun S => S.image f)) = (A.filter (fun S => S.card = 4)).image (fun S => S.image f)"
+      },
+      {
+        "id": "eight-integer",
+        "theorem": "Capacity16.IntegerExit.first",
+        "type": "∀ {k v : Nat}, 5*v ≤ 15*k + 12*((4*k-v)/3) → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)"
+      },
+      {
+        "id": "same-triangle",
+        "theorem": "Capacity16.IntegerExit.second",
+        "type": "∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, ∀ {r : Nat}, 0 < k → Capacity16.Pencil7.Normal k v r A w → (r = 0 → Capacity16.Pencil7.Branch.Triangle A) → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)"
+      },
+      {
+        "id": "grid-equality",
+        "theorem": "Capacity16.IntegerExit.third",
+        "type": "∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Capacity16.Weighted.fours A = Capacity16.Grid.grid7 → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)"
+      },
+      {
+        "id": "tetra-equality",
+        "theorem": "Capacity16.IntegerExit.fourth",
+        "type": "∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Capacity16.Weighted.fours A = Capacity16.Tetra.seven → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)"
+      },
+      {
+        "id": "four-forms",
+        "theorem": "Capacity16.IntegerExit.answer",
+        "type": "∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, (∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 0 < k → 41*k ≤ 12*v → Heavy16.Certificate.pencils8 ⊆ Capacity16.Weighted.fours A → 5*v ≤ 15*k + 12*((4*k-v)/3)) → (∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → (∀ s ∈ A, 4 ≤ s.card) → Capacity16.Weighted.fours A = Capacity16.Pencil7.pencils7 → ∃ i B u, Capacity16.Pencil7.Normal k v i B u ∧ (i = 0 → Capacity16.Pencil7.Branch.Triangle B)) → Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Heavy16.Certificate.Forms A → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)"
+      },
+      {
+        "id": "eight-geometry",
+        "theorem": "Capacity16.IntegerExit.price_eight",
+        "type": "∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 0 < k → 41*k ≤ 12*v → Heavy16.Certificate.pencils8 ⊆ Capacity16.Weighted.fours A → 5*v ≤ 15*k + 12*((4*k-v)/3)"
+      },
+      {
+        "id": "weighted-forms",
+        "theorem": "Capacity16.IntegerExit.of_forms",
+        "type": "∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Heavy16.Certificate.Forms A → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)"
+      },
+      {
+        "id": "rf-at-book",
+        "theorem": "Heavy16.Certificate.at_book",
+        "type": "∀ {F : Heavy16.Family} {v : Heavy16.Weight} {x : ℝ} {n : Nat}, Heavy16.Six F v x n → ∃ row e i, row ∈ Cov.PreJoin.Book.r6 ∧ Question.legal row ∧ row.length = 6 ∧ i < 1225 ∧ Cov.PreJoin.Book.t6.find i = some row ∧ Cov.PreJoin.Book.r6[i]? = some row ∧ Prefix16.fixes e ∧ Prefix16.send e F = Prefix16.fam row ∧ Heavy16.Six (Prefix16.fam row) (fun S => v (S.image e.symm)) x n"
+      },
+      {
+        "id": "rf-unit-data",
+        "theorem": "Capacity16.Weighted.unit_data",
+        "type": "∀ {k N : Nat} {A : Heavy16.Family} {w : Heavy16.Mask → Nat}, Capacity16.Weighted k N A w → 0 < k → (∀ S ∈ A, 0 < (w S : ℝ) / k) ∧ (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then (w S : ℝ) / k else 0) ≤ 1) ∧ (∑ S ∈ A, (w S : ℝ) / k) = (N : ℝ) / k ∧ (41 ≤ 12 * (∑ S ∈ A, (w S : ℝ) / k) ↔ 41 * k ≤ 12 * N)"
+      },
+      {
+        "id": "rf-reaches-book",
+        "theorem": "Heavy16.Certificate.reaches_book",
+        "type": "∀ {F : Heavy16.Family} {v : Heavy16.Weight} {x : ℝ} {n : Nat}, Heavy16.Six F v x n → Heavy16.Certificate.Reaches (fun fs => fs ∈ Cov.PreJoin.Book.r6) F"
+      },
+      {
+        "id": "rf-unit-of-suffixes",
+        "theorem": "Heavy16.Certificate.unit_of_suffixes",
+        "type": "Heavy16.Certificate.Suffixes (fun fs => fs ∈ Cov.PreJoin.Book.r6) → ∀ {A : Heavy16.Family} {w : Heavy16.Weight}, (∀ S ∈ A, S ⊆ Finset.range 16) → (∀ S ∈ A, ∀ T ∈ A, (S ∩ T).Nonempty) → (∀ S ∈ A, 0 ≤ w S) → (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then w S else 0) ≤ 1) → 41 ≤ 12 * (∑ S ∈ A, w S) → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A"
+      },
+      {
+        "id": "rf-weighted-of-suffixes",
+        "theorem": "Heavy16.Certificate.weighted_of_suffixes",
+        "type": "Heavy16.Certificate.Suffixes (fun fs => fs ∈ Cov.PreJoin.Book.r6) → ∀ {k N : Nat} {A : Heavy16.Family} {w : Heavy16.Mask → Nat}, Capacity16.Weighted k N A w → 0 < k → 41 * k ≤ 12 * N → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A"
+      },
+      {
+        "id": "rf-unit-forms",
+        "theorem": "Heavy16.Certificate.unit_forms",
+        "type": "∀ {A : Heavy16.Family} {w : Heavy16.Weight}, (∀ S ∈ A, S ⊆ Finset.range 16) → (∀ S ∈ A, ∀ T ∈ A, (S ∩ T).Nonempty) → (∀ S ∈ A, 0 ≤ w S) → (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then w S else 0) ≤ 1) → 41 ≤ 12 * (∑ S ∈ A, w S) → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A"
+      },
+      {
+        "id": "rf-weighted-forms",
+        "theorem": "Heavy16.Certificate.weighted_forms",
+        "type": "∀ {k N : Nat} {A : Heavy16.Family} {w : Heavy16.Mask → Nat}, Capacity16.Weighted k N A w → 0 < k → 41 * k ≤ 12 * N → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A"
+      }
+    ],
+    "path": "problems/040-sixteen-block-maxima/formal/theorem-contracts.json",
+    "sha256": "9f8d2653e537703309609c1fe8142b8a479f2fcdcb7643e702a525c6278edaeb",
+    "url": "https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "The Linux run rebuilt all 531 project modules from the release sources with pinned library dependencies.",
+    "build_kind": "fresh",
+    "contract_sha256": "9f8d2653e537703309609c1fe8142b8a479f2fcdcb7643e702a525c6278edaeb",
+    "control_count": 84,
+    "controls": "Lean distinguished 84 changes to the principal statements. The replay also checked 51 boundary examples.",
+    "controls_kind": "observed",
+    "kernel": "Lean checked 28 principal statements and audited 20,992 declaration entries under 20,976 distinct names. Only the three standard axioms occur.",
+    "kernel_kind": "lean",
+    "outside": "The version with distinct blocks of size k assumes v ≥ k. Comparisons with fifteen blocks and the archived seventeen-block constructions use separate results.",
+    "review": "Gemini Neon and a separate Astra reader reviewed the mathematics and presentation. The final corrections were checked against both reports.",
+    "review_kinds": [
+      "ai",
+      "external-ai"
+    ],
+    "scope": "For capacity k ≥ 3, sixteen blocks cover every pair of v points exactly when v ≤ M(k). The formula for M(k) is ⌊31k/9⌋ with a one-point correction in twelve classes modulo 27, except at k = 13. At k = 24 the maximum is 81.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal/README.md",
+      "https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal/alterations.json",
+      "https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/verification/hosted_replay.py",
+      "https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/verification/audit_exact_archive.py"
+    ],
+    "tag": "sixteen-block-maxima-v1.0.0"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 162027731992,
+        "name": "Pair-cover examples and verification inputs"
+      },
+      {
+        "conclusion": "success",
+        "id": 162027732431,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 162028535546,
+        "name": "Clean Lean build and theorem audits"
+      }
+    ],
+    "run_id": 52382905964,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/52382905964/attempts/1",
+    "workflow": ".github/workflows/sixteen-block-maxima.yml",
+    "workflow_commit": "4ba2152461fccc2a5093fe01c7183584aacf3565"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/040/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/sixteen-block-maxima-v1.0.0/sixteen-block-maxima-v1.0.0.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/sixteen-block-maxima-v1.0.0/problems/040-sixteen-block-maxima/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/sixteen-block-maxima-v1.0.0",
+    "statement": "https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/52382905964/attempts/1"
+  },
+  "number": "040",
+  "pdf_sha256": "193b5affa16a9a29e83afce2e769356a2ef359c052c165161b6f08c19e0878ff",
+  "pins": {
+    "lean": {
+      "path": "problems/040-sixteen-block-maxima/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "input": "v4.36.0",
+      "path": "problems/040-sixteen-block-maxima/formal/lake-manifest.json",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "be286ae1bc5d0e2e49214eae9481152e1ce9717498c123d09a8ff4dd59e03b08",
+      "url": "https://github.com/leanprover-community/mathlib4.git"
+    }
+  },
+  "proof_revision": "4ba2152461fccc2a5093fe01c7183584aacf3565",
+  "published": "2026-12-28",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/52382905964/attempts/1",
+    "proof_workflow_result": null,
+    "publication_action": {
+      "key": "v1.0.0.github.release",
+      "outcome": "confirmed",
+      "sha256": "cfac8bb3aba3126ba2b4a1046a9c279727411a4560efa0a6998bd156e17f44af",
+      "url": "https://github.com/troytsv/project-lemma/blob/main/editions/receipts/040-sixteen-block-maxima/v1.0.0.github.release/outcome.json",
+      "utc": "2026-12-28T21:37:11.790719+00:00"
+    },
+    "run_id": 52382905964,
+    "tag": "sixteen-block-maxima-v1.0.0",
+    "test_inputs": [
+      {
+        "kind": "variants by theorem name",
+        "rows": 84,
+        "sha256": "cd95aba1821c5a7ddcbf4d2ad163c44332478b7a6c245420e51a078302a59dd7",
+        "url": "https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal/alterations.json"
+      }
+    ]
+  },
+  "release_commit": "4ba2152461fccc2a5093fe01c7183584aacf3565",
+  "schema": 1,
+  "supplement": {
+    "review": {
+      "continuity": "checked-editorial-edits",
+      "date": "2026-12-28",
+      "model": "Gemini 4 Neon (High)",
+      "pages": 18,
+      "report_sha256": "166ac81efce899d3e2e9421b2b9b21722ec2fd67e675e43ae92aa443d5436659",
+      "reviewed_pdf_sha256": "a63a5b668b2451d19b0c069e32d397beb45ca31bb628abaccfd629ef4ee43311",
+      "second_reader": "GPT-6.3 Astra"
+    }
+  },
+  "tag": "sixteen-block-maxima-v1.0.0",
+  "title": "The Maximum Order of a Pair Covering with Sixteen Blocks"
+}

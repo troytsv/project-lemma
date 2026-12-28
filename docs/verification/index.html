@@ -19,7 +19,7 @@
   </nav>
   <header>
     <h1>Verification by paper</h1>
-    <p class="figures"><strong>38</strong> papers <span>·</span> <strong>1,146</strong> checked statements <span>·</span> <span class="reuse"><strong>29</strong> editions reuse an earlier proof</span></p>
+    <p class="figures"><strong>39</strong> papers <span>·</span> <strong>1,174</strong> checked statements <span>·</span> <span class="reuse"><strong>29</strong> editions reuse an earlier proof</span></p>
     <details class="key">
       <summary>How to read the evidence</summary>
       <p>Each row covers the latest edition. Several Lean statements can support one theorem. A clean build compiles the project sources and can reuse pinned libraries. A revised paper can reuse an unchanged proof.</p>
@@ -40,12 +40,118 @@
       <option value="external-ai">Cross-model AI review</option>
       <option value="human">Human or peer review</option>
     </select></label>
-    <button type="button" id="reset">Clear</button><output aria-live="polite">38 papers</output>
+    <button type="button" id="reset">Clear</button><output aria-live="polite">39 papers</output>
   </div>
   <div class="columns" aria-hidden="true">
     <span>Paper and release</span><span>Lean statements</span><span>Proof run</span><span>Controls</span><span>Review</span>
   </div>
   <div id="records">
+    <details class="paper" id="paper-040" data-tests="observed" data-reuse="no"
+        data-kernel="lean" data-replayed="no" data-review="ai external-ai">
+      <summary>
+        <span class="work"><span class="ref">040</span><span>The Maximum Order of a Pair Covering with Sixteen Blocks<small>v1.0.0 · 4ba21524</small></span></span>
+        <span><i>Lean</i>28 statements<small>Lean kernel</small></span>
+        <span><i>Proof run</i>Passed<small>Clean build · At release</small></span>
+        <span><i>Controls</i>84 recorded</span>
+        <span><i>Review</i>Cross-model AI review</span>
+      </summary>
+      <div class="record">
+        <dl class="scope">
+          <dt>Proved in Lean</dt><dd>For capacity k ≥ 3, sixteen blocks cover every pair of v points exactly when v ≤ M(k). The formula for M(k) is ⌊31k/9⌋ with a one-point correction in twelve classes modulo 27, except at k = 13. At k = 24 the maximum is 81.</dd>
+          <dt>Scope and limits</dt><dd>The version with distinct blocks of size k assumes v ≥ k. Comparisons with fifteen blocks and the archived seventeen-block constructions use separate results.</dd>
+        </dl>
+        <nav class="links" aria-label="Paper 040">
+          <a href="../papers/040/">Read paper 040</a>
+          <a href="https://github.com/troytsv/project-lemma/releases/download/sixteen-block-maxima-v1.0.0/sixteen-block-maxima-v1.0.0.pdf">PDF</a>
+          <a href="https://github.com/troytsv/project-lemma/releases/tag/sixteen-block-maxima-v1.0.0">Release v1.0.0</a>
+          <a href="https://github.com/troytsv/project-lemma/actions/runs/52382905964/attempts/1">Passed run · 3 jobs</a>
+          <a href="receipts/sixteen-block-maxima-v1.0.0.json">Receipt (JSON)</a>
+          <a href="#paper-040">Permalink</a>
+        </nav>
+        <dl>
+          <dt>Negative controls</dt><dd>Lean distinguished 84 changes to the principal statements. The replay also checked 51 boundary examples.</dd>
+        </dl>
+        <details class="theorems">
+          <summary>Exact Lean statements (28)</summary>
+          <p><a href="https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/Statement.lean">Statement file</a> · <a href="https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal/theorem-contracts.json">Pinned inventory</a></p>
+          <ol>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-threshold"><code>Capacity16.threshold</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-threshold"><small>threshold</small></a><pre>∀ (k v : Nat), 3 ≤ k → ((∃ slots : Fin 16 → Finset (Fin v), (∀ i : Fin 16, (slots i).card ≤ k) ∧ ∀ a b : Fin v, a ≠ b → ∃ i : Fin 16, a ∈ slots i ∧ b ∈ slots i) ↔ v ≤ (if k = 13 then 44 else 31 * k / 9 - (if k % 27 ∈ [3, 7, 8, 9, 12, 13, 14, 18, 19, 23, 24, 25] then 1 else 0)))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-design"><code>Capacity16.design</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-design"><small>design</small></a><pre>∀ (k v : Nat), 3 ≤ k → k ≤ v → ((∃ blocks : Finset (Finset (Fin v)), blocks.card ≤ 16 ∧ (∀ U ∈ blocks, U.card = k) ∧ ∀ a b : Fin v, a ≠ b → ∃ U ∈ blocks, a ∈ U ∧ b ∈ U) ↔ v ≤ (if k = 13 then 44 else 31 * k / 9 - (if k % 27 ∈ [3, 7, 8, 9, 12, 13, 14, 18, 19, 23, 24, 25] then 1 else 0)))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-local-bound"><code>Capacity16.local_bound</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-local-bound"><small>local-bound</small></a><pre>∀ {k v : Nat} {types : Finset (Finset Nat)} {count : Finset Nat → Nat}, Capacity16.Weighted k v types count → 3 ≤ k → 41 * k ≤ 12 * v → 7 ≤ (types.filter (fun U =&gt; U.card = 4)).card → (∀ U ∈ types, 4 ≤ U.card) → (24 * k ≤ 7 * v → 5 * v ≤ 15 * k + 12 * ((4 * k - v) / 3) ∨ 4 * v ≤ 13 * k + 4 * ((4 * k - v) / 3) ∨ (7 * v = 24 * k ∧ 21 ∣ k)) ∧ ¬ ((k = 19 ∧ v = 65) ∨ (k = 24 ∧ v = 82) ∨ (k = 40 ∧ v = 137))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-fields"><code>Capacity16.weighted_iff</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-fields"><small>fields</small></a><pre>∀ (k v : Nat) (A : Finset (Finset Nat)) (w : Finset Nat → Nat),
+  Capacity16.Weighted k v A w ↔
+  (∀ S ∈ A, S ⊆ Finset.range 16) ∧
+  (∀ S ∈ A, ∀ T ∈ A, (S ∩ T).Nonempty) ∧
+  (∀ S ∈ A, 0 &lt; w S) ∧
+  (∑ S ∈ A, w S) = v ∧
+  (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then w S else 0) ≤ k)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-lower"><code>Capacity16.attain</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-lower"><small>lower</small></a><pre>∀ k v : Nat, 3 ≤ k → v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)) → (∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-exclusion"><code>Eight.no_cover</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-exclusion"><small>exclusion</small></a><pre>¬ (∃ B : (Fin 16 → Finset (Fin 27)), ((∀ j : Fin 16, (B j).card ≤ 8) ∧
+  ∀ x y : Fin 27, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-price"><code>Capacity16.price_from_local</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-price"><small>price</small></a><pre>(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},
+  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →
+  7 ≤ (A.filter (fun S =&gt; S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →
+  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →
+∀ k v : Nat, 3 ≤ k → 24*k ≤ 7*v → ∀ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j) → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-absent"><code>Capacity16.absent_from_local</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-absent"><small>absent</small></a><pre>(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},
+  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →
+  7 ≤ (A.filter (fun S =&gt; S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →
+  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →
+∀ k v : Nat, (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137) → ¬ (∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-max"><code>Capacity16.maximum_from_local</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-max"><small>max</small></a><pre>(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},
+  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →
+  7 ≤ (A.filter (fun S =&gt; S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →
+  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →
+∀ k v : Nat, 3 ≤ k → ((∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j)) ↔ v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-extend"><code>Capacity16.full_iff</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-extend"><small>extend</small></a><pre>∀ k v : Nat, 3 ≤ k → k ≤ v → ((∃ B : (Fin 16 → Finset (Fin v)), ((∀ j : Fin 16, (B j).card ≤ k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ j : Fin 16, x ∈ B j ∧ y ∈ B j)) ↔ (∃ D : Finset (Finset (Fin v)), D.card ≤ 16 ∧ (∀ S ∈ D, S.card = k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ S ∈ D, x ∈ S ∧ y ∈ S))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-achieve"><code>Capacity16.full_attain</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-achieve"><small>achieve</small></a><pre>∀ k v : Nat, 3 ≤ k → k ≤ v → v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)) → (∃ D : Finset (Finset (Fin v)), D.card ≤ 16 ∧ (∀ S ∈ D, S.card = k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ S ∈ D, x ∈ S ∧ y ∈ S)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-distinct"><code>Capacity16.distinct_from_local</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-distinct"><small>distinct</small></a><pre>(∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat},
+  Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v →
+  7 ≤ (A.filter (fun S =&gt; S.card = 4)).card → (∀ S ∈ A, 4 ≤ S.card) →
+  (24*k ≤ 7*v → (let d := (4*k-v)/3; 5*v ≤ 15*k+12*d ∨ 4*v ≤ 13*k+4*d ∨ (7*v = 24*k ∧ 21 ∣ k))) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)) →
+∀ k v : Nat, 3 ≤ k → k ≤ v → ((∃ D : Finset (Finset (Fin v)), D.card ≤ 16 ∧ (∀ S ∈ D, S.card = k) ∧
+  ∀ x y : Fin v, x ≠ y → ∃ S ∈ D, x ∈ S ∧ y ∈ S) ↔ v ≤ (if k = 13 then 44 else 31*k/9 - (if k%27 ∈ [3,7,8,9,12,13,14,18,19,23,24,25] then 1 else 0)))</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-named-rows"><code>Capacity16.IntegerExit.presentations</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-named-rows"><small>named-rows</small></a><pre>Heavy16.Certificate.pencils7 = Capacity16.Pencil7.pencils7 ∧ Heavy16.Certificate.grid7 = Capacity16.Grid.grid7 ∧ Heavy16.Certificate.fourth7 = Capacity16.Tetra.seven</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-whole-family"><code>Capacity16.IntegerExit.transport</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-whole-family"><small>whole-family</small></a><pre>∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → ∀ f : Equiv.Perm Nat, (∀ i, 16 ≤ i → f i = i) → Capacity16.Weighted k v (A.image (fun S =&gt; S.image f)) (fun S =&gt; w (S.image f.symm)) ∧ (∀ S : Finset Nat, w ((S.image f).image f.symm) = w S) ∧ (∀ i : Nat, Capacity16.Weighted.load (A.image (fun S =&gt; S.image f)) (fun S =&gt; w (S.image f.symm)) (f i) = Capacity16.Weighted.load A w i) ∧ Capacity16.Weighted.fours (A.image (fun S =&gt; S.image f)) = (A.filter (fun S =&gt; S.card = 4)).image (fun S =&gt; S.image f)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-eight-integer"><code>Capacity16.IntegerExit.first</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-eight-integer"><small>eight-integer</small></a><pre>∀ {k v : Nat}, 5*v ≤ 15*k + 12*((4*k-v)/3) → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-same-triangle"><code>Capacity16.IntegerExit.second</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-same-triangle"><small>same-triangle</small></a><pre>∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, ∀ {r : Nat}, 0 &lt; k → Capacity16.Pencil7.Normal k v r A w → (r = 0 → Capacity16.Pencil7.Branch.Triangle A) → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-grid-equality"><code>Capacity16.IntegerExit.third</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-grid-equality"><small>grid-equality</small></a><pre>∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Capacity16.Weighted.fours A = Capacity16.Grid.grid7 → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-tetra-equality"><code>Capacity16.IntegerExit.fourth</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-tetra-equality"><small>tetra-equality</small></a><pre>∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Capacity16.Weighted.fours A = Capacity16.Tetra.seven → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-four-forms"><code>Capacity16.IntegerExit.answer</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-four-forms"><small>four-forms</small></a><pre>∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, (∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 0 &lt; k → 41*k ≤ 12*v → Heavy16.Certificate.pencils8 ⊆ Capacity16.Weighted.fours A → 5*v ≤ 15*k + 12*((4*k-v)/3)) → (∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → (∀ s ∈ A, 4 ≤ s.card) → Capacity16.Weighted.fours A = Capacity16.Pencil7.pencils7 → ∃ i B u, Capacity16.Pencil7.Normal k v i B u ∧ (i = 0 → Capacity16.Pencil7.Branch.Triangle B)) → Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Heavy16.Certificate.Forms A → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-eight-geometry"><code>Capacity16.IntegerExit.price_eight</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-eight-geometry"><small>eight-geometry</small></a><pre>∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 0 &lt; k → 41*k ≤ 12*v → Heavy16.Certificate.pencils8 ⊆ Capacity16.Weighted.fours A → 5*v ≤ 15*k + 12*((4*k-v)/3)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-weighted-forms"><code>Capacity16.IntegerExit.of_forms</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-weighted-forms"><small>weighted-forms</small></a><pre>∀ {k v : Nat} {A : Finset (Finset Nat)} {w : Finset Nat → Nat}, Capacity16.Weighted k v A w → 3 ≤ k → 41*k ≤ 12*v → Heavy16.Certificate.Forms A → (24*k ≤ 7*v → let a := (4*k-v)/3; 5*v ≤ 15*k + 12*a ∨ 4*v ≤ 13*k + 4*a ∨ (7*v = 24*k ∧ 21 ∣ k)) ∧ ¬ (k = 19 ∧ v = 65 ∨ k = 24 ∧ v = 82 ∨ k = 40 ∧ v = 137)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-at-book"><code>Heavy16.Certificate.at_book</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-at-book"><small>rf-at-book</small></a><pre>∀ {F : Heavy16.Family} {v : Heavy16.Weight} {x : ℝ} {n : Nat}, Heavy16.Six F v x n → ∃ row e i, row ∈ Cov.PreJoin.Book.r6 ∧ Question.legal row ∧ row.length = 6 ∧ i &lt; 1225 ∧ Cov.PreJoin.Book.t6.find i = some row ∧ Cov.PreJoin.Book.r6[i]? = some row ∧ Prefix16.fixes e ∧ Prefix16.send e F = Prefix16.fam row ∧ Heavy16.Six (Prefix16.fam row) (fun S =&gt; v (S.image e.symm)) x n</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-unit-data"><code>Capacity16.Weighted.unit_data</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-unit-data"><small>rf-unit-data</small></a><pre>∀ {k N : Nat} {A : Heavy16.Family} {w : Heavy16.Mask → Nat}, Capacity16.Weighted k N A w → 0 &lt; k → (∀ S ∈ A, 0 &lt; (w S : ℝ) / k) ∧ (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then (w S : ℝ) / k else 0) ≤ 1) ∧ (∑ S ∈ A, (w S : ℝ) / k) = (N : ℝ) / k ∧ (41 ≤ 12 * (∑ S ∈ A, (w S : ℝ) / k) ↔ 41 * k ≤ 12 * N)</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-reaches-book"><code>Heavy16.Certificate.reaches_book</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-reaches-book"><small>rf-reaches-book</small></a><pre>∀ {F : Heavy16.Family} {v : Heavy16.Weight} {x : ℝ} {n : Nat}, Heavy16.Six F v x n → Heavy16.Certificate.Reaches (fun fs =&gt; fs ∈ Cov.PreJoin.Book.r6) F</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-unit-of-suffixes"><code>Heavy16.Certificate.unit_of_suffixes</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-unit-of-suffixes"><small>rf-unit-of-suffixes</small></a><pre>Heavy16.Certificate.Suffixes (fun fs =&gt; fs ∈ Cov.PreJoin.Book.r6) → ∀ {A : Heavy16.Family} {w : Heavy16.Weight}, (∀ S ∈ A, S ⊆ Finset.range 16) → (∀ S ∈ A, ∀ T ∈ A, (S ∩ T).Nonempty) → (∀ S ∈ A, 0 ≤ w S) → (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then w S else 0) ≤ 1) → 41 ≤ 12 * (∑ S ∈ A, w S) → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-weighted-of-suffixes"><code>Heavy16.Certificate.weighted_of_suffixes</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-weighted-of-suffixes"><small>rf-weighted-of-suffixes</small></a><pre>Heavy16.Certificate.Suffixes (fun fs =&gt; fs ∈ Cov.PreJoin.Book.r6) → ∀ {k N : Nat} {A : Heavy16.Family} {w : Heavy16.Mask → Nat}, Capacity16.Weighted k N A w → 0 &lt; k → 41 * k ≤ 12 * N → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-unit-forms"><code>Heavy16.Certificate.unit_forms</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-unit-forms"><small>rf-unit-forms</small></a><pre>∀ {A : Heavy16.Family} {w : Heavy16.Weight}, (∀ S ∈ A, S ⊆ Finset.range 16) → (∀ S ∈ A, ∀ T ∈ A, (S ∩ T).Nonempty) → (∀ S ∈ A, 0 ≤ w S) → (∀ i ∈ Finset.range 16, (∑ S ∈ A, if i ∈ S then w S else 0) ≤ 1) → 41 ≤ 12 * (∑ S ∈ A, w S) → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A</pre></li>
+            <li id="stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-weighted-forms"><code>Heavy16.Certificate.weighted_forms</code> <a href="#stmt-040-4ba2152461fccc2a5093fe01c7183584aacf3565-rf-weighted-forms"><small>rf-weighted-forms</small></a><pre>∀ {k N : Nat} {A : Heavy16.Family} {w : Heavy16.Mask → Nat}, Capacity16.Weighted k N A w → 0 &lt; k → 41 * k ≤ 12 * N → 7 ≤ (Heavy.Global.fours A).card → Heavy16.Certificate.Forms A</pre></li>
+          </ol>
+        </details>
+        <details>
+          <summary>Proof run and supporting records</summary>
+          <dl>
+            <dt>Rebuild</dt><dd>The Linux run rebuilt all 531 project modules from the release sources with pinned library dependencies.</dd>
+            <dt>Kernel and audits</dt><dd>Lean checked 28 principal statements and audited 20,992 declaration entries under 20,976 distinct names. Only the three standard axioms occur.</dd>
+            <dt>Revisions</dt><dd>Release <a href="https://github.com/troytsv/project-lemma/commit/4ba2152461fccc2a5093fe01c7183584aacf3565"><code>4ba2152461fc</code></a> · Proof <a href="https://github.com/troytsv/project-lemma/commit/4ba2152461fccc2a5093fe01c7183584aacf3565"><code>4ba2152461fc</code></a> · Lean v4.36.0</dd>
+          </dl>
+          <ul>
+            <li><a href="https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal/README.md">formal/README.md · 4ba2152</a></li>
+            <li><a href="https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/formal/alterations.json">formal/alterations.json · 4ba2152</a></li>
+            <li><a href="https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/verification/hosted_replay.py">verification/hosted_replay.py · 4ba2152</a></li>
+            <li><a href="https://github.com/troytsv/project-lemma/blob/4ba2152461fccc2a5093fe01c7183584aacf3565/problems/040-sixteen-block-maxima/verification/audit_exact_archive.py">verification/audit_exact_archive.py · 4ba2152</a></li>
+          </ul>
+        </details>
+      </div>
+    </details>
     <details class="paper" id="paper-039" data-tests="observed" data-reuse="no"
         data-kernel="second-selected" data-replayed="no" data-review="ai external-ai">
       <summary>
@@ -5220,7 +5326,7 @@ let cuts := ((Finset.univ : Finset (Fin 16)).powersetCard 8).filter (fun A =&gt;
   <p id="none" hidden>No papers match. Try clearing the filters.</p>
   <footer>
     <a href="index.json">Receipt index (JSON)</a>
-    <a href="history.json">All 191 releases (JSON)</a>
+    <a href="history.json">All 192 releases (JSON)</a>
     <a href="https://github.com/troytsv/project-lemma/blob/main/editions/verification/README.md">Format and checks</a>
     <a href="../#preprints">All papers</a>
   </footer>

@@ -397,6 +397,11 @@ def citation_fields(cff, tex, release):
 
 # Short, directional reading paths. A related paper need not be a proof dependency.
 READ_NEXT = {
+    "040": (
+        ("031", "Which orders already fit in fifteen blocks"),
+        ("022", "An earlier interval requiring sixteen blocks"),
+        ("018", "Where fourteen blocks stop at capacity 24"),
+    ),
     "035": (("026", "How offset six refutes the parity conjecture"),
             ("005", "Twenty-two individual interval games"),
             ("034", "How hard is the game on general numerical semigroups?")),
@@ -451,6 +456,7 @@ READ_NEXT = {
     "018": (
         ("001", "Where the fourteen-machine bound comes from"),
         ("022", "What changes with a fifteenth block"),
+        ("040", "Why the minimum jumps from fifteen to seventeen at capacity 24"),
     ),
     "019": (
         ("004", "Five-point bounds in prime cyclic groups"),
@@ -461,6 +467,7 @@ READ_NEXT = {
     "022": (
         ("018", "The transition from fourteen to fifteen blocks"),
         ("031", "Why the formula works from 27 onward and fails at 26"),
+        ("040", "The full interval requiring exactly sixteen blocks"),
     ),
     "024": (
         ("009", "Longest zebra paths on four other boards"),
@@ -489,6 +496,7 @@ READ_NEXT = {
         ("022", "The original formula and its equality cases"),
         ("002", "The exclusion on forty points"),
         ("027", "The exclusion on twenty-three points"),
+        ("040", "How many more points a sixteenth block can cover"),
     ),
     "032": (
         ("029", "A 2,839-vertex example that cannot have the 17 cells"),
