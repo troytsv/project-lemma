@@ -1,5 +1,43 @@
 # Publication record
 
+## Version 1.0.6 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.6/simple-four-design-v1.0.6.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.6/simple-four-design-v1.0.6-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.5)
+
+The table links now lead to the captions above the data. Page 3 gives the parity masks in decimal. Page 4 uses hexadecimal digits for point labels and distinguishes the counts of individual four-sets from the counts of their orbits. Page 5 identifies the check for each table and explains how the formal five-cycle proof differs from the printed proof.
+
+The [14 statements](https://github.com/troytsv/project-lemma/blob/simple-four-design-v1.0.6/problems/012-simple-four-design/Statement.lean) and the [Lean proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/012-simple-four-design/formal) are unchanged. The [earlier verification](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1) applies to those proof sources.
+
+## Version 1.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.5/simple-four-design-v1.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.5/simple-four-design-v1.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.4)
+
+Figure 1 illustrates the missing pairs and the sharp eight-vertex example. The tables identify the parity masks, starters and incidence counts. The conclusion distinguishes the error bound from the existence question. The results and Lean proofs are unchanged from v1.0.4.
+
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.4/simple-four-design-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.4/simple-four-design-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 14 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/012-simple-four-design/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.3/simple-four-design-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.3/simple-four-design-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 14 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/012-simple-four-design/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.2/simple-four-design-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/simple-four-design-v1.0.2/simple-four-design-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision debb65bd](https://github.com/troytsv/project-lemma/tree/debb65bd08e84fb951c21b0843badb8411fd8162/problems/012-simple-four-design/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 An eight-point example shows how the pair omitted by a block encodes the four-sets it contains. The introduction locates the symmetry, parity and cyclic incidence results.

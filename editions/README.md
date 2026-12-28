@@ -6,6 +6,14 @@ These records describe editorial changes and the proof evidence carried forward.
 
 ## 28 December 2026
 
+**[Paper 012 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/simple-four-design-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48892851901/attempts/1)
+
+The three table links now open above the masks and counts, including the example for mask 15.
+
+**[Paper 025 v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/seven-eight-zebra-paths-v1.0.4)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49168597082/attempts/1)
+
+Tables 1 and 2 now have separate captions. The text identifies the zero-width case and credits the earlier proof for the 8 by 15 board.
+
 [Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52189262387)
 
 **[Paper 008 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/petersen-gap-labellings-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48892851723/attempts/1)
