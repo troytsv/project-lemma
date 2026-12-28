@@ -4,6 +4,18 @@ These records describe editorial changes and the proof evidence carried forward.
 
 ## 28 December 2026
 
+**[Paper 005 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48894044131/attempts/1)
+
+The playable position is a down-set among the positive elements of the semigroup. The 22 outcomes and the winning openings are unchanged.
+
+**[Paper 011 v3.0.6](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48885948830/attempts/1)
+
+This edition states the ranges of the earlier upper bounds and explains why the lower estimate exceeds 5/48. The numerical bounds are unchanged.
+
+**[Paper 014 v1.0.6](https://github.com/troytsv/project-lemma/releases/tag/dihedral-difference-bases-242-v1.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48892851907/attempts/1)
+
+Table 1 links now lead to the component lengths in Theorem 3. The guide specifies that p tends to infinity in the asymptotic estimate. The unrestricted minimum remains 23 or 24.
+
 **[Paper 002 v2.0.6](https://github.com/troytsv/project-lemma/releases/tag/cover-40-12-2-v2.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/46665682010)
 
 Covering all pairs of 40 points with 12-element blocks takes exactly 16 blocks. Pages 3–4 explain the restriction on patterns sharing three blocks. Pages 12–13 rule out the last case with one repeated pattern of rank four.

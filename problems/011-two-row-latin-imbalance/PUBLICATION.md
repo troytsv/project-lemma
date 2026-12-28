@@ -1,5 +1,45 @@
 # Publication record
 
+## Version 3.0.6 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.6/two-row-latin-imbalance-v3.0.6.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.6/two-row-latin-imbalance-v3.0.6-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.5)
+
+This edition specifies the two ranges for the earlier upper bounds and explains the role of the rational tolerance on orders divisible by 48. Figure 1 identifies the vertical slice through the midpoint. Theorem 1, the certificate and all seventeen Lean statements are unchanged. The AI reviews by Gemini Neon and OpenAI Codex concerned v3.0.5.
+
+The PDF for v3.0.6 uses pdfLaTeX and BibTeX with `SOURCE_DATE_EPOCH=1798459200`. The Tectonic instructions at the end of the [verification guide](formal/VERIFICATION.md) describe the [original v3.0.0 PDF](https://github.com/troytsv/project-lemma/blob/two-row-latin-imbalance-v3.0.0/problems/011-two-row-latin-imbalance/paper/paper.pdf).
+
+[Lean sources at a66db2db0de9](https://github.com/troytsv/project-lemma/tree/a66db2db0de96aa5bce8022cb7e84a45a98725ce/problems/011-two-row-latin-imbalance/formal) · [Earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48885948830/attempts/1)
+
+## Version 3.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.5/two-row-latin-imbalance-v3.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.5/two-row-latin-imbalance-v3.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.4)
+
+The midpoint diagram and the two-block example follow a pair of symbols through the interpolation. The conclusion separates the finite estimate from the limiting statement. The results and Lean proofs are unchanged from v3.0.4.
+
+## Version 3.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.4/two-row-latin-imbalance-v3.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.4/two-row-latin-imbalance-v3.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 17 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/a66db2db0de96aa5bce8022cb7e84a45a98725ce/problems/011-two-row-latin-imbalance/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48885948830/attempts/1).
+
+## Previous publication record
+
+## Version 3.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.3/two-row-latin-imbalance-v3.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.3/two-row-latin-imbalance-v3.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 17 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/a66db2db0de96aa5bce8022cb7e84a45a98725ce/problems/011-two-row-latin-imbalance/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48885948830/attempts/1).
+
+## Previous publication record
+
+## Version 3.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.2/two-row-latin-imbalance-v3.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/two-row-latin-imbalance-v3.0.2/two-row-latin-imbalance-v3.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/two-row-latin-imbalance-v3.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision a66db2db](https://github.com/troytsv/project-lemma/tree/a66db2db0de96aa5bce8022cb7e84a45a98725ce/problems/011-two-row-latin-imbalance/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48885948830/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 3.0.1 · 11 December 2026
 
 A worked cell shows why the diagonal that cuts the square must be checked in addition to its corners. The certificate checks 2,401 knots and 32 cut cells. The finite theorem applies at positive orders divisible by 48. Its consequence for the real limit uses Li and Ganesh’s convergence theorem.

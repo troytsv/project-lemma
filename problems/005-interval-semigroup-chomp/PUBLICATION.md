@@ -1,5 +1,43 @@
 # Publication record
 
+## Version 1.0.6 · 28 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.6/interval-semigroup-chomp-v1.0.6.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.6/interval-semigroup-chomp-v1.0.6-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.5)
+
+Section 2 distinguishes the playable down-set of positive elements from the full down-set obtained by adjoining zero. It also explains why a surviving predecessor at or above the least omitted element has a gap as its offset. The verification note specifies the prefix check and which parameters enter the two outcome statements.
+
+The 22 outcomes, certificates and [formal proofs](https://github.com/troytsv/project-lemma/tree/2ed741f0c3d0e5253f3f61160432a6ced7072ab3/problems/005-interval-semigroup-chomp/formal) are unchanged. The 44 statements and their proof inputs retain the [original Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48894044131/attempts/1). The independent minimax replay again matched all 11,313,412 positions and 205,457,632 transitions.
+
+## Version 1.0.5 · 19 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.5/interval-semigroup-chomp-v1.0.5.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.5/interval-semigroup-chomp-v1.0.5-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.4)
+
+Two figures follow the opening at 8 and the repeated profiles at 42 and 58. The closing example connects the finite table to the separate offset-six result. The results and Lean proofs are unchanged from v1.0.4.
+
+## Version 1.0.4 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.4/interval-semigroup-chomp-v1.0.4.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.4/interval-semigroup-chomp-v1.0.4-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.3)
+
+This edition standardizes theorem and proof typography, verification notes and references. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 44 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/2ed741f0c3d0e5253f3f61160432a6ced7072ab3/problems/005-interval-semigroup-chomp/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48894044131/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.3 · 13 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.3/interval-semigroup-chomp-v1.0.3.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.3/interval-semigroup-chomp-v1.0.3-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.2)
+
+This edition shortens the closing credit and links the paper to its release. The mathematical results are unchanged. The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare the proof inputs and 44 statements with the preceding edition and rebuild the manuscript. The [verified proofs](https://github.com/troytsv/project-lemma/tree/2ed741f0c3d0e5253f3f61160432a6ced7072ab3/problems/005-interval-semigroup-chomp/formal) retain their [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48894044131/attempts/1).
+
+## Previous publication record
+
+## Version 1.0.2 · 12 December 2026
+
+[Paper](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.2/interval-semigroup-chomp-v1.0.2.pdf) · [Source archive](https://github.com/troytsv/project-lemma/releases/download/interval-semigroup-chomp-v1.0.2/interval-semigroup-chomp-v1.0.2-sources.zip) · [Previous edition](https://github.com/troytsv/project-lemma/releases/tag/interval-semigroup-chomp-v1.0.1)
+
+This edition revises the exposition and typography. The mathematical claims are unchanged. The proof inputs match [revision 2ed741f0](https://github.com/troytsv/project-lemma/tree/2ed741f0c3d0e5253f3f61160432a6ced7072ab3/problems/005-interval-semigroup-chomp/formal) from the [earlier Lean verification](https://github.com/troytsv/project-lemma/actions/runs/48894044131/attempts/1). The [edition checks](https://github.com/troytsv/project-lemma/blob/main/editions/README.md) compare sources and statements and rebuild the manuscript. They reuse the earlier Lean results.
+
+## Earlier record
+
 ## Version 1.0.1 · 11 December 2026
 
 The revised manuscript explains the \((8,4)\) row through a legal opening and Bob's winning reply. It shows how the checked window of complete position profiles makes the argument apply to every later opening. The 22 verdicts, proofs, certificates and 44 formal contracts are those of v1.0.0. [Manuscript](paper/paper.pdf) · [Exact contract inventory](formal/theorem-contracts.json)
