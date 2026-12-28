@@ -20,6 +20,20 @@ The comparison of step-four constructions now excludes the prime 17 explicitly, 
 
 The classification uses the parity of the layer size and the inner step. Failure of the multiplier test still allows other labellings.
 
+[Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52192119127)
+
+**[Paper 013 v6.0.6](https://github.com/troytsv/project-lemma/releases/tag/simple-three-design-v6.0.6)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/48894044314/attempts/1)
+
+The restriction on the disjointness graph requires a balanced derived design. The consequence for quartets depends on ruling out extensions that lose the order-seven symmetry. The existence of a design with 80 blocks remains open.
+
+**[Paper 018 v5.0.5](https://github.com/troytsv/project-lemma/releases/tag/fourteen-block-deficits-v5.0.5)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49027731840/attempts/1)
+
+The abstract separates the interval formula from the first order requiring fifteen blocks. At capacity 16 the interval contains only 53, and that order already requires fifteen.
+
+**[Paper 024 v1.0.4](https://github.com/troytsv/project-lemma/releases/tag/six-row-zebra-paths-v1.0.4)** · [Earlier proof check](https://github.com/troytsv/project-lemma/actions/runs/49147131086/attempts/1)
+
+Table 1 now labels the maximum path lengths for widths below fourteen directly above the values. The sharp threshold and all path lengths are unchanged.
+
 ## 27 December 2026
 
 [Manuscript rebuilds and comparison with the earlier proofs](https://github.com/troytsv/project-lemma/actions/runs/52183593694)
