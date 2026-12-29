@@ -1,0 +1,190 @@
+version: v0.4
+project:
+  name: The cost of balancing free columns in constrained pairwise testing
+  description: >-
+    A binary column can be absent from every constraint and still be unbalanced
+    in every shortest pairwise test suite. Given any valid suite of N ≥ 6 tests,
+    one can balance all designated free columns by adding floor((N−1)/3) rows.
+    The constrained columns keep all their original rows and gain one copy at
+    each of that many distinct indices, up to a common permutation. For every
+    N ≥ 6 a complete bipartite example with one free column has minimum size N
+    and needs exactly that many extra rows even when the balanced suite can be
+    chosen from scratch.
+  authors:
+  - Troy Valiyaparampil
+  responsible_maintainers:
+  - Troy Valiyaparampil
+  license: MIT
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05B40
+  - 05C15
+  - 68V15
+sources:
+- title: The cost of balancing free columns in constrained pairwise testing
+  authors:
+  - Troy Valiyaparampil
+  type: paper
+  relationship: formalizes
+  id: https://github.com/troytsv/project-lemma/releases/tag/free-column-balance-v1.0.0
+  location: https://troytsv.github.io/project-lemma/papers/041/
+  note: >-
+    Project Lemma 041, version 1.0.0, Theorem 1. The targets are the row
+    transformation and both minima in its concrete sharp family.
+- title: "Optimal combinatorial testing with constraints: The balancing act"
+  authors:
+  - Thiago Serra
+  - Changkun Guan
+  - Hunter Gehman
+  - Sumit Dhar
+  - Mikey Ferguson
+  - John Hooker
+  - Marcel Schoppers
+  type: paper
+  relationship: background
+  id: https://arxiv.org/abs/2607.17083v1
+  note: >-
+    Definition 1 and Conjecture 1 motivate the question. The six-row example
+    answers the conjecture negatively. The balanced lower bound allows either
+    orientation at odd length, independently of a solver.
+- title: On the set of divisors of a number
+  authors:
+  - N. G. de Bruijn
+  - C. van Ebbenhorst Tengbergen
+  - D. Kruyswijk
+  type: paper
+  relationship: adapts
+  id: https://research.tue.nl/en/publications/on-the-set-of-divisors-of-a-number/
+  note: >-
+    FBChains uses the classical symmetric-chain induction to enlarge sets in
+    the lattice of subsets.
+- title: On representatives of subsets
+  authors:
+  - P. Hall
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1112/jlms/s1-10.37.26
+  note: FBHall applies Hall's theorem from Mathlib after a two-step count of upper shadows.
+- title: Structures and lower bounds for binary covering arrays
+  authors:
+  - Soohak Choi
+  - Hyun Kwang Kim
+  - Dong Yeol Oh
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1016/j.disc.2012.06.013
+  note: >-
+    Lemma 3.1 uses matching to enlarge supports in unconstrained arrays.
+    The present construction protects the zeros paired with constrained levels.
+- title: Covering arrays avoiding forbidden edges
+  authors:
+  - Peter Danziger
+  - Eric Mendelsohn
+  - Lucia Moura
+  - Brett Stevens
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1016/j.tcs.2009.07.057
+  note: Covering arrays with forbidden edges and their relation to clique covers.
+- title: "Contentment in graph theory: Covering graphs with cliques"
+  authors:
+  - James Orlin
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1016/1385-7258(77)90055-5
+  note: Background on the clique cover problem for line graphs.
+- title: On the number of distinct minimal clique partitions and clique covers of a line graph
+  authors:
+  - Sean McGuinness
+  - Rolf Rees
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1016/0012-365X(90)90220-C
+  note: The family uses line graphs and an additional free bit.
+- title: Non-uniform covering array with symmetric forbidden edge constraints
+  authors:
+  - Brett Stevens
+  type: paper
+  relationship: background
+  id: https://arxiv.org/abs/1901.02479v1
+  note: The nonuniform columns in this earlier example are constrained ternary columns.
+- title: Hardness results for covering arrays avoiding forbidden edges and error-locating arrays
+  authors:
+  - Elizabeth Maltais
+  - Lucia Moura
+  type: paper
+  relationship: background
+  id: https://doi.org/10.1016/j.tcs.2011.07.010
+  note: Complexity of the binary setting.
+related_formalizations:
+- id: https://github.com/troytsv/project-lemma/tree/75b4972aa387a35bc00a2bac10d8dbfeba9a27b6/problems/041-free-column-balance/formal
+  relationship: adapts
+  note: >-
+    All 24 proof modules from the tagged release. The conversion adds module
+    headers and public visibility, prefixes project imports and leaves the
+    declaration bodies intact.
+status:
+  scope: >-
+    The two matrix claims in Theorem 1, including distinct original indices,
+    the common first one and the two universal lower bounds.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Research, proof, Lean 4.36.0 and Mathlib, checks, writing and comparison
+  - method: agent
+    framework: Gemini Neon
+    tool_setup: Mathematics and presentation review of an earlier manuscript
+  - method: agent
+    framework: OpenAI Codex (GPT-6.3 Astra)
+    tool_setup: Earlier manuscript review and separate checks of the comparison's scope and source layout
+  notes: >-
+    Troy Valiyaparampil directed the research and set the verification standards.
+    An OpenAI Codex team proposed the example and family, proved the sharp bound,
+    formalized it, ran the release checks and wrote the paper. Gemini Neon and a
+    separate GPT-6.3 Astra reader reviewed an earlier draft. OpenAI Codex prepared
+    this comparison.
+fidelity:
+  divergences: >-
+    The upper statement uses Type for both column sets and assumes finiteness
+    only for the designated free columns. The right-hand predicate can express
+    arbitrary joint constraints. The lower statement fixes the actual edge
+    columns and one designated free bit. The separate reducedness and uniqueness
+    of freedom claims in TestGraph.Bip.sharp are outside the two comparison
+    targets.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex (GPT-6.3 Astra)
+  notes: >-
+    Separate Codex readers checked the statement scope and the proposed source
+    layout against the release.
+    The Challenge has two deliberate proof placeholders. The proof status and
+    axiom list describe the source proofs. No human mathematical or journal
+    review is claimed.
+alignment:
+  namespace: Lemma041Comparator
+  statements:
+  - source: >-
+      Theorem 1, upper bound. From every valid N-row input for N ≥ 6, preserve
+      the constrained tuples with floor((N−1)/3) distinct-index copies and
+      balance all designated free columns with a common first one and the
+      lower half-count of ones.
+    lean: Lemma041Comparator.full_matrix
+    module: Lemma041Comparator.Solution
+    status: proved
+  - source: >-
+      Theorem 1, attaining family. For every N ≥ 6 the explicit instance has
+      a valid N-row suite with a transformed witness. Every valid suite needs
+      at least N rows, or at least N + floor((N−1)/3) if balanced.
+    lean: Lemma041Comparator.sharp_cost
+    module: Lemma041Comparator.Solution
+    status: proved
