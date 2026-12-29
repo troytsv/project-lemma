@@ -403,6 +403,7 @@ READ_NEXT = {
         ("022", "An earlier interval requiring sixteen blocks"),
         ("018", "Where fourteen blocks stop at capacity 24"),
     ),
+    "023": (("035", "Which openings force a win in interval Chomp?"),),
     "035": (("026", "How offset six refutes the parity conjecture"),
             ("005", "Twenty-two individual interval games"),
             ("034", "How hard is the game on general numerical semigroups?")),

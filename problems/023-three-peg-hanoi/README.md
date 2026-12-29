@@ -2,7 +2,7 @@
 
 **Problem 023 · Version 1.0.0 · 29 December 2026**
 
-[Planned article page](https://troytsv.github.io/project-lemma/papers/023/) · [Five-page paper](paper/paper.pdf) · [Theorem statements](Statement.lean) · [Proof map and checks](VERIFICATION.md) · [Source and priority](PRIORITY.md) · [Edition record](PUBLICATION.md)
+[Article](https://troytsv.github.io/project-lemma/papers/023/) · [Five-page paper](paper/paper.pdf) · [Theorem statements](Statement.lean) · [Proof map and checks](VERIFICATION.md) · [Source and priority](PRIORITY.md) · [Edition record](PUBLICATION.md)
 
 ## What can the second player force?
 
