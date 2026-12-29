@@ -1,0 +1,24 @@
+{
+  "probes": {
+    "consecutive ban": "example : Force true true (opening 2) := changed_two",
+    "premature tower": "example : stop (view (opening 2)) = true := by decide +kernel",
+    "same pegs": "example : Arrived (arrival 0 0 1) := Sample.reachable 0 1 2 (by decide) (by decide) (by decide)",
+    "first wins with two disks": "example : Game.wins 2 true := Game.two",
+    "draw from four": "example (n : Nat) (p : 0 < n) : Game.draw n ↔ 4 ≤ n := (Game.classification n p).2.2",
+    "revisit the starting board": "example : (0,0) ∈ actions true (view Contract.after_open) := by decide +kernel",
+    "drop a priority tie": "example : (1,2) ∉ actions true (view Contract.tied) := by decide +kernel",
+    "empty chosen move": "def damaged : Table := ⟨440,fun i =>\n  if i = 1 then { Cert.entry i with next := [] } else Cert.entry i⟩\nexample : damaged.test 1 = true := by decide +kernel",
+    "skip one opponent reply": "def damaged : Table := ⟨440,fun i =>\n  if i = 0 then { Cert.entry i with next := (Cert.entry i).next.take 1 } else Cert.entry i⟩\nexample : damaged.test 0 = true := by decide +kernel",
+    "erase on every switch": "example : (step Contract.after_open ((1 : Fin 2),2)).before.isEmpty = true := by decide +kernel",
+    "lose changed reversal": "open EC5.SwitchTest\ndef firstMove := switchStep (opening 5) (0,1)\ndef secondMove := switchStep firstMove (1,2)\ndef thirdMove := switchStep secondMove (0,2)\ndef fourthMove := switchStep thirdMove (0,1)\nexample : (1,0) ∉ actions true (view secondMove) := by decide +kernel",
+    "drop other compulsory move": "open EC5.SwitchTest\ndef firstMove := switchStep (opening 5) (0,1)\ndef secondMove := switchStep firstMove (1,2)\ndef thirdMove := switchStep secondMove (0,2)\ndef fourthMove := switchStep thirdMove (0,1)\nexample : (0,2) ∉ actions true (view secondMove) := by decide +kernel",
+    "suppress optional disk three": "open EC5.SwitchTest\ndef firstMove := switchStep (opening 5) (0,1)\ndef secondMove := switchStep firstMove (1,2)\ndef thirdMove := switchStep secondMove (0,2)\ndef fourthMove := switchStep thirdMove (0,1)\nexample : (2,1) ∉ actions true (view thirdMove) := by decide +kernel",
+    "select optional disk three": "open EC5.SwitchTest\ndef firstMove := switchStep (opening 5) (0,1)\ndef secondMove := switchStep firstMove (1,2)\ndef thirdMove := switchStep secondMove (0,2)\ndef fourthMove := switchStep thirdMove (0,1)\nexample : prescribed 3 thirdMove (2,1) = true := by decide +kernel",
+    "permit same-run reversal": "open EC5.SwitchTest\ndef firstMove := switchStep (opening 5) (0,1)\ndef secondMove := switchStep firstMove (1,2)\ndef thirdMove := switchStep secondMove (0,2)\ndef fourthMove := switchStep thirdMove (0,1)\nexample : (0,2) ∈ actions true (view fourthMove) := by decide +kernel",
+    "move threshold to four": "example : ∀ n, 4 ≤ n → Game.draw n ∧ SwitchTest.wonBySix n := SwitchTest.all_sizes",
+    "three turns at two disks": "example : SwitchTest.check 3 false (opening 2) = true := by decide +kernel",
+    "five turns at three disks": "example : SwitchTest.check 5 false (opening 3) = true := by decide +kernel",
+    "no four-turn delay": "example : HistorySpec.testDelay 4 true (opening 3) = false := by decide +kernel",
+    "extend four to three disks": "example : HistorySpec.bySecond 3 4 := (HistorySpec.fastest (n:=3) (by decide) 6).mpr (by decide)"
+  }
+}

@@ -1,0 +1,408 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{023}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{booktabs}
+\title{Two-player Tower of Hanoi with\\compulsory moves on three pegs}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{29 December 2026}
+\hypersetup{pdftitle={Two-player Tower of Hanoi with compulsory moves on three pegs},
+ pdfauthor={Troy Valiyaparampil},pdfsubject={Normal play and run history on three pegs},
+ pdfkeywords={Tower of Hanoi, EC5, compulsory moves, normal play, draws, Lean}}
+\setlength{\emergencystretch}{1.4em}
+\newcommand{\ec}{EC5}
+\newcommand{\tabcap}[2]{%
+  \refstepcounter{table}\label{#1}\par\noindent
+  {\small\textbf{Table \thetable.} #2\par}\smallskip}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a two-player Tower of Hanoi game, a disk may move several times in
+succession without repeating a board during that run. A legal move onto
+the next larger disk takes priority. We answer the three-peg normal-play
+question of Chappelon, Larsson and Matsuura under EC5, where completing
+the tower on any peg after the smallest disk has moved wins. If each run
+counts the board just before it starts, the first player wins with one
+disk, the second wins with two through four, and play is drawn with five
+or more. Six positions suffice to transfer the draw from five disks to
+every larger tower. If only the opening run counts its preceding board,
+the second player wins for every size from two onward. The shortest
+guarantee is four moves with two disks and six moves with three or more.
+We prove both results in Lean.
+\end{abstract}
+\PLsubjects{Tower of Hanoi, EC5, compulsory moves, normal play, draws, Lean}{91A46}
+
+\section{The question and the rules}
+
+Number the disks from 1 to $n$ in increasing size, with $n\geq 1$.
+They start on peg 1, smallest on top. Players alternate, moving one exposed disk to an
+empty peg or onto a larger disk. There are three pegs. We study the
+combined variant at the end of \href{https://arxiv.org/pdf/1503.03345v3#page=14}{\S7.2}
+of Chappelon, Larsson and Matsuura~\cite{CLM}.
+
+\paragraph{Runs.} A run is a maximal sequence of consecutive moves of one
+disk, across both players' turns. A board records only where the disks
+are. No board may occur twice in a run. Count the board
+immediately before the first move and each board thereafter. When the
+disk changes, discard the old history and count the board immediately
+before the switch as the first board of the new run.
+
+\paragraph{Priority and ending.} Among moves that pass these tests, if
+any place disk $i$ on disk $i+1$, choose one of those moves. All ties
+are allowed. In normal play under \ec\ the player who completes a
+tower on any peg after disk 1 has moved wins. Only disk 1 can open,
+so a tower is terminal exactly when reached after a move. A winning
+strategy must succeed against every reply. Infinite play is a draw.
+
+\begin{theorem}\label{main}
+With three pegs and these rules, the first player can force a win
+exactly for $n=1$ and the second exactly for $2\leq n\leq4$.
+For $n\geq5$ each player can prevent a loss, and their two strategies
+admit a common infinite play.
+\end{theorem}
+
+Five disks suffice because play cannot end while the large disks are
+apart, and there are only six ways back into the five-disk calculation.
+
+\paragraph{Related work.} The v3 preprint~\cite{CLM} reports second-player
+wins at two and three disks and asks for the general outcome. Its example
+counts the opening board but leaves later switches implicit.
+Theorem~\ref{change} tests that distinction. Chappelon's first-player
+win under \ec\ in~\cite[Cor.~7.2.3]{HDR} concerns the rule on p.~140
+forbidding immediate reuse of a disk.
+
+\newpage
+\section{What a switch can change}
+
+Write a board as a word of peg numbers, smallest disk first. Write
+$12$ for a move between pegs 1 and 2. The exposed disks determine
+the direction. Reflection interchanges pegs 2 and 3.
+
+With one disk the first move wins. With two, open with $12$. Returning
+onto disk 2 would repeat the opening board. Choose $23$ instead.
+Disk 1 has visited all three pegs, so disk 2 must move by $12$.
+Disk 1 lands on it by $23$. This four-move win for the second player
+works under both conventions.
+
+\paragraph{A choice on turn five.} In the \href{https://arxiv.org/pdf/1503.03345v3#page=15}{v3
+example, p.~15}, the first four moves give
+\[
+ 111 \xrightarrow{12} 211 \xrightarrow{23} 311
+     \xrightarrow{12} 321 \xrightarrow{23} 221 .
+\]
+The third move is forced because disk 1 has exhausted its run.
+At $221$, however, disk 1 has
+visited only pegs 3 and 2 in its new run. It may move to peg 1.
+Disk 3 may also move to peg 3. Neither move has priority.
+Table~\ref{tab:choice} completes the second player's strategy under
+Theorem~\ref{main}.
+
+\begin{center}
+\tabcap{tab:choice}{Three disks. Each continuation starts with the indicated fifth move.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Fifth move & Continuation & Final board\\
+\midrule
+Disk 3 to peg 3 & $13\quad12\quad23\quad13$ & $333$\\
+Disk 1 to peg 1 & $12\quad23\quad13\quad23\quad13\quad12$ & $111$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Before turn seven the boards are $123$ and $131$, respectively. In
+$123$ disk 1 cannot return to peg 2, so disk 2 must land on disk 3.
+The first line corrects the final move in v3 (p.~15).
+From $133$ the last move must be $13$. The printed $12$ would fail
+both priority and completion. In $131$ disk 1 must land on disk 2.
+Only this line reaches turn nine, at $231$, where disk 1 has again
+exhausted its run, forcing $13$.
+
+\begin{theorem}\label{change}
+Keep the opening run unchanged. On a change of disks, start the new
+history with the board \emph{after} the switch. With all other rules as
+in Theorem~\ref{main}, one disk still gives an immediate first-player win.
+For $n\geq2$ and an integer $d\geq0$, the second player can force a win within $d$ moves in total
+if and only if $d\geq4$ for $n=2$, or $d\geq6$ for $n\geq3$.
+\end{theorem}
+\begin{proof}
+By reflection, take the opening move to be $12$. With two disks neither
+reply wins at once, so four moves are necessary. For $n\geq3$, reply
+$13$, moving disk 2. It may now reverse onto disk 3, or disk 1 may
+land on disk 2. These are exactly the compulsory choices. Under
+Theorem~\ref{main} only the second is legal, since reversing disk 2
+repeats a board. Play the corresponding line
+\[
+  12\quad13\quad13\quad12
+  \qquad\text{or}\qquad
+  12\quad13\quad23\quad23\quad13\quad12 .
+\]
+In the longer line disk 3 could move on turn four. Instead reverse
+disk 1 to peg 2, using the switch on turn three. Returning it to peg 3
+would now repeat a board in the same run. Disk 2 must land on disk 3,
+then disk 1 completes the tower.
+
+To delay, open with $12$. Answer the only replies $23$ and $13$ by
+$12$ and $23$, respectively, giving $321\ldots$ or $331\ldots$
+with all further disks on peg 1. The first board uses all three pegs.
+On the second, moving disk 1 leaves disks 2 and 3 apart.
+Disk 2 is covered and disk 3 cannot land on disk 1. Thus the
+second player's next chance is turn six.
+\end{proof}
+
+\newpage
+\section{The calculation through five disks}
+
+Return to Theorem~\ref{main}. Store the peg word, the last disk moved
+and its set of visited pegs in the current run, including its present
+peg. The opening has no last disk. All other disks stay still during a
+run, so repeating a board is equivalent to revisiting a peg.
+
+\begin{lemma}[All $n\geq1$]\label{live}
+Every unfinished position reachable from the opening has a legal move.
+\end{lemma}
+\begin{proof}
+At the opening or after a move of any other disk, disk 1 can start a run.
+After a move of disk 1, at least one of the other two pegs is occupied
+or play has ended. Between those pegs move the smaller exposed disk
+or move to the empty peg. A switch passes the repetition test under
+either convention, so priority still leaves a choice.
+\end{proof}
+
+\paragraph{Reproducing the calculation.}
+Visit each reachable position once, starting at the opening. Terminal
+towers have no successors. Elsewhere try each peg pair, skipping two
+empty pegs and any continuation to a visited peg. Keep all priority moves
+if any exist. Otherwise keep all surviving moves. For each edge add
+the destination to the set on a continuation, or use the two endpoints
+on a switch or opening.
+
+Mark terminal towers $L$ at stage zero. In each round mark an
+unmarked position $W$ if some successor is $L$, and $L$ if every
+successor is $W$. Read only marks from earlier rounds. Stop when
+nothing changes. By Lemma~\ref{live} only terminal towers lack moves.
+By induction the mark in round $r$ gives a win within $r$ moves
+for the player to move at $W$ and for the opponent at $L$.
+The computer-assisted results appear in Table~\ref{tab:game}.
+
+\begin{center}
+\tabcap{tab:game}{Reachable positions and moves. The last row gives the opening mark and round.}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Disks & 1 & 2 & 3 & 4 & 5\\
+\midrule
+Positions & 3 & 9 & 59 & 215 & 689\\
+Moves & 2 & 10 & 76 & 298 & 970\\
+Opening & $W_1$ & $L_4$ & $L_{10}$ & $L_{20}$ & unmarked\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{base}
+Both players can avoid losing from the five-disk opening and from
+each of six positions. For distinct pegs $a,b,c$, disks 1 through 4
+are on $a$, and disk 5 has just started a run by moving from $c$ to $b$.
+\end{lemma}
+\begin{proof}
+The opening and all six arrivals are unmarked. Fix a player to protect.
+A flag records whose turn it is. List the protected flag at each
+position except those marked $L$, and the opponent flag except at
+$W$. Flip the flag after each move.
+At the fixed point there is at least one listed successor on a protected
+turn (otherwise all are $W$), and all successors on an opposing turn
+are listed (none is $L$). A terminal tower has only the opponent flag,
+so the protected player cannot lose by staying on the list.
+Following both strategies preserves both flags and hence play continues forever.
+\end{proof}
+
+\paragraph{Compressing the certificate.}
+Try deleting each surviving pair in one pass, marked positions first.
+Within each group sort in ascending lexicographic order by word,
+last disk (0 initially), visited mask (peg weights 1, 2, 4) and flag
+(opponent first).
+After each deletion repeatedly remove pairs failing the tests above.
+Undo that trial if the opening or any arrival loses either flag.
+
+This leaves 440 pairs on 317 positions, with 239 choices and 201
+opposing turns including terminal cases. Sort again without grouping
+by mark. On protected turns choose the first listed successor.
+
+\newpage
+\section{Why five disks suffice}
+
+For $n>5$, call a board \emph{aligned} when disks 5 through $n$ are
+all on one peg. On an aligned board retain just the smallest five
+disks. A move by a larger disk cannot have just created such a board,
+since that disk would have landed above disk 5. Keep the current run
+and its visited pegs. If the run is underway, no larger disk has moved
+during it, so projection preserves the repetition test.
+
+\paragraph{While aligned.} Disks 6 through $n$ are covered by disk 5.
+Removing them changes no exposed disk or empty peg. In particular,
+disk 5 cannot land on disk 6 while aligned, since disk 6 is underneath
+it. The projection therefore preserves legal moves, including every
+priority choice. A tower is complete exactly when its projection is.
+A move of disks 1 through 4 preserves alignment and gives precisely
+the corresponding five-disk successor. A move of disk 5 breaks
+alignment.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\refstepcounter{figure}\label{fig:return}
+\begin{picture}(436,118)
+\put(0,103){\makebox(184,14){\small\textbf{Before the return}}}
+\put(252,103){\makebox(184,14){\small\textbf{After the return}}}
+\multiput(0,0)(252,0){2}{
+  \put(0,27){\rule{184pt}{1.1pt}}
+  \put(30,85){\rule{.7pt}{8pt}}
+  \put(5,8){\makebox(50,14){$a$}}
+  \put(67,8){\makebox(50,14){$b$}}
+  \put(129,8){\makebox(50,14){$c$}}
+  \put(8,29){\framebox(44,14){\small 4}}
+  \put(12,43){\framebox(36,14){\small 3}}
+  \put(16,57){\framebox(28,14){\small 2}}
+  \put(20,71){\framebox(20,14){\small 1}}
+  \put(62,29){\framebox(60,29){\small $6,\ldots,n$}}
+}
+\put(92,58){\rule{.7pt}{35pt}}
+\put(154,43){\rule{.7pt}{50pt}}
+\put(344,72){\rule{.7pt}{21pt}}
+\put(406,28){\rule{.7pt}{65pt}}
+\put(128,29){\framebox(52,14){\small\bfseries 5}}
+\put(318,58){\framebox(52,14){\small\bfseries 5}}
+\put(185,64){\makebox(66,14){\small disk 5}}
+\put(185,44){\makebox(66,16){$\displaystyle c\longrightarrow b$}}
+\end{picture}
+\parbox{.95\linewidth}{\small\textbf{Figure \thefigure.} Before the return, peg $a$ holds disks 1 through 4,
+$b$ holds the larger stack with disk 6 on top and $c$ holds disk 5
+alone. Move disk 5 from $c$ to $b$. Erasing disks 6 through $n$ on
+the right leaves the five-disk arrival $aaaab$ with visited pegs $c,b$.}
+\end{center}
+
+\paragraph{Returning.} Call an unaligned board \emph{separated}. It cannot be a tower. The move
+restoring alignment must move disk 5. Immediately beforehand,
+disks 6 through $n$ must already be together on $b$, with disk 6
+exposed. Disk 5 must be exposed on $c$. Hence all four smaller disks
+are on the third peg $a$, as in Figure~\ref{fig:return}.
+
+The return must start a new run. If disk 5 had already moved in this
+run, the four smaller disks would have stayed on $a$ throughout.
+Only $b$ and $c$ would have been available to disk 5, so the return
+would repeat a board. Consequently the return projects to one of the
+six positions of Lemma~\ref{base}. The priority of placing disk 5 on
+disk 6 does not affect that conclusion.
+
+\paragraph{Completion of Theorem~\ref{main}.}
+Use the certificate of Lemma~\ref{base} whenever aligned. The opening
+is protected for both roles. If a move preserves alignment, the chosen
+move on a protected turn and every move on an opposing turn lead to
+listed successors. When separated, use any legal move, which exists by Lemma~\ref{live}.
+No play can finish while separated, and every return restores a
+protected position for either role. Thus each side can avoid losing.
+Together the strategies preserve both flags on aligned boards,
+including at every return. A terminal tower lacks the protected flag,
+so play is infinite. Table~\ref{tab:game} and Lemma~\ref{base} cover $n\leq5$.
+\hfill\(\square\)
+
+\paragraph{Concluding remarks.}
+For five or more disks, counting one more board at each switch
+changes a second-player win into a draw. The return argument
+depends on having a unique third peg for the smaller disks, so it
+does not settle the game on more pegs.
+\newpage
+\section*{Verification}
+
+\paragraph{One pair of rows.} Take $(a,b,c)=(1,2,3)$ in Figure~\ref{fig:return}.
+In the five-disk arrival $11112$, disk 5 cannot reverse to peg 3 and
+disk 1 can go to either peg 2 or peg 3. Neither destination has
+disk 2 on top. The two possible successors are $21112$ and $31112$,
+each starting a new run of disk 1. Table~\ref{tab:rows} shows how the two flags govern play.
+
+\begin{center}
+\tabcap{tab:rows}{Two certificate entries. Row indices in \texttt{formal/Region.lean} start at zero.}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+Row & Turn at $11112$ & $21112$ & $31112$\\
+\midrule
+7 & Opponent & Check row 151 & Check row 296\\
+8 & Protected player & Choose row 150 & Unneeded\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The same successor $21112$ appears as row 151 after row 7 and
+row 150 after row 8. The flags differ because the turn changes
+while the protected player stays the same. Row 7 must cover either
+move by the opponent. In row 8 one choice suffices.
+
+\paragraph{Proof and checks.}
+Strategies in Lean may use the entire history. The theorem
+\texttt{EC5.manuscript} covers the classification, switch rule and
+Lemma~\ref{live} under the first convention. A forced win excludes
+every compatible infinite play. A draw requires two protecting
+strategies and a common infinite play.
+
+For Theorem~\ref{change}, \texttt{EC5.HistorySpec.fastest} checks
+both directions for every deadline and every $n\geq2$. The policy
+must cover all first-player choices. Every compatible prefix must
+end in a second-player win by the deadline or admit a legal
+continuation with time to play it.
+
+In the source archive open \texttt{problems/023-three-peg-hanoi/}.
+See \texttt{VERIFICATION.md} and \texttt{Statement.lean}.
+Run \texttt{formal/verify.py} with Lean 4.36.0 to check 27 modules
+and 27 exact statements. The audit permits only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+The program \texttt{checks/test\_physical.py} compares stacks with
+peg words on all 975 positions in Table~\ref{tab:game}, regenerates
+the certificate and tests the second convention.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/three-peg-hanoi-v1.0.0}
+\par\smallskip\noindent{\small\ttfamily\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Source scope.} We refer to arXiv:1503.03345v3 (30 August
+2017), including the example corrected on p.~2 here. We could not
+compare the full journal text and make no claim of historical priority.
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, formalized them in Lean, wrote
+and ran the checks and drafted the paper. Gemini Neon reviewed the mathematics
+and presentation of an earlier version.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
