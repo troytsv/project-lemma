@@ -202,6 +202,7 @@ HEXAGON_WORKS = {
     "037": "2612.09597",
     "038": "2612.09683",
     "039": "2612.10015",
+    "040": "2612.10649",
 }
 for number, identifier in HEXAGON_WORKS.items():
     RELATED_RECORDS.setdefault(number, []).append({
