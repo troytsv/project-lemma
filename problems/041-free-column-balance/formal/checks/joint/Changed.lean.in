@@ -1,0 +1,330 @@
+import Lean
+import Paper041
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {F : Type u} {J : Type v} [Finite F] {n : ℕ} {P : (J → Bool) → Prop} {A : FreeBalance.Binary.Table n F J}, 6 ≤ n → FreeBalance.Binary.Valid P A → ∃ D : FreeBalance.Binary.Table (n + (n - 1) / 4) F J, FreeBalance.Binary.Valid P D ∧ FreeBalance.Binary.Retains A D ∧ FreeBalance.Binary.Standard D ∧ FreeBalance.Binary.Balanced D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.full_matrix ``Shape0 false
+  IO.println "REJECT full-matrix FreeBalance.Binary.full_matrix"
+
+def Shape1 : Prop := (
+  ∀ {I : Type u} {n : ℕ} (A : Fin n → I → Bool) (i : I), (∃ j, i ≠ j ∧ ∀ a b, ∃ r, A r i = a ∧ A r j = b) → ∀ a : Bool, 3 ≤ (Finset.univ.filter fun r => A r i = a).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.two_each ``Shape1 false
+  IO.println "REJECT two-each FreeBalance.Binary.two_each"
+
+def Shape2 : Prop := (
+  ∀ {F : Type u} {J : Type v} {n : ℕ} (A : FreeBalance.Binary.Table n F J), n ≤ 6 → (∀ i : F, ∃ j : F ⊕ J, Sum.inl i ≠ j ∧ ∀ a b, ∃ r, A r (.inl i) = a ∧ A r j = b) → FreeBalance.Binary.Balanced A
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.small_balanced ``Shape2 false
+  IO.println "REJECT small-balanced FreeBalance.Binary.small_balanced"
+
+def Shape3 : Prop := (
+  ∀ {V : Type u} {E : Type v} {n : ℕ} (P : E → Finset V) (A : Fin n → TestGraph.Row E), FreeBalance.Binary.Valid (FreeBalance.Binary.condition P) (FreeBalance.Binary.encode A) → TestGraph.Valid P A
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.encoded ``Shape3 false
+  IO.println "REJECT encoded FreeBalance.Binary.encoded"
+
+def Shape4 : Prop := (
+  ∀ {V : Type u} {E : Type v} {n : ℕ} (P : E → Finset V) (X : FreeBalance.Binary.Table n Unit E), FreeBalance.Binary.Valid (FreeBalance.Binary.condition P) X → TestGraph.Valid P (FreeBalance.Binary.decode X)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.decoded ``Shape4 false
+  IO.println "REJECT decoded FreeBalance.Binary.decoded"
+
+def Shape5 : Prop := (
+  ∀ {E : Type u} {n : ℕ} (X : FreeBalance.Binary.Table n Unit E), FreeBalance.Binary.Balanced X → TestGraph.Balanced (FreeBalance.Binary.decode X)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.decoded_balance ``Shape5 false
+  IO.println "REJECT decoded-balance FreeBalance.Binary.decoded_balance"
+
+def Shape6 : Prop := (
+  ∀ N : ℕ, 6 ≤ N → (∃ A : FreeBalance.Binary.Table N Unit (FreeBalance.Binary.Labels N), FreeBalance.Binary.Valid (FreeBalance.Binary.condition (TestGraph.Bip.family N)) A ∧ ∃ D : FreeBalance.Binary.Table (N + (N - 1) / 3) Unit (FreeBalance.Binary.Labels N), FreeBalance.Binary.Valid (FreeBalance.Binary.condition (TestGraph.Bip.family N)) D ∧ FreeBalance.Binary.Retains A D ∧ FreeBalance.Binary.Standard D ∧ FreeBalance.Binary.Balanced D) ∧ ∀ m, ∀ X : FreeBalance.Binary.Table m Unit (FreeBalance.Binary.Labels N), FreeBalance.Binary.Valid (FreeBalance.Binary.condition (TestGraph.Bip.family N)) X → N < m ∧ (FreeBalance.Binary.Balanced X → N + (N - 1) / 3 ≤ m)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.sharp_cost ``Shape6 false
+  IO.println "REJECT sharp-cost FreeBalance.Binary.sharp_cost"
+
+def Shape7 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {γ : Type w} [DecidableEq α] [Finite ι] {s : Finset α} {A : ι → Finset α} {C : γ → Finset α}, 6 ≤ s.card → FreeBalance.Covered s A C → ∃ d ⊆ s, d.card = (s.card - 2) / 3 ∧ ∃ B : ι → Finset (α ⊕ α), FreeBalance.Covered (s.disjSum d) B (FreeBalance.repeatRows d C) ∧ FreeBalance.Canonical (s.disjSum d) B
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.upgrade ``Shape7 false
+  IO.println "REJECT upgrade FreeBalance.upgrade"
+
+def Shape8 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (s : Finset α) (A : ι → Finset α) (k : ℕ), (∀ i, A i ⊆ s) → (∀ i j, A i ⊆ A j → i = j) → (∀ i, (A i).card ≤ k) → (∀ i, (A i).card + k ≤ s.card) → ∃ B : ι → Finset α, Function.Injective B ∧ ∀ i, A i ⊆ B i ∧ B i ⊆ s ∧ (B i).card = k + 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.level ``Shape8 false
+  IO.println "REJECT level FreeBalance.level"
+
+def Shape9 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (Y : Finset α) (S : Finset ι) (x : ι → Finset α) (U : Finset (Finset α)) (t : ℕ), (∀ i ∈ S, x i ⊆ Y ∧ (x i).card = t) → Set.InjOn x (S : Set ι) → (∀ y ∈ U, y.card = t + 1) → (∀ i ∈ S, ∀ y : Finset α, y ⊆ Y → y.card = t + 1 → x i ⊆ y → y ∈ U) → S.card * (Y.card - t) < U.card * (t + 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.growth ``Shape9 false
+  IO.println "REJECT growth FreeBalance.growth"
+
+def Shape10 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [Finite ι] (s : Finset α) (p : α), p ∈ s → ∀ t : ℕ, 3 * t + 1 ≤ s.card → 0 < t → ∀ A : ι → Finset α, Function.Injective A → (∀ i, A i ⊆ s ∧ (A i).card = t) → ∃ F : ι → Finset α, Function.Injective F ∧ ∀ i, F i ⊆ s.erase p ∧ (F i).card = t + 1 ∧ A i ⊆ insert p (F i)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.nextLevel ``Shape10 false
+  IO.println "REJECT next-level FreeBalance.nextLevel"
+
+def Shape11 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [Finite ι] (s : Finset α) (p : α), p ∈ s → ∀ q t : ℕ, 3 * t + 2 ≤ s.card → 0 < t → t + 1 ≤ q → t + q < s.card → ∀ A : ι → Finset α, (∀ i, A i ⊆ s) → (∀ i j, A i ⊆ A j → i = j) → (∀ i, (A i).card ≤ t) → ∃ B : ι → Finset α, Function.Injective B ∧ ∀ i, B i ⊆ s ∧ (B i).card = q ∧ A i ⊆ B i ∧ p ∈ B i
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.extendSmall ``Shape11 false
+  IO.println "REJECT extend-small FreeBalance.extendSmall"
+
+def Shape12 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {γ : Type w} [DecidableEq α] {s : Finset α} {A : ι → Finset α} {C : γ → Finset α}, FreeBalance.Covered s A C → ∀ r t : ℕ, r ≤ s.card → t ≤ r → ∃ d ⊆ s, d.card < r ∧ ∀ i X, FreeBalance.Side s (A i) X → X.card ≤ t → ∀ j, FreeBalance.Meet d (C j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.reserve ``Shape12 false
+  IO.println "REJECT reserve FreeBalance.reserve"
+
+def Shape13 : Prop := (
+  ∀ {α : Type u} [DecidableEq α] {s X : Finset α}, X ⊆ s → ∀ {p : α}, p ∈ s → ∀ {q : ℕ}, s.card ≤ 2 * q → ∃ Y, FreeBalance.Side s X Y ∧ Y.card < q ∧ (p ∉ Y → Y.card + q < s.card)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.orient ``Shape13 false
+  IO.println "REJECT orient FreeBalance.orient"
+
+def Shape14 : Prop := (
+  ∀ {α : Type u} [DecidableEq α] {s d X : Finset α} {p : α}, p ∈ d → ∀ {q : ℕ}, s.card ≤ 2 * q → X.card ≤ q → (p ∉ X → X.card + q < s.card) → q ≤ X.card + d.card → ∃ T ⊆ d, (insert p X).card + T.card = q ∧ (p ∉ X → p ∈ T)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.fill ``Shape14 false
+  IO.println "REJECT fill FreeBalance.fill"
+
+def Shape15 : Prop := (
+  ∀ {α : Type u} [DecidableEq α] {s X Y : Finset α} {p : α}, X ⊆ s → Y ⊆ s → p ∈ X → p ∈ Y → X.card = Y.card → X.card + Y.card ≤ s.card → X = Y → ∀ U, FreeBalance.Side s X U → ∀ V, FreeBalance.Side s Y V → FreeBalance.Meet U V
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.four ``Shape15 false
+  IO.println "REJECT four FreeBalance.four"
+
+def Shape16 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {γ : Type w} [DecidableEq α] {s d : Finset α} {p : α} {q t : ℕ} {A X L R : ι → Finset α} {C : γ → Finset α}, FreeBalance.Parts s d p q t X L R → FreeBalance.Covered s A C → (∀ i, FreeBalance.Side s (A i) (X i)) → (∀ i, p ∉ X i → (X i).card + q < s.card) → (2 ≤ t → s.card < 2 * q) → Function.Injective (fun i => (L i).disjSum (L i))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Parts.distinct ``Shape16 false
+  IO.println "REJECT parts-distinct FreeBalance.Parts.distinct"
+
+def Shape17 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [Finite ι] {s d : Finset α} {p : α}, d ⊆ s → p ∈ d → ∀ {q t : ℕ}, s.card ≤ 2 * q → t + 2 ≤ q → 3 * t + 2 ≤ s.card → 0 < t → t + q < s.card → q ≤ t + 2 + d.card → ∀ X : ι → Finset α, (∀ i, X i ⊆ s) → (∀ i j, X i ⊆ X j → i = j) → (∀ i, (X i).card ≤ q) → (∀ i, p ∉ X i → (X i).card + q < s.card) → ∃ L R, FreeBalance.Parts s d p q t X L R
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.assemble ``Shape17 false
+  IO.println "REJECT assemble FreeBalance.assemble"
+
+def Shape18 : Prop := (
+  ∀ {F : Type u} {J : Type v} {N : ℕ} {P : (J → Bool) → Prop} {A : FreeBalance.Binary.Table N F J}, 1 < N → FreeBalance.Binary.Valid P A → FreeBalance.Covered Finset.univ (FreeBalance.Binary.supports A) (FreeBalance.Binary.classes A)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.prepare ``Shape18 false
+  IO.println "REJECT prepare FreeBalance.Binary.prepare"
+
+def Shape19 : Prop := (
+  ∀ {F : Type u} {J : Type v} {N : ℕ} {A : FreeBalance.Binary.Table N F J}, FreeBalance.Binary.Balanced A → FreeBalance.Binary.Standard A
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.standard_balanced ``Shape19 false
+  IO.println "REJECT standard-balanced FreeBalance.Binary.standard_balanced"
+
+def Shape20 : Prop := (
+  ∀ {F : Type u} {J : Type v} {N M : ℕ} {d : Finset (Fin N)} {B : F → Finset (Fin N ⊕ Fin N)} {A : FreeBalance.Binary.Table N F J} {P : (J → Bool) → Prop}, FreeBalance.Binary.Valid P A → ∀ e : Fin M ≃ ↥(FreeBalance.Binary.positions d), FreeBalance.Covered (FreeBalance.Binary.positions d) B (FreeBalance.repeatRows d (FreeBalance.Binary.classes A)) → ¬ FreeBalance.Binary.Valid P (FreeBalance.Binary.rewriteRows A B e)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.legal_and_complete ``Shape20 false
+  IO.println "REJECT legal-and-complete FreeBalance.Binary.legal_and_complete"
+
+def Shape21 : Prop := (
+  ∀ {F : Type u} {J : Type v} {N : ℕ} {P : (J → Bool) → Prop} {A : FreeBalance.Binary.Table N F J}, FreeBalance.Binary.Valid P A → ∀ {d : Finset (Fin N)}, d.card = (N - 1) / 3 → ∀ {B : F → Finset (Fin N ⊕ Fin N)}, FreeBalance.Covered (FreeBalance.Binary.positions d) B (FreeBalance.repeatRows d (FreeBalance.Binary.classes A)) → FreeBalance.Canonical (FreeBalance.Binary.positions d) B → ∃ D : FreeBalance.Binary.Table (N + (N - 1) / 3) F J, FreeBalance.Binary.Valid P D ∧ FreeBalance.Binary.Retains D A ∧ FreeBalance.Binary.Standard D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.index_rows ``Shape21 false
+  IO.println "REJECT index-rows FreeBalance.Binary.index_rows"
+
+def Shape22 : Prop := (
+  ∀ {F : Type u} {J : Type v} {N : ℕ} {P : (J → Bool) → Prop} {A : FreeBalance.Binary.Table N F J}, FreeBalance.Binary.Law N F J → 5 ≤ N → FreeBalance.Binary.Valid P A → ∃ D : FreeBalance.Binary.Table (N + (N - 1) / 3) F J, FreeBalance.Binary.Valid P D ∧ FreeBalance.Binary.Retains A D ∧ FreeBalance.Binary.Standard D ∧ FreeBalance.Binary.Balanced D
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``FreeBalance.Binary.matrix ``Shape22 false
+  IO.println "REJECT matrix FreeBalance.Binary.matrix"
+
+def Shape23 : Prop := (
+  ∀ {V : Type u} {E : Type v} [Fintype V] {P : E → Finset V}, TestGraph.Good P → ∀ e : E, ∃ f, f = e ∧ Disjoint (P e) (P f)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.apart ``Shape23 false
+  IO.println "REJECT apart TestGraph.apart"
+
+def Shape24 : Prop := (
+  ∀ {V : Type u} {E : Type v} [Fintype V] {P : E → Finset V}, TestGraph.Good P → ∀ {r : TestGraph.Row E}, TestGraph.Legal P r → ∃ x : V, ∀ e, r (some e) = false → x ∈ P e
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.common_center ``Shape24 false
+  IO.println "REJECT common-center TestGraph.common_center"
+
+def Shape25 : Prop := (
+  ∀ {V : Type u} {E : Type v} {P : E → Finset V} [Fintype V], TestGraph.Good P → ∀ i j : Option E, i ≠ j → ∀ a b : Bool, TestGraph.Extendible P i j a b ↔ TestGraph.Forbidden P i j a b
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.extendible_iff ``Shape25 false
+  IO.println "REJECT extendible-iff TestGraph.extendible_iff"
+
+def Shape26 : Prop := (
+  ∀ {V : Type u} {E : Type v} {P : E → Finset V} [Fintype V], TestGraph.Good P → ∀ i, TestGraph.Free P i ↔ i ≠ none
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.free_iff ``Shape26 false
+  IO.println "REJECT free-iff TestGraph.free_iff"
+
+def Shape27 : Prop := (
+  ∀ {V : Type u} {E : Type v} {P : E → Finset V} [Fintype V], TestGraph.Good P → ¬ TestGraph.Reduced P
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.reduced ``Shape27 false
+  IO.println "REJECT reduced TestGraph.reduced"
+
+def Shape28 : Prop := (
+  ∀ {V : Type u} {E : Type v} {I : Type w} {P : E → Finset V} {A : I → TestGraph.Row E} [Fintype V], TestGraph.Good P → TestGraph.Valid P A → ∃ z : I → V, Function.Injective z ∧ ∀ e u, ∃ r, z r ∈ P e ∧ A r none = u
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.row_tags ``Shape28 false
+  IO.println "REJECT row-tags TestGraph.row_tags"
+
+def Shape29 : Prop := (
+  ∀ {V : Type u} {E : Type v} {I : Type w} {P : E → Finset V} {A : I → TestGraph.Row E} [DecidableEq V] [Fintype V] [Fintype I], TestGraph.Good P → TestGraph.Valid P A → ∃ (D : Finset V) (c : V → Bool), Fintype.card V + D.card < Fintype.card I ∧ TestGraph.Proper P D c ∧ (TestGraph.Balanced A → TestGraph.EvenClasses D c)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.lower ``Shape29 false
+  IO.println "REJECT lower TestGraph.lower"
+
+def Shape30 : Prop := (
+  ∀ {V : Type u} {E : Type v} [DecidableEq V] {P : E → Finset V} {D : Finset V} {c : V → Bool} [Fintype V], TestGraph.Good P → TestGraph.Proper P ∅ c → TestGraph.Valid P (TestGraph.build P D c)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.upper ``Shape30 false
+  IO.println "REJECT upper TestGraph.upper"
+
+def Shape31 : Prop := (
+  ∀ {V : Type u} {E : Type v} [DecidableEq V] {P : E → Finset V} [Fintype V], TestGraph.Good P → ∀ (D : Finset V) (c : V → Bool), Function.Surjective (TestGraph.build P D c)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.build_injective ``Shape31 false
+  IO.println "REJECT build-injective TestGraph.build_injective"
+
+def Shape32 : Prop := (
+  ∀ {V : Type u} [Fintype V] (D : Finset V), Fintype.card (V ⊕ ↥D) = Fintype.card V + D.card + 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.build_size ``Shape32 false
+  IO.println "REJECT build-size TestGraph.build_size"
+
+def Shape33 : Prop := (
+  ∀ {V : Type u} {E : Type v} [DecidableEq V] [Fintype V] (P : E → Finset V) (D : Finset V) (c : V → Bool), TestGraph.Balanced (TestGraph.build P D c) ↔ TestGraph.EvenClasses ∅ c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.build_balanced ``Shape33 false
+  IO.println "REJECT build-balanced TestGraph.build_balanced"
+
+def Shape34 : Prop := (
+  ∀ {V : Type u} {E : Type v} [Fintype V] [DecidableEq V] {P : E → Finset V}, TestGraph.Good P → ∀ b : ℕ, (∃ m : ℕ, m ≤ Fintype.card V + b ∧ ∃ A : Fin m → TestGraph.Row E, TestGraph.Valid P A) ↔ ∃ D : Finset V, D.card < b ∧ ∃ c : V → Bool, TestGraph.Proper P D c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.ordinary_iff ``Shape34 false
+  IO.println "REJECT ordinary-iff TestGraph.ordinary_iff"
+
+def Shape35 : Prop := (
+  ∀ {V : Type u} {E : Type v} [Fintype V] [DecidableEq V] {P : E → Finset V}, TestGraph.Good P → ∀ b : ℕ, (∃ m : ℕ, m ≤ Fintype.card V + b ∧ ∃ A : Fin m → TestGraph.Row E, TestGraph.Valid P A ∧ TestGraph.Balanced A) ↔ ∃ D : Finset V, D.card ≤ b ∧ ∃ c : V → Bool, TestGraph.Proper P D c ∧ ¬ TestGraph.EvenClasses D c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.balanced_iff ``Shape35 false
+  IO.println "REJECT balanced-iff TestGraph.balanced_iff"
+
+def Shape36 : Prop := (
+  ∀ {a b : ℕ}, 2 ≤ a → a ≤ b → 4 ≤ a + b → TestGraph.Good (TestGraph.Bip.ends a b)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.good ``Shape36 false
+  IO.println "REJECT good TestGraph.Bip.good"
+
+def Shape37 : Prop := (
+  ∀ {a b : ℕ} {D : Finset (TestGraph.Bip.Vertex a b)} {c : TestGraph.Bip.Vertex a b → Bool}, TestGraph.Proper (TestGraph.Bip.ends a b) D c → TestGraph.EvenClasses D c → min a (b - a - 0) ≤ D.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.deletion_lower ``Shape37 false
+  IO.println "REJECT deletion-lower TestGraph.Bip.deletion_lower"
+
+def Shape38 : Prop := (
+  ∀ {a b : ℕ}, a ≤ b → ∃ D : Finset (TestGraph.Bip.Vertex a b), D.card = max a (b - a - 1) ∧ ∃ c, TestGraph.Proper (TestGraph.Bip.ends a b) D c ∧ TestGraph.EvenClasses D c
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.deletion_upper ``Shape38 false
+  IO.println "REJECT deletion-upper TestGraph.Bip.deletion_upper"
+
+def Shape39 : Prop := (
+  ∀ {a b : ℕ}, 2 ≤ a → a ≤ b → 5 ≤ a + b → TestGraph.Bip.Ordinary (TestGraph.Bip.ends a b) (a + b) ∧ TestGraph.Bip.BalancedMin (TestGraph.Bip.ends a b) (a + b + min a (b - a))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.minima ``Shape39 false
+  IO.println "REJECT minima TestGraph.Bip.minima"
+
+def Shape40 : Prop := (
+  ∀ N : ℕ, 6 ≤ N → 2 ≤ TestGraph.Bip.small N ∧ TestGraph.Bip.small N ≤ TestGraph.Bip.large N ∧ TestGraph.Bip.small N + TestGraph.Bip.large N = N ∧ min (TestGraph.Bip.small N) (TestGraph.Bip.large N - TestGraph.Bip.small N - 1) = N / 3
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.sizes ``Shape40 false
+  IO.println "REJECT sizes TestGraph.Bip.sizes"
+
+def Shape41 : Prop := (
+  ∀ N : ℕ, 5 ≤ N → TestGraph.Good (TestGraph.Bip.family N) ∧ TestGraph.Reduced (TestGraph.Bip.family N) ∧ (∀ i, TestGraph.Free (TestGraph.Bip.family N) i ↔ i = none) ∧ TestGraph.Bip.Ordinary (TestGraph.Bip.family N) N ∧ TestGraph.Bip.BalancedMin (TestGraph.Bip.family N) (N + (N - 1) / 3)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.sharp ``Shape41 false
+  IO.println "REJECT sharp TestGraph.Bip.sharp"
+
+def Shape42 : Prop := (
+  TestGraph.Good (TestGraph.Bip.ends 2 4) ∧ TestGraph.Reduced (TestGraph.Bip.ends 2 4) ∧ (∀ i, TestGraph.Free (TestGraph.Bip.ends 2 4) i ↔ i = none) ∧ TestGraph.Bip.Ordinary (TestGraph.Bip.ends 2 4) 7 ∧ TestGraph.Bip.BalancedMin (TestGraph.Bip.ends 2 4) 7
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.six ``Shape42 false
+  IO.println "REJECT six TestGraph.Bip.six"
+
+def Shape43 : Prop := (
+  (∃ A : Fin 6 → TestGraph.Row (Fin 2 × Fin 4), TestGraph.Valid (TestGraph.Bip.ends 2 4) A) ∧ (∀ A : Fin 6 → TestGraph.Row (Fin 2 × Fin 4), TestGraph.Valid (TestGraph.Bip.ends 2 4) A → TestGraph.Balanced A) ∧ (∃ A : Fin 7 → TestGraph.Row (Fin 2 × Fin 4), TestGraph.Valid (TestGraph.Bip.ends 2 4) A ∧ TestGraph.Balanced A)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TestGraph.Bip.six_gap ``Shape43 false
+  IO.println "REJECT six-gap TestGraph.Bip.six_gap"
+
+end Altered

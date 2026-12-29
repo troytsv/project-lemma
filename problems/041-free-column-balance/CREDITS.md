@@ -1,0 +1,7 @@
+# Sources and licenses
+
+[Serra et al., Conjecture 1](https://arxiv.org/pdf/2607.17083v1#page=21) asks about balancing free parameters in constrained pairwise tests. [Earlier work](PRIORITY.md) connects the graph construction to clique covers and identifies the matching and chain arguments used for the upper bound. The nine-column example and the other test suites in this archive are generated within the project.
+
+Troy Valiyaparampil directed the research and set the verification standards. An OpenAI Codex research team proposed the example and the graph family. Further Codex work checked the conjecture against the source, proved the sharp general bound, wrote the Lean development and verification scripts, ran the checks and drafted the paper. Gemini Neon and a separate GPT-6.3 Astra reader reviewed the mathematics and presentation before the final edits. [AI disclosure](../../AI_DISCLOSURE.md)
+
+The project code and Lean proofs use the [MIT License](../../LICENSE). The manuscript and original documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The checks adapt the [Paper 040 replay](https://github.com/troytsv/project-lemma/blob/sixteen-block-maxima-v1.0.0/problems/040-sixteen-block-maxima/formal/replay.py). The [Lean toolchain](formal/lean-toolchain) and [pinned libraries](formal/lake-manifest.json) are separate dependencies under their upstream licenses. The source archive includes no compiled proof or library objects.

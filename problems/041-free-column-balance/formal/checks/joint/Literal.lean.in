@@ -1,0 +1,356 @@
+import Paper041
+
+/- Separate vocabulary for rows, permitted obligations and the two optimizations. -/
+namespace OnGraphs
+open Finset TestGraph
+variable {V E I : Type*} [Fintype V] [DecidableEq V] [Fintype I]
+variable (P : E → Finset V)
+
+def ok (r : Option E → Bool) : Prop :=
+  ∀ i j, i ≠ j → r (some i) = true → r (some j) = true →
+    ∃ x, x ∈ P i ∧ x ∈ P j
+
+def covers (A : I → Option E → Bool) : Prop :=
+  (∀ r, ok P (A r)) ∧ ∀ i j, i ≠ j → ∀ a b,
+    (∃ r : Option E → Bool, ok P r ∧ r i = a ∧ r j = b) →
+    ∃ k, A k i = a ∧ A k j = b
+
+def color (D : Finset V) (c : V → Bool) : Prop :=
+  ∀ e x y, x ∈ P e → y ∈ P e → x ≠ y → x ∉ D → y ∉ D → c x ≠ c y
+
+def close (s t : ℕ) : Prop := s ≤ t + 1 ∧ t ≤ s + 1
+
+def quota (A : I → Option E → Bool) : Prop :=
+  close (univ.filter fun i => A i none = false).card (univ.filter fun i => A i none = true).card
+
+def fair (D : Finset V) (c : V → Bool) : Prop :=
+  close (univ.filter fun x => x ∉ D ∧ c x = false).card
+        (univ.filter fun x => x ∉ D ∧ c x = true).card
+
+omit [DecidableEq V] in
+example : Good P ↔
+    5 ≤ Fintype.card V ∧ (∀ e, (P e).card = 2) ∧ Function.Injective P ∧
+    (∀ x : V, ∃ e f, e ≠ f ∧ x ∈ P e ∧ x ∈ P f) ∧
+    (∀ x y z : V, x ≠ y → y ≠ z → z ≠ x →
+      (∃ i, x ∈ P i ∧ y ∈ P i) → (∃ j, y ∈ P j ∧ z ∈ P j) →
+      (∃ k, z ∈ P k ∧ x ∈ P k) → False) := by
+  exact ⟨fun h => ⟨h.many,h.two,h.inj,h.degree,h.noTri⟩, by
+    rintro ⟨a,b,c,d,e⟩
+    exact ⟨a,b,c,d,e⟩⟩
+
+example (D : Finset V) (c : V → Bool) (x : V) (e : E) :
+    build P D c (.inl x) (some e) = decide (x ∈ P e) := rfl
+
+example (D : Finset V) (c : V → Bool) (x : V) :
+    build P D c (.inl x) none = (if x ∈ D then false else c x) := rfl
+
+example (D : Finset V) (c : V → Bool) (x : D) (e : E) :
+    build P D c (.inr x) (some e) = decide (x.val ∈ P e) := rfl
+
+example (D : Finset V) (c : V → Bool) (x : D) :
+    build P D c (.inr x) none = true := rfl
+
+example (e f : E) (a b : Bool) : Forbidden P (some e) (some f) a b ↔
+    a = true ∧ b = true ∧ Disjoint (P e) (P f) := Iff.rfl
+
+example (i : Option E) (a b : Bool) : Forbidden P none i a b ↔ False := Iff.rfl
+
+example (i : Option E) (a b : Bool) : Forbidden P i none a b ↔ False := by
+  cases i <;> exact Iff.rfl
+
+-- Direct statements
+example (g : Good P) (r : Option E → Bool) (h : ok P r) :
+    ∃ x : V, ∀ e, r (some e) = true → x ∈ P e :=
+  TestGraph.common_center g h
+
+example (g : Good P) (e : E) :
+    ∃ f, f ≠ e ∧ Disjoint (P e) (P f) :=
+  TestGraph.apart g e
+
+example (g : Good P) (i j : Option E) (d : i ≠ j) (a b : Bool) :
+    (∃ r, ok P r ∧ r i = a ∧ r j = b) ↔ ¬ Forbidden P i j a b :=
+  TestGraph.extendible_iff g i j d a b
+
+example (g : Good P) (i : Option E) :
+    (∀ j, i ≠ j → ∀ a b, ∃ r, ok P r ∧ r i = a ∧ r j = b) ↔ i = none :=
+  TestGraph.free_iff g i
+
+example (g : Good P) :
+    (∀ i a, ∃ r, ok P r ∧ r i = a) ∧
+    (∀ i j, i ≠ j → ∀ a b c d,
+      ¬ (∃ r, ok P r ∧ r i = a ∧ r j = b) →
+      ¬ (∃ r, ok P r ∧ r i = c ∧ r j = d) → a = c ∧ b = d) :=
+  TestGraph.reduced g
+
+example (g : Good P) (A : I → Option E → Bool) (h : covers P A) :
+    ∃ z : I → V, Function.Surjective z ∧ ∀ e a, ∃ i, z i ∈ P e ∧ A i none = a :=
+  TestGraph.row_tags g h
+
+example (g : Good P) (A : I → Option E → Bool) (h : covers P A) :
+    ∃ (D : Finset V) (c : V → Bool), Fintype.card V + D.card ≤ Fintype.card I ∧
+      color P D c ∧ (quota A → fair D c) :=
+  TestGraph.lower g h
+
+example (g : Good P) (D : Finset V) (c : V → Bool) (h : color P D c) :
+    covers P (build P D c) :=
+  TestGraph.upper g h
+
+example (g : Good P) (D : Finset V) (c : V → Bool) :
+    Function.Injective (build P D c) :=
+  TestGraph.build_injective g D c
+
+example (D : Finset V) :
+    Fintype.card (V ⊕ ↥D) = Fintype.card V + D.card :=
+  TestGraph.build_size D
+
+example (D : Finset V) (c : V → Bool) (a : Bool) :
+    (univ.filter fun i => build P D c i none = a).card =
+    (univ.filter fun x => x ∉ D ∧ c x = a).card + D.card :=
+  TestGraph.build_count P D c a
+
+example (D : Finset V) (c : V → Bool) :
+    quota (build P D c) ↔ fair D c :=
+  TestGraph.build_balanced P D c
+
+example (g : Good P) (b : ℕ) :
+    (∃ m : ℕ, m ≤ Fintype.card V + b ∧ ∃ A : Fin m → Option E → Bool, covers P A) ↔
+    ∃ D : Finset V, D.card ≤ b ∧ ∃ c : V → Bool, color P D c :=
+  TestGraph.ordinary_iff g b
+
+example (g : Good P) (b : ℕ) :
+    (∃ m : ℕ, m ≤ Fintype.card V + b ∧
+      ∃ A : Fin m → Option E → Bool, covers P A ∧ quota A) ↔
+    ∃ D : Finset V, D.card ≤ b ∧ ∃ c : V → Bool, color P D c ∧ fair D c :=
+  TestGraph.balanced_iff g b
+end OnGraphs
+
+/- Cost statements restated on Fin a ⊕ Fin b, Fin a × Fin b and actual test rows. -/
+namespace OnBipartite
+open Finset TestGraph
+
+def P (a b : ℕ) (e : Fin a × Fin b) : Finset (Fin a ⊕ Fin b) :=
+  {Sum.inl e.1, Sum.inr e.2}
+
+def fair {a b : ℕ} (D : Finset (Fin a ⊕ Fin b)) (c : Fin a ⊕ Fin b → Bool) : Prop :=
+  let s := (univ.filter fun x => x ∉ D ∧ c x = false).card
+  let t := (univ.filter fun x => x ∉ D ∧ c x = true).card
+  s ≤ t + 1 ∧ t ≤ s + 1
+
+def hits {a b : ℕ} (k : ℕ) (A : Fin k → Option (Fin a × Fin b) → Bool) : Prop :=
+  let legal := fun (r : Option (Fin a × Fin b) → Bool) =>
+    ∀ e f, e ≠ f → r (some e) = true → r (some f) = true → ∃ x, x ∈ P a b e ∧ x ∈ P a b f
+  (∀ i, legal (A i)) ∧ ∀ j l, j ≠ l → ∀ s t, (∃ r, legal r ∧ r j = s ∧ r l = t) →
+    ∃ i, A i j = s ∧ A i l = t
+
+def eqbit {a b k : ℕ} (A : Fin k → Option (Fin a × Fin b) → Bool) : Prop :=
+  let s := (univ.filter fun i => A i none = false).card
+  let t := (univ.filter fun i => A i none = true).card
+  s ≤ t + 1 ∧ t ≤ s + 1
+
+def ordinary (a b k : ℕ) : Prop :=
+  (∃ A : Fin k → Option (Fin a × Fin b) → Bool, hits k A) ∧
+  ∀ m, ∀ A : Fin m → Option (Fin a × Fin b) → Bool, hits m A → k ≤ m
+
+def extra (a b k : ℕ) : Prop :=
+  (∃ A : Fin k → Option (Fin a × Fin b) → Bool, hits k A ∧ eqbit A) ∧
+  ∀ m, ∀ A : Fin m → Option (Fin a × Fin b) → Bool, hits m A → eqbit A → k ≤ m
+
+def exactBoth (a b s t : ℕ) : Prop :=
+  Good (P a b) ∧ Reduced (P a b) ∧ (∀ i, Free (P a b) i ↔ i = none) ∧
+    ordinary a b s ∧ extra a b t
+
+variable (a b : ℕ)
+
+example (e : Fin a × Fin b) : TestGraph.Bip.ends a b e = P a b e := rfl
+
+example (k : ℕ) : TestGraph.Bip.small k = if k = 6 then 2 else (k-1)/3 := rfl
+
+example (k : ℕ) : TestGraph.Bip.large k = k - (if k = 6 then 2 else (k-1)/3) := rfl
+
+-- Direct statements
+example (D : Finset (Fin a ⊕ Fin b)) (c : Fin a ⊕ Fin b → Bool) :
+    Proper (P a b) D c ↔
+      ∀ i j, Sum.inl i ∉ D → Sum.inr j ∉ D → c (Sum.inl i) ≠ c (Sum.inr j) :=
+  TestGraph.Bip.cross_iff D c
+
+example : 2 ≤ a → a ≤ b → 5 ≤ a+b → Good (P a b) :=
+  TestGraph.Bip.good
+
+example (D : Finset (Fin a ⊕ Fin b)) (c : Fin a ⊕ Fin b → Bool)
+    (h : Proper (P a b) D c) (i : Fin a) (hi : Sum.inl i ∉ D) :
+    (univ.filter fun v => v ∉ D ∧ c v = c (Sum.inl i)).card ≤ a :=
+  TestGraph.Bip.class_bound h i hi
+
+example (D : Finset (Fin a ⊕ Fin b)) (c : Fin a ⊕ Fin b → Bool)
+    (h : Proper (P a b) D c) (hc : fair D c) :
+    min a (b - a - 1) ≤ D.card :=
+  TestGraph.Bip.deletion_lower h hc
+
+example : ∃ c : Fin a ⊕ Fin b → Bool,
+    Proper (P a b) (univ.disjSum ∅) c ∧ fair (univ.disjSum ∅) c :=
+  TestGraph.Bip.remove_left a b
+
+example : a ≤ b → ∃ D : Finset (Fin a ⊕ Fin b), D.card = b - a - 1 ∧
+    Proper (P a b) D TestGraph.Bip.side ∧ fair D TestGraph.Bip.side :=
+  TestGraph.Bip.shorten
+
+example : a ≤ b → ∃ D : Finset (Fin a ⊕ Fin b), D.card = min a (b - a - 1) ∧
+    ∃ c, Proper (P a b) D c ∧ fair D c :=
+  TestGraph.Bip.deletion_upper
+
+example : Good (P a b) → ordinary a b (a+b) :=
+  TestGraph.Bip.ordinary_min
+
+example : Good (P a b) → a ≤ b → extra a b (a+b+min a (b-a-1)) :=
+  TestGraph.Bip.balanced_min
+
+example : 2 ≤ a → a ≤ b → 5 ≤ a+b →
+    ordinary a b (a+b) ∧ extra a b (a+b+min a (b-a-1)) :=
+  TestGraph.Bip.minima
+
+example (N : ℕ) : 6 ≤ N →
+    let x := if N = 6 then 2 else (N-1)/3
+    let y := N-x
+    2 ≤ x ∧ x ≤ y ∧ x+y = N ∧ min x (y-x-1) = (N-1)/3 :=
+  TestGraph.Bip.sizes N
+
+example (N : ℕ) : 6 ≤ N →
+    let x := if N = 6 then 2 else (N-1)/3
+    exactBoth x (N-x) N (N+(N-1)/3) :=
+  TestGraph.Bip.sharp N
+
+example : exactBoth 2 4 6 7 :=
+  TestGraph.Bip.six
+
+example :
+    (∃ A : Fin 6 → Option (Fin 2 × Fin 4) → Bool, hits 6 A) ∧
+    (∀ A : Fin 6 → Option (Fin 2 × Fin 4) → Bool, hits 6 A → ¬ eqbit A) ∧
+    (∃ A : Fin 7 → Option (Fin 2 × Fin 4) → Bool, hits 7 A ∧ eqbit A) :=
+  TestGraph.Bip.six_gap
+end OnBipartite
+
+/- Columns, pairs, counts and duplicate rows from the entries. -/
+namespace OnMatrices
+open Finset FreeBalance
+
+universe u v
+variable {F : Type u} {J : Type v} {n m : ℕ} {P : (J → Bool) → Prop}
+  {A : Fin n → F ⊕ J → Bool} {d : Finset (Fin n)}
+  {U : F → Finset (Fin n ⊕ Fin n)}
+
+def tests (P : (J → Bool) → Prop) (X : Fin n → F ⊕ J → Bool) : Prop :=
+  (∀ k, P (fun c => X k (Sum.inr c))) ∧
+  ∀ i j, i ≠ j → ∀ x y, (∃ t : F ⊕ J → Bool,
+      P (fun c => t (Sum.inr c)) ∧ t i = x ∧ t j = y) →
+      ∃ k, X k i = x ∧ X k j = y
+
+def headOnes (X : Fin n → F ⊕ J → Bool) : Prop :=
+  ∃ k : Fin n, k.val = 0 ∧ ∀ i, X k (.inl i) = true ∧
+    (univ.filter fun r => X r (.inl i) = true).card = n / 2
+
+def fair (X : Fin n → F ⊕ J → Bool) : Prop :=
+  ∀ i, let a := (univ.filter fun k => X k (.inl i) = false).card
+       let b := (univ.filter fun k => X k (.inl i) = true).card
+       a ≤ b + 1 ∧ b ≤ a + 1
+
+def copies (X : Fin n → F ⊕ J → Bool) (Y : Fin m → F ⊕ J → Bool) : Prop :=
+  ∃ T : Finset (Fin n), T.card = (n-1)/3 ∧
+    ∃ order : Fin m ≃ ↥((univ : Finset (Fin n)).disjSum T),
+      ∀ r j, Y r (.inr j) = X (Sum.elim id id (order r).val) (.inr j)
+
+def ones (X : Fin n → F ⊕ J → Bool) (i : F) :=
+  univ.filter fun k => X k (.inl i) = true
+
+def same (X : Fin n → F ⊕ J → Bool) (x : Fin n × J) :=
+  univ.filter fun k => X k (.inr x.2) = X x.1 (.inr x.2)
+
+def doubled (X : Fin n → F ⊕ J → Bool) (T : Finset (Fin n)) (x : Fin n × J) :=
+  (same X x).disjSum (same X x ∩ T)
+
+def build (X : Fin n → F ⊕ J → Bool) (sets : F → Finset (Fin n ⊕ Fin n))
+    (f : Fin m ≃ ↥((univ : Finset (Fin n)).disjSum d)) (k : Fin m) : F ⊕ J → Bool :=
+  Sum.elim (fun i => decide ((f k).val ∈ sets i))
+    (fun j => X (Sum.elim id id (f k).val) (.inr j))
+
+def enough (n : ℕ) (F : Type u) (J : Type v) :=
+  ∀ {s : Finset (Fin n)} {a : F → Finset (Fin n)} {c : Fin n × J → Finset (Fin n)},
+    6 ≤ s.card → Covered s a c →
+    ∃ T ⊆ s, T.card = (s.card-1)/3 ∧ ∃ b : F → Finset (Fin n ⊕ Fin n),
+       Covered (s.disjSum T) b (fun z => (c z).disjSum (c z ∩ T)) ∧
+       ∃ p ∈ s.disjSum T, ∀ i, p ∈ b i ∧ (b i).card = (s.disjSum T).card/2
+
+/-- The precise external theorem application, tested against a local binder. -/
+example [Finite F]
+    (upgrade : ∀ {α : Type} {ι : Type u} {γ : Type v} [DecidableEq α] [Finite ι]
+      {s : Finset α} {A : ι → Finset α} {C : γ → Finset α},
+      6 ≤ s.card → Covered s A C →
+      ∃ d ⊆ s, d.card = (s.card - 1) / 3 ∧
+        ∃ B : ι → Finset (α ⊕ α),
+          Covered (s.disjSum d) B (repeatRows d C) ∧ Canonical (s.disjSum d) B)
+    (large : 6 ≤ n) (h : tests P A) :
+    ∃ D : Fin (n+(n-1)/3) → F ⊕ J → Bool,
+      tests P D ∧ copies A D ∧ headOnes D ∧ fair D :=
+  FreeBalance.Binary.matrix (@upgrade (Fin n) F (Fin n × J) _ _) large h
+
+-- Direct statements
+example (h : headOnes A) : fair A :=
+  FreeBalance.Binary.standard_balanced h
+
+example (pos : 0 < n) (h : tests P A) : Covered univ (ones A) (same A) :=
+  FreeBalance.Binary.prepare pos h
+
+example (r : Fin n) (j : J) (x : Fin n ⊕ Fin n) (hx : x ∈ doubled A d (r,j)) :
+    A (Sum.elim id id x) (.inr j) = A r (.inr j) :=
+  FreeBalance.Binary.class_copy A r j hx
+
+example (e : Fin m ≃ ↥((univ : Finset (Fin n)).disjSum d))
+    (h : Covered (univ.disjSum d) U (doubled A d)) (k : Fin n) (i j : F ⊕ J) (ne : i ≠ j) :
+    ∃ r, build A U e r i = A k i ∧ build A U e r j = A k j :=
+  FreeBalance.Binary.pairs e h k i j ne
+
+example (h : tests P A) (e : Fin m ≃ ↥((univ : Finset (Fin n)).disjSum d))
+    (hb : Covered (univ.disjSum d) U (doubled A d)) : tests P (build A U e) :=
+  FreeBalance.Binary.legal_and_complete h e hb
+
+example (e : Fin m ≃ ↥((univ : Finset (Fin n)).disjSum d))
+    (i : F) (s : U i ⊆ univ.disjSum d) :
+    (univ.filter fun k => build A U e k (.inl i) = true).card = (U i).card :=
+  FreeBalance.Binary.actual_count A e i s
+
+example (h : tests P A) (hd : d.card = (n-1)/3)
+    (hb : Covered (univ.disjSum d) U (doubled A d))
+    (hc : ∃ p ∈ univ.disjSum d, ∀ i, p ∈ U i ∧ (U i).card = ((univ : Finset (Fin n)).disjSum d).card/2) :
+    ∃ D : Fin (n+(n-1)/3) → F ⊕ J → Bool, tests P D ∧ copies A D ∧ headOnes D :=
+  FreeBalance.Binary.index_rows h hd hb hc
+
+example (law : enough n F J) (large : 6 ≤ n) (h : tests P A) :
+    ∃ D : Fin (n+(n-1)/3) → F ⊕ J → Bool, tests P D ∧ copies A D ∧ headOnes D ∧ fair D :=
+  FreeBalance.Binary.matrix law large h
+
+example [Finite F] : enough n F J :=
+  @FreeBalance.upgrade (Fin n) F (Fin n × J) _ _
+
+example (small : n ≤ 5)
+    (witnesses : ∀ i : F, ∃ j : F ⊕ J, Sum.inl i ≠ j ∧
+      ∀ x y, ∃ k, A k (Sum.inl i) = x ∧ A k j = y) : fair A :=
+  FreeBalance.Binary.small_balanced A small witnesses
+
+example [Finite F] (hn : 6 ≤ n) (ok : tests P A) :
+    ∃ D : Fin (n+(n-1)/3) → F ⊕ J → Bool, tests P D ∧ copies A D ∧ headOnes D ∧ fair D :=
+  FreeBalance.Binary.full_matrix hn ok
+
+def instanceRule (a b : ℕ) (u : Fin a × Fin b → Bool) : Prop :=
+  ∀ e f, e ≠ f → u e = true → u f = true →
+    ∃ x, x ∈ OnBipartite.P a b e ∧ x ∈ OnBipartite.P a b f
+
+example (N : ℕ) (hn : 6 ≤ N) :
+    let a := if N = 6 then 2 else (N - 1) / 3
+    let b := N - a
+    let M := N + (N - 1) / 3
+    let T := fun k => Fin k → Unit ⊕ (Fin a × Fin b) → Bool
+    (∃ X : T N, tests (instanceRule a b) X ∧
+        ∃ Y : T M, tests (instanceRule a b) Y ∧ copies X Y ∧ headOnes Y ∧ fair Y) ∧
+      ∀ k, ∀ X : T k, tests (instanceRule a b) X → N ≤ k ∧ (fair X → M ≤ k) :=
+  FreeBalance.Binary.sharp_cost N hn
+
+end OnMatrices

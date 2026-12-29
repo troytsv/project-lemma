@@ -1,0 +1,17 @@
+# What balancing free columns adds
+
+## The conjecture
+
+[Serra, Guan, Gehman, Dhar, Ferguson, Hooker and Schoppers, version 1, 19 July 2026](https://arxiv.org/abs/2607.17083v1) distinguish parameters affected by pairwise constraints from those that remain free. Their [Definition 1](https://arxiv.org/pdf/2607.17083v1#page=4) counts restrictions implied by other constraints. The [six-test example](paper/paper.pdf#page=2) has no fixed parameters. Twelve pairs have exactly one forbidden assignment each, and the other 24 pairs admit all four. The free bit occurs in none of the prohibitions.
+
+[Conjecture 1, §4.4](https://arxiv.org/pdf/2607.17083v1#page=21) asks for the existence of a balanced optimum on the free parameters. Exhibiting one unbalanced optimum would leave that question open. Here the pair obligations force every six-row solution to use exactly two or exactly four ones in the free column.
+
+At odd lengths either orientation of a balanced column is allowed. [Assumption 4](https://arxiv.org/pdf/2607.17083v1#page=7) selects one orientation for part of the analysis. The [canonical choice on page 26](https://arxiv.org/pdf/2607.17083v1#page=26) further requires a one in the first row. [Section 5.3](https://arxiv.org/pdf/2607.17083v1#page=28) proposes using these columns for free parameters. Our lower bound needs only ordinary balance. The upper bound achieves the canonical choice simultaneously, preserving the original matrix on the other parameters up to row order and the specified copies. The conclusion concerns the mathematical restriction. The implementation and performance of a particular solver are separate questions.
+
+## Earlier constructions and proof ingredients
+
+* [Danziger, Mendelsohn, Moura and Stevens](https://doi.org/10.1016/j.tcs.2009.07.057) relate covering arrays with forbidden edges to edge clique covers. [Maltais and Moura](https://doi.org/10.1016/j.tcs.2011.07.010) give the hardness result for binary alphabets. The clique cover of a line graph is itself classical. See [Orlin](https://doi.org/10.1016/1385-7258(77)90055-5) and [McGuinness and Rees](https://doi.org/10.1016/0012-365X(90)90220-C). The free bit adds a requirement on the two endpoint colors of every edge. [Theorem 2](paper/paper.pdf#page=3) accounts for these colors even on rows containing only part of a star.
+* [Stevens, Proposition 0.2 and Theorem 0.3](https://arxiv.org/pdf/1901.02479v1#page=2) force nonuniformity in a symmetric instance on four ternary parameters. All four occur in constraints. In the present example the column whose imbalance is forced is the only one left free.
+* [Choi, Kim and Oh, Lemma 3.1](https://arxiv.org/pdf/1111.0587v1#page=4) enlarge supports in an unconstrained binary array using a matching. Enlarging a free support can erase the last zero paired with a constrained value. [Sections 4 and 5](paper/paper.pdf#page=4) use the [symmetric chains of de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk](https://research.tue.nl/en/publications/on-the-set-of-divisors-of-a-number/) and [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) to force a common row. A single choice of copied rows protects the zeros for every small support.
+
+The general comparison is between the optimum number of rows and the minimum subject to balance. The sharp additive difference holds for every minimum size of at least six. It applies to any number of free columns. The matching lower examples use just one.
