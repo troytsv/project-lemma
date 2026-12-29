@@ -1,0 +1,540 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{041}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkclay{0.6667 0.2235 0.1490}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{clay}{HTML}{AA3926}
+\fi
+\hypersetup{
+  pdftitle={The cost of balancing free columns in constrained pairwise testing},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A sharp worst-case bound on the extra tests required to balance unconstrained binary parameters},
+  pdfkeywords={constrained covering arrays, pairwise testing, equitable coloring, antichains}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\mbox{\texttt{#1}}}
+\newcommand{\eqb}{\delta_{\mathrm{eq}}}
+\newcommand{\teal}[1]{\tone{sea}{#1}}
+\setlength{\emergencystretch}{1.2em}
+\hyphenpenalty=1800
+\exhyphenpenalty=1800
+\clubpenalty=8000
+\widowpenalty=8000
+\title{The cost of balancing free columns\\in constrained pairwise testing}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary parameter can be absent from every constraint and still have a
+forced imbalance in every minimum pairwise test suite. We give a nine-column
+example with six tests in which the free column must split four to two.
+Balancing it costs one more test. This disproves Conjecture~1 of Serra et al.
+For every minimum size \(N\) of at least six, the largest possible cost of
+balancing all free columns is the integer part of \((N-1)/3\).
+Complete bipartite graphs give equality with a single free column.
+The upper bound preserves all original tests on the constrained parameters
+and puts a one in the first row of every free column.
+\end{abstract}
+\PLsubjects{constrained covering arrays, pairwise testing, equitable coloring, antichains}{05B40, 05C15, 68V15}
+
+\section{The cost of balance}\label{sec:cost}
+A test assigns a bit to each of finitely many parameters. A suite is a
+matrix of legal tests, one per row. For each pair of distinct columns it
+must display every pair of bits that occurs in some legal test. Rows are
+indexed, so identical rows are allowed. A column is \emph{free} if changing
+its bit in any legal test always gives a legal test. Thus a set of free
+columns can be rewritten independently of the remaining coordinates.
+
+In the pairwise constraint model, forbidden pairs specify legality.
+A problem is \emph{reduced} if no parameter has a fixed value and every
+pair of parameters admits at least three of its four assignments, counting
+also the effects of implied constraints \cite[Definition~1]{serra}.
+In such a problem the free parameters are precisely those absent from
+all forbidden pairs. Indeed, for a parameter that occurs in one, take
+a legal row with the prohibited value of its partner and flip the parameter in question.
+A column is \emph{balanced} if its two counts differ by at most one.
+Serra et al.\ \cite[Conjecture~1]{serra} ask whether a minimum suite for
+a reduced problem can always balance the columns absent from the constraints.
+The answer is negative even for one such column.
+
+\begin{theorem}\label{thm:main}
+Let \(N\ge 6\) and put \(r=\fl{(N-1)/3}\).
+From any \(N\)-row suite one can form a suite on \(N+r\) rows in which
+every free column has \(\fl{(N+r)/2}\) ones, including one in the first
+row. On the remaining coordinates the new matrix consists of all the
+original rows, plus one copy of the row at each of \(r\) distinct old indices,
+up to row order.
+
+For each such \(N\) there is a reduced pairwise problem with minimum size
+\(N\) and just one free column whose minimum size with that column balanced
+is \(N+r\).
+\end{theorem}
+
+For instance, if a minimum suite has 100 tests, 133 always suffice to
+balance all the free columns, and there are instances requiring all 133.
+The worst ratio is \(1+r/N\), which approaches \(4/3\) from below.
+
+The upper bound allows an arbitrary rule on the remaining coordinates.
+Its copies may duplicate entire tests. The lower bound uses only forbidden
+pairs and applies to every balanced suite, regardless of how it is built.
+
+\newpage
+\section{The six tests}\label{sec:six}
+Use the eight edges of \(K_{2,4}\) as columns, writing \(A_j=xj\)
+and \(B_j=yj\) for \(1\le j\le 4\). Forbid simultaneous ones on disjoint
+edges. Thus the forbidden pairs are \(A_i=B_j=1\) with
+\(i\ne j\). Add a ninth column \(U\) without any constraint.
+
+\refstepcounter{figure}\label{fig:six}
+\begin{center}
+\begin{minipage}[c]{.36\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(146,116)
+\linethickness{.55pt}
+\qbezier[148](21,64)(43,80.5)(65,97)
+\qbezier[148](21,60)(43,65.5)(65,71)
+\qbezier[148](21,56)(43,50.5)(65,45)
+\qbezier[148](21,52)(43,35.5)(65,19)
+\qbezier[148](125,64)(103,80.5)(81,97)
+\qbezier[148](125,60)(103,65.5)(81,71)
+\qbezier[148](125,56)(103,50.5)(81,45)
+\qbezier[148](125,52)(103,35.5)(81,19)
+\put(6,51){\teal{\framebox(14,14){\(x\)}}}
+\put(126,51){\teal{\framebox(14,14){\(y\)}}}
+\put(73,103){\makebox(0,0){1}}
+\put(73,73){\makebox(0,0){2}}
+\put(73,43){\makebox(0,0){3}}
+\put(73,13){\makebox(0,0){4}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.62\linewidth}
+\centering
+\small\setlength{\tabcolsep}{4.6pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{c|cccc|cccc|c}
+Row & \(A_1\)&\(A_2\)&\(A_3\)&\(A_4\)&\(B_1\)&\(B_2\)&\(B_3\)&\(B_4\)&\(U\)\\ \hline
+\teal{\(x\)}&1&1&1&1&0&0&0&0&\teal{\textbf{1}}\\
+\teal{\(y\)}&0&0&0&0&1&1&1&1&\teal{\textbf{1}}\\
+1&1&0&0&0&1&0&0&0&0\\
+2&0&1&0&0&0&1&0&0&0\\
+3&0&0&1&0&0&0&1&0&0\\
+4&0&0&0&1&0&0&0&1&0\\ \hline
+Extra&0&0&0&0&0&0&0&0&\teal{\textbf{1}}
+\end{tabular}
+\end{minipage}
+\end{center}
+\noindent{\small\textbf{Figure \thefigure.}
+Each vertex gives a row by turning on its incident edges. The two
+squares have \(U=1\). The six vertex rows suffice for pairwise coverage.
+Including the last row balances \(U\).\par}\medskip
+
+To check the first six rows of Figure~\ref{fig:six}, take two distinct
+edges. A shared endpoint supplies \(11\), a private endpoint of each
+supplies \(10\) or \(01\), and a vertex outside both supplies \(00\).
+Each edge sees both values of \(U\) at its endpoints and both away
+from them. Thus the stated prohibitions are exact, each edge column is
+constrained, and the problem is reduced.
+
+Now consider \emph{any} suite. The edges turned on in any row lie in a star,
+since they intersect in pairs and the graph has no triangle. Two
+such edges determine the center. Covering \(A_1=A_2=1\) requires
+a row centered at \(x\), and \(B_1=B_2=1\) requires one at \(y\).
+For each \(j\), covering \(A_j=B_j=1\) requires a row centered at \(j\).
+These six rows are distinct.
+
+At equality an edge can be on only in the two rows at its endpoints.
+It has to see both values of \(U\) there. Hence the four numbered rows
+agree in \(U\), with \(x\) and \(y\) taking the other value. The split
+is forced. For instance, changing the zero of \(U\) in row~4 of the six-test
+suite to a one loses the pair \(A_4=1,\ U=0\).
+
+This is the first possible failure by number of tests. In a reduced
+problem with at least two parameters, a free column must realize each of its
+values at least twice. With at most five tests these counts are balanced.
+
+\paragraph{Consequence for search.}
+The canonical balanced columns of Serra et al.\ \cite[\S\S5.2--5.3]{serra}
+have a one in the first row and exactly half the rows, rounded down, set
+to one. Each free column can be complemented to orient an odd split.
+Requiring a common first one is an additional condition. At six tests even the balance requirement alone excludes every
+optimum in Figure~\ref{fig:six}. Theorem~\ref{thm:main} bounds the cost of
+restricting a search to canonical columns on the free parameters.
+
+\paragraph{Related work.}
+Stevens \cite{stevens} showed that symmetric forbidden pairs can force
+nonuniformity in an optimum with ternary parameters. Serra et al.\
+\cite[\S4]{serra} distinguish the binary parameters touched by constraints
+from those left free. Figure~\ref{fig:six} locates the unavoidable
+imbalance in the latter group.
+
+\newpage
+\section{Two deletion problems}\label{sec:graph}
+Let \(G=(V,E)\) be a finite simple triangle-free graph with \(n\ge5\)
+vertices and minimum degree at least two. As above, give each edge a bit,
+forbid \(11\) on disjoint edges, and add one free bit \(U\).
+Setting only a prescribed pair of incident edges to one, only one edge,
+or no edges, shows that there are no implied prohibitions. For any edge
+\(xy\), take a neighbor \(z\ne y\) of \(x\), then a neighbor \(w\ne x\)
+of \(z\). Triangle-freeness gives \(w\ne y\), so \(zw\) is disjoint
+from \(xy\). Thus this is a reduced instance with \(U\) its only free bit.
+
+Let \(\delta(G)\) be the least number of vertices whose deletion leaves
+a graph with a proper two-coloring. This is the odd cycle transversal
+number. Write \(\eqb(G)\) for the corresponding
+minimum when the two color classes must also differ in size by at most one.
+The coloring need not use both colors.
+
+\begin{theorem}\label{thm:graph}
+The minimum suite size is \(n+\delta(G)\). Its minimum with \(U\) balanced
+is \(n+\eqb(G)\).
+\end{theorem}
+\begin{proof}
+Give each row a center incident to every edge that is on. Two such edges
+force their common vertex, since a third avoiding it would close a
+triangle. For a single edge either endpoint works, and for an empty
+row choose any center. Every vertex occurs as a center, since two edges
+incident there must be on together in some row.
+
+Let \(s_0,s_1\) count the rows of each color, where the color is the
+value of \(U\). Let \(L_i\) consist of vertices that occur as centers
+only in color \(i\). An edge must be on in both colors, and its only
+possible centers are its endpoints. Thus each \(L_i\) is independent.
+Every vertex outside \(L_i\) occurs in the opposite color, so
+\begin{equation*}
+ |L_0|\ge n-s_1,\qquad |L_1|\ge n-s_0.
+\end{equation*}
+Keeping these disjoint classes deletes at most \(s_0+s_1-n\) vertices.
+If the rows are balanced and the classes are not, trim the larger class
+to one more than the smaller. When \(L_1\) is smaller, the number retained
+is \(2|L_1|+1\ge 2n-2s_0+1\ge 2n-s_0-s_1\). The other case is symmetric.
+This proves both lower bounds.
+
+Conversely, delete \(D\subseteq V\) and properly two-color \(G-D\).
+At each retained vertex take the full star in its assigned color, and
+at each deleted vertex take its full star once in each color.
+These \(n+|D|\) rows have the same color imbalance as \(G-D\).
+For two edge columns, endpoint rows supply all required pairs with a
+one, and a vertex outside their union supplies \(00\).
+Each edge sees both colors at its endpoints, and both when it is off
+by taking the endpoint rows of a disjoint edge. This gives the two
+upper bounds.
+\end{proof}
+
+\begin{corollary}\label{cor:parts}
+For \(2\le a\le b\) and \(a+b\ge5\), the ordinary minimum for \(K_{a,b}\)
+is \(a+b\). The additional cost of balance is
+\begin{equation}\label{eq:parts}
+ \min\{a,\max\{0,b-a-1\}\}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+If both parts survive, they must be the two color classes. Deleting
+\(\max\{0,b-a-1\}\) vertices from the larger part is then optimal.
+If one part vanishes, the remaining vertices are independent and can
+be split evenly up to rounding. Removing the smaller part costs \(a\).
+\end{proof}
+
+Put \(r=\fl{(N-1)/3}\). For \(N=6\) take \(a=2,b=4\). For \(N\ge7\) take \(a=r,b=N-r\).
+Here \(r\ge2\) and \(N\ge3r+1\), so \eqref{eq:parts} gives \(r\).
+This proves the sharpness assertion of Theorem~\ref{thm:main}.
+
+Danziger et al.\ \cite{cafe} connected covering arrays avoiding forbidden
+edges with edge clique covers. Maltais and Moura \cite{maltais} used this
+connection to prove hardness for binary alphabets. Here covering the simultaneous
+ones on edge columns alone amounts to covering the edges of the line graph
+by cliques, a classical problem \cite{mcg,orlin}. The two colors
+of the free column add the endpoint conditions in
+Theorem~\ref{thm:graph}. In particular, merely counting the required
+stars would give the same answer for every \(K_{a,b}\) of a given order.
+
+\newpage
+\section{Extending small supports}\label{sec:match}
+For the upper bound we choose a row \(p\) that must belong to the
+support of each free column. A support is the set of row indices carrying
+a one. The next lemma forces the common row while keeping the enlarged
+supports distinct. An antichain is a family in which no member contains
+a different member.
+
+The order of these operations matters. Take \(N=8,t=2,q=5\) and
+the sets \(\{p,a\},\{a,b\}\). Deleting \(p\) leaves nested sets even
+though the original sizes agree. A single chain could send both to the
+same larger set. Equalizing sizes confines the traces after deletion to
+two adjacent levels, where we can use a matching.
+
+\begin{lemma}\label{lem:point}
+Let \(S\) have size \(N\), let \(p\in S\), and suppose the integers \(t,q\)
+satisfy
+\[
+ t\ge1,\qquad 3t+2\le N,\qquad t+2\le q,\qquad t+q<N.
+\]
+Let \(\mathcal A\) be an antichain of subsets of \(S\), each of size at most \(t\).
+There are distinct \(q\)-subsets \(F_A\) of \(S\), indexed by \(A\in\mathcal A\),
+with \(A\cup\{p\}\subseteq F_A\).
+\end{lemma}
+\begin{proof}
+First recall the symmetric chain decomposition of the subsets of an
+\(m\)-set \cite{brui}. Each chain has one set at every size from some
+\(j\) to \(m-j\). To construct the decomposition, start with the empty
+ground set. When a point is added, extend each old chain by adjoining the
+new point to its top set as a final step. The copies of the other sets
+in that chain with the new point adjoined form a second symmetric chain,
+if nonempty. This partitions all subsets. Consequently an antichain
+with member sizes \(b\) satisfying \(b\le a\le m-b\) extends injectively
+to size \(a\) along the chains. Use this first with \(a=t\) on \(S\).
+
+Put \(Y=S\setminus\{p\}\). We match the resulting \(t\)-sets to distinct
+\((t+1)\)-subsets of \(Y\), each containing the trace of its partner on \(Y\).
+For Hall's condition \cite{hall}, take any subfamily of the \(t\)-sets.
+Let \(X\) be its members missing \(p\) and \(Z\) the traces of those
+containing \(p\). Let \(\partial^+\) denote the family of all one-point
+extensions within \(Y\). Define
+\[
+ B=X\cup\partial^+Z,\qquad \mathcal{D}=\partial^+ B.
+\]
+Thus \(\mathcal{D}\) is exactly the set of possible partners of this subfamily.
+Counting inclusions at the two successive levels gives
+\begin{equation}\label{eq:shadows}
+ (N-t)|Z|\le t|B|,\qquad
+ (N-1-t)|B|\le (t+1)|\mathcal{D}|.
+\end{equation}
+For the first inequality, every trace in \(Z\) has size \(t-1\) and
+has \(N-t\) extensions, and each member of \(B\) contains at most \(t\)
+traces. The second count starts with all \(t\)-sets in \(B\).
+
+Since \(N\ge3t+2\) and \(t\ge1\), we have
+\[
+ |X|+|Z|\le |B|+\frac12|B|\le |\mathcal{D}|.
+\]
+Hall's theorem gives the matching. The matched sets in \(Y\) have
+size \(t+1\le q-1\le (N-1)-(t+1)\). Apply the chain argument on \(Y\)
+to extend them to size \(q-1\), then put \(p\) back into each set.
+\end{proof}
+
+In the unconstrained binary setting, Choi, Kim and Oh
+\cite[Lemma~3.1]{choi} use a matching to enlarge column supports.
+With fixed constrained coordinates, enlarging a support may erase the
+last zero in a class of rows. The copies in Section~\ref{sec:upgrade} prevent that loss for
+all small supports. The two counts in \eqref{eq:shadows} let them share
+a prescribed first one.
+
+\newpage
+\section{Balancing every free column at once}\label{sec:upgrade}
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:main}]
+Write \(S\) for the old row indices. In each free column the two sets of
+indices for its two values are its \emph{sides}. Either side of one free
+column meets either side of every other free column. Moreover, each side
+meets every nonempty class of rows having a specified value in a specified
+remaining column. Indeed, changing free bits preserves legality, so the
+corresponding pairs must occur. These are the only interactions we need
+to preserve when rewriting free bits.
+
+Set
+\begin{equation*}
+ r=\fl{\frac{N-1}{3}},\qquad q=\fl{\frac{N+r}{2}},\qquad t=q-r-1.
+\end{equation*}
+Write \(N=3r+c\), \(1\le c\le3\). Then \(q=2r+\fl{c/2}\)
+and \(t=r+\fl{c/2}-1\). Since \(N\ge6\), we have \(r\ge2\) unless
+\(N=6\), when \((r,q,t)=(1,3,1)\). In all three residue classes
+\(1\le t\le r\), \(3t+2\le N\), \(t+2\le q\) and \(t+q<N\), as required
+in Lemma~\ref{lem:point}. Also \(N\le2q\), strictly when \(t\ge2\).
+
+\smallskip\noindent\textit{Choosing the copies.}
+If a side of size at most \(t\) exists, take any one such side and
+include all of it in an \(r\)-set \(D\subseteq S\).
+Otherwise choose any \(r\)-set. Copy the remaining coordinates of the
+rows in \(D\) onto \(r\) new rows, one per index. In the first case
+the copies meet every class described above. Fix any \(p\in D\).
+
+\smallskip\noindent\textit{Orienting the columns.}
+In each free column select the side \(X\) containing \(p\) if it has
+size at most \(q\). Otherwise select its complement. Then
+\[
+ |X|\le q,\qquad p\notin X\ \Longrightarrow\ |X|<N-q.
+\]
+The selected sets form an antichain with no repetitions, since \(X\)
+meets the complement of every other selected set.
+
+\smallskip\noindent\textit{Small sets.}
+For \(|X|\le t\) use Lemma~\ref{lem:point} to extend all these sets
+to distinct \(q\)-sets through \(p\) on the old rows alone. Set the
+corresponding bits to one on these sets and zero elsewhere. The selected
+side meets each required class, and the copied rows supply all zeros
+needed in those classes.
+
+\smallskip\noindent\textit{Large sets.}
+For \(|X|\ge t+1=q-r\), put ones on \(X\cup\{p\}\) and complete
+to \(q\) ones on new rows. If \(p\notin X\), the insertion fits since
+\(|X|<N-q\le q\), and at most \(r-1\) new ones are needed.
+Keep the copy of \(p\) at zero in this case. Thus even if the only
+old zero of a class was at \(p\), that class still has a zero.
+Ones on the old selected side remain.
+
+\smallskip\noindent\textit{Separation.}
+Two distinct large sets that both contained \(p\), or
+both missed \(p\), still differ on the old rows. In the mixed case
+equality of the old parts would give containment before insertion.
+If small and large sets coexist, each selected side has at least two
+elements, since it meets both sides of another column. Thus \(t\ge2\)
+and \(N<2q\). A large set originally missing \(p\) now has at most
+\(N-q<q\) old ones and must use a copy. A large set containing \(p\)
+that uses no copy was already of size \(q\). Equality with an enlarged
+small set would contradict the original antichain.
+
+All new supports are therefore distinct \(q\)-sets containing \(p\).
+They realize \(11\) at \(p\), and their two differences give \(10\)
+and \(01\). Two supports have union of size at most \(2q-1<N+r\),
+giving \(00\). Every row is legal, all interactions on the remaining
+columns survive, and moving \(p\) to the first row finishes the proof.
+\end{proof}
+
+\newpage
+\paragraph{Concluding remarks.}
+Another way to balance the first six rows of Figure~\ref{fig:six}
+is to repeat row \(x\) unchanged. The construction guarantees the worst-case budget even
+when many columns must share a first one. For a given instance the actual
+cost can be smaller, as \eqref{eq:parts} shows.
+
+\section*{Verification}
+Lean~4 checks both deletion criteria, the complete bipartite minima
+and the general construction on indexed rows. The matrix theorem uses
+an arbitrary predicate on the remaining coordinates. A required pair
+must extend to a legal row.
+
+Start at \code{problems/041-free-column-balance} in the source archive.
+See \code{Statement.lean} for the statements. To check all 512 candidate rows
+of Figure~\ref{fig:six} and the other examples, run
+\begin{quote}\small\ttfamily
+python3 -I -B verification/patterns.py\\
+python3 -I -B verification/examples.py
+\end{quote}
+For the full proof follow the setup in \code{formal/README.md}.
+From \code{formal}, replace \code{FRESH} with an unused path outside the problem and its
+dependencies. Run
+\begin{quote}\small\ttfamily
+lake env python3 -I -B -X utf8 -u replay.py --output FRESH
+\end{quote}
+The paper and source archive share the versioned address
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/free-column-balance-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the example and proofs, wrote the Lean formalization
+and checking programs, ran the checks and drafted the manuscript. Gemini
+Neon reviewed the mathematics and presentation of an earlier version.
+
+\begingroup\raggedright
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
+
+
+===== references.bib =====
+@article{choi,
+  author={Choi, Soohak and Kim, Hyun Kwang and Oh, Dong Yeol},
+  title={Structures and lower bounds for binary covering arrays},
+  journal={Discrete Math.},volume={312},pages={2958--2968},year={2012},
+  note={\href{https://doi.org/10.1016/j.disc.2012.06.013}{doi:10.1016/j.disc.2012.06.013}}
+}
+
+@article{cafe,
+  author={Danziger, Peter and Mendelsohn, Eric and Moura, Lucia and Stevens, Brett},
+  title={Covering arrays avoiding forbidden edges},
+  journal={Theoret. Comput. Sci.},volume={410},pages={5403--5414},year={2009},
+  note={\href{https://doi.org/10.1016/j.tcs.2009.07.057}{doi:10.1016/j.tcs.2009.07.057}}
+}
+
+@article{brui,
+  author={de Bruijn, N. G. and van Ebbenhorst Tengbergen, C. and Kruyswijk, D.},
+  title={On the set of divisors of a number},
+  journal={Nieuw Arch. Wisk. (2)},volume={23},pages={191--193},year={1951}
+}
+
+@article{hall,
+  author={Hall, P.},
+  title={On representatives of subsets},
+  journal={J. London Math. Soc.},volume={10},pages={26--30},year={1935},
+  note={\href{https://doi.org/10.1112/jlms/s1-10.37.26}{doi:10.1112/jlms/s1-10.37.26}}
+}
+
+@article{mcg,
+  author={McGuinness, Sean and Rees, Rolf},
+  title={On the number of distinct minimal clique partitions and clique covers of a line graph},
+  journal={Discrete Math.},volume={83},pages={49--62},year={1990},
+  note={\href{https://doi.org/10.1016/0012-365X(90)90220-C}{doi:10.1016/0012-365X(90)90220-C}}
+}
+
+@article{orlin,
+  author={Orlin, James},
+  title={Contentment in graph theory: Covering graphs with cliques},
+  journal={Indag. Math. (Proc.)},volume={80},pages={406--424},year={1977},
+  note={\href{https://doi.org/10.1016/1385-7258(77)90055-5}{doi:10.1016/1385-7258(77)90055-5}}
+}
+
+@misc{serra,
+  author={Serra, Thiago and Guan, Changkun and Gehman, Hunter and Dhar, Sumit and Ferguson, Mikey and Hooker, John and Schoppers, Marcel},
+  title={Optimal combinatorial testing with constraints: The balancing act},
+  howpublished={\href{https://arxiv.org/abs/2607.17083v1}{arXiv:2607.17083v1}},year={2026}
+}
+
+@misc{stevens,
+  author={Stevens, Brett},
+  title={Non-uniform covering array with symmetric forbidden edge constraints},
+  howpublished={\href{https://arxiv.org/abs/1901.02479v1}{arXiv:1901.02479v1}},year={2019}
+}
+
+@article{maltais,
+  author={Maltais, Elizabeth and Moura, Lucia},
+  title={Hardness results for covering arrays avoiding forbidden edges and error-locating arrays},
+  journal={Theoret. Comput. Sci.},volume={412},pages={6517--6530},year={2011},
+  note={\href{https://doi.org/10.1016/j.tcs.2011.07.010}{doi:10.1016/j.tcs.2011.07.010}}
+}
+
+
+===== End of source =====
