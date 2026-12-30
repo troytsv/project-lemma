@@ -1,0 +1,1087 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{042}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{booktabs}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkgrid{0.82 0.84 0.85}
+\def\inkslate{0.29 0.33 0.36}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{grid}{HTML}{D1D6D9}
+\definecolor{slate}{HTML}{4A545C}
+\fi
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=8000
+\widowpenalty=8000
+\hypersetup{
+  pdftitle={Affine set-cover inequalities and lower bounds for covering designs},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Unit-cost covers and lower bounds for covering designs},
+  pdfkeywords={set cover, fractional cover, hypergraph transversal, covering design}}
+\title{Affine set-cover inequalities and\\ lower bounds for covering designs}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{30 December 2026}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fractional cover of \(m\) points by sets of any sizes, let \(L\)
+be its mass and \(R\) the minimum number of sets covering the points.
+We prove \(21R\le 20L+4m\). For sets of size at most four this gives
+the sharp factor \(12/7\). Dually, a hypergraph on \(N\) vertices
+with maximum degree four and minimum edge size \(s\ge1\) has a
+transversal of size at most \(12N/(7s)\).
+The proof assigns charges to a sparse fractional cover and uses the
+structure of critical covers to rule out a deficit.
+A disjoint selection argument then gives a sequence of affine bounds
+with smaller coefficients of \(m\). Applied to the sets of blocks missing
+each point of a covering design, these inequalities give
+\(C(2000,1900,37)\ge105\) directly and
+\(C(2000,1900,100)\ge3744\) after point reductions.
+\end{abstract}
+\PLsubjects{set cover, fractional cover, hypergraph transversal, covering design}{05B40, 05C65, 90C27}
+
+\input{applications}
+\input{charges}
+\input{iteration}
+\input{certificates}
+
+\paragraph{Concluding remarks.}
+The factor at rank four is sharp. We make no such claim at higher
+indices. For covering designs two choices matter. At strength 37,
+changing the index alone raises the bound from 100 to 105. At
+strength 100, using a smaller index on a smaller instance gives
+3718 in place of 3630, and rounding at each step gives 3744.
+
+\section*{Verification}
+The Lean proofs cover Theorem~\ref{thm:main}, both corollaries and the
+integer certificates for the selected affine column. For the seven
+sets of Example~\ref{ex:seven} they establish the integral and fractional
+optima \(3\) and \(7/4\). With \(c\ge1\) copies of each vertex the
+transversal number remains \(3\) at edge size \(4c\). With \(q\)
+disjoint copies of the set family the covering number is \(3q\) on
+\(7q\) points. Lean also proves that among regular families of
+four-sets of positive degree on \(n\) points, with \(n\) above any
+given threshold, the maximum of \(4R/n\) is \(12/7\).
+
+The independent statements in \mbox{\texttt{Statement.lean}} are checked
+against \mbox{\texttt{Paper042}} and the underlying results.
+The declaration audit permits only propositional extensionality,
+classical choice and quotient soundness.
+
+For a clean replay see \mbox{\texttt{formal/README.md}}.
+The theorems in \mbox{\texttt{formal/LineApplied.lean}}
+quantify over people and meetings. The results for strengths
+37 and 100 are \mbox{\texttt{meeting105}} and \mbox{\texttt{meeting3744}}.
+
+Two short programs in \texttt{verification/} can be run separately.
+The first, \mbox{\texttt{physical.py}}, checks the finite examples.
+For \(C(13,9,4)\), Lean proves the lower bound of ten. The construction
+in Section~\ref{sec:certificates} gives the upper bound, checked by
+the program on all 715 groups of four.
+The second, \mbox{\texttt{comparisons.py}}, reproduces Table~\ref{tab:compare}
+by integer and rational arithmetic. Only the degree-split column
+assumes the external degree-three bound. The competing results do
+not enter the Lean proofs of our bounds.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/affine-cover-inequalities-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, suggested combining the affine bounds with point reductions.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+Gemini Neon reviewed the mathematics and presentation of an earlier version.
+The formalization uses the covering-number library from Google
+DeepMind's \texttt{formal-papers} and the critical order theorem from
+\texttt{yachi/lean-playground}. See \texttt{CREDITS.md} for the
+adaptations and \texttt{formal/licenses/} for the two licenses and
+source inventory.
+
+\clearpage
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== applications.tex =====
+\section{An inequality for unit-cost covers}
+
+A fractional cover uses mass \(L\) to cover \(m\) points. How many sets
+suffice if a set must be taken whole? We keep both parameters in the
+answer. This lets us use a bound that is sharp for sets of size four
+even when the available sets are much larger.
+
+Let \(U\) have \(m\) points. Write \(G_i\), \(i\in I\), for a finite
+indexed family of finite sets. A fractional cover consists of real
+weights \(x_i\ge0\) satisfying
+\[
+ \sum_{i:\,u\in G_i}x_i\ge1\quad(u\in U),\qquad L=\sum_{i\in I}x_i.
+\]
+Write \(R\) for the least size of a subset of \(I\) whose sets cover
+\(U\). We allow repetitions, elements outside \(U\), and sets of weight
+zero. All indices are available at unit cost. The \emph{rank} is the
+maximum size of a trace \(G_i\cap U\), taken as zero for the empty family.
+
+\begin{theorem}\label{thm:main}
+Every such cover satisfies
+\begin{equation}\label{eq:base}
+               21R\le 20L+4m.
+\end{equation}
+More generally, for every integer \(r\ge4\),
+\begin{equation}\label{eq:line}
+               R\le a_r L+b_r m,
+\end{equation}
+where \((a_4,b_4,F_4)=(20/21,4/21,12/7)\) and, for \(r\ge5\),
+\[
+ b_r=\frac{r-F_{r-1}}{r^2-r+1},\qquad
+ F_r=F_{r-1}+b_r,\qquad a_r=F_r-rb_r.
+\]
+The \(b_r\) are positive and strictly decreasing. The bound at \(r\ge5\)
+improves on the preceding one precisely when \(m>(r-1)L\).
+\end{theorem}
+
+For rank at most four, summing the covering constraints gives
+\(m\le4L\), so \(7R\le12L\). Equality occurs on seven points.
+For larger ranks the choice of index matters. The next two inequalities are
+\[
+ 147R\le160L+23m,\qquad 4557R\le5490L+607m.
+\]
+In particular \(r\) is a free integer parameter, even if the rank is unknown.
+
+\subsection{Omissions in a covering design}
+Let \(C(v,k,t)\) be the least number of \(k\)-subsets of a \(v\)-set
+needed to contain every \(t\)-subset in at least one of them.
+Think of the subsets as meetings and the points as people.
+
+\begin{corollary}\label{cor:meet}
+For \(1\le t\le k<v\), put \(h=v-k\). For every \(r\ge4\),
+\begin{equation}\label{eq:design}
+ C(v,k,t)\ \ge\ \ceil{\frac{(t+1)h-a_r v}{b_r h}}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Use the \(m\) meeting labels as the target. Each person supplies one set,
+the labels of meetings they miss. Every label occurs \(h\) times, so
+weight \(1/h\) per person gives \(L=v/h\). Any group of at most \(t\)
+people can be extended to \(t\) people and thus has a common meeting.
+Its sets miss at least this label. Hence \(R\ge t+1\) and
+\eqref{eq:line} gives the claim.
+\end{proof}
+
+At \(r=4\), \eqref{eq:design} is positive exactly when \(21(t+1)h>20v\).
+For \(v=2000,\ k=1900\), this first happens at \(t=19\).
+Take \(t=37\). We have \(L=20\) and need \(R\ge38\).
+At indices \(4,5,6\) the unrounded lower bounds on \(m\) are
+\[
+             \frac{398}{4},\qquad \frac{2386}{23},\qquad
+             \frac{63366}{607}.
+\]
+Their ceilings are \(100,104,105\). Why stop at six? With 104 meetings
+we have \mbox{\(m/L=104/20=5.2\)}. Each step up to six helps,
+but the next costs more (Figure~\ref{fig:lines}). At higher strengths
+we can also choose \emph{where} to apply the bound in a sequence of
+point reductions (Section~\ref{sec:certificates}).
+
+\begin{figure}[!ht]
+\centering
+% Coordinates in points: X=36+70(x-3), Y=86+400 times the saving.
+\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(423,191)
+\linethickness{.35pt}
+\tone{grid}{%
+  \put(106,26){\line(0,1){140}}%
+  \put(176,26){\line(0,1){77}}%
+  \put(176,122){\line(0,1){44}}%
+  \multiput(246,26)(70,0){3}{\line(0,1){160}}%
+  \multiput(36,46)(0,40){4}{\line(1,0){350}}}
+\put(30,46){\makebox(0,0)[r]{\(-0.1\)}}
+\put(30,86){\makebox(0,0)[r]{\(0\)}}
+\put(30,126){\makebox(0,0)[r]{\(0.1\)}}
+\put(30,166){\makebox(0,0)[r]{\(0.2\)}}
+\put(36,16){\makebox(0,0){\(3\)}}
+\put(106,16){\makebox(0,0){\(4\)}}
+\put(176,16){\makebox(0,0){\(5\)}}
+\put(246,16){\makebox(0,0){\(6\)}}
+\put(316,16){\makebox(0,0){\(7\)}}
+\put(386,16){\makebox(0,0){\(8\)}}
+\put(211,5){\makebox(0,0){\(m/L\)}}
+\put(41,180){\makebox(0,0)[l]{Decrease in the bound on \(R/L\)}}
+\tone{slate}{%
+  \put(36,26){\line(0,1){160}}%
+  \put(36,26){\line(1,0){350}}%
+  \linethickness{.65pt}%
+  \put(36,86){\line(1,0){350}}%
+  \qbezier[950](36,72.395)(211,106.408)(386,140.422)%
+  \qbezier[950](36,53.786)(211,111.060)(386,168.335)%
+  \qbezier[950](36,33.368)(211,107.657)(386,181.946)}
+\put(392,86){\makebox(0,0)[l]{\(r=4\)}}
+\put(392,140.422){\makebox(0,0)[l]{\(r=5\)}}
+\put(392,168.335){\makebox(0,0)[l]{\(r=6\)}}
+\put(392,181.946){\makebox(0,0)[l]{\(r=7\)}}
+\tone{sea}{%
+  \linethickness{1.8pt}%
+  \put(36,86){\line(1,0){70}}%
+  \qbezier[160](106,86)(141,92.803)(176,99.605)%
+  \qbezier[160](176,99.605)(211,111.060)(246,122.515)%
+  \qbezier[320](246,122.515)(316,152.231)(386,181.946)%
+  \put(106,86){\makebox(0,0){\rule{3.6pt}{3.6pt}}}%
+  \put(176,99.605){\makebox(0,0){\rule{3.6pt}{3.6pt}}}%
+  \put(246,122.515){\makebox(0,0){\rule{3.6pt}{3.6pt}}}}
+\linethickness{.45pt}
+\put(190,26){\line(0,1){78.187}}
+\put(190,104.187){\makebox(0,0){\normalsize\(\bullet\)}}
+\put(186,113){\makebox(0,0)[r]{\(m/L=5.2\)}}
+\end{picture}\par
+\caption{At \(x=m/L\), the graph marked \(r\) gives
+\((a_4+b_4x)-(a_r+b_rx)\). The heavy line shows the largest saving
+among these four indices. The dot marks the test with 104 meetings.
+The corner at \(x=4\) corresponds to equality in both bounds in
+Example~\ref{ex:seven}.}\label{fig:lines}
+\end{figure}
+
+\subsection{Rank, degree and equality}
+A transversal meets every edge of a hypergraph. Write \(\tau\) for its
+minimum cardinality. Here too edges may be indexed, with repetitions
+counted in the degrees.
+
+\begin{corollary}\label{cor:tau}
+For \(N\) vertices and \(m\) edges of size at least \(s\ge1\),
+\begin{equation}\label{eq:tau}
+            21s\tau\le20N+4sm.
+\end{equation}
+If every vertex has degree at most four, then \(7s\tau\le12N\).
+\end{corollary}
+\begin{proof}
+For each vertex take the set of its incident edge labels with weight
+\(1/s\). This is a fractional cover of the labels and its integral
+minimum is \(\tau\). Apply \eqref{eq:base}, then use \(sm\le4N\)
+in the bounded-degree case.
+\end{proof}
+
+The same weights in \eqref{eq:line} give \(s\tau\le a_rN+b_rsm\)
+for \(r\ge4\), hence \(s\tau\le F_rN\) when all degrees are at most \(r\).
+For \(s=1\) one can always take all \(N\) vertices.
+
+\paragraph{Related work.}
+For uniform edges of size four, \eqref{eq:tau} is precisely the
+Thomassé--Yeo inequality \(21\tau\le5N+4m\)~\cite{TY}.
+See also Campbell~\cite{Campbell} for connected four-uniform hypergraphs.
+Rank four in the covering problem restricts the \emph{degrees} in
+Corollary~\ref{cor:tau}, leaving the edge sizes free.
+In particular the corollary gives the degree-four assertion of
+Henning and Yeo~\cite[Conjecture~19]{HY} for regular uniform hypergraphs.
+Their work treats edge sizes two through four, and
+\cite[Corollary~13]{HYext} treats size six.
+Shan~\cite[Theorem~5.13(ii)]{Shan} proves the degree-four bound and
+characterizes equality for intersecting hypergraphs. No intersection
+condition enters Corollary~\ref{cor:tau}.
+
+\begin{example}\label{ex:seven}
+Use the nonzero vectors of \(\mathbb F_2^3\) as both points and
+indices. Take \mbox{\(G_i=\{u:i\cdot u=1\}\)}, the complements of the Fano lines.
+Each set has size four and each point occurs four times. Two distinct
+indices give independent equations, so precisely one nonzero vector
+is orthogonal to both. Their sets cover six points. The three
+coordinate sets cover all seven, so
+\(R=3\). Weight \(1/4\) on each set gives \(L=7/4\).
+Thus \(7R=12L\), with equality also in \eqref{eq:base}.
+The incidence matrix is symmetric. Interpreting these same sets as
+edges and replacing each vertex by \(c\ge1\) copies with identical
+incidences gives \(N=7c,\ s=4c,\ m=7,\ \tau=3\), with equality in
+both bounds of Corollary~\ref{cor:tau}. These are the examples of
+Henning and Yeo~\cite[Proposition~18]{HY}.
+\end{example}
+
+A second equality case in \eqref{eq:base} is the triangle
+of~\cite[author version, p.~15]{MK}. Its three pairs with weights
+\(1/2\) give \(L=3/2\) and \(R=2\).
+For \(R\le\lambda L+\mu m\) to be tight here and in Example~\ref{ex:seven},
+we need \(\lambda+2\mu=4/3\) and \(\lambda+4\mu=12/7\).
+These equations force \(\lambda=20/21\) and \(\mu=4/21\).
+
+Example~\ref{ex:seven} and the rank-four bound settle the case \(a=4\) of
+de A.~Moreira and Kohayakawa~\cite[author version, Problem~12]{MK}.
+They maximize the minimum number of sets covering \(n\) points over all \(a\)-uniform
+families of constant positive degree, writing the maximum as \(\alpha(a,n)\).
+For \(a=4\), giving every set the reciprocal of the degree yields total
+mass \(n/4\), whence \(7\alpha(4,n)\le3n\).
+Taking \(q\) disjoint copies of Example~\ref{ex:seven} gives \(n=7q\)
+and minimum \(3q\). In their notation
+\[
+        f(4)=\limsup_{n\to\infty}\frac{4\alpha(4,n)}{n}=\frac{12}{7}.
+\]
+Berger and Holzman~\cite[Theorem~1.2]{BH} give the sharp factor \(3/2\)
+for rank three. A rank restriction really is needed for \(12/7\).
+Use all ten triples of five symbols as the target, with one set per
+symbol consisting of its six incident triples. Weight \(1/3\) per
+symbol suffices, but at least three symbols are needed to hit all
+triples. Here \(R/L=9/5>12/7\).
+
+Section~\ref{sec:iteration} reuses two steps from the proof of
+\eqref{eq:base} in Section~\ref{sec:base}. We can make the loads exact
+with at most \(m\) positive weights, and take any set whose removal
+saves its unit cost.
+
+
+===== certificates.tex =====
+\section{Integer bounds for covering designs}\label{sec:certificates}
+
+The selected affine bound in Table~\ref{tab:compare} falls short of the
+conditional degree split by three at strength 24, ties it at 26, and
+improves it by 16 at 37 and by 1052 at 100. The largest entry in a row
+need not equal the covering number.
+
+\begin{table}[!hb]
+\centering
+\caption{Lower bounds for \(C(2000,1900,t)\) with point reductions.
+Only the starred column assumes the degree-three bound~\cite{WestLean}.
+It also uses Chvátal--McDiarmid (CM). The affine columns use neither.}\label{tab:compare}
+\smallskip
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+ \(t\) & Point only & CM & Degree split\(^*\) & \(r=4\) & Selected affine\\
+\midrule
+ 24 & 31 & 35 & 35 & 32 & 32\\
+ 26 & 35 & 42 & 42 & 42 & 42\\
+ 37 & 69 & 82 & 89 & 100 & 105\\
+ 100 & 2133 & 2511 & 2692 & 3063 & 3744\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Point reductions}
+Fix a person. Delete that person from the meetings they attend.
+The resulting blocks cover every group of \(t-1\) others. Counting
+attendances gives the point step in Schönheim's proof~\cite[p.~1407]{Schonheim}
+\begin{equation}\label{eq:lift}
+ C(v,k,t)\ge\ceil{\frac vk C(v-1,k-1,t-1)} .
+\end{equation}
+We take \(C(v,k,0)=1\). The omission count \(h\) is unchanged.
+Iterating \eqref{eq:lift} carries a lower bound from any smaller
+strength to the target, with a fresh ceiling at each step.
+For other applications see Horsley and Singh~\cite[Section~7]{HS}.
+
+The last column at strengths \(24,26,37\) follows directly from
+Corollary~\ref{cor:meet} with \(r=4,4,6\), respectively. At strength 100,
+the direct choice \(r=182\) gives 3630. Instead use \(r=52\) at
+\((v,k,t)=(1975,1875,75)\). The lower bound there is 1023, as verified
+below. Starting with \(M_0=1023\), take
+\[
+ M_i=\ceil{\frac{(1975+i)M_{i-1}}{1875+i}}
+            \quad(1\le i\le25).
+\]
+This gives \(M_{25}=3744\). Starting from the same 1023 and rounding
+only after all 25 steps gives
+\(\ceil{1023\binom{2000}{25}/\binom{1900}{25}}=3718\).
+Thus the intermediate ceilings gain 26. For integers \(a,b\) we have
+\(\ceil{va/k}\le b\) exactly when \(a\le\floor{kb/v}\).
+Reversing the steps from 3743 therefore allows at most 1022 at
+strength 75. For the fourth-index column, 88 at
+\((1934,1834,34)\) gives 3063 after 66 steps.
+
+\subsection{A short integer certificate}
+Large indices need no large rational denominators. At positive integer
+scale \(D\), set
+\begin{equation}\label{eq:floor}
+ p_4=\floor{\frac{4D}{21}},\qquad
+ p_{n+1}=\floor{\frac{D+n(n-1)p_n}{n(n+1)+1}}\quad(n\ge4).
+\end{equation}
+Induction in \eqref{eq:coeff} gives \(p_r/D\le b_r\).
+To exclude \(z\) meetings when \(zh\le r^2v\), it suffices to check
+\begin{equation}\label{eq:strict}
+         D((t+1)h-rv)+(r^2v-zh)p_r>0.
+\end{equation}
+Indeed \(a_r=r-r^2b_r\), so a cover with at most \(z\) meetings
+would imply \((t+1)h-rv+(r^2v-zh)b_r\le0\). The sign condition
+on \(r^2v-zh\) justifies rounding the coefficient down.
+
+At the strength-75 step, \eqref{eq:floor} with \(D=10^{12}\) gives
+\(p_{52}=18\,155\,122\,580\). At \(z=1022\) the left side
+of \eqref{eq:strict} is \(163\,098\,556\,000\), proving the claimed
+lower bound. At strength 100 on the original population, the same scale
+gives \(p_{182}=5\,371\,478\,221\) and margin \(379\,738\,407\,100\)
+at \(z=3629\).
+
+Strictness matters even at small parameters. Take \((13,9,4)\) and
+\(r=4\). At scale 21 the margins for 9 and 10 meetings are 16 and 0.
+At scale \(10^{12}\) they are \(761\,904\,761\,872\) and \(-32\).
+Both calculations exclude nine only. Ten meetings really work.
+Start with the seven Fano lines and add the same six new people to
+each. Then pair the six new people and for each pair take it with all
+seven old people. Any group of four with at most two old people fits
+in a meeting of the first kind, since any two old points lie on a line.
+All other groups have at most one new person and fit in a meeting of
+the second kind.
+
+\subsection{The comparison columns}
+For a fixed target strength \(t\), let \(j\) run from 1 to \(t\)
+and put \(n=2000-t+j\). At a step write \(M\) for the previous
+integer bound, initially 1. The point column uses
+\(\ceil{nM/(n-100)}\). Each other iterative column takes the maximum
+of its own point step and its additional bounds below.
+
+Apply the Chvátal--McDiarmid inequality~\cite{CM} to the hypergraph of
+omitted groups. Its edges have size 100, so \(150\tau\le n+50m\).
+Since \(\tau\ge j+1\), the CM column also uses
+\(\ceil{(150(j+1)-n)/50}\). The fourth-index column instead uses
+\eqref{eq:design} at \(r=4\) and \((n,n-100,j)\).
+At strength 24, CM alone gives 35 against 32.
+At strength 26 its direct value is only 41, but it gives 39 at
+\((1999,1899,25)\), which lifts to 42 and ties the fourth index.
+
+For a stronger comparison we use a degree-dependent input.
+For \(h\)-uniform hypergraphs with \(h\ge2\) and maximum degree at
+most three, the bound in West's problem~\cite{West} is
+\(\tau\le n/h+m/6\). We take it from the public Lean statement
+\texttt{West.transversal\_bound}~\cite{WestLean} as an external
+hypothesis for this column. We have not rebuilt that proof here.
+
+If a person misses at least four meetings, that person attends at
+least \(M\) others, so \(m\ge M+4\). Otherwise every vertex in the
+omission hypergraph has degree at most three, and the assumed bound
+gives \(j+1\le n/100+m/6\). Hence the degree-split column adds to
+the point and CM bounds the further candidate
+\begin{equation}\label{eq:split}
+             \min\left\{M+4,\ \ceil{6(j+1-n/100)}\right\}.
+\end{equation}
+The minimum is essential because we do not know which case holds.
+Even the ten-meeting example above would give a false lower bound
+of eleven if one ignored the degree hypothesis.
+
+For clarity, the two largest entries in this comparison column can
+each be reproduced with a single CM step, ten increases by four and
+then point reductions.
+\begin{itemize}
+\item At \(t=37\), use CM at \(j=25,\ n=1988\) to get 39.
+Through \(j=35\), \eqref{eq:split} gives successively
+\(43,47,\ldots,79\). The last two point steps give 84 and 89.
+\item At \(t=100\), use CM at \(j=24,\ n=1924\) to get 37.
+Through \(j=34\) the same rule gives \(41,45,\ldots,77\).
+The remaining 66 point steps give 2692.
+\end{itemize}
+These comparisons concern the specified recursions. They neither
+optimize over all known bounds nor establish priority for the entries.
+
+
+===== charges.tex =====
+\section{The first inequality}\label{sec:base}
+
+We shall spend 21 units for each set chosen, starting with \(20L+4m\).
+The difficulty is that taking a set may leave many other sets only
+partly used. We therefore keep an account for each index. Its charge
+can increase the first time its set is cut, but never again. After this
+increase has been accounted for, a pointwise estimate nearly pays for
+a minimum cover. The shortfall can occur only in an odd critical family.
+In Section~\ref{sec:sides} we rule out the last case by finding two
+separated parts of that family.
+
+\subsection{Exact loads and a restart}
+We use induction on \(m\), with the empty case immediate. The following
+preparation will also be used for the later inequalities.
+
+\begin{lemma}\label{lem:exact}
+We may pass to nonempty subsets of the given sets, with positive weights
+of no greater total mass, so that every point has load one and the number
+of indices is at most \(m\). Any integral cover by these sets gives one
+by the original sets with at most as many indices.
+\end{lemma}
+
+\begin{proof}
+Intersect the sets with \(U\). If the load at \(p\) is \(q>1\), replace
+each incident set of weight \(x\) by the same set with weight \(x/q\)
+and a copy omitting \(p\) with weight \(x-x/q\). This corrects one
+load without changing any other. Repeat and discard empty sets.
+Every copy retains a parent, so the image of a cover still covers.
+
+Among exact solutions on this finite list with mass at most the
+present mass take one of smallest support. For a linear dependence of
+the active incidence columns choose a nonzero vector \((d_i)\)
+of coefficients with \(\sum d_i\le0\) by choice of sign.
+At least one \(d_i\) is negative. Add
+\(\min_{d_i<0}x_i/(-d_i)\) times this vector to the weights.
+This keeps the loads, cannot increase mass and deletes an index, a
+contradiction. The active columns are independent, as required.
+For the sparse-support method in fractional matching see
+Füredi~\cite{Furedi} and its use for intersecting hypergraphs by Hall,
+Horsley and Stinson~\cite[Lemma~3.2]{HHS}. Here all loads stay exact.
+\end{proof}
+
+Write \(S_i\) for the resulting sets, \(s_i=\abs{S_i}\), and use
+\(x_i,L\) henceforth for the reduced weights and mass. There are \(n\le m\)
+sets and \(\sum s_i x_i=m\).
+If \(20x_i+4s_i\ge21\), take \(S_i\) and apply the induction hypothesis
+afresh on \(U\setminus S_i\) to the other sets. This uses at most
+\(1+(20(L-x_i)+4(m-s_i))/21\) choices. Hence we may assume
+\begin{equation}\label{eq:caps}
+ 1\le s_i\le5,\qquad 0<x_i<\frac{21-4s_i}{20}.
+\end{equation}
+Equality in the test belongs to the restart. The remaining columns
+need not stay independent on the remaining points.
+
+\subsection{Charges on restrictions}
+From now on fix this list and its sizes \(s_i\). For \(W\subseteq U\)
+let \(T_i=S_i\cap W,\ h_i=\abs{T_i}\), and call \(i\) active on \(W\)
+when \(h_i>0\). Write \(\kappa(W)\) for the minimum number of indices
+from this list covering \(W\). Different indices with the same trace
+still contribute separately to sums.
+
+Give index \(i\) an initial charge \(B_i\) and a charge \(C_i\) after
+its first proper nonempty restriction. Set
+\begin{align}
+ B_i&=2+(20-11s_i/4)x_i,\qquad C_i=B_i+x_i\rho_i,\label{eq:price}\\
+ \rho_i&=
+ \begin{cases}
+ \max\{0,(47x_i-19)/(12(1-x_i))\} & s_i=3,\\
+ 9x_i/(4(1-x_i)) & s_i=4,\\
+ 0 & s_i=1,2,5 .
+ \end{cases}\notag
+\end{align}
+Here \(C_i\ge B_i>2\). The rates are chosen so that whenever
+\(\rho_i>0\),
+\begin{equation}\label{eq:rate}
+ B_i+19s_i/4-21=s_i(1-x_i)\rho_i.
+\end{equation}
+In addition to the charges reserve \(19/4\) per remaining point. Define
+\[
+ \Phi(W)=\frac{19}{4}\abs W+
+ \sum_{h_i=s_i} B_i+\sum_{0<h_i<s_i} C_i,\qquad
+ Q(W)=\Phi(W)-21\kappa(W).
+\]
+It suffices to show \(Q(W)\ge0\) for every \(W\), since \(\sum s_i x_i=m\)
+gives
+\[
+ \Phi(U)=20L+2m+2n\le20L+4m.
+\]
+
+Suppose otherwise and take a smallest failure \(W\). It is nonempty.
+Removing \(T_i\ne\varnothing\) can lower \(\kappa\) by at most one,
+so cannot reduce \(\Phi\) by 21 or more. If there is a full trace
+\(h_i=s_i\) with \(\rho_i>0\), choose one of largest such rate.
+On deleting it only other full traces meeting it and surviving can
+gain charge. Each gain is \(x_j\rho_j\le x_j\rho_i\) and the total
+weight of these indices is at most
+\[
+   \sum_{p\in T_i}\ \sum_{j\ne i:\,p\in S_j}x_j=s_i(1-x_i).
+\]
+By \eqref{eq:rate} the decrease is at least 21, a contradiction.
+
+Every active index now has charge \(C_i\), fixed as long as it survives
+on any subset of \(W\). If \(h_i\ge4\), its deletion saves at least
+\(19h_i/4+C_i>21\). We have proved \(h_i\le3\) for all \(i\).
+
+The distinction between a restriction and a restart is visible in
+Example~\ref{ex:seven}. Taking one set at equality leaves two copies
+of each pair on the three remaining points. If the six quarter-weights
+kept their size-four charges, their sum would be \(213/8\). To cover
+three points by two choices we need \(42-3(19/4)=111/4\), which is more.
+Restarting gives three pairs of weight \(1/2\) and size two, with
+charges summing to exactly \(111/4\).
+
+\subsection{The second incidence count}
+Put \(u=\abs W,\ \kappa=\kappa(W)\) and
+\[
+ P=\sum_{h_i>0}C_i-\frac{23u}{4},\qquad
+ Q(W)=P-\frac{21}{2}(2\kappa-u).
+\]
+Each point carries charge at least \(69/4\). To prove this, subtract
+\(47x_i/4\) from each incident charge. By \eqref{eq:caps} and
+\eqref{eq:price} the following are lower bounds.
+\[
+\begin{array}{c|ccccc}
+ s_i&1&2&3&4&5\\ \hline
+ C_i-47x_i/4 &\ge2+11x_i/2&\ge2+11x_i/4&\ge2&\ge3/2&\ge3/2
+\end{array}
+\]
+For size four, multiplying the difference from \(3/2\) by
+\(4(1-x_i)\) gives \((1-4x_i)(2-5x_i)\).
+For size five the adjusted charge is \(2-11x_i/2\).
+We shall also use \(C_i\ge16x_i\), which follows already from \(B_i\)
+and the five caps.
+
+The adjusted charges at a point must sum to at least \(11/2\).
+Four or more terms suffice. Three do too if at least two sizes are at
+most three. Otherwise two weights are below \(1/4\), so the third
+exceeds \(1/2\), has size at most two, and supplies the difference.
+For two terms size five is impossible, and size four forces a partner
+of size one with weight above \(3/4\).
+If both sizes are at most three, at most one is three. Sizes at most
+two carry more than \(11/20\) in total, giving more than
+\(4+(11/4)(11/20)>11/2\). One term is impossible. Load one restores
+the subtracted \(47/4\), as asserted. Counting incidences once more gives
+\begin{equation}\label{eq:defect}
+ 3P=\sum_{p\in W}\left(\sum_{i:\,p\in T_i}C_i-\frac{69}{4}\right)
+       +\sum_{h_i>0}(3-h_i)C_i\ \ge0.
+\end{equation}
+
+Call a restriction \emph{critical} if deleting any one point lowers
+its minimum cover size. A \emph{split} partitions it into two nonempty
+sides with no index meeting both. On a split the minima and the charges
+add. Thus minimality of \(W\) rules out a split. It also implies
+criticality, since deleting a point without lowering \(\kappa\) would
+decrease \(Q\) by at least \(19/4\).
+
+For a covered critical set with no split, Stehlík's theorem~\cite{Stehlik}
+gives \(u\ge2\kappa-1\). We use the dual form in
+Huang and Liu~\cite[Lemma~2.2]{HL} and Hu and Zhang~\cite[Lemma~2.1]{HZ}.
+Indeed the graph joining points in a common trace is connected exactly
+when there is no split. Passing to all subsets of the traces preserves
+this graph and every restricted minimum, since each chosen subset can
+be replaced by a containing trace. This permits the down-closed
+formulation of the theorem. We conclude from \(Q(W)<0\) and
+\eqref{eq:defect} that
+\begin{equation}\label{eq:odd}
+       2\kappa=u+1,\qquad 0\le P<21/2 .
+\end{equation}
+
+\subsection{Three points}
+Suppose there is no trace of size three. For \(u=1\) the point charge
+gives \(P\ge23/2\). For \(u\ge5\), summing point charges counts each
+index at most twice, so \(P\ge23u/8\).
+Only \(u=3\) remains. We need to show
+\begin{equation}\label{eq:triangle}
+                   \sum_{h_i>0} C_i\ge111/4 .
+\end{equation}
+For each pair or singleton, sum the masses and charges of all indices with that trace.
+
+If the total singleton charge is at least \(15/4\), add it to the
+three point charges and divide by two to get \eqref{eq:triangle}.
+Otherwise there is at most one singleton index, since every charge
+exceeds two. A pair of mass \(v\ge1/2\) has charge at least \(37/4\).
+For a single index, \eqref{eq:caps} forces \(s_i=2\), so its charge is \(2+29v/2\).
+For several the charge is at least \(7/2+47v/4\), by the adjusted
+bounds and the impossibility of supplying \(v\) with two weights of
+sizes at least four. With no singleton, exact loads force all three
+masses to be \(1/2\), as desired.
+
+Suppose the singleton has mass \(y\). Its charge is at least
+\(3/2+47y/4\) and below \(15/4\), so \(0<y<9/47\). The two adjacent pairs have mass \(z=(1-y)/2>19/47\)
+each, the opposite pair \(1-z\). If \(z\ge9/20\), a single index on an
+adjacent pair must have size two. The charge \(2+29z/2\) for one or
+the lower bound \(3+47z/4\) for several is at least \(4+9z\).
+Using \(3/2+9y\) in place of \(3/2+47y/4\) for the singleton gives a total of at least
+\[
+           2(4+9z)+37/4+3/2+9y=111/4 .
+\]
+
+It remains to treat \(19/47<z<9/20\). The charge bounds we use are
+\begin{align*}
+ \text{singleton}\quad &2+9y+\frac{9y^2}{4(1-y)},\\
+ \text{opposite pair}\quad &7/2+47(1-z)/4,\\
+ \text{each adjacent pair}\quad &2+47z/4+\frac{z(47z-19)}{12(1-z)} .
+\end{align*}
+Indeed \(y>1/10\) excludes size five and \(y<9/47\) makes the
+size-four charge no larger than the ones for smaller sizes.
+The opposite-pair estimate now holds even for one index because
+\(1-z>11/20>6/11\). For an adjacent pair one index has size two
+or three, and the displayed bound is the size-three charge.
+As \(z<1/2\), we have \(z/(1-z)<1\) and \(47z-19<9/2\). Thus the
+final term is at most \(3/8\), so several indices also suffice.
+
+With \(y=1-2z\), the sum of the four bounds minus \(111/4\) simplifies to
+\begin{align*}
+ &\frac{9}{8z}+\frac{14}{3(1-z)}-\frac{20}{3}-\frac{115z}{12}\\
+ &\qquad=\frac{728-1523z}{9600}+
+ \frac{9(1-9z/4)^2}{8z}+
+ \frac{14(1-9(1-z)/5)^2}{3(1-z)}.
+\end{align*}
+The first term is positive throughout this interval. This proves
+\eqref{eq:triangle} and contradicts \eqref{eq:odd}.
+
+\subsection{Two separated parts}\label{sec:sides}
+There is now a triple, by which we mean a trace of size three on \(W\).
+For \(\varnothing\ne A\subseteq W\) write \(c(A)\) for the sum of the
+charges of all indices with \(\varnothing\ne T_i\subseteq A\). Those
+are exactly the charges lost on deleting \(A\). If \(k\) choices cover
+\(A\), minimality gives
+\begin{equation}\label{eq:delete}
+\begin{aligned}
+ 0\le Q(W\setminus A)
+ &=Q(W)-c(A)-19\abs A/4+21\bigl(\kappa-\kappa(W\setminus A)\bigr)\\
+ &<21k-19\abs A/4-c(A).
+\end{aligned}
+\end{equation}
+For every triple \(T\), criticality and the choice covering \(T\) give
+\(\kappa(W\setminus T)=\kappa-1\). By \eqref{eq:delete},
+\[
+        0\le Q(W\setminus T)<27/4-c(T)<19/4 .
+\]
+Consequently \(W\setminus T\) is critical, since a further deletion
+without a decrease of its minimum would give a smaller failure.
+But \(2\kappa(W\setminus T)=\abs{W\setminus T}+2\). The critical order
+theorem forces a split.
+
+\begin{lemma}\label{lem:ends}
+There are two nonempty subsets of \(W\) with no index meeting both.
+Each chosen subset \(D\) has \(\abs D\ne2\) and is one side of a split
+of \(W\setminus T\) for some triple \(T\).
+If any triple meets \(D\), there is a fixed \(z\in T\) such that all
+triples meeting \(D\) consist of one point of \(D\) and \(T\setminus\{z\}\).
+No trace then meets both \(z\) and \(J=W\setminus(D\cup T)\).
+\end{lemma}
+
+\begin{proof}
+Fix a triple \(T\) and either side \(A\) of a split of \(W\setminus T\).
+A point of \(T\) is a contact of \(A\) if some trace contains it and
+meets \(A\). There must be at least two contacts. With none, \(W\)
+itself splits. If \(p\) is the sole contact, choose \(a\in A\) sharing
+a trace with \(p\). The side \(A\) is critical by additivity and
+criticality of \(W\setminus T\). Deleting \(p\) from \(W\) separates
+\(A\) from \(B=W\setminus(A\cup\{p\})\), so
+\[
+ \kappa(W\setminus\{p,a\})=\kappa(A\setminus\{a\})+\kappa(B)
+ =\kappa(W\setminus\{p\})-1=\kappa(W)-2 .
+\]
+This is impossible since one index restores both points.
+
+Fix a split off one triple. In each of its two sides choose a smallest
+nonempty subset \(D\) which is itself one side of a split off
+\emph{some} triple \(T\). The original side qualifies. These two
+choices are separated by the original split, though the witnessing
+triples can differ. Consider one choice and write \(J\) as in the lemma.
+Both \(D\) and \(J\) are critical. If \(D\) had two points, they could
+not be together in a trace by criticality, and a singleton would be
+a smaller side off \(T\).
+
+Let \(V\) be a triple meeting \(D\). Then \(V\subseteq D\cup T\).
+The nonempty set \(T\setminus V\) lies on one side of a split off \(V\)
+since a single index covers it. Call the opposite side \(H\), which
+misses \(T\). If \(H\) missed \(J\), it would be a smaller eligible
+side inside \(D\setminus V\). Thus \(K=H\cap J\) is nonempty.
+In fact \(K\) is one side of a split off \(T\). No trace can cross
+from \(K\) to \(D\) by the split off \(T\), or to \(J\setminus H\)
+by the split off \(V\), since all of \(J\) survives that deletion.
+The latter split also prevents contacts of \(K\) in \(T\setminus V\).
+Its two necessary contacts therefore lie in \(T\cap V\), so
+\(V=\{x\}\cup(T\setminus\{z\})\) for some \(x\in D,\ z\in T\).
+
+If \(z\) had a neighbor \(y\) in \(J\), take covers of
+\(D\setminus\{x\}\) and \(J\setminus\{y\}\), then the index for
+\(V\) and one for \(y,z\). These cover \(W\) in at most
+\[
+       \kappa(D)-1+\kappa(J)-1+2=\kappa(W\setminus T)
+\]
+choices, a contradiction. Thus \(z\) cannot be a contact of \(J\).
+The two contacts required for \(J\) fix the same retained pair in
+every such \(V\).
+\end{proof}
+
+Each of the two subsets in Lemma~\ref{lem:ends} contributes at least
+16 to the last sum in \eqref{eq:defect}. To see this first suppose
+\(D=\{x\}\) and a triple \(V\) meets it. Every trace through \(x\)
+or through the point \(z\) in the lemma lies in \(A=T\cup\{x\}\).
+A trace through both is exactly \(\{x,z\}\), since no triple through
+\(x\) uses \(z\). The sum of these common charges is less than \(23/2\)
+by \eqref{eq:delete} on the pair if it occurs, and zero otherwise.
+The point bounds give \(c(A)>2(69/4)-23/2=23\).
+Yet \(T,V\) cover \(A\), and \eqref{eq:delete} gives \(c(A)<23\).
+Thus only traces of size at most two meet \(x\). They contribute
+at least \(16\sum_{i:\,x\in T_i}x_i=16\).
+
+For \(\abs D\ge3\), all triples meeting \(D\) together contribute at
+most one unit of load in \(D\). Each meets it once and all share a
+fixed pair if there are any. The other traces meeting \(D\) have
+total weight at least \((\abs D-1)/2\), so contribute at least
+\(8(\abs D-1)\ge16\). No index was counted on both sides. Hence
+\(3P\ge32\), whereas \eqref{eq:odd} gives \(3P<63/2\).
+This rules out a smallest failure and proves \eqref{eq:base}.
+
+
+===== iteration.tex =====
+\section{From one index to the next}\label{sec:iteration}
+
+We now use the bound for index \(r-1\) to prove the one for \(r\).
+A set may fail to pay for itself at the new coefficients while saving
+something at the old ones. We select disjoint sets to collect these
+savings. The unused part of the support bound in Lemma~\ref{lem:exact}
+will absorb a correction of either sign on individual sets.
+
+\subsection{Coefficients}
+Let \(r\ge5,\ n=r-1,\ p=r^2-r+1\), and abbreviate
+\(A=a_n,\ B=b_n,\ A'=a_r,\ B'=b_r\). Set
+\(D=B-B'\) and \(C=(1-rB')/p\). The recurrence in
+Theorem~\ref{thm:main} gives, starting with \(a_4/4+4b_4=1\),
+\begin{equation}\label{eq:coeff}
+ B'=\frac{1+n(n-1)B}{p},\quad pD=(2r-1)B-1,\quad
+ A'=A+nD,\quad A'/r+rB'=1 .
+\end{equation}
+Indeed \(F_n=A+nB\) and substitution of \(A=n-n^2B\) gives the first
+identity, from which the others follow. In particular
+\[
+       AL+Bm-(A'L+B'm)=D(m-nL).
+\]
+
+We have \(3/4\le nB<rB'<1\) and \(D,C>0\).
+To check the induction, \(4b_4=16/21\), and \(nB\ge3/4\) implies
+\(D>0\), so \(A'>A>0\) and \(rB'<1\). Also
+\[
+        p(rB'-nB)=r-(r^2-1)B>0 .
+\]
+The last inequality is equivalent to \(A>(r-1)/(r+1)\). It holds
+at the first step, and subsequently \(A\ge a_5=160/147>1\).
+This proves the coefficient assertions and the adjacent comparison.
+
+\subsection{Selecting disjoint sets}
+Assume the preceding bound in every dimension and prove the new one
+by induction on \(m\). For \(m>0\) prepare exact loads by
+Lemma~\ref{lem:exact}, with \(N\le m\) positive indices and mass
+again denoted by \(L\). A set of size \(s\) and weight \(x\) with
+\(A'x+B's\ge1\) can be taken at once, restarting the induction
+on the remaining points. Otherwise every set satisfies
+\begin{equation}\label{eq:nonpay}
+       A'x+B's<1,\qquad 0<x\le1,\qquad s\in\{1,2,\ldots\}.
+\end{equation}
+For each set form the ratio
+\[
+                g=\frac{Ax+Bs-1}{s-(s-1)x}.
+\]
+In decreasing order of positive \(g\), breaking ties arbitrarily,
+take a set if it misses all previously taken sets. Assign each skipped
+positive set to the first chosen set it meets. The weight assigned
+to a chosen set, including its own, is at most
+\(x+s(1-x)\), by the unit loads. None of the assigned ratios exceeds
+its own. The weight bound is the denominator of \(g\), so writing
+\(g_+=\max(0,g)\) gives
+\[
+    \sum_i x_i(g_i)_+\le
+       \sum_{i\ \mathrm{chosen}}(Ax_i+Bs_i-1).
+\]
+Disjointness means that the chosen sizes add. Taking these sets and
+using the preceding bound on the remaining points therefore saves
+at least the left side from \(AL+Bm\). The following scalar inequality
+finishes the step:
+\begin{equation}\label{eq:scalar}
+            xg_+\ge D(s-n)x+C(sx-1).
+\end{equation}
+Indeed the right sides sum to \(D(m-nL)+C(m-N)\), which is at least
+\(D(m-nL)\).
+
+\subsection{The scalar inequality}
+Write \(z=1/x\ge1,\ d=s(z-1)+1\) and
+\(T=D(s-n)+C(s-z)\). Divide \eqref{eq:scalar} by \(x\).
+Only \(T>0\) needs consideration, and then it suffices to show
+\[
+                 H(s,z)=A+(Bs-1)z-dT\ge0 .
+\]
+We use the integrality of \(s\) to split at \(r\).
+
+\paragraph{Sizes at most \(n\).}
+Put \(Z=s+(s-n)D/C\), so that \(z<Z\le s\).
+Up to \(Z\), with \(s\) fixed,
+\[
+ \frac{\partial H}{\partial z}=Bs-1+Cd-sT
+ \le Bn-1+C(n^2-n+1)<0,
+\]
+since \(C(n^2-n+1)<Cp=1-rB'<1-nB\).
+Hence \(H(s,z)\ge H(s,Z)=A+(Bs-1)Z\).
+This last expression is a convex quadratic in \(s\), zero at \(n\).
+Its derivative there is
+\[
+    2nB-1-(1-nB)D/C<0,
+   \qquad \frac{D}{C}=\frac{(2r-1)B-1}{1-rB'}.
+\]
+The strict sign follows from \(1-nB>1-rB'>0\) and
+\((2r-1)B>2nB\). Thus the quadratic is nonnegative to the left of \(n\).
+
+\paragraph{Size \(r\).}
+Substitution from \eqref{eq:coeff} gives
+\(H(r,z)=Cr(z-r)^2\).
+
+\paragraph{Sizes at least \(r+1\).}
+By \eqref{eq:nonpay},
+\[
+ r+1\le s<S=\frac{1-A'/z}{B'},\qquad
+ u=z-r>\frac{rB'}{1-(r+1)B'}\ge3 .
+\]
+The denominator is positive because a set of this size remains.
+For fixed \(z\), \(H\) is concave in \(s\) with quadratic coefficient
+\(-(C+D)(z-1)\). It suffices to check the other endpoint \(S\).
+At \(S\) the new bound pays exactly one unit, so
+\(A'+(B'S-1)z=0\) and \eqref{eq:coeff} gives
+\(A+(BS-1)z=D(Sz-n)\). Put \(d_S=S(z-1)+1\).
+The terms in \(D\) simplify because
+\(Sz-n-d_S(S-n)=-(S-r)S(z-1)\).
+Also \(S-r=(1-rB')(z-r)/(B'z)\), so
+\(C(z-S)=(S-r)(B'(z+r)-1)/p\). Combining these identities gives
+\[
+ H(S,z)=(S-r)\left(d_S\frac{B'(z+r)-1}{p}-DS(z-1)\right).
+\]
+Since \(rB'<1\),
+\[
+ \frac D{B'}=\frac{(2r-1)-1/B'}{(r-1)(r-2)}<\frac1{r-2}.
+\]
+Consequently
+\[
+ B'(z+r)-1-pD=B'(u+1)-(2r-1)D>0
+\]
+since \(u>3\) and \((2r-1)/(r-2)\le3\). Thus
+\(B'(z+r)-1>pD>0\) and \(d_S>S(z-1)>0\), so \(H(S,z)>0\).
+This proves \eqref{eq:scalar}, completing Theorem~\ref{thm:main}.
+
+
+===== references.bib =====
+@misc{BH,
+  author={Berger, Eli and Holzman, Ron},
+  title={A sharp bound on the integrality gap in the 3-set cover problem},
+  year={2026},note={\href{https://arxiv.org/abs/2606.16921}{arXiv:2606.16921}}
+}
+
+@misc{Campbell,
+  author={Campbell, John M.},
+  title={On a problem of {Erd\H{o}s} and {Tuza} concerning hypergraph transversals},
+  year={2026},note={\href{https://arxiv.org/abs/2612.09852}{arXiv:2612.09852}}
+}
+
+@article{CM,
+  author={Chv{\'a}tal, Va{\v s}ek and McDiarmid, Colin},
+  title={Small transversals in hypergraphs},
+  journal={Combinatorica},volume={12},pages={19--26},year={1992},
+  note={\href{https://doi.org/10.1007/BF01191201}{doi:10.1007/BF01191201}}
+}
+
+@article{Furedi,
+  author={F{\"u}redi, Zolt{\'a}n},
+  title={Maximum degree and fractional matchings in uniform hypergraphs},
+  journal={Combinatorica},volume={1},pages={155--162},year={1981},
+  note={\href{https://link.springer.com/article/10.1007/BF02579271}{doi:10.1007/BF02579271}}
+}
+
+@article{HHS,
+  author={Hall, Joanne and Horsley, Daniel and Stinson, Douglas R.},
+  title={Bounds on data limits for all-to-all comparison from combinatorial designs},
+  journal={Des. Codes Cryptogr.},volume={92},pages={2863--2879},year={2024},
+  note={\href{https://doi.org/10.1007/s10623-024-01418-6}{doi:10.1007/s10623-024-01418-6}}
+}
+
+@article{HY,
+  author={Henning, Michael A. and Yeo, Anders},
+  title={Transversals in regular uniform hypergraphs},
+  journal={J. Graph Theory},volume={105},pages={468--485},year={2024},
+  note={\href{https://doi.org/10.1002/jgt.23051}{doi:10.1002/jgt.23051}}
+}
+
+@article{HYext,
+  author={Henning, Michael A. and Yeo, Anders},
+  title={Extensions and applications of the {Tuza--Vestergaard} theorem},
+  journal={European J. Combin.},volume={130},pages={104201},year={2025},
+  note={\href{https://doi.org/10.1016/j.ejc.2025.104201}{doi:10.1016/j.ejc.2025.104201}}
+}
+
+@article{HS,
+  author={Horsley, Daniel and Singh, Rakhi},
+  title={New lower bounds for {$t$}-coverings},
+  journal={J. Combin. Des.},volume={26},pages={369--386},year={2018},
+  note={\href{https://doi.org/10.1002/jcd.21591}{doi:10.1002/jcd.21591}.
+    \href{https://arxiv.org/abs/1706.06825v2}{arXiv:1706.06825v2}}
+}
+
+@misc{HZ,
+  author={Hu, Yanan and Zhang, Leilei},
+  title={A proof of the strong {Erd\H{o}s--Frankl--F{\"u}redi} cover-free conjecture},
+  year={2026},note={\href{https://arxiv.org/abs/2610.24442}{arXiv:2610.24442}}
+}
+
+@misc{HL,
+  author={Huang, Xinqi and Liu, Hong},
+  title={The asymptotic {Erd\H{o}s--Frankl--F{\"u}redi} cover-free conjecture},
+  year={2026},note={\href{https://arxiv.org/abs/2610.22021v1}{arXiv:2610.22021v1}}
+}
+
+@article{MK,
+  author={de A. Moreira, Carlos Gustavo T. and Kohayakawa, Yoshiharu},
+  title={Bounds for optimal coverings},
+  journal={Discrete Appl. Math.},volume={141},pages={263--276},year={2004},
+  note={\href{https://doi.org/10.1016/S0166-218X(03)00372-X}{doi:10.1016/S0166-218X(03)00372-X}.
+    \href{https://users.ime.usp.br/~yoshi/MSs/GRACO/coverings.pdf}{Author version, p.~15}}
+}
+
+@article{Schonheim,
+  author={Sch{\"o}nheim, J.},
+  title={On coverings},
+  journal={Pacific J. Math.},volume={14},pages={1405--1411},year={1964},
+  note={doi:10.2140/pjm.1964.14.1405.
+    \href{https://msp.org/pjm/1964/14-4/pjm-v14-n4-p29-s.pdf}{Journal text, p.~1407}}
+}
+
+@misc{Shan,
+  author={Shan, Erfang},
+  title={Hypergraph transversals, finite geometry, and total domination},
+  year={2026},note={\href{https://arxiv.org/abs/2612.20621v2}{arXiv:2612.20621v2}}
+}
+
+@article{Stehlik,
+  author={Stehl{\'i}k, Matej},
+  title={Minimal connected {$\tau$}-critical hypergraphs},
+  journal={Graphs Combin.},volume={22},pages={421--426},year={2006},
+  note={\href{https://doi.org/10.1007/s00373-006-0656-1}{doi:10.1007/s00373-006-0656-1}}
+}
+
+@article{TY,
+  author={Thomass{\'e}, St{\'e}phan and Yeo, Anders},
+  title={Total domination of graphs and small transversals of hypergraphs},
+  journal={Combinatorica},volume={27},pages={473--487},year={2007},
+  note={\href{https://doi.org/10.1007/s00493-007-2020-3}{doi:10.1007/s00493-007-2020-3}}
+}
+
+@misc{West,
+  author={West, Douglas B.},
+  title={Covering numbers and hypergraph transversals},
+  howpublished={\url{https://dwest.web.illinois.edu/regs/hyptrans.html}},
+  note={Problem page, consulted 30 December 2026}
+}
+
+@misc{WestLean,
+  author={{wispiANt}},
+  title={\texttt{West.transversal\_bound}},
+  howpublished={\href{https://github.com/wispiANt/lean-proofs/blob/1b7bcf1223c379a85bb89a66b47feba7b0bd1ea6/west-transversal-bound/West/Main.lean}{\texttt{wispiANt/lean-proofs}, revision \texttt{1b7bcf12}}},
+  note={Lean file \texttt{west-transversal-bound/West/Main.lean}, lines 63--68, consulted 30 December 2026}
+}
+
+
+===== End of source =====
