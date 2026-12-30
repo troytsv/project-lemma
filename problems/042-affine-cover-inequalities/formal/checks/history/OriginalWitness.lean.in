@@ -1,0 +1,88 @@
+import Lean.Elab.Command
+import Original21
+
+/- Direct statement comparisons, with types written in the original set notation. -/
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+universe u v
+namespace OriginalReceipt
+
+def compareTypes (real expected : Name) (want : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo real | throwError "expected theorem"
+  let .defnInfo e ← getConstInfo expected | throwError "expected proposition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  unless same == want do throwError "comparison failed for {expected}"
+  if want then
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "failed elaborated comparison {expected}"
+  IO.println s!"MATCH {real} {expected} {same}"
+
+def Spec_original21 : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ∃ S ⊆ B, (∀ p ∈ V, ∃ j ∈ S, p ∈ H j) ∧
+      (∀ j ∈ S, (H j ∩ V).Nonempty) ∧
+      (∀ L ⊆ B, (∀ p ∈ V, ∃ j ∈ L, p ∈ H j) → S.card ≤ L.card) ∧
+      21 * (S.card : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.original21 ``Spec_original21 true
+
+def Bad_reverse_ids : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ∃ S : Finset D, B ⊆ S ∧ (∀ p ∈ V, ∃ j ∈ S, p ∈ H j) ∧
+      (∀ j ∈ S, (H j ∩ V).Nonempty) ∧
+      (∀ L ⊆ B, (∀ p ∈ V, ∃ j ∈ L, p ∈ H j) → S.card ≤ L.card) ∧
+      21 * (S.card : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.original21 ``Bad_reverse_ids false
+
+def Bad_missed_witness : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ∃ S ⊆ B, (∀ p ∈ V, ∃ j ∈ B, p ∈ H j) ∧
+      (∀ j ∈ S, (H j ∩ V).Nonempty) ∧
+      (∀ L ⊆ B, (∀ p ∈ V, ∃ j ∈ L, p ∈ H j) → S.card ≤ L.card) ∧
+      21 * (S.card : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.original21 ``Bad_missed_witness false
+
+def Bad_no_minimum : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ∃ S ⊆ B, (∀ p ∈ V, ∃ j ∈ S, p ∈ H j) ∧
+      (∀ j ∈ S, (H j ∩ V).Nonempty) ∧
+      (∀ L ⊆ B, (∀ p ∈ V, ∃ j ∈ L, p ∈ H j) → L.card ≤ L.card) ∧
+      21 * (S.card : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.original21 ``Bad_no_minimum false
+
+def Bad_only_selected_mass : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ∃ S ⊆ B, (∀ p ∈ V, ∃ j ∈ S, p ∈ H j) ∧
+      (∀ j ∈ S, (H j ∩ V).Nonempty) ∧
+      (∀ L ⊆ B, (∀ p ∈ V, ∃ j ∈ L, p ∈ H j) → S.card ≤ L.card) ∧
+      21 * (S.card : ℝ) ≤ 20 * (∑ j ∈ S, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.original21 ``Bad_only_selected_mass false
+
+end OriginalReceipt

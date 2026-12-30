@@ -1,0 +1,123 @@
+import Lean.Elab.Command
+import Original21
+
+open scoped Classical
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 3200000
+universe u v
+
+/- The expected types use only the incidence map and the numerical prices.
+   Multiplicity is retained in every load and bill, even for identical columns.
+   Only the covering number uses the image family. -/
+namespace TraceSpec
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end TraceSpec
+
+open TraceSpec
+
+def ExpectedTrace : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+example : ExpectedTrace.{u, v} := @CriticalJoin.Greedy.trace21.{u, v}
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Greedy.trace21 | throwError "expected theorem"
+  let some (.defnInfo good) := e.find? ``ExpectedTrace | throwError "missing expected type"
+  unless c.levelParams.length == 2 && c.levelParams == good.levelParams do throwError "universes"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "trace contract not confirmed"
+  IO.println "EXACT CriticalJoin.Greedy.trace21 2"
+
+def MutationWrongSide : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (W.card : ℝ) / 4 + bill (live I F U) F W x
+
+def MutationPaddedRank : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr I F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+def MutationAllCosts : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill I F W x
+
+def MutationTagAtU : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F U x
+
+-- Indices count back from the final argument. The last two binders are U, then
+-- the residual hypothesis. Thus U is variable 1, x is 2, W is 3, F is 4, I is 5.
+-- Check the entire elaborated proposition after exactly the prescribed argument
+-- change. Including a disjoint set may leave the optimum unchanged.
+def oneArgument (fn : Name) (index newVar : Nat) (e : Expr) : Expr :=
+  e.replace fun t =>
+    if t.isAppOf fn && t.getAppNumArgs ≥ index then
+      let a := t.getAppArgs
+      some (mkAppN t.getAppFn (a.set! (a.size-index) (mkBVar newVar)))
+    else none
+
+def compareArg (key fn : Name) (index newVar : Nat) : Elab.Command.CommandElabM Unit := do
+  let e ← getEnv
+  let some (.defnInfo good) := e.find? ``ExpectedTrace | throwError "missing type"
+  let some (.defnInfo bad) := e.find? key | throwError "missing alternate type"
+  unless good.levelParams == bad.levelParams &&
+      oneArgument fn index newVar good.value == bad.value && good.value != bad.value do
+    throwError "not the specified argument change {key}"
+  IO.println s!"STRUCT {key} {fn}"
+
+run_cmd compareArg ``MutationWrongSide ``Finset.card 1 3
+run_cmd compareArg ``MutationPaddedRank ``TraceSpec.rr 3 5
+run_cmd compareArg ``MutationAllCosts ``TraceSpec.bill 4 5
+run_cmd compareArg ``MutationTagAtU ``TraceSpec.bill 2 1
+
+-- I = {0,1}, F(0) = {0}, F(1) = {1}. At U = {1}, W = {0,1},
+-- both the two row sets and the two ID sets are different.
+example : live (range 2) (fun i => (range 2).erase (1-i)) ({1} : Finset ℕ) = {1} := by decide
+example : (range 2).card ≠ ({1} : Finset ℕ).card := by decide

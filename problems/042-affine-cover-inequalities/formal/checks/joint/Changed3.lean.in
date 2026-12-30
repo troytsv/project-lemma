@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {X : Type u} {Y : Type v} (P : Finset X) (M : Finset Y) (B : Y → Finset X) {s : ℕ}, 0 ≤ s → (∀ j ∈ M, s ≤ (@Finset.filter X (fun x => x ∈ B j) (fun x => @Finset.decidableMem X (Classical.typeDecidableEq X) x (B j)) P).card) → ∃ J ⊆ P, (∀ j ∈ M, ∃ x ∈ J, x ∈ B j) ∧ (∀ K ⊆ P, (∀ j ∈ M, ∃ x ∈ K, x ∈ B j) → J.card ≤ K.card) ∧ 21*s*J.card ≤ 20*P.card + 4*s*M.card ∧ ((∀ x ∈ P, (@Finset.filter Y (fun j => x ∈ B j) (fun j => @Finset.decidableMem X (Classical.typeDecidableEq X) x (B j)) M).card ≤ 4) → 7*s*J.card ≤ 12*P.card)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.transversal ``Shape0 false
+  IO.println "REJECT transversal CriticalJoin.Uniform.transversal"
+
+def Shape1 : Prop := (
+  ∀ {X : Type u} {Y : Type v} (P : Finset X) (M : Finset Y) (B : Y → Finset X) {s : ℕ}, 2 ≤ s → (∀ j ∈ M, B j ⊆ P ∧ s ≤ (B j).card) → (∀ x ∈ P, (@Finset.filter Y (fun j => x ∈ B j) (fun j => @Finset.decidableMem X (Classical.typeDecidableEq X) x (B j)) M).card ≤ 4) → ∃ J ⊆ P, (∀ j ∈ M, ∃ x ∈ J, x ∈ B j) ∧ (∀ K ⊆ P, (∀ j ∈ M, ∃ x ∈ K, x ∈ B j) → J.card ≤ K.card) ∧ 21*s*J.card ≤ 20*P.card + 4*s*M.card ∧ 7*s*J.card ≤ 12*P.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.degree_four ``Shape1 false
+  IO.println "REJECT degree-four CriticalJoin.Uniform.degree_four"
+
+def Shape2 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ}, ∀ {d : ℕ}, (∀ j ∈ B, 0 < z j) → (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) → (∀ j ∈ B, (H j ∩ P).card ≤ d) → (P.card : ℝ) ≤ (d : ℝ) * ∑ j ∈ B, z j
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.count_mass ``Shape2 false
+  IO.println "REJECT count-mass CriticalJoin.Uniform.count_mass"
+
+def Shape3 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) → (∀ j ∈ B, (H j ∩ P).card ≤ 5) → ∃ C ⊆ B, (∀ x ∈ P, ∃ j ∈ C, x ∈ H j) ∧ (∀ D ⊆ B, (∀ x ∈ P, ∃ j ∈ D, x ∈ H j) → C.card ≤ D.card) ∧ 7 * (C.card : ℝ) ≤ 12 * ∑ j ∈ B, z j
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.minimum_four ``Shape3 false
+  IO.println "REJECT minimum-four CriticalJoin.Uniform.minimum_four"
+
+def Shape4 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) → (∀ j ∈ B, (H j ∩ P).card ≤ 5) → 7 * ((B.image H).coveringNum P : ℝ) ≤ 12 * ∑ j ∈ B, z j
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.cover_four ``Shape4 false
+  IO.println "REJECT cover-four CriticalJoin.Uniform.cover_four"
+
+end Altered

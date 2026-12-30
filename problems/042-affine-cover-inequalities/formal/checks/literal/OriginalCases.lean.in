@@ -1,0 +1,72 @@
+import Original21
+
+namespace OriginalExamples
+open Finset CriticalJoin.Greedy
+set_option autoImplicit false
+set_option maxHeartbeats 2000000
+universe u
+
+-- Neither the ID type nor the point type has to be finite. The proof
+-- supplies an actual minimum even when the available ID type is larger.
+example {D : Type (u+1)} (I : Finset D) (H : D → Finset ℕ) (z : D → ℝ)
+    (nn : ∀ i ∈ I, 0 ≤ z i) : ∃ S ⊆ I, S.card = 0 := by
+  obtain ⟨S, sub, _, _, opt, _⟩ := original21 (I := I) (F := H) (W := ∅) (x := z) nn
+    (fun a ha => (notMem_empty a ha).elim)
+  have h := opt ∅ (empty_subset _) (fun a ha => (notMem_empty a ha).elim)
+  exact ⟨S, sub, Nat.eq_zero_of_le_zero (by simpa using h)⟩
+
+-- A different universe for the meeting labels and no decision procedure
+-- on either type of index. Attendance is tested only on P.
+example {L : Type (u+1)} {D : Type} (pool : Finset D) (dates : Finset L)
+    (B : L → Finset D) {t k : ℕ} (ht : 1 ≤ t) (hk : t ≤ k) (hp : k < pool.card)
+    (seat : ∀ j ∈ dates, B j ⊆ pool ∧ (B j).card = k)
+    (hit : ∀ U ⊆ pool, U.card = t → ∃ j ∈ dates, U ⊆ B j) :
+    21 * (pool.card - k) * (t+1) ≤ 20 * pool.card + 4 * dates.card * (pool.card - k) :=
+  schedule21 pool dates B ht hk hp seat hit
+
+-- The repeated columns overload both target points. The exterior point
+-- and the negative weight on each unavailable ID are irrelevant.
+def pool : Finset ℕ := {13,29}
+def goal : Finset ℕ := {2,4}
+def sets (_ : ℕ) : Finset ℕ := {2,4,8}
+noncomputable def weight (i : ℕ) : ℝ := if i ∈ pool then 3/4 else -1
+
+theorem overload (a : ℕ) (h : a ∈ goal) :
+    (∑ i ∈ pool, if a ∈ sets i then weight i else 0) = 3/2 := by
+  simp only [goal, mem_insert, mem_singleton] at h
+  rcases h with rfl | rfl <;> norm_num [pool, sets, weight]
+
+example : 21 * ((pool.image sets).coveringNum goal : ℝ) ≤ 20 * (∑ i ∈ pool, weight i) + 4 * (goal.card : ℝ) := by
+  apply rank21 (I := pool) (F := sets) (W := goal) (x := weight)
+  · intro i hi
+    norm_num [weight, hi]
+  · intro a ha
+    rw [overload a ha]
+    norm_num
+
+def people : Finset ℕ := {0,1,2}
+def attendance (j : ℕ) : Finset ℕ := {j}
+
+theorem all_singletons : ∀ T ⊆ people, T.card = 1 → ∃ j ∈ people, T ⊆ attendance j := by
+  intro T sub size
+  obtain ⟨j,rfl⟩ := Finset.card_eq_one.mp size
+  exact ⟨j, sub (mem_singleton_self _), Subset.rfl⟩
+
+-- Equality at the triangle, followed by the strict countercontrol with
+-- the last singleton absent.
+example : 21 * (people.card - 1) * (1 + 1) =
+    20 * people.card + 4 * people.card * (people.card - 1) := by
+  have seats : ∀ j ∈ people, attendance j ⊆ people ∧ (attendance j).card = 1 :=
+    fun j hj => ⟨singleton_subset_iff.mpr hj, card_singleton j⟩
+  exact le_antisymm (schedule21 people people attendance le_rfl le_rfl (by decide) seats all_singletons)
+    (by decide)
+
+example : ¬ (∀ T ⊆ people, T.card = 1 → ∃ j ∈ people.erase 2, T ⊆ attendance j) := by
+  intro h
+  obtain ⟨j, hj, sub⟩ := h {2} (by decide) (card_singleton _)
+  exact (mem_erase.mp hj).1 (mem_singleton.mp (sub (mem_singleton_self _))).symm
+
+example : 20 * people.card + 4 * (people.erase 2).card * (people.card - 1) <
+    21 * (people.card - 1) * (1 + 1) := by decide
+
+end OriginalExamples

@@ -1,0 +1,102 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Original
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ n : ℕ, IsGreatest {y : ℝ | ∃ (U : Finset (ℕ × Fin 7)) (B : Finset (Finset (ℕ × Fin 7))), n < U.card ∧ (∀ A ∈ B, A ⊆ U ∧ A.card = 4) ∧ (∃ r : ℕ, 0 < r ∧ ∀ x ∈ U, (B.filter fun A => x ∈ A).card = r) ∧ y = 4 * (B.coveringNum U : ℝ) / U.card} (12/7)
+)
+example : Shape0 := @CriticalJoin.Uniform.regular_tail
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.regular_tail ``Shape0 true
+  IO.println "MATCH regular-tail CriticalJoin.Uniform.regular_tail"
+
+def Shape1 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {k t r : ℕ}, 4 ≤ r → ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) → (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) → ((t : ℝ)+1) * ((P.card : ℝ) - k) ≤ CriticalJoin.Lines.a r * (P.card : ℝ) + CriticalJoin.Lines.b r * M.card * ((P.card : ℝ) - k)
+)
+example : Shape1.{u, v} := @CriticalJoin.Links.meeting_line.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.meeting_line ``Shape1 true
+  IO.println "MATCH meeting-line CriticalJoin.Links.meeting_line"
+
+def Shape2 : Prop := (
+  ∀ {v k z : ℕ}, 0 < k → ∀ m : ℕ, ((v*z+k-1)/k ≤ m ↔ v*z ≤ k*m)
+)
+example : Shape2 := @CriticalJoin.Links.roundUp_le
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.roundUp_le ``Shape2 true
+  IO.println "MATCH round-up-le CriticalJoin.Links.roundUp_le"
+
+def Shape3 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {k t z : ℕ} (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) → (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) → CriticalJoin.Links.Lower α ι (P.card - 1) (k-1) (t-1) z → P.card * z ≤ k * M.card
+)
+example : Shape3.{u, v} := @CriticalJoin.Links.point_count.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.point_count ``Shape3 true
+  IO.println "MATCH point-count CriticalJoin.Links.point_count"
+
+def Shape4 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {v k t z : ℕ}, 1 ≤ t → t ≤ k → CriticalJoin.Links.Lower α ι (v-1) (k-1) (t-1) z → CriticalJoin.Links.Lower α ι v k t ((v*z+k-1)/k)
+)
+example : Shape4.{u, v} := @CriticalJoin.Links.point.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.point ``Shape4 true
+  IO.println "MATCH point CriticalJoin.Links.point"
+
+def Shape5 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {v k t z : ℕ}, t ≤ k → CriticalJoin.Links.Lower α ι v k t z → ∀ d : ℕ, CriticalJoin.Links.Lower α ι (v+d) (k+d) (t+d) (CriticalJoin.Links.rise v k z d)
+)
+example : Shape5.{u, v} := @CriticalJoin.Links.iterate.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.iterate ``Shape5 true
+  IO.println "MATCH iterate CriticalJoin.Links.iterate"
+
+def Shape6 : Prop := (
+  ∀ s i : ℕ, (CriticalJoin.Links.low s i : ℝ) ≤ CriticalJoin.Lines.b (i+4) * s
+)
+example : Shape6 := @CriticalJoin.Links.low_le
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.low_le ``Shape6 true
+  IO.println "MATCH low-le CriticalJoin.Links.low_le"
+
+def Shape7 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {s r v k t z : ℕ}, 4 ≤ r → 1 ≤ t → t ≤ k → k < v → CriticalJoin.Links.Pass s r v k t z → ∀ d : ℕ, CriticalJoin.Links.Lower α ι (v+d) (k+d) (t+d) (CriticalJoin.Links.rise v k (z+1) d)
+)
+example : Shape7.{u, v} := @CriticalJoin.Links.from_line.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.from_line ``Shape7 true
+  IO.println "MATCH from-line CriticalJoin.Links.from_line"
+
+def Shape8 : Prop := (
+  ∀ {α : Type u} {ι : Type v}, ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), P.card = 2000 → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = 1900) → (∀ T ⊆ P, T.card = 37 → ∃ q ∈ M, T ⊆ B q) → 105 ≤ M.card
+)
+example : Shape8.{u, v} := @CriticalJoin.Links.meeting105.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.meeting105 ``Shape8 true
+  IO.println "MATCH meeting105 CriticalJoin.Links.meeting105"
+
+def Shape9 : Prop := (
+  ∀ {α : Type u} {ι : Type v}, ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), P.card = 2000 → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = 1900) → (∀ T ⊆ P, T.card = 100 → ∃ q ∈ M, T ⊆ B q) → 3744 ≤ M.card
+)
+example : Shape9.{u, v} := @CriticalJoin.Links.meeting3744.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.meeting3744 ``Shape9 true
+  IO.println "MATCH meeting3744 CriticalJoin.Links.meeting3744"
+
+end Original

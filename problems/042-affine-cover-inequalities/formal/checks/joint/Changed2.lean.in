@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {X : Type u} {D : Type v} (A : Finset D) (E : Finset X) (b : X → Finset D) {r k : ℕ}, 1 ≤ r → r ≤ k → k ≤ A.card → (∀ j ∈ E, b j ⊆ A ∧ (b j).card = k) → (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, Y ⊆ b j) → 21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Greedy.schedule21 ``Shape0 false
+  IO.println "REJECT schedule21 CriticalJoin.Greedy.schedule21"
+
+def Shape1 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq D] (A : Finset D) (E : Finset X) (b : X → Finset D) {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card → (∀ j ∈ E, (b j).card = k) → (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, Y ⊆ b j) → 21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Greedy.schedule21_on ``Shape1 false
+  IO.println "REJECT schedule21-on CriticalJoin.Greedy.schedule21_on"
+
+def Shape2 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {q : ℕ}, 5 ≤ q → ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) → ((B.image H).coveringNum V : ℝ) ≤ CriticalJoin.Lines.a q * (∑ j ∈ B, z j) + CriticalJoin.Lines.b q * (V.card : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.exact_line ``Shape2 false
+  IO.println "REJECT exact-line CriticalJoin.Lines.exact_line"
+
+def Shape3 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {q : ℕ}, 3 ≤ q → ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) → ((B.image H).coveringNum V : ℝ) ≤ CriticalJoin.Lines.a q * (∑ j ∈ B, z j) + CriticalJoin.Lines.b q * (V.card : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.rank_line ``Shape3 false
+  IO.println "REJECT rank-line CriticalJoin.Lines.rank_line"
+
+def Shape4 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {q : ℕ}, 4 ≤ q → ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 < z j) → (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) → (∀ j ∈ B, 0 < (H j ∩ V).card) → (∀ j ∈ B, CriticalJoin.Lines.a q * z j + CriticalJoin.Lines.b q * ((H j ∩ V).card : ℝ) ≤ 1) → ((B.image H).coveringNum V : ℝ) + ((1 - (q : ℝ) * CriticalJoin.Lines.b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤ CriticalJoin.Lines.a q * (∑ j ∈ B, z j) + CriticalJoin.Lines.b q * (V.card : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.line_surplus ``Shape4 false
+  IO.println "REJECT line-surplus CriticalJoin.Lines.line_surplus"
+
+end Altered

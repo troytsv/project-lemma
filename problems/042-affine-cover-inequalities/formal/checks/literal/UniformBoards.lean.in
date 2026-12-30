@@ -1,0 +1,109 @@
+import UniformHit
+import SevenSharp
+import SevenCopies
+
+namespace DirectBoards
+open Finset CriticalJoin CriticalJoin.Uniform
+set_option autoImplicit false
+
+/-- Empty edge family, even when the positive width exceeds the number of vertices. -/
+example : ∃ S ⊆ (∅ : Finset ℕ), S.card = 0 := by
+  obtain ⟨S, sub, _, _, _, _⟩ := degree_four (∅ : Finset ℕ) (∅ : Finset ℕ)
+    (fun _ => {1}) (k := 7) (by decide) (by simp) (by simp)
+  exact ⟨S, sub, card_eq_zero.mpr (subset_empty.mp sub)⟩
+
+/-- Four different edge IDs, one endpoint and one isolated vertex. -/
+example : ∃ S ⊆ ({0,1} : Finset ℕ), 0 ∈ S ∧ S.card = 1 := by
+  let ids : Finset ℕ := {2,4,6,9}
+  obtain ⟨S, sub, hits, opt, _, _⟩ := degree_four ({0,1} : Finset ℕ) ids
+    (fun _ => {0}) (k := 1) le_rfl (by decide)
+    (by
+      intro p _
+      rw [filter_congr_decidable ids (fun _ => p ∈ ({0} : Finset ℕ)) _]
+      exact (card_filter_le _ _).trans_eq (show ids.card = 4 by decide))
+  obtain ⟨p, hp, h⟩ := hits 2 (by decide)
+  have hi := opt {0} (by decide) (by decide)
+  rw [card_singleton] at hi
+  exact ⟨S, sub, mem_singleton.mp h ▸ hp, le_antisymm hi (card_pos.mpr ⟨p,hp⟩)⟩
+
+/-- A repeated column, an off-target point and load strictly above one. -/
+example : 7 * (((({3,6} : Finset ℕ).image (fun _ => ({0,1,2,3,4} : Finset ℕ))).coveringNum
+    {0,1,2,3}) : ℝ) ≤ 12 * ∑ _i ∈ ({3,6} : Finset ℕ), (3/4 : ℝ) := by
+  apply cover_four (x := fun _ => 3/4) (F := fun _ => {0,1,2,3,4})
+  · intro i _
+    norm_num
+  · intro p hp
+    have u : p ∈ ({0,1,2,3,4} : Finset ℕ) :=
+      (show ({0,1,2,3} : Finset ℕ) ⊆ {0,1,2,3,4} by decide) hp
+    norm_num [u]
+  · decide
+
+/-- Counting the stored outside point as a second actual vertex fails. -/
+example : (2 ≤ ({0,1} : Finset ℕ).card) ∧
+    (∀ S ⊆ ({0} : Finset ℕ), (∃ p ∈ S, p ∈ ({0,1} : Finset ℕ)) →
+      20 * ({0} : Finset ℕ).card + 4 * 2 * 1 < 21 * 2 * S.card) := by
+  refine ⟨by decide, ?_⟩
+  intro S _ hits
+  obtain ⟨p,hp,_⟩ := hits
+  have lo := card_pos.mpr ⟨p,hp⟩
+  rw [card_singleton]
+  omega
+
+def missingOne (i : Fin 8) := (univ : Finset (Fin 8)).erase i
+
+theorem omit_min :
+    (univ.image missingOne).coveringNum univ = 2 ∧
+    ∃ T : Finset (Fin 8), T.card = 2 ∧ (∀ i, ∃ p ∈ T, p ∈ missingOne i) ∧
+      ∀ S : Finset (Fin 8), (∀ i, ∃ p ∈ S, p ∈ missingOne i) → 2 ≤ S.card := by
+  have two : ∀ i : Fin 8, ∃ p ∈ ({0,1} : Finset (Fin 8)), p ∈ missingOne i := by decide
+  have low (S : Finset (Fin 8)) (hit : ∀ i, ∃ p ∈ S, p ∈ missingOne i) : 2 ≤ S.card := by
+    obtain ⟨p, hp, _⟩ := hit 0
+    obtain ⟨q, hq, miss⟩ := hit p
+    have ne : q ≠ p := (mem_erase.mp miss).1
+    have sub : ({q,p} : Finset (Fin 8)) ⊆ S := insert_subset hq (singleton_subset_iff.mpr hp)
+    have ct : ({q,p} : Finset (Fin 8)).card = 2 := by simp [ne]
+    exact ct ▸ card_le_card sub
+  refine ⟨?_, {0,1}, by decide, two, low⟩
+  have cv : ∀ i, ∃ p ∈ ({0,1} : Finset (Fin 8)), i ∈ missingOne p := by decide
+  have upper := id_bound (I := univ) (J := {0,1}) (F := missingOne) (V := univ)
+    (subset_univ _) (fun i _ => cv i)
+  have all : ∀ i ∈ (univ : Finset (Fin 8)), ∃ p ∈ univ, i ∈ missingOne p := by
+    intro i _
+    obtain ⟨p, _, h⟩ := cv i
+    exact ⟨p, mem_univ _, h⟩
+  obtain ⟨S, _, eq, hit⟩ := choose_ids all
+  refine le_antisymm (upper.trans_eq (by decide)) (le_trans ?_ eq.le)
+  apply low
+  intro i
+  obtain ⟨p, hp, e⟩ := hit i (mem_univ _)
+  exact ⟨p,hp,mem_erase.mpr ⟨Ne.symm (mem_erase.mp e).1,mem_univ _⟩⟩
+
+/-- Both attempted 12/7 bounds are false at rank or degree seven. -/
+example : (∀ i, (missingOne i).card = 7) ∧
+    (∀ p, (univ.filter fun i => p ∈ missingOne i).card = 7) ∧
+    (∀ p, (∑ i, if p ∈ missingOne i then (1:ℝ)/7 else 0) = 1) ∧
+    7 * ((univ.image missingOne).coveringNum univ : ℝ) > 12 * ∑ _i : Fin 8, (1:ℝ)/7 ∧
+    (∀ S : Finset (Fin 8), (∀ i, ∃ p ∈ S, p ∈ missingOne i) →
+      7 * 7 * S.card > 12 * (univ : Finset (Fin 8)).card) := by
+  have deg : ∀ p, (univ.filter fun i => p ∈ missingOne i).card = 7 := by decide
+  obtain ⟨ct, _, _, _, low⟩ := omit_min
+  refine ⟨by decide, deg, ?_, ?_, ?_⟩
+  · intro p
+    rw [← sum_filter, sum_const, deg, nsmul_eq_mul]
+    norm_num
+  · rw [ct, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    norm_num
+  · intro S hits
+    have h := low S hits
+    rw [card_univ, Fintype.card_fin]
+    omega
+
+example : ¬ ∃ n : ℕ, 4 * n = 7 * 2 := by omega
+
+example : CriticalJoin.Lines.f 4 = 12 / 7 := CriticalJoin.Lines.f_four
+
+example : CriticalJoin.Lines.f 5 = 275 / 147 := by
+  rw [CriticalJoin.Lines.f_step (by decide : 5 ≤ 5), CriticalJoin.Lines.b_five]
+  norm_num [show (5 : ℕ) - 1 = 4 by decide, CriticalJoin.Lines.f_four]
+
+end DirectBoards

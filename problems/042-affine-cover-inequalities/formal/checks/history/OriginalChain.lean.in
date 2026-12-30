@@ -1,0 +1,106 @@
+import Lean.Elab.Command
+import Original21
+
+/- Direct statement comparisons, with types written in the original set notation. -/
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+universe u v
+namespace OriginalReceipt
+
+def compareTypes (real expected : Name) (want : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo real | throwError "expected theorem"
+  let .defnInfo e ← getConstInfo expected | throwError "expected proposition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  unless same == want do throwError "comparison failed for {expected}"
+  if want then
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "failed elaborated comparison {expected}"
+  IO.println s!"MATCH {real} {expected} {same}"
+
+noncomputable def invoice (s : ℕ) (z : ℝ) : ℝ :=
+  (2 + (20 - 11 * (s : ℝ) / 4) * z) +
+    z * (if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+    else if s = 4 then 9 * z / (4 * (1 - z)) else 0)
+
+def remainder (P : Type u) (D : Type v) [DecidableEq P] : Prop :=
+  ∀ (B : Finset D) (H : D → Finset P) (V : Finset P) (z : D → ℝ) (U : Finset P),
+    let A := B.filter (fun j => (H j ∩ U).Nonempty)
+    (U ⊆ V ∧ A ⊆ B ∧
+      (∀ p ∈ U, A.filter (fun j => p ∈ H j) = B.filter (fun j => p ∈ H j)) ∧
+      (∀ p ∈ U, (∑ j ∈ A, if p ∈ H j then z j else 0) = 1) ∧
+      (∀ p ∈ U, ∃ j ∈ A, p ∈ H j) ∧
+      ∀ j ∈ A,
+        (1 ≤ (H j ∩ V).card ∧ (H j ∩ V).card ≤ 5 ∧ 0 < z j ∧
+          20 * z j + 4 * ((H j ∩ V).card : ℝ) < 21) ∧
+        1 ≤ (H j ∩ U).card ∧ (H j ∩ U).card ≤ (H j ∩ V).card ∧ (H j ∩ U).card ≤ 3) →
+      21 * ((A.image H).coveringNum U : ℝ) ≤ 19 * (U.card : ℝ) / 4 +
+        ∑ j ∈ A, invoice (H j ∩ V).card (z j)
+
+def Spec_exact21 : Prop :=
+  ∀ {P : Type u} {D : Type v} [DecidableEq P], remainder P D →
+    ∀ {B : Finset D} {H : D → Finset P} {V : Finset P} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    21 * ((B.image H).coveringNum V : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+def Spec_trace21 : Prop :=
+  ∀ {P : Type u} {D : Type v} [DecidableEq P], remainder P D
+
+def Spec_exactify : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {I : Finset D} {A : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ i ∈ I, 0 ≤ z i) →
+    (∀ p ∈ V, 1 ≤ ∑ i ∈ I, if p ∈ A i then z i else 0) →
+    ∃ (S : Finset (D × List Bool)) (H : D × List Bool → Finset X) (w : D × List Bool → ℝ),
+      (∀ b ∈ S, b.1 ∈ I ∧ H b ⊆ A b.1) ∧
+      (∀ b ∈ S, 0 < w b ∧ 0 < (H b ∩ V).card) ∧
+      (∀ p ∈ V, (∑ b ∈ S, if p ∈ H b then w b else 0) = 1) ∧
+      (∑ b ∈ S, w b) ≤ (∑ i ∈ I, z i) ∧
+      (I.image A).coveringNum V ≤ (S.image H).coveringNum V
+
+def exactLaw (X : Type u) (D : Type v) [DecidableEq X] : Prop :=
+  ∀ {I : Finset D} {A : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ i ∈ I, 0 ≤ z i) →
+    (∀ p ∈ V, (∑ i ∈ I, if p ∈ A i then z i else 0) = 1) →
+    21 * ((I.image A).coveringNum V : ℝ) ≤ 20 * (∑ i ∈ I, z i) + 4 * (V.card : ℝ)
+
+def Spec_lift21 : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X], exactLaw X (D × List Bool) →
+    ∀ {I : Finset D} {A : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ i ∈ I, 0 ≤ z i) →
+    (∀ p ∈ V, 1 ≤ ∑ i ∈ I, if p ∈ A i then z i else 0) →
+    21 * ((I.image A).coveringNum V : ℝ) ≤ 20 * (∑ i ∈ I, z i) + 4 * (V.card : ℝ)
+
+def Spec_meeting21 : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X], exactLaw X D →
+    ∀ (P : Finset D) (E : Finset X) (b : X → Finset D)
+    {r k : ℕ}, 1 ≤ r → r ≤ k → k < P.card →
+    (∀ j ∈ E, b j ⊆ P ∧ (b j).card = k) →
+    (∀ Y ⊆ P, Y.card = r → ∃ j ∈ E, Y ⊆ b j) →
+    21 * (P.card - k) * (r + 1) ≤ 20 * P.card + 4 * E.card * (P.card - k)
+
+example : Spec_trace21.{u, v} := @CriticalJoin.Greedy.trace21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.trace21 ``Spec_trace21 true
+
+example : Spec_exact21.{u, v} := @CriticalJoin.Greedy.exact21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.exact21 ``Spec_exact21 true
+
+example : Spec_exactify.{u, v} := @CriticalJoin.Greedy.exactify.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.exactify ``Spec_exactify true
+
+example : Spec_lift21.{u, v} := @CriticalJoin.Greedy.lift21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.lift21 ``Spec_lift21 true
+
+example : Spec_meeting21.{u, v} := @CriticalJoin.Greedy.meeting21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.meeting21 ``Spec_meeting21 true
+
+
+end OriginalReceipt

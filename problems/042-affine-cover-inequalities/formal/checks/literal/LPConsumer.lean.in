@@ -1,0 +1,47 @@
+import LineProof
+
+/- The original finite sets and IDs in two independent universes. -/
+namespace LineChecks
+open Finset CriticalJoin.Lines
+set_option autoImplicit false
+set_option maxHeartbeats 2000000
+universe u v
+
+private theorem six : b 6 = 607 / 4557 := by
+  rw [b_next 5 (by decide), b_five]
+  norm_num [P]
+
+theorem coefficient_consumer {X : Type (u+1)} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}
+    (nn : ∀ j ∈ B, 0 ≤ z j)
+    (load : ∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) :
+    21 * ((B.image H).coveringNum V : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ) ∧
+    147 * ((B.image H).coveringNum V : ℝ) ≤ 160 * (∑ j ∈ B, z j) + 23 * (V.card : ℝ) ∧
+    4557 * ((B.image H).coveringNum V : ℝ) ≤ 5490 * (∑ j ∈ B, z j) + 607 * (V.card : ℝ) := by
+  have h4 := rank_line (r := 4) (by decide) nn load
+  have h5 := rank_line (r := 5) (by decide) nn load
+  have h6 := rank_line (r := 6) (by decide) nn load
+  have a6 : a 6 = 5490 / 4557 := by norm_num [a, six]
+  rw [a_four, b_four] at h4
+  rw [a_five, b_five] at h5
+  rw [a6, six] at h6
+  unfold CriticalJoin.Restrict.rank RealPrice.mass at h4 h5 h6
+  exact ⟨by linarith only [h4], by linarith only [h5], by linarith only [h6]⟩
+
+-- No finite type or decidable equality on IDs, even for an empty target.
+example {Y : Type (v+1)} (B : Finset Y) (H : Y → Finset ℕ) (z : Y → ℝ)
+    (nn : ∀ j ∈ B, 0 ≤ z j) (r : ℕ) (hr : 4 ≤ r) :
+    ((B.image H).coveringNum ∅ : ℝ) ≤ a r * (∑ j ∈ B, z j) := by
+  have result := exact_line (I := B) (F := H) (W := ∅) hr nn
+    (fun p hp => (notMem_empty p hp).elim)
+  rw [card_empty, Nat.cast_zero, mul_zero, add_zero] at result
+  exact result
+
+-- Application of the schedule-free coefficient definition in Lines.md.
+example {q : ℕ} (hq : 5 ≤ q) :
+    b q = ((q : ℝ) - f (q-1)) / ((q : ℝ)^2 - q + 1) ∧
+    f q = f (q-1) + b q ∧ a q = f q - (q : ℝ) * b q :=
+  ⟨b_step hq, f_step hq, (add_sub_cancel_right _ _).symm⟩
+
+
+end LineChecks

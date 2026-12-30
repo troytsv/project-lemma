@@ -1,0 +1,219 @@
+import Lean.Elab.Command
+import Original21
+
+open scoped Classical
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 3200000
+universe u v
+
+/- The expected types use only the incidence map and the numerical prices.
+   Multiplicity is retained in every load and bill, even for identical columns.
+   Only the covering number uses the image family. -/
+namespace TraceSpec
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end TraceSpec
+
+open TraceSpec
+
+def ExpectedTrace : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+example : ExpectedTrace.{u, v} := @CriticalJoin.Greedy.trace21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let c ← getConstInfo ``CriticalJoin.Greedy.trace21
+  let .defnInfo e ← getConstInfo ``ExpectedTrace | throwError "expected definition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  unless same do throwError "mismatched kernel type"
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do throwError "mismatched elaborated type"
+  IO.println "EXACT CriticalJoin.Greedy.trace21 2"
+
+namespace AdverseNoCover
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ True ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end AdverseNoCover
+
+def MutationNoCover : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, AdverseNoCover.residual I F W x U →
+      21 * (AdverseNoCover.rr (AdverseNoCover.live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + AdverseNoCover.bill (AdverseNoCover.live I F U) F W x
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let c ← getConstInfo ``CriticalJoin.Greedy.trace21
+  let .defnInfo e ← getConstInfo ``MutationNoCover | throwError "expected definition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  if same then throwError "mutation accepted"
+  IO.println "REJECT NoCover"
+
+namespace AdverseLargerTrace
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 4
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end AdverseLargerTrace
+
+def MutationLargerTrace : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, AdverseLargerTrace.residual I F W x U →
+      21 * (AdverseLargerTrace.rr (AdverseLargerTrace.live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + AdverseLargerTrace.bill (AdverseLargerTrace.live I F U) F W x
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let c ← getConstInfo ``CriticalJoin.Greedy.trace21
+  let .defnInfo e ← getConstInfo ``MutationLargerTrace | throwError "expected definition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  if same then throwError "mutation accepted"
+  IO.println "REJECT LargerTrace"
+
+namespace AdverseOpenSize
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 6 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end AdverseOpenSize
+
+def MutationOpenSize : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, AdverseOpenSize.residual I F W x U →
+      21 * (AdverseOpenSize.rr (AdverseOpenSize.live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + AdverseOpenSize.bill (AdverseOpenSize.live I F U) F W x
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let c ← getConstInfo ``CriticalJoin.Greedy.trace21
+  let .defnInfo e ← getConstInfo ``MutationOpenSize | throwError "expected definition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  if same then throwError "mutation accepted"
+  IO.println "REJECT OpenSize"

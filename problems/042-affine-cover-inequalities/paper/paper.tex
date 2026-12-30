@@ -1,0 +1,148 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{042}
+\newcommand{\PLversion}{1.0.0}
+\usepackage{booktabs}
+\ifdefined\XeTeXversion
+\newcommand{\tone}[2]{\special{color push rgb \csname ink#1\endcsname}#2\special{color pop}}
+\def\inksea{0.0941 0.3569 0.3804}
+\def\inkgrid{0.82 0.84 0.85}
+\def\inkslate{0.29 0.33 0.36}
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\else
+\usepackage{xcolor}
+\let\tone\textcolor
+\definecolor{sea}{HTML}{185B61}
+\definecolor{grid}{HTML}{D1D6D9}
+\definecolor{slate}{HTML}{4A545C}
+\fi
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=8000
+\widowpenalty=8000
+\hypersetup{
+  pdftitle={Affine set-cover inequalities and lower bounds for covering designs},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Unit-cost covers and lower bounds for covering designs},
+  pdfkeywords={set cover, fractional cover, hypergraph transversal, covering design}}
+\title{Affine set-cover inequalities and\\ lower bounds for covering designs}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{30 December 2026}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fractional cover of \(m\) points by sets of any sizes, let \(L\)
+be its mass and \(R\) the minimum number of sets covering the points.
+We prove \(21R\le 20L+4m\). For sets of size at most four this gives
+the sharp factor \(12/7\). Dually, a hypergraph on \(N\) vertices
+with maximum degree four and minimum edge size \(s\ge1\) has a
+transversal of size at most \(12N/(7s)\).
+The proof assigns charges to a sparse fractional cover and uses the
+structure of critical covers to rule out a deficit.
+A disjoint selection argument then gives a sequence of affine bounds
+with smaller coefficients of \(m\). Applied to the sets of blocks missing
+each point of a covering design, these inequalities give
+\(C(2000,1900,37)\ge105\) directly and
+\(C(2000,1900,100)\ge3744\) after point reductions.
+\end{abstract}
+\PLsubjects{set cover, fractional cover, hypergraph transversal, covering design}{05B40, 05C65, 90C27}
+
+\input{applications}
+\input{charges}
+\input{iteration}
+\input{certificates}
+
+\paragraph{Concluding remarks.}
+The factor at rank four is sharp. We make no such claim at higher
+indices. For covering designs two choices matter. At strength 37,
+changing the index alone raises the bound from 100 to 105. At
+strength 100, using a smaller index on a smaller instance gives
+3718 in place of 3630, and rounding at each step gives 3744.
+
+\section*{Verification}
+The Lean proofs cover Theorem~\ref{thm:main}, both corollaries and the
+integer certificates for the selected affine column. For the seven
+sets of Example~\ref{ex:seven} they establish the integral and fractional
+optima \(3\) and \(7/4\). With \(c\ge1\) copies of each vertex the
+transversal number remains \(3\) at edge size \(4c\). With \(q\)
+disjoint copies of the set family the covering number is \(3q\) on
+\(7q\) points. Lean also proves that among regular families of
+four-sets of positive degree on \(n\) points, with \(n\) above any
+given threshold, the maximum of \(4R/n\) is \(12/7\).
+
+The independent statements in \mbox{\texttt{Statement.lean}} are checked
+against \mbox{\texttt{Paper042}} and the underlying results.
+The declaration audit permits only propositional extensionality,
+classical choice and quotient soundness.
+
+For a clean replay see \mbox{\texttt{formal/README.md}}.
+The theorems in \mbox{\texttt{formal/LineApplied.lean}}
+quantify over people and meetings. The results for strengths
+37 and 100 are \mbox{\texttt{meeting105}} and \mbox{\texttt{meeting3744}}.
+
+Two short programs in \texttt{verification/} can be run separately.
+The first, \mbox{\texttt{physical.py}}, checks the finite examples.
+For \(C(13,9,4)\), Lean proves the lower bound of ten. The construction
+in Section~\ref{sec:certificates} gives the upper bound, checked by
+the program on all 715 groups of four.
+The second, \mbox{\texttt{comparisons.py}}, reproduces Table~\ref{tab:compare}
+by integer and rational arithmetic. Only the degree-split column
+assumes the external degree-three bound. The competing results do
+not enter the Lean proofs of our bounds.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/affine-cover-inequalities-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, suggested combining the affine bounds with point reductions.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+Gemini Neon reviewed the mathematics and presentation of an earlier version.
+The formalization uses the covering-number library from Google
+DeepMind's \texttt{formal-papers} and the critical order theorem from
+\texttt{yachi/lean-playground}. See \texttt{CREDITS.md} for the
+adaptations and \texttt{formal/licenses/} for the two licenses and
+source inventory.
+
+\clearpage
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

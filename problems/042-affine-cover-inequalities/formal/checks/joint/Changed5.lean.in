@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ n : ℕ, IsGreatest {y : ℝ | ∃ (U : Finset (ℕ × Fin 7)) (B : Finset (Finset (ℕ × Fin 7))), n = U.card ∧ (∀ A ∈ B, A ⊆ U ∧ A.card = 4) ∧ (∃ r : ℕ, 0 < r ∧ ∀ x ∈ U, (B.filter fun A => x ∈ A).card = r) ∧ y = 4 * (B.coveringNum U : ℝ) / U.card} (12/7)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.regular_tail ``Shape0 false
+  IO.println "REJECT regular-tail CriticalJoin.Uniform.regular_tail"
+
+def Shape1 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {k t r : ℕ}, 3 ≤ r → ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) → (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) → ((t : ℝ)+1) * ((P.card : ℝ) - k) ≤ CriticalJoin.Lines.a r * (P.card : ℝ) + CriticalJoin.Lines.b r * M.card * ((P.card : ℝ) - k)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.meeting_line ``Shape1 false
+  IO.println "REJECT meeting-line CriticalJoin.Links.meeting_line"
+
+def Shape2 : Prop := (
+  ∀ {v k z : ℕ}, 0 ≤ k → ∀ m : ℕ, ((v*z+k-1)/k ≤ m ↔ v*z ≤ k*m)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.roundUp_le ``Shape2 false
+  IO.println "REJECT round-up-le CriticalJoin.Links.roundUp_le"
+
+def Shape3 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {k t z : ℕ} (P : Finset ι) (M : Finset α) (B : α → Finset ι), 0 ≤ t → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) → (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) → CriticalJoin.Links.Lower α ι (P.card - 1) (k-1) (t-1) z → P.card * z ≤ k * M.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.point_count ``Shape3 false
+  IO.println "REJECT point-count CriticalJoin.Links.point_count"
+
+def Shape4 : Prop := (
+  ∀ {α : Type u} {ι : Type v} {v k t z : ℕ}, 1 ≤ t → t ≤ k → CriticalJoin.Links.Lower α ι (v-1) (k-1) (t-1) z → CriticalJoin.Links.Lower α ι v k t ((v*z+k)/k)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.point ``Shape4 false
+  IO.println "REJECT point CriticalJoin.Links.point"
+
+end Altered

@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {α : Type u} {ι : Type v}, ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), P.card = 2000 → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = 1900) → (∀ T ⊆ P, T.card = 100 → ∃ q ∈ M, T ⊆ B q) → 3064 ≤ M.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.schedule3063 ``Shape0 false
+  IO.println "REJECT schedule3063 CriticalJoin.Links.schedule3063"
+
+def Shape1 : Prop := (
+  ∀ {D : Type u} {X : Type v} (U : Finset X) (I : Finset D) (H : D → Finset X), U.card = 2000 → (∀ i ∈ I, H i ⊆ U ∧ (H i).card = 1900) → (∀ T ⊆ U, T.card = 24 → ∃ i ∈ I, T ⊆ H i) → 33 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.direct32 ``Shape1 false
+  IO.println "REJECT direct32 CriticalJoin.Links.direct32"
+
+def Shape2 : Prop := (
+  ∀ {D : Type u} {X : Type v} (U : Finset X) (I : Finset D) (H : D → Finset X), U.card = 2000 → (∀ i ∈ I, H i ⊆ U ∧ (H i).card = 1900) → (∀ T ⊆ U, T.card = 26 → ∃ i ∈ I, T ⊆ H i) → 43 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.direct42 ``Shape2 false
+  IO.println "REJECT direct42 CriticalJoin.Links.direct42"
+
+def Shape3 : Prop := (
+  ∀ {D : Type u} {X : Type v} (U : Finset X) (I : Finset D) (H : D → Finset X), U.card = 2000 → (∀ i ∈ I, H i ⊆ U ∧ (H i).card = 1900) → (∀ T ⊆ U, T.card = 37 → ∃ i ∈ I, T ⊆ H i) → 101 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.direct100 ``Shape3 false
+  IO.println "REJECT direct100 CriticalJoin.Links.direct100"
+
+def Shape4 : Prop := (
+  ∀ {D : Type u} {X : Type v} (U : Finset X) (I : Finset D) (H : D → Finset X), U.card = 2000 → (∀ i ∈ I, H i ⊆ U ∧ (H i).card = 1900) → (∀ T ⊆ U, T.card = 37 → ∃ i ∈ I, T ⊆ H i) → 105 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.direct104 ``Shape4 false
+  IO.println "REJECT direct104 CriticalJoin.Links.direct104"
+
+end Altered

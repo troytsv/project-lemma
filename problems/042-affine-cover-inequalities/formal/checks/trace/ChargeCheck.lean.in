@@ -1,0 +1,294 @@
+import Lean.Elab.Command
+import Original21
+
+open scoped Classical
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 3200000
+universe u v
+
+/- The expected types use only the incidence map and the numerical prices.
+   Multiplicity is retained in every load and bill, even for identical columns.
+   Only the covering number uses the image family. -/
+namespace TraceSpec
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end TraceSpec
+
+open TraceSpec
+
+def ExpectedTrace : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+example : ExpectedTrace.{u, v} := @CriticalJoin.Greedy.trace21.{u, v}
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Greedy.trace21 | throwError "expected theorem"
+  let some (.defnInfo good) := e.find? ``ExpectedTrace | throwError "missing expected type"
+  unless c.levelParams.length == 2 && c.levelParams == good.levelParams do throwError "universes"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "trace contract not confirmed"
+  IO.println "EXACT CriticalJoin.Greedy.trace21 2"
+
+namespace AdverseCostBase
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  3 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end AdverseCostBase
+
+def MutationCostBase : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, AdverseCostBase.residual I F W x U →
+      21 * (AdverseCostBase.rr (AdverseCostBase.live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + AdverseCostBase.bill (AdverseCostBase.live I F U) F W x
+
+namespace AdverseCostSlope
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 18) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end AdverseCostSlope
+
+def MutationCostSlope : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, AdverseCostSlope.residual I F W x U →
+      21 * (AdverseCostSlope.rr (AdverseCostSlope.live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + AdverseCostSlope.bill (AdverseCostSlope.live I F U) F W x
+
+namespace AdverseCostFour
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 8 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end AdverseCostFour
+
+def MutationCostFour : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, AdverseCostFour.residual I F W x U →
+      21 * (AdverseCostFour.rr (AdverseCostFour.live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + AdverseCostFour.bill (AdverseCostFour.live I F U) F W x
+
+namespace AdverseNoSlope
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end AdverseNoSlope
+
+def MutationNoSlope : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, AdverseNoSlope.residual I F W x U →
+      21 * (AdverseNoSlope.rr (AdverseNoSlope.live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + AdverseNoSlope.bill (AdverseNoSlope.live I F U) F W x
+
+/- Compare the elaborated specification and its variants after changing only
+   the namespace. The bodies of the support definitions are checked individually.
+   A structural difference does not assert logical inequivalence. -/
+def renameSpec (fromName : Name) (expr : Expr) : Expr :=
+  expr.replace fun e =>
+    match e with
+    | .const (.str p s) us =>
+        if p == fromName then some (.const (.str `TraceSpec s) us) else none
+    | _ => none
+
+def literal (x : Nat) (e : Expr) : Bool :=
+  e.isAppOfArity ``OfNat.ofNat 3 && e.getAppArgs[1]! == mkRawNatLit x
+
+-- The instance argument of OfNat also depends on its numeral.
+def swapped (x : Nat) (r expr : Expr) : Expr :=
+  expr.replace fun e => if literal x e then some r else none
+
+def fields : List String :=
+  ["eligible","base","slope","unitLoads","residual","bill","live","rr"]
+
+def verifyVariant (alt key : Name) (field : String) (x y : Nat) : Elab.Command.CommandElabM Unit := do
+  let e ← getEnv
+  let some (.defnInfo pos) := e.find? ``ExpectedTrace | throwError "missing ExpectedTrace"
+  let some (.defnInfo neg) := e.find? key | throwError "missing changed type"
+  unless neg.levelParams == pos.levelParams && pos.value == renameSpec alt neg.value do
+    throwError "wrong top-level type {key}"
+  unless fields.contains field do throwError "unknown field"
+  for s in fields do
+    let some (.defnInfo a) := e.find? (.str `TraceSpec s) | throwError "missing field {s}"
+    let some (.defnInfo b) := e.find? (.str alt s) | throwError "missing changed field {s}"
+    let rhs := renameSpec alt b.value
+    unless a.levelParams == b.levelParams && a.type == renameSpec alt b.type do
+      throwError "wrong signature for {s}"
+    if s == field then
+      if a.value == rhs then throwError "unchanged {s}"
+      if x != y then
+        let .ok false := Kernel.isDefEq e {} (mkNatLit x) (mkNatLit y) | throwError "literal check"
+        let some newNum := rhs.find? (literal y) | throwError "missing numeral {s}"
+        unless swapped x newNum a.value == rhs do throwError "unrelated literal at {s}"
+    else
+      unless a.value == rhs do throwError "unrelated change in {s}"
+  IO.println s!"STRUCT {key} {field}"
+
+run_cmd verifyVariant `AdverseCostBase ``MutationCostBase "base" 2 3
+run_cmd verifyVariant `AdverseCostSlope ``MutationCostSlope "slope" 19 18
+run_cmd verifyVariant `AdverseCostFour ``MutationCostFour "slope" 9 8
+run_cmd verifyVariant `AdverseNoSlope ``MutationNoSlope "bill" 0 0
+
+example : base 2 (1/2) < AdverseCostBase.base 2 (1/2) := by
+  norm_num [base,AdverseCostBase.base]
+
+example : slope 3 (7/16) < AdverseCostSlope.slope 3 (7/16) := by
+  norm_num [slope,AdverseCostSlope.slope,max_def]
+
+example : AdverseCostFour.slope 4 (1/8) < slope 4 (1/8) := by
+  norm_num [slope,AdverseCostFour.slope]
+
+example : AdverseNoSlope.bill {0} (fun _ : ℕ => range 4) (range 4) (fun _ => 1/8) <
+    bill {0} (fun _ : ℕ => range 4) (range 4) (fun _ => 1/8) := by
+  norm_num [AdverseNoSlope.bill,AdverseNoSlope.base,bill,base,slope]

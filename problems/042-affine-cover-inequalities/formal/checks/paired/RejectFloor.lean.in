@@ -1,0 +1,25 @@
+import Lean.Elab.Command
+import LineApplied
+
+namespace RejectFloor
+open Lean Finset
+set_option autoImplicit false
+
+def expected : Prop :=
+  ∀ {v k z : ℕ}, 0 < k → ∀ m : ℕ, ((v*z+k-1)/k ≤ m ↔ v*z ≤ k*m)
+
+def changed : Prop :=
+  ∀ {v k z : ℕ}, 0 < k → ∀ m : ℕ, ((v*z)/k ≤ m ↔ v*z ≤ k*m)
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Links.roundUp_le | throwError "missing theorem"
+  let some (.defnInfo good) := e.find? ``expected | throwError "missing contract"
+  let some (.defnInfo bad) := e.find? ``changed | throwError "missing mutation"
+  unless c.levelParams.length == 0 && c.levelParams == good.levelParams &&
+      c.levelParams == bad.levelParams do throwError "universe mismatch"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "contract mismatch or error"
+  let .ok false := Lean.Kernel.isDefEq e {} c.type bad.value | throwError "mutation accepted or error"
+  IO.println "REJECT RejectFloor roundUp_le"
+
+end RejectFloor

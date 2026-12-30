@@ -1,0 +1,50 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {D : Type u} {X : Type v} (U : Finset X) (I : Finset D) (H : D → Finset X), U.card = 1975 → (∀ i ∈ I, H i ⊆ U ∧ (H i).card = 1875) → (∀ T ⊆ U, T.card = 75 → ∃ i ∈ I, T ⊆ H i) → 1024 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.direct1023 ``Shape0 false
+  IO.println "REJECT direct1023 CriticalJoin.Links.direct1023"
+
+def Shape1 : Prop := (
+  ∀ {D : Type u} {X : Type v} (U : Finset X) (I : Finset D) (H : D → Finset X), U.card = 2000 → (∀ i ∈ I, H i ⊆ U ∧ (H i).card = 1900) → (∀ T ⊆ U, T.card = 100 → ∃ i ∈ I, T ⊆ H i) → 3631 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.direct3630 ``Shape1 false
+  IO.println "REJECT direct3630 CriticalJoin.Links.direct3630"
+
+def Shape2 : Prop := (
+  ∀ {D : Type u} {X : Type v} (U : Finset X) (I : Finset D) (H : D → Finset X), U.card = 13 → (∀ i ∈ I, H i ⊆ U ∧ (H i).card = 9) → (∀ T ⊆ U, T.card = 4 → ∃ i ∈ I, T ⊆ H i) → 11 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.direct10 ``Shape2 false
+  IO.println "REJECT direct10 CriticalJoin.Links.direct10"
+
+def Shape3 : Prop := (
+  CriticalJoin.Links.Pass 21 4 13 9 4 9 ∧ ¬ CriticalJoin.Links.Pass 21 4 13 9 4 10 ∧ CriticalJoin.Links.Pass 1000000000000 4 13 9 4 9 ∧ ¬ CriticalJoin.Links.Pass 1000000000000 4 13 9 4 10 ∧ CriticalJoin.Links.low 1000000000000 48 = 18155122581 ∧ CriticalJoin.Links.rise 1975 1875 1023 25 = 3744
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Links.scales ``Shape3 false
+  IO.println "REJECT scales CriticalJoin.Links.scales"
+
+end Altered

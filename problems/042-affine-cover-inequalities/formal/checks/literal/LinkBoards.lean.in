@@ -1,0 +1,49 @@
+import LineApplied
+
+namespace TestedLinks
+open CriticalJoin.Links Finset
+set_option autoImplicit false
+set_option maxHeartbeats 800000
+universe u w
+
+def people : Finset ℕ := {1,2,3,4,5}
+def ids : Finset ℕ := {9,12,46,53,94}
+def seats (q : ℕ) : Finset ℕ :=
+  if q = 9 ∨ q = 94 then {1,2,3} else
+  if q = 12 then {1,4,5} else
+  if q = 46 then {2,4,5} else
+  if q = 53 then {3,4,5} else {0}
+
+example : ∀ j ∈ ids, seats j ⊆ people ∧ (seats j).card = 3 := by decide +kernel
+example : ∀ T ⊆ people, T.card = 2 → ∃ j ∈ ids, T ⊆ seats j := by
+  have h : ∀ T ∈ people.powersetCard 2, ∃ j ∈ ids, T ⊆ seats j := by decide +kernel
+  exact fun T sub n => h T (mem_powersetCard.mpr ⟨sub,n⟩)
+example : ∃ T ∈ people.powersetCard 2, ∀ j ∈ (ids.erase 9).erase 94, ¬ (T ⊆ seats j) := by
+  decide +kernel
+example : (ids.filter fun j => 1 ∈ seats j).card = 3 := by decide +kernel
+example : ((ids.filter fun j => 1 ∈ seats j).image fun j => (seats j).erase 1).card = 2 := by
+  decide +kernel
+example : ¬ (seats 0 ⊆ people) := by decide +kernel
+
+example (α : Type u) (ι : Type w) : Lower α ι 4 2 2 6 := by
+  have h := iterate (by decide) (zero_lower α ι 2 0) 2
+  rw [show rise 2 0 1 2 = 6 by decide +kernel] at h
+  exact h
+
+example (α : Type u) (ι : Type w) : Lower α ι 5 3 2 4 := by
+  have h := iterate (by decide) (zero_lower α ι 3 1) 2
+  rw [show rise 3 1 1 2 = 4 by decide +kernel] at h
+  exact h
+
+example : roundUp 4 2 3 = 6 ∧ roundUp 5 3 2 = 4 := by decide +kernel
+example : Pass 21 4 13 9 4 9 := by unfold Pass; decide +kernel
+example : ¬Pass 21 4 13 9 4 10 := by unfold Pass; decide +kernel
+example : ¬Pass 21 4 1934 1834 34 88 := by unfold Pass; decide +kernel
+example : low 1000000000000 48 = 18155122580 := by decide +kernel
+example : ¬Pass 21 52 1975 1875 75 1022 := by unfold Pass; decide +kernel
+example : ¬Pass 1000000000000 52 1975 1875 75 1023 := by unfold Pass; decide +kernel
+example {α : Type u} {ι : Type w} (h : ExactLine α ι 6) : Lower α ι 2000 1900 37 105 :=
+  seed (D := 1000000000000) (z := 104) (by decide) h (by decide) (by decide)
+    (by decide) (by unfold Pass; decide +kernel)
+
+end TestedLinks

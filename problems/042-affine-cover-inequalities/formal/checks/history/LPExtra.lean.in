@@ -1,0 +1,196 @@
+import Lean.Elab.Command
+import LineProof
+
+/- Direct statement comparisons, with types written in the original set notation. -/
+open Finset Lean CriticalJoin.Lines
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+universe u v
+namespace LineReceipt
+
+def compareTypes (real expected : Name) (want : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo real | throwError "expected theorem"
+  let .defnInfo e ← getConstInfo expected | throwError "expected proposition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rec spine : Expr → List BinderInfo
+    | .forallE _ _ body bi => bi :: spine body
+    | _ => []
+  if want then
+    unless spine c.type == spine e.value do throwError "implicit binder mismatch"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  unless same == want do throwError "comparison failed for {expected}"
+  if want then
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "failed elaborated comparison {expected}"
+  IO.println s!"MATCH {real} {expected} {same}"
+
+def Spec_line_surplus : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 5 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 < z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    (∀ j ∈ B, 0 < (H j ∩ V).card) →
+    (∀ j ∈ B, a q * z j + b q * ((H j ∩ V).card : ℝ) ≤ 1) →
+    ((B.image H).coveringNum V : ℝ) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤
+      a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.line_surplus ``Spec_line_surplus true
+
+def Bad_start_early : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 < z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    (∀ j ∈ B, 0 < (H j ∩ V).card) →
+    (∀ j ∈ B, a q * z j + b q * ((H j ∩ V).card : ℝ) ≤ 1) →
+    ((B.image H).coveringNum V : ℝ) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤
+      a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.line_surplus ``Bad_start_early false
+
+def Bad_zero_weight : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 5 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    (∀ j ∈ B, 0 < (H j ∩ V).card) →
+    (∀ j ∈ B, a q * z j + b q * ((H j ∩ V).card : ℝ) ≤ 1) →
+    ((B.image H).coveringNum V : ℝ) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤
+      a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.line_surplus ``Bad_zero_weight false
+
+def Bad_empty_column : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 5 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 < z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    (∀ j ∈ B, 0 ≤ (H j ∩ V).card) →
+    (∀ j ∈ B, a q * z j + b q * ((H j ∩ V).card : ℝ) ≤ 1) →
+    ((B.image H).coveringNum V : ℝ) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤
+      a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.line_surplus ``Bad_empty_column false
+
+def Bad_open_only : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 5 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 < z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    (∀ j ∈ B, 0 < (H j ∩ V).card) →
+    (∀ j ∈ B, a q * z j + b q * ((H j ∩ V).card : ℝ) < 1) →
+    ((B.image H).coveringNum V : ℝ) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤
+      a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.line_surplus ``Bad_open_only false
+
+def Bad_omit_payment : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 5 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 < z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    (∀ j ∈ B, 0 < (H j ∩ V).card) →
+    True →
+    ((B.image H).coveringNum V : ℝ) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤
+      a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.line_surplus ``Bad_omit_payment false
+
+def Spec_paid_delete : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}
+    [DecidableEq Y] {j : Y} {c d : ℝ},
+    (∀ p ∈ V, (∑ i ∈ B, if p ∈ H i then z i else 0) = 1) → j ∈ B →
+    1 ≤ c * z j + d * ((H j ∩ V).card : ℝ) →
+    (∀ p ∈ V \ H j, (∑ i ∈ B.erase j, if p ∈ H i then z i else 0) = 1) ∧
+    ((B.image H).coveringNum V : ℝ) ≤ 1 + (((B.erase j).image H).coveringNum (V \ H j) : ℝ) ∧
+    1 + (c * (∑ i ∈ B.erase j, z i) + d * ((V \ H j).card : ℝ)) ≤
+      c * (∑ i ∈ B, z i) + d * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.paid_delete ``Spec_paid_delete true
+
+def Bad_missing_id : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}
+    [DecidableEq Y] {j : Y} {c d : ℝ},
+    (∀ p ∈ V, (∑ i ∈ B, if p ∈ H i then z i else 0) = 1) → True →
+    1 ≤ c * z j + d * ((H j ∩ V).card : ℝ) →
+    (∀ p ∈ V \ H j, (∑ i ∈ B.erase j, if p ∈ H i then z i else 0) = 1) ∧
+    ((B.image H).coveringNum V : ℝ) ≤ 1 + (((B.erase j).image H).coveringNum (V \ H j) : ℝ) ∧
+    1 + (c * (∑ i ∈ B.erase j, z i) + d * ((V \ H j).card : ℝ)) ≤
+      c * (∑ i ∈ B, z i) + d * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.paid_delete ``Bad_missing_id false
+
+def Bad_unpaid : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}
+    [DecidableEq Y] {j : Y} {c d : ℝ},
+    (∀ p ∈ V, (∑ i ∈ B, if p ∈ H i then z i else 0) = 1) → j ∈ B →
+    1 < c * z j + d * ((H j ∩ V).card : ℝ) →
+    (∀ p ∈ V \ H j, (∑ i ∈ B.erase j, if p ∈ H i then z i else 0) = 1) ∧
+    ((B.image H).coveringNum V : ℝ) ≤ 1 + (((B.erase j).image H).coveringNum (V \ H j) : ℝ) ∧
+    1 + (c * (∑ i ∈ B.erase j, z i) + d * ((V \ H j).card : ℝ)) ≤
+      c * (∑ i ∈ B, z i) + d * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.paid_delete ``Bad_unpaid false
+
+def Spec_credit_total : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ} (q : ℕ),
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    (∑ j ∈ B, ((b (q-1) - b q) * (((H j ∩ V).card : ℝ) - ((q : ℝ)-1)) * z j +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * (((H j ∩ V).card : ℝ) * z j - 1))) =
+      (b (q-1) - b q) * ((V.card : ℝ) - ((q : ℝ)-1) * (∑ j ∈ B, z j)) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ))
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.credit_total ``Spec_credit_total true
+
+def Bad_excess : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ} (q : ℕ),
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    (∑ j ∈ B, ((b (q-1) - b q) * (((H j ∩ V).card : ℝ) - ((q : ℝ)-1)) * z j +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * (((H j ∩ V).card : ℝ) * z j - 1))) =
+      (b (q-1) - b q) * ((V.card : ℝ) - ((q : ℝ)-1) * (∑ j ∈ B, z j)) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ))
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.credit_total ``Bad_excess false
+
+def Bad_no_exact : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ} (q : ℕ),
+    True →
+    (∑ j ∈ B, ((b (q-1) - b q) * (((H j ∩ V).card : ℝ) - ((q : ℝ)-1)) * z j +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * (((H j ∩ V).card : ℝ) * z j - 1))) =
+      (b (q-1) - b q) * ((V.card : ℝ) - ((q : ℝ)-1) * (∑ j ∈ B, z j)) +
+      ((1 - (q : ℝ) * b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ))
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.credit_total ``Bad_no_exact false
+
+end LineReceipt

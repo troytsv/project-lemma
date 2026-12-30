@@ -1,0 +1,71 @@
+import Lean.Elab.Command
+import UniformHit
+import SevenSharp
+import SevenCopies
+
+namespace CoverTypes
+open Lean Finset
+set_option autoImplicit false
+set_option maxHeartbeats 1600000
+universe u v
+
+def Real_count_mass : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ}, ∀ {d : ℕ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) →
+    (∀ j ∈ B, (H j ∩ P).card ≤ d) → (P.card : ℝ) ≤ (d : ℝ) * ∑ j ∈ B, z j
+example : Real_count_mass.{u, v} := @CriticalJoin.Uniform.count_mass.{u, v}
+
+def Real_minimum_four : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) →
+    (∀ j ∈ B, (H j ∩ P).card ≤ 4) →
+    ∃ C ⊆ B, (∀ x ∈ P, ∃ j ∈ C, x ∈ H j) ∧
+      (∀ D ⊆ B, (∀ x ∈ P, ∃ j ∈ D, x ∈ H j) → C.card ≤ D.card) ∧
+      7 * (C.card : ℝ) ≤ 12 * ∑ j ∈ B, z j
+example : Real_minimum_four.{u, v} := @CriticalJoin.Uniform.minimum_four.{u, v}
+
+def Real_cover_four : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) →
+    (∀ j ∈ B, (H j ∩ P).card ≤ 4) →
+    7 * ((B.image H).coveringNum P : ℝ) ≤ 12 * ∑ j ∈ B, z j
+example : Real_cover_four.{u, v} := @CriticalJoin.Uniform.cover_four.{u, v}
+
+def Real_cover_rank : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ}, ∀ {d : ℕ}, 4 ≤ d →
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) →
+    (∀ j ∈ B, (H j ∩ P).card ≤ d) →
+    ((B.image H).coveringNum P : ℝ) ≤ CriticalJoin.Lines.f d * ∑ j ∈ B, z j
+example : Real_cover_rank.{u, v} := @CriticalJoin.Uniform.cover_rank.{u, v}
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let rec spine : Expr → List BinderInfo
+    | .forallE _ _ body bi => bi :: spine body
+    | _ => []
+  let tests : List (Name × Name) := [
+    (``CriticalJoin.Uniform.count_mass, ``Real_count_mass),
+    (``CriticalJoin.Uniform.minimum_four, ``Real_minimum_four),
+    (``CriticalJoin.Uniform.cover_four, ``Real_cover_four),
+    (``CriticalJoin.Uniform.cover_rank, ``Real_cover_rank)]
+  for (src, spec) in tests do
+    let .thmInfo c ← getConstInfo src | throwError "expected theorem {src}"
+    let .defnInfo e ← getConstInfo spec | throwError "expected contract {spec}"
+    unless c.levelParams.length == 2 && c.levelParams == e.levelParams do
+      throwError "universes {src}"
+    unless spine c.type == spine e.value do throwError "binder mismatch {src}"
+    let rhs := mkConst e.name (c.levelParams.map Level.param)
+    let .ok true := Lean.Kernel.isDefEq (← getEnv) {} c.type e.value
+      | throwError "kernel comparison failed at {src}"
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "elaboration failed at {src}"
+    IO.println s!"EXACT {src} 2"
+
+end CoverTypes

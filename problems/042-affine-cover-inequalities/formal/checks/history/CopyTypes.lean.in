@@ -1,0 +1,41 @@
+import Lean.Elab.Command
+import UniformHit
+import SevenSharp
+import SevenCopies
+
+namespace CopyTypes
+open Lean Finset
+set_option autoImplicit false
+set_option maxHeartbeats 1600000
+
+def Real_sharp_transversal : Prop :=
+  ∀ d : ℕ, 1 ≤ d → 4 ∣ d →
+    ∃ (P : Finset (Fin 7 × ℕ)) (B : Fin 7 → Finset (Fin 7 × ℕ)),
+      Function.Injective B ∧ 4*P.card = 7*d ∧
+      (∀ j, B j ⊆ P ∧ (B j).card = d) ∧
+      (∀ x ∈ P, (univ.filter fun j => x ∈ B j).card = 4) ∧
+      ∃ J ⊆ P, J.card = 3 ∧ (∀ j, ∃ x ∈ J, x ∈ B j) ∧
+        (∀ D ⊆ P, (∀ j, ∃ x ∈ D, x ∈ B j) → J.card ≤ D.card) ∧
+        21*d*J.card = 20*P.card + 4*d*7 ∧ 7*d*J.card = 12*P.card
+example : Real_sharp_transversal := @CriticalJoin.Uniform.sharp_transversal
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let rec spine : Expr → List BinderInfo
+    | .forallE _ _ body bi => bi :: spine body
+    | _ => []
+  let tests : List (Name × Name) := [
+    (``CriticalJoin.Uniform.sharp_transversal, ``Real_sharp_transversal)]
+  for (src, spec) in tests do
+    let .thmInfo c ← getConstInfo src | throwError "expected theorem {src}"
+    let .defnInfo e ← getConstInfo spec | throwError "expected contract {spec}"
+    unless c.levelParams.length == 0 && c.levelParams == e.levelParams do
+      throwError "universes {src}"
+    unless spine c.type == spine e.value do throwError "binder mismatch {src}"
+    let rhs := mkConst e.name (c.levelParams.map Level.param)
+    let .ok true := Lean.Kernel.isDefEq (← getEnv) {} c.type e.value
+      | throwError "kernel comparison failed at {src}"
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "elaboration failed at {src}"
+    IO.println s!"EXACT {src} 0"
+
+end CopyTypes

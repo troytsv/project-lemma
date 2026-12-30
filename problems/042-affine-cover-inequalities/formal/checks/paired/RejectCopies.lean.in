@@ -1,0 +1,42 @@
+import Lean.Elab.Command
+import UniformHit
+import SevenSharp
+import SevenCopies
+
+namespace RejectCopies
+open Lean Finset
+set_option autoImplicit false
+set_option maxHeartbeats 1600000
+
+def expected : Prop :=
+  ∀ d : ℕ, 1 ≤ d → 4 ∣ d →
+    ∃ (P : Finset (Fin 7 × ℕ)) (B : Fin 7 → Finset (Fin 7 × ℕ)),
+      Function.Injective B ∧ 4*P.card = 7*d ∧
+      (∀ j, B j ⊆ P ∧ (B j).card = d) ∧
+      (∀ x ∈ P, (univ.filter fun j => x ∈ B j).card = 4) ∧
+      ∃ J ⊆ P, J.card = 3 ∧ (∀ j, ∃ x ∈ J, x ∈ B j) ∧
+        (∀ D ⊆ P, (∀ j, ∃ x ∈ D, x ∈ B j) → J.card ≤ D.card) ∧
+        21*d*J.card = 20*P.card + 4*d*7 ∧ 7*d*J.card = 12*P.card
+
+def changed : Prop :=
+  ∀ d : ℕ, 1 ≤ d → 2 ∣ d →
+    ∃ (P : Finset (Fin 7 × ℕ)) (B : Fin 7 → Finset (Fin 7 × ℕ)),
+      Function.Injective B ∧ 4*P.card = 7*d ∧
+      (∀ j, B j ⊆ P ∧ (B j).card = d) ∧
+      (∀ x ∈ P, (univ.filter fun j => x ∈ B j).card = 4) ∧
+      ∃ J ⊆ P, J.card = 3 ∧ (∀ j, ∃ x ∈ J, x ∈ B j) ∧
+        (∀ D ⊆ P, (∀ j, ∃ x ∈ D, x ∈ B j) → J.card ≤ D.card) ∧
+        21*d*J.card = 20*P.card + 4*d*7 ∧ 7*d*J.card = 12*P.card
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Uniform.sharp_transversal | throwError "missing theorem"
+  let some (.defnInfo good) := e.find? ``expected | throwError "missing contract"
+  let some (.defnInfo bad) := e.find? ``changed | throwError "missing mutation"
+  unless c.levelParams.length == 0 && c.levelParams == good.levelParams &&
+      c.levelParams == bad.levelParams do throwError "universe mismatch"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "expected type failed"
+  let .ok false := Lean.Kernel.isDefEq e {} c.type bad.value | throwError "accepted change or error"
+  IO.println "REJECT RejectCopies sharp_transversal"
+
+end RejectCopies

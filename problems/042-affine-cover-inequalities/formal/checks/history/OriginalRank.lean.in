@@ -1,0 +1,63 @@
+import Lean.Elab.Command
+import Original21
+
+/- Direct statement comparisons, with types written in the original set notation. -/
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+universe u v
+namespace OriginalReceipt
+
+def compareTypes (real expected : Name) (want : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo real | throwError "expected theorem"
+  let .defnInfo e ← getConstInfo expected | throwError "expected proposition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  unless same == want do throwError "comparison failed for {expected}"
+  if want then
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "failed elaborated comparison {expected}"
+  IO.println s!"MATCH {real} {expected} {same}"
+
+def Spec_rank21 : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    21 * ((B.image H).coveringNum V : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.rank21 ``Spec_rank21 true
+
+def Bad_wrong_factor : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    22 * ((B.image H).coveringNum V : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.rank21 ``Bad_wrong_factor false
+
+def Bad_exact_only : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 = ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    21 * ((B.image H).coveringNum V : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.rank21 ``Bad_exact_only false
+
+def Bad_no_sign : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq X]
+    {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ},
+    True →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    21 * ((B.image H).coveringNum V : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.rank21 ``Bad_no_sign false
+
+end OriginalReceipt

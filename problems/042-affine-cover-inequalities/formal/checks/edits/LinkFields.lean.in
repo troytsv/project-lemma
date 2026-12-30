@@ -1,0 +1,147 @@
+import Lean.Elab.Command
+import LineApplied
+
+/-! Re-state the hypotheses on the original finite sets. -/
+namespace LinkObserver
+open Lean Finset CriticalJoin.Lines
+set_option autoImplicit false
+set_option maxHeartbeats 1200000
+universe u w
+
+def linear (α : Type u) (ι : Type w) (s : ℕ) : Prop :=
+  ∀ [DecidableEq α] {I : Finset ι} {F : ι → Finset α} {W : Finset α} {x : ι → ℝ},
+    (∀ i ∈ I, 0 ≤ x i) →
+    (∀ q ∈ W, (∑ i ∈ I, if q ∈ F i then x i else 0) = 1) →
+    (((I.image F).coveringNum W : ℕ) : ℝ) ≤ a s * (∑ i ∈ I, x i) + b s * W.card
+
+def bound (α : Type u) (ι : Type w) (v k t m : ℕ) : Prop :=
+  ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), P.card = v →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) → m ≤ M.card
+
+def walk (v k m d : ℕ) : ℕ :=
+  Nat.rec (motive := fun _ => ℕ) m
+    (fun j z => ((v+j+1)*z + (k+j+1) - 1) / (k+j+1)) d
+
+def estimate (s i : ℕ) : ℕ :=
+  Nat.rec (motive := fun _ => ℕ) (4*s/21)
+    (fun j z => (s + (j+4)*(j+4-1)*z) / ((j+4)*(j+4+1)+1)) i
+
+def admitTest (s r v k t m : ℕ) : Prop :=
+  m*(v-k) ≤ r*r*v ∧
+    r*v*s + m*(v-k)*estimate s (r-4) < (t+1)*(v-k)*s + r*r*v*estimate s (r-4)
+
+def wrongLoad (α : Type u) (ι : Type w) (s : ℕ) : Prop :=
+  ∀ [DecidableEq α] {I : Finset ι} {F : ι → Finset α} {W : Finset α} {x : ι → ℝ},
+    (∀ i ∈ I, 0 ≤ x i) →
+    (∀ q ∈ W, (∑ i ∈ I, if q ∈ F i then x i else 0) = 0) →
+    (((I.image F).coveringNum W : ℕ) : ℝ) ≤ a s * (∑ i ∈ I, x i) + b s * W.card
+
+def weakTest (s r v k t m : ℕ) : Prop :=
+  m*(v-k) ≤ r*r*v ∧
+    r*v*s + m*(v-k)*estimate s (r-4) ≤ (t+1)*(v-k)*s + r*r*v*estimate s (r-4)
+
+def flippedTest (s r v k t m : ℕ) : Prop :=
+  m*(v-k) ≥ r*r*v ∧
+    r*v*s + m*(v-k)*estimate s (r-4) < (t+1)*(v-k)*s + r*r*v*estimate s (r-4)
+
+def Good_meeting_line : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t r : ℕ}, 4 ≤ r → ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    ((t : ℝ)+1) * ((P.card : ℝ) - k) ≤
+      a r * (P.card : ℝ) + b r * M.card * ((P.card : ℝ) - k)
+
+def Good_initial : Prop :=
+  ∀ (α : Type u) (ι : Type w), linear α ι 4
+
+def Good_schedule_line : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t r : ℕ}, 4 ≤ r → linear α ι r →
+    ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    ((t : ℝ)+1) * ((P.card : ℝ) - k) ≤
+      a r * (P.card : ℝ) + b r * M.card * ((P.card : ℝ) - k)
+
+def Good_low_le : Prop :=
+  ∀ s i : ℕ, (estimate s i : ℝ) ≤ b (i+4) * s
+
+def Bad_wrongSigns : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t r : ℕ}, 4 ≤ r → ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    ((t : ℝ)+1) * ((P.card : ℝ) + k) ≤
+      a r * (P.card : ℝ) + b r * M.card * ((P.card : ℝ) - k)
+
+def Bad_wrongStart : Prop :=
+  ∀ (α : Type u) (ι : Type w), linear α ι 5
+
+def Bad_wrongLoad : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t r : ℕ}, 4 ≤ r → wrongLoad α ι r →
+    ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    ((t : ℝ)+1) * ((P.card : ℝ) - k) ≤
+      a r * (P.card : ℝ) + b r * M.card * ((P.card : ℝ) - k)
+
+def Bad_wrongRank : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t r : ℕ}, 4 ≤ r → linear α ι r →
+    ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    ((t : ℝ)) * ((P.card : ℝ) - k) ≤
+      a r * (P.card : ℝ) + b r * M.card * ((P.card : ℝ) - k)
+
+def Bad_wrongPrice : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t r : ℕ}, 4 ≤ r → linear α ι r →
+    ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    ((t : ℝ)+1) * ((P.card : ℝ) - k) ≤
+      a r * (P.card : ℝ) + b r * P.card * ((P.card : ℝ) - k)
+
+def Bad_wrongAbsence : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t r : ℕ}, 4 ≤ r → linear α ι r →
+    ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), 1 ≤ t → t ≤ k → k < P.card →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    ((t : ℝ)+1) * ((P.card : ℝ) - t) ≤
+      a r * (P.card : ℝ) + b r * M.card * ((P.card : ℝ) - k)
+
+def Bad_badScaling : Prop :=
+  ∀ s i : ℕ, (estimate s i : ℝ) ≤ b (i+4) * (s+1)
+
+-- Compare the original at its declared universes before checking the altered
+-- expression. The examples isolate the changed quantities. These checks do
+-- not decide the truth of the altered general propositions.
+def checkEdit (src good bad : Name) : Elab.Command.CommandElabM Unit := do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? src | throwError "missing theorem {src}"
+  let some (.defnInfo a) := e.find? good | throwError "missing statement {good}"
+  let some (.defnInfo b) := e.find? bad | throwError "missing control {bad}"
+  unless c.levelParams.length == a.levelParams.length && a.levelParams == b.levelParams do
+    throwError "wrong universes {bad}"
+  let value := mkConst good (c.levelParams.map Level.param)
+  let .ok true := Lean.Kernel.isDefEq e {} c.type value | throwError "failed original {src}"
+  unless a.type == b.type && a.value != b.value do throwError "missing structural edit {bad}"
+  IO.println s!"STRUCT {src} {bad}"
+
+-- Index, load, rank, cost multiplier, missing count, sign and scale.
+example : (4 : ℕ) ≠ 5 := by decide
+example : (∑ _ ∈ ({0} : Finset ℕ), (1 : ℝ)) = 1 ∧
+    (∑ _ ∈ ({0} : Finset ℕ), (1 : ℝ)) ≠ 0 := by norm_num
+example : ((4 : ℝ)+1)*(13-9) ≠ 4*(13-9) := by norm_num
+example : (4/21 : ℝ)*10*(13-9) ≠ (4/21)*13*(13-9) := by norm_num
+example : (13 : ℝ)-9 ≠ 13-4 := by norm_num
+example : (13 : ℝ)-9 ≠ 13+9 := by norm_num
+example : b (0+4) * 21 ≠ b (0+4) * (21+1) := by
+  norm_num [b_four]
+run_cmd checkEdit ``CriticalJoin.Links.meeting_line ``Good_meeting_line ``Bad_wrongSigns
+run_cmd checkEdit ``CriticalJoin.Links.initial ``Good_initial ``Bad_wrongStart
+run_cmd checkEdit ``CriticalJoin.Links.schedule_line ``Good_schedule_line ``Bad_wrongLoad
+run_cmd checkEdit ``CriticalJoin.Links.schedule_line ``Good_schedule_line ``Bad_wrongRank
+run_cmd checkEdit ``CriticalJoin.Links.schedule_line ``Good_schedule_line ``Bad_wrongPrice
+run_cmd checkEdit ``CriticalJoin.Links.schedule_line ``Good_schedule_line ``Bad_wrongAbsence
+run_cmd checkEdit ``CriticalJoin.Links.low_le ``Good_low_le ``Bad_badScaling
+
+end LinkObserver

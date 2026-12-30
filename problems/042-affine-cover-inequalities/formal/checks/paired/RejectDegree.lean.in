@@ -1,0 +1,44 @@
+import Lean.Elab.Command
+import UniformHit
+import SevenSharp
+import SevenCopies
+
+namespace RejectDegree
+open Lean Finset
+open scoped Classical
+set_option autoImplicit false
+set_option maxHeartbeats 1600000
+universe u v
+
+def expected : Prop :=
+  ∀ {X : Type u} {Y : Type v} (P : Finset X) (M : Finset Y) (B : Y → Finset X)
+    {s : ℕ}, 1 ≤ s →
+    (∀ j ∈ M, B j ⊆ P ∧ s ≤ (B j).card) →
+    (∀ x ∈ P, (M.filter fun j => x ∈ B j).card ≤ 4) →
+    ∃ J ⊆ P, (∀ j ∈ M, ∃ x ∈ J, x ∈ B j) ∧
+      (∀ K ⊆ P, (∀ j ∈ M, ∃ x ∈ K, x ∈ B j) → J.card ≤ K.card) ∧
+      21*s*J.card ≤ 20*P.card + 4*s*M.card ∧
+      7*s*J.card ≤ 12*P.card
+
+def changed : Prop :=
+  ∀ {X : Type u} {Y : Type v} (P : Finset X) (M : Finset Y) (B : Y → Finset X)
+    {s : ℕ}, 1 ≤ s →
+    (∀ j ∈ M, B j ⊆ P ∧ s ≤ (B j).card) →
+    (∀ x ∈ P, (M.filter fun j => x ∈ B j).card ≤ 7) →
+    ∃ J ⊆ P, (∀ j ∈ M, ∃ x ∈ J, x ∈ B j) ∧
+      (∀ K ⊆ P, (∀ j ∈ M, ∃ x ∈ K, x ∈ B j) → J.card ≤ K.card) ∧
+      21*s*J.card ≤ 20*P.card + 4*s*M.card ∧
+      7*s*J.card ≤ 12*P.card
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Uniform.degree_four | throwError "missing theorem"
+  let some (.defnInfo good) := e.find? ``expected | throwError "missing contract"
+  let some (.defnInfo bad) := e.find? ``changed | throwError "missing mutation"
+  unless c.levelParams.length == 2 && c.levelParams == good.levelParams &&
+      c.levelParams == bad.levelParams do throwError "universe mismatch"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "expected type failed"
+  let .ok false := Lean.Kernel.isDefEq e {} c.type bad.value | throwError "accepted change or error"
+  IO.println "REJECT RejectDegree degree_four"
+
+end RejectDegree

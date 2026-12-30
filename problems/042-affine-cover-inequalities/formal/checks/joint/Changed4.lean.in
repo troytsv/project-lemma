@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {B : Finset Y} {H : Y → Finset X} {P : Finset X} {z : Y → ℝ}, ∀ {d : ℕ}, 3 ≤ d → (∀ j ∈ B, 0 ≤ z j) → (∀ x ∈ P, 1 ≤ ∑ j ∈ B, if x ∈ H j then z j else 0) → (∀ j ∈ B, (H j ∩ P).card ≤ d) → ((B.image H).coveringNum P : ℝ) ≤ CriticalJoin.Lines.f d * ∑ j ∈ B, z j
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.cover_rank ``Shape0 false
+  IO.println "REJECT cover-rank CriticalJoin.Uniform.cover_rank"
+
+def Shape1 : Prop := (
+  ∃ H : Fin 7 → Finset (Fin 7), Function.Injective H ∧ (∀ i, (H i).card = 4) ∧ (∀ x, (Finset.univ.filter fun j => x ∈ H j).card = 4) ∧ (Finset.univ.image H).coveringNum Finset.univ = 3 ∧ (∃ B : Finset (Fin 7), B.card = 2 ∧ (∀ x, ∃ j ∈ B, x ∈ H j) ∧ ∀ D : Finset (Fin 7), (∀ x, ∃ j ∈ D, x ∈ H j) → B.card ≤ D.card) ∧ (∀ x, (∑ j, if x ∈ H j then (1 : ℝ)/4 else 0) = 1) ∧ (∑ _j : Fin 7, (1 : ℝ)/4) = 7/4 ∧ ∀ z : Fin 7 → ℝ, (∀ j, 0 ≤ z j) → (∀ x, 1 ≤ ∑ j, if x ∈ H j then z j else 0) → (7 : ℝ)/4 ≤ ∑ j, z j
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.sharp_cover ``Shape1 false
+  IO.println "REJECT sharp-cover CriticalJoin.Uniform.sharp_cover"
+
+def Shape2 : Prop := (
+  ∀ d : ℕ, 1 ≤ d → 3 ∣ d → ∃ (P : Finset (Fin 7 × ℕ)) (B : Fin 7 → Finset (Fin 7 × ℕ)), Function.Injective B ∧ 4*P.card = 7*d ∧ (∀ j, B j ⊆ P ∧ (B j).card = d) ∧ (∀ x ∈ P, (Finset.univ.filter fun j => x ∈ B j).card = 4) ∧ ∃ J ⊆ P, J.card = 3 ∧ (∀ j, ∃ x ∈ J, x ∈ B j) ∧ (∀ D ⊆ P, (∀ j, ∃ x ∈ D, x ∈ B j) → J.card ≤ D.card) ∧ 21*d*J.card = 20*P.card + 4*d*7 ∧ 7*d*J.card = 12*P.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.sharp_transversal ``Shape2 false
+  IO.println "REJECT sharp-transversal CriticalJoin.Uniform.sharp_transversal"
+
+def Shape3 : Prop := (
+  ∀ {X : Type u} [DecidableEq X] (U : Finset X) (B : Finset (Finset X)) {r : ℕ}, 0 < r → (∀ A ∈ B, A ⊆ U ∧ A.card = 6) → (∀ x ∈ U, (B.filter fun A => x ∈ A).card = r) → 7 * B.coveringNum U ≤ 3 * U.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.regular_bound ``Shape3 false
+  IO.println "REJECT regular-bound CriticalJoin.Uniform.regular_bound"
+
+def Shape4 : Prop := (
+  ∀ m : ℕ, ∃ (U : Finset (ℕ × Fin 7)) (B : Finset (Finset (ℕ × Fin 7))), U = Finset.range m ×ˢ Finset.univ ∧ B = U.image CriticalJoin.Uniform.tile ∧ U.card = 7*m ∧ B.card = 7*m ∧ (∀ A ∈ B, A ⊆ U ∧ A.card = 4) ∧ (∀ p ∈ U, (B.filter fun A => p ∈ A).card = 4) ∧ B.coveringNum U = 2*m
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Uniform.regular_copies ``Shape4 false
+  IO.println "REJECT regular-copies CriticalJoin.Uniform.regular_copies"
+
+end Altered

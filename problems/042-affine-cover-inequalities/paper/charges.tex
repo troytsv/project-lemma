@@ -1,0 +1,320 @@
+\section{The first inequality}\label{sec:base}
+
+We shall spend 21 units for each set chosen, starting with \(20L+4m\).
+The difficulty is that taking a set may leave many other sets only
+partly used. We therefore keep an account for each index. Its charge
+can increase the first time its set is cut, but never again. After this
+increase has been accounted for, a pointwise estimate nearly pays for
+a minimum cover. The shortfall can occur only in an odd critical family.
+In Section~\ref{sec:sides} we rule out the last case by finding two
+separated parts of that family.
+
+\subsection{Exact loads and a restart}
+We use induction on \(m\), with the empty case immediate. The following
+preparation will also be used for the later inequalities.
+
+\begin{lemma}\label{lem:exact}
+We may pass to nonempty subsets of the given sets, with positive weights
+of no greater total mass, so that every point has load one and the number
+of indices is at most \(m\). Any integral cover by these sets gives one
+by the original sets with at most as many indices.
+\end{lemma}
+
+\begin{proof}
+Intersect the sets with \(U\). If the load at \(p\) is \(q>1\), replace
+each incident set of weight \(x\) by the same set with weight \(x/q\)
+and a copy omitting \(p\) with weight \(x-x/q\). This corrects one
+load without changing any other. Repeat and discard empty sets.
+Every copy retains a parent, so the image of a cover still covers.
+
+Among exact solutions on this finite list with mass at most the
+present mass take one of smallest support. For a linear dependence of
+the active incidence columns choose a nonzero vector \((d_i)\)
+of coefficients with \(\sum d_i\le0\) by choice of sign.
+At least one \(d_i\) is negative. Add
+\(\min_{d_i<0}x_i/(-d_i)\) times this vector to the weights.
+This keeps the loads, cannot increase mass and deletes an index, a
+contradiction. The active columns are independent, as required.
+For the sparse-support method in fractional matching see
+Füredi~\cite{Furedi} and its use for intersecting hypergraphs by Hall,
+Horsley and Stinson~\cite[Lemma~3.2]{HHS}. Here all loads stay exact.
+\end{proof}
+
+Write \(S_i\) for the resulting sets, \(s_i=\abs{S_i}\), and use
+\(x_i,L\) henceforth for the reduced weights and mass. There are \(n\le m\)
+sets and \(\sum s_i x_i=m\).
+If \(20x_i+4s_i\ge21\), take \(S_i\) and apply the induction hypothesis
+afresh on \(U\setminus S_i\) to the other sets. This uses at most
+\(1+(20(L-x_i)+4(m-s_i))/21\) choices. Hence we may assume
+\begin{equation}\label{eq:caps}
+ 1\le s_i\le5,\qquad 0<x_i<\frac{21-4s_i}{20}.
+\end{equation}
+Equality in the test belongs to the restart. The remaining columns
+need not stay independent on the remaining points.
+
+\subsection{Charges on restrictions}
+From now on fix this list and its sizes \(s_i\). For \(W\subseteq U\)
+let \(T_i=S_i\cap W,\ h_i=\abs{T_i}\), and call \(i\) active on \(W\)
+when \(h_i>0\). Write \(\kappa(W)\) for the minimum number of indices
+from this list covering \(W\). Different indices with the same trace
+still contribute separately to sums.
+
+Give index \(i\) an initial charge \(B_i\) and a charge \(C_i\) after
+its first proper nonempty restriction. Set
+\begin{align}
+ B_i&=2+(20-11s_i/4)x_i,\qquad C_i=B_i+x_i\rho_i,\label{eq:price}\\
+ \rho_i&=
+ \begin{cases}
+ \max\{0,(47x_i-19)/(12(1-x_i))\} & s_i=3,\\
+ 9x_i/(4(1-x_i)) & s_i=4,\\
+ 0 & s_i=1,2,5 .
+ \end{cases}\notag
+\end{align}
+Here \(C_i\ge B_i>2\). The rates are chosen so that whenever
+\(\rho_i>0\),
+\begin{equation}\label{eq:rate}
+ B_i+19s_i/4-21=s_i(1-x_i)\rho_i.
+\end{equation}
+In addition to the charges reserve \(19/4\) per remaining point. Define
+\[
+ \Phi(W)=\frac{19}{4}\abs W+
+ \sum_{h_i=s_i} B_i+\sum_{0<h_i<s_i} C_i,\qquad
+ Q(W)=\Phi(W)-21\kappa(W).
+\]
+It suffices to show \(Q(W)\ge0\) for every \(W\), since \(\sum s_i x_i=m\)
+gives
+\[
+ \Phi(U)=20L+2m+2n\le20L+4m.
+\]
+
+Suppose otherwise and take a smallest failure \(W\). It is nonempty.
+Removing \(T_i\ne\varnothing\) can lower \(\kappa\) by at most one,
+so cannot reduce \(\Phi\) by 21 or more. If there is a full trace
+\(h_i=s_i\) with \(\rho_i>0\), choose one of largest such rate.
+On deleting it only other full traces meeting it and surviving can
+gain charge. Each gain is \(x_j\rho_j\le x_j\rho_i\) and the total
+weight of these indices is at most
+\[
+   \sum_{p\in T_i}\ \sum_{j\ne i:\,p\in S_j}x_j=s_i(1-x_i).
+\]
+By \eqref{eq:rate} the decrease is at least 21, a contradiction.
+
+Every active index now has charge \(C_i\), fixed as long as it survives
+on any subset of \(W\). If \(h_i\ge4\), its deletion saves at least
+\(19h_i/4+C_i>21\). We have proved \(h_i\le3\) for all \(i\).
+
+The distinction between a restriction and a restart is visible in
+Example~\ref{ex:seven}. Taking one set at equality leaves two copies
+of each pair on the three remaining points. If the six quarter-weights
+kept their size-four charges, their sum would be \(213/8\). To cover
+three points by two choices we need \(42-3(19/4)=111/4\), which is more.
+Restarting gives three pairs of weight \(1/2\) and size two, with
+charges summing to exactly \(111/4\).
+
+\subsection{The second incidence count}
+Put \(u=\abs W,\ \kappa=\kappa(W)\) and
+\[
+ P=\sum_{h_i>0}C_i-\frac{23u}{4},\qquad
+ Q(W)=P-\frac{21}{2}(2\kappa-u).
+\]
+Each point carries charge at least \(69/4\). To prove this, subtract
+\(47x_i/4\) from each incident charge. By \eqref{eq:caps} and
+\eqref{eq:price} the following are lower bounds.
+\[
+\begin{array}{c|ccccc}
+ s_i&1&2&3&4&5\\ \hline
+ C_i-47x_i/4 &\ge2+11x_i/2&\ge2+11x_i/4&\ge2&\ge3/2&\ge3/2
+\end{array}
+\]
+For size four, multiplying the difference from \(3/2\) by
+\(4(1-x_i)\) gives \((1-4x_i)(2-5x_i)\).
+For size five the adjusted charge is \(2-11x_i/2\).
+We shall also use \(C_i\ge16x_i\), which follows already from \(B_i\)
+and the five caps.
+
+The adjusted charges at a point must sum to at least \(11/2\).
+Four or more terms suffice. Three do too if at least two sizes are at
+most three. Otherwise two weights are below \(1/4\), so the third
+exceeds \(1/2\), has size at most two, and supplies the difference.
+For two terms size five is impossible, and size four forces a partner
+of size one with weight above \(3/4\).
+If both sizes are at most three, at most one is three. Sizes at most
+two carry more than \(11/20\) in total, giving more than
+\(4+(11/4)(11/20)>11/2\). One term is impossible. Load one restores
+the subtracted \(47/4\), as asserted. Counting incidences once more gives
+\begin{equation}\label{eq:defect}
+ 3P=\sum_{p\in W}\left(\sum_{i:\,p\in T_i}C_i-\frac{69}{4}\right)
+       +\sum_{h_i>0}(3-h_i)C_i\ \ge0.
+\end{equation}
+
+Call a restriction \emph{critical} if deleting any one point lowers
+its minimum cover size. A \emph{split} partitions it into two nonempty
+sides with no index meeting both. On a split the minima and the charges
+add. Thus minimality of \(W\) rules out a split. It also implies
+criticality, since deleting a point without lowering \(\kappa\) would
+decrease \(Q\) by at least \(19/4\).
+
+For a covered critical set with no split, Stehlík's theorem~\cite{Stehlik}
+gives \(u\ge2\kappa-1\). We use the dual form in
+Huang and Liu~\cite[Lemma~2.2]{HL} and Hu and Zhang~\cite[Lemma~2.1]{HZ}.
+Indeed the graph joining points in a common trace is connected exactly
+when there is no split. Passing to all subsets of the traces preserves
+this graph and every restricted minimum, since each chosen subset can
+be replaced by a containing trace. This permits the down-closed
+formulation of the theorem. We conclude from \(Q(W)<0\) and
+\eqref{eq:defect} that
+\begin{equation}\label{eq:odd}
+       2\kappa=u+1,\qquad 0\le P<21/2 .
+\end{equation}
+
+\subsection{Three points}
+Suppose there is no trace of size three. For \(u=1\) the point charge
+gives \(P\ge23/2\). For \(u\ge5\), summing point charges counts each
+index at most twice, so \(P\ge23u/8\).
+Only \(u=3\) remains. We need to show
+\begin{equation}\label{eq:triangle}
+                   \sum_{h_i>0} C_i\ge111/4 .
+\end{equation}
+For each pair or singleton, sum the masses and charges of all indices with that trace.
+
+If the total singleton charge is at least \(15/4\), add it to the
+three point charges and divide by two to get \eqref{eq:triangle}.
+Otherwise there is at most one singleton index, since every charge
+exceeds two. A pair of mass \(v\ge1/2\) has charge at least \(37/4\).
+For a single index, \eqref{eq:caps} forces \(s_i=2\), so its charge is \(2+29v/2\).
+For several the charge is at least \(7/2+47v/4\), by the adjusted
+bounds and the impossibility of supplying \(v\) with two weights of
+sizes at least four. With no singleton, exact loads force all three
+masses to be \(1/2\), as desired.
+
+Suppose the singleton has mass \(y\). Its charge is at least
+\(3/2+47y/4\) and below \(15/4\), so \(0<y<9/47\). The two adjacent pairs have mass \(z=(1-y)/2>19/47\)
+each, the opposite pair \(1-z\). If \(z\ge9/20\), a single index on an
+adjacent pair must have size two. The charge \(2+29z/2\) for one or
+the lower bound \(3+47z/4\) for several is at least \(4+9z\).
+Using \(3/2+9y\) in place of \(3/2+47y/4\) for the singleton gives a total of at least
+\[
+           2(4+9z)+37/4+3/2+9y=111/4 .
+\]
+
+It remains to treat \(19/47<z<9/20\). The charge bounds we use are
+\begin{align*}
+ \text{singleton}\quad &2+9y+\frac{9y^2}{4(1-y)},\\
+ \text{opposite pair}\quad &7/2+47(1-z)/4,\\
+ \text{each adjacent pair}\quad &2+47z/4+\frac{z(47z-19)}{12(1-z)} .
+\end{align*}
+Indeed \(y>1/10\) excludes size five and \(y<9/47\) makes the
+size-four charge no larger than the ones for smaller sizes.
+The opposite-pair estimate now holds even for one index because
+\(1-z>11/20>6/11\). For an adjacent pair one index has size two
+or three, and the displayed bound is the size-three charge.
+As \(z<1/2\), we have \(z/(1-z)<1\) and \(47z-19<9/2\). Thus the
+final term is at most \(3/8\), so several indices also suffice.
+
+With \(y=1-2z\), the sum of the four bounds minus \(111/4\) simplifies to
+\begin{align*}
+ &\frac{9}{8z}+\frac{14}{3(1-z)}-\frac{20}{3}-\frac{115z}{12}\\
+ &\qquad=\frac{728-1523z}{9600}+
+ \frac{9(1-9z/4)^2}{8z}+
+ \frac{14(1-9(1-z)/5)^2}{3(1-z)}.
+\end{align*}
+The first term is positive throughout this interval. This proves
+\eqref{eq:triangle} and contradicts \eqref{eq:odd}.
+
+\subsection{Two separated parts}\label{sec:sides}
+There is now a triple, by which we mean a trace of size three on \(W\).
+For \(\varnothing\ne A\subseteq W\) write \(c(A)\) for the sum of the
+charges of all indices with \(\varnothing\ne T_i\subseteq A\). Those
+are exactly the charges lost on deleting \(A\). If \(k\) choices cover
+\(A\), minimality gives
+\begin{equation}\label{eq:delete}
+\begin{aligned}
+ 0\le Q(W\setminus A)
+ &=Q(W)-c(A)-19\abs A/4+21\bigl(\kappa-\kappa(W\setminus A)\bigr)\\
+ &<21k-19\abs A/4-c(A).
+\end{aligned}
+\end{equation}
+For every triple \(T\), criticality and the choice covering \(T\) give
+\(\kappa(W\setminus T)=\kappa-1\). By \eqref{eq:delete},
+\[
+        0\le Q(W\setminus T)<27/4-c(T)<19/4 .
+\]
+Consequently \(W\setminus T\) is critical, since a further deletion
+without a decrease of its minimum would give a smaller failure.
+But \(2\kappa(W\setminus T)=\abs{W\setminus T}+2\). The critical order
+theorem forces a split.
+
+\begin{lemma}\label{lem:ends}
+There are two nonempty subsets of \(W\) with no index meeting both.
+Each chosen subset \(D\) has \(\abs D\ne2\) and is one side of a split
+of \(W\setminus T\) for some triple \(T\).
+If any triple meets \(D\), there is a fixed \(z\in T\) such that all
+triples meeting \(D\) consist of one point of \(D\) and \(T\setminus\{z\}\).
+No trace then meets both \(z\) and \(J=W\setminus(D\cup T)\).
+\end{lemma}
+
+\begin{proof}
+Fix a triple \(T\) and either side \(A\) of a split of \(W\setminus T\).
+A point of \(T\) is a contact of \(A\) if some trace contains it and
+meets \(A\). There must be at least two contacts. With none, \(W\)
+itself splits. If \(p\) is the sole contact, choose \(a\in A\) sharing
+a trace with \(p\). The side \(A\) is critical by additivity and
+criticality of \(W\setminus T\). Deleting \(p\) from \(W\) separates
+\(A\) from \(B=W\setminus(A\cup\{p\})\), so
+\[
+ \kappa(W\setminus\{p,a\})=\kappa(A\setminus\{a\})+\kappa(B)
+ =\kappa(W\setminus\{p\})-1=\kappa(W)-2 .
+\]
+This is impossible since one index restores both points.
+
+Fix a split off one triple. In each of its two sides choose a smallest
+nonempty subset \(D\) which is itself one side of a split off
+\emph{some} triple \(T\). The original side qualifies. These two
+choices are separated by the original split, though the witnessing
+triples can differ. Consider one choice and write \(J\) as in the lemma.
+Both \(D\) and \(J\) are critical. If \(D\) had two points, they could
+not be together in a trace by criticality, and a singleton would be
+a smaller side off \(T\).
+
+Let \(V\) be a triple meeting \(D\). Then \(V\subseteq D\cup T\).
+The nonempty set \(T\setminus V\) lies on one side of a split off \(V\)
+since a single index covers it. Call the opposite side \(H\), which
+misses \(T\). If \(H\) missed \(J\), it would be a smaller eligible
+side inside \(D\setminus V\). Thus \(K=H\cap J\) is nonempty.
+In fact \(K\) is one side of a split off \(T\). No trace can cross
+from \(K\) to \(D\) by the split off \(T\), or to \(J\setminus H\)
+by the split off \(V\), since all of \(J\) survives that deletion.
+The latter split also prevents contacts of \(K\) in \(T\setminus V\).
+Its two necessary contacts therefore lie in \(T\cap V\), so
+\(V=\{x\}\cup(T\setminus\{z\})\) for some \(x\in D,\ z\in T\).
+
+If \(z\) had a neighbor \(y\) in \(J\), take covers of
+\(D\setminus\{x\}\) and \(J\setminus\{y\}\), then the index for
+\(V\) and one for \(y,z\). These cover \(W\) in at most
+\[
+       \kappa(D)-1+\kappa(J)-1+2=\kappa(W\setminus T)
+\]
+choices, a contradiction. Thus \(z\) cannot be a contact of \(J\).
+The two contacts required for \(J\) fix the same retained pair in
+every such \(V\).
+\end{proof}
+
+Each of the two subsets in Lemma~\ref{lem:ends} contributes at least
+16 to the last sum in \eqref{eq:defect}. To see this first suppose
+\(D=\{x\}\) and a triple \(V\) meets it. Every trace through \(x\)
+or through the point \(z\) in the lemma lies in \(A=T\cup\{x\}\).
+A trace through both is exactly \(\{x,z\}\), since no triple through
+\(x\) uses \(z\). The sum of these common charges is less than \(23/2\)
+by \eqref{eq:delete} on the pair if it occurs, and zero otherwise.
+The point bounds give \(c(A)>2(69/4)-23/2=23\).
+Yet \(T,V\) cover \(A\), and \eqref{eq:delete} gives \(c(A)<23\).
+Thus only traces of size at most two meet \(x\). They contribute
+at least \(16\sum_{i:\,x\in T_i}x_i=16\).
+
+For \(\abs D\ge3\), all triples meeting \(D\) together contribute at
+most one unit of load in \(D\). Each meets it once and all share a
+fixed pair if there are any. The other traces meeting \(D\) have
+total weight at least \((\abs D-1)/2\), so contribute at least
+\(8(\abs D-1)\ge16\). No index was counted on both sides. Hence
+\(3P\ge32\), whereas \eqref{eq:odd} gives \(3P<63/2\).
+This rules out a smallest failure and proves \eqref{eq:base}.

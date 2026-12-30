@@ -1,0 +1,78 @@
+import Lean.Elab.Command
+import Original21
+
+/- Direct statement comparisons, with types written in the original set notation. -/
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+universe u v
+namespace OriginalReceipt
+
+def compareTypes (real expected : Name) (want : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo real | throwError "expected theorem"
+  let .defnInfo e ← getConstInfo expected | throwError "expected proposition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  unless same == want do throwError "comparison failed for {expected}"
+  if want then
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "failed elaborated comparison {expected}"
+  IO.println s!"MATCH {real} {expected} {same}"
+
+def Spec_schedule21_on : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq D]
+    (A : Finset D) (E : Finset X) (b : X → Finset D)
+    {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card →
+    (∀ j ∈ E, (b j ∩ A).card = k) →
+    (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, Y ⊆ b j) →
+    21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.schedule21_on ``Spec_schedule21_on true
+
+def Bad_not_clipped : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq D]
+    (A : Finset D) (E : Finset X) (b : X → Finset D)
+    {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card →
+    (∀ j ∈ E, (b j).card = k) →
+    (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, Y ⊆ b j) →
+    21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.schedule21_on ``Bad_not_clipped false
+
+def Bad_lose_date : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq D]
+    (A : Finset D) (E : Finset X) (b : X → Finset D)
+    {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card →
+    (∀ j ∈ E, (b j ∩ A).card = k) →
+    (∀ Y ⊆ A, Y.card = r → ∃ j, Y ⊆ b j) →
+    21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.schedule21_on ``Bad_lose_date false
+
+def Bad_missing_points : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq D]
+    (A : Finset D) (E : Finset X) (b : X → Finset D)
+    {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card →
+    (∀ j ∈ E, (b j ∩ A).card = k) →
+    (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, b j ⊆ Y) →
+    21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.schedule21_on ``Bad_missing_points false
+
+def Bad_meeting_count : Prop :=
+  ∀ {X : Type u} {D : Type v} [DecidableEq D]
+    (A : Finset D) (E : Finset X) (b : X → Finset D)
+    {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card →
+    (∀ j ∈ E, (b j ∩ A).card = k) →
+    (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, Y ⊆ b j) →
+    21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * A.card * (A.card - k)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Greedy.schedule21_on ``Bad_meeting_count false
+
+end OriginalReceipt

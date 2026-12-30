@@ -1,0 +1,32 @@
+import Lean.Elab.Command
+import LineApplied
+
+namespace RejectLevel
+open Lean Finset
+set_option autoImplicit false
+universe u w
+
+def expected : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t z : ℕ} (P : Finset ι) (M : Finset α) (B : α → Finset ι),
+    1 ≤ t → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    CriticalJoin.Links.Lower α ι (P.card - 1) (k-1) (t-1) z → P.card * z ≤ k * M.card
+
+def changed : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t z : ℕ} (P : Finset ι) (M : Finset α) (B : α → Finset ι),
+    1 ≤ t → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    CriticalJoin.Links.Lower α ι (P.card - 1) (k-1) t z → P.card * z ≤ k * M.card
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Links.point_count | throwError "missing theorem"
+  let some (.defnInfo good) := e.find? ``expected | throwError "missing contract"
+  let some (.defnInfo bad) := e.find? ``changed | throwError "missing mutation"
+  unless c.levelParams.length == 2 && c.levelParams == good.levelParams &&
+      c.levelParams == bad.levelParams do throwError "universe mismatch"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "contract mismatch or error"
+  let .ok false := Lean.Kernel.isDefEq e {} c.type bad.value | throwError "mutation accepted or error"
+  IO.println "REJECT RejectLevel point_count"
+
+end RejectLevel

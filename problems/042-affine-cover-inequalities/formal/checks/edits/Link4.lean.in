@@ -1,0 +1,81 @@
+import Lean.Elab.Command
+import LineApplied
+
+/-! Re-state the hypotheses on the original finite sets. -/
+namespace LinkObserver
+open Lean Finset CriticalJoin.Lines
+set_option autoImplicit false
+set_option maxHeartbeats 1200000
+universe u w
+
+def linear (α : Type u) (ι : Type w) (s : ℕ) : Prop :=
+  ∀ [DecidableEq α] {I : Finset ι} {F : ι → Finset α} {W : Finset α} {x : ι → ℝ},
+    (∀ i ∈ I, 0 ≤ x i) →
+    (∀ q ∈ W, (∑ i ∈ I, if q ∈ F i then x i else 0) = 1) →
+    (((I.image F).coveringNum W : ℕ) : ℝ) ≤ a s * (∑ i ∈ I, x i) + b s * W.card
+
+def bound (α : Type u) (ι : Type w) (v k t m : ℕ) : Prop :=
+  ∀ (P : Finset ι) (M : Finset α) (B : α → Finset ι), P.card = v →
+    (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) → m ≤ M.card
+
+def walk (v k m d : ℕ) : ℕ :=
+  Nat.rec (motive := fun _ => ℕ) m
+    (fun j z => ((v+j+1)*z + (k+j+1) - 1) / (k+j+1)) d
+
+def estimate (s i : ℕ) : ℕ :=
+  Nat.rec (motive := fun _ => ℕ) (4*s/21)
+    (fun j z => (s + (j+4)*(j+4-1)*z) / ((j+4)*(j+4+1)+1)) i
+
+def admitTest (s r v k t m : ℕ) : Prop :=
+  m*(v-k) ≤ r*r*v ∧
+    r*v*s + m*(v-k)*estimate s (r-4) < (t+1)*(v-k)*s + r*r*v*estimate s (r-4)
+
+def wrongLoad (α : Type u) (ι : Type w) (s : ℕ) : Prop :=
+  ∀ [DecidableEq α] {I : Finset ι} {F : ι → Finset α} {W : Finset α} {x : ι → ℝ},
+    (∀ i ∈ I, 0 ≤ x i) →
+    (∀ q ∈ W, (∑ i ∈ I, if q ∈ F i then x i else 0) = 0) →
+    (((I.image F).coveringNum W : ℕ) : ℝ) ≤ a s * (∑ i ∈ I, x i) + b s * W.card
+
+def weakTest (s r v k t m : ℕ) : Prop :=
+  m*(v-k) ≤ r*r*v ∧
+    r*v*s + m*(v-k)*estimate s (r-4) ≤ (t+1)*(v-k)*s + r*r*v*estimate s (r-4)
+
+def flippedTest (s r v k t m : ℕ) : Prop :=
+  m*(v-k) ≥ r*r*v ∧
+    r*v*s + m*(v-k)*estimate s (r-4) < (t+1)*(v-k)*s + r*r*v*estimate s (r-4)
+
+def Bad_wrongExactMultiple : Prop :=
+  ∀ {v k z : ℕ}, 0 < k → ∀ m : ℕ, ((v*z+k)/k ≤ m ↔ v*z ≤ k*m)
+
+def Bad_noDenominator : Prop :=
+  ∀ {v k z : ℕ}, ∀ m : ℕ, ((v*z+k-1)/k ≤ m ↔ v*z ≤ k*m)
+
+def Bad_wrongStrength : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t z : ℕ} (P : Finset ι) (M : Finset α) (B : α → Finset ι),
+    1 ≤ t → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    bound α ι (P.card - 1) (k-1) t z → P.card * z ≤ k * M.card
+
+def Bad_wrongLinkSize : Prop :=
+  ∀ {α : Type u} {ι : Type w} {k t z : ℕ} (P : Finset ι) (M : Finset α) (B : α → Finset ι),
+    1 ≤ t → (∀ q ∈ M, B q ⊆ P ∧ (B q).card = k) →
+    (∀ T ⊆ P, T.card = t → ∃ q ∈ M, T ⊆ B q) →
+    bound α ι (P.card - 1) k (t-1) z → P.card * z ≤ k * M.card
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let tests : List (Name × Name) := [
+    (``CriticalJoin.Links.roundUp_le, ``Bad_wrongExactMultiple),
+    (``CriticalJoin.Links.roundUp_le, ``Bad_noDenominator),
+    (``CriticalJoin.Links.point_count, ``Bad_wrongStrength),
+    (``CriticalJoin.Links.point_count, ``Bad_wrongLinkSize)]
+  for (src, spec) in tests do
+    let .thmInfo c ← getConstInfo src | throwError "not a theorem {src}"
+    let .defnInfo e ← getConstInfo spec | throwError "missing mutation {spec}"
+    unless c.levelParams.length == e.levelParams.length do throwError "universes {spec}"
+    let rhs := mkConst e.name (c.levelParams.map Level.param)
+    let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error {spec}"
+    if same then throwError "unchanged {spec}"
+    IO.println s!"REJECT {src} {spec}"
+
+end LinkObserver

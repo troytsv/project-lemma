@@ -1,0 +1,54 @@
+import Lean.Elab.Command
+import UniformHit
+import SevenSharp
+import SevenCopies
+
+namespace HitTypes
+open Lean Finset
+open scoped Classical
+set_option autoImplicit false
+set_option maxHeartbeats 1600000
+universe u v
+
+def Real_transversal : Prop :=
+  ∀ {X : Type u} {Y : Type v} (P : Finset X) (M : Finset Y) (B : Y → Finset X)
+    {s : ℕ}, 1 ≤ s →
+    (∀ j ∈ M, s ≤ (P.filter fun x => x ∈ B j).card) →
+    ∃ J ⊆ P, (∀ j ∈ M, ∃ x ∈ J, x ∈ B j) ∧
+      (∀ K ⊆ P, (∀ j ∈ M, ∃ x ∈ K, x ∈ B j) → J.card ≤ K.card) ∧
+      21*s*J.card ≤ 20*P.card + 4*s*M.card ∧
+      ((∀ x ∈ P, (M.filter fun j => x ∈ B j).card ≤ 4) → 7*s*J.card ≤ 12*P.card)
+example : Real_transversal.{u, v} := @CriticalJoin.Uniform.transversal.{u, v}
+
+def Real_degree_four : Prop :=
+  ∀ {X : Type u} {Y : Type v} (P : Finset X) (M : Finset Y) (B : Y → Finset X)
+    {s : ℕ}, 1 ≤ s →
+    (∀ j ∈ M, B j ⊆ P ∧ s ≤ (B j).card) →
+    (∀ x ∈ P, (M.filter fun j => x ∈ B j).card ≤ 4) →
+    ∃ J ⊆ P, (∀ j ∈ M, ∃ x ∈ J, x ∈ B j) ∧
+      (∀ K ⊆ P, (∀ j ∈ M, ∃ x ∈ K, x ∈ B j) → J.card ≤ K.card) ∧
+      21*s*J.card ≤ 20*P.card + 4*s*M.card ∧
+      7*s*J.card ≤ 12*P.card
+example : Real_degree_four.{u, v} := @CriticalJoin.Uniform.degree_four.{u, v}
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let rec spine : Expr → List BinderInfo
+    | .forallE _ _ body bi => bi :: spine body
+    | _ => []
+  let tests : List (Name × Name) := [
+    (``CriticalJoin.Uniform.transversal, ``Real_transversal),
+    (``CriticalJoin.Uniform.degree_four, ``Real_degree_four)]
+  for (src, spec) in tests do
+    let .thmInfo c ← getConstInfo src | throwError "expected theorem {src}"
+    let .defnInfo e ← getConstInfo spec | throwError "expected contract {spec}"
+    unless c.levelParams.length == 2 && c.levelParams == e.levelParams do
+      throwError "universes {src}"
+    unless spine c.type == spine e.value do throwError "binder mismatch {src}"
+    let rhs := mkConst e.name (c.levelParams.map Level.param)
+    let .ok true := Lean.Kernel.isDefEq (← getEnv) {} c.type e.value
+      | throwError "kernel comparison failed at {src}"
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "elaboration failed at {src}"
+    IO.println s!"EXACT {src} 2"
+
+end HitTypes

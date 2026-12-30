@@ -1,0 +1,98 @@
+import LineProof
+
+namespace PhysicalLines
+open Finset CriticalJoin CriticalJoin.Greedy CriticalJoin.Lines
+set_option autoImplicit false
+set_option maxHeartbeats 3200000
+
+/- A triangle and a singleton form a disjoint union on the target. -/
+def people : Finset ℕ := {0,1,2,3}
+def family (i : ℕ) : Finset ℕ := if i = 3 then {7} else ({0,1,2} : Finset ℕ).erase i
+def points : Finset ℕ := {0,1,2,7}
+noncomputable def part (i : ℕ) : ℝ := if i = 3 then 1 else 1/2
+
+theorem unit : ExactLoad people family points part := by
+  intro p hp
+  simp only [points, mem_insert, mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl <;> norm_num [people, family, part]
+
+theorem true_minimum : (people.image family).coveringNum points = 3 := by
+  have hit : ∀ p ∈ points, ∃ i ∈ people, p ∈ family i := by decide
+  have low : ∀ S ∈ people.powerset, (∀ p ∈ points, ∃ i ∈ S, p ∈ family i) → 3 ≤ S.card := by
+    decide
+  obtain ⟨S, sub, card, ok⟩ := choose_ids hit
+  have sub' : S ⊆ people := Subset.trans sub (filter_subset _ _)
+  have upper := id_bound (I := people) (J := {0,1,3}) (F := family) (V := points)
+    (by decide) (by decide)
+  exact le_antisymm (upper.trans (by decide)) ((low S (mem_powerset.mpr sub') ok).trans_eq card)
+
+example : (3 : ℝ) ≤ a 5 * (5/2) + b 5 * 4 := by
+  have pos : ∀ i ∈ people, 0 ≤ part i := by
+    intro i _
+    unfold part
+    split <;> norm_num
+  have h := exact_line (by decide : 4 ≤ 5) pos unit
+  have sm : RealPrice.mass people part = 5/2 := by norm_num [RealPrice.mass, people, part]
+  unfold CriticalJoin.Restrict.rank at h
+  rw [true_minimum, sm, show points.card = 4 by decide] at h
+  norm_num at h
+  exact h
+
+/- The load is 3/2 on a repeated set. There is an extra point outside
+the target and a negative value at every ID outside the pool. -/
+def twins : Finset ℕ := {13,29}
+def target : Finset ℕ := {2,4}
+def same (_ : ℕ) : Finset ℕ := {2,4,8}
+noncomputable def z (i : ℕ) : ℝ := if i ∈ twins then 3/4 else -2
+
+theorem overload (p : ℕ) (hp : p ∈ target) :
+    (∑ i ∈ twins, if p ∈ same i then z i else 0) = 3/2 := by
+  simp only [target, mem_insert, mem_singleton] at hp
+  rcases hp with rfl | rfl <;> norm_num [twins, same, z]
+
+example : ¬ ExactLoad twins same target z := by
+  intro ex
+  have eq := ex 2 (by decide)
+  rw [overload 2 (by decide)] at eq
+  norm_num at eq
+
+example {q : ℕ} (hq : 4 ≤ q) :
+    ((twins.image same).coveringNum target : ℝ) ≤
+      a q * (∑ i ∈ twins, z i) + b q * (target.card : ℝ) := by
+  refine rank_line (F := same) (W := target) (I := twins) (x := z) hq ?_ ?_
+  · intro i hi
+    norm_num [z, hi]
+  · intro p hp
+    rw [overload p hp]
+    norm_num
+
+/- Four positive IDs on five points. The fifth point is a copy of point
+zero as a row of the incidence matrix. A genuine C(5) term is retained. -/
+def five : Finset ℕ := {0,1,2,3,4}
+def misses (i : ℕ) : Finset ℕ := if i = 0 then {1,2,3} else five.erase i
+
+example :
+    ((people.image misses).coveringNum five : ℝ) + 32/3087 ≤
+      (160/147) * (4/3) + (23/147) * 5 := by
+  have load : ExactLoad people misses five (fun _ => 1/3) := by
+    intro p hp
+    simp only [five, mem_insert, mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl <;> norm_num [people, misses, five]
+  have sizes : ∀ i ∈ people, (misses i ∩ five).card = 3 ∨ (misses i ∩ five).card = 4 := by
+    decide
+  have pos : ∀ i ∈ people, (0 : ℝ) < 1/3 := by intros; norm_num
+  have live : ∀ i ∈ people, 0 < orig misses five i := by
+    intro i hi
+    unfold orig
+    rcases sizes i hi with h | h <;> rw [h] <;> decide
+  have small : ∀ i ∈ people, a 5 * (1/3) + b 5 * (orig misses five i : ℝ) ≤ 1 := by
+    intro i hi
+    unfold orig
+    rcases sizes i hi with h | h <;> rw [h] <;> norm_num [a_five, b_five]
+  have h := line_surplus (by decide : 5 ≤ 5) pos load live small
+  have sm : RealPrice.mass people (fun _ => 1/3) = 4/3 := by norm_num [RealPrice.mass, people]
+  rw [sm, show five.card = 5 by decide, show people.card = 4 by decide] at h
+  norm_num [C, P, b_five, a_five, Restrict.rank] at h ⊢
+  exact h
+
+end PhysicalLines

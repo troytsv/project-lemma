@@ -1,0 +1,203 @@
+import Lean.Elab.Command
+import Original21
+
+open scoped Classical
+open Finset Lean
+set_option autoImplicit false
+set_option maxHeartbeats 3200000
+universe u v
+
+/- The expected types use only the incidence map and the numerical prices.
+   Multiplicity is retained in every load and bill, even for identical columns.
+   Only the covering number uses the image family. -/
+namespace TraceSpec
+
+def eligible (s : ℕ) (z : ℝ) : Prop :=
+  1 ≤ s ∧ s ≤ 5 ∧ 0 < z ∧ 20 * z + 4 * (s : ℝ) < 21
+
+noncomputable def base (s : ℕ) (z : ℝ) : ℝ :=
+  2 + (20 - 11 * (s : ℝ) / 4) * z
+
+noncomputable def slope (s : ℕ) (z : ℝ) : ℝ :=
+  if s = 3 then max 0 ((47 * z - 19) / (12 * (1 - z)))
+  else if s = 4 then 9 * z / (4 * (1 - z)) else 0
+
+variable {α : Type u} {ι : Type v} [DecidableEq α]
+
+def unitLoads (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : Prop :=
+  ∀ a ∈ W, (∑ i ∈ I, if a ∈ F i then x i else 0) = 1
+
+def residual (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ)
+    (U : Finset α) : Prop :=
+  let J := I.filter fun i => (F i ∩ U).Nonempty
+  U ⊆ W ∧ J ⊆ I ∧
+  (∀ a ∈ U, J.filter (fun i => a ∈ F i) = I.filter (fun i => a ∈ F i)) ∧
+  unitLoads J F U x ∧ (∀ a ∈ U, ∃ i ∈ J, a ∈ F i) ∧
+  ∀ i ∈ J, eligible (F i ∩ W).card (x i) ∧
+    1 ≤ (F i ∩ U).card ∧ (F i ∩ U).card ≤ (F i ∩ W).card ∧ (F i ∩ U).card ≤ 3
+
+noncomputable def bill (J : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ) : ℝ :=
+  ∑ i ∈ J, (base (F i ∩ W).card (x i) + x i * slope (F i ∩ W).card (x i))
+
+def live (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  I.filter (fun i => (F i ∩ U).Nonempty)
+noncomputable def rr (I : Finset ι) (F : ι → Finset α) (U : Finset α) :=
+  (I.image F).coveringNum U
+end TraceSpec
+
+open TraceSpec
+
+def ExpectedTrace : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+example : ExpectedTrace.{u, v} := @CriticalJoin.Greedy.trace21.{u, v}
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Greedy.trace21 | throwError "expected theorem"
+  let some (.defnInfo good) := e.find? ``ExpectedTrace | throwError "missing expected type"
+  unless c.levelParams.length == 2 && c.levelParams == good.levelParams do throwError "universes"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "trace contract not confirmed"
+  IO.println "EXACT CriticalJoin.Greedy.trace21 2"
+
+def MutationStrict : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) <
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+def MutationRank22 : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      22 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+def MutationLessAllowance : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        18 * (U.card : ℝ) / 4 + bill (live I F U) F W x
+
+def MutationDenominator : Prop :=
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α]
+    (I : Finset ι) (F : ι → Finset α) (W : Finset α) (x : ι → ℝ),
+    ∀ U : Finset α, residual I F W x U →
+      21 * (rr (live I F U) F U : ℝ) ≤
+        19 * (U.card : ℝ) / 5 + bill (live I F U) F W x
+
+/- The three pairs on three points cost exactly 42. Give counterexamples to the
+   four strict strengthenings themselves. No failed conversion counts as a test. -/
+namespace TraceTriangle
+
+def T : Finset (Fin 3) := univ
+def pairs (i : Fin 3) := T.erase i
+noncomputable def half (_ : Fin 3) : ℝ := 1/2
+
+theorem active : live T pairs T = T := by decide
+
+theorem width (i : Fin 3) : (pairs i ∩ T).card = 2 := by
+  unfold pairs T
+  rw [inter_univ,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin]
+
+theorem covered (p : Fin 3) : ∃ i ∈ T, p ∈ pairs i := by
+  revert p
+  decide
+
+theorem good : residual T pairs T half T := by
+  have localEq : T.filter (fun i => (pairs i ∩ T).Nonempty) = T := active
+  unfold TraceSpec.residual
+  dsimp only
+  rw [localEq]
+  refine ⟨Subset.rfl, Subset.rfl, fun _ _ => rfl, ?_, fun a _ => covered a, ?_⟩
+  · intro p _
+    have rows : T.filter (fun i => p ∈ pairs i) = T.erase p := by
+      ext i
+      simp [T, pairs, ne_comm]
+    rw [← sum_filter, rows]
+    unfold half
+    rw [sum_const, nsmul_eq_mul]
+    have card : (T.erase p).card = 2 := by
+      unfold T
+      rw [card_erase_of_mem (mem_univ p),card_univ,Fintype.card_fin]
+    norm_num [card]
+  · intro i _
+    rw [width i]
+    norm_num [eligible,half]
+
+theorem price : bill (live T pairs T) pairs T half = 111/4 := by
+  rw [active]
+  have per (i : Fin 3) (_ : i ∈ T) :
+      base (pairs i ∩ T).card (half i) + half i * slope (pairs i ∩ T).card (half i) =
+        (37/4 : ℝ) := by
+    rw [width i]
+    norm_num [base,half,slope]
+  unfold bill
+  rw [sum_congr (rfl : T = T) per, sum_const, nsmul_eq_mul]
+  norm_num [T]
+
+theorem need : (2 : ℝ) ≤ rr (live T pairs T) pairs T := by
+  rw [active]
+  have h : (T.image pairs).IsCoveredBy T := by
+    intro p _
+    obtain ⟨i, hi, hp⟩ := covered p
+    exact ⟨_,mem_image_of_mem pairs hi,hp⟩
+  have low : 2 ≤ (T.image pairs).coveringNum T := by
+    apply (le_coveringNum_iff h).2
+    intro J hit
+    obtain ⟨A,ha,_⟩ := hit.2 0 (mem_univ _)
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp (hit.1 ha)
+    obtain ⟨B,hb,hp⟩ := hit.2 i hi
+    have different : pairs i ≠ B := by
+      intro eq
+      rw [← eq] at hp
+      exact (notMem_erase i T) hp
+    exact one_lt_card.mpr ⟨_,ha,_,hb,different⟩
+  unfold rr
+  exact_mod_cast low
+
+theorem size : T.card = 3 := by decide
+
+theorem againstStrict : ¬ MutationStrict.{0,0} := by
+  intro h
+  have eq := h T pairs T half T good
+  rw [size,price] at eq
+  norm_num at eq
+  linarith only [eq,need]
+
+run_cmd IO.println "REFUTE Strict"
+
+theorem againstRank22 : ¬ MutationRank22.{0,0} := by
+  intro h
+  have eq := h T pairs T half T good
+  rw [size,price] at eq
+  norm_num at eq
+  linarith only [eq,need]
+
+run_cmd IO.println "REFUTE Rank22"
+
+theorem againstLessAllowance : ¬ MutationLessAllowance.{0,0} := by
+  intro h
+  have eq := h T pairs T half T good
+  rw [size,price] at eq
+  norm_num at eq
+  linarith only [eq,need]
+
+run_cmd IO.println "REFUTE LessAllowance"
+
+theorem againstDenominator : ¬ MutationDenominator.{0,0} := by
+  intro h
+  have eq := h T pairs T half T good
+  rw [size,price] at eq
+  norm_num at eq
+  linarith only [eq,need]
+
+run_cmd IO.println "REFUTE Denominator"
+
+end TraceTriangle

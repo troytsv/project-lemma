@@ -1,0 +1,102 @@
+import Lean.Elab.Command
+import Paper042
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Original
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] (A : Finset D) (G : D → Finset X) (U : Finset X) (w : D → ℝ), (∀ j ∈ A, 0 ≤ w j) → (∀ y ∈ U, 1 ≤ ∑ j ∈ A, if y ∈ G j then w j else 0) → ∃ S ⊆ A, (∀ y ∈ U, ∃ j ∈ S, y ∈ G j) ∧ (∀ T ⊆ A, (∀ y ∈ U, ∃ j ∈ T, y ∈ G j) → S.card ≤ T.card) ∧ ∀ i : ℕ, 4 ≤ i → (S.card : ℝ) ≤ CriticalJoin.Lines.a i * (∑ j ∈ A, w j) + CriticalJoin.Lines.b i * U.card
+)
+example : Shape0.{u, v} := @CriticalJoin.Lines.affine_ids.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.affine_ids ``Shape0 true
+  IO.println "MATCH affine-ids CriticalJoin.Lines.affine_ids"
+
+def Shape1 : Prop := (
+  CriticalJoin.Lines.a 4 = 20/21 ∧ CriticalJoin.Lines.b 4 = 4/21 ∧ CriticalJoin.Lines.f 4 = 12/7 ∧ (∀ j : ℕ, 4 ≤ j → 0 < CriticalJoin.Lines.a j ∧ 0 < CriticalJoin.Lines.b j ∧ CriticalJoin.Lines.a j = (j : ℝ) - (j : ℝ)^2 * CriticalJoin.Lines.b j) ∧ ∀ j : ℕ, 5 ≤ j → CriticalJoin.Lines.b j = ((j : ℝ) - CriticalJoin.Lines.f (j-1)) / ((j : ℝ)^2 - j + 1) ∧ CriticalJoin.Lines.f j = CriticalJoin.Lines.f (j-1) + CriticalJoin.Lines.b j ∧ CriticalJoin.Lines.a j = CriticalJoin.Lines.f j - (j : ℝ) * CriticalJoin.Lines.b j ∧ CriticalJoin.Lines.b j < CriticalJoin.Lines.b (j-1) ∧ ∀ x y : ℝ, (CriticalJoin.Lines.a (j-1)*x + CriticalJoin.Lines.b (j-1)*y) - (CriticalJoin.Lines.a j*x + CriticalJoin.Lines.b j*y) = (CriticalJoin.Lines.b (j-1) - CriticalJoin.Lines.b j) * (y - ((j : ℝ)-1)*x)
+)
+example : Shape1 := @CriticalJoin.Lines.parameters
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.parameters ``Shape1 true
+  IO.println "MATCH parameters CriticalJoin.Lines.parameters"
+
+def Shape2 : Prop := (
+  CriticalJoin.Lines.a 4 = 20/21 ∧ CriticalJoin.Lines.b 4 = 4/21 ∧ CriticalJoin.Lines.a 5 = 160/147 ∧ CriticalJoin.Lines.b 5 = 23/147 ∧ CriticalJoin.Lines.a 6 = 5490/4557 ∧ CriticalJoin.Lines.b 6 = 607/4557
+)
+example : Shape2 := @CriticalJoin.Lines.first_three
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.first_three ``Shape2 true
+  IO.println "MATCH first-three CriticalJoin.Lines.first_three"
+
+def Shape3 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) → 21 * ((B.image H).coveringNum V : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+)
+example : Shape3.{u, v} := @CriticalJoin.Greedy.rank21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Greedy.rank21 ``Shape3 true
+  IO.println "MATCH rank21 CriticalJoin.Greedy.rank21"
+
+def Shape4 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] {B : Finset D} {H : D → Finset X} {V : Finset X} {z : D → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) → ∃ S ⊆ B, (∀ p ∈ V, ∃ j ∈ S, p ∈ H j) ∧ (∀ j ∈ S, (H j ∩ V).Nonempty) ∧ (∀ L ⊆ B, (∀ p ∈ V, ∃ j ∈ L, p ∈ H j) → S.card ≤ L.card) ∧ 21 * (S.card : ℝ) ≤ 20 * (∑ j ∈ B, z j) + 4 * (V.card : ℝ)
+)
+example : Shape4.{u, v} := @CriticalJoin.Greedy.original21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Greedy.original21 ``Shape4 true
+  IO.println "MATCH original21 CriticalJoin.Greedy.original21"
+
+def Shape5 : Prop := (
+  ∀ {X : Type u} {D : Type v} (A : Finset D) (E : Finset X) (b : X → Finset D) {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card → (∀ j ∈ E, b j ⊆ A ∧ (b j).card = k) → (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, Y ⊆ b j) → 21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+)
+example : Shape5.{u, v} := @CriticalJoin.Greedy.schedule21.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Greedy.schedule21 ``Shape5 true
+  IO.println "MATCH schedule21 CriticalJoin.Greedy.schedule21"
+
+def Shape6 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq D] (A : Finset D) (E : Finset X) (b : X → Finset D) {r k : ℕ}, 1 ≤ r → r ≤ k → k < A.card → (∀ j ∈ E, (b j ∩ A).card = k) → (∀ Y ⊆ A, Y.card = r → ∃ j ∈ E, Y ⊆ b j) → 21 * (A.card - k) * (r + 1) ≤ 20 * A.card + 4 * E.card * (A.card - k)
+)
+example : Shape6.{u, v} := @CriticalJoin.Greedy.schedule21_on.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Greedy.schedule21_on ``Shape6 true
+  IO.println "MATCH schedule21-on CriticalJoin.Greedy.schedule21_on"
+
+def Shape7 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {q : ℕ}, 4 ≤ q → ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) → ((B.image H).coveringNum V : ℝ) ≤ CriticalJoin.Lines.a q * (∑ j ∈ B, z j) + CriticalJoin.Lines.b q * (V.card : ℝ)
+)
+example : Shape7.{u, v} := @CriticalJoin.Lines.exact_line.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.exact_line ``Shape7 true
+  IO.println "MATCH exact-line CriticalJoin.Lines.exact_line"
+
+def Shape8 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {q : ℕ}, 4 ≤ q → ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 ≤ z j) → (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) → ((B.image H).coveringNum V : ℝ) ≤ CriticalJoin.Lines.a q * (∑ j ∈ B, z j) + CriticalJoin.Lines.b q * (V.card : ℝ)
+)
+example : Shape8.{u, v} := @CriticalJoin.Lines.rank_line.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.rank_line ``Shape8 true
+  IO.println "MATCH rank-line CriticalJoin.Lines.rank_line"
+
+def Shape9 : Prop := (
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] {q : ℕ}, 5 ≤ q → ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ}, (∀ j ∈ B, 0 < z j) → (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) → (∀ j ∈ B, 0 < (H j ∩ V).card) → (∀ j ∈ B, CriticalJoin.Lines.a q * z j + CriticalJoin.Lines.b q * ((H j ∩ V).card : ℝ) ≤ 1) → ((B.image H).coveringNum V : ℝ) + ((1 - (q : ℝ) * CriticalJoin.Lines.b q) / ((q : ℝ)^2 - q + 1)) * ((V.card : ℝ) - (B.card : ℝ)) ≤ CriticalJoin.Lines.a q * (∑ j ∈ B, z j) + CriticalJoin.Lines.b q * (V.card : ℝ)
+)
+example : Shape9.{u, v} := @CriticalJoin.Lines.line_surplus.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``CriticalJoin.Lines.line_surplus ``Shape9 true
+  IO.println "MATCH line-surplus CriticalJoin.Lines.line_surplus"
+
+end Original

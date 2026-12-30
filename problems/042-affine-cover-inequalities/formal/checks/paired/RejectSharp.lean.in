@@ -1,0 +1,46 @@
+import Lean.Elab.Command
+import UniformHit
+import SevenSharp
+import SevenCopies
+
+namespace RejectSharp
+open Lean Finset
+set_option autoImplicit false
+set_option maxHeartbeats 1600000
+
+def expected : Prop :=
+  ∃ H : Fin 7 → Finset (Fin 7), Function.Injective H ∧
+    (∀ i, (H i).card = 4) ∧
+    (∀ x, (univ.filter fun j => x ∈ H j).card = 4) ∧
+    (univ.image H).coveringNum univ = 3 ∧
+    (∃ B : Finset (Fin 7), B.card = 3 ∧ (∀ x, ∃ j ∈ B, x ∈ H j) ∧
+      ∀ D : Finset (Fin 7), (∀ x, ∃ j ∈ D, x ∈ H j) → B.card ≤ D.card) ∧
+    (∀ x, (∑ j, if x ∈ H j then (1 : ℝ)/4 else 0) = 1) ∧
+    (∑ _j : Fin 7, (1 : ℝ)/4) = 7/4 ∧
+    ∀ z : Fin 7 → ℝ, (∀ j, 0 ≤ z j) →
+      (∀ x, 1 ≤ ∑ j, if x ∈ H j then z j else 0) → (7 : ℝ)/4 ≤ ∑ j, z j
+
+def changed : Prop :=
+  ∃ H : Fin 7 → Finset (Fin 7), Function.Injective H ∧
+    (∀ i, (H i).card = 4) ∧
+    (∀ x, (univ.filter fun j => x ∈ H j).card = 4) ∧
+    (univ.image H).coveringNum univ = 3 ∧
+    (∃ B : Finset (Fin 7), B.card = 3 ∧ (∀ x, ∃ j ∈ B, x ∈ H j) ∧
+      ∀ D : Finset (Fin 7), (∀ x, ∃ j ∈ D, x ∈ H j) → B.card ≤ D.card) ∧
+    (∀ x, (∑ j, if x ∈ H j then (1 : ℝ)/4 else 0) = 1) ∧
+    (∑ _j : Fin 7, (1 : ℝ)/4) = 7/4 ∧
+    ∀ z : Fin 7 → ℝ, (∀ j, 0 ≤ z j) →
+      (∀ x, 1 ≤ ∑ j, if x ∈ H j then z j else 0) → (7 : ℝ)/4 < ∑ j, z j
+
+run_cmd do
+  let e ← getEnv
+  let some (.thmInfo c) := e.find? ``CriticalJoin.Uniform.sharp_cover | throwError "missing theorem"
+  let some (.defnInfo good) := e.find? ``expected | throwError "missing contract"
+  let some (.defnInfo bad) := e.find? ``changed | throwError "missing mutation"
+  unless c.levelParams.length == 0 && c.levelParams == good.levelParams &&
+      c.levelParams == bad.levelParams do throwError "universe mismatch"
+  let .ok true := Lean.Kernel.isDefEq e {} c.type good.value | throwError "expected type failed"
+  let .ok false := Lean.Kernel.isDefEq e {} c.type bad.value | throwError "accepted change or error"
+  IO.println "REJECT RejectSharp sharp_cover"
+
+end RejectSharp

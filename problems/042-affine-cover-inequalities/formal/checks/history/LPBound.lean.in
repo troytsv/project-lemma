@@ -1,0 +1,149 @@
+import Lean.Elab.Command
+import LineProof
+
+/- Direct statement comparisons, with types written in the original set notation. -/
+open Finset Lean CriticalJoin.Lines
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+universe u v
+namespace LineReceipt
+
+def compareTypes (real expected : Name) (want : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo real | throwError "expected theorem"
+  let .defnInfo e ← getConstInfo expected | throwError "expected proposition"
+  unless c.levelParams.length == 2 && e.levelParams.length == 2 do throwError "universe count"
+  let rec spine : Expr → List BinderInfo
+    | .forallE _ _ body bi => bi :: spine body
+    | _ => []
+  if want then
+    unless spine c.type == spine e.value do throwError "implicit binder mismatch"
+  let rhs := mkConst e.name (c.levelParams.map Level.param)
+  let .ok same := Lean.Kernel.isDefEq (← getEnv) {} c.type rhs | throwError "kernel error"
+  unless same == want do throwError "comparison failed for {expected}"
+  if want then
+    unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq c.type rhs) do
+      throwError "failed elaborated comparison {expected}"
+  IO.println s!"MATCH {real} {expected} {same}"
+
+def Spec_exact_line : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.exact_line ``Spec_exact_line true
+
+def Bad_skip_four : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 5 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.exact_line ``Bad_skip_four false
+
+def Bad_drop_exact : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    True →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.exact_line ``Bad_drop_exact false
+
+def Bad_add_id_decision : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X] [DecidableEq Y]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.exact_line ``Bad_add_id_decision false
+
+def Bad_strict_bound : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    ((B.image H).coveringNum V : ℝ) < a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.exact_line ``Bad_strict_bound false
+
+def Spec_rank_line : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.rank_line ``Spec_rank_line true
+
+def Bad_reversed_sign : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, z j ≤ 0) →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.rank_line ``Bad_reversed_sign false
+
+def Bad_drop_pos : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    True →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.rank_line ``Bad_drop_pos false
+
+def Bad_make_exact : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, (∑ j ∈ B, if p ∈ H j then z j else 0) = 1) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.rank_line ``Bad_make_exact false
+
+def Bad_strict_load : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) →
+    (∀ p ∈ V, 1 < ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.rank_line ``Bad_strict_load false
+
+def Bad_no_repeats : Prop :=
+  ∀ {X : Type u} {Y : Type v} [DecidableEq X]
+    {q : ℕ}, 4 ≤ q →
+    ∀ {B : Finset Y} {H : Y → Finset X} {V : Finset X} {z : Y → ℝ},
+    (∀ j ∈ B, 0 ≤ z j) → Function.Injective H →
+    (∀ p ∈ V, 1 ≤ ∑ j ∈ B, if p ∈ H j then z j else 0) →
+    ((B.image H).coveringNum V : ℝ) ≤ a q * (∑ j ∈ B, z j) + b q * (V.card : ℝ)
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compareTypes ``CriticalJoin.Lines.rank_line ``Bad_no_repeats false
+
+end LineReceipt

@@ -1,0 +1,137 @@
+\section{Integer bounds for covering designs}\label{sec:certificates}
+
+The selected affine bound in Table~\ref{tab:compare} falls short of the
+conditional degree split by three at strength 24, ties it at 26, and
+improves it by 16 at 37 and by 1052 at 100. The largest entry in a row
+need not equal the covering number.
+
+\begin{table}[!hb]
+\centering
+\caption{Lower bounds for \(C(2000,1900,t)\) with point reductions.
+Only the starred column assumes the degree-three bound~\cite{WestLean}.
+It also uses Chvátal--McDiarmid (CM). The affine columns use neither.}\label{tab:compare}
+\smallskip
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+ \(t\) & Point only & CM & Degree split\(^*\) & \(r=4\) & Selected affine\\
+\midrule
+ 24 & 31 & 35 & 35 & 32 & 32\\
+ 26 & 35 & 42 & 42 & 42 & 42\\
+ 37 & 69 & 82 & 89 & 100 & 105\\
+ 100 & 2133 & 2511 & 2692 & 3063 & 3744\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Point reductions}
+Fix a person. Delete that person from the meetings they attend.
+The resulting blocks cover every group of \(t-1\) others. Counting
+attendances gives the point step in Schönheim's proof~\cite[p.~1407]{Schonheim}
+\begin{equation}\label{eq:lift}
+ C(v,k,t)\ge\ceil{\frac vk C(v-1,k-1,t-1)} .
+\end{equation}
+We take \(C(v,k,0)=1\). The omission count \(h\) is unchanged.
+Iterating \eqref{eq:lift} carries a lower bound from any smaller
+strength to the target, with a fresh ceiling at each step.
+For other applications see Horsley and Singh~\cite[Section~7]{HS}.
+
+The last column at strengths \(24,26,37\) follows directly from
+Corollary~\ref{cor:meet} with \(r=4,4,6\), respectively. At strength 100,
+the direct choice \(r=182\) gives 3630. Instead use \(r=52\) at
+\((v,k,t)=(1975,1875,75)\). The lower bound there is 1023, as verified
+below. Starting with \(M_0=1023\), take
+\[
+ M_i=\ceil{\frac{(1975+i)M_{i-1}}{1875+i}}
+            \quad(1\le i\le25).
+\]
+This gives \(M_{25}=3744\). Starting from the same 1023 and rounding
+only after all 25 steps gives
+\(\ceil{1023\binom{2000}{25}/\binom{1900}{25}}=3718\).
+Thus the intermediate ceilings gain 26. For integers \(a,b\) we have
+\(\ceil{va/k}\le b\) exactly when \(a\le\floor{kb/v}\).
+Reversing the steps from 3743 therefore allows at most 1022 at
+strength 75. For the fourth-index column, 88 at
+\((1934,1834,34)\) gives 3063 after 66 steps.
+
+\subsection{A short integer certificate}
+Large indices need no large rational denominators. At positive integer
+scale \(D\), set
+\begin{equation}\label{eq:floor}
+ p_4=\floor{\frac{4D}{21}},\qquad
+ p_{n+1}=\floor{\frac{D+n(n-1)p_n}{n(n+1)+1}}\quad(n\ge4).
+\end{equation}
+Induction in \eqref{eq:coeff} gives \(p_r/D\le b_r\).
+To exclude \(z\) meetings when \(zh\le r^2v\), it suffices to check
+\begin{equation}\label{eq:strict}
+         D((t+1)h-rv)+(r^2v-zh)p_r>0.
+\end{equation}
+Indeed \(a_r=r-r^2b_r\), so a cover with at most \(z\) meetings
+would imply \((t+1)h-rv+(r^2v-zh)b_r\le0\). The sign condition
+on \(r^2v-zh\) justifies rounding the coefficient down.
+
+At the strength-75 step, \eqref{eq:floor} with \(D=10^{12}\) gives
+\(p_{52}=18\,155\,122\,580\). At \(z=1022\) the left side
+of \eqref{eq:strict} is \(163\,098\,556\,000\), proving the claimed
+lower bound. At strength 100 on the original population, the same scale
+gives \(p_{182}=5\,371\,478\,221\) and margin \(379\,738\,407\,100\)
+at \(z=3629\).
+
+Strictness matters even at small parameters. Take \((13,9,4)\) and
+\(r=4\). At scale 21 the margins for 9 and 10 meetings are 16 and 0.
+At scale \(10^{12}\) they are \(761\,904\,761\,872\) and \(-32\).
+Both calculations exclude nine only. Ten meetings really work.
+Start with the seven Fano lines and add the same six new people to
+each. Then pair the six new people and for each pair take it with all
+seven old people. Any group of four with at most two old people fits
+in a meeting of the first kind, since any two old points lie on a line.
+All other groups have at most one new person and fit in a meeting of
+the second kind.
+
+\subsection{The comparison columns}
+For a fixed target strength \(t\), let \(j\) run from 1 to \(t\)
+and put \(n=2000-t+j\). At a step write \(M\) for the previous
+integer bound, initially 1. The point column uses
+\(\ceil{nM/(n-100)}\). Each other iterative column takes the maximum
+of its own point step and its additional bounds below.
+
+Apply the Chvátal--McDiarmid inequality~\cite{CM} to the hypergraph of
+omitted groups. Its edges have size 100, so \(150\tau\le n+50m\).
+Since \(\tau\ge j+1\), the CM column also uses
+\(\ceil{(150(j+1)-n)/50}\). The fourth-index column instead uses
+\eqref{eq:design} at \(r=4\) and \((n,n-100,j)\).
+At strength 24, CM alone gives 35 against 32.
+At strength 26 its direct value is only 41, but it gives 39 at
+\((1999,1899,25)\), which lifts to 42 and ties the fourth index.
+
+For a stronger comparison we use a degree-dependent input.
+For \(h\)-uniform hypergraphs with \(h\ge2\) and maximum degree at
+most three, the bound in West's problem~\cite{West} is
+\(\tau\le n/h+m/6\). We take it from the public Lean statement
+\texttt{West.transversal\_bound}~\cite{WestLean} as an external
+hypothesis for this column. We have not rebuilt that proof here.
+
+If a person misses at least four meetings, that person attends at
+least \(M\) others, so \(m\ge M+4\). Otherwise every vertex in the
+omission hypergraph has degree at most three, and the assumed bound
+gives \(j+1\le n/100+m/6\). Hence the degree-split column adds to
+the point and CM bounds the further candidate
+\begin{equation}\label{eq:split}
+             \min\left\{M+4,\ \ceil{6(j+1-n/100)}\right\}.
+\end{equation}
+The minimum is essential because we do not know which case holds.
+Even the ten-meeting example above would give a false lower bound
+of eleven if one ignored the degree hypothesis.
+
+For clarity, the two largest entries in this comparison column can
+each be reproduced with a single CM step, ten increases by four and
+then point reductions.
+\begin{itemize}
+\item At \(t=37\), use CM at \(j=25,\ n=1988\) to get 39.
+Through \(j=35\), \eqref{eq:split} gives successively
+\(43,47,\ldots,79\). The last two point steps give 84 and 89.
+\item At \(t=100\), use CM at \(j=24,\ n=1924\) to get 37.
+Through \(j=34\) the same rule gives \(41,45,\ldots,77\).
+The remaining 66 point steps give 2692.
+\end{itemize}
+These comparisons concern the specified recursions. They neither
+optimize over all known bounds nor establish priority for the entries.
