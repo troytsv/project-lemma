@@ -1,0 +1,55 @@
+import Paper043
+
+/-! A source-facing check. Its type contains no local definition. -/
+
+example (p a r : ℕ) (h : Nat.Prime p) (ha : 0 < a) (hr : 0 < r) :
+    IsLeast {N : ℕ | 0 < N ∧
+      ∀ X : Fin N → Fin r → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a : ℕ) : ℤ) ∣ X i j)) →
+        ∃ I : Finset (Fin N), I.Nonempty ∧
+          (∀ j, ((p ^ a : ℕ) : ℤ) ∣ ∑ i ∈ I, X i j) ∧
+          (∃ j, ¬ (((p ^ a : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ I, X i j))}
+       (2 * r * (p ^ a - 1) + 1) :=
+  PrimePowerSum.prime_power_least p a r h ha hr
+
+example : PrimePowerSum.Forces 3 4 19 :=
+  (PrimePowerSum.prime_power_iff 2 2 3 19 Nat.prime_two (by decide) (by decide)).mpr (by decide)
+
+example : ¬ PrimePowerSum.Forces 3 4 18 :=
+  PrimePowerSum.below (by decide) (by decide)
+
+/-- One witness in the nonunit case. -/
+example :
+    let V : Fin 7 → Fin 1 → ℤ := fun _ _ => 2
+    (∀ i, ∃ j, ¬ ((4 : ℤ) ∣ V i j)) ∧
+    ∃ U : Finset (Fin 7), U.Nonempty ∧
+      (∀ j, (4 : ℤ) ∣ ∑ i ∈ U, V i j) ∧
+      (∃ j, ¬ ((4 : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)) := by
+  intro V
+  refine ⟨fun _ => ⟨0, by decide⟩, {0, 1}, ⟨0, by simp⟩, ?_, 0, ?_⟩
+  · intro j
+    rw [Finset.sum_pair (by decide : (0 : Fin 7) ≠ 1)]
+    decide
+  · rw [Finset.sum_pair (by decide : (0 : Fin 7) ≠ 1)]
+    decide
+
+/-- A witness in just one coordinate is necessary. Asking that every
+coordinate survive excludes every selection for this admissible input. -/
+example :
+    let V : Fin 5 → Fin 2 → ℤ := fun _ j => if j = 0 then 1 else 0
+    (∀ i, ∃ j, ¬ ((2 : ℤ) ∣ V i j)) ∧
+    ∀ U : Finset (Fin 5), ¬ (∀ j, ¬ ((2 : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)) := by
+  intro V
+  refine ⟨fun _ => ⟨0, by decide⟩, ?_⟩
+  intro U h
+  apply h 1
+  simp [V]
+
+example : PrimePowerSum.Forces 2 25 97 :=
+  (PrimePowerSum.prime_power_iff 5 2 2 97 (by decide) (by decide) (by decide)).mpr (by decide)
+
+example : ¬ PrimePowerSum.Forces 2 25 96 :=
+  PrimePowerSum.below (by decide) (by decide)
+
+example : ¬ PrimePowerSum.Forces 1 2 0 :=
+  PrimePowerSum.below (by decide) (by decide)

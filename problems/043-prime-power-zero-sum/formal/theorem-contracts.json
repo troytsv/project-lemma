@@ -1,0 +1,47 @@
+{
+  "imports": [
+    "Paper043"
+  ],
+  "claims": [
+    {
+      "id": "least-length",
+      "theorem": "PrimePowerSum.prime_power_least",
+      "type": "∀ p a r : ℕ, Nat.Prime p → 0 < a → 0 < r →\n  IsLeast {N : ℕ | 0 < N ∧ (∀ V : Fin N → Fin r → ℤ,\n    (∀ i, ∃ j, ¬ (((p ^ a : ℕ) : ℤ) ∣ V i j)) →\n    ∃ U : Finset (Fin N), U.Nonempty ∧\n      (∀ j, ((p ^ a : ℕ) : ℤ) ∣ ∑ i ∈ U, V i j) ∧\n      (∃ j, ¬ (((p ^ a : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)))}\n    (2 * r * (p ^ a - 1) + 1)"
+    },
+    {
+      "id": "all-lengths",
+      "theorem": "PrimePowerSum.prime_power_iff",
+      "type": "∀ p a r N : ℕ, Nat.Prime p → 0 < a → 0 < r →\n  ((∀ V : Fin N → Fin r → ℤ,\n    (∀ i, ∃ j, ¬ (((p ^ a : ℕ) : ℤ) ∣ V i j)) →\n    ∃ U : Finset (Fin N), U.Nonempty ∧\n      (∀ j, ((p ^ a : ℕ) : ℤ) ∣ ∑ i ∈ U, V i j) ∧\n      (∃ j, ¬ (((p ^ a : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j))) ↔ 2 * r * (p ^ a - 1) + 1 ≤ N)"
+    },
+    {
+      "id": "upper",
+      "theorem": "PrimePowerSum.above",
+      "type": "∀ {r n N p a : ℕ} [Fact (Nat.Prime p)], n = p ^ a → 0 < r → 2 * (r * (n - 1)) < N →\n  (∀ V : Fin N → Fin r → ℤ,\n    (∀ i, ∃ j, ¬ ((n : ℤ) ∣ V i j)) →\n    ∃ U : Finset (Fin N), U.Nonempty ∧\n      (∀ j, (n : ℤ) ∣ ∑ i ∈ U, V i j) ∧\n      (∃ j, ¬ ((n : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)))"
+    },
+    {
+      "id": "shorter",
+      "theorem": "PrimePowerSum.below",
+      "type": "∀ {r n N : ℕ}, 1 < n → N ≤ 2 * (r * (n - 1)) →\n  ¬ (∀ V : Fin N → Fin r → ℤ,\n    (∀ i, ∃ j, ¬ ((n : ℤ) ∣ V i j)) →\n    ∃ U : Finset (Fin N), U.Nonempty ∧\n      (∀ j, (n : ℤ) ∣ ∑ i ∈ U, V i j) ∧\n      (∃ j, ¬ ((n : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)))"
+    },
+    {
+      "id": "length-limit",
+      "theorem": "Paper043.length_limit",
+      "type": "∀ {r n p a : ℕ} [Fact (Nat.Prime p)] {ι : Type},\n    n = p ^ a → 0 < r → ∀ (b : ι → Fin r → ZMod n) (T : Finset ι),\n      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)) ≠ 0 →\n      T.card ≤ r * (n - 1)"
+    },
+    {
+      "id": "all-opposites",
+      "theorem": "Paper043.all_opposites",
+      "type": "∀ {G : Type} {ι : Type} [AddCommGroup G] [DecidableEq ι] [Fintype ι]\n    (p : ℕ) [Fact (Nat.Prime p)] (b : ι → G),\n    ∃ T : Finset ι,\n      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)).coeff 0 ≠ 0 ∧\n      ∀ A ⊆ Finset.univ \\ T, ∃ B ⊆ T, ∑ i ∈ B, b i = -(∑ i ∈ A, b i)"
+    },
+    {
+      "id": "opposite-cosets",
+      "theorem": "Paper043.opposite_cosets",
+      "type": "∀ {ι : Type} [DecidableEq ι] [Fintype ι] {r n a p : ℕ}\n    [Fact (Nat.Prime p)], n = p ^ a → 0 < r →\n    ∀ b : ι → Fin r → ZMod n, 2 * (r * (n - 1)) < Fintype.card ι →\n      ∃ (i : ι) (T : Finset ι) (x : Fin r → ZMod n), i ∉ T ∧ ∀ h : ℕ,\n        (∃ A ⊆ (Finset.univ \\ T).erase i, ∑ j ∈ A, b j = x + h • b i) ∧\n        (∃ B ⊆ T, ∑ j ∈ B, b j = -(x + h • b i))"
+    },
+    {
+      "id": "lifting",
+      "theorem": "Paper043.lifting",
+      "type": "∀ {G : Type} {H : Type} {ι : Type}\n    [AddCommGroup G] [AddCommGroup H] [DecidableEq ι] [Fintype ι]\n    {n : ℕ} (b : ι → G) (g : ι → H),\n    (∃ (i : ι) (T : Finset ι) (x : G), i ∉ T ∧ ∀ h : ℕ,\n      (∃ A ⊆ (Finset.univ \\ T).erase i, ∑ j ∈ A, b j = x + h • b i) ∧\n      (∃ B ⊆ T, ∑ j ∈ B, b j = -(x + h • b i))) →\n    (∀ i, n • b i = 0) → (∀ i, n • g i ≠ 0) →\n    ∃ U : Finset ι, U.Nonempty ∧ ∑ j ∈ U, b j = 0 ∧ ∑ j ∈ U, g j ≠ 0"
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{043}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Zero sums modulo a prime power that survive modulo its square},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The least length forcing a sum divisible by a prime power and indivisible by its square},
+  pdfkeywords={zero-sum sequences, prime powers, group algebras, finite abelian groups}}
+\newcommand{\code}[1]{\mbox{\texttt{#1}}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=8000
+\widowpenalty=8000
+\title{Zero sums modulo a prime power\\that survive modulo its square}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{30 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(n\) be a prime power and \(r\ge 1\). Among integer vectors in
+dimension \(r\), each nonzero modulo \(n\), the least length forcing a
+nonempty subsequence with sum zero modulo \(n\) and nonzero modulo
+\(n^2\) is \(2r(n-1)+1\). This answers the prime-power case of
+Question~3.1 of Li, Ling, Sun and Zhu. We choose a largest set of
+positions whose group algebra product has nonzero coefficient at the
+identity. Its subset sums cancel every subset sum on the remaining
+positions. A second product gives the coset in Li, Ling, Sun and
+Zhu's lifting criterion.
+\end{abstract}
+\PLsubjects{zero-sum sequences, prime powers, group algebras, finite abelian groups}{11B75, 20K01}
+
+\section{The two moduli}
+
+For integers \(n>1\) and \(r\ge1\), call a sequence \(a_1,\ldots,a_N\)
+in \(\Z^r\) \emph{admissible} if each \(a_i\) has at least one coordinate
+indivisible by \(n\). The coordinate may depend on \(i\).
+Write \([N]=\{1,\ldots,N\}\) and \(\sigma(U)=\sum_{i\in U}a_i\).
+We seek a set of positions \(U\) with
+\begin{equation}\label{eq:target}
+  \varnothing\ne U\subseteq[N],\qquad
+  \sigma(U)\in n\Z^r\setminus n^2\Z^r.
+\end{equation}
+In particular, \emph{every} coordinate of the sum must be divisible by \(n\),
+and \emph{some} coordinate must be indivisible by \(n^2\).
+Equal terms at different positions are allowed. Each position can be used once.
+
+Following Li, Ling, Sun and Zhu~\cite[(1.2) and the following definition]{llsz},
+let \(w_r(n)\) be the least positive \(N\) for which every admissible
+sequence of length \(N\) has such a set. The size of \(U\) is free.
+The variant requiring \(|U|=n\) defines a different constant, \(s_r(n)\).
+
+\begin{theorem}\label{thm:main}
+Let \(p\) be prime, \(a,r\ge1\) be integers and \(n=p^a\).
+For every integer \(N\ge0\), all admissible sequences of length \(N\)
+admit a set \(U\) satisfying \eqref{eq:target} if and only if
+\mbox{\(N\ge 2r(n-1)+1\).}~In~particular,
+\[
+    w_r(p^a)=2r(p^a-1)+1 .
+\]
+\end{theorem}
+
+For example, \(w_3(4)=19\) and \(w_2(25)=97\).
+At length \(18\) in the first example, take three copies of each of
+\(\pm e_1,\pm e_2,\pm e_3\), where the \(e_j\) are the coordinate vectors.
+Every coordinate sum lies between \(-3\) and \(3\). A sum that vanishes
+modulo four is therefore zero in \(\Z^3\).
+
+\paragraph{Related work.}
+Sun~\cite[Theorem~1.1]{sun} settled rank one for every \(n>1\), even with
+\(|U|\le n\). Li, Ling, Sun and Zhu~\cite[Theorem~1.2 and Remark~3.1]{llsz}
+give equality for \(n=2\) in all ranks and in rank two for
+\(n=2^u3^v q\) with \(q\) prime and \(u,v\ge0\).
+Their \href{https://arxiv.org/pdf/2610.19965v1\#page=15}{Question~3.1}
+asks for equality for every \(r\ge1\) and \(n>1\).
+The \href{https://rainwangphy.github.io/aftd-platform/d/zero_sum_w_three_three/}{Auto-Formalizing Theoretical Domains}
+record dated 7~November 2026 reports a computational proof of \(w_3(3)=13\).
+Theorem~\ref{thm:main} covers all ranks at every prime power, including
+rank two for \(p^a\) with \(p\ge5\) and \(a\ge2\), outside the above
+rank-two family.
+
+\section{Choosing the two sets of positions}
+
+Fix \(n=p^a\) as in Theorem~\ref{thm:main}, and set \(d=r(n-1)\).
+Put \(Q=(\Z/n\Z)^r\) and write \(b_i\) for the image of \(a_i\) in \(Q\).
+Let \(b(U)=\sum_{i\in U}b_i\) and
+\(\Sigma(S)=\{b(U):U\subseteq S\}\), including the empty sum.
+The criterion of Li, Ling, Sun and Zhu~\cite[Lemma~3.2(i)]{llsz}
+asks for a position \(i\) and a partition \(J_1,J_2\) of the other
+positions such that
+\begin{equation}\label{eq:goal}
+    x+\langle b_i\rangle\subseteq\Sigma(J_1)\cap(-\Sigma(J_2))
+    \quad\text{for some }x\in Q .
+\end{equation}
+We first choose \(J_2\) so that \emph{every} sum on its complement
+has an opposite in \(\Sigma(J_2)\). We can then look for the coset
+using only the complement.
+
+In \(\F_p[Q]\) the basis elements \(X^x\), \(x\in Q\), multiply by
+\(X^x X^y=X^{x+y}\), with \(X^0=1\).
+For a set \(S\) of positions define
+\[
+   P_S=\prod_{i\in S}(X^{b_i}-1),\qquad
+   c_S(x)=[X^x]P_S .
+\]
+Here \(P_\varnothing=1\). Expanding the product shows that \(c_S(x)\ne0\)
+implies \(x\in\Sigma(S)\). Contributions from different subsets can cancel.
+
+\begin{lemma}\label{lem:length}
+If \(n=p^a\) and \(P_S\ne0\), then \(|S|\le d=r(n-1)\).
+\end{lemma}
+
+\begin{proof}
+This is the classical group algebra bound of Olson~\cite{olson},
+as used in \cite[Lemma~3.10(1)]{gpz}. For a direct proof, isolate one
+factor in a nonzero product \(W(X^b-1)\). If \(W(X^{e_j}-1)=0\)
+for every coordinate vector \(e_j\) in \(Q\), then multiplication by
+each \(X^{e_j}\) fixes \(W\). The \(e_j\) generate \(Q\), so \mbox{\(X^b W=W\)},
+a contradiction.
+
+Thus we can replace the isolated factor by a coordinate factor while
+preserving nonvanishing. Repeat for each original factor. Each coordinate
+occurs at most \(n-1\) times in the resulting product, since in
+characteristic \(p\)
+\[
+     (X^{e_j}-1)^{p^a}=X^{n e_j}-1=0 .\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:cancel}
+Choose \(T\subseteq[N]\) of largest cardinality with \(c_T(0)\ne0\)
+and set \(R=[N]\setminus T\). Then
+\[
+       -\Sigma(R)\subseteq\Sigma(T).
+\]
+\end{lemma}
+
+\begin{proof}
+The empty set qualifies. For any \(U\subseteq R\), disjointness gives
+\begin{align}
+ c_T(-b(U))
+    &=[X^0]\,X^{b(U)}P_T \notag\\
+    &=[X^0]\,P_T\prod_{i\in U}\bigl(1+(X^{b_i}-1)\bigr) \notag\\
+    &=\sum_{V\subseteq U}c_{T\cup V}(0)=c_T(0)\ne0 .\label{eq:identity}
+\end{align}
+Indeed every nonempty \(V\) gives a larger set of positions, hence
+a zero coefficient at the identity. Now \(-b(U)\in\Sigma(T)\).
+\end{proof}
+
+There is an equivalent polynomial interpretation. In the zero-sum
+indicator polynomial of Pop, Rad and \c{T}urca\c{s}~\cite[Lemma~3.1]{prt},
+\[
+ [X^0]\prod_{i=1}^N\bigl(1+z_i(X^{b_i}-1)\bigr),
+\]
+the coefficient of \(\prod_{i\in T} z_i\) is \(c_T(0)\).
+A nonzero monomial of highest degree retains its coefficient when the
+variables outside it are fixed. Giving those variables the indicator
+values of \(U\) yields \eqref{eq:identity}.
+
+\begin{lemma}\label{lem:coset}
+If \(n=p^a\) and \(N>2d\), there is a choice satisfying \eqref{eq:goal}.
+\end{lemma}
+
+\begin{proof}
+Use \(T,R\) from Lemma~\ref{lem:cancel}. By Lemma~\ref{lem:length},
+\(|T|\le d\), so \(|R|>d\).
+This time choose \(A\subseteq R\) of largest cardinality with \(P_A\ne0\),
+allowing any nonzero coefficient. Again \(|A|\le d\), so we may take
+\(i\in R\setminus A\). Maximality gives
+\[
+   0=P_{A\cup\{i\}}=(X^{b_i}-1)P_A .
+\]
+Translation by \(b_i\) therefore preserves every coefficient of \(P_A\).
+Pick \(x\) with \(c_A(x)\ne0\) and set
+\(J_1=R\setminus\{i\}\), \(J_2=T\). Then
+\[
+    x+\langle b_i\rangle\subseteq\Sigma(A)
+    \subseteq\Sigma(J_1)\cap(-\Sigma(J_2)),
+\]
+where Lemma~\ref{lem:cancel} gives the inclusion in \(-\Sigma(J_2)\).
+\end{proof}
+
+The second choice uses a familiar stabilizer argument.
+See Gao, Peng and Zhong~\cite[Lemma~3.10 and the proof of Theorem~3.12]{gpz}
+and Yang and Lei~\cite[\S4]{yl} for related uses of nonvanishing
+products. The first choice serves a different purpose. It provides the
+opposites for an entire coset before we know which coset will occur.
+
+\section{From a coset to an integer sum}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For the lower bound, use the sequence of
+Li, Ling, Sun and Zhu~\cite[Lemma~3.1]{llsz}. Take \(n-1\) copies of
+each of \(e_j\) and \(-e_j\) for \(1\le j\le r\).
+All \(2d\) terms are admissible. As in the example for \(n=4\),
+every coordinate sum has absolute value at most \(n-1\). This excludes
+\eqref{eq:target}, and deleting positions gives every shorter length.
+
+Now let \(N>2d\). Take \(J_1,J_2,i\) and the coset \(C=x+\langle b_i\rangle\)
+from Lemma~\ref{lem:coset}. We give the lifting argument
+of \cite[Lemma~3.2(i)]{llsz} for completeness.
+Write \(g_j\) for the image of \(a_j\) in \(E=(\Z/n^2\Z)^r\) and
+\(g(U)=\sum_{j\in U}g_j\). Suppose \eqref{eq:target} fails.
+Then \(b(U)=0\) implies \(g(U)=0\), also for the empty set.
+
+For \(y\in C\) choose \(V\subseteq J_2\) with \(b(V)=-y\).
+Every \(U\subseteq J_1\cup\{i\}\) with \(b(U)=y\) is disjoint from
+this same \(V\), so
+\[
+      g(U)=-g(V)=:f(y).
+\]
+Such a \(U\) exists even inside \(J_1\), by \eqref{eq:goal}.
+Thus \(f(y)\) is independent of both choices. Starting with a representative
+inside \(J_1\) and adjoining \(i\) gives
+\[
+       f(y+b_i)=f(y)+g_i \qquad(y\in C).
+\]
+At each step we choose a representative inside \(J_1\) afresh. No set
+uses \(i\) twice. Iterating \(n\) times gives \(f(y)=f(y)+n g_i\).
+But \(n g_i=0\) in \(E\) would mean that \(n^2\) divides every coordinate
+of \(n a_i\), contrary to admissibility.
+\end{proof}
+
+\subsection*{Why the first choice matters}
+
+Take \(r=1\), \(n=4\) and the seven terms
+\[
+               1,\;-1,\;2,\;-2,\;2,\;2,\;2 .
+\]
+Write \(X\) for the basis element of \(\F_2[Q]\) indexed by \(1\), so \(X^4=1\).
+Every product of three factors vanishes. Two even terms give the factor
+\((X^2-1)^2=0\), and a triple with both odd terms gives
+\((X+X^3)(X^2-1)=0\).
+Thus \(P_{\{1,2\}}=X+X^3\) is a nonzero product of maximum length.
+If we take \(J_2=\{1,2\}\), every possible \(i\) outside \(J_2\)
+has residue \(2\). The remaining four positions give
+\(\Sigma(J_1)=\{0,2\}\), the only candidate coset.
+But \(-\Sigma(J_2)=\{0,1,3\}\) misses \(2\).
+
+Replace position \(2\) by \(3\). Take \(T=\{1,3\}\), \(A=\{2,4\}\), \(i=5\) and \(x=0\).
+Both products have maximum length and \(P_T=P_A=1+X+X^2+X^3\).
+Table~\ref{tab:lift} uses \(\varnothing,\{4\}\) in \(A\) to represent the coset \(\{0,2\}\).
+Here \((a_3,a_4,a_5)=(2,-2,2)\), so \(f(2)\) would equal both \(-2\)
+and \(2\) modulo \(16\). The same \(V=\{3\}\) gives sums \(0\) and \(4\),
+so \(\{3,5\}\) satisfies \eqref{eq:target}.
+
+\begin{table}[!htb]
+\centering
+\caption{Each representative with and without position \(5\).
+The last column gives integer sums.}\label{tab:lift}
+\smallskip
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}ccrcc@{}}
+\hline
+\(U\subseteq R\) & \(b(U)\) & \(\sigma(U)\) & \(V\subseteq T\) &
+\(\sigma(U\cup V)\)\\
+\hline
+\(\varnothing\) & \(0\) & \(0\)  & \(\varnothing\) & \(0\)\\
+\(\{4\}\)       & \(2\) & \(-2\) & \(\{3\}\)       & \(0\)\\
+\(\{5\}\)       & \(2\) & \(2\)  & \(\{3\}\)       & \(4\)\\
+\(\{4,5\}\)     & \(0\) & \(0\)  & \(\varnothing\) & \(0\)\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Concluding remarks.}
+The selected residue \(b_i\) need not have order \(n\). In the example
+it has order two, yet \(4g_i=8\ne0\) modulo \(16\).
+The restriction to prime powers enters in Lemma~\ref{lem:length}.
+For a modulus with two distinct prime divisors, the same coordinate
+power need not vanish in a single characteristic. The argument leaves
+that part of Question~3.1 beyond its scope.
+
+\paragraph{Verification.}
+Lean~4 verifies Theorem~\ref{thm:main} for integer vectors at every length.
+In the source archive open \code{problems/043-prime-power-zero-sum}.
+The first two claims in \code{Statement.lean} give the threshold and the equivalence.
+Run \code{python3 -I -B verification/examples.py} for the examples.
+After the setup in \code{formal/README.md}, run the following from \code{formal}
+with \code{FRESH} a new path outside the problem and its dependencies.
+\begin{quote}\small\ttfamily
+lake env python3 -I -B -X utf8 -u replay.py --output FRESH
+\end{quote}
+The paper and source archive share the versioned address
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/prime-power-zero-sum-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, proposed choosing a largest set with nonzero coefficient at the identity
+and using it to compare lifts. OpenAI Codex developed the shorter proof
+using the coset criterion, formalized both bounds in Lean, wrote the
+checking programs and drafted the manuscript.
+Gemini Neon reviewed the mathematics and presentation.
+
+\begingroup\raggedright
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

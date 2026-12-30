@@ -1,0 +1,118 @@
+import Lean
+import Paper043
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ p a r : ℕ, Nat.Prime p → 0 < a → 0 < r →
+  IsLeast {N : ℕ | 0 < N ∧ (∀ V : Fin N → Fin r → ℤ,
+    (∀ i, ∃ j, ¬ (((p ^ a : ℕ) : ℤ) ∣ V i j)) →
+    ∃ U : Finset (Fin N), U.Nonempty ∧
+      (∀ j, ((p ^ a : ℕ) : ℤ) ∣ ∑ i ∈ U, V i j) ∧
+      (∀ j, ¬ (((p ^ a : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)))}
+    (2 * r * (p ^ a - 1) + 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.prime_power_least ``Shape0 false
+  IO.println "REJECT least-length PrimePowerSum.prime_power_least"
+
+def Shape1 : Prop := (
+  ∀ p a r N : ℕ, Nat.Prime p → 0 < a → 0 < r →
+  ((∀ V : Fin N → Fin r → ℤ,
+    (∀ i, ∃ j, ¬ (((p ^ a : ℕ) : ℤ) ∣ V i j)) →
+    ∃ U : Finset (Fin N), U.Nonempty ∧ U.card = p ^ a ∧
+      (∀ j, ((p ^ a : ℕ) : ℤ) ∣ ∑ i ∈ U, V i j) ∧
+      (∃ j, ¬ (((p ^ a : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j))) ↔ 2 * r * (p ^ a - 1) + 1 ≤ N)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.prime_power_iff ``Shape1 false
+  IO.println "REJECT all-lengths PrimePowerSum.prime_power_iff"
+
+def Shape2 : Prop := (
+  ∀ {r n N p a : ℕ} [Fact (Nat.Prime p)], n = p ^ a → 0 < r → 2 * (r * (n - 1)) < N →
+  (∀ V : Fin N → Fin r → ℤ,
+
+    ∃ U : Finset (Fin N), U.Nonempty ∧
+      (∀ j, (n : ℤ) ∣ ∑ i ∈ U, V i j) ∧
+      (∃ j, ¬ ((n : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.above ``Shape2 false
+  IO.println "REJECT upper PrimePowerSum.above"
+
+def Shape3 : Prop := (
+  ∀ {r n N : ℕ}, 1 < n → N ≤ 2 * (r * (n - 1)) + 1 →
+  ¬ (∀ V : Fin N → Fin r → ℤ,
+    (∀ i, ∃ j, ¬ ((n : ℤ) ∣ V i j)) →
+    ∃ U : Finset (Fin N), U.Nonempty ∧
+      (∀ j, (n : ℤ) ∣ ∑ i ∈ U, V i j) ∧
+      (∃ j, ¬ ((n : ℤ) ^ 2 ∣ ∑ i ∈ U, V i j)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.below ``Shape3 false
+  IO.println "REJECT shorter PrimePowerSum.below"
+
+def Shape4 : Prop := (
+  ∀ {r n p a : ℕ} [Fact (Nat.Prime p)] {ι : Type u},
+    n = p ^ a → 0 < r → ∀ (b : ι → Fin r → ZMod n) (T : Finset ι),
+      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)) ≠ 0 →
+      T.card < r * (n - 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.length_of_nonzero ``Shape4 false
+  IO.println "REJECT length-limit PrimePowerSum.length_of_nonzero"
+
+def Shape5 : Prop := (
+  ∀ {G : Type u} {ι : Type v} [AddCommGroup G] [DecidableEq ι] [Fintype ι]
+    (p : ℕ) [Fact (Nat.Prime p)] (b : ι → G),
+    ∃ T : Finset ι,
+      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)).coeff 0 = 0 ∧
+      ∀ A ⊆ Finset.univ \ T, ∃ B ⊆ T, ∑ i ∈ B, b i = -(∑ i ∈ A, b i)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.anchor ``Shape5 false
+  IO.println "REJECT all-opposites PrimePowerSum.anchor"
+
+def Shape6 : Prop := (
+  ∀ {ι : Type u} [DecidableEq ι] [Fintype ι] {r n a p : ℕ}
+    [Fact (Nat.Prime p)], n = p ^ a → 0 < r →
+    ∀ b : ι → Fin r → ZMod n, 2 * (r * (n - 1)) < Fintype.card ι →
+      ∃ (i : ι) (T : Finset ι) (x : Fin r → ZMod n), i ∈ T ∧ ∀ h : ℕ,
+        (∃ A ⊆ (Finset.univ \ T).erase i, ∑ j ∈ A, b j = x + h • b i) ∧
+        (∃ B ⊆ T, ∑ j ∈ B, b j = -(x + h • b i))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.prime_power_coset ``Shape6 false
+  IO.println "REJECT opposite-cosets PrimePowerSum.prime_power_coset"
+
+def Shape7 : Prop := (
+  ∀ {G : Type u} {H : Type v} {ι : Type w}
+    [AddCommGroup G] [AddCommGroup H] [DecidableEq ι] [Fintype ι]
+    {n : ℕ} (b : ι → G) (g : ι → H),
+    (∃ (i : ι) (T : Finset ι) (x : G), i ∉ T ∧ ∀ h : ℕ,
+      (∃ A ⊆ (Finset.univ \ T).erase i, ∑ j ∈ A, b j = x + h • b i) ∧
+      (∃ B ⊆ T, ∑ j ∈ B, b j = -(x + h • b i))) →
+    (∀ i, n • b i = 0) → (∀ i, n • g i = 0) →
+    ∃ U : Finset ι, U.Nonempty ∧ ∑ j ∈ U, b j = 0 ∧ ∑ j ∈ U, g j ≠ 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``PrimePowerSum.of_opposite ``Shape7 false
+  IO.println "REJECT lifting PrimePowerSum.of_opposite"
+
+end Altered
