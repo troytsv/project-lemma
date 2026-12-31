@@ -343,7 +343,12 @@ def abstract_text(tex):
             r"\\ifproofgate(.*?)\\else(.*?)\\fi",
             lambda match: match[1 if mode[1] == "true" else 2], abstract, flags=re.S,
         )
+    # The nonbreaking box affects line wrapping only. Keep rejecting
+    # unsupported commands in its contents and in unrelated TeX.
+    abstract = re.sub(r"\\mbox\{(\\\((?:[^{}]|\{[^{}]*\})*\\\))\}", r"\1", abstract)
     replacements = {
+        r"\prod_j": "∏ⱼ ", r"\sum_j": "∑ⱼ", r"p^{a_j}": "p^(aⱼ)",
+        r"\ker": " ker", r"\to": " → ",
         "\\'{i}": "í", r'\"uredi': "üredi", r"\v{S}": "Š",
         r"\in": " ∈ ", r"\subseteq": " ⊆ ", r"\Fp": "𝔽ₚ", r"\Z": "ℤ", r"\Phi": "Φ", r"\lim": "lim ",
         r"\alpha": "α", r"\pi": "π",

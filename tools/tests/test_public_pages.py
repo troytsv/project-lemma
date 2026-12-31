@@ -29,6 +29,17 @@ class LandingPagesTest(unittest.TestCase):
             with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
                 papers.abstract_text(sample.replace(prefix, prefix + "x"))
 
+    def test_two_homomorphisms(self):
+        sample = (r"\begin{abstract}Let \(A:H\to G\), \(G=\prod_j\Z/p^{a_j}\Z\). "
+                  r"If \(\ker(pB)\subseteq\ker A\), take "
+                  r"\mbox{\(1+2\sum_j(p^{a_j}-1)\)}.\end{abstract}")
+        self.assertEqual(papers.abstract_text(sample), [
+            "Let A:H → G, G=∏ⱼ ℤ/p^(aⱼ)ℤ. If ker(pB) ⊆ ker A, take 1+2∑ⱼ(p^(aⱼ)-1)."
+        ])
+        for command in (r"\ker", r"\to", r"\sum", r"\prod", r"\mbox"):
+            with self.subTest(command=command), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
+                papers.abstract_text(sample.replace(command, command + "x"))
+
     def test_dataset_rights_in_rendered_json(self):
         def parse(item):
             data = json.dumps({"@graph": [{"subjectOf": [item]}]})

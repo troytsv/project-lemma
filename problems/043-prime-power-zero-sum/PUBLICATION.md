@@ -10,6 +10,8 @@ The [statement sheet](Statement.lean) retains the eight earlier claims. The elev
 
 The local Lean 4.36.0 replay checked 14 proof modules, 19 statement matches, 19 literal comparisons and 29 rejected changes of type. Its 115 local declarations used only `propext`, `Classical.choice` and `Quot.sound`. Rejection as a type match does not imply that an altered statement is false. Gemini Neon and a separate Astra reader assessed the mathematics and presentation. This is an AI-assisted preprint without recorded human peer review.
 
+The [release](https://github.com/troytsv/project-lemma/releases/tag/prime-power-zero-sum-v2.0.0) and the [clean hosted build](https://github.com/troytsv/project-lemma/actions/runs/52919192792/attempts/1) use [f819d55cb0e5](https://github.com/troytsv/project-lemma/commit/f819d55cb0e5ce28042c77abb5fa0452030524ac). The hosted run reproduced the counts above from the source archive. The [inventory on the tag](https://github.com/troytsv/project-lemma/actions/runs/52921006679/attempts/1) also passed. Anonymous downloads matched the PDF, source ZIP and checksums. All 544 archive entries matched the tagged sources.
+
 ## Version 1.0.0 · 30 December 2026
 
 Troy Valiyaparampil, [Zero sums modulo a prime power that survive modulo its square](https://github.com/troytsv/project-lemma/releases/download/prime-power-zero-sum-v1.0.0/prime-power-zero-sum-v1.0.0.pdf). [Citation](https://github.com/troytsv/project-lemma/blob/prime-power-zero-sum-v1.0.0/problems/043-prime-power-zero-sum/CITATION.cff) · [Release](https://github.com/troytsv/project-lemma/releases/tag/prime-power-zero-sum-v1.0.0) · [Earlier work](https://github.com/troytsv/project-lemma/blob/prime-power-zero-sum-v1.0.0/problems/043-prime-power-zero-sum/PRIORITY.md)
