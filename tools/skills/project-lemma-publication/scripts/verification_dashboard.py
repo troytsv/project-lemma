@@ -10,6 +10,7 @@ from catalogue_inputs import INTERVAL_SOURCE, INTERVAL_STEPS
 from referee_evidence import required_jobs
 from verification_history import history, previous_receipts
 from verification_receipts import PUBLIC, assemble, encode
+from site_metadata import preview
 
 KERNEL = {"lean": "Lean kernel", "lean-replay": "Lean + replay", "second-partial": "Second kernel in part",
           "second-full": "Additional kernels", "unknown": "Scope unclear"}
@@ -212,7 +213,7 @@ def render(receipts, version_count):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Verification · Project Lemma</title>
-  <meta name="description" content="Compare the Lean statements, proof runs, negative controls, review and limitations of every published Project Lemma paper.">
+{preview("Verification · Project Lemma", "Compare the Lean statements, proof runs, negative controls, review and limitations of every published Project Lemma paper.", SITE + "verification/")}
   <link rel="canonical" href="{SITE}verification/">
   <link rel="alternate" type="application/json" href="index.json" title="Verification receipts">
   <link rel="stylesheet" href="../journal.css">

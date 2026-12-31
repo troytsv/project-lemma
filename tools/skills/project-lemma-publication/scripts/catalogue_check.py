@@ -3,12 +3,15 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import json
 import re
+import struct
 from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree as ET
 
-SITE = "https://troytsv.github.io/project-lemma/"
+from site_metadata import AUTHOR, CARD, PERSON, SITE
+
 # Published files maintained outside the article generator.
 STATIC = {"journal.css", "verification/register.css", "papers/002/proof-map.pdf", "papers/002/proof-map.tex",
-          "papers/032/nut-graph-323.g6"}
+          "papers/032/nut-graph-323.g6", "favicon.ico", "favicon.png", "favicon.svg"}
 
 
 def check_datasets(value, page):
@@ -37,10 +40,15 @@ class Page(HTMLParser):
         self.url = url
         self.ids = set()
         self.links = set()
+        self.icons = set()
         self.anchors = set()
         self.in_head = False
+        self.in_body = False
         self.descriptions = []
         self.meta = {}
+        self.authors = []
+        self.in_crumbs = False
+        self.crumbs = []
         self.canonical = None
         self.record = None
         self.ld = False
@@ -55,30 +63,66 @@ class Page(HTMLParser):
             self.ids.add(a["id"])
         if tag == "head":
             self.in_head = True
+        if tag == "body":
+            self.in_body = True
+        if tag == "nav" and "crumbs" in a.get("class", "").split():
+            self.in_crumbs = True
         if tag in ("a", "link") and "href" in a:
             href = urljoin(self.url, a["href"])
             self.links.add(href)
             if tag == "a":
                 self.anchors.add(href)
+            elif self.in_head and a.get("rel") == "icon":
+                self.icons.add(href)
             elif self.in_head and a.get("rel") == "describedby" and a.get("type") == "application/json":
                 self.descriptions.append(href)
         if tag == "link" and a.get("rel") == "canonical":
+            if self.canonical is not None or self.in_body:
+                raise ValueError(f"Duplicate or misplaced canonical on {self.url}")
             self.canonical = a["href"]
-        if tag == "meta" and "name" in a:
-            self.meta[a["name"]] = a["content"]
+        if tag == "meta" and self.in_head and (key := a.get("name") or a.get("property")):
+            if key == "citation_author":
+                self.authors.append(a["content"])
+            elif key in self.meta:
+                raise ValueError(f"Duplicate metadata {key} on {self.url}")
+            self.meta[key] = a["content"]
         if tag == "script":
             self.ld = a.get("type") == "application/ld+json"
 
     def handle_data(self, text):
+        if self.in_crumbs:
+            self.crumbs.append(text)
         if self.ld:
             self.record = json.loads(text)
             check_datasets(self.record, self.url)
 
     def handle_endtag(self, tag):
+        if tag == "nav":
+            self.in_crumbs = False
         if tag == "head":
             self.in_head = False
         if tag == "script":
             self.ld = False
+
+
+def check_preview(page, article):
+    meta = page.meta
+    expected = {
+        "og:type": "article" if article else "website", "og:url": page.url,
+        "og:image": CARD, "og:image:width": "1280", "og:image:height": "640",
+        "twitter:image": CARD, "twitter:card": "summary_large_image",
+        "twitter:image:alt": meta.get("og:image:alt"), "twitter:title": meta.get("og:title"),
+        "og:description": meta.get("description"), "twitter:description": meta.get("description"),
+    }
+    if (not meta.get("og:title") or not meta.get("description") or not meta.get("og:image:alt")
+            or any(meta.get(key) != value for key, value in expected.items())
+            or not {SITE + "favicon." + ext for ext in ("ico", "png", "svg")} <= page.icons):
+        raise ValueError(f"Missing or inconsistent link preview on {page.url}")
+    if article:
+        if not re.match(r"Project Lemma\s+\S", "".join(page.crumbs).strip()):
+            raise ValueError(f"Missing or joined navigation text on {page.url}")
+    elif any(key.startswith("citation_") for key in meta):
+        raise ValueError(f"Unexpected citation tags on {page.url}")
 
 
 def verify_site(docs, pending=None, *, readme=None):
@@ -102,6 +146,20 @@ def verify_site(docs, pending=None, *, readme=None):
         raise ValueError("Invalid edition catalogue")
     paths = ["", "topics/", "verification/"] + ["papers/" + n + "/" for n in rows]
     pages = {SITE + path: Page(SITE + path, read(path + "index.html")) for path in paths}
+    home = pages[SITE]
+    graph = (home.record or {}).get("@graph", [])
+    if (PERSON not in graph or not set(PERSON["sameAs"]) <= home.anchors
+            or {node.get("@type") for node in graph if node.get("author") == {"@id": PERSON["@id"]}}
+            != {"WebSite", "CollectionPage"}):
+        raise ValueError("Check author identity on the homepage")
+    xml = ET.fromstring(read("sitemap.xml"))
+    locations = [loc.text for loc in xml.findall("{*}url/{*}loc")]
+    if locations != list(pages) or read("sitemap.txt").decode().splitlines() != locations:
+        raise ValueError("The XML and text sitemaps must list the same canonical pages")
+    image = (docs / CARD.removeprefix(SITE)).read_bytes()
+    if (image[:8] != b"\x89PNG\r\n\x1a\n" or image[16:24] != struct.pack(">II", 1280, 640)
+            or len(image) >= 1_000_000):
+        raise ValueError("Expected a 1280 by 640 PNG preview under 1 MB")
     verification = SITE + "verification/"
     if catalogue.get("verification_index") != verification + "index.json":
         raise ValueError("Wrong verification index in the catalogue")
@@ -142,6 +200,7 @@ def verify_site(docs, pending=None, *, readme=None):
     for url, page in pages.items():
         if page.canonical != url:
             raise ValueError(f"Wrong canonical URL for {url}")
+        check_preview(page, url.startswith(SITE + "papers/"))
         for link in page.links:
             check_link(url, link)
     if readme is None:
@@ -159,6 +218,12 @@ def verify_site(docs, pending=None, *, readme=None):
         if (url != row["article"] or url not in pages[SITE].links or url not in pages[SITE + "topics/"].links
                 or not {"abstract", "question", "verification", "citation", "bibtex"} <= page.ids
                 or page.meta.get("citation_technical_report_number") != n
+                or not page.authors or page.authors != [person["name"] for person in record.get("author", [])]
+                or (AUTHOR in page.authors and PERSON not in record["author"])
+                or record.get("@type") != "ScholarlyArticle"
+                or page.meta.get("citation_publication_date") != record.get("datePublished", "").replace("-", "/")
+                or page.meta.get("og:title") != row["title"]
+                or record.get("encoding", {}).get("contentUrl") != url + "paper.pdf"
                 or page.meta.get("citation_pdf_url") != url + "paper.pdf"
                 or page.meta.get("citation_online_date") != row["published"].replace("-", "/")
                 or any(row[key] != page.meta.get(name) for key, name in metadata.items())

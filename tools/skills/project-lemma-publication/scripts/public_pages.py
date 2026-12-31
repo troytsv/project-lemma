@@ -19,6 +19,7 @@ from paper_pages import RELATED_RECORDS, SITE, build_paper, paper_path, release_
 import page_dates
 from problem import add_article_links
 from reading_paths import load_paths, render_topics
+from site_metadata import home_metadata
 
 PUBLIC = "https://github.com/" + PROJECT
 TAG = re.compile(r"([a-z0-9-]+)-v(\d+)\.(\d+)\.(\d+)")
@@ -102,9 +103,11 @@ def blocks(entries, topics=(), *, repo=None):
           <li><a href="catalogue.json">Editions and proofs (JSON)</a></li>
         </ul>
       </div>""")
+    descriptions = {p["id"]: p["description"] for t in topics for p in t["papers"] if "description" in p}
     for number, title, summary, version, pdf, proof, release in entries:
         tag = release.rsplit("/", 1)[-1]
-        result = escape(release_claim(tag, summary, repo) if repo else release_claim(tag, summary))
+        claim = release_claim(tag, summary, repo) if repo else release_claim(tag, summary)
+        result = escape(descriptions.get(number, claim))
         path = paper_path(number)
         articles.append(
             f'      <article id="problem-{number}">\n'
@@ -162,12 +165,16 @@ def replace_block(content, block, start=START, end=END):
     return before + start + "\n" + block + "\n" + end + rest.split(end)[1]
 
 
-def sitemap(entries, dates=None):
-    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+def sitemap_urls(entries):
     urls = [SITE, SITE + "topics/", SITE + "verification/"] + [SITE + paper_path(entry[0]) for entry in sorted(entries)]
     if len(urls) != len(set(urls)):
         raise ValueError("Two releases claim the same canonical paper URL")
-    for url in urls:
+    return urls
+
+
+def sitemap(entries, dates=None):
+    root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for url in sitemap_urls(entries):
         item = ET.SubElement(root, "url")
         ET.SubElement(item, "loc").text = url
         if dates and (stamp := dates.get(url.removeprefix(SITE))):
@@ -278,13 +285,14 @@ def main():
     releases = latest_versions(inputs.releases)
     entries = [catalogue(args.repo, release) for release in releases]
     topics, readers = load_paths(entries, releases)
-    content = blocks(entries, topics, repo=args.repo)
     docs = args.repo / "docs"
     papers = {docs / "topics/index.html": render_topics(topics)}
     catalogue_rows = {}
     for entry, release in zip(entries, releases, strict=True):
         papers.update(build_paper(args.repo, entry, release, reader=readers[entry[0]],
                                   inputs=inputs, catalogue_rows=catalogue_rows))
+    cards = [(n, catalogue_rows[n]["title"], *rest) for n, _, *rest in entries]
+    content = blocks(cards, topics, repo=args.repo)
     papers.update(verification_pages(args.repo, catalogue_rows, releases, inputs))
     papers[docs / "catalogue.json"] = (json.dumps(
         {"schema": 1, "verification_index": SITE + "verification/index.json",
@@ -300,6 +308,8 @@ def main():
         old = path.read_text(encoding="utf-8")
         new = replace_block(old, block) if block is not None else old
         if name == "docs/index.html":
+            new = replace_block(new, home_metadata(), "<!-- project-lemma metadata -->",
+                                "<!-- end project-lemma metadata -->")
             ProblemAnchors().feed(new)
             for number in re.findall(r'href="papers/(\d{3})/"', new):
                 if number not in links:
@@ -318,6 +328,7 @@ def main():
     papers[ledger], dates = page_dates.update(ledger.read_bytes() if ledger.exists() else None, html, args.changed_on)
     xml = sitemap(entries, dates)
     papers[docs / "sitemap.xml"] = xml
+    papers[docs / "sitemap.txt"] = ("\n".join(sitemap_urls(entries)) + "\n").encode()
     verify_site(docs, papers, readme=changes.get(args.repo / "README.md"))
     stale_papers = {path: data for path, data in papers.items() if not path.is_file() or path.read_bytes() != data}
     if args.check and (changes or stale_papers):

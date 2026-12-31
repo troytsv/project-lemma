@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from paper_pages import SITE, paper_path
+from site_metadata import preview
 
 PATHS = Path(__file__).resolve().parents[1] / "assets/reading_paths.json"
 
@@ -56,7 +57,10 @@ def load_paths(entries, releases, path=None):
         slugs.add(slug)
         titles.add(title.strip().casefold())
         for paper in topic["papers"]:
-            _record(paper, ("id", "tag", "question", "answer"), "keywords", f"paper in {slug}")
+            fields = ("id", "tag", "question", "answer")
+            if isinstance(paper, dict) and "description" in paper:
+                fields += ("description",)
+            _record(paper, fields, "keywords", f"paper in {slug}")
             number = paper["id"]
             paper_path(number)
             if number in by_number:
@@ -133,9 +137,8 @@ def render_topics(topics):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Papers by topic | Project Lemma</title>
-  <meta name="description" content="Explore Project Lemma’s preprints on graph labelling, pair coverings, reflections and games through short questions and answers, with links to the Lean proofs.">
+{preview("Papers by topic | Project Lemma", "Explore Project Lemma’s preprints on graph labelling, pair coverings, reflections and games through short questions and answers, with links to the Lean proofs.", SITE + "topics/")}
   <link rel="canonical" href="{SITE}topics/">
-  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="../journal.css">
   <link rel="alternate" type="application/json" href="../catalogue.json" title="Editions and proofs">
 </head>
