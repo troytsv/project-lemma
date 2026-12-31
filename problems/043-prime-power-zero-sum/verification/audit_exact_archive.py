@@ -227,7 +227,7 @@ def verify(args):
         metadata = read(PROBLEM + "/CITATION.cff").decode("utf-8").splitlines()
         for key, value in (("title", article_inputs(members, read)),
                            ("version", args.tag.rsplit("-v", 1)[1]),
-                           ("date-released", "2026-12-30"),
+                           ("date-released", "2026-12-31"),
                            ("url", "https://github.com/troytsv/project-lemma/releases/tag/" + args.tag)):
             require([s.split(": ", 1)[1].strip("\"'") for s in metadata if s.startswith(key + ": ")] == [value],
                     f"incorrect CFF {key}")
