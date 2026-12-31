@@ -1,0 +1,349 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{047}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Small divisible leaves and the gap below a Steiner system},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A sharp threshold for completing packings by adding blocks},
+  pdfkeywords={Steiner systems, maximal packings, divisible leaves}}
+\title{Small divisible leaves and the gap\\below a Steiner system}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{31 December 2026}
+\newcommand{\wt}{\mathop{\rm wt}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let a Steiner system with blocks of size \(t+1\) cover every
+\(t\)-set exactly once, where \(t\ge2\) and there are at least
+\(t+2\) points. If the system has \(b\) blocks, the largest
+incomplete packing on these points to which no block can be added
+has \(b-t\) blocks. We prove a stronger completion theorem.
+A nonnegative integer weighting of the \(t\)-sets of total weight
+\((t+1)m\) satisfying the usual divisibility conditions is a sum
+of \(m\) block boundaries, allowing repetitions, whenever \(m<t\).
+At \(m=t\) even a zero-one weighting can admit no first block.
+\end{abstract}
+\PLsubjects{Steiner systems, maximal packings, divisible leaves}{05B40, 05B05, 05C65}
+
+\section{The last few blocks}
+Let \(V\) have \(v\) points and fix an integer \(t\ge1\).
+A \emph{block} is a \((t+1)\)-set. Its \emph{boundary} consists
+of its \(t+1\) subsets of size \(t\), called \emph{faces}.
+A \emph{packing} is a family of blocks in which each face occurs at most once.
+Its \emph{leave} consists of the uncovered faces.
+A packing is \emph{maximal} if no block can be added and \emph{complete} if its
+leave is empty. A complete packing is a Steiner system \(S(t,t+1,v)\).
+
+On seven points, for instance, seven triples can cover all the pairs.
+Any packing of six triples can be completed. Five can already be maximal.
+The example of Abdelmalek et al.~\cite[p.~783]{token}, after relabelling, is
+\[
+ adg,\quad beg,\quad cfg,\quad ace,\quad bdf .
+\]
+The leave is the cycle \(ab,bc,cd,de,ef,fa\).
+It has enough edges for two triangles, but contains none.
+
+Let \(w\) assign a nonnegative integer to each face. Define the
+degree of \(I\) and the total weight by
+\[
+       w[I]=\sum_{T\supseteq I,\ |T|=t} w(T),\qquad \wt(w)=w[\varnothing].
+\]
+We call \(w\) \emph{divisible} if
+\begin{equation}\label{eq:div}
+ (t+1-|I|)\mid\ w[I]\qquad (I\subseteq V,\ |I|\le t).
+\end{equation}
+Write \(\partial B\) for the indicator of the boundary of \(B\).
+Any sum of these indicators is divisible, since each block containing
+\(I\) contributes exactly \(t+1-|I|\) to \(w[I]\).
+
+\begin{theorem}\label{thm:main}
+Suppose \(w\) is divisible and \(\wt(w)=(t+1)m\) with \(m<t\).
+Then \(w=\sum_{j=1}^{m}\partial B_j\) for blocks \(B_j\), allowing
+repetitions. For every \(t\ge2\) there is a divisible zero-one weighting
+on \(2t+2\) points of weight \(t(t+1)\) containing no block boundary.
+\end{theorem}
+
+\newpage
+\section{Forcing a missing face}
+For \(t\ge2\) and \(x\in V\), the \emph{link} \(w_x\) assigns \(w(S\cup\{x\})\)
+to each \((t-1)\)-set \(S\) avoiding \(x\). It has total weight
+\(w[\{x\}]\) and inherits divisibility at strength \(t-1\), since
+\(w_x[J]=w[J\cup\{x\}]\).
+
+\begin{lemma}\label{lem:missing}
+Let \(F\) be a face of weight zero in a divisible weighting \(w\).
+If \(w[F\setminus\{x\}]>0\) for every \(x\in F\), then
+\(\wt(w)\ge t(t+1)\).
+\end{lemma}
+\begin{proof}
+For \(t=1\) the total is positive and even. For \(t\ge2\), fix
+\(x\in F\). In \(w_x\) the face \(F\setminus\{x\}\) is missing.
+Each of its one-point deletions has positive degree by the hypothesis
+at the corresponding point of \(F\). By induction,
+\(w[\{x\}]\ge(t-1)t\). Every face of positive weight meets \(F\)
+in at most \(t-1\) points. Thus
+\[
+ t^2(t-1)\ \le\ \sum_{x\in F} w[\{x\}]
+    \ \le\ (t-1)\wt(w).
+\]
+The total is at least \(t^2\). The next multiple of \(t+1\)
+is \(t(t+1)\), since \((t-1)(t+1)=t^2-1\).
+\end{proof}
+
+\begin{proof}[Proof of the decomposition in Theorem~\ref{thm:main}]
+It suffices to find one block whose faces all have positive weight
+when \(0<m<t\). Subtracting its boundary preserves nonnegativity
+and~\eqref{eq:div}, and decreases \(m\) by one.
+At \(m=0\) the empty sum works.
+
+We find the block by induction on \(t\). There is no positive case
+at \(t=1\). Call a point active if its degree is positive.
+There are at least \(t+1\) active points. Otherwise every positive
+face would be the same \(t\)-set and its points would have degree
+\((t+1)m\), which is not divisible by \(t\).
+
+Choose any \(t+1\) active points. If one of them, \(x\), has
+degree below \(tm\), write \(w[\{x\}]=td\) by~\eqref{eq:div}.
+Then \(0<d<m\le t-1\). Induction in the link gives a \(t\)-set
+\(F\) disjoint from \(x\) whose boundary has positive link weights.
+Every face of \(F\cup\{x\}\) through \(x\) therefore has positive
+weight. The remaining face \(F\) has all its one-point deletions
+of positive degree. Since \(\wt(w)<t(t+1)\), Lemma~\ref{lem:missing}
+forces \(w(F)>0\).
+
+Otherwise all chosen points have degree at least \(tm\).
+If a face \(F\) among them were missing, the same incidence count
+would give
+\[
+   t^2m\le\sum_{x\in F}w[\{x\}]
+          \le(t-1)(t+1)m=(t^2-1)m .
+\]
+This is impossible. The chosen points form the required block.
+\end{proof}
+
+\paragraph{Reading off the blocks.}
+In fact, if a decomposition into \(m\le t\) blocks exists, the
+multiplicity of \emph{any} block \(B\) is
+\[
+                   \min_{T\subset B,\ |T|=t} w(T).
+\]
+Every face of \(B\) counts each copy of \(B\).
+Any other block covers at most one of those faces. Thus at least
+one of the \(t+1\) faces counts exactly the copies of \(B\), even if
+there are none. This also gives a recovery procedure below the threshold.
+Pick a face of positive weight and extend it by one point so that all
+faces of the block have positive weight. Subtract its boundary and repeat.
+At \(m=t\), the existence of a supported block is necessary and sufficient for
+decomposition, since one subtraction puts the remainder below the threshold.
+
+\newpage
+\section{An exchange at the threshold}
+Start with a block \(X\) and \(t+1\) further points \(y_x\), one for
+each \(x\in X\), all distinct. Replace \(x\) by \(y_x\) to form
+\(A_x\). Consider the signed sum
+\begin{equation}\label{eq:switch}
+ w=\sum_{x\in X}\partial A_x-\partial X .
+\end{equation}
+The \(A_x\) meet pairwise in \(t-1\) points, so their boundaries are
+disjoint. Each face of \(X\) occurs once and cancels.
+The result is a divisible zero-one weighting of total weight
+\((t+1)^2-(t+1)=t(t+1)\). Each remaining face has exactly one
+point outside \(X\).
+
+For \(t\ge2\), no block can have all its faces of this form. If it has
+at most one outside point, some face is internal. If it has at least
+two, delete a third point to keep two outside points in one face.
+This proves sharpness in Theorem~\ref{thm:main}. It also exhibits
+a signed solution when no nonnegative solution exists.
+
+\begin{theorem}\label{thm:gap}
+Suppose an \(S(t,t+1,v)\) exists, where \(t\ge2\) and \(v\ge t+2\).
+Put \(b=\binom vt/(t+1)\). The two largest distinct sizes of maximal
+packings on \(v\) points are \(b\) and \(b-t\).
+\end{theorem}
+\begin{proof}
+Each block covers \(t+1\) faces. Thus a packing has at most \(b\)
+blocks, with equality precisely for a system. The system also shows
+that the all-one weighting is divisible. Subtract the boundaries of
+any packing of \(b-m\) blocks. Its leave is divisible and has size
+\((t+1)m\).
+If \(0<m<t\), Theorem~\ref{thm:main} supplies \(m\) blocks covering it.
+Their faces are disjoint from one another and from all previously covered
+faces. This direction needs only divisibility of the all-one weighting.
+
+Now choose a \((t+1)\)-set \(X\) outside the system. Such a set exists
+since a face has at least two possible extensions and just one in the
+system. Remove the blocks containing the faces of \(X\).
+These \(t+1\) blocks are distinct, since any two of the faces have
+union \(X\). They have the form \(A_x\) above, and their outside
+points are distinct. A repeated outside point would give two blocks
+sharing a face. Insert \(X\). The resulting leave~\eqref{eq:switch} proves maximality at size \(b-t\).
+\end{proof}
+
+\paragraph{Prescribed loads.}
+The completion argument also works with prescribed face capacities.
+If the table is divisible and the old blocks respect every capacity,
+apply Theorem~\ref{thm:main} to the unused capacities when their
+total is \((t+1)m\) with \(m<t\). The completed multiset keeps every
+old block. Additions can repeat one another or an old block.
+For example, to cover every pair on three points twice, the only
+possible triple must be used twice.
+
+\paragraph{The first quadruple case.}
+Label eight points by their three-bit binary numbers \(0,\ldots,7\).
+Take the quadruples whose bitwise sum modulo two is zero.
+Every triple determines its fourth point by the same sum, giving
+\(56/4=14\) blocks. Delete \(0123\) and \(0145\). The twelve
+remaining blocks extend uniquely by the test in Section~2.
+Instead, starting again from the system, replace
+\[
+       0123,\quad 0145,\quad 0246,\quad 1247
+       \qquad\text{by}\qquad 0124 .
+\]
+The result has eleven blocks. Its twelve uncovered triples each have
+exactly one point outside \(0124\), so no quadruple can be added.
+
+\newpage
+\section{Related work}
+For triples, Severn's spectrum as reported by Rosa~\cite[p.~16]{rosa}
+excludes only \(b-1\) between the smallest and largest maximal sizes
+at orders \(v\equiv1,3\pmod 6\) in our range. In the Johnson graph on \((t+1)\)-sets,
+two vertices are adjacent when they share a face. Thus
+Theorem~\ref{thm:gap} gives the top two sizes of maximal independent
+sets in this graph on the stated orders. For the connection with
+designs see also Abdelmalek et al.~\cite[Theorem~2.4]{token}.
+
+On at least \(2t+1\) points, Wilson~\cite[Theorem~3]{wilson} gives
+a decomposition with integer coefficients of either sign. For consecutive subset sizes,
+Cui et al.~\cite[Lemma~4.2]{cui} use links and subtraction for this
+criterion and discuss packing leaves. Their construction in
+\cite[\S8.1]{cui} permits removing blocks.
+Theorem~\ref{thm:main} needs no lower bound on \(v\). Below weight
+\(t(t+1)\), it gives nonnegative coefficients and permits completion
+by additions alone.
+
+Uniqueness when a decomposition exists holds much further.
+Two different block multisets of size \(m\) with the same face weights give,
+on subtraction, a nonzero null \(t\)-design supported on at most
+\(2m\) blocks. Indeed, counts on smaller sets agree by summing face
+degrees through each set. Frankl and Pach~\cite[Corollary~1]{fp}
+give a lower bound of \(2^{t+1}\) on the support. Thus \(m<2^t\)
+guarantees uniqueness up to order.
+
+\paragraph{Concluding remarks.}
+We do not determine the rest of the spectrum for higher strengths.
+At \(v=t+1\) the empty packing accepts the sole block. At \(t=1\)
+an incomplete matching on an even number of points can always grow.
+For weights, two units on one point satisfy~\eqref{eq:div} but give no edge.
+
+\paragraph{Verification.}
+Lean checks Theorems~\ref{thm:main} and~\ref{thm:gap}, the missing-face
+bound, prescribed capacities and the seven-point tests.
+Lean uses the block count of the supplied system.
+We give the binomial count and the multiplicity argument in the text.
+See \texttt{PUBLICATION.md} for the proof map and examples.
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\par\smallskip\noindent \makebox[4.4em][l]{Article}{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/small-leaves-v1.0.0}
+\noindent \makebox[4.4em][l]{Release}{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, and her research agents proved decomposition through strength~15.
+OpenAI Codex found the general argument, formalized it and drafted the paper.
+Gemini Neon reviewed the argument and presentation.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@article{token,
+  author = {F. M. Abdelmalek and Esther {Vander Meulen} and Kevin N. {Vander Meulen} and Adam {Van Tuyl}},
+  title = {Well-covered token graphs},
+  journal = {Discuss. Math. Graph Theory},
+  volume = {43},
+  year = {2023},
+  pages = {767--792},
+  doi = {10.7151/dmgt.2400}
+}
+
+@misc{cui,
+  author = {Fengzhu Cui and Tao Feng and Hengrui Liu and Lei Xu and Shikang Yu and Binwei Zhao},
+  title = {Deterministic {\mbox{polynomial-time}} constructions of {Steiner} systems {$S(t,t+1,v)$}},
+  year = {2026},
+  howpublished = {\href{https://arxiv.org/abs/2612.48332v1}{arXiv:2612.48332v1}}
+}
+
+@article{fp,
+  author = {Peter Frankl and J{\'a}nos Pach},
+  title = {On the number of sets in a null {$t$}-design},
+  journal = {European J. Combin.},
+  volume = {4},
+  year = {1983},
+  pages = {21--23}
+}
+
+@article{rosa,
+  author = {Alexander Rosa},
+  title = {Maximal designs and configurations---a survey},
+  journal = {Acta Univ. M. Belii Ser. Math.},
+  year = {2015},
+  volume = {23},
+  pages = {9--25}
+}
+
+@article{wilson,
+  author = {Richard M. Wilson},
+  title = {A diagonal form for the incidence matrices of {$t$}-subsets vs. {$k$}-subsets},
+  journal = {European J. Combin.},
+  volume = {11},
+  year = {1990},
+  pages = {609--615}
+}
+
+
+===== End of source =====
