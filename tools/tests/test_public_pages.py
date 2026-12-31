@@ -47,6 +47,13 @@ class LandingPagesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsupported TeX"):
             papers.abstract_text(sample.replace(r"\max", r"\maxima"))
 
+    def test_freiman_bounds(self):
+        sample = (r"\begin{abstract}In \(\mathbb Z^r\), take \([0,2^{\ell_i}]\) "
+                  r"with \(\sum_i\ell_i\le n-r-1\).\end{abstract}")
+        self.assertEqual(papers.abstract_text(sample), ["In ℤʳ, take [0,2^(ℓᵢ)] with ∑ᵢ ℓᵢ ≤ n-r-1."])
+        with self.assertRaisesRegex(ValueError, "Unsupported TeX"):
+            papers.abstract_text(sample.replace(r"\ell_i", r"\ell_j"))
+
     def test_dataset_rights_in_rendered_json(self):
         def parse(item):
             data = json.dumps({"@graph": [{"subjectOf": [item]}]})

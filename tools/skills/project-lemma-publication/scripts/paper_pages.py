@@ -355,6 +355,7 @@ def abstract_text(tex):
         r"\bmod": " mod ", r"\mid": " divides ", r"\times": "×",
         r"\ge": " ≥ ", r"\le": " ≤ ", r"\lfloor": "⌊", r"\rfloor": "⌋",
         r"\max": "max",
+        r"\mathbb Z^r": "ℤʳ", r"2^{\ell_i}": "2^(ℓᵢ)", r"\sum_i\ell_i": "∑ᵢ ℓᵢ",
         r"\sqrt": "√", r"\{": "{", r"\}": "}", r"\(": "", r"\)": "",
         "$": "", "~": " ",
     }

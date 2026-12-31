@@ -1,0 +1,282 @@
+{
+  "archive": {
+    "bytes": 1411647,
+    "sha256": "89895557974411da4361e621df675d82de85161d66b62bd0cf1dd0970fc1707c",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/compact-freiman-v1.0.0/compact-freiman-v1.0.0-sources.zip"
+  },
+  "basis": "same-commit",
+  "contracts": {
+    "claims": [
+      {
+        "id": "coordinates",
+        "theorem": "SixData.points",
+        "type": "(List.finRange 6).map (fun i => (SixModel.label i, SixModel.plane i 0, SixModel.plane i 1)) =\n[(0,2,0), (3,0,1), (4,1,1), (5,2,1), (10,2,2), (16,3,3)]"
+      },
+      {
+        "id": "labels",
+        "theorem": "SixData.decode",
+        "type": "∀ i, SixModel.plane i 0 + 5 * SixModel.plane i 1 - 2 = SixModel.label i"
+      },
+      {
+        "id": "sums",
+        "theorem": "SixData.pair_list",
+        "type": "SixData.sums.mergeSort (fun x y => decide (x ≤ y)) =\n[0,3,4,5,6,7,8,8,9,10,10,13,14,15,16,19,20,20,21,26,32]"
+      },
+      {
+        "id": "counts",
+        "theorem": "SixData.pair_counts",
+        "type": "SixData.sums.length = 21 ∧ SixData.sums.eraseDups.length = 18"
+      },
+      {
+        "id": "cycle",
+        "theorem": "SixData.midpoints",
+        "type": "SixModel.label 1 + SixModel.label 3 = 2 * SixModel.label 2 ∧\nSixModel.label 0 + SixModel.label 4 = 2 * SixModel.label 3 ∧\nSixModel.label 2 + SixModel.label 5 = 2 * SixModel.label 4"
+      },
+      {
+        "id": "noncollinear",
+        "theorem": "SixModel.unit_minor",
+        "type": "(SixModel.plane 3 0 - SixModel.plane 2 0) * (SixModel.plane 4 1 - SixModel.plane 2 1) -\n(SixModel.plane 3 1 - SixModel.plane 2 1) * (SixModel.plane 4 0 - SixModel.plane 2 0) = 1"
+      },
+      {
+        "id": "spanning",
+        "theorem": "SixModel.plane_spans",
+        "type": "SixModel.Spans SixModel.plane"
+      },
+      {
+        "id": "upper",
+        "theorem": "SixModel.hyperplane",
+        "type": "∀ (n : Nat) (F : SixModel.Model (n+3)), SixModel.Iso F →\n∃ a : SixModel.Vec (n+3), (∃ t, a t ≠ 0) ∧ ∃ b : Int, ∀ i, SixModel.dot (n+3) a (F i) = b"
+      },
+      {
+        "id": "rank",
+        "theorem": "SixModel.rank_two",
+        "type": "(∃ F : SixModel.Model 2, SixModel.Iso F ∧ SixModel.Spans F) ∧\n∀ (d : Nat) (F : SixModel.Model d), SixModel.Iso F → SixModel.Spans F → d ≤ 2"
+      },
+      {
+        "id": "width",
+        "theorem": "SixData.width",
+        "type": "∀ (f : Fin 6 → Int) (b : Int), SixModel.Preserves f →\n(∀ i, b ≤ f i ∧ f i ≤ b + 2) → ∀ i j, f i = f j"
+      },
+      {
+        "id": "one-axis",
+        "theorem": "SixModel.no_scalar",
+        "type": "∀ f : Fin 6 → Int, (∀ i, 0 ≤ f i ∧ f i ≤ 8) →\n(∀ i j k l, f i + f j = f k + f l →\n  SixModel.label i + SixModel.label j = SixModel.label k + SixModel.label l) → False"
+      },
+      {
+        "id": "exact",
+        "theorem": "SixModel.exact_cost",
+        "type": "(SixModel.Iso SixModel.plane ∧ SixModel.Box SixModel.plane 2 2) ∧\n∀ (F : SixModel.Model 2) (a b : Nat), SixModel.Iso F → SixModel.Box F a b → 4 ≤ a + b"
+      },
+      {
+        "id": "failure",
+        "theorem": "SixModel.counterexample",
+        "type": "(∀ i j : Fin 6, SixModel.label i = SixModel.label j → i = j) ∧ SixModel.RankTwo ∧\n¬ ∃ (F : SixModel.Model 2) (a b : Nat), SixModel.Iso F ∧ SixModel.Box F a b ∧ a + b ≤ 6 - 2 - 1"
+      },
+      {
+        "id": "literal-labels",
+        "theorem": "SixClient.labels",
+        "type": "∀ i : Fin 6, SixClient.source i = SixModel.label i"
+      },
+      {
+        "id": "literal-model",
+        "theorem": "SixClient.correspondence",
+        "type": "∀ {d : Nat} (F : Fin 6 → Fin d → Int), SixClient.Corresponds F ↔ SixModel.Iso F"
+      },
+      {
+        "id": "literal-span",
+        "theorem": "SixClient.full_iff",
+        "type": "∀ {d : Nat} (F : Fin 6 → Fin d → Int), SixClient.Full F ↔ SixModel.Spans F"
+      },
+      {
+        "id": "literal-box",
+        "theorem": "SixClient.box_iff",
+        "type": "∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\nSixClient.Within F e ↔ SixModel.Box F (e 0) (e 1)"
+      },
+      {
+        "id": "literal-rank",
+        "theorem": "SixClient.literal_rank",
+        "type": "(∀ i j, SixClient.source i = SixClient.source j → i = j) ∧\n(∃ F : Fin 6 → Fin 2 → Int, SixClient.Corresponds F ∧ SixClient.Full F) ∧\n(∀ (d : Nat) (F : Fin 6 → Fin d → Int), SixClient.Corresponds F → SixClient.Full F → d ≤ 2)"
+      },
+      {
+        "id": "literal-cost",
+        "theorem": "SixClient.literal_cost",
+        "type": "(∃ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\n  SixClient.Corresponds F ∧ SixClient.Within F e ∧ e 0 + e 1 = 4) ∧\n(∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\n  SixClient.Corresponds F → SixClient.Within F e → 4 ≤ e 0 + e 1)"
+      },
+      {
+        "id": "literal-budget",
+        "theorem": "SixClient.printed_budget",
+        "type": "¬ ∃ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\nSixClient.Corresponds F ∧ SixClient.Within F e ∧ e 0 + e 1 ≤ 6 - 2 - 1"
+      },
+      {
+        "id": "collision",
+        "theorem": "SixClient.spurious",
+        "type": "SixClient.source 1 + SixClient.source 5 ≠ SixClient.source 3 + SixClient.source 3 ∧\n∀ t, SixClient.folded 1 t + SixClient.folded 5 t = SixClient.folded 3 t + SixClient.folded 3 t"
+      },
+      {
+        "id": "forward",
+        "theorem": "SixClient.adverse",
+        "type": "(∀ i j, SixClient.folded i = SixClient.folded j → i = j) ∧ SixClient.Forward SixClient.folded ∧\nSixClient.Within SixClient.folded SixClient.cheap ∧ SixClient.cheap 0 + SixClient.cheap 1 = 3 ∧\n¬ SixClient.Corresponds SixClient.folded"
+      },
+      {
+        "id": "forward-limit",
+        "theorem": "SixClient.forward_bound_false",
+        "type": "¬ (∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\n  (∀ i j, F i = F j → i = j) → SixClient.Forward F → SixClient.Within F e → 4 ≤ e 0 + e 1)"
+      },
+      {
+        "id": "recursion",
+        "theorem": "SixFamily.step",
+        "type": "∀ k : Nat, SixFamily.points (k+1) = SixFamily.push (2 * SixFamily.top k + 1) (SixFamily.points k)"
+      },
+      {
+        "id": "maximum",
+        "theorem": "SixFamily.largest",
+        "type": "∀ k : Nat, (∀ i, 0 ≤ SixFamily.points k i ∧ SixFamily.points k i ≤ SixFamily.top k) ∧\n∃ i, SixFamily.points k i = SixFamily.top k"
+      },
+      {
+        "id": "first",
+        "theorem": "SixFamily.first_apex",
+        "type": "SixFamily.points 1 0 = 33"
+      },
+      {
+        "id": "one-less",
+        "theorem": "SixFamily.fails_at_32",
+        "type": "¬ SixFamily.Models (SixFamily.push 32 SixModel.label) (SixFamily.cone SixModel.plane)"
+      },
+      {
+        "id": "cardinality",
+        "theorem": "SixFamily.distinct",
+        "type": "∀ k : Nat, ∀ i j, SixFamily.points k i = SixFamily.points k j → i = j"
+      },
+      {
+        "id": "attainment",
+        "theorem": "SixFamily.attained",
+        "type": "∀ k : Nat,\n∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Spans F ∧\n  SixFamily.Box F e ∧ SixFamily.cost (2+k) e = 4"
+      },
+      {
+        "id": "rank-bound",
+        "theorem": "SixFamily.rank_upper",
+        "type": "∀ k : Nat, ∀ (d : Nat) (F : Fin (6+k) → Fin d → Int),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Spans F → d ≤ 2+k"
+      },
+      {
+        "id": "box-bound",
+        "theorem": "SixFamily.cost_lower",
+        "type": "∀ k : Nat, ∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Box F e → 4 ≤ SixFamily.cost (2+k) e"
+      },
+      {
+        "id": "family",
+        "theorem": "SixFamily.family",
+        "type": "∀ k : Nat,\n(∀ i j, SixFamily.points k i = SixFamily.points k j → i = j) ∧\n(∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Spans F ∧\n  SixFamily.Box F e ∧ SixFamily.cost (2+k) e = 4) ∧\n(∀ (d : Nat) (F : Fin (6+k) → Fin d → Int),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Spans F → d ≤ 2+k) ∧\n(∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Box F e → 4 ≤ SixFamily.cost (2+k) e) ∧\n¬ ∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Box F e ∧\n  SixFamily.cost (2+k) e ≤ (6+k)-(2+k)-1"
+      }
+    ],
+    "path": "problems/046-compact-freiman/formal/theorem-contracts.json",
+    "sha256": "aad7f1666ed43db9e92715649a1052d1363d59c6a6e8c22f9320ee9339a8eb9b",
+    "url": "https://github.com/troytsv/project-lemma/blob/4d03762f14ece01f6a11fdb713985eaebd38cfdb/problems/046-compact-freiman/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "A fresh Lean 4.36.0 build used the four proof modules in the released source archive. Separate jobs compiled the paper and checked the pair sums and model.",
+    "build_kind": "fresh",
+    "contract_sha256": "aad7f1666ed43db9e92715649a1052d1363d59c6a6e8c22f9320ee9339a8eb9b",
+    "control_count": 41,
+    "controls": "The checks rejected 32 altered statements and nine direct assignments at the intended comparisons. The paper gives an explicit injection that preserves equalities in only one direction.",
+    "controls_kind": "observed",
+    "kernel": "All 32 theorem types matched. Lean replayed 215 constants, including 178 theorems, from these roots. The audit of all 217 declarations allowed only propext, Classical.choice and Quot.sound.",
+    "kernel_kind": "lean",
+    "outside": "The rank of this family grows with its size. The argument leaves open what happens at fixed rank for arbitrarily large sets.",
+    "review": "Gemini Neon and a separate Astra reader checked both pages and the mathematical argument. Codex checked the editorial and citation changes against the reviews.",
+    "review_kinds": [
+      "ai"
+    ],
+    "scope": "The integers 0, 3, 4, 5, 10 and 16 have Freiman rank two and minimum box cost four. The proposed upper bound is three. For every n ≥ 6 the construction gives n integers of rank n − 4 and the same minimum cost.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/4d03762f14ece01f6a11fdb713985eaebd38cfdb/problems/046-compact-freiman/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/4d03762f14ece01f6a11fdb713985eaebd38cfdb/problems/046-compact-freiman/formal/README.md",
+      "https://github.com/troytsv/project-lemma/blob/4d03762f14ece01f6a11fdb713985eaebd38cfdb/problems/046-compact-freiman/README.md"
+    ],
+    "tag": "compact-freiman-v1.0.0"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 164215130945,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 164215131334,
+        "name": "Pair sums, grid and verification inputs"
+      },
+      {
+        "conclusion": "success",
+        "id": 164215765686,
+        "name": "Clean Lean build and theorem audits"
+      }
+    ],
+    "run_id": 53033400457,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/53033400457/attempts/1",
+    "workflow": ".github/workflows/compact-freiman.yml",
+    "workflow_commit": "4d03762f14ece01f6a11fdb713985eaebd38cfdb"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/046/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/compact-freiman-v1.0.0/compact-freiman-v1.0.0.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/compact-freiman-v1.0.0/problems/046-compact-freiman/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/compact-freiman-v1.0.0",
+    "statement": "https://github.com/troytsv/project-lemma/blob/4d03762f14ece01f6a11fdb713985eaebd38cfdb/problems/046-compact-freiman/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/53033400457/attempts/1"
+  },
+  "number": "046",
+  "pdf_sha256": "6bd9f4b0e8dfd1c2cc006a456e5ee47b0efdfa85006a920e2d0d934004b4741b",
+  "pins": {
+    "lean": {
+      "path": "problems/046-compact-freiman/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "reason": "No Lake manifest at problems/046-compact-freiman/formal/lake-manifest.json",
+      "revision": null
+    }
+  },
+  "proof_revision": "4d03762f14ece01f6a11fdb713985eaebd38cfdb",
+  "published": "2026-12-31",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/53033400457/attempts/1",
+    "proof_workflow_result": null,
+    "publication_action": {
+      "key": "v1.0.0.github.release",
+      "outcome": "confirmed",
+      "sha256": "ed7b63ac91c876ac2f9f7d2f69550766999dc04ae8a259786645b75d270bd899",
+      "url": "https://github.com/troytsv/project-lemma/blob/main/editions/receipts/046-compact-freiman/v1.0.0.github.release/outcome.json",
+      "utc": "2026-12-31T20:35:18.314513+00:00"
+    },
+    "run_id": 53033400457,
+    "tag": "compact-freiman-v1.0.0",
+    "test_inputs": [
+      {
+        "kind": "edits by contract ID",
+        "rows": 32,
+        "sha256": "9b06921e9045e37c936261443490e5c465cc42684d3363a2413814fe71f94bbc",
+        "url": "https://github.com/troytsv/project-lemma/blob/4d03762f14ece01f6a11fdb713985eaebd38cfdb/problems/046-compact-freiman/formal/alterations.json"
+      }
+    ]
+  },
+  "release_commit": "4d03762f14ece01f6a11fdb713985eaebd38cfdb",
+  "schema": 1,
+  "supplement": {
+    "review": {
+      "continuity": "checked-editorial-edits",
+      "date": "2026-12-31",
+      "model": "Gemini 4 Neon (High)",
+      "pages": 2,
+      "report_sha256": "5c343c76ba3e5a83d38bd82381103364a63d91949fd2c3cb3afe1369a1823f24",
+      "reviewed_pdf_sha256": "7cbb494b3fdfc4e196f4ba24ccb131025c4ff63c04ac9bc2c8c592b406d1fc97",
+      "second_reader": "GPT-6.3 Astra"
+    }
+  },
+  "tag": "compact-freiman-v1.0.0",
+  "title": "Six integers and the compact Freiman model conjecture"
+}
