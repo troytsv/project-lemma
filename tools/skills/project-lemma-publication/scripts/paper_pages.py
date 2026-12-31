@@ -13,10 +13,10 @@ from paper_bibtex import bibtex
 from catalogue_inputs import INTERVAL_SOURCE, Inputs, has_tagged_audit
 from referee_evidence import main_receipt, referee_receipt
 from referee_statements import ROOT, check_statement, contract_inventory
+from site_metadata import AUTHOR, ORCID, PERSON, SITE, preview
 
 PUBLIC = "https://github.com/" + PROJECT
-SITE = "https://troytsv.github.io/project-lemma/"
-ORCIDS = {"Troy Valiyaparampil": "https://orcid.org/0009-0009-3573-9175"}
+ORCIDS = {AUTHOR: ORCID}
 # A note follows one specific argument and its page numbers, even if a later
 # edition has the same title. Never attach it by paper number alone.
 READING_NOTES = {
@@ -164,50 +164,52 @@ RELATED_RECORDS = {
     }],
 }
 HEXAGON_WORKS = {
-    "001": "2612.04550",
-    "002": "2612.04562",
-    "003": "2612.04583",
-    "004": "2612.04584",
-    "005": "2612.04568",
-    "006": "2612.04558",
-    "007": "2612.04571",
-    "008": "2612.04585",
-    "009": "2612.04565",
-    "010": "2612.04573",
-    "011": "2612.04576",
-    "012": "2612.04578",
-    "013": "2612.04580",
-    "014": "2612.04581",
-    "015": "2612.04586",
-    "016": "2612.03648",
-    "017": "2612.04153",
-    "018": "2612.04552",
-    "019": "2612.04557",
-    "020": "2612.04582",
-    "021": "2612.04566",
-    "022": "2612.04150",
-    "024": "2612.04555",
-    "025": "2612.04152",
-    "026": "2612.03511",
-    "027": "2612.06676",
-    "028": "2612.06678",
-    "029": "2612.06679",
-    "030": "2612.06677",
-    "031": "2612.06675",
-    "032": "2612.06680",
-    "033": "2612.06681",
-    "034": "2612.08980",
-    "035": "2612.09584",
-    "036": "2612.09586",
-    "037": "2612.09597",
-    "038": "2612.09683",
-    "039": "2612.10015",
-    "040": "2612.10649",
+    "001": ("2612.04550v1", "1.0.4"),
+    "002": ("2612.04562v1", "2.0.4"),
+    "003": ("2612.04583v1", "1.0.5"),
+    "004": ("2612.04584v1", "2.0.6"),
+    "005": ("2612.04568v1", "1.0.5"),
+    "006": ("2612.04558v1", "1.0.5"),
+    "007": ("2612.04571v1", "1.0.4"),
+    "008": ("2612.04585v1", "1.0.5"),
+    "009": ("2612.04565v1", "1.0.5"),
+    "010": ("2612.04573v1", "1.0.4"),
+    "011": ("2612.04576v1", "3.0.5"),
+    "012": ("2612.04578v1", "1.0.5"),
+    "013": ("2612.04580v1", "6.0.5"),
+    "014": ("2612.04581v1", "1.0.5"),
+    "015": ("2612.04586v1", "1.0.5"),
+    "016": ("2612.03648v2", "1.0.5"),
+    "017": ("2612.04153v2", "1.0.5"),
+    "018": ("2612.04552v1", "5.0.4"),
+    "019": ("2612.04557v1", "2.0.5"),
+    "020": ("2612.04582v1", "2.0.4"),
+    "021": ("2612.04566v1", "1.0.4"),
+    "022": ("2612.04150v2", "1.0.4"),
+    "024": ("2612.04555v1", "1.0.3"),
+    "025": ("2612.04152v2", "1.0.3"),
+    "026": ("2612.03511v2", "1.0.4"),
+    "027": ("2612.06676v1", "1.0.0"),
+    "028": ("2612.06678v1", "1.0.0"),
+    "029": ("2612.06679v1", "1.0.0"),
+    "030": ("2612.06677v1", "1.0.0"),
+    "031": ("2612.06675v1", "1.0.0"),
+    "032": ("2612.06680v1", "1.0.0"),
+    "033": ("2612.06681v1", "1.0.0"),
+    "034": ("2612.08980v1", "1.0.1"),
+    "035": ("2612.09584v1", "1.0.0"),
+    "036": ("2612.09586v1", "1.0.0"),
+    "037": ("2612.09597v1", "1.0.0"),
+    "038": ("2612.09683v1", "1.0.0"),
+    "039": ("2612.10015v1", "1.0.0"),
+    "040": ("2612.10649v1", "1.0.0"),
 }
-for number, identifier in HEXAGON_WORKS.items():
+for number, (versioned_id, edition) in HEXAGON_WORKS.items():
+    identifier, version = versioned_id.rsplit("v", 1)
     RELATED_RECORDS.setdefault(number, []).append({
         "@type": "WebPage",
-        "name": f"Hexagon · preprint {identifier}",
+        "name": f"Hexagon · preprint {versioned_id} (Project Lemma v{edition})",
+        "alternateName": f"v{version} · Project Lemma v{edition}",
         "url": f"https://hexagonmath.org/{identifier}",
     })
 
@@ -410,7 +412,8 @@ READ_NEXT = {
     "034": (("035", "Exact winning openings for interval-generated semigroups"),
             ("026", "A counterexample to the interval Chomp conjecture"),
             ("005", "Twenty-two individual games on interval-generated semigroups")),
-    "001": (("017", "Why the optimal arrangement is unique"),),
+    "001": (("017", "Why the optimal arrangement is unique"),
+            ("018", "How the fractional bound applies to fourteen-block pair coverings")),
     "002": (
         ("018", "What changes when the number of blocks is fixed"),
         ("031", "How the forty-point exclusion settles three capacities"),
@@ -453,7 +456,8 @@ READ_NEXT = {
     "013": (("012", "Symmetry restrictions in a related four-design"),),
     "014": (("020", "Why two residue classes cannot suffice"),),
     "015": (("016", "How the step-four construction fits the full solution"),),
-    "016": (("015", "A worked special case with inner step four"),),
+    "016": (("008", "A construction for odd inner steps"),
+            ("015", "A worked special case with inner step four")),
     "017": (("018", "How uniqueness predicts rounding losses"),),
     "018": (
         ("001", "Where the fourteen-machine bound comes from"),
@@ -557,8 +561,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         "@context": "https://schema.org", "@type": "ScholarlyArticle",
         "@id": release,
         "headline": title, "url": canonical, "mainEntityOfPage": canonical,
-        "author": [{"@type": "Person", "name": name, **({"sameAs": ORCIDS[name]} if name in ORCIDS else {})}
-                   for name in authors],
+        "author": [PERSON if name == AUTHOR else {"@type": "Person", "name": name} for name in authors],
         "datePublished": date, "version": version, "abstract": "\n\n".join(abstract),
         "encoding": {"@type": "MediaObject", "contentUrl": pdf, "encodingFormat": "application/pdf"},
         "isPartOf": {"@type": "CreativeWorkSeries", "name": "Project Lemma"},
@@ -569,6 +572,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
         if reader["tag"] != tag or reader["id"] != folder.split("-", 1)[0]:
             raise ValueError("Reader description belongs to a different paper or edition")
         article["keywords"] = reader["keywords"]
+        description = reader.get("description", claim)
         topic_link = f'<a href="../../topics/#{escape(reader["slug"])}">{escape(reader["topic"])}</a>'
         explanation = f'<a id="question" href="../../topics/#paper-{reader["id"]}">Short explanation</a>'
     provenance = ""
@@ -716,11 +720,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{escape(title)} | Project Lemma</title>
-  <meta name="description" content="{escape(description)}">
-  <meta property="og:title" content="{escape(title)}">
-  <meta property="og:description" content="{escape(description)}">
-  <meta property="og:url" content="{escape(canonical)}">
-  <meta property="og:type" content="article">
+{preview(title, description, canonical, kind="article")}
   <link rel="alternate" type="text/plain" href="source.txt" title="LaTeX">
 {head}
   <link rel="stylesheet" href="../../journal.css">
@@ -730,7 +730,7 @@ def render_paper(*, title, authors, date, published, abstract, claim, canonical,
 <body>
   <main>
     <nav class="crumbs" aria-label="Project navigation">
-      <a href="../../">Project Lemma</a>{topic_link}
+      <a href="../../">Project Lemma</a> {topic_link}
       <span>Paper {escape(folder.split("-", 1)[0])}</span>
     </nav>
     <header>

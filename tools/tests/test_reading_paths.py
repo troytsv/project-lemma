@@ -146,7 +146,8 @@ class ReadingPathsTest(unittest.TestCase):
 
     def test_reject_bad_paper_fields(self):
         for field, bad in (("id", "1"), ("id", 16), ("id", "０１６"), ("tag", ""),
-                           ("question", "A title"), ("answer", " "), ("keywords", None),
+                           ("question", "A title"), ("answer", " "), ("description", " "),
+                           ("description", ["text"]), ("keywords", None),
                            ("keywords", "graphs"), ("keywords", []), ("keywords", ["", "A"]),
                            ("keywords", [123]), ("keywords", ["Games", " games "])):
             data = deepcopy(self.data)

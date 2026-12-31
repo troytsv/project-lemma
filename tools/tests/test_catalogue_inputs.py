@@ -141,6 +141,43 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(a.read_bytes(), b"someone else's edit")
             self.assertEqual(next(root.glob("*-recovery/before/a")).read_bytes(), b"original a")
 
+    def test_search_and_sharing_follow_the_published_catalogue(self):
+        docs = ROOT / "docs"
+        files = {p: p.read_bytes() for p in docs.rglob("*") if p.is_file()}
+        rows = verify_site(docs, files)
+        for number, row in rows.items():
+            with self.subTest(number=number):
+                source = files[docs / "papers" / number / "index.html"]
+                self.assertIn(b'property="og:image" content="https://troytsv.github.io/project-lemma/assets/og-card.png"', source)
+                self.assertIn(b'name="twitter:card" content="summary_large_image"', source)
+                self.assertEqual(source.count(b'name="citation_pdf_url"'), 1)
+                self.assertIn(row["article"].encode() + b'paper.pdf"', source)
+
+    def test_reject_stale_previews_and_joined_navigation(self):
+        docs = ROOT / "docs"
+        files = {p: p.read_bytes() for p in docs.rglob("*") if p.is_file()}
+        article = docs / "papers/021/index.html"
+        for path, original, broken, reason in (
+            (article, b'Project Lemma</a> ', b'Project Lemma</a>', "navigation"),
+            (article, b'rel="icon"', b'rel="alternate"', "preview"),
+            (article, b'rel="canonical"', b'rel="canonical" href="other"><link rel="canonical"', "canonical"),
+            (article, b'#troy-valiyaparampil', b'#someone-else', "mismatch"),
+            (docs / "index.html", b'#troy-valiyaparampil', b'#someone-else', "identity"),
+            (article, b'property="og:image"', b'property="og:old"', "preview"),
+            (article, b'name="twitter:image"', b'name="twitter:old"', "preview"),
+            (article, b'name="citation_author"', b'name="other_author"', "mismatch"),
+            (docs / "topics/index.html", b'</head>', b'<meta name="citation_title" content="Index"></head>', "citation"),
+            (docs / "sitemap.txt", b'/papers/021/', b'/papers/020/', "sitemap"),
+            (docs / "sitemap.xml", b'/papers/021/', b'/papers/020/', "sitemap"),
+        ):
+            with self.subTest(reason=reason, path=path, original=original):
+                data = files[path].replace(original, broken, 1)
+                self.assertNotEqual(data, files[path])
+                with self.assertRaisesRegex(ValueError, reason):
+                    verify_site(docs, {**files, path: data})
+        with_newline = files[article].replace(b'Project Lemma</a> ', b'Project Lemma</a>\n')
+        verify_site(docs, {**files, article: with_newline})
+
     def test_pending_files_take_precedence_over_good_copies(self):
         docs = ROOT / "docs"
         current = verify_site(docs)
