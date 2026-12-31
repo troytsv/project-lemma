@@ -4,6 +4,8 @@
 
 Troy Valiyaparampil, [609 rectangles for the fourth Kronecker power of Watson's matrix](paper/paper.pdf). [Citation](CITATION.cff) · [Earlier work](PRIORITY.md) · [Contributions](CREDITS.md)
 
+The [GitHub release](https://github.com/troytsv/project-lemma/releases/tag/watson-fourth-power-v1.0.0) uses [commit 3c2db67fc2e8](https://github.com/troytsv/project-lemma/tree/3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe/problems/044-watson-fourth-power). The [clean build and proof audit](https://github.com/troytsv/project-lemma/actions/runs/52968203463/attempts/1) checked the source ZIP. The [statement inventory](https://github.com/troytsv/project-lemma/actions/runs/52968202985/attempts/1) passed on the same commit. The PDF and source archive matched the files downloaded from the release.
+
 The local check rebuilt all 11 modules from source in Lean 4.36.0. The kernel replay started from the 50 results on the statement sheet. A separate audit checked the axioms of all 495 declarations in the proof modules. Only the standard Lean axioms of propositional extensionality, choice and quotient soundness were allowed.
 
 The [proof driver](formal/replay.py) checked the 50 specified theorem types, rejected 50 changes to those types and verified that 57 direct assignments failed at the intended places. One change tests 608 labels in place of 609. Its rejection concerns the type and leaves the possibility of a 608-label partition open. A separate proof rules out replacing multiplication by addition for every label count. The [source manifest](MANIFEST.sha256) identifies the inputs. The [verification page](https://troytsv.github.io/project-lemma/verification/#paper-044) records the hosted checks for the published edition.

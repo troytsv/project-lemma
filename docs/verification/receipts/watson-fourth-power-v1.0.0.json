@@ -1,0 +1,372 @@
+{
+  "archive": {
+    "bytes": 1492248,
+    "sha256": "9ce517f16868f0c430a9d8a67dff8f5963eb73a5da57c17352ab527b3fa8c9a9",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/watson-fourth-power-v1.0.0/watson-fourth-power-v1.0.0-sources.zip"
+  },
+  "basis": "same-commit",
+  "contracts": {
+    "claims": [
+      {
+        "id": "entries",
+        "theorem": "WatsonRect.binary",
+        "type": "∀ (a : Fin 5) (e : Fin 6), WatsonRect.M a e = 0 ∨ WatsonRect.M a e = 1"
+      },
+      {
+        "id": "masks",
+        "theorem": "WatsonClient.all_entries",
+        "type": "WatsonRect.M = WatsonClient.printed"
+      },
+      {
+        "id": "conversion",
+        "theorem": "WatsonRect.Partition.factors",
+        "type": "∀ {k m : Nat}, WatsonRect.Partition k m → WatsonRect.Factors k m"
+      },
+      {
+        "id": "partition-four",
+        "theorem": "WatsonRect.fourth",
+        "type": "∃ (L : (Fin 4 → Fin 5) → Fin 609 → Prop) (R : Fin 609 → (Fin 4 → Fin 6) → Prop),\n  (∀ x y j, L x j → R j y → ∀ i, WatsonRect.M (x i) (y i) = 1) ∧\n  ∀ x y, (∀ i, WatsonRect.M (x i) (y i) = 1) →\n    ∃ j, L x j ∧ R j y ∧ ∀ t, L x t → R t y → t = j"
+      },
+      {
+        "id": "product-four",
+        "theorem": "WatsonRect.fourth_factors",
+        "type": "∃ (A : (Fin 4 → Fin 5) → Fin 609 → Bool) (B : Fin 609 → (Fin 4 → Fin 6) → Bool),\n  ∀ x y, ((List.finRange 609).map (fun i => (A x i).toNat * (B i y).toNat)).sum =\n    ((List.finRange 4).map (fun j => WatsonRect.M (x j) (y j))).prod"
+      },
+      {
+        "id": "partition-bound",
+        "theorem": "WatsonRect.from_four",
+        "type": "∀ k : Nat, 4 ≤ k →\n  WatsonRect.Partition k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) < 5^k"
+      },
+      {
+        "id": "product-bound",
+        "theorem": "WatsonRect.factors_from_four",
+        "type": "∀ k : Nat, 4 ≤ k →\n  WatsonRect.Factors k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) < 5^k"
+      },
+      {
+        "id": "masks-four",
+        "theorem": "WatsonClient.fourth",
+        "type": "WatsonClient.ProductClaim 4 609"
+      },
+      {
+        "id": "masks-bound",
+        "theorem": "WatsonClient.higher",
+        "type": "∀ k : Nat, 4 ≤ k →\n  WatsonClient.ProductClaim k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) < 5^k"
+      },
+      {
+        "id": "orientation",
+        "theorem": "WatsonClient.reversal",
+        "type": "let row : Fin 4 → Fin 5 := fun i =>\n  (match i.val with | 0 => 1 | 1 => 2 | 2 => 3 | _ => 1)\nlet forward : Fin 4 → Fin 6 := fun i => ⟨i.val, by omega⟩\nlet backward : Fin 4 → Fin 6 := fun i => ⟨3 - i.val, by omega⟩\nWatsonRect.Lit row forward ∧ ¬ WatsonRect.Lit row backward"
+      },
+      {
+        "id": "boundary",
+        "theorem": "WatsonClient.boundary",
+        "type": "(609 * 5^0 < 5^4) ∧ (609 * 5^1 = 3045) ∧ (3045 < 5^5) ∧\n  ¬ (609 * 5^((3 : Nat) - 4) < 5^3)"
+      },
+      {
+        "id": "star-safety",
+        "theorem": "WatsonStars.safe",
+        "type": "∀ a b w : Fin 4 → Fin 4,\n  (∀ p i : Fin 4, (if i = p then (4 : Fin 5) else (w i).castSucc) = 4 ∨\n    (if i = p then (4 : Fin 5) else (w i).castSucc) = (a i).castSucc ∨\n    (if i = p then (4 : Fin 5) else (w i).castSucc) = (b i).castSucc) ↔\n  (∀ i, w i = a i ∨ w i = b i)"
+      },
+      {
+        "id": "star-bound",
+        "theorem": "WatsonStars.bound",
+        "type": "∀ D : List (Fin 4 → Fin 4), D.Nodup →\n  (∀ a b : Fin 4 → Fin 4, (∀ i, a i ≠ b i) →\n    ∃ hit : (Fin 4 → Fin 4) → Prop,\n      (∀ w, hit w → (∀ i, w i = a i ∨ w i = b i) ∧ w ∉ D) ∧\n      ∀ x y : Fin 4 → Fin 4, (∀ i, x i = a i ∨ x i = b i) →\n        (∀ i, y i = a i ∨ y i = b i) →\n        (∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j) → (hit x ↔ ¬hit y)) → D.length ≤ 16"
+      },
+      {
+        "id": "star-attainment",
+        "theorem": "WatsonStars.attained",
+        "type": "∃ D : List (Fin 4 → Fin 4), D.Nodup ∧\n  (∀ a b : Fin 4 → Fin 4, (∀ i, a i ≠ b i) →\n    ∃ hit : (Fin 4 → Fin 4) → Prop,\n      (∀ w, hit w → (∀ i, w i = a i ∨ w i = b i) ∧ w ∉ D) ∧\n      ∀ x y : Fin 4 → Fin 4, (∀ i, x i = a i ∨ x i = b i) →\n        (∀ i, y i = a i ∨ y i = b i) →\n        (∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j) → (hit x ↔ ¬hit y)) ∧ D.length = 16"
+      },
+      {
+        "id": "odd-eight",
+        "theorem": "WatsonOdd.eight",
+        "type": "let excluded : List (Fin 4 × Fin 4 × Fin 4 × Fin 4) :=\n  [(0,0,0,0), (0,0,3,3), (0,3,0,3), (0,3,3,0),\n   (3,0,0,3), (3,0,3,0), (3,3,0,0), (3,3,3,3)]\nexcluded.Nodup ∧ excluded.length = 8 ∧\n  ∀ w : Fin 4 → Fin 4, (w 0, w 1, w 2, w 3) ∈ excluded ↔\n    ¬∃ l u : Fin 4 → Fin 4, (∀ i, l i < u i) ∧ (∀ i, w i = l i ∨ w i = u i) ∧\n      (((w 0 == u 0) ^^ (w 1 == u 1)) ^^ ((w 2 == u 2) ^^ (w 3 == u 3))) = true"
+      },
+      {
+        "id": "tensor",
+        "theorem": "WatsonTensor.product",
+        "type": "∀ {k l m n : Nat}, WatsonRect.Partition k m → WatsonRect.Partition l n →\n  WatsonRect.Partition (k + l) (m * n)"
+      },
+      {
+        "id": "groups",
+        "theorem": "WatsonTensor.grouped",
+        "type": "∀ q r : Nat, WatsonRect.Partition (4*q+r) (609^q * 5^r)"
+      },
+      {
+        "id": "group-products",
+        "theorem": "WatsonTensor.grouped_factors",
+        "type": "∀ q r : Nat, WatsonRect.Factors (4*q+r) (609^q * 5^r)"
+      },
+      {
+        "id": "backward",
+        "theorem": "WatsonResults.fromFactors",
+        "type": "∀ {k m : Nat}, WatsonRect.Factors k m → WatsonRect.Partition k m"
+      },
+      {
+        "id": "equivalence",
+        "theorem": "WatsonResults.equivalence",
+        "type": "∀ k m : Nat, WatsonRect.Partition k m ↔ WatsonRect.Factors k m"
+      },
+      {
+        "id": "tag-bound",
+        "theorem": "WatsonTagged.bound",
+        "type": "∀ {k n : Nat} (w : Fin n → WatsonTagged.Word k) (b : Fin n → Bool),\n  (∀ i j, w i = w j → i = j) →\n  (∀ i j, (-1 : Int) ^ WatsonTagged.distance (w i) (w j) =\n    WatsonTagged.sign (b i) * WatsonTagged.sign (b j)) → n ≤ 2 ^ k"
+      },
+      {
+        "id": "tag-extremes",
+        "theorem": "WatsonTagged.extremeSigns",
+        "type": "∀ {k : Nat} {x y : WatsonTagged.Word k},\n  WatsonTagged.Extreme x → WatsonTagged.Extreme y →\n  (-1 : Int) ^ WatsonTagged.distance x y =\n    WatsonTagged.sign (WatsonTagged.oddThrees x) * WatsonTagged.sign (WatsonTagged.oddThrees y)"
+      },
+      {
+        "id": "tag-sharp",
+        "theorem": "WatsonTagged.sharp",
+        "type": "∀ k : Nat, ∃ v : Fin (2 ^ k) → WatsonTagged.Word k,\n  (∀ i j, v i = v j → i = j) ∧ (∀ x, WatsonTagged.Extreme x ↔ ∃ i, v i = x) ∧\n  ∀ i j, (-1 : Int) ^ WatsonTagged.distance (v i) (v j) =\n    WatsonTagged.sign (WatsonTagged.oddThrees (v i)) * WatsonTagged.sign (WatsonTagged.oddThrees (v j))"
+      },
+      {
+        "id": "edge-endpoints",
+        "theorem": "WatsonBoxes.endpoints",
+        "type": "∀ e : Fin 6, ∃ l h : Fin 4, l < h ∧\n  ∀ a : Fin 4, WatsonRect.M (Fin.castSucc a) e = 1 ↔ a = l ∨ a = h"
+      },
+      {
+        "id": "common-box",
+        "theorem": "WatsonBoxes.shared",
+        "type": "∀ {k : Nat} (x y : WatsonTagged.Word k),\n  ∃ e : WatsonRect.Col k, WatsonBoxes.Inside e x ∧ WatsonBoxes.Inside e y"
+      },
+      {
+        "id": "box-walk",
+        "theorem": "WatsonBoxes.walk",
+        "type": "∀ (k : Nat) (e : WatsonRect.Col k) (f : WatsonTagged.Word k → Bool),\n  WatsonBoxes.Alternates e f →\n  ∀ x y : WatsonTagged.Word k, WatsonBoxes.Inside e x → WatsonBoxes.Inside e y →\n    (-1 : Int) ^ WatsonTagged.distance x y = WatsonTagged.sign (f x) * WatsonTagged.sign (f y)"
+      },
+      {
+        "id": "box-signs",
+        "theorem": "WatsonBoxes.signs",
+        "type": "∀ {k : Nat} {a : WatsonRect.Col k → WatsonTagged.Word k → Bool}, WatsonBoxes.Switch a →\n  ∀ {x y : WatsonTagged.Word k} {b d : Bool},\n    WatsonBoxes.Permanent a x b → WatsonBoxes.Permanent a y d →\n    (-1 : Int) ^ WatsonTagged.distance x y = WatsonTagged.sign b * WatsonTagged.sign d"
+      },
+      {
+        "id": "box-bound",
+        "theorem": "WatsonBoxes.bound",
+        "type": "∀ {k n : Nat} {a : WatsonRect.Col k → WatsonTagged.Word k → Bool}, WatsonBoxes.Switch a →\n  ∀ w : Fin n → WatsonTagged.Word k, (∀ i j, w i = w j → i = j) →\n    (∀ i, ∃ b, ∀ e, WatsonBoxes.Inside e (w i) → a e (w i) = b) → n ≤ 2 ^ k"
+      },
+      {
+        "id": "odd-rule",
+        "theorem": "WatsonBoxes.onBox",
+        "type": "∀ {k : Nat} {e : WatsonRect.Col k} {x : WatsonTagged.Word k}, WatsonBoxes.Inside e x →\n  WatsonBoxes.oddRule e x = WatsonTagged.oddThrees (WatsonBoxes.paint e x)"
+      },
+      {
+        "id": "odd-safety",
+        "theorem": "WatsonBoxes.safe",
+        "type": "∀ {k : Nat} {e : WatsonRect.Col k} {x : WatsonTagged.Word k},\n  WatsonBoxes.oddRule e x = true → WatsonBoxes.Inside e x"
+      },
+      {
+        "id": "odd-switching",
+        "theorem": "WatsonBoxes.alternating",
+        "type": "∀ k : Nat, WatsonBoxes.Switch (k := k) WatsonBoxes.oddRule"
+      },
+      {
+        "id": "odd-status",
+        "theorem": "WatsonBoxes.permanentExtreme",
+        "type": "∀ {k : Nat} {x : WatsonTagged.Word k}, WatsonTagged.Extreme x →\n  WatsonBoxes.Permanent WatsonBoxes.oddRule x (WatsonTagged.oddThrees x)"
+      },
+      {
+        "id": "odd-sharp",
+        "theorem": "WatsonBoxes.sharp",
+        "type": "∀ k : Nat, WatsonBoxes.Switch (k := k) WatsonBoxes.oddRule ∧\n  (∀ (e : WatsonRect.Col k) (x : WatsonTagged.Word k),\n    WatsonBoxes.oddRule e x = true → WatsonBoxes.Inside e x) ∧\n  ∃ v : Fin (2 ^ k) → WatsonTagged.Word k,\n    (∀ i j, v i = v j → i = j) ∧ (∀ x, WatsonTagged.Extreme x ↔ ∃ i, v i = x) ∧\n    ∀ x b, WatsonBoxes.Permanent WatsonBoxes.oddRule x b ↔\n      (∃ i, v i = x) ∧ b = WatsonTagged.oddThrees x"
+      },
+      {
+        "id": "attached-four",
+        "theorem": "WatsonFifth.fixed_fourth",
+        "type": "WatsonRect.Partition 4 609"
+      },
+      {
+        "id": "attached-four-factors",
+        "theorem": "WatsonFifth.fixed_fourth_factors",
+        "type": "WatsonRect.Factors 4 609"
+      },
+      {
+        "id": "suffix-five",
+        "theorem": "WatsonFifth.fifth",
+        "type": "WatsonRect.Partition 5 2821"
+      },
+      {
+        "id": "suffix-five-factors",
+        "theorem": "WatsonFifth.fifth_factors",
+        "type": "WatsonRect.Factors 5 2821"
+      },
+      {
+        "id": "layer-counts",
+        "theorem": "WatsonResults.counts",
+        "type": "(5^4 - 4 * 4^3 = 369) ∧ (369 + (4^4 - 16) = 609) ∧\n  (369 + (4^4 - 8) = 617) ∧ (361 + 248 = 609) ∧\n  (5^5 - 4^5 - 5 * 4^4 = 821) ∧ (821 - 256 = 565) ∧\n  (5^5 + 4^5 - (2^5 + 5 * 4^4) = 2837) ∧\n  (1008 + 1008 + 240 + 565 = 2821) ∧ (2821 < 2837)"
+      },
+      {
+        "id": "conditional-first",
+        "theorem": "WatsonResults.first_failure",
+        "type": "(∀ m, WatsonRect.Partition 1 m → 5 ≤ m) →\n  (∀ m, WatsonRect.Partition 2 m → 25 ≤ m) →\n  ∃ k, (k = 3 ∨ k = 4) ∧ (∃ m, WatsonRect.Partition k m ∧ m < 5^k) ∧\n    ∀ j, 1 ≤ j → j < k → ∀ m, WatsonRect.Partition j m → 5^j ≤ m"
+      },
+      {
+        "id": "full-partition",
+        "theorem": "WatsonFull.Restricted.partition",
+        "type": "∀ {k m : Nat}, WatsonFull.Restricted k m → WatsonRect.Partition k m"
+      },
+      {
+        "id": "full-single",
+        "theorem": "WatsonFull.single_iff",
+        "type": "∀ {k : Nat} (r : WatsonRect.Row k),\n  WatsonFull.Single r ↔ ∃ p : Fin k, r p = 4 ∧ ∀ i : Fin k, r i = 4 → i = p"
+      },
+      {
+        "id": "full-lower",
+        "theorem": "WatsonFull.lower",
+        "type": "∀ {k m : Nat}, 2 ≤ k → WatsonFull.Restricted k m →\n  5^k + 4^k ≤ m + 2^k + k * 4^(k-1)"
+      },
+      {
+        "id": "full-attain",
+        "theorem": "WatsonFull.attain",
+        "type": "∀ {k : Nat}, 2 ≤ k →\n  ∃ m : Nat, WatsonFull.Restricted k m ∧ 5^k + 4^k = m + 2^k + k * 4^(k-1)"
+      },
+      {
+        "id": "full-minimum",
+        "theorem": "WatsonFull.minimum",
+        "type": "∀ {k : Nat}, 2 ≤ k →\n  WatsonFull.Restricted k (WatsonFull.budget k) ∧\n  ∀ m : Nat, WatsonFull.Restricted k m → WatsonFull.budget k ≤ m"
+      },
+      {
+        "id": "full-four",
+        "theorem": "WatsonFull.four",
+        "type": "WatsonFull.Restricted 4 609 ∧ ∀ m : Nat, WatsonFull.Restricted 4 m → 609 ≤ m"
+      },
+      {
+        "id": "full-five",
+        "theorem": "WatsonFull.five",
+        "type": "WatsonFull.Restricted 5 2837 ∧ ∀ m : Nat, WatsonFull.Restricted 5 m → 2837 ≤ m"
+      },
+      {
+        "id": "allowed-labels",
+        "theorem": "WatsonAllowed.equivalence",
+        "type": "∀ k m : Nat, WatsonAllowed.Allowed k m ↔ WatsonFull.Restricted k m"
+      },
+      {
+        "id": "allowed-price",
+        "theorem": "WatsonAllowed.minimum_price",
+        "type": "∀ {k : Nat}, 2 ≤ k →\n  WatsonAllowed.Allowed k (5^k - k*4^(k-1) + 4^k - 2^k) ∧\n  ∀ m : Nat, WatsonAllowed.Allowed k m → 5^k - k*4^(k-1) + 4^k - 2^k ≤ m"
+      },
+      {
+        "id": "allowed-four",
+        "theorem": "WatsonAllowed.four",
+        "type": "WatsonAllowed.Allowed 4 609 ∧ ∀ m : Nat, WatsonAllowed.Allowed 4 m → 609 ≤ m"
+      },
+      {
+        "id": "allowed-five",
+        "theorem": "WatsonAllowed.five",
+        "type": "WatsonAllowed.Allowed 5 2837 ∧ ∀ m : Nat, WatsonAllowed.Allowed 5 m → 2837 ≤ m"
+      }
+    ],
+    "path": "problems/044-watson-fourth-power/formal/theorem-contracts.json",
+    "sha256": "d610619b2e63d13da7cdc5974beb303b357f2c773b71af8233af478ac23288a5",
+    "url": "https://github.com/troytsv/project-lemma/blob/3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe/problems/044-watson-fourth-power/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "The hosted Lean 4.36.0 run built 11 proof modules from the release archive in a fresh directory. Separate jobs checked the finite examples and compiled the paper.",
+    "build_kind": "fresh",
+    "contract_sha256": "d610619b2e63d13da7cdc5974beb303b357f2c773b71af8233af478ac23288a5",
+    "control_count": 50,
+    "controls": "The type checker rejected 50 altered statements. Separate checks required 57 direct assignments to fail at their intended positions. A mismatch alone does not establish mathematical falsity.",
+    "controls_kind": "observed",
+    "kernel": "The kernel replay covered 50 roots. Lean checked 50 statements against the statement sheet. The audit of 495 declarations allowed only propext, Classical.choice and Quot.sound as axioms.",
+    "kernel_kind": "lean",
+    "outside": "The lower bound uses the full-star restriction. The exact unrestricted ranks at three and four remain undetermined here. The separate report on the square is cited as an input to the comparison of the first few powers.",
+    "review": "Gemini Neon and a separate Astra reader reviewed the mathematics and all five pages. The final changes were checked against their assessments.",
+    "review_kinds": [
+      "ai"
+    ],
+    "scope": "A partition into 609 rectangles covers the fourth power of Watson’s matrix, and 2,821 cover the fifth. Every one lies in exactly one rectangle and every zero in none. For k ≥ 4 the resulting binary rank is less than 5ᵏ. The full-star minimum is 609 at four and 2,837 at five.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe/problems/044-watson-fourth-power/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe/problems/044-watson-fourth-power/formal/README.md",
+      "https://github.com/troytsv/project-lemma/blob/3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe/problems/044-watson-fourth-power/README.md"
+    ],
+    "tag": "watson-fourth-power-v1.0.0"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 163997435810,
+        "name": "Watson partitions and verification inputs"
+      },
+      {
+        "conclusion": "success",
+        "id": 163997436024,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 163998037723,
+        "name": "Clean Lean build and theorem audits"
+      }
+    ],
+    "run_id": 52968203463,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/52968203463/attempts/1",
+    "workflow": ".github/workflows/watson-fourth-power.yml",
+    "workflow_commit": "3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/044/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/watson-fourth-power-v1.0.0/watson-fourth-power-v1.0.0.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/watson-fourth-power-v1.0.0/problems/044-watson-fourth-power/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/watson-fourth-power-v1.0.0",
+    "statement": "https://github.com/troytsv/project-lemma/blob/3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe/problems/044-watson-fourth-power/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/52968203463/attempts/1"
+  },
+  "number": "044",
+  "pdf_sha256": "6436f81b6d5884859ee0299edf2a45d5de1a452554197cb0db951ca99d6822c8",
+  "pins": {
+    "lean": {
+      "path": "problems/044-watson-fourth-power/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "reason": "No Lake manifest at problems/044-watson-fourth-power/formal/lake-manifest.json",
+      "revision": null
+    }
+  },
+  "proof_revision": "3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe",
+  "published": "2026-12-31",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/52968203463/attempts/1",
+    "proof_workflow_result": null,
+    "publication_action": {
+      "key": "v1.0.0.github.release",
+      "outcome": "confirmed",
+      "sha256": "c2735a51146ff510841ca64bc84597fe5f55f6d3a97da0a6ba382ce25e2376ee",
+      "url": "https://github.com/troytsv/project-lemma/blob/main/editions/receipts/044-watson-fourth-power/v1.0.0.github.release/outcome.json",
+      "utc": "2026-12-31T12:59:47.690000+00:00"
+    },
+    "run_id": 52968203463,
+    "tag": "watson-fourth-power-v1.0.0",
+    "test_inputs": [
+      {
+        "kind": "edits by contract ID",
+        "rows": 50,
+        "sha256": "2c1d0a021d58e31cec0385c739ac5c967b838b72780c47bf4c2f2fba2379e869",
+        "url": "https://github.com/troytsv/project-lemma/blob/3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe/problems/044-watson-fourth-power/formal/alterations.json"
+      }
+    ]
+  },
+  "release_commit": "3c2db67fc2e8f8bd07e607f2f046f387aeaeaefe",
+  "schema": 1,
+  "supplement": {
+    "review": {
+      "continuity": "checked-editorial-edits",
+      "date": "2026-12-31",
+      "model": "Gemini 4 Neon (High)",
+      "pages": 5,
+      "report_sha256": "7edbe7e70c3e807dbb634366a66ac94815862f1f8ee85784e69a3a0522d5e28d",
+      "reviewed_pdf_sha256": "52657ae128f9687fbd7e71b2ac92b4b04fdb49e9b0d01e092dc4f9e96ec61800",
+      "second_reader": "GPT-6.3 Astra"
+    }
+  },
+  "tag": "watson-fourth-power-v1.0.0",
+  "title": "609 rectangles for the fourth Kronecker power of Watson's matrix"
+}
