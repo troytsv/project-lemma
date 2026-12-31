@@ -1,0 +1,31 @@
+import SixFamily
+
+/- Literal check of the first extension, and the obstruction with no
+   spanning assumption on the target map. -/
+set_option autoImplicit false
+
+example : SixFamily.points 0 = SixModel.label := rfl
+
+example : (List.finRange 7).map (SixFamily.points 1) =
+    [33,0,3,4,5,10,16] := by decide +kernel
+
+example : (List.finRange 8).map (SixFamily.points 2) =
+    [67,33,0,3,4,5,10,16] := by decide +kernel
+
+example (k : Nat) (f : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat)
+    (inj : ∀ i j, f i = f j → i = j)
+    (sums : ∀ i j l h,
+      SixFamily.points k i + SixFamily.points k j =
+        SixFamily.points k l + SixFamily.points k h ↔
+      (fun c => f i c + f j c) = (fun c => f l c + f h c))
+    (box : ∀ i c, 0 ≤ f i c ∧ f i c ≤ (2 : Int) ^ (e c)) :
+    (6+k)-(2+k)-1 < SixFamily.cost (2+k) e := by
+  have h : SixFamily.Models (SixFamily.points k) f :=
+    ⟨inj, fun i j l h => ⟨fun he => congrFun ((sums i j l h).mp he),
+      fun he => (sums i j l h).mpr (funext he)⟩⟩
+  have h4 := SixFamily.cost_lower k f e h box
+  omega
+
+#print axioms SixFamily.family
+#print axioms SixFamily.fails_at_32
+#print axioms SixFamily.cost_lower

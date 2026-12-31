@@ -1,0 +1,53 @@
+import SixData
+import SixFamily
+
+/- Each assignment below must fail on the changed proposition. -/
+set_option autoImplicit false
+
+example : ∀ (f : Fin 6 → Int) (b : Int), SixModel.Preserves f →
+    (∀ i, b ≤ f i ∧ f i ≤ b + 3) → ∀ i j, f i = f j :=
+  @SixData.width
+
+example : (∃ F : SixModel.Model 2, SixModel.Iso F ∧ SixModel.Spans F) ∧
+    ∀ (d : Nat) (F : SixModel.Model d), SixModel.Iso F → SixModel.Spans F → d ≤ 1 :=
+  @SixModel.rank_two
+
+example : (∃ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),
+      SixClient.Corresponds F ∧ SixClient.Within F e ∧ e 0 + e 1 = 3) ∧
+    (∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),
+      SixClient.Corresponds F → SixClient.Within F e → 4 ≤ e 0 + e 1) :=
+  @SixClient.literal_cost
+
+example : ¬ ∃ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),
+    SixClient.Corresponds F ∧ SixClient.Within F e ∧ e 0 + e 1 ≤ 6 - 2 :=
+  @SixClient.printed_budget
+
+example : SixClient.source 1 + SixClient.source 5 = SixClient.source 3 + SixClient.source 3 ∧
+    ∀ t, SixClient.folded 1 t + SixClient.folded 5 t = SixClient.folded 3 t + SixClient.folded 3 t :=
+  @SixClient.spurious
+
+example : ¬ (∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),
+      (∀ i j, F i = F j → i = j) → SixClient.Corresponds F → SixClient.Within F e → 4 ≤ e 0 + e 1) :=
+  @SixClient.forward_bound_false
+
+example : ∀ k : Nat, ∀ (d : Nat) (F : Fin (6+k) → Fin d → Int),
+      SixFamily.Models (SixFamily.points k) F → SixFamily.Spans F → d < 2+k :=
+  @SixFamily.rank_upper
+
+example : ∀ k : Nat, ∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      SixFamily.Models (SixFamily.points k) F → SixFamily.Box F e → 5 ≤ SixFamily.cost (2+k) e :=
+  @SixFamily.cost_lower
+
+example : ∀ k : Nat,
+    (∀ i j, SixFamily.points k i = SixFamily.points k j → i = j) ∧
+    (∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Spans F ∧
+      SixFamily.Box F e ∧ SixFamily.cost (2+k) e = 4) ∧
+    (∀ (d : Nat) (F : Fin (6+k) → Fin d → Int),
+      SixFamily.Models (SixFamily.points k) F → SixFamily.Spans F → d ≤ 2+k) ∧
+    (∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      SixFamily.Models (SixFamily.points k) F → SixFamily.Box F e → 4 ≤ SixFamily.cost (2+k) e) ∧
+    ¬ ∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Box F e ∧
+      SixFamily.cost (2+k) e ≤ (6+k)-(2+k) :=
+  @SixFamily.family

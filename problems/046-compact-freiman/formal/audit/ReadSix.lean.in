@@ -1,0 +1,30 @@
+import SixData
+
+/- Read the actual maps in the order of the six integers. -/
+set_option autoImplicit false
+
+example : ∀ i j k l : Fin 6,
+    SixClient.source i + SixClient.source j = SixClient.source k + SixClient.source l ↔
+    ∀ t, SixModel.plane i t + SixModel.plane j t = SixModel.plane k t + SixModel.plane l t := by
+  simp only [SixClient.labels]
+  exact SixModel.plane_iso.2
+
+example : ∀ (F : Fin 6 → Fin 2 → Int) (a b : Nat),
+    (∀ i j, F i = F j → i = j) →
+    (∀ i j k l, SixClient.source i + SixClient.source j = SixClient.source k + SixClient.source l ↔
+      ∀ t, F i t + F j t = F k t + F l t) →
+    (∀ i, 0 ≤ F i 0 ∧ F i 0 ≤ (2 : Int)^a ∧ 0 ≤ F i 1 ∧ F i 1 ≤ (2 : Int)^b) →
+    3 < a + b := by
+  intro F a b inj iff_sum h
+  simp only [SixClient.labels] at iff_sum
+  exact SixModel.cost_lower F a b ⟨inj, iff_sum⟩ h
+
+example :
+    (List.finRange 6).map (fun i => (SixClient.source i, SixClient.folded i 0)) =
+      [(0,3), (3,0), (4,2), (5,4), (10,5), (16,8)] ∧
+    (∀ i, SixClient.folded i 1 = 0) := by decide +kernel
+
+#print axioms SixData.pair_list
+#print axioms SixData.width
+#print axioms SixClient.correspondence
+#print axioms SixModel.no_scalar

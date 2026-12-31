@@ -1,0 +1,168 @@
+{
+  "imports": [
+    "SixData",
+    "SixFamily"
+  ],
+  "claims": [
+    {
+      "id": "coordinates",
+      "theorem": "SixData.points",
+      "type": "(List.finRange 6).map (fun i => (SixModel.label i, SixModel.plane i 0, SixModel.plane i 1)) =\n[(0,2,0), (3,0,1), (4,1,1), (5,2,1), (10,2,2), (16,3,3)]"
+    },
+    {
+      "id": "labels",
+      "theorem": "SixData.decode",
+      "type": "∀ i, SixModel.plane i 0 + 5 * SixModel.plane i 1 - 2 = SixModel.label i"
+    },
+    {
+      "id": "sums",
+      "theorem": "SixData.pair_list",
+      "type": "SixData.sums.mergeSort (fun x y => decide (x ≤ y)) =\n[0,3,4,5,6,7,8,8,9,10,10,13,14,15,16,19,20,20,21,26,32]"
+    },
+    {
+      "id": "counts",
+      "theorem": "SixData.pair_counts",
+      "type": "SixData.sums.length = 21 ∧ SixData.sums.eraseDups.length = 18"
+    },
+    {
+      "id": "cycle",
+      "theorem": "SixData.midpoints",
+      "type": "SixModel.label 1 + SixModel.label 3 = 2 * SixModel.label 2 ∧\nSixModel.label 0 + SixModel.label 4 = 2 * SixModel.label 3 ∧\nSixModel.label 2 + SixModel.label 5 = 2 * SixModel.label 4"
+    },
+    {
+      "id": "noncollinear",
+      "theorem": "SixModel.unit_minor",
+      "type": "(SixModel.plane 3 0 - SixModel.plane 2 0) * (SixModel.plane 4 1 - SixModel.plane 2 1) -\n(SixModel.plane 3 1 - SixModel.plane 2 1) * (SixModel.plane 4 0 - SixModel.plane 2 0) = 1"
+    },
+    {
+      "id": "spanning",
+      "theorem": "SixModel.plane_spans",
+      "type": "SixModel.Spans SixModel.plane"
+    },
+    {
+      "id": "upper",
+      "theorem": "SixModel.hyperplane",
+      "type": "∀ (n : Nat) (F : SixModel.Model (n+3)), SixModel.Iso F →\n∃ a : SixModel.Vec (n+3), (∃ t, a t ≠ 0) ∧ ∃ b : Int, ∀ i, SixModel.dot (n+3) a (F i) = b"
+    },
+    {
+      "id": "rank",
+      "theorem": "SixModel.rank_two",
+      "type": "(∃ F : SixModel.Model 2, SixModel.Iso F ∧ SixModel.Spans F) ∧\n∀ (d : Nat) (F : SixModel.Model d), SixModel.Iso F → SixModel.Spans F → d ≤ 2"
+    },
+    {
+      "id": "width",
+      "theorem": "SixData.width",
+      "type": "∀ (f : Fin 6 → Int) (b : Int), SixModel.Preserves f →\n(∀ i, b ≤ f i ∧ f i ≤ b + 2) → ∀ i j, f i = f j"
+    },
+    {
+      "id": "one-axis",
+      "theorem": "SixModel.no_scalar",
+      "type": "∀ f : Fin 6 → Int, (∀ i, 0 ≤ f i ∧ f i ≤ 8) →\n(∀ i j k l, f i + f j = f k + f l →\n  SixModel.label i + SixModel.label j = SixModel.label k + SixModel.label l) → False"
+    },
+    {
+      "id": "exact",
+      "theorem": "SixModel.exact_cost",
+      "type": "(SixModel.Iso SixModel.plane ∧ SixModel.Box SixModel.plane 2 2) ∧\n∀ (F : SixModel.Model 2) (a b : Nat), SixModel.Iso F → SixModel.Box F a b → 4 ≤ a + b"
+    },
+    {
+      "id": "failure",
+      "theorem": "SixModel.counterexample",
+      "type": "(∀ i j : Fin 6, SixModel.label i = SixModel.label j → i = j) ∧ SixModel.RankTwo ∧\n¬ ∃ (F : SixModel.Model 2) (a b : Nat), SixModel.Iso F ∧ SixModel.Box F a b ∧ a + b ≤ 6 - 2 - 1"
+    },
+    {
+      "id": "literal-labels",
+      "theorem": "SixClient.labels",
+      "type": "∀ i : Fin 6, SixClient.source i = SixModel.label i"
+    },
+    {
+      "id": "literal-model",
+      "theorem": "SixClient.correspondence",
+      "type": "∀ {d : Nat} (F : Fin 6 → Fin d → Int), SixClient.Corresponds F ↔ SixModel.Iso F"
+    },
+    {
+      "id": "literal-span",
+      "theorem": "SixClient.full_iff",
+      "type": "∀ {d : Nat} (F : Fin 6 → Fin d → Int), SixClient.Full F ↔ SixModel.Spans F"
+    },
+    {
+      "id": "literal-box",
+      "theorem": "SixClient.box_iff",
+      "type": "∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\nSixClient.Within F e ↔ SixModel.Box F (e 0) (e 1)"
+    },
+    {
+      "id": "literal-rank",
+      "theorem": "SixClient.literal_rank",
+      "type": "(∀ i j, SixClient.source i = SixClient.source j → i = j) ∧\n(∃ F : Fin 6 → Fin 2 → Int, SixClient.Corresponds F ∧ SixClient.Full F) ∧\n(∀ (d : Nat) (F : Fin 6 → Fin d → Int), SixClient.Corresponds F → SixClient.Full F → d ≤ 2)"
+    },
+    {
+      "id": "literal-cost",
+      "theorem": "SixClient.literal_cost",
+      "type": "(∃ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\n  SixClient.Corresponds F ∧ SixClient.Within F e ∧ e 0 + e 1 = 4) ∧\n(∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\n  SixClient.Corresponds F → SixClient.Within F e → 4 ≤ e 0 + e 1)"
+    },
+    {
+      "id": "literal-budget",
+      "theorem": "SixClient.printed_budget",
+      "type": "¬ ∃ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\nSixClient.Corresponds F ∧ SixClient.Within F e ∧ e 0 + e 1 ≤ 6 - 2 - 1"
+    },
+    {
+      "id": "collision",
+      "theorem": "SixClient.spurious",
+      "type": "SixClient.source 1 + SixClient.source 5 ≠ SixClient.source 3 + SixClient.source 3 ∧\n∀ t, SixClient.folded 1 t + SixClient.folded 5 t = SixClient.folded 3 t + SixClient.folded 3 t"
+    },
+    {
+      "id": "forward",
+      "theorem": "SixClient.adverse",
+      "type": "(∀ i j, SixClient.folded i = SixClient.folded j → i = j) ∧ SixClient.Forward SixClient.folded ∧\nSixClient.Within SixClient.folded SixClient.cheap ∧ SixClient.cheap 0 + SixClient.cheap 1 = 3 ∧\n¬ SixClient.Corresponds SixClient.folded"
+    },
+    {
+      "id": "forward-limit",
+      "theorem": "SixClient.forward_bound_false",
+      "type": "¬ (∀ (F : Fin 6 → Fin 2 → Int) (e : Fin 2 → Nat),\n  (∀ i j, F i = F j → i = j) → SixClient.Forward F → SixClient.Within F e → 4 ≤ e 0 + e 1)"
+    },
+    {
+      "id": "recursion",
+      "theorem": "SixFamily.step",
+      "type": "∀ k : Nat, SixFamily.points (k+1) = SixFamily.push (2 * SixFamily.top k + 1) (SixFamily.points k)"
+    },
+    {
+      "id": "maximum",
+      "theorem": "SixFamily.largest",
+      "type": "∀ k : Nat, (∀ i, 0 ≤ SixFamily.points k i ∧ SixFamily.points k i ≤ SixFamily.top k) ∧\n∃ i, SixFamily.points k i = SixFamily.top k"
+    },
+    {
+      "id": "first",
+      "theorem": "SixFamily.first_apex",
+      "type": "SixFamily.points 1 0 = 33"
+    },
+    {
+      "id": "one-less",
+      "theorem": "SixFamily.fails_at_32",
+      "type": "¬ SixFamily.Models (SixFamily.push 32 SixModel.label) (SixFamily.cone SixModel.plane)"
+    },
+    {
+      "id": "cardinality",
+      "theorem": "SixFamily.distinct",
+      "type": "∀ k : Nat, ∀ i j, SixFamily.points k i = SixFamily.points k j → i = j"
+    },
+    {
+      "id": "attainment",
+      "theorem": "SixFamily.attained",
+      "type": "∀ k : Nat,\n∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Spans F ∧\n  SixFamily.Box F e ∧ SixFamily.cost (2+k) e = 4"
+    },
+    {
+      "id": "rank-bound",
+      "theorem": "SixFamily.rank_upper",
+      "type": "∀ k : Nat, ∀ (d : Nat) (F : Fin (6+k) → Fin d → Int),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Spans F → d ≤ 2+k"
+    },
+    {
+      "id": "box-bound",
+      "theorem": "SixFamily.cost_lower",
+      "type": "∀ k : Nat, ∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Box F e → 4 ≤ SixFamily.cost (2+k) e"
+    },
+    {
+      "id": "family",
+      "theorem": "SixFamily.family",
+      "type": "∀ k : Nat,\n(∀ i j, SixFamily.points k i = SixFamily.points k j → i = j) ∧\n(∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Spans F ∧\n  SixFamily.Box F e ∧ SixFamily.cost (2+k) e = 4) ∧\n(∀ (d : Nat) (F : Fin (6+k) → Fin d → Int),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Spans F → d ≤ 2+k) ∧\n(∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F → SixFamily.Box F e → 4 ≤ SixFamily.cost (2+k) e) ∧\n¬ ∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),\n  SixFamily.Models (SixFamily.points k) F ∧ SixFamily.Box F e ∧\n  SixFamily.cost (2+k) e ≤ (6+k)-(2+k)-1"
+    }
+  ]
+}

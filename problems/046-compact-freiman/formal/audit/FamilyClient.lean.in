@@ -1,0 +1,95 @@
+import SixFamily
+
+namespace FamilyClient
+set_option autoImplicit false
+
+/- Independently spell the original six and the added labels. -/
+noncomputable def raw (k : Nat) : Fin (6+k) → Int :=
+  Nat.rec (motive := fun j => Fin (6+j) → Int)
+    (fun i => (([0,3,4,5,10,16] : List Int)[i.val]?).getD 0)
+    (fun j old i => Fin.cases (motive := fun _ => Int) (17 * (2 : Int)^(j+1) - 1) old i)
+    k
+
+theorem largest (k : Nat) : SixFamily.top k = 17 * (2 : Int)^k - 1 := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change 2 * SixFamily.top k + 1 = 17 * (2 : Int)^k.succ - 1
+    rw [Int.pow_succ]
+    omega
+
+theorem labels (k : Nat) : raw k = SixFamily.points k := by
+  induction k with
+  | zero =>
+    funext i
+    exact (by decide +kernel : ∀ j : Fin 6, raw 0 j = SixFamily.points 0 j) i
+  | succ k ih =>
+    funext i
+    cases i using Fin.cases
+    · change 17 * (2 : Int)^k.succ - 1 = SixFamily.top k.succ
+      exact (largest _).symm
+    · rename_i j
+      exact congrFun ih j
+
+noncomputable def price (d : Nat) (e : Fin d → Nat) : Nat :=
+  Nat.rec (motive := fun j => (Fin j → Nat) → Nat) (fun _ => 0)
+    (fun _ rest v => rest (fun i => v i.succ) + v 0) d e
+
+theorem bill (d : Nat) (e : Fin d → Nat) : price d e = SixFamily.cost d e := by
+  induction d with
+  | zero => rfl
+  | succ n ih =>
+    change price n (fun i => e i.succ) + e 0 = e 0 + SixFamily.cost n (fun i => e i.succ)
+    rw [ih, Nat.add_comm]
+
+def Isomorphism {k d : Nat} (F : Fin (6+k) → Fin d → Int) : Prop :=
+  (∀ i j, F i = F j → i = j) ∧
+  ∀ i j u v, raw k i + raw k j = raw k u + raw k v ↔
+    ∀ t, F i t + F j t = F u t + F v t
+
+def Full {k d : Nat} (F : Fin (6+k) → Fin d → Int) : Prop :=
+  ∀ (a : Fin d → Int) (b : Int), (∀ i, SixModel.dot d a (F i) = b) → ∀ j, a j = 0
+
+def Fits {k d : Nat} (F : Fin (6+k) → Fin d → Int) (e : Fin d → Nat) : Prop :=
+  ∀ i t, 0 ≤ F i t ∧ F i t ≤ (2 : Int)^(e t)
+
+theorem literal (k : Nat) :
+    (∀ i j, raw k i = raw k j → i = j) ∧
+    (∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      Isomorphism F ∧ Full F ∧ Fits F e ∧ price (2+k) e = 4) ∧
+    (∀ (d : Nat) (F : Fin (6+k) → Fin d → Int), Isomorphism F → Full F → d ≤ 2+k) ∧
+    (∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      Isomorphism F → Fits F e → 4 ≤ price (2+k) e) ∧
+    ¬ ∃ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      Isomorphism F ∧ Fits F e ∧ price (2+k) e ≤ (6+k)-(2+k)-1 := by
+  simp only [Isomorphism, labels, bill]
+  exact SixFamily.family k
+
+theorem five_false (k : Nat) :
+    ¬ (∀ (F : Fin (6+k) → Fin (2+k) → Int) (e : Fin (2+k) → Nat),
+      Isomorphism F → Fits F e → 5 ≤ price (2+k) e) := by
+  obtain ⟨F, e, h, _, b, he⟩ := (literal k).2.1
+  intro high
+  have bad := high F e h b
+  omega
+
+theorem bad_step :
+    ¬ SixFamily.Models (fun i : Fin 7 => (([32,0,3,4,5,10,16] : List Int)[i.val]?).getD 0)
+      (SixFamily.cone SixModel.plane) := by
+  intro h
+  have bad : (1 : Int) + 0 = 0 + 0 := (h.2 0 1 6 6).mp (by decide) 0
+  omega
+
+example : raw 1 0 = 33 ∧ raw 2 0 = 67 ∧ raw 2 1 = 33 := by decide +kernel
+end FamilyClient
+
+#print axioms SixFamily.largest
+#print axioms SixFamily.first_apex
+#print axioms SixFamily.fails_at_32
+#print axioms SixFamily.attained
+#print axioms SixFamily.rank_upper
+#print axioms SixFamily.cost_lower
+#print axioms SixFamily.family
+#print axioms FamilyClient.literal
+#print axioms FamilyClient.five_false
+#print axioms FamilyClient.bad_step
