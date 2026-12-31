@@ -1,0 +1,52 @@
+import Extremes
+
+open SparsePacking
+universe u
+
+/-- Literal strongest threshold statement. There is a row family of total
+    t(t+1) with no repetition, permitted local counts and no first step. -/
+example (t : Nat) (ht : 2 ≤ t) :
+    ∃ E : List (List Nat × Nat),
+      (∀ r ∈ E, r.1.Nodup ∧ r.1.length = t) ∧
+      (∀ I : List Nat, I.Nodup → I.length ≤ t → t+1-I.length ∣ degree E I) ∧
+      degree E [] = (t+1)*t ∧
+      (∀ T : List Nat, T.Nodup → T.length = t → degree E T ≤ 1) ∧
+      (∀ B : List Nat, B.Nodup → B.length = t+1 → ∃ x ∈ B, degree E (B.erase x) = 0) ∧
+      ¬ ∃ blocks, Realizes t t E blocks := by
+  obtain ⟨E, ⟨u, d, m⟩, simple, none, nr⟩ := first_failure ht
+  refine ⟨E, u, d, m, simple, ?_, nr⟩
+  intro B nd len
+  apply Classical.byContradiction
+  intro h
+  apply none
+  refine ⟨B, nd, len, ?_⟩
+  intro x hx
+  exact Nat.pos_of_ne_zero (fun eq => h ⟨x, hx, eq⟩)
+
+variable {α : Type u} [DecidableEq α]
+
+def terminal (t : Nat) (P : List (List α)) : Prop :=
+  (∀ B ∈ P, B.Nodup ∧ B.length = t+1) ∧
+  (∀ T : List α, T.Nodup → T.length = t →
+    degree (P.map fun b => (b,1)) T ≤ 1) ∧
+  (∃ T : List α, T.Nodup ∧ T.length = t ∧ degree (P.map fun b => (b,1)) T = 0) ∧
+  (∀ B : List α, B.Nodup → B.length = t+1 →
+    ∃ z ∈ B, degree (P.map fun b => (b,1)) (B.erase z) = 1)
+
+example (t : Nat) (ht : 2 ≤ t) (L : List (List α)) (W : List α)
+    (bl : ∀ B ∈ L, B.Nodup ∧ B.length = t+1)
+    (counts : ∀ T : List α, T.Nodup → T.length = t → degree (L.map fun b => (b, 1)) T = 1)
+    (distinct : W.Nodup) (enough : W.length ≥ t+2) :
+    (∃ P : List (List α), terminal t P ∧ P.length + t = L.length) ∧
+    ∀ Q : List (List α), terminal t Q → Q.length + t ≤ L.length := by
+  obtain ⟨⟨P, h, n⟩, up⟩ := largest_stuck ht (L := L) ⟨bl, counts⟩ distinct enough
+  refine ⟨⟨P, ⟨h.blocks, h.packing, h.incomplete, h.maximal⟩, n⟩, ?_⟩
+  rintro Q ⟨v, c, g, k⟩
+  exact up Q ⟨v,c,g,k⟩
+
+#print axioms table_of_blocks
+#print axioms exchange_table
+#print axioms sharp_boundary
+#print axioms first_failure
+#print axioms largest_stuck
+#print axioms exchange_nonblock

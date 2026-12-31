@@ -1,0 +1,26 @@
+import Subtract
+
+open SparsePacking
+universe u
+
+variable {α : Type u} [DecidableEq α]
+
+example (t m : Nat) (E : Rows α)
+    (hu : ∀ r ∈ E, r.1.Nodup ∧ r.1.length = t)
+    (hd : ∀ I : List α, I.Nodup → I.length ≤ t → t+1-I.length ∣ degree E I)
+    (size : degree E [] = (t+1)*m) (lt : m < t) :
+    ∃ L : List (List α), L.length = m ∧
+      (∀ B ∈ L, B.Nodup ∧ B.length = t+1) ∧
+      ∀ T : List α, T.Nodup → T.length = t →
+        degree E T = degree (L.map fun B => (B, 1)) T :=
+  decompose ⟨hu, hd, size⟩ lt
+
+example (t : Nat) (E : Rows α) (B : List α)
+    (hu : Uniform t E) (nb : B.Nodup) (lb : B.length = t+1)
+    (faces : ∀ a ∈ B, 0 < degree E (B.erase a)) :
+    ∃ F : Rows α, Uniform t F ∧ ∀ I : List α, I.Nodup → I.length ≤ t →
+      degree E I = degree F I + (if I ⊆ B then t+1-I.length else 0) :=
+  take_column hu ⟨nb,lb,faces⟩
+
+#print axioms SparsePacking.take_column
+#print axioms SparsePacking.decompose

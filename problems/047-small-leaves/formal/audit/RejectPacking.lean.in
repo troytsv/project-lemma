@@ -1,0 +1,69 @@
+import Paper047
+
+/- Each change must be rejected at the indicated assignment. -/
+set_option autoImplicit false
+
+example :
+    ∀ {α : Type} [DecidableEq α] (E : SparsePacking.Rows α) (F : List α) (k : Nat),
+    (∀ x ∈ F, k ≤ SparsePacking.degree E [x]) → SparsePacking.degree E F = 0 →
+    F.length * k ≤ (F.length - 2) * SparsePacking.degree E [] :=
+  @Paper047.count
+
+example :
+    ∀ {α : Type} [DecidableEq α] (t : Nat) (E : SparsePacking.Rows α) (F : List α),
+    SparsePacking.Uniform t E → SparsePacking.Divisible t E → F.Nodup → F.length = t →
+    SparsePacking.Rim E F → SparsePacking.degree E F = 0 → (t+1)*t < SparsePacking.degree E [] :=
+  @Paper047.hole
+
+example :
+    ∀ {α : Type} [DecidableEq α] {t m : Nat} {E : SparsePacking.Rows α}, SparsePacking.Profile t m E → m ≤ t →
+    ∃ L, SparsePacking.Realizes t m E L :=
+  @Paper047.decomposition
+
+example :
+    ∀ {α : Type} [DecidableEq α] {t m : Nat} {D : SparsePacking.Rows α} {old : List (List α)},
+    SparsePacking.Uniform t D → SparsePacking.Divisible t D →
+    (∀ T : List α, T.Nodup → T.length = t → SparsePacking.degree D T = 1) →
+    SparsePacking.degree D [] = (t+1)*(old.length + m) → (∀ B ∈ old, B.Nodup ∧ B.length = t+1) →
+    (∀ T : List α, T.Nodup → T.length = t → SparsePacking.packingLoad old T ≤ 2) → m < t →
+    ∃ added : List (List α), added.length = m ∧ (old ++ added).length = old.length + m ∧
+    (∀ B ∈ old ++ added, B.Nodup ∧ B.length = t+1) ∧
+    ∀ T : List α, T.Nodup → T.length = t → SparsePacking.packingLoad (old ++ added) T = 1 :=
+  @Paper047.packing
+
+example :
+    ∀ {t : Nat}, 1 ≤ t →
+    ∃ E : SparsePacking.Rows Nat, SparsePacking.Profile t t E ∧
+    (∀ T : List Nat, T.Nodup → T.length = t → SparsePacking.degree E T ≤ 1) ∧
+    (¬ ∃ B, SparsePacking.Column t E B) ∧ (¬ ∃ P, SparsePacking.Realizes t t E P) :=
+  @Paper047.failure
+
+example :
+    ∀ {α : Type} [DecidableEq α] {t : Nat}, 2 ≤ t → ∀ {L : List (List α)}, SparsePacking.IsSystem t L →
+    ∀ {W : List α}, W.Nodup → t+2 ≤ W.length →
+    (∃ P : List (List α), SparsePacking.Stuck t P ∧ P.length + t = L.length) ∧
+    ∀ Q : List (List α), SparsePacking.Stuck t Q → Q.length + t < L.length :=
+  @Paper047.largest
+
+example :
+    ∃ added : List (List SparsePacking.PackingClient.Point), added.length = 2 ∧
+    (SparsePacking.PackingClient.six ++ added).length = 7 ∧
+    (∀ B ∈ SparsePacking.PackingClient.six ++ added, B.Nodup ∧ B.length = 3) ∧
+    ∀ T : List SparsePacking.PackingClient.Point, T.Nodup → T.length = 2 →
+    SparsePacking.packingLoad (SparsePacking.PackingClient.six ++ added) T = 1 :=
+  @Paper047.six
+
+example :
+    (SparsePacking.PackingClient.five ++ [[SparsePacking.PackingClient.Point.g,SparsePacking.PackingClient.Point.d,SparsePacking.PackingClient.Point.a]]).length = SparsePacking.PackingClient.six.length ∧
+    (∀ B ∈ SparsePacking.PackingClient.five ++ [[SparsePacking.PackingClient.Point.g,SparsePacking.PackingClient.Point.d,SparsePacking.PackingClient.Point.a]],
+    B.Nodup ∧ B.length = 3) ∧
+    SparsePacking.packingLoad (SparsePacking.PackingClient.five ++ [[SparsePacking.PackingClient.Point.g,SparsePacking.PackingClient.Point.d,SparsePacking.PackingClient.Point.a]])
+    [SparsePacking.PackingClient.Point.a,SparsePacking.PackingClient.Point.g] = 1 :=
+  @Paper047.reversed
+
+example :
+    ∃ added : List (List SparsePacking.PackingClient.Point), added.length = 2 ∧
+    (∀ B ∈ SparsePacking.PackingClient.five ++ added, B.Nodup ∧ B.length = 3) ∧
+    ∀ T : List SparsePacking.PackingClient.Point, T.Nodup → T.length = 2 →
+    SparsePacking.packingLoad (SparsePacking.PackingClient.five ++ added) T = 1 :=
+  @Paper047.five

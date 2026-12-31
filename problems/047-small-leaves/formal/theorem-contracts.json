@@ -1,0 +1,122 @@
+{
+  "imports": [
+    "Paper047"
+  ],
+  "claims": [
+    {
+      "id": "link",
+      "theorem": "Paper047.link",
+      "type": "∀ {α : Type} [DecidableEq α] (E : SparsePacking.Rows α) (x : α) {I : List α}, x ∉ I →\nSparsePacking.degree (SparsePacking.link x E) I = SparsePacking.degree E (x :: I)"
+    },
+    {
+      "id": "inherit",
+      "theorem": "Paper047.inherit",
+      "type": "∀ {α : Type} [DecidableEq α] {n : Nat} {E : SparsePacking.Rows α}, SparsePacking.Uniform (n+1) E →\nSparsePacking.Divisible (n+1) E → ∀ x : α, SparsePacking.Uniform n (SparsePacking.link x E) ∧ SparsePacking.Divisible n (SparsePacking.link x E)"
+    },
+    {
+      "id": "count",
+      "theorem": "Paper047.count",
+      "type": "∀ {α : Type} [DecidableEq α] (E : SparsePacking.Rows α) (F : List α) (k : Nat),\n(∀ x ∈ F, k ≤ SparsePacking.degree E [x]) → SparsePacking.degree E F = 0 →\nF.length * k ≤ (F.length - 1) * SparsePacking.degree E []"
+    },
+    {
+      "id": "hole",
+      "theorem": "Paper047.hole",
+      "type": "∀ {α : Type} [DecidableEq α] (t : Nat) (E : SparsePacking.Rows α) (F : List α),\nSparsePacking.Uniform t E → SparsePacking.Divisible t E → F.Nodup → F.length = t →\nSparsePacking.Rim E F → SparsePacking.degree E F = 0 → (t+1)*t ≤ SparsePacking.degree E []"
+    },
+    {
+      "id": "opposite",
+      "theorem": "Paper047.opposite",
+      "type": "∀ {α : Type} [DecidableEq α] {t m : Nat} {E : SparsePacking.Rows α} {F : List α},\nSparsePacking.Profile t m E → m < t → F.Nodup → F.length = t → SparsePacking.Rim E F → 0 < SparsePacking.degree E F"
+    },
+    {
+      "id": "extraction",
+      "theorem": "Paper047.extraction",
+      "type": "∀ {α : Type} [DecidableEq α] {t m : Nat} {E : SparsePacking.Rows α}, SparsePacking.Profile t m E → 0 < m → m < t →\n∃ B, SparsePacking.Column t E B"
+    },
+    {
+      "id": "criterion",
+      "theorem": "Paper047.criterion",
+      "type": "∀ {α : Type} [DecidableEq α] {t m : Nat} {E : SparsePacking.Rows α}, SparsePacking.Profile t m E → m < t →\n((∃ B, SparsePacking.Column t E B) ↔ 0 < m)"
+    },
+    {
+      "id": "subtract",
+      "theorem": "Paper047.subtract",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat} {E : SparsePacking.Rows α} {B : List α}, SparsePacking.Uniform t E → SparsePacking.Column t E B →\n∃ F : SparsePacking.Rows α, SparsePacking.Uniform t F ∧ ∀ I : List α, I.Nodup → I.length ≤ t →\nSparsePacking.degree E I = SparsePacking.degree F I + (if I ⊆ B then t+1-I.length else 0)"
+    },
+    {
+      "id": "decomposition",
+      "theorem": "Paper047.decomposition",
+      "type": "∀ {α : Type} [DecidableEq α] {t m : Nat} {E : SparsePacking.Rows α}, SparsePacking.Profile t m E → m < t →\n∃ L, SparsePacking.Realizes t m E L"
+    },
+    {
+      "id": "capacities",
+      "theorem": "Paper047.capacities",
+      "type": "∀ {α : Type} [DecidableEq α] {t m : Nat} {D : SparsePacking.Rows α} {old : List (List α)},\nSparsePacking.Profile t (old.length + m) D → (∀ B ∈ old, B.Nodup ∧ B.length = t+1) →\n(∀ T : List α, T.Nodup → T.length = t → SparsePacking.packingLoad old T ≤ SparsePacking.degree D T) →\nm < t → ∃ added : List (List α), added.length = m ∧\nSparsePacking.Realizes t (old.length + m) D (old ++ added)"
+    },
+    {
+      "id": "packing",
+      "theorem": "Paper047.packing",
+      "type": "∀ {α : Type} [DecidableEq α] {t m : Nat} {D : SparsePacking.Rows α} {old : List (List α)},\nSparsePacking.Uniform t D → SparsePacking.Divisible t D →\n(∀ T : List α, T.Nodup → T.length = t → SparsePacking.degree D T = 1) →\nSparsePacking.degree D [] = (t+1)*(old.length + m) → (∀ B ∈ old, B.Nodup ∧ B.length = t+1) →\n(∀ T : List α, T.Nodup → T.length = t → SparsePacking.packingLoad old T ≤ 1) → m < t →\n∃ added : List (List α), added.length = m ∧ (old ++ added).length = old.length + m ∧\n(∀ B ∈ old ++ added, B.Nodup ∧ B.length = t+1) ∧\n∀ T : List α, T.Nodup → T.length = t → SparsePacking.packingLoad (old ++ added) T = 1"
+    },
+    {
+      "id": "profile",
+      "theorem": "Paper047.profile",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat} (L : List (List α)),\n(∀ B ∈ L, B.Nodup ∧ B.length = t+1) →\n∃ D : SparsePacking.Rows α, SparsePacking.Profile t L.length D ∧\n∀ T : List α, T.Nodup → T.length = t → SparsePacking.degree D T = SparsePacking.packingLoad L T"
+    },
+    {
+      "id": "signed",
+      "theorem": "Paper047.signed",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat} {X : List α} {L : List (List α)},\nX.Nodup → X.length = t+1 → L.length = t+1 →\n(∀ B ∈ L, B.Nodup ∧ B.length = t+1) →\n(∀ x ∈ X, 0 < SparsePacking.packingLoad L (X.erase x)) →\n∃ E : SparsePacking.Rows α, SparsePacking.Profile t t E ∧ ∀ T : List α, T.Nodup → T.length = t →\nSparsePacking.degree E T + (if T ⊆ X then 1 else 0) = SparsePacking.packingLoad L T"
+    },
+    {
+      "id": "boundary",
+      "theorem": "Paper047.boundary",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat}, 2 ≤ t → ∀ {X : List α} {f : α → α},\nX.Nodup → X.length = t+1 → (∀ x ∈ X, f x ∉ X) →\n(∀ x ∈ X, ∀ y ∈ X, f x = f y → x = y) →\nlet L := X.map (fun x => f x :: X.erase x);\n∃ E : SparsePacking.Rows α, SparsePacking.Profile t t E ∧\n(∀ T : List α, T.Nodup → T.length = t → SparsePacking.degree E T ≤ 1) ∧\n(∀ T : List α, T.Nodup → T.length = t →\nSparsePacking.degree E T + (if T ⊆ X then 1 else 0) = SparsePacking.packingLoad L T) ∧\n(¬ ∃ B, SparsePacking.Column t E B) ∧ (¬ ∃ P, SparsePacking.Realizes t t E P)"
+    },
+    {
+      "id": "failure",
+      "theorem": "Paper047.failure",
+      "type": "∀ {t : Nat}, 2 ≤ t →\n∃ E : SparsePacking.Rows Nat, SparsePacking.Profile t t E ∧\n(∀ T : List Nat, T.Nodup → T.length = t → SparsePacking.degree E T ≤ 1) ∧\n(¬ ∃ B, SparsePacking.Column t E B) ∧ (¬ ∃ P, SparsePacking.Realizes t t E P)"
+    },
+    {
+      "id": "upper",
+      "theorem": "Paper047.upper",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat}, 0 < t → ∀ {L P : List (List α)},\nSparsePacking.IsSystem t L → SparsePacking.Stuck t P → P.length + t ≤ L.length"
+    },
+    {
+      "id": "exchange",
+      "theorem": "Paper047.exchange",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat}, 2 ≤ t → ∀ {L : List (List α)},\nSparsePacking.IsSystem t L → ∀ {X : List α}, X.Nodup → X.length = t+1 →\n(∀ A ∈ L, ¬ X ⊆ A) → ∃ P : List (List α), SparsePacking.Stuck t P ∧ P.length + t = L.length ∧ X ∈ P"
+    },
+    {
+      "id": "existence",
+      "theorem": "Paper047.existence",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat} {L : List (List α)}, SparsePacking.IsSystem t L → ∀ {W : List α}, W.Nodup →\nt+2 ≤ W.length → ∃ X : List α, X.Nodup ∧ X.length = t+1 ∧ (∀ A ∈ L, ¬ X ⊆ A)"
+    },
+    {
+      "id": "largest",
+      "theorem": "Paper047.largest",
+      "type": "∀ {α : Type} [DecidableEq α] {t : Nat}, 2 ≤ t → ∀ {L : List (List α)}, SparsePacking.IsSystem t L →\n∀ {W : List α}, W.Nodup → t+2 ≤ W.length →\n(∃ P : List (List α), SparsePacking.Stuck t P ∧ P.length + t = L.length) ∧\n∀ Q : List (List α), SparsePacking.Stuck t Q → Q.length + t ≤ L.length"
+    },
+    {
+      "id": "six",
+      "theorem": "Paper047.six",
+      "type": "∃ added : List (List SparsePacking.PackingClient.Point), added.length = 1 ∧\n(SparsePacking.PackingClient.six ++ added).length = 7 ∧\n(∀ B ∈ SparsePacking.PackingClient.six ++ added, B.Nodup ∧ B.length = 3) ∧\n∀ T : List SparsePacking.PackingClient.Point, T.Nodup → T.length = 2 →\nSparsePacking.packingLoad (SparsePacking.PackingClient.six ++ added) T = 1"
+    },
+    {
+      "id": "fill",
+      "theorem": "Paper047.fill",
+      "type": "SparsePacking.Realizes 2 7 SparsePacking.PackingClient.table (SparsePacking.PackingClient.six ++\n[[SparsePacking.PackingClient.Point.d, SparsePacking.PackingClient.Point.e, SparsePacking.PackingClient.Point.c]])"
+    },
+    {
+      "id": "reversed",
+      "theorem": "Paper047.reversed",
+      "type": "(SparsePacking.PackingClient.five ++ [[SparsePacking.PackingClient.Point.g,SparsePacking.PackingClient.Point.d,SparsePacking.PackingClient.Point.a]]).length = SparsePacking.PackingClient.six.length ∧\n(∀ B ∈ SparsePacking.PackingClient.five ++ [[SparsePacking.PackingClient.Point.g,SparsePacking.PackingClient.Point.d,SparsePacking.PackingClient.Point.a]],\nB.Nodup ∧ B.length = 3) ∧\nSparsePacking.packingLoad (SparsePacking.PackingClient.five ++ [[SparsePacking.PackingClient.Point.g,SparsePacking.PackingClient.Point.d,SparsePacking.PackingClient.Point.a]])\n[SparsePacking.PackingClient.Point.a,SparsePacking.PackingClient.Point.g] = 2"
+    },
+    {
+      "id": "five",
+      "theorem": "Paper047.five",
+      "type": "¬ ∃ added : List (List SparsePacking.PackingClient.Point), added.length = 2 ∧\n(∀ B ∈ SparsePacking.PackingClient.five ++ added, B.Nodup ∧ B.length = 3) ∧\n∀ T : List SparsePacking.PackingClient.Point, T.Nodup → T.length = 2 →\nSparsePacking.packingLoad (SparsePacking.PackingClient.five ++ added) T = 1"
+    }
+  ]
+}
