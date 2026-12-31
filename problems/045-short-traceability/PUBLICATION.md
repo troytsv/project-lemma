@@ -4,6 +4,8 @@
 
 Troy Valiyaparampil, [Short traceability codes with one or two extra coordinates](paper/paper.pdf). [Citation](CITATION.cff) · [Earlier work](PRIORITY.md) · [Contributions](CREDITS.md)
 
+The [GitHub release](https://github.com/troytsv/project-lemma/releases/tag/short-traceability-v1.0.0) uses [commit 9ec9d37c37e8](https://github.com/troytsv/project-lemma/tree/9ec9d37c37e8f96ce4514d0026214ea9d9c4b8e0/problems/045-short-traceability). The [clean build and proof audit](https://github.com/troytsv/project-lemma/actions/runs/52970655310/attempts/1) checked the source ZIP. The [statement inventory](https://github.com/troytsv/project-lemma/actions/runs/52970655190/attempts/1) passed on the same commit. The PDF and source archive matched the files downloaded from the release.
+
 The local check rebuilt all 17 modules from source in Lean 4.36.0. The kernel replay started from the 35 results on the statement sheet. A separate audit checked the axioms of all 474 declarations in the proof modules. Only the standard Lean axioms of propositional extensionality, choice and quotient soundness were allowed.
 
 The [proof driver](formal/replay.py) checked the 35 specified theorem types, rejected 35 changes to those types and verified that 13 direct assignments failed at the intended places. The [source manifest](MANIFEST.sha256) identifies the inputs. The [verification page](https://troytsv.github.io/project-lemma/verification/#paper-045) records the hosted checks for the published edition.

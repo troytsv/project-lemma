@@ -354,6 +354,7 @@ def abstract_text(tex):
         r"\alpha": "α", r"\pi": "π",
         r"\bmod": " mod ", r"\mid": " divides ", r"\times": "×",
         r"\ge": " ≥ ", r"\le": " ≤ ", r"\lfloor": "⌊", r"\rfloor": "⌋",
+        r"\max": "max",
         r"\sqrt": "√", r"\{": "{", r"\}": "}", r"\(": "", r"\)": "",
         "$": "", "~": " ",
     }

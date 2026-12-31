@@ -40,6 +40,13 @@ class LandingPagesTest(unittest.TestCase):
             with self.subTest(command=command), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
                 papers.abstract_text(sample.replace(command, command + "x"))
 
+    def test_traceability_maximum(self):
+        sample = (r"\begin{abstract}For \(q\ge 2\), take "
+                  r"\(\max\{q,q-1+\lfloor(q-1)/t\rfloor\}\).\end{abstract}")
+        self.assertEqual(papers.abstract_text(sample), ["For q ≥ 2, take max{q,q-1+⌊(q-1)/t⌋}."])
+        with self.assertRaisesRegex(ValueError, "Unsupported TeX"):
+            papers.abstract_text(sample.replace(r"\max", r"\maxima"))
+
     def test_dataset_rights_in_rendered_json(self):
         def parse(item):
             data = json.dumps({"@graph": [{"subjectOf": [item]}]})
