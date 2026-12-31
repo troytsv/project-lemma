@@ -1,0 +1,184 @@
+{
+  "imports": [
+    "TracePaper",
+    "TraceRows",
+    "TraceFan"
+  ],
+  "claims": [
+    {
+      "id": "first-shape",
+      "theorem": "ShortTrace.firstShape",
+      "type": "∀ (t q : Nat), 2 ≤ t → 0 < q → ∀ C : ShortTrace.Code (t + 1) q,\nC.Nodup → ShortTrace.Repeated C →\n(ShortTrace.Traces C t ↔ ShortTrace.Single C)"
+    },
+    {
+      "id": "first-suff",
+      "theorem": "ShortTrace.firstSuff",
+      "type": "∀ (t q : Nat), 2 ≤ t → 0 < q → ∀ C : ShortTrace.Code (t + 1) q,\nC.Nodup → ShortTrace.Single C → ShortTrace.Traces C t"
+    },
+    {
+      "id": "first-marks",
+      "theorem": "ShortTrace.firstMarks",
+      "type": "∀ (t q : Nat), 2 ≤ t → 0 < q → ∀ C : ShortTrace.Code (t + 1) q,\nC.Nodup → ShortTrace.Repeated C → ShortTrace.Traces C t → ShortTrace.Single C"
+    },
+    {
+      "id": "second-shape",
+      "theorem": "ShortTrace.secondShape",
+      "type": "∀ (t q : Nat), 3 ≤ t → 0 < q → ∀ C : ShortTrace.Code (t + 2) q,\nC.Nodup → ShortTrace.Repeated C →\n(ShortTrace.Traces C t ↔ (ShortTrace.Single C ∨ ∃ i, ShortTrace.ConstantAt C i ∧ ShortTrace.SingleOff C i))"
+    },
+    {
+      "id": "second-suff",
+      "theorem": "ShortTrace.secondSuff",
+      "type": "∀ (t q : Nat), 3 ≤ t → 0 < q → ∀ C : ShortTrace.Code (t + 2) q,\nC.Nodup → (ShortTrace.Single C ∨ ∃ i, ShortTrace.ConstantAt C i ∧ ShortTrace.SingleOff C i) → ShortTrace.Traces C t"
+    },
+    {
+      "id": "second-marks",
+      "theorem": "ShortTrace.secondMarks",
+      "type": "∀ (t q : Nat), 3 ≤ t → 0 < q → ∀ C : ShortTrace.Code (t + 2) q,\nC.Nodup → ShortTrace.Repeated C → ShortTrace.Traces C t → ShortTrace.TwoMarks C"
+    },
+    {
+      "id": "repetition",
+      "theorem": "ShortTrace.Counts.repeated_of_long",
+      "type": "∀ {n q : Nat} {C : ShortTrace.Code n q}, C.Nodup → q < C.length → ShortTrace.Repeated C"
+    },
+    {
+      "id": "private-hits",
+      "theorem": "ShortTrace.Paper.private_hits",
+      "type": "∀ (t q : Nat) (C : ShortTrace.Code (t+2) q) (x : ShortTrace.Word (t+2) q)\n(S : List (Fin (t+2))) (P : ShortTrace.Code (t+2) q) (g : ShortTrace.Word (t+2) q),\nC.Nodup → ShortTrace.Repeated C → ShortTrace.TwoMarks C → x ∈ C →\nS.Nodup → P.length + 2 ≤ S.length → (∀ y ∈ P, y ∈ C ∧ y ≠ x) →\n(∀ i ∈ S, ∃ y ∈ P, y i = g i) →\n(∀ y ∈ P, (∃ i ∈ S, y i = g i ∧ ¬ ShortTrace.Mark C y i) →\nShortTrace.TwoSlots (fun i => i ∈ S ∧ y i = g i) ∧ (∀ i, ShortTrace.Mark C y i → i ∈ S)) →\n(∃ a b, a ≠ b ∧ a ∈ S ∧ b ∈ S ∧ x a = g a ∧ x b = g b) →\nShortTrace.Defeat C t x"
+    },
+    {
+      "id": "double",
+      "theorem": "ShortTrace.Paper.double",
+      "type": "∀ (t q : Nat), 3 ≤ t → 0 < q → ∀ C : ShortTrace.Code (t+2) q,\nC.Nodup → ShortTrace.Repeated C → ShortTrace.Traces C t →\n∀ x ∈ C, ∀ a b : Fin (t+2), a ≠ b → ShortTrace.Mark C x a → ShortTrace.Mark C x b →\n(∃ y ∈ C, y ≠ x ∧ y a = x a ∧ y b = x b) ∧\n(∀ y ∈ C, ∀ i j, i ≠ a ∧ i ≠ b → j ≠ a ∧ j ≠ b →\nShortTrace.Mark C y i → ShortTrace.Mark C y j → i = j) ∧\n(∀ y ∈ C, y a = x a ∨ y b = x b) ∧\n(ShortTrace.ConstantAt C a ∨ ShortTrace.ConstantAt C b)"
+    },
+    {
+      "id": "retained",
+      "theorem": "ShortTrace.Counts.count",
+      "type": "∀ {n q d : Nat} {C : ShortTrace.Code n q}, C.Nodup → 0 < d →\n∀ J : List (Fin n), J.Nodup → J.length = d + 1 →\n(∀ x ∈ C, ∀ i ∈ J, ∀ j ∈ J, ShortTrace.Mark C x i → ShortTrace.Mark C x j → i = j) →\nC.length ≤ max q ((q-1) + (q-1) / d)"
+    },
+    {
+      "id": "grouped",
+      "theorem": "ShortTrace.Counts.attain",
+      "type": "∀ d q : Nat, 0 < d → 0 < q →\n∃ B : ShortTrace.Code (d+1) q, B.Nodup ∧ ShortTrace.Single B ∧\n(2 ≤ q → ShortTrace.NoConstant B) ∧ B.length = max q ((q-1) + (q-1) / d)"
+    },
+    {
+      "id": "first-maximum",
+      "theorem": "ShortTrace.firstMaximum",
+      "type": "∀ t q : Nat, 2 ≤ t → 0 < q →\nShortTrace.Optimum (t+1) q t (fun _ => True) (max q ((q-1) + (q-1) / t))"
+    },
+    {
+      "id": "second-maximum",
+      "theorem": "ShortTrace.secondMaximum",
+      "type": "∀ t q : Nat, 3 ≤ t → 0 < q →\nShortTrace.Optimum (t+2) q t (fun _ => True) (max q ((q-1) + (q-1) / t))"
+    },
+    {
+      "id": "no-constant-maximum",
+      "theorem": "ShortTrace.noConstantMaximum",
+      "type": "∀ t q : Nat, 3 ≤ t → 2 ≤ q →\nShortTrace.Optimum (t+2) q t ShortTrace.NoConstant (max q ((q-1) + (q-1) / (t+1)))"
+    },
+    {
+      "id": "force-division",
+      "theorem": "ShortTrace.Sharp.criterion",
+      "type": "∀ {t q : Nat}, 3 ≤ t → 2 ≤ q →\n(ShortTrace.Cutoff.Forced t q ↔ 2 ≤ (q-1)/t ∧ (q-1)%t < (q-1)/t)"
+    },
+    {
+      "id": "force-parts",
+      "theorem": "ShortTrace.Paper.remainder",
+      "type": "∀ t q k s : Nat, 3 ≤ t → 2 ≤ q → q-1 = t*k+s → s < t →\n(ShortTrace.Cutoff.Forced t q ↔ 2 ≤ k ∧ s < k)"
+    },
+    {
+      "id": "unary",
+      "theorem": "ShortTrace.Cutoff.unary",
+      "type": "∀ t : Nat, ShortTrace.Cutoff.Forced t 1"
+    },
+    {
+      "id": "penultimate",
+      "theorem": "ShortTrace.Sharp.beforeLast",
+      "type": "∀ {t : Nat}, 3 ≤ t → ShortTrace.Cutoff.Forced t (t^2 - 1)"
+    },
+    {
+      "id": "last-exception",
+      "theorem": "ShortTrace.Sharp.lastException",
+      "type": "∀ {t : Nat}, 3 ≤ t → ∃ C : ShortTrace.Code (t+2) (t^2),\nShortTrace.Cutoff.Largest t C ∧ ShortTrace.NoConstant C ∧ C.length = t^2 + t - 2"
+    },
+    {
+      "id": "cutoff",
+      "theorem": "ShortTrace.Sharp.eventual",
+      "type": "∀ {t : Nat}, 3 ≤ t → ∀ B : Nat,\n((∀ q : Nat, B ≤ q → ShortTrace.Cutoff.Forced t q) ↔ t^2 + 1 ≤ B)"
+    },
+    {
+      "id": "error-bound",
+      "theorem": "ShortTrace.Paper.error_bound",
+      "type": "∀ t q : Nat, 0 < t → 0 < q →\nt * ShortTrace.bound t q ≤ (t+1)*q ∧ (t+1)*q ≤ t * ShortTrace.bound t q + 2*t"
+    },
+    {
+      "id": "limit",
+      "theorem": "ShortTrace.Paper.rate",
+      "type": "∀ t r q : Nat, 0 < t → 2*r < q →\nt * ShortTrace.bound t q ≤ (t+1)*q ∧ r*((t+1)*q) < r*(t*ShortTrace.bound t q) + t*q"
+    },
+    {
+      "id": "table",
+      "theorem": "ShortTrace.Boundary.at_five",
+      "type": "(ShortTrace.Boundary.family 2).Nodup ∧ ShortTrace.Defeat (ShortTrace.Boundary.family 2) 3 ShortTrace.Boundary.x"
+    },
+    {
+      "id": "table-change",
+      "theorem": "ShortTrace.Boundary.compare",
+      "type": "ShortTrace.Desc (ShortTrace.Boundary.parents 2) (ShortTrace.Boundary.child 2) ∧ ShortTrace.agree ShortTrace.Boundary.x (ShortTrace.Boundary.child 2) = 2 ∧\n(∀ y ∈ ShortTrace.Boundary.parents 2, ShortTrace.agree y (ShortTrace.Boundary.child 2) = 2) ∧\n(ShortTrace.Boundary.family 1).Nodup ∧ ShortTrace.Mark (ShortTrace.Boundary.family 1) (ShortTrace.Boundary.w 1) 2 ∧\nShortTrace.Desc (ShortTrace.Boundary.parents 1) (ShortTrace.Boundary.child 1) ∧ ShortTrace.agree ShortTrace.Boundary.x (ShortTrace.Boundary.child 1) = 2 ∧\nShortTrace.agree ShortTrace.Boundary.u (ShortTrace.Boundary.child 1) = 3 ∧ ShortTrace.agree ShortTrace.Boundary.v (ShortTrace.Boundary.child 1) = 3 ∧ ShortTrace.agree (ShortTrace.Boundary.w 1) (ShortTrace.Boundary.child 1) = 2"
+    },
+    {
+      "id": "weak-tie",
+      "theorem": "ShortTrace.ShapeCases.tie",
+      "type": "ShortTrace.ShapeCases.Weak (ShortTrace.ShapeCases.book 1) ∧ ShortTrace.Desc (ShortTrace.ShapeCases.team 1) ShortTrace.ShapeCases.z ∧ ShortTrace.agree ShortTrace.ShapeCases.x ShortTrace.ShapeCases.z = 2 ∧\n(∀ y ∈ ShortTrace.ShapeCases.team 1, ShortTrace.agree y ShortTrace.ShapeCases.z = 2) ∧ ¬ ShortTrace.Traces (ShortTrace.ShapeCases.book 1) 3"
+    },
+    {
+      "id": "baseline",
+      "theorem": "ShortTrace.Letters.baseline",
+      "type": "(ShortTrace.Letters.book 9).Nodup ∧ (ShortTrace.Letters.book 9).length = 12 ∧ ShortTrace.Repeated (ShortTrace.Letters.book 9) ∧\nShortTrace.ConstantAt (ShortTrace.Letters.book 9) 0 ∧ ShortTrace.Traces (ShortTrace.Letters.book 9) 3 ∧ ShortTrace.Desc (ShortTrace.Letters.party 9) ShortTrace.Letters.child ∧\nShortTrace.agree ShortTrace.Letters.x ShortTrace.Letters.child = 2 ∧ ShortTrace.agree (ShortTrace.Letters.head 9) ShortTrace.Letters.child = 3"
+    },
+    {
+      "id": "changed",
+      "theorem": "ShortTrace.Letters.changed",
+      "type": "(ShortTrace.Letters.book 0).Nodup ∧ ShortTrace.Repeated (ShortTrace.Letters.book 0) ∧ ShortTrace.NoConstant (ShortTrace.Letters.book 0) ∧\nShortTrace.TwoMarks (ShortTrace.Letters.book 0) ∧ ShortTrace.Desc (ShortTrace.Letters.party 0) ShortTrace.Letters.child ∧ ShortTrace.agree ShortTrace.Letters.x ShortTrace.Letters.child = 2 ∧\n(∀ y ∈ ShortTrace.Letters.party 0, ShortTrace.agree y ShortTrace.Letters.child = 2) ∧ ¬ ShortTrace.Traces (ShortTrace.Letters.book 0) 3"
+    },
+    {
+      "id": "fan",
+      "theorem": "ShortTrace.Letters.injective_success",
+      "type": "ShortTrace.Letters.fan.Nodup ∧ (∀ y ∈ ShortTrace.Letters.fan, ¬ ShortTrace.Mark ShortTrace.Letters.fan y 4) ∧\n¬ (ShortTrace.Single ShortTrace.Letters.fan ∨ ∃ i, ShortTrace.ConstantAt ShortTrace.Letters.fan i ∧ ShortTrace.SingleOff ShortTrace.Letters.fan i) ∧ ShortTrace.Traces ShortTrace.Letters.fan 3"
+    },
+    {
+      "id": "mixed",
+      "theorem": "ShortTrace.Letters.injective_failure",
+      "type": "ShortTrace.Letters.mixed.Nodup ∧ (∀ y ∈ ShortTrace.Letters.mixed, ¬ ShortTrace.Mark ShortTrace.Letters.mixed y 4) ∧\nShortTrace.Desc ShortTrace.Letters.team ShortTrace.Letters.w ∧ ShortTrace.agree ShortTrace.Letters.a ShortTrace.Letters.w = 4 ∧ ShortTrace.agree ShortTrace.Letters.b ShortTrace.Letters.w = 3 ∧ ShortTrace.agree ShortTrace.Letters.c ShortTrace.Letters.w = 2 ∧ ¬ ShortTrace.Traces ShortTrace.Letters.mixed 3"
+    },
+    {
+      "id": "nine",
+      "theorem": "ShortTrace.Rows.at_nine",
+      "type": "ShortTrace.Cutoff.Largest 3 ShortTrace.Rows.nine ∧ ShortTrace.NoConstant ShortTrace.Rows.nine ∧ ShortTrace.Rows.nine.length = 10"
+    },
+    {
+      "id": "ten",
+      "theorem": "ShortTrace.Rows.at_ten",
+      "type": "ShortTrace.Rows.ten.Nodup ∧ ShortTrace.NoConstant ShortTrace.Rows.ten ∧ ShortTrace.Traces ShortTrace.Rows.ten 3 ∧ ShortTrace.Rows.ten.length = 11 ∧\n(∀ B : ShortTrace.Code 5 10, B.Nodup → ShortTrace.Traces B 3 → ShortTrace.NoConstant B → B.length ≤ ShortTrace.Rows.ten.length) ∧\nShortTrace.Cutoff.Largest 3 (ShortTrace.Letters.book 9) ∧ (ShortTrace.Letters.book 9).length = 12"
+    },
+    {
+      "id": "ternary-agreement",
+      "theorem": "ShortTrace.Ternary.agreement",
+      "type": "∀ x ∈ ShortTrace.Ternary.plane, ∀ y ∈ ShortTrace.Ternary.plane, x ≠ y → ShortTrace.agree x y = 1"
+    },
+    {
+      "id": "ternary",
+      "theorem": "ShortTrace.Ternary.example_at_two",
+      "type": "ShortTrace.Ternary.plane.Nodup ∧ ShortTrace.Ternary.plane.length = 9 ∧ ShortTrace.Traces ShortTrace.Ternary.plane 2 ∧ ShortTrace.Repeated ShortTrace.Ternary.plane ∧\nShortTrace.NoConstant ShortTrace.Ternary.plane ∧ (∀ x ∈ ShortTrace.Ternary.plane, ∀ i, ShortTrace.Mark ShortTrace.Ternary.plane x i) ∧ ¬ ShortTrace.Single ShortTrace.Ternary.plane ∧ ShortTrace.bound 2 3 = 3"
+    },
+    {
+      "id": "ternary-three",
+      "theorem": "ShortTrace.Ternary.fails_three",
+      "type": "¬ ShortTrace.Traces ShortTrace.Ternary.plane 3"
+    },
+    {
+      "id": "fan-all",
+      "theorem": "ShortTrace.Fan.all_sizes",
+      "type": "∀ q t : Nat, 2 ≤ q → ∀ a : Fin q,\n(ShortTrace.Fan.code a).Nodup ∧ (ShortTrace.Fan.code a).length = q ∧\n(∀ x ∈ ShortTrace.Fan.code a, ∀ i, ShortTrace.Mark (ShortTrace.Fan.code a) x i ↔ i ≠ 4) ∧\nShortTrace.Traces (ShortTrace.Fan.code a) t"
+    }
+  ]
+}

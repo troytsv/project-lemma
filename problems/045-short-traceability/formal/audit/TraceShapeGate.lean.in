@@ -1,0 +1,53 @@
+import TraceShapeCases
+
+/- A separate client. Spell out the two sides on lists of functions.
+   The backward comparisons omit the column repetition premise. -/
+namespace ShapeReadback
+set_option autoImplicit false
+
+variable {n q : Nat}
+
+private def traces (B : List (Fin n → Fin q)) (s : Nat) : Prop :=
+  ∀ L : List (Fin n → Fin q), L.Nodup → L ≠ [] → L.length ≤ s →
+    (∀ ⦃v⦄, v ∈ L → v ∈ B) →
+    ∀ d : Fin n → Fin q, (∀ i, ∃ v ∈ L, v i = d i) →
+    ∀ u ∈ B, u ∉ L → ∃ v ∈ L,
+      ((List.finRange n).filter fun i => decide (u i = d i)).length <
+      ((List.finRange n).filter fun i => decide (v i = d i)).length
+
+private def share (B : List (Fin n → Fin q)) (u : Fin n → Fin q) (i : Fin n) : Prop :=
+  ∃ v ∈ B, v ≠ u ∧ v i = u i
+
+private def one (B : List (Fin n → Fin q)) : Prop :=
+  ∀ u ∈ B, ∀ i j, share B u i → share B u j → i = j
+
+private def second (B : List (Fin n → Fin q)) : Prop :=
+  one B ∨ ∃ a : Fin n, (∀ u ∈ B, ∀ v ∈ B, u a = v a) ∧
+    (∀ u ∈ B, ∀ i j, i ≠ a → j ≠ a → share B u i → share B u j → i = j)
+
+example : ∀ (s q : Nat), 2 ≤ s → 0 < q → ∀ B : List (Fin (s+1) → Fin q),
+    B.Nodup → (∀ i, ∃ u ∈ B, share B u i) → (traces B s ↔ one B) :=
+  @ShortTrace.firstShape
+
+example : ∀ (s q : Nat), 3 ≤ s → 0 < q → ∀ B : List (Fin (s+2) → Fin q),
+    B.Nodup → (∀ i, ∃ u ∈ B, share B u i) → (traces B s ↔ second B) :=
+  @ShortTrace.secondShape
+
+example : ∀ (s q : Nat), 2 ≤ s → 0 < q → ∀ B : List (Fin (s+1) → Fin q),
+    B.Nodup → one B → traces B s :=
+  @ShortTrace.firstSuff
+
+example : ∀ (s q : Nat), 3 ≤ s → 0 < q → ∀ B : List (Fin (s+2) → Fin q),
+    B.Nodup → second B → traces B s :=
+  @ShortTrace.secondSuff
+
+#print axioms ShortTrace.firstSuff
+#print axioms ShortTrace.secondSuff
+#print axioms ShortTrace.firstShape
+#print axioms ShortTrace.secondShape
+#print axioms ShortTrace.ShapeCases.positive
+#print axioms ShortTrace.ShapeCases.changed_cells
+#print axioms ShortTrace.ShapeCases.tie
+#print axioms ShortTrace.ShapeCases.by_shape
+#print axioms ShortTrace.ShapeCases.short
+end ShapeReadback

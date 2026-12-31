@@ -1,0 +1,88 @@
+import TraceFinal
+
+/- Independent client at the original, ordered words. No mark, shape,
+   repetition, division hypothesis or construction is supplied as input. -/
+namespace Verdict
+set_option autoImplicit false
+
+variable {n q : Nat}
+
+private def score (u d : Fin n → Fin q) :=
+  ((List.finRange n).filter fun i => decide (u i = d i)).length
+
+private def strict (B : List (Fin n → Fin q)) (s : Nat) : Prop :=
+  ∀ L : List (Fin n → Fin q), L.Nodup → L ≠ [] → L.length ≤ s →
+    (∀ ⦃v⦄, v ∈ L → v ∈ B) →
+    ∀ d : Fin n → Fin q, (∀ i, ∃ v ∈ L, v i = d i) →
+    ∀ u ∈ B, u ∉ L → ∃ v ∈ L, score u d < score v d
+
+private def flat (B : List (Fin n → Fin q)) (i : Fin n) : Prop :=
+  ∀ u ∈ B, ∀ v ∈ B, u i = v i
+
+private def exactSize (n q s : Nat) (allowed : List (Fin n → Fin q) → Prop)
+    (r : Nat) : Prop :=
+  (∀ B : List (Fin n → Fin q), B.Nodup → strict B s → allowed B → B.length ≤ r) ∧
+  (∃ B : List (Fin n → Fin q), B.Nodup ∧ strict B s ∧ allowed B ∧ B.length = r)
+
+private def best (s : Nat) (B : List (Fin n → Fin q)) : Prop :=
+  B.Nodup ∧ strict B s ∧
+    ∀ A : List (Fin n → Fin q), A.Nodup → strict A s → A.length ≤ B.length
+
+private def needed (s q : Nat) : Prop :=
+  ∀ B : List (Fin (s+2) → Fin q), best s B → ∃ i, flat B i
+
+example : ∀ s q : Nat, 2 ≤ s → 0 < q →
+    exactSize (s+1) q s (fun _ => True) (max q ((q-1) + (q-1)/s)) :=
+  @ShortTrace.firstMaximum
+
+example : ∀ s q : Nat, 3 ≤ s → 0 < q →
+    exactSize (s+2) q s (fun _ => True) (max q ((q-1) + (q-1)/s)) :=
+  @ShortTrace.secondMaximum
+
+example : ∀ s q : Nat, 3 ≤ s → 2 ≤ q →
+    exactSize (s+2) q s (fun B => ∀ i, ¬ flat B i) (max q ((q-1) + (q-1)/(s+1))) :=
+  @ShortTrace.noConstantMaximum
+
+example : ∀ {s q : Nat}, 3 ≤ s → 2 ≤ q →
+    (needed s q ↔ 2 ≤ (q-1)/s ∧ (q-1)%s < (q-1)/s) :=
+  @ShortTrace.Sharp.criterion
+
+example : ∀ {s : Nat}, 3 ≤ s →
+    ∃ B : List (Fin (s+2) → Fin (s^2)),
+      best s B ∧ (∀ i, ¬ flat B i) ∧ B.length = s^2 + s - 2 :=
+  @ShortTrace.Sharp.lastException
+
+example : ∀ {s : Nat}, 3 ≤ s → needed s (s^2-1) :=
+  @ShortTrace.Sharp.beforeLast
+
+example : ∀ {s : Nat}, 3 ≤ s → ∀ b : Nat,
+    ((∀ q, b ≤ q → needed s q) ↔ s^2+1 ≤ b) :=
+  @ShortTrace.Sharp.eventual
+
+example : ∀ s : Nat, needed s 1 := @ShortTrace.Cutoff.unary
+
+/- Compare the six pairs of actual construction sizes with the exact answers.
+   Include both sides of the isolated last failure of forcing. -/
+example : [5,6,7,8,9,10].map (fun q =>
+    (ShortTrace.bound 3 q, ShortTrace.bound 4 q)) =
+    [(5,5),(6,6),(8,7),(9,8),(10,10),(12,11)] := by decide +kernel
+
+theorem jump : needed 3 8 ∧ ¬ needed 3 9 ∧ needed 3 10 := by
+  refine ⟨ShortTrace.Sharp.beforeLast (t := 3) (by decide),?_,?_⟩
+  · intro h
+    obtain ⟨B,opt,nc,_⟩ := ShortTrace.Sharp.lastException (t := 3) (by decide)
+    obtain ⟨i,hi⟩ := h B opt
+    exact nc i hi
+  · exact (ShortTrace.Sharp.criterion (t := 3) (q := 10) (by decide) (by decide)).mpr
+      (by decide)
+
+#print axioms ShortTrace.firstMaximum
+#print axioms ShortTrace.secondMaximum
+#print axioms ShortTrace.noConstantMaximum
+#print axioms ShortTrace.Sharp.criterion
+#print axioms ShortTrace.Sharp.lastException
+#print axioms ShortTrace.Sharp.beforeLast
+#print axioms ShortTrace.Sharp.eventual
+#print axioms ShortTrace.Cutoff.unary
+#print axioms jump
+end Verdict

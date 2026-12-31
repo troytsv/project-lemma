@@ -1,0 +1,55 @@
+import TraceBoundary
+
+/- Independent consumer of the local counterexample. No growth or shape
+   theorem is assumed. Every hit below refers to a physical word. -/
+set_option autoImplicit false
+namespace ShortTrace.Check
+
+example {t q : Nat} (code : List (Fin (t+2) → Fin q)) (x u v w : Fin (t+2) → Fin q)
+    (a b c : Fin (t+2)) (ht : 3 ≤ t) (nd : code.Nodup)
+    (ab : a ≠ b) (ca : c ≠ a) (cb : c ≠ b)
+    (rep : ∀ i, ∃ y ∈ code, ∃ z ∈ code, z ≠ y ∧ z i = y i)
+    (few : ∀ y ∈ code, ∃ j k, ∀ i, (∃ z ∈ code, z ≠ y ∧ z i = y i) → i = j ∨ i = k)
+    (hx : x ∈ code) (nx : ∀ y ∈ code, y ≠ x → y a = x a → y b ≠ x b)
+    (hu : u ∈ code) (ux : u ≠ x) (ua : u a = x a)
+    (uc : ∃ z ∈ code, z ≠ u ∧ z c = u c)
+    (hv : v ∈ code) (vx : v ≠ x) (vb : v b = x b)
+    (vc : ∃ z ∈ code, z ≠ v ∧ z c = v c)
+    (hw : w ∈ code) (wx : w ≠ x) (wc : ¬ ∃ z ∈ code, z ≠ w ∧ z c = w c) :
+    (¬ Traces code t) ∧
+    ∃ (Y : List (Fin (t+2) → Fin q)) (z : Fin (t+2) → Fin q),
+        Y.Nodup ∧ Y ≠ [] ∧ Y.length ≤ t ∧ (∀ y ∈ Y, y ∈ code) ∧ x ∉ Y ∧
+        (∀ i, ∃ y ∈ Y, y i = z i) ∧ ∀ y ∈ Y,
+        ((List.finRange (t+2)).filter (fun i => decide (y i = z i))).length ≤
+        ((List.finRange (t+2)).filter (fun i => decide (x i = z i))).length := by
+  have fail := common_exterior (a := a) (b := b) (c := c) rfl ht nd rep few hx
+    (by simp [ab,ca,cb]) nx hu ux ua uc hv vx vb vc hw wx wc
+  obtain ⟨Y,z,d,ne,n,sub,out,desc,weak⟩ := fail.2
+  exact ⟨fail.not_traces,Y,z,d,ne,n,fun _ h => sub h,out,desc,weak⟩
+
+open ShortTrace.Boundary
+
+example : ¬ Traces (family 2) 3 := at_five.2.not_traces
+
+example : (parents 2).length = 3 ∧ ¬ (parents 2).length ≤ 2 ∧
+    (∀ y ∈ parents 2, agree x (child 2) = agree y (child 2)) ∧
+    (¬ ∃ y ∈ parents 2, agree x (child 2) < agree y (child 2)) ∧
+    (∃ y ∈ parents 2, agree x (child 2) ≤ agree y (child 2)) ∧
+    Mark (family 1) (w 1) 2 ∧ Desc (parents 1) (child 1) ∧
+    (∃ y ∈ parents 1, agree x (child 1) < agree y (child 1)) := by
+  obtain ⟨_,ex,ties,_,marked,made,ex1,eu1,_,_⟩ := Boundary.compare
+  have eq (y) (hy : y ∈ parents 2) := ex.trans (ties y hy).symm
+  have m (d) : u ∈ parents d := List.mem_cons_self
+  refine ⟨rfl,by decide,eq,?_,⟨u,m 2,Nat.le_of_eq (eq u (m 2))⟩,marked,made,⟨u,m 1,?_⟩⟩
+  · rintro ⟨y,h,better⟩
+    exact Nat.lt_irrefl _ ((eq y h).symm ▸ better : agree x (child 2) < agree x (child 2))
+  · rw [ex1,eu1]
+    decide
+
+#print axioms ShortTrace.prescribe
+#print axioms ShortTrace.two_exterior
+#print axioms ShortTrace.common_exterior
+#print axioms ShortTrace.Defeat.not_traces
+#print axioms ShortTrace.Boundary.at_five
+#print axioms ShortTrace.Boundary.compare
+end ShortTrace.Check

@@ -1,0 +1,7 @@
+# Contributions, sources and licenses
+
+Troy Valiyaparampil directed the research and set the verification standards. Ava, an AI assistant, and her team supplied the original short-length work, including a proof of the exact size at length $t+1$ and an argument for the leading term at $t+2$. OpenAI Codex developed the finite proof at the second length, simplified the argument on five positions, derived the maximum without constant columns and the exact alphabet test, wrote and checked the Lean components, and drafted the manuscript and companion material. Gemini Neon reviewed the manuscript and suggested clarifications to the definition of a constant column, the proof on five positions and the comparison with earlier work. The [verification record](PUBLICATION.md) describes the scope of the checks. [How Project Lemma uses AI](../../AI_DISCLOSURE.md)
+
+The [source comparison](PRIORITY.md) distinguishes the construction of Blackburn, Etzion and Ng and its extension by Owen and Ng, the strength-two results of Chen and Chen, and the earlier identifiable-parent arguments. The proof uses the traceability definition in Hong-Bin Chen's account. The code examples in the paper and reader files are given explicitly or by a rule for filling each column.
+
+The manuscript and original documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original program and Lean sources use the [MIT License](../../LICENSE). Third-party works retain their own terms.

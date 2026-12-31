@@ -1,0 +1,73 @@
+import TraceFinal
+
+/- Expected to fail. Each use below changes one independent contract.
+   A type mismatch checks the stated type, not mathematical falsity. -/
+namespace Adverse
+set_option autoImplicit false
+open ShortTrace
+open ShortTrace.Cutoff
+
+private def relaxed {n q : Nat} (B : Code n q) (s : Nat) : Prop :=
+  ∀ L : Code n q, L.Nodup → L ≠ [] → L.length ≤ s → L ⊆ B →
+    ∀ d : Word n q, Desc L d → ∀ u ∈ B, u ∉ L → ∃ v ∈ L, agree u d ≤ agree v d
+
+-- Drop the column hypothesis in each converse.
+example : ∀ t q : Nat, 2 ≤ t → 0 < q → ∀ C : Code (t+1) q,
+    C.Nodup → (Traces C t ↔ Single C) :=
+  @ShortTrace.firstShape
+
+example : ∀ t q : Nat, 3 ≤ t → 0 < q → ∀ C : Code (t+2) q,
+    C.Nodup → (Traces C t ↔ Single C ∨ ∃ i, ConstantAt C i ∧ SingleOff C i) :=
+  @ShortTrace.secondShape
+
+-- Let the outsider tie.
+example : ∀ t q : Nat, 3 ≤ t → 0 < q → ∀ C : Code (t+2) q,
+    C.Nodup → Repeated C → (relaxed C t ↔ Single C ∨ ∃ i, ConstantAt C i ∧ SingleOff C i) :=
+  @ShortTrace.secondShape
+
+-- Insert unnecessary repetition hypotheses in the constructions.
+example : ∀ t q : Nat, 2 ≤ t → 0 < q → ∀ C : Code (t+1) q,
+    C.Nodup → Repeated C → Single C → Traces C t :=
+  @ShortTrace.firstSuff
+
+example : ∀ t q : Nat, 3 ≤ t → 0 < q → ∀ C : Code (t+2) q,
+    C.Nodup → Repeated C → (Single C ∨ ∃ i, ConstantAt C i ∧ SingleOff C i) → Traces C t :=
+  @ShortTrace.secondSuff
+
+-- Lose the small-alphabet floor.
+example : ∀ t q : Nat, 2 ≤ t → 0 < q →
+    Optimum (t+1) q t (fun _ => True) ((q-1)+(q-1)/t) :=
+  @ShortTrace.firstMaximum
+
+-- Include t=2 at the longer length.
+example : ∀ t q : Nat, 2 ≤ t → 0 < q →
+    Optimum (t+2) q t (fun _ => True) (bound t q) :=
+  @ShortTrace.secondMaximum
+
+-- Exchange the two denominators.
+example : ∀ t q : Nat, 3 ≤ t → 0 < q →
+    Optimum (t+2) q t (fun _ => True) (bound (t+1) q) :=
+  @ShortTrace.secondMaximum
+
+example : ∀ t q : Nat, 3 ≤ t → 2 ≤ q →
+    Optimum (t+2) q t NoConstant (bound t q) :=
+  @ShortTrace.noConstantMaximum
+
+-- Use a closed comparison at the boundary, or lower the eventual threshold.
+example : ∀ {s q : Nat}, 3 ≤ s → 2 ≤ q →
+    (Forced s q ↔ 2 ≤ (q-1)/s ∧ (q-1)%s ≤ (q-1)/s) :=
+  @ShortTrace.Sharp.criterion
+
+example : ∀ {s : Nat}, 3 ≤ s → ∀ b : Nat,
+    ((∀ q, b ≤ q → Forced s q) ↔ s^2 ≤ b) :=
+  @ShortTrace.Sharp.eventual
+
+-- Shift the two adjacent assertions.
+example : ∀ {s : Nat}, 3 ≤ s → Forced s (s^2) :=
+  @ShortTrace.Sharp.beforeLast
+
+example : ∀ {s : Nat}, 3 ≤ s → ∃ B : Code (s+2) (s^2),
+    Largest s B ∧ NoConstant B ∧ B.length = s^2+s-1 :=
+  @ShortTrace.Sharp.lastException
+
+end Adverse

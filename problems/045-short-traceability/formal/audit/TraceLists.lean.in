@@ -1,0 +1,54 @@
+import TracePaper
+import TraceRows
+import TraceFan
+
+/- Read each finite word by its physical positions. No formula for any
+   of these arrays is taken from the proof construction. -/
+namespace WordLists
+open ShortTrace
+set_option autoImplicit false
+
+variable {n q : Nat}
+private def digits (f : Fin n → Fin q) :=
+  (List.finRange n).map fun i => (f i).val
+private def rows (C : List (Fin n → Fin q)) := C.map digits
+private def masks (C : List (Fin n → Fin q)) := C.map fun x =>
+  ((List.finRange n).filter fun i =>
+    decide (2 ≤ (C.filter fun y => decide (y i = x i)).length)).map fun i => i.val
+
+example : rows (Boundary.family 2) =
+    [[0,0,0,0,0], [0,1,1,1,1], [1,0,1,2,2], [0,2,2,3,3], [3,3,3,4,4], [4,4,4,4,4]] := by decide +kernel
+
+example : masks (Boundary.family 2) =
+    [[0,1], [0,2], [1,2], [0], [3,4], [3,4]] := by decide +kernel
+
+example : rows (Boundary.parents 2) = [[0,1,1,1,1], [1,0,1,2,2], [0,2,2,3,3]] ∧
+    digits (Boundary.child 2) = [0,0,2,1,2] := by decide +kernel
+
+private def pairs : List (List Nat) :=
+  [[0,1,1,1,1], [0,2,2,2,2], [1,0,3,3,3], [2,0,4,4,4], [3,3,0,5,5],
+   [4,4,0,6,6], [5,5,5,0,7], [6,6,6,0,8], [7,7,7,7,0], [8,8,8,8,0]]
+
+example : rows Rows.nine = pairs ∧ rows Rows.ten = pairs ++ [[9,9,9,9,9]] := by
+  decide +kernel
+
+private def rest : List (List Nat) :=
+  [[9,0,2,2,2], [9,0,3,3,3], [9,1,0,4,4], [9,2,0,5,5],
+   [9,3,0,6,6], [9,4,4,0,7], [9,5,5,0,8], [9,6,6,0,9],
+   [9,7,7,7,0], [9,8,8,8,0], [9,9,9,9,0]]
+
+example : rows (Letters.book 9) = [9,0,1,1,1] :: rest ∧
+    rows (Letters.book 0) = [0,0,1,1,1] :: rest ∧
+    rows (Letters.party 0) = [[0,0,1,1,1],[9,1,0,4,4],[9,2,0,5,5]] ∧
+    digits Letters.child = [9,0,1,4,5] ∧ digits Letters.x = [9,0,3,3,3] := by
+  decide +kernel
+
+example : rows Ternary.plane =
+    [[0,0,0,0], [0,1,1,2], [0,2,2,1], [1,0,1,1], [1,1,2,0],
+     [1,2,0,2], [2,0,2,2], [2,1,0,1], [2,2,1,0]] := by decide +kernel
+
+example : masks Ternary.plane = List.replicate 9 [0,1,2,3] := by decide +kernel
+
+example : rows (Fan.code (0 : Fin 4)) = rows Letters.fan := by decide +kernel
+
+end WordLists

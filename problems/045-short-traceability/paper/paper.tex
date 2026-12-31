@@ -1,0 +1,451 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{045}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Short traceability codes with one or two extra coordinates},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Exact sizes and forced constant columns in short traceability codes},
+  pdfkeywords={traceability codes, identifiable parents, Hamming distance, extremal combinatorics}}
+\title{Short traceability codes with\\one or two extra coordinates}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{31 December 2026}
+\newcommand{\agr}{\operatorname{agr}}
+\newcommand{\MTA}{M_{\mathrm{TA}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The maximum size of a \(t\)-traceability code on \(q\ge1\) letters
+is \(\max\{q,q-1+\lfloor(q-1)/t\rfloor\}\) at length \(t+1\) for
+\(t\ge2\) and at length \(t+2\) for \(t\ge3\).
+In a \(t\)-traceable code at the second length with \(t\ge3\), assume
+each column has a repeated letter. If two entries in one row recur in their
+respective columns, some column is constant. We first bound the number of shared
+positions per word by two. Prescribing at most five letters of a
+descendant rules out the remaining forbidden configurations.
+For \(q\ge2\), forbidding constant columns at this length replaces the
+divisor \(t\) by \(t+1\). Comparing the maxima gives a residue test for
+when every largest code must have a constant column. The last alphabet
+size at which all columns of an optimal code can vary is \(t^2\).
+\end{abstract}
+\PLsubjects{traceability codes, identifiable parents, Hamming distance, extremal combinatorics}{94B25, 94B65}
+
+\section{What can an extra coordinate buy?}
+
+Appending a common letter to every codeword raises every score against
+the extended descendant by one. This preserves traceability. Could a
+column that varies from word to word allow a larger code? With up to
+three parents, passing from four columns to five never increases the maximum.
+Yet with nine letters a largest five-column code can use all its columns
+to distinguish words, while with ten letters it must leave one constant.
+
+Let \(C\) be a set of distinct words of length \(n\) on \(q\ge1\)
+letters. A \emph{coalition} \(Y\) is a nonempty subset of \(C\) of
+size at most \(t\). A \emph{descendant} \(z\) of \(Y\) has, in each
+position \(i\), a letter \(z_i=y_i\) from some \(y\in Y\). The supplier
+can change with \(i\). Write \(\agr(x,z)\) for the number of positions
+in which \(x\) and \(z\) agree. Following Chen~\cite[\S1]{chen}, we say
+that \(C\) is \emph{\(t\)-traceable} if for every such \(Y,z\) and
+every \(x\in C\setminus Y\) there exists \(y\in Y\) with
+\[
+                 \agr(y,z)>\agr(x,z).
+\]
+Thus every nearest codeword in Hamming distance must belong to \(Y\).
+An outsider tied with the best parent defeats tracing.
+
+For \(1\le n\le t\), at most \(q\) words are possible, as in
+Alon and Stav~\cite[Lemma~4.1]{as}. With more words, take a repeated
+letter in every column. Choose a highest scorer on this vector and
+exclude it. One other supplier per column still suffices. The \(q\)
+constant words attain the bound. We study the next two lengths.
+
+View the words as rows. A \emph{cell} specifies a column and a letter
+there. Mark a row wherever another row has the same letter in that column.
+Its other entries are \emph{private}. A column is \emph{constant} if all
+pairs of rows agree there. The \emph{repetition hypothesis} requires
+a repeated letter in every column. This holds when \(|C|>q\).
+
+\begin{theorem}[Structure]\label{thm:shape}
+Assume the repetition hypothesis.
+\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\begin{enumerate}
+\item At length \(t+1\), for \(t\ge2\), the code is \(t\)-traceable
+if and only if each row has at most one mark.
+\item At length \(t+2\), for \(t\ge3\), the code is \(t\)-traceable
+if and only if either each row has at most one mark, or some column is
+constant and each row has at most one mark outside that column.
+\end{enumerate}
+\end{theorem}
+
+Write \(\MTA(n,q,t)\) for the largest size of a \(t\)-traceable code
+and \(M^\circ(n,q,t)\) for the largest size when constant columns are
+forbidden. For a positive integer \(j\), put
+\[
+ D_j(q)=\max\bigl\{q,\,q-1+\lfloor(q-1)/j\rfloor\bigr\}.
+\]
+
+\begin{theorem}[Exact sizes]\label{thm:maximum}
+Without any repetition hypothesis, the maxima are
+\[
+\begin{aligned}
+ \MTA(t+1,q,t)&=D_t(q)     &&(t\ge2,\ q\ge1),\\
+ \MTA(t+2,q,t)&=D_t(q)     &&(t\ge3,\ q\ge1),\\
+ M^\circ(t+2,q,t)&=D_{t+1}(q) &&(t\ge3,\ q\ge2).
+\end{aligned}
+\]
+\end{theorem}
+
+\begin{corollary}[Forced column]\label{cor:forced}
+Let \(t\ge3\), \(q\ge2\), and write \(q-1=tk+s\) with \(0\le s<t\).
+A constant column is forced in every largest \(t\)-traceable code of
+length \(t+2\) if and only if \(k\ge2\) and \(s<k\).
+This holds at \(q=t^2-1\),
+fails at \(q=t^2\) and holds for all \(q\ge t^2+1\).
+\end{corollary}
+
+\section*{Related work}
+
+Chen~\cite[Theorem~1 and \S4]{chen} bounds the size by
+\(O_{n,t}(q^{\lceil n/t^2\rceil})\) and asks about the leading
+coefficient and convergence. Chang and Hsu~\cite{changhsu} use minimum
+distance and treat strengths three and four. At length three and
+strength two, Chen and Chen~\cite[Theorem~1.4]{cc} give
+\(\lfloor3(q-1)/2\rfloor\) for \(q\ge3\), including even alphabets.
+Owen and Ng~\cite[Example~3.1]{on} extend the grouped construction of
+Blackburn, Etzion and Ng~\cite[Example~1]{ben} to length \(t+1\).
+We add private rows to handle the remainder.
+
+There is also a close precedent for the first structural assertion.
+The \emph{identifiable parent property} (IPP) of order \(t\) asks that
+all coalitions capable of supplying a given descendant have a common
+member. Tracing implies this since any nearest word works for all of
+them~\cite{silverberg,ssw}. The converse fails. In the example
+\(001,100,200\) of Silverberg, Staddon and Walker~\cite[Example~4]{silverberg},
+the first letter identifies a parent. Yet \(000\) from the first two
+words gives all three score two.
+
+At length \(t+1\) with \(|C|>q\), choose one pair of agreeing rows
+independently in each column. The IPP criterion of Ma and
+Xiong~\cite{mx}, also stated in~\cite[Theorem~3.1]{xms}, allows at most
+one row to occur in two or more pairs. Thus on a vector of repeated
+letters at most one row can score twice or more. Indeed, given two such
+rows, choose each pair to include whichever of them agree with the vector
+there, including both if both agree. Strict tracing excludes even one
+such row. Alon and Stav~\cite[Theorem~4.2]{as} already count private entries.
+
+Our main step at \(t+2\) forces a constant column from two marks in one row
+under the repetition hypothesis. We compared the available statements of
+Chang and Hsu and of Chen and Chen without access to their full proofs.
+We make no priority claim.
+
+\section{From high scores to two marks}
+
+The sufficient conditions in Theorem~\ref{thm:shape} work without the
+repetition hypothesis. With at most one mark per row, an outsider can
+score at most one, whereas among \(n>t\) letters some parent supplies
+at least two. Deleting a constant column preserves distinctness, gives
+a bijection on the descendants of each coalition, and lowers every
+score by one. This proves sufficiency also in the constant case.
+
+For necessity the hypothesis matters. At \(n=5\) the words \(0000b\),
+one per letter with \(q\ge2\), have four marks apiece. They trace
+at every strength because the last letter identifies a parent who
+scores five against four. An injective column alone does not guarantee
+tracing, as the three-word IPP example shows.
+
+\begin{lemma}\label{lem:marks}
+Suppose \(m\in\{1,2\}\), \(t\ge m+1\) and \(n=t+m\).
+In a \(t\)-traceable code satisfying the repetition hypothesis,
+every row has at most \(m\) marks.
+\end{lemma}
+\begin{proof}
+Otherwise choose a vector \(z\) of repeated letters agreeing with a
+row at \(m+1\) of its marks. Let \(x\) be a highest scorer on \(z\),
+possibly a different row. Every letter of \(z\) can be supplied without
+\(x\). Every other row scores at most \(m\) on \(z\). Indeed, a row
+scoring at least \(m+1\) could supply those places and use at most
+\(n-(m+1)=t-1\) further rows to finish \(z\) without \(x\), leaving
+a highest scorer outside the coalition.
+
+Keep \(z\) on \(t\) positions including \(m+1\) hits of \(x\). Take
+one supplier other than \(x\) per kept position and fill the remaining
+places from these same suppliers. To beat \(x\), some supplier must
+score at least \(m+2\). At least two of its hits are on kept positions.
+This is impossible for \(m=1\).
+
+For \(m=2\) use that supplier for both hits. This saves one row, so we
+can now keep \(z\) on the same \(t\) positions and one more, still
+using at most \(t\) rows other than \(x\). Fill the last position
+from them. Each supplier scores at most \(2+1\) since only one letter
+of \(z\) could have changed. But \(x\) still scores at least three.
+\end{proof}
+
+This proves the first part of Theorem~\ref{thm:shape}. For the rest
+of the structural proof assume \(n=t+2\), \(t\ge3\), strict tracing
+and repetition in every column. Call a row with two marks a
+\emph{double}. If there are none we are done. Fix a double \(x\),
+with marked cells \(A,B\) in columns \(a,b\). Call the other \(t\)
+columns \emph{exterior}.
+A \emph{twin} of \(x\) is another row containing both \(A\) and \(B\).
+
+\paragraph{How to contradict tracing.}
+Prescribe letters on a set \(S\) of columns, including the letters of
+\(A,B\). Suppose we can supply them using a set of at most \(|S|-2\)
+rows excluding \(x\). For each private letter prescribed, check that its
+owner scores at most two on \(S\) and has no mark outside \(S\).
+Then fill each remaining column with a repeated letter, adding at most
+one supplier other than \(x\) per column. There are at most
+\((|S|-2)+(n-|S|)=t\) distinct suppliers. A row hitting only repeated
+letters scores at most two by Lemma~\ref{lem:marks}. A private owner
+cannot gain a further hit, and \(x\) already scores two. This gives
+the required contradiction.
+
+\section{Why a double forces a constant column}
+
+\begin{lemma}\label{lem:twin}
+Every double has a twin. Relative to a double, no row has two exterior
+marks.
+\end{lemma}
+\begin{proof}
+If \(x\) has a twin, use it for \(A,B\). A row with two exterior marks
+could supply those as well, prescribing four repeated letters with two
+rows. This proves the second assertion whenever a twin exists.
+
+Suppose \(x\) has no twin. Choose rows \(u,v\) other than \(x\)
+supplying \(A,B\), respectively. They are distinct and each contains
+only one of these cells. Each has at most one exterior mark.
+
+If their exterior mark sets are disjoint, choose distinct exterior
+columns \(r,s\) so that any exterior mark of \(v\) is at \(r\) and
+any exterior mark of \(u\) is at \(s\). Prescribe \(A,B\) from \(u,v\)
+and take \(u\)'s letter at \(r\) and \(v\)'s at \(s\). These last
+two letters are private. Each owner scores two and has all its marks
+among the four chosen positions, a contradiction.
+
+Thus \(u,v\) are both marked in some exterior column \(c\), possibly
+with different letters. Suppose a row \(w\ne x\) is private at \(c\).
+Among the \(t-1\ge2\) other exterior columns choose distinct \(r,s\)
+containing all exterior marks of \(w\). Prescribe \(A,B\) as before,
+and take the letters at \(c,r,s\) from \(w,u,v\), respectively.
+All three are private. Each owner has all its marks in the five
+columns. Each hits at most one of \(A,B\) since \(x\) has no twin,
+and only its own private letter. This contradicts tracing with three
+suppliers for five columns, as in Table~\ref{tab:tie}.
+
+\newpage
+\noindent Consequently for any double without a twin there is an exterior
+column \(c\) marked by every other row. Choose a repeated letter in
+another exterior column \(d\), with carriers \(p,p'\). Neither can be
+\(x\), so their marks are precisely at \(c,d\). The first paragraph
+rules out a twin of \(p\), since \(x\) has two marks outside \(c,d\).
+Applying the consequence just proved to \(p\) now requires \(p'\)
+to have a mark outside \(c,d\), a contradiction.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{The five prescribed positions for \(t=3\). Bold entries
+are marked in the six-row code. The last two rows ensure repetition
+at \(r,s\). The parents \(u,v,w\) supply \(00212\), and \(x\) ties
+them all.}\label{tab:tie}
+\smallskip
+\begin{tabular}{c|ccccc|cc}
+Row & \(a\) & \(b\) & \(c\) & \(r\) & \(s\) & Supplies & Agrees in\\
+\hline
+\(x\) & \(\mathbf{0}\) & \(\mathbf{0}\) & 0 & 0 & 0 & --- & \(a,b\)\\
+\(u\) & \(\mathbf{0}\) & 1 & \(\mathbf{1}\) & 1 & 1 & \(a,r\) & \(a,r\)\\
+\(v\) & 1 & \(\mathbf{0}\) & \(\mathbf{1}\) & 2 & 2 & \(b,s\) & \(b,s\)\\
+\(w\) & \(\mathbf{0}\) & 2 & 2 & 3 & 3 & \(c\) & \(a,c\)\\
+\(h\) & 3 & 3 & 3 & \(\mathbf{4}\) & \(\mathbf{4}\) & --- & ---\\
+\(h'\) & 4 & 4 & 4 & \(\mathbf{4}\) & \(\mathbf{4}\) & --- & ---
+\end{tabular}
+\end{table}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:shape}]
+We first show that every row contains at least one of the two marked
+cells of each double. Suppose \(y\) misses both \(A,B\) of \(x\).
+Use a twin for \(A,B\). If \(y\) has no exterior mark, take two
+exterior letters from \(y\). They are private, and \(y\) scores only
+two on these four positions.
+
+Otherwise \(y\) has just one exterior mark, at \(c\), by
+Lemma~\ref{lem:twin}. Take its private letters in two distinct
+exterior columns \(r,s\) other than \(c\). Take a row \(w\) marked
+at \(r\). Both \(x,y\) are private there, so \(w\) is distinct from both.
+The lemma makes \(w\) private at \(c\), and with a mark at \(r\)
+it cannot contain both \(A,B\). Use it to supply \(c\).
+Now \(y,w\) have no marks outside the five prescribed columns.
+Neither hits the other's private letters. Since \(y\) also misses
+\(A,B\), both owners score at most two, again defeating tracing.
+
+If neither \(A\) nor \(B\) is common to all rows, choose \(u\)
+containing only \(A\) of the two, and \(v\) containing only \(B\).
+In any exterior column choose a repeated cell \(D\). A carrier of
+\(D\) is a double with cells \(A,D\) or \(B,D\). In the first case
+\(v\) must contain \(D\), and in the second \(u\) must contain \(D\),
+by the preceding conclusion applied to that double. Thus \(u,v\)
+together have at least \(t\) exterior marks, although each has room
+for only one. Since \(t\ge3\), some column is constant. It marks every
+row, leaving at most one mark elsewhere.
+\end{proof}
+
+\section{Counting private entries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:maximum}]
+Let \(N=|C|>q\), so every column contains a repeated letter.
+Retain all \(t+1\) columns at the first length. At the second, discard
+a constant column if present and otherwise any column. If we are
+bounding the maximum without constant columns, keep all \(t+2\)
+instead. In each case Theorem~\ref{thm:shape} gives at most one mark
+per row among the retained columns.
+
+Write \(j+1\) for their number and \(Q=q-1\). Each row has at least
+\(j\) private entries there, and each column has at most \(Q\), since
+one letter is already repeated. Hence
+\[
+ jN\le(j+1)Q,\qquad N\le Q+\lfloor Q/j\rfloor.
+\]
+Allowing \(N\le q\) gives \(D_j(q)\).
+
+\newpage
+\noindent To attain this size in \(j+1\) columns, write \(Q=jh+b\) with
+\(0\le b<j\). If \(h\le1\), take the \(q\) constant words, one per
+letter. For \(q\ge2\) every column of this code varies.
+For \(q=1\) the only possible word makes every column constant.
+If \(h\ge2\),
+use \(j+1\) disjoint groups of \(h\) rows, one group per column, and
+add \(b\) further rows. In each column give its group zero and fill
+the other \(jh+b=Q\) positions bijectively with the nonzero letters.
+For \(b=0\) this is the construction of Owen and
+Ng~\cite[Example~3.1]{on} up to renaming letters in individual columns.
+The added rows are private everywhere. The \(Q+h\) rows are distinct,
+each has at most one mark, and every column varies.
+
+Take \(j=t\) at the first length, and append one constant column for
+the unrestricted second length. For the second length without a
+constant column take \(j=t+1\) directly. The sufficiency argument
+works in all three cases since there are more positions than parents.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:forced}]
+A constant column is forced exactly when \(D_t(q)>D_{t+1}(q)\).
+Indeed, if the maxima agree, the restricted construction is an
+unrestricted optimum. Put \(Q=q-1=tk+s\). For strict inequality
+we need \(Q+k>q\), or \(k\ge2\). With this condition the remaining
+comparison is
+\[
+ \left\lfloor\frac{Q}{t+1}\right\rfloor<k
+ \quad\Longleftrightarrow\quad tk+s<(t+1)k
+ \quad\Longleftrightarrow\quad s<k.
+\]
+At \(q=t^2-1\) we have \((k,s)=(t-1,t-2)\), whereas at \(q=t^2\)
+we have \((t-1,t-1)\). At the latter alphabet, \(t+2\) groups of
+\(t-1\) rows give a largest code of size \(t^2+t-2\) without a
+constant column. From \(q=t^2+1\) onward, \(k\ge t>s\).
+\end{proof}
+
+\paragraph{Nine letters versus ten.}
+For \(t=3\) and \(q=9\), the five groups are pairs. Put a zero in
+each pair's own column and write \(1,\ldots,8\) in order down the
+other eight places of that column. This gives ten words, meeting
+both maxima since \(8=3\cdot2+2\). With a tenth letter we can add
+\(99999\) to reach the restricted maximum eleven. But now
+\(9=3\cdot3+0\), so four groups of three and a constant column
+give twelve. A constant column is compulsory again, as it was at \(q=8\).
+
+To see the effect of changing just one entry, form the twelve words
+with nonzero letters in order as above, placing the common letter \(9\)
+first. Change \(90111\) to \(00111\). Every column still has a repeated
+letter, and each row still has at most two marks. But \(00111,91044,92055\)
+can supply \(90145\). They tie the outsider \(90333\) at two hits apiece.
+
+\paragraph{Why strength two is different.}
+Chen and Chen~\cite[Theorem~1.5]{cc} show that
+\(\MTA(4,q,2)=3q\) when \(3\mid q\). For \(q=3\) take the nine words
+\((a,b,a+b,a+2b)\) over the integers modulo three.
+Any two positions determine \(a,b\), and two distinct words agree
+in exactly one position, since the four linear forms have the four
+different one-dimensional kernels. Two parents therefore share one
+hit and divide the other three, so one scores at least three.
+An outsider agrees with each parent in just one position and so
+scores at most two. A single parent wins outright.
+Every column has repetition, yet none is constant and every row
+has four marks. Here \(D_2(3)=3\).
+
+\section*{Concluding remarks}
+
+For each of the two lengths in its stated range,
+\(\MTA(n,q,t)/q\) tends to \(1+1/t\) through all positive integer
+alphabet sizes. This answers the corresponding cases of
+Chen's question~\cite[\S4]{chen}. The argument does not establish
+convergence for arbitrary lengths. In particular, the contradiction
+using five positions saves two suppliers, exactly the saving needed
+at length \(t+2\).
+
+\newpage
+\paragraph{Verification.}
+The Lean proofs in the namespace \texttt{ShortTrace} use lists of
+distinct words and count agreements directly. Theorems
+\texttt{firstShape} and \texttt{secondShape} prove both directions of
+Theorem~\ref{thm:shape}. Theorems \texttt{firstMaximum},
+\texttt{secondMaximum} and \texttt{noConstantMaximum} give the upper
+bounds and constructions in Theorem~\ref{thm:maximum}.
+Theorems \texttt{Sharp.criterion} and \texttt{Sharp.eventual}
+give the test and the sharp cutoff in Corollary~\ref{cor:forced}.
+The \href{https://troytsv.github.io/project-lemma/papers/\PLnumber/}{\underline{article page}} links to the proof. The tagged source includes
+\texttt{PUBLICATION.md} on verification and
+\texttt{PRIORITY.md} on the earlier results.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/short-traceability-v1.0.0}
+\par\smallskip\noindent Release\quad{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, and her team supplied a proof of the exact size at
+length \(t+1\) and the leading term at \(t+2\). OpenAI Codex developed
+the finite structural argument at \(t+2\), derived both maxima at that
+length and the cutoff, formalized the proofs in Lean and drafted the
+paper. Gemini Neon reviewed the manuscript.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
