@@ -1,5 +1,5 @@
 import Lean
-import Paper043
+import Paper043V2
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -114,5 +114,333 @@ def Shape7 : Prop := (
 run_cmd Lean.Elab.Command.liftTermElabM do
   compare ``PrimePowerSum.of_opposite ``Shape7 false
   IO.println "REJECT lifting PrimePowerSum.of_opposite"
+
+def Shape8 : Prop := (
+  ∀ {J : Type u} [Fintype J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N ∧
+       ∀ z : H, p • B z = 0 → A z = 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.two_maps ``Shape8 false
+  IO.println "REJECT two-maps TwoTests.two_maps"
+
+def Shape9 : Prop := (
+  ∀ {J : Type u} [Fintype J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A →
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N ∧
+       ∀ z : H, B z = 0 → A z = 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.two_maps ``Shape9 false
+  IO.println "REJECT two-maps.2 TwoTests.two_maps"
+
+def Shape10 : Prop := (
+  ∀ {J : Type u} [Fintype J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A →
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       2 * (∑ j, (p ^ a j - 1)) ≤ N ∧
+       ∀ z : H, p • B z = 0 → A z = 0)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.two_maps ``Shape10 false
+  IO.println "REJECT two-maps.3 TwoTests.two_maps"
+
+def Shape11 : Prop := (
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ (a q : J → ℕ) (N : ℕ), (∀ j, 0 < q j) →
+      ((∀ x : Fin N → J → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+          (∃ j, ¬ ((q j : ℤ) ∣ ∑ i ∈ S, x i j))) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N ∧
+       ∀ j, 0 < a j → p ^ a j ∣ q j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.second_moduli ``Shape11 false
+  IO.println "REJECT second-moduli TwoTests.second_moduli"
+
+def Shape12 : Prop := (
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ (a q : J → ℕ) (N : ℕ), (∀ j, 0 < q j) →
+      ((∀ x : Fin N → J → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+          (∃ j, ¬ ((q j : ℤ) ∣ ∑ i ∈ S, x i j))) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N ∧
+       ∀ j, p * p ^ a j ∣ q j)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.second_moduli ``Shape12 false
+  IO.println "REJECT second-moduli.2 TwoTests.second_moduli"
+
+def Shape13 : Prop := (
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ),
+      ((∀ x : Fin N → J → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+          (∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ^ 1 ∣ ∑ i ∈ S, x i j))) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.mixed_squares ``Shape13 false
+  IO.println "REJECT mixed-squares TwoTests.mixed_squares"
+
+def Shape14 : Prop := (
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ),
+      ((∀ x : Fin N → J → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+          (∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ S, x i j))) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 2 ≤ N)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.mixed_squares ``Shape14 false
+  IO.println "REJECT mixed-squares.2 TwoTests.mixed_squares"
+
+def Shape15 : Prop := (
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ),
+      ((∀ x : Fin N → J → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+          (∀ j, ¬ (((p ^ a j : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ S, x i j))) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.mixed_squares ``Shape15 false
+  IO.println "REJECT mixed-squares.3 TwoTests.mixed_squares"
+
+def Shape16 : Prop := (
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ a : J → ℕ, IsLeast {N : ℕ | 0 < N ∧ (∀ x : Fin N → J → ℤ,
+      (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+      ∃ S : Finset (Fin N), S.Nonempty ∧
+        (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+        (∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ S, x i j)))}
+      (2 * (∑ j, (p ^ a j - 1)))
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.mixed_least ``Shape16 false
+  IO.println "REJECT mixed-least TwoTests.mixed_least"
+
+def Shape17 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A → (∀ z : H, p • B z = 0 → A z = 0) →
+      ∀ v : Fin N → J → ℕ,
+      ((∃ x : Fin N → H, (∀ i, A (x i) ≠ 0) ∧
+        (∀ i j, ∃ c : ZMod (p ^ a j), A (x i) j = (p ^ v i j) • c) ∧
+        ¬ ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       ∃ (T : Finset (Fin N)) (f : Fin N → J), ∀ j,
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1 ∧
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.avoiding_iff ``Shape17 false
+  IO.println "REJECT avoiding-iff TwoTests.avoiding_iff"
+
+def Shape18 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      (∀ z : H, p • B z = 0 → A z = 0) →
+      ∀ v : Fin N → J → ℕ,
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        (∀ i j, ∃ c : ZMod (p ^ a j), A (x i) j = (p ^ v i j) • c) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       ¬ ∃ (T : Finset (Fin N)) (f : Fin N → J), ∀ j,
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1 ∧
+         (∑ i ∈ (Finset.univ \ T).filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.positions ``Shape18 false
+  IO.println "REJECT positions TwoTests.positions"
+
+def Shape19 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A →
+      ∀ v : Fin N → J → ℕ,
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        (∀ i j, ∃ c : ZMod (p ^ a j), A (x i) j = (p ^ v i j) • c) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       ¬ ∃ (T : Finset (Fin N)) (f : Fin N → J), ∀ j,
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1 ∧
+         (∑ i ∈ (Finset.univ \ T).filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.positions ``Shape19 false
+  IO.println "REJECT positions.2 TwoTests.positions"
+
+def Shape20 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A → (∀ z : H, p • B z = 0 → A z = 0) →
+      ∀ v : Fin N → J → ℕ,
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        (∀ i j, ∃ c : ZMod (p ^ a j), A (x i) j = (p ^ v i j) • c) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       ¬ ∃ (T : Finset (Fin N)) (f : Fin N → J), ∀ j,
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1 ∧
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.positions ``Shape20 false
+  IO.println "REJECT positions.3 TwoTests.positions"
+
+def Shape21 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A → (∀ z : H, p • B z = 0 → A z = 0) →
+      ∀ v : Fin N → J → ℕ,
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        (∀ i j, ∃ c : ZMod (p ^ a j), A (x i) j = (p ^ v i j) • c) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       ¬ ∃ (T : Finset (Fin N)) (f : Fin N → J), ∀ j,
+         (∑ _i ∈ T.filter (fun i => f i = j), (1 : ℕ)) ≤ p ^ a j - 1 ∧
+         (∑ i ∈ (Finset.univ \ T).filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.positions ``Shape21 false
+  IO.println "REJECT positions.4 TwoTests.positions"
+
+def Shape22 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A → (∀ z : H, p • B z = 0 → A z = 0) →
+      ∀ v : Fin N → J → ℕ,
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        (∀ i j, ∃ c : ZMod (p ^ a j), A (x i) j = (p ^ v i j) • c) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       ¬ ∃ (T : Finset (Fin N)) (f : Fin N → J), ∀ j,
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j ∧
+         (∑ i ∈ (Finset.univ \ T).filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.positions ``Shape22 false
+  IO.println "REJECT positions.5 TwoTests.positions"
+
+def Shape23 : Prop := (
+  ∀ {G : Type u} [AddCommGroup G] (p : ℕ) (N : ℕ) (b : Fin N → G) (T : Finset (Fin N)),
+    (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)).coeff 0 ≠ 0 →
+    (∀ V : Finset (Fin N),
+      (∏ i ∈ V, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)).coeff 0 ≠ 0 →
+      V.card ≤ T.card + 1) →
+    ∀ U ⊆ Finset.univ \ T,
+      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)).coeff (-(∑ i ∈ U, b i)) =
+        (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)).coeff 0 ∧
+      ∃ W ⊆ T, (∑ i ∈ W, b i) = -(∑ i ∈ U, b i)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.identity_cancellation ``Shape23 false
+  IO.println "REJECT identity-cancellation TwoTests.identity_cancellation"
+
+def Shape24 : Prop := (
+  ∀ {J : Type u} [Fintype J] {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ)
+    (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+    (∀ z : H, p • B z = 0 → A z = 0) →
+    ∀ {N : ℕ} (x : Fin N → H), (∀ i, A (x i) ≠ 0) →
+    (¬ ∃ S : Finset (Fin N), S.Nonempty ∧
+      A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) →
+    ∀ T : Finset (Fin N),
+      (∏ i ∈ T, (AddMonoidAlgebra.single (A (x i)) (1 : ZMod p) - 1)).coeff 0 ≠ 0 →
+      (∀ V : Finset (Fin N),
+        (∏ i ∈ V, (AddMonoidAlgebra.single (A (x i)) (1 : ZMod p) - 1)).coeff 0 ≠ 0 →
+        V.card ≤ T.card + 1) →
+      (∏ i ∈ T, (AddMonoidAlgebra.single (A (x i)) (1 : ZMod p) - 1)) ≠ 0 ∧
+      (∏ i ∈ Finset.univ \ T, (AddMonoidAlgebra.single (A (x i)) (1 : ZMod p) - 1)) ≠ 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.split_at_maximum ``Shape24 false
+  IO.println "REJECT split-at-maximum TwoTests.split_at_maximum"
+
+def Shape25 : Prop := (
+  ∀ {J : Type u} {H : Type v} {L : Type w}
+    [AddCommGroup H] [AddCommGroup L] [Fintype J] (p : ℕ) [Fact p.Prime] (a : J → ℕ)
+    (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+    (∀ z : H, p • B z = 0 → A z = 0) →
+    ∀ {N : ℕ} (x : Fin N → H), (∃ i, A (x i) ≠ 0) →
+    (¬ ∃ S : Finset (Fin N), S.Nonempty ∧
+      A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) →
+    ∃ T : Finset (Fin N), (∏ i ∈ T, (AddMonoidAlgebra.single (A (x i)) (1 : ZMod p) - 1)) ≠ 0 ∧
+      (∏ i ∈ Finset.univ \ T, (AddMonoidAlgebra.single (A (x i)) (1 : ZMod p) - 1)) ≠ 0
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.split_avoiding ``Shape25 false
+  IO.println "REJECT split-avoiding TwoTests.split_avoiding"
+
+def Shape26 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (b : Fin N → (j : J) → ZMod (p ^ a j))
+      (v : Fin N → J → ℕ) (T : Finset (Fin N)),
+      (∀ i, b i ≠ 0) →
+      (∀ i j, ∃ c : ZMod (p ^ a j), b i j = (p ^ v i j) • c) →
+      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)) ≠ 0 →
+      ∃ f : Fin N → J, ∀ j, (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 2
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.one_side ``Shape26 false
+  IO.println "REJECT one-side TwoTests.one_side"
+
+def Shape27 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (b : Fin N → (j : J) → ZMod (p ^ a j))
+      (v : Fin N → J → ℕ) (T : Finset (Fin N)),
+      (∀ i, b i ≠ 0) →
+      (∀ i j, ∃ c : ZMod (p ^ a j), b i j = (p ^ v i j) • c) →
+      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)) ≠ 0 →
+      ∃ f : Fin N → J, ∀ j, (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) < p ^ a j - 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.one_side ``Shape27 false
+  IO.println "REJECT one-side.2 TwoTests.one_side"
+
+def Shape28 : Prop := (
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (b : Fin N → (j : J) → ZMod (p ^ a j))
+      (v : Fin N → J → ℕ) (T : Finset (Fin N)),
+      (∀ i ∈ T, ∀ j, ∃ c : ZMod (p ^ a j), b i j = (p ^ v i j) • c) →
+      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)) ≠ 0 →
+      ∃ f : ↥T → J, ∀ j,
+        (∑ i ∈ Finset.univ.filter (fun i : ↥T => f i = j), p ^ (v i.val j + 1)) ≤ p ^ a j - 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``TwoTests.selected_cost ``Shape28 false
+  IO.println "REJECT selected-cost TwoTests.selected_cost"
 
 end Altered

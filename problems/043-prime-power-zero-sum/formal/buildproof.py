@@ -103,7 +103,7 @@ def clean_lean(log, text):
     require(not text.strip(), f"{log}: unexpected Lean diagnostics\n{text[-1200:]}")
 
 
-SOURCE_MAP = "8a01fb40641e62827190b39cb58aa09d0b649d4b178fbcc8bad08aee86c72a62"
+SOURCE_MAP = "f10f29bf2ea9eeb40628d320f0985de3c84315f8bd4d681b777e053a6dd68795"
 
 
 def store(path, item):
@@ -134,10 +134,15 @@ def inventory():
     import referee
     modules = referee.module_sources(PROBLEM)
     proof = doc["proof"]
-    require(len(doc["order"]) == len(proof) == 7 and
+    require(len(doc["order"]) == len(proof) == 14 and
             proof.keys() == modules.keys() == set(doc["order"]) == doc["imports"].keys()
             == doc["declarations"].keys(), "incomplete proof inventory")
-    require(sum(doc["declarations"].values()) == 51, "declaration count")
+    first = {"PPBound": 18, "PPAnchor": 11, "PPCoset": 2, "PPSpec": 1, "PPLower": 5,
+             "PPInteger": 10, "Paper043": 4}
+    require(all(doc["declarations"][name] == n for name, n in first.items()),
+            "first-edition declaration counts")
+    require(all(type(n) is int and n > 0 for n in doc["declarations"].values())
+            and sum(doc["declarations"].values()) == 115, "declaration count")
     seen, external = set(), set()
     for m in doc["order"]:
         src = modules[m]
@@ -153,8 +158,8 @@ def inventory():
         external.update(set(deps) - modules.keys())
     require(sorted(external) == doc["external"] and len(external) == 13
             and all(x.startswith("Mathlib.") for x in external), "external import inventory")
-    require(reach(doc["imports"], ["Paper043"]) == seen, "disconnected proof module")
-    require(sum(len(set(row) & seen) for row in doc["imports"].values()) == 6, "local edges")
+    require(reach(doc["imports"], ["Paper043V2"]) == seen, "disconnected proof module")
+    require(sum(len(set(row) & seen) for row in doc["imports"].values()) == 15, "local edges")
     return doc, modules
 
 

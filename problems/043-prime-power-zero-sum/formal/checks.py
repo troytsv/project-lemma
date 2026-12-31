@@ -16,11 +16,12 @@ TASKS = ["joint/" + n for n in ("Inventory", "Levels", "Changed", "Literal")]
 def contracts(doc):
     import referee_statements
     _, imports, claims = referee_statements.check_statement(PROBLEM)
-    require(imports == ["Paper043"] and doc["order"][-1] == imports[0], "wrong proof root")
+    require(imports == ["Paper043V2"] and doc["order"][-1] == imports[0], "wrong proof root")
     bindings = json.loads((FORMAL / "bindings.json").read_bytes())
     require(len(claims) == len({c["id"] for c in claims}) == len({c["theorem"] for c in claims})
-            == len(bindings) == len({b["original"] for b in bindings}) == 8, "contract inventory")
-    require(sum(b["levels"] > 0 for b in bindings) == 4, "universe coverage")
+            == len(bindings) == len({b["original"] for b in bindings}) == 19, "contract inventory")
+    require(sum(b["levels"] > 0 for b in bindings) == 15, "universe coverage")
+    require(sum(1 + len(b.get("also", [])) for b in bindings) == 29, "alteration coverage")
     for c, b in zip(claims, bindings, strict=True):
         target = ("Paper043." + c["id"].replace("-", "_")) if b["levels"] else b["original"]
         require(b["module"] in doc["proof"] and c["theorem"] == target, f"wrong target {target}")
@@ -37,7 +38,7 @@ def contracts(doc):
     for name in ("Levels", "Changed"):
         code, _ = programs.generate(claims, bindings, name == "Changed")
         require(code.encode() == (folder / (name + ".lean.in")).read_bytes(), f"wrong program for {name}")
-    require((folder / "Literal.lean.in").read_bytes().count(b"\nexample ") == 8, "boundary coverage")
+    require((folder / "Literal.lean.in").read_bytes().count(b"\nexample ") == 19, "boundary coverage")
     return scripts, claims
 
 
@@ -113,7 +114,7 @@ def inspect(records, logs, doc, claims, reader):
     summary = dict(occurrences=sum(data["counts"].values()), names=names, theorems=theorems,
                    upstream=upstream, copies=copies, fingerprints=e.fingerprint(data))
     print("PASS joint kernel audit", summary["occurrences"], names, theorems, upstream, copies)
-    print("PASS 8 exact originals, 8 changed statements and 8 literal checks")
+    print("PASS 19 exact originals, 29 changed statements and 19 literal checks")
     for bad in (reader.replace("REFEREE_MODULE ", "MISSED ", 1),
                 reader.replace("Classical.choice", "sorryAx", 1), reader + "extra report\n"):
         challenge(e.check_reader, bad, doc, claims)

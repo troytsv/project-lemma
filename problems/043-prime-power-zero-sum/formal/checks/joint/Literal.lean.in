@@ -1,4 +1,4 @@
-import Paper043
+import Paper043V2
 
 /-! A source-facing check. Its type contains no local definition. -/
 
@@ -53,3 +53,148 @@ example : ¬ PrimePowerSum.Forces 2 25 96 :=
 
 example : ¬ PrimePowerSum.Forces 1 2 0 :=
   PrimePowerSum.below (by decide) (by decide)
+
+/- The five independently frozen pilot propositions. In particular the two
+   tests use exactly the same original indices. -/
+
+universe u h l
+
+example :
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (b : Fin N → (j : J) → ZMod (p ^ a j))
+      (v : Fin N → J → ℕ) (T : Finset (Fin N)),
+      (∀ i, b i ≠ 0) →
+      (∀ i j, ∃ c : ZMod (p ^ a j), b i j = (p ^ v i j) • c) →
+      (∏ i ∈ T, (AddMonoidAlgebra.single (b i) (1 : ZMod p) - 1)) ≠ 0 →
+      ∃ f : Fin N → J, ∀ j, (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1 :=
+  @TwoTests.one_side.{u}
+
+example :
+  ∀ {J : Type u} [Fintype J] [DecidableEq J] {H : Type h} {L : Type l}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A → (∀ z : H, p • B z = 0 → A z = 0) →
+      ∀ v : Fin N → J → ℕ,
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        (∀ i j, ∃ c : ZMod (p ^ a j), A (x i) j = (p ^ v i j) • c) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       ¬ ∃ (T : Finset (Fin N)) (f : Fin N → J), ∀ j,
+         (∑ i ∈ T.filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1 ∧
+         (∑ i ∈ (Finset.univ \ T).filter (fun i => f i = j), p ^ v i j) ≤ p ^ a j - 1) :=
+  @TwoTests.positions.{u,h,l}
+
+example :
+  ∀ {J : Type u} [Fintype J] {H : Type h} {L : Type l}
+    [AddCommGroup H] [AddCommGroup L] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ) (A : H →+ ((j : J) → ZMod (p ^ a j))) (B : H →+ L),
+      Function.Surjective A →
+      ((∀ x : Fin N → H, (∀ i, A (x i) ≠ 0) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N ∧
+       ∀ z : H, p • B z = 0 → A z = 0) :=
+  @TwoTests.two_maps.{u,h,l}
+
+example :
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ (a q : J → ℕ) (N : ℕ), (∀ j, 0 < q j) →
+      ((∀ x : Fin N → J → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+          (∃ j, ¬ ((q j : ℤ) ∣ ∑ i ∈ S, x i j))) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N ∧
+       ∀ j, 0 < a j → p * p ^ a j ∣ q j) :=
+  @TwoTests.second_moduli.{u}
+
+example :
+  ∀ {J : Type u} [Fintype J] (p : ℕ), p.Prime →
+    ∀ (a : J → ℕ) (N : ℕ),
+      ((∀ x : Fin N → J → ℤ,
+        (∀ i, ∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ∣ x i j)) →
+        ∃ S : Finset (Fin N), S.Nonempty ∧
+          (∀ j, ((p ^ a j : ℕ) : ℤ) ∣ ∑ i ∈ S, x i j) ∧
+          (∃ j, ¬ (((p ^ a j : ℕ) : ℤ) ^ 2 ∣ ∑ i ∈ S, x i j))) ↔
+       2 * (∑ j, (p ^ a j - 1)) + 1 ≤ N) :=
+  @TwoTests.mixed_squares.{u}
+
+example {r n N : ℕ} (hn : 1 < n) (hN : N ≤ 2 * (r * (n - 1))) :
+    ¬ (∀ a : Fin N → Fin r → ℤ,
+      (∀ i, ∃ j, ¬ ((n : ℤ) ∣ a i j)) →
+      ∃ s : Finset (Fin N), s.Nonempty ∧
+        (∀ j, (n : ℤ) ∣ ∑ i ∈ s, a i j) ∧
+        (∃ j, ¬ ((n : ℤ) ^ 2 ∣ ∑ i ∈ s, a i j))) :=
+  PrimePowerSum.below hn hN
+
+/- The opening example at every length. The first pair of moduli is (2,4),
+   the second pair is (4,8). This checks 8 just as well as 9. -/
+example (N : ℕ) :
+    ((∀ x : Fin N → Fin 2 → ℤ,
+      (∀ i, ∃ j : Fin 2, ¬ (((2 ^ (j.val + 1) : ℕ) : ℤ) ∣ x i j)) →
+      ∃ U : Finset (Fin N), U.Nonempty ∧
+        (∀ j : Fin 2, ((2 ^ (j.val + 1) : ℕ) : ℤ) ∣ ∑ i ∈ U, x i j) ∧
+        (∃ j : Fin 2, ¬ (((4 + 4 * j.val : ℕ) : ℤ) ∣ ∑ i ∈ U, x i j))) ↔ 9 ≤ N) := by
+  let a (j : Fin 2) := j.val + 1
+  let q (j : Fin 2) := 4 + 4 * j.val
+  have hq : ∀ j, 0 < q j := by unfold q; decide
+  have hd : ∀ j, 0 < a j → 2 * 2 ^ a j ∣ q j := by unfold a q; decide
+  have hs : 2 * (∑ j, (2 ^ a j - 1)) + 1 = 9 := by unfold a; decide
+  have hx := TwoTests.second_moduli 2 Nat.prime_two a q N hq
+  rw [and_iff_left hd, hs] at hx
+  exact hx
+
+/-- Replacing 8 by 12 rules out forcing even for arbitrarily large N. -/
+example (N : ℕ) :
+    ¬ (∀ x : Fin N → Fin 2 → ℤ,
+      (∀ i, ∃ j : Fin 2, ¬ (((2 ^ (j.val + 1) : ℕ) : ℤ) ∣ x i j)) →
+      ∃ U : Finset (Fin N), U.Nonempty ∧
+        (∀ j : Fin 2, ((2 ^ (j.val + 1) : ℕ) : ℤ) ∣ ∑ i ∈ U, x i j) ∧
+        (∃ j : Fin 2, ¬ (((4 + 8 * j.val : ℕ) : ℤ) ∣ ∑ i ∈ U, x i j))) := by
+  intro hf
+  have h := (TwoTests.second_moduli 2 Nat.prime_two (fun j : Fin 2 => j.val + 1)
+    (fun j => 4 + 8 * j.val) N (by decide)).mp hf
+  exact (by decide : ¬ (8 : ℕ) ∣ 12) (h.2 1 (by decide))
+
+/-- Inactive coordinates impose no extra divisibility at a positive length. -/
+example (N : ℕ) (q : ℕ) (hq : 0 < q) :
+    ((∀ x : Fin N → Unit → ℤ,
+      (∀ i, ∃ j, ¬ ((1 : ℤ) ∣ x i j)) →
+      ∃ U : Finset (Fin N), U.Nonempty ∧
+        (∀ j, (1 : ℤ) ∣ ∑ i ∈ U, x i j) ∧
+        (∃ j, ¬ ((q : ℤ) ∣ ∑ i ∈ U, x i j))) ↔ 1 ≤ N) := by
+  have h := TwoTests.second_moduli 2 Nat.prime_two (fun _ : Unit => 0) (fun _ => q) N (fun _ => hq)
+  simpa using h
+
+section
+variable {H : Type h} {L : Type l} [AddCommGroup H] [AddCommGroup L]
+    (A : H →+ (Unit → ZMod (2 ^ 2))) (B : H →+ L)
+    (onto : Function.Surjective A) (ker : ∀ z, 2 • B z = 0 → A z = 0)
+
+include onto ker in
+example :
+    ∀ x : Fin 3 → H, (∀ i, A (x i) ≠ 0) →
+      (∀ i j, ∃ c : ZMod (2 ^ 2), A (x i) j = (2 : ℕ) • c) →
+      ∃ S : Finset (Fin 3), S.Nonempty ∧
+        A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0 := by
+  apply (TwoTests.positions 2 Nat.prime_two (fun _ : Unit => 2) 3 A B onto ker (fun _ _ => 1)).mpr
+  rintro ⟨T, f, fit⟩
+  have entire (s : Finset (Fin 3)) : s.filter (fun i => f i = ()) = s :=
+    Finset.filter_eq_self.mpr (fun _ _ => Subsingleton.elim _ _)
+  obtain ⟨hs, ht⟩ := fit ()
+  rw [entire, Finset.sum_const, Nat.nsmul_eq_mul, pow_one] at hs ht
+  have hc := Finset.card_sdiff_add_card_eq_card (Finset.subset_univ T)
+  rw [Finset.card_fin] at hc
+  omega
+
+include onto ker in
+example :
+    ∃ x : Fin 2 → H, (∀ i, A (x i) ≠ 0) ∧
+      (∀ i j, ∃ c : ZMod (2 ^ 2), A (x i) j = (2 : ℕ) • c) ∧
+      ¬ ∃ S : Finset (Fin 2), S.Nonempty ∧
+        A (∑ i ∈ S, x i) = 0 ∧ B (∑ i ∈ S, x i) ≠ 0 := by
+  apply (TwoTests.avoiding_iff 2 Nat.prime_two (fun _ : Unit => 2) 2 A B onto ker (fun _ _ => 1)).mpr
+  refine ⟨{0}, fun _ => (), ?_⟩
+  decide
+
+end

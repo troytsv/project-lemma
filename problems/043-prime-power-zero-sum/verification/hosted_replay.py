@@ -20,14 +20,14 @@ import evidence
 import replay
 from buildproof import require
 
-HEADER = "PASS 7 modules, 13 direct Mathlib imports, 8 contracts and 8 named alterations"
-FINITES = ["PASS examples 16 output lines"]
+HEADER = "PASS 14 modules, 13 direct Mathlib imports, 19 contracts and 29 named alterations"
+FINITES = ["PASS examples 22 output lines"]
 PROBE = "PASS 13 upstream imports in one environment, no earlier proof objects"
 FLAGS = ["-j1", "-DElab.async=false", "-M6144", "-DwarningAsError=true"]
 CACHE = "5daa7bb08e189742a79eb1ddd6481de5e28a03f0f52b9dfd7edd92baa39d0b3e"
 END = [
-    "PASS joint kernel audit 51 51 40 536 0",
-    "PASS 8 exact originals, 8 changed statements and 8 literal checks",
+    "PASS joint kernel audit 115 115 100 669 0",
+    "PASS 19 exact originals, 29 changed statements and 19 literal checks",
     "PASS malformed evidence controls",
 ]
 PROGRAMS = ["joint/" + name for name in ("Inventory", "Levels", "Changed", "Literal")]
@@ -114,7 +114,7 @@ def ledger(path, digest, size):
 
 def check_build(out, receipt, doc, paths):
     lean, objects, formal = paths
-    rows = ledger(out / "build.jsonl", receipt["compiled"], 7)
+    rows = ledger(out / "build.jsonl", receipt["compiled"], 14)
     read(out / "statement.log", EMPTY)
     result = {}
     for name, row in zip(doc["order"], rows, strict=True):
@@ -132,7 +132,7 @@ def check_build(out, receipt, doc, paths):
         elapsed(row["elapsed"])
         result.update(row["objects"])
     read(out / "objects.json", receipt["objects"])
-    require(len(result) == 7 and document(out / "objects.json") == result, "wrong object ledger")
+    require(len(result) == 14 and document(out / "objects.json") == result, "wrong object ledger")
 
 
 def check_referee(folder, receipt, revision, doc, claims):
@@ -140,8 +140,8 @@ def check_referee(folder, receipt, revision, doc, claims):
     evidence.check_reader(text, doc, claims)
     reports = lines(FORMAL / "expected-axioms.txt")
     raw = lines(folder / "referee-audit.txt")
-    require(len(reports) == 16 and len(raw) == 35 and raw[0] == "REFEREE_REVISION " + revision
-            and raw[-17:-1] == reports and text == "\n".join([*reports, *raw]) + "\n",
+    require(len(reports) == 38 and len(raw) == 71 and raw[0] == "REFEREE_REVISION " + revision
+            and raw[-39:-1] == reports and text == "\n".join([*reports, *raw]) + "\n",
             "referee log differs from the hosted revision or statement reports")
     return [*reports, *raw]
 
@@ -176,9 +176,9 @@ def check_transcript(folder, prefix, order, referee, tests, digest, seconds):
     transcript = lines(folder / "lean-replay.log")
     n = len(prefix) + len(order)
     require(len(transcript) > n, "missing compiler finish")
-    finish = re.fullmatch(r"COMPILED 7 modules, 7 artifacts, (\d+(?:\.\d+)?) seconds", transcript[n])
+    finish = re.fullmatch(r"COMPILED 14 modules, 14 artifacts, (\d+(?:\.\d+)?) seconds", transcript[n])
     require(finish and 0 < float(finish[1]) <= float(seconds) + 0.01, "missing compiler finish")
-    expected = [*prefix, *(f"BUILD {i} 7 {m}" for i, m in enumerate(order, 1)),
+    expected = [*prefix, *(f"BUILD {i} 14 {m}" for i, m in enumerate(order, 1)),
                 transcript[n], *FINITES, *referee, *tests, f"PASS prime-power zero-sum replay {digest} {seconds}"]
     if transcript != expected:
         first = next((i for i, (x, y) in enumerate(zip(expected, transcript), 1) if x != y),
@@ -213,8 +213,9 @@ def inspect(folder, revision, tag):
     referee = check_referee(folder, receipt, revision, doc, claims)
     tests = check_tests(out, receipt, doc, records, claims, paths[0], "\n".join(referee) + "\n")
     check_transcript(folder, prefix, doc["order"], referee, tests, digest, elapsed(receipt["elapsed"]))
-    return dict(modules=7, artifacts=7, kernel_declarations=51, distinct_names=51,
-                exact_contracts=8, named_alterations=8, literal_examples=8, programs=4,
+    return dict(modules=14, artifacts=14, kernel_declarations=evidence.declaration_total(doc),
+                distinct_names=evidence.declaration_total(doc),
+                exact_contracts=19, named_alterations=29, literal_examples=19, programs=4,
                 compiler_sha256=t.digest(out / "compiler.json"),
                 preflight_sha256=t.digest(folder / "preflight.log"),
                 probe_sha256=t.digest(folder / "probe.log"),

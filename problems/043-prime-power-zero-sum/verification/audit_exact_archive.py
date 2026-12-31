@@ -20,7 +20,7 @@ WORKFLOW = ".github/workflows/" + TAG_PREFIX + ".yml"
 FORMAL = PROBLEM + "/formal/"
 SCRIPTS = Path("tools/skills/project-lemma-publication/scripts")
 # The reader guide and optional credit are bound at adoption to the exact Git tree and ZIP.
-PROOF_MANIFEST = "ec7fc2922c76cfc242734c5e770e64c6890d6d9de742f2e1449c2091245100c6"
+PROOF_MANIFEST = "fa393216e6a952a837bbcf1f8aedb4f232f23e1e893eb92cc53ff043bfd29c86"
 READERS = {f"{PROBLEM}/verification/{name}.py" for name in ("audit_exact_archive", "hosted_replay")}
 JOBS = {
     "Prime-power examples and verification inputs": [
@@ -106,7 +106,7 @@ def inventory(members, read, root):
 
 def article_inputs(members, read):
     """Check the paths the catalogue needs before committing time to a full replay."""
-    title = "Zero sums modulo a prime power that survive modulo its square"
+    title = "Zero sums modulo prime powers with a second test"
     require(read(PROBLEM + "/README.md").decode().splitlines()[0] == "# " + title, "wrong article title")
     guides = ("PRIORITY.md", "solution/PRIORITY.md", "REFERENCES.md")
     require(any(PROBLEM + "/" + p in members and read(PROBLEM + "/" + p).strip() for p in guides),
@@ -114,7 +114,7 @@ def article_inputs(members, read):
     # public_pages.catalogue reads the numbered table from the tag itself.
     for index, local in (("problems/README.md", PROBLEM.removeprefix("problems/")), ("README.md", PROBLEM)):
         rows = re.findall(r"^\| \[043 · (.+?)\]\(([^)]+)\) \| (.+?) \| .+? \|$", read(index).decode(), re.M)
-        tagged = "https://github.com/troytsv/project-lemma/blob/" + TAG_PREFIX + "-v1.0.0/"
+        tagged = "https://github.com/troytsv/project-lemma/blob/" + TAG_PREFIX + "-v2.0.0/"
         require(len(rows) == 1 and rows[0][0] == title and rows[0][2].strip()
                 and rows[0][1] in (local + "/README.md", tagged + PROBLEM + "/README.md"),
                 f"missing or mismatched 043 row in {index}")
@@ -191,7 +191,7 @@ def hosted(folder, result, tag, saved):
 
 def verify(args):
     require(re.fullmatch(r"[0-9a-f]{40}", args.revision), "expected a full commit SHA")
-    require(args.tag == TAG_PREFIX + "-v1.0.0", "unexpected prime-power zero-sum tag")
+    require(args.tag == TAG_PREFIX + "-v2.0.0", "unexpected prime-power zero-sum tag")
     root = Path(__file__).resolve().parents[3]
     require(root == args.repo.resolve(), "use the reader from the exact checkout")
     require(not args.attempt or args.evidence, "--attempt requires --evidence")
@@ -254,7 +254,7 @@ def verify(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--tag", required=True)

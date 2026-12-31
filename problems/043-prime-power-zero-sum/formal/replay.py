@@ -8,7 +8,7 @@ import time
 
 FORMAL = Path(__file__).resolve().parent
 PROBLEM = FORMAL.parent
-MAP_HASH = "be104e5dcbcef79104d85b58e37836d0f361ebb9b41efbf0e17feb18eae125be"
+MAP_HASH = "f7c5b6260d38aad95d80d91181ecc2f518a2006146c0123d9d85b830892484f2"
 
 
 def read_checked():
@@ -31,7 +31,7 @@ def read_checked():
 
 def main(argv=None):
     start = time.monotonic()
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--lean", default="lean", help="pinned Lean executable")
     parser.add_argument("--packages", type=Path, default=FORMAL / ".lake/packages")
     action = parser.add_mutually_exclusive_group(required=True)
@@ -50,7 +50,7 @@ def main(argv=None):
     if args.cache_modules:
         print(" ".join(m for m in doc["external"] if m.startswith("Mathlib.")))
         return
-    print("PASS 7 modules, 13 direct Mathlib imports, 8 contracts and 8 named alterations", flush=True)
+    print("PASS 14 modules, 13 direct Mathlib imports, 19 contracts and 29 named alterations", flush=True)
     if args.sources:
         return
     if args.preflight:

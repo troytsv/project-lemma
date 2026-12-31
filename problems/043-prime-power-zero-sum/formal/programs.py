@@ -1,11 +1,11 @@
-"""Build the type comparisons again from the displayed contracts and one edit per target."""
+"""Build the type comparisons again from the displayed contracts and the named single edits."""
 import re
 
 
 def generate(claims, bindings, changed):
     """Each example also makes Lean elaborate a direct use at every universe."""
     ns = "Altered" if changed else "Original"
-    lines = ["import Lean", "import Paper043", "", "set_option autoImplicit false",
+    lines = ["import Lean", "import Paper043V2", "", "set_option autoImplicit false",
              "set_option maxHeartbeats 1000000", "namespace " + ns, "open Lean",
              "universe u v w", "", "def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do",
              "  let .thmInfo c ← getConstInfo source | throwError \"expected theorem {source}\"",
@@ -19,7 +19,16 @@ def generate(claims, bindings, changed):
              "    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do",
              "      throwError \"elaborator disagrees at {source}\"", ""]
     output = []
-    for i, (c, b) in enumerate(zip(claims, bindings, strict=True)):
+    tasks = []
+    for c, b in zip(claims, bindings, strict=True):
+        tasks.append((c, b, ""))
+        if changed:
+            for j, edit in enumerate(b.get("also", []), 2):
+                if set(edit) != {"from", "to"}:
+                    raise ValueError("invalid mutation fields")
+                tasks.append((c, {**b, **edit}, f".{j}"))
+    seen = set()
+    for i, (c, b, suffix) in enumerate(tasks):
         prop = c["type"]
         original = b["original"]
         levels = b["levels"]
@@ -31,9 +40,28 @@ def generate(claims, bindings, changed):
             raise ValueError(f"binding mismatch at {i}")
         if changed:
             prop = "\n".join(line.rstrip() for line in prop.replace(b["from"], b["to"]).splitlines())
+        key = (original, " ".join(prop.split()))
+        if key in seen:
+            raise ValueError("duplicate comparison")
+        seen.add(key)
         it = iter(args)
         typed = re.sub(r"\bType\b", lambda _: "Type " + next(it), prop)
-        line = ("REJECT " if changed else "MATCH ") + c["id"] + " " + original
+        # This original was declared with Lean section variables. Its Fintype
+        # instance comes after the group instances. Test that signature exactly
+        # as well as its direct application in the printed binder order.
+        if original == "TwoTests.split_avoiding":
+            start = ("∀ {J : Type u} [Fintype J] {H : Type v} {L : Type w}\n"
+                     "    [AddCommGroup H] [AddCommGroup L]")
+            direct = ("∀ {J : Type u} {H : Type v} {L : Type w}\n"
+                      "    [AddCommGroup H] [AddCommGroup L] [Fintype J]")
+            if not typed.startswith(start):
+                raise ValueError("unexpected split binder order")
+            if not changed:
+                lines.extend(["example : (\n  " + typed + "\n) := by",
+                              "  intro J finite H L groupH groupL",
+                              "  exact @TwoTests.split_avoiding.{u, v, w} J H L groupH groupL finite", ""])
+            typed = direct + typed[len(start):]
+        line = ("REJECT " if changed else "MATCH ") + c["id"] + suffix + " " + original
         lines.append("def " + target + " : Prop := (\n  " + typed + "\n)")
         if not changed:
             a = ".{" + ", ".join(args) + "}" if args else ""

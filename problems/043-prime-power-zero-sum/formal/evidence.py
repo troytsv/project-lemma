@@ -12,11 +12,19 @@ AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 GRAPH = ("TYPE", "BODY", "USED", "ROOT")
 
 
+def declaration_total(doc):
+    rows = doc["declarations"]
+    require(set(rows) == set(doc["order"]) and len(rows) == 14
+            and all(type(v) is int and v > 0 for v in rows.values()),
+            "missing declaration counts from a checked build")
+    return sum(rows.values())
+
+
 def check_reader(log, doc, claims):
     """Require the complete direct check, module pass and check against Statement.lean."""
     lines = iter(log.splitlines())
     reports = (FORMAL / "expected-axioms.txt").read_text(encoding="utf-8").splitlines()
-    require(len(reports) == 2 * len(claims) == 16, "missing expected axiom reports")
+    require(len(reports) == 2 * len(claims) == 38, "missing expected axiom reports")
 
     def take(expected):
         require(next(lines, None) == expected, f"missing or wrong referee line {expected[:120]}")
@@ -40,11 +48,12 @@ def check_reader(log, doc, claims):
         take(f"MODULE {n} | {path.relative_to(ROOT).as_posix()} | sha256={doc['proof'][n]}")
     for n in sorted(doc["declarations"]):
         take(f"REFEREE_MODULE {n} {doc['declarations'][n]}")
-    take("PASS module axiom audit | 7 modules | 51 kernel declarations")
+    counts = declaration_total(doc)
+    take(f"PASS module axiom audit | 14 modules | {counts} kernel declarations")
     sheet = PROBLEM / "Statement.lean"
     take(f"STATEMENT {sheet.relative_to(ROOT).as_posix()} | sha256={digest(sheet)}")
     check_reports()
-    take("PASS statement contracts | 8 exact theorem types")
+    take("PASS statement contracts | 19 exact theorem types")
     require(next(lines, None) is None, "trailing referee material")
 
 
@@ -110,7 +119,7 @@ def walk(log, doc):
     require(not flags, "unsafe or partial declarations")
     require(all(len(g) == 1 for g in owners.values()), "unexpected alias")
     require(final == [len(owners), Counter(kind.values())["theorem"], len(upstream), 0]
-            and len(owners) == 51 and len(upstream) > 0, "unexpected inventory totals")
+            and len(owners) == declaration_total(doc) and len(upstream) > 0, "unexpected inventory totals")
     external = set()
     for n, refs in tags["USED"].items():
         both = tags["TYPE"][n] | tags["BODY"][n]
@@ -171,6 +180,14 @@ def fingerprint(data):
 
 # Proof-term edges, excluding references only in the statements.
 P = "PrimePowerSum."
+T = "TwoTests."
+ONE = "_private.TTOne.0." + T
+OPP = "_private.TTOpposite.0." + T
+POS = "_private.TTPositions.0." + T
+MAP = "_private.TTMaps.0." + T
+INT = "_private.TTInteger.0." + T
+PRI = "_private.TTPrinted.0." + T
+FIRST = {"PPSpec", "PPInteger", "PPLower", "PPBound", "PPAnchor", "PPCoset"}
 STEPS = {
     P + "prime_power_least": [P + "prime_power_iff"],
     P + "prime_power_iff": [P + "above", P + "below"],
@@ -182,6 +199,28 @@ STEPS = {
     P + "length_of_nonzero": ["_private.PPBound.0." + P + k for k in ("switch_all", "period_power")],
     P + "opposite_of_bound": [P + "anchor", P + "tally_insert", P + "realized"],
     P + "anchor": [P + "shift_identity", P + "realized"],
+    T + "mixed_least": [T + "mixed_squares"],
+    T + "mixed_squares": [T + "second_moduli"],
+    T + "second_moduli": [T + "two_maps", INT + "integral_test", INT + "reduce_onto",
+                          T + "second_moduli._simp_1", T + "second_moduli._simp_2"],
+    T + "second_moduli._simp_1": [INT + "reduce_ne"],
+    T + "second_moduli._simp_2": [INT + "reduce_zero"],
+    INT + "reduce_ne": [INT + "reduce_zero"],
+    T + "two_maps": [T + "positions", MAP + "unit_fit", MAP + "multiple_of_prime"],
+    T + "avoiding_iff": [T + "positions"],
+    T + "positions": [T + "one_side", T + "split_avoiding", POS + "signed_obstruction"],
+    POS + "signed_obstruction": [POS + k for k in ("axes_total", "axis_read", "smaller", "charged")],
+    T + "one_side": [ONE + k for k in ("switch_all", "axis_zero", "scaled_product", "expand", "frob")],
+    ONE + "switch_all": [ONE + "switch_one"],
+    ONE + "switch_one": [ONE + "stable_add"],
+    T + "selected_cost": [T + "one_side"],
+    T + "split_avoiding": [OPP + k for k in
+                            ("split_of_no_coset", "of_local_periods", "first_period", "all_killed")],
+    OPP + "of_local_periods": [OPP + "lift_cancel"],
+    OPP + "split_of_no_coset": [P + "anchor", P + "realized", P + "tally_insert"],
+    T + "identity_cancellation": [P + "shift_identity", P + "realized"],
+    T + "split_at_maximum": [T + "identity_cancellation", PRI + "periods_of_vanishing"],
+    PRI + "periods_of_vanishing": [P + "realized", P + "tally_insert"],
 }
 
 
@@ -193,7 +232,8 @@ def graph_checks(data, claims):
         require(data["owners"].get(dst) == {b["module"]} and data["kind"][dst] == "theorem",
                 f"unexpected binding {dst}")
         if src != dst:
-            require(data["owners"][src] == {"Paper043"}, f"wrong specialization {src}")
+            wrapper = "Paper043" if dst.startswith(P) else "Paper043V2"
+            require(data["owners"][src] == {wrapper}, f"wrong specialization {src}")
             steps[src] = [dst]
 
     def verify(body):
@@ -204,11 +244,15 @@ def graph_checks(data, claims):
     body = data["tags"]["BODY"]
     verify(body)
     seen = reach(data["tags"]["USED"], [P + "prime_power_least"])
-    outside = {n for n, g in data["owners"].items() if "Paper043" not in g and n not in seen}
+    outside = {n for n, g in data["owners"].items() if g <= FIRST and n not in seen}
+    require(all(data["owners"][n] <= FIRST for n in seen), "original proof gained an outside dependency")
     require(len(seen) == 44 and outside == {P + k + ".eq_1" for k in ("tally", "factors")} |
             {"_private.PPInteger.0." + P + "residues.eq_1"}, "unexpected least-length closure")
-    for root, target in ((P + "prime_power_iff", P + "below"), (P + "above", P + "of_opposite"),
-                         (P + "opposite_of_bound", P + "anchor")):
+    # Every new named proof must contribute to at least one checked original.
+    closed = reach(data["tags"]["USED"], [c["theorem"] for c in claims])
+    require(set(steps) <= closed and all(v in closed for vs in steps.values() for v in vs),
+            "unreachable proof route")
+    for root, target in ((n, m) for n, refs in steps.items() for m in refs):
         broken = dict(body)
         broken[root] = broken[root] - {target}
         try:
