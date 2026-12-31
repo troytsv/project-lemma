@@ -1,0 +1,87 @@
+import WatsonClient
+
+/- Independent consumer of the two public modules. -/
+namespace RectAudit
+
+set_option autoImplicit false
+
+-- Read Watson by columns as incident pairs plus the last row.
+def bit (a : Fin 5) (e : Fin 6) : Nat :=
+  let pair (u v : Nat) := if a.val = u ∨ a.val = v ∨ a.val = 4 then 1 else 0
+  match e.val with
+  | 0 => pair 0 1 | 1 => pair 0 2 | 2 => pair 0 3
+  | 3 => pair 1 2 | 4 => pair 1 3 | _ => pair 2 3
+
+theorem columns : WatsonRect.M = bit := by
+  have h : ∀ a e, WatsonRect.M a e = bit a e := by decide +kernel
+  exact funext (fun a => funext (h a))
+
+-- A complete client with no reference to any proof definition in its statement.
+def exactAt (k m : Nat) : Prop :=
+  ∃ (U : (Fin k → Fin 5) → Fin m → Bool) (V : Fin m → (Fin k → Fin 6) → Bool),
+    ∀ r s, ((List.finRange m).map (fun z => (U r z).toNat * (V z s).toNat)).sum =
+      ((List.finRange k).map (fun a => bit (r a) (s a))).prod
+
+theorem four : exactAt 4 609 := by
+  unfold exactAt
+  rw [← columns]
+  exact WatsonRect.fourth_factors
+
+theorem strict (n : Nat) (low : 4 ≤ n) :
+    exactAt n (609 * 5^(n-4)) ∧ 609 * 5^(n-4) < 5^n := by
+  unfold exactAt
+  rw [← columns]
+  exact WatsonRect.factors_from_four n low
+
+def point (i : Fin 4) : Fin 5 :=
+  match i.val with
+  | 0 => 1 | 1 => 2 | 2 => 3 | _ => 1
+
+def inc (i : Fin 4) : Fin 6 := ⟨i.val, by omega⟩
+def rev (i : Fin 4) : Fin 6 := ⟨3 - i.val, by omega⟩
+
+theorem sample : WatsonRect.Lit point inc ∧ ¬ WatsonRect.Lit point rev :=
+  WatsonClient.reversal
+
+-- In particular both sample counts follow for a common pair of matrices.
+def tally (A : (Fin 4 → Fin 5) → Fin 609 → Bool)
+    (B : Fin 609 → (Fin 4 → Fin 6) → Bool) (e : Fin 4 → Fin 6) : Nat :=
+  ((List.finRange 609).map (fun j => (A point j).toNat * (B j e).toNat)).sum
+
+theorem both : ∃ A B, tally A B inc = 1 ∧ tally A B rev = 0 := by
+  obtain ⟨A, B, h⟩ := four
+  refine ⟨A, B, ?_, ?_⟩
+  · exact (h point inc).trans (by decide +kernel)
+  · exact (h point rev).trans (by decide +kernel)
+
+-- Raw exported propositions. Keep the original binder names and binder kinds.
+open WatsonRect
+
+theorem binary : ∀ i j, M i j = 0 ∨ M i j = 1 := WatsonRect.binary
+
+theorem convert {k m : Nat} (part : Partition k m) : Factors k m :=
+  WatsonRect.Partition.factors part
+
+theorem fourP : Partition 4 609 := WatsonRect.fourth
+theorem fourF : Factors 4 609 := WatsonRect.fourth_factors
+
+theorem forP (k : Nat) (hk : 4 ≤ k) :
+    Partition k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) < 5^k :=
+  WatsonRect.from_four k hk
+
+theorem forF (k : Nat) (hk : 4 ≤ k) :
+    Factors k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) < 5^k :=
+  WatsonRect.factors_from_four k hk
+
+theorem masks : M = WatsonClient.printed := WatsonClient.all_entries
+theorem checkFour : WatsonClient.ProductClaim 4 609 := WatsonClient.fourth
+
+theorem checkAll (k : Nat) (hk : 4 ≤ k) :
+    WatsonClient.ProductClaim k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) < 5^k :=
+  WatsonClient.higher k hk
+
+theorem bounds :
+    (609 * 5^0 < 5^4) ∧ (609 * 5^1 = 3045) ∧ (3045 < 5^5) ∧
+    ¬ (609 * 5^((3 : Nat) - 4) < 5^3) := WatsonClient.boundary
+
+end RectAudit

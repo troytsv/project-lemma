@@ -1,0 +1,64 @@
+import Lean.Elab.BuiltinEvalCommand
+import Lean.Elab.Print
+import Lean.Meta.ExprDefEq
+import WatsonResults
+
+/- The driver inserts the published multiplication and its additive alteration.
+   Keep the number of labels variable for the operation comparison. -/
+namespace WatsonOperation
+set_option autoImplicit false
+
+def actual : Nat → Prop := WatsonRect.Factors 4
+
+def multiplied (m : Nat) : Prop := (
+$MULTIPLIED
+)
+
+def added (m : Nat) : Prop := (
+$ADDED
+)
+
+def changed609 : Prop := (
+$LITERAL
+)
+
+-- Tie the comparison to both closed statements without evaluating 609 sums.
+example : multiplied 609 := WatsonRect.fourth_factors
+example : added 609 = changed609 := rfl
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let original := Lean.mkConst ``actual
+  unless ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq original (Lean.mkConst ``multiplied)) do
+    throwError "product family disagrees with Factors"
+  if ← Lean.Meta.withTransparency .all (Lean.Meta.isDefEq original (Lean.mkConst ``added)) then
+    throwError "sum family accepted as Factors"
+
+private theorem balance {m : Nat} (a b c d : Fin m → Nat) (s : List (Fin m)) :
+    (s.map (fun i => a i + c i)).sum + (s.map (fun i => b i + d i)).sum =
+    (s.map (fun i => a i + d i)).sum + (s.map (fun i => b i + c i)).sum := by
+  induction s with
+  | nil => rfl
+  | cons i s ih =>
+    simp only [List.map_cons, List.sum_cons]
+    omega
+
+-- Constant rows 0, 1 and constant columns 1, 3 cut out a two-by-two identity.
+theorem noAddition (m : Nat) : ¬ added m := by
+  rintro ⟨A, B, h⟩
+  let u : Fin 4 → Fin 5 := fun _ => 0
+  let v : Fin 4 → Fin 5 := fun _ => 1
+  let p : Fin 4 → Fin 6 := fun _ => 1
+  let q : Fin 4 → Fin 6 := fun _ => 3
+  have e := balance (m := m) (fun i => (A u i).toNat) (fun i => (A v i).toNat)
+    (fun i => (B i p).toNat) (fun i => (B i q).toNat) (List.finRange m)
+  rw [h u p, h v q, h u q, h v p] at e
+  exact (show (2 : Nat) ≠ 0 by decide +kernel) e
+
+theorem incompatible : WatsonRect.Factors 4 609 ≠ changed609 := by
+  intro eq
+  exact noAddition 609 (Eq.mp eq WatsonRect.fourth_factors)
+
+end WatsonOperation
+
+#print axioms WatsonOperation.noAddition
+#print axioms WatsonOperation.incompatible

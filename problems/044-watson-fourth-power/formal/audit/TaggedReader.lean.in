@@ -1,0 +1,150 @@
+import Lean.Elab.BuiltinEvalCommand
+import Lean.Meta.ExprDefEq
+import Lean.Util.FoldConsts
+import Lean.Util.ReplaceExpr
+import TaggedClient
+import TaggedTargets
+
+/- The combined inventory checks all declaration slots. These tests use
+   only the independent clients and proof dependencies named above. -/
+open Lean
+set_option maxHeartbeats 8000000
+
+namespace CheckTagged
+
+def modules : List Name := [`WatsonTagged, `TaggedClient, `TaggedTargets]
+def checkPair (tag : String) (a b : Name) (x y : Expr) (raw : Bool) :
+    Elab.Term.TermElabM Unit := do
+  let env ← getEnv
+  let same := Expr.equal x y
+  if raw && !same then
+    IO.println ("DIFF_ACT|" ++ tag ++ "|" ++ toString a ++ "|" ++ (reprStr x).replace "\n" " ")
+    IO.println ("DIFF_EXP|" ++ tag ++ "|" ++ toString b ++ "|" ++ (reprStr y).replace "\n" " ")
+    throwError "raw mismatch {tag} {a} {b}"
+  for (t,u) in [(x,y),(y,x)] do
+    let .ok true := Kernel.isDefEq env {} t u | throwError "kernel mismatch {tag} {a} {b}"
+    unless ← Meta.withTransparency .all (Meta.isDefEq t u) do
+      throwError "meta mismatch {tag} {a} {b}"
+  IO.println s!"MATCH|{tag}|{a}|{b}|raw={same}|kernel=both|meta=both"
+  IO.println ("ACT|" ++ tag ++ "|" ++ toString a ++ "|" ++ (reprStr x).replace "\n" " ")
+  IO.println ("EXP|" ++ tag ++ "|" ++ toString b ++ "|" ++ (reprStr y).replace "\n" " ")
+
+-- Only Fin numeral proofs may have module-specific names. Check ownership,
+-- statement and proof term before replacing a single generated constant.
+def numeralProofs (owner : Name) (e : Expr) : Elab.Term.TermElabM (Array Name) := do
+  let env ← getEnv
+  let some idx := env.getModuleIdx? owner | throwError "missing {owner}"
+  let mut out := #[]
+  for n in e.getUsedConstants do
+    if let .str _ s := n then
+      if s.startsWith "_proof_" then
+        unless env.getModuleIdxFor? n == some idx do throwError "wrong owner of {n}"
+        let .thmInfo a ← getConstInfo n | throwError "not a proof {n}"
+        let allowed := match a.type with
+          | .forallE _ dom body _ => dom.isConstOf ``Nat && body.getAppFn.isConstOf ``NeZero
+          | t => t.getAppFn.isConstOf ``NeZero
+        unless allowed && a.levelParams.isEmpty do throwError "unexpected auxiliary {n}"
+        out := out.push n
+  return out
+
+def renameOne (src dst : Name) (e : Expr) : Expr :=
+  Expr.replace (fun
+    | .const n [] => if n == src then some (mkConst dst) else none
+    | _ => none) e
+
+def checkBody (a b : Name) (x y : Expr) : Elab.Term.TermElabM Unit := do
+  let allowed := [``WatsonTagged.Extreme, ``WatsonTagged.oddThrees]
+  if Expr.equal x y || !(allowed.contains a) then
+    checkPair "value" a b x y true
+    return ()
+  checkPair "value" a b x y false
+  let left ← numeralProofs `WatsonTagged x
+  let mut right ← numeralProofs `TaggedTargets y
+  let sourceProof : Name :=
+    .str (.str (.str (.num `_private.WatsonTagged 0) "WatsonTagged") "words") "_proof_1"
+  unless left == #[sourceProof] && right == #[`TaggedTargets.corners._proof_1] do
+    throwError "unmatched literal proofs {a}: {left} vs {right}"
+  let mut z := x
+  for m in left do
+    let .thmInfo p ← getConstInfo m | throwError "missing proof {m}"
+    let mut partners : Array Name := #[]
+    for n in right do
+      let .thmInfo q ← getConstInfo n | throwError "missing target {n}"
+      if Expr.equal p.type q.type && Expr.equal p.value q.value then
+        partners := partners.push n
+    unless partners.size == 1 do throwError "no unique exact partner {m}: {partners}"
+    let n := partners[0]!
+    let .thmInfo q ← getConstInfo n | throwError "missing partner {n}"
+    checkPair "auxType" m n p.type q.type true
+    checkPair "auxBody" m n p.value q.value true
+    right := right.filter (fun r => r != n)
+    z := renameOne m n z
+  unless right.isEmpty do throwError "unconsumed proof targets {right}"
+  checkPair "renamed" a b z y true
+
+def checkDef (a b : Name) : Elab.Term.TermElabM Unit := do
+  let .defnInfo p ← getConstInfo a | throwError "not definition {a}"
+  let .defnInfo q ← getConstInfo b | throwError "not definition {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "universes at {a}"
+  checkPair "type" a b p.type q.type true
+  checkBody a b p.value q.value
+
+def checkHeader (a b : Name) : Elab.Term.TermElabM Unit := do
+  let .thmInfo p ← getConstInfo a | throwError "not theorem {a}"
+  let .thmInfo q ← getConstInfo b | throwError "not theorem {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "universes at {a}"
+  checkPair "header" a b p.type q.type true
+
+-- These clients replace the two recursions with counts on the original coordinates.
+-- A proposition that reused a production predicate would defeat that check.
+def checkClient (client source : Name) : Elab.Term.TermElabM Unit := do
+  let .thmInfo p ← getConstInfo client | throwError "not a client theorem {client}"
+  unless p.levelParams.isEmpty do throwError "universes at {client}"
+  let env ← getEnv
+  for n in p.type.getUsedConstants do
+    let some k := env.getModuleIdxFor? n | throwError "unresolved {n}"
+    if modules.contains env.header.moduleNames[k]! then
+      throwError "client type relies on {n}"
+  unless p.type.getUsedConstants.contains ``List.finRange &&
+      p.type.getUsedConstants.contains ``List.filter &&
+      p.type.getUsedConstants.contains ``List.length do
+    throwError "missing literal count at {client}"
+  unless p.value.getUsedConstants.contains source do throwError "missing dependency {source}"
+  IO.println s!"LITERAL|{client}|from={source}"
+  IO.println ("CLIENT|" ++ toString client ++ "|" ++ (reprStr p.type).replace "\n" " ")
+
+-- Alter just the first binder of the zero case.  The kernel accepts the change,
+-- whereas the exact check used for bodies must distinguish it.
+def checkBinder (a expected : Name) : Elab.Term.TermElabM Unit := do
+  let .defnInfo p ← getConstInfo a | throwError "not definition {a}"
+  let .lam k t (.app (.app (.app f (.lam n d v bi)) step) arg) ki := p.value
+    | throwError "unexpected recursor {a}"
+  unless n == expected do throwError "unexpected base binder {a}: {n}"
+  let changed := Expr.lam k t (mkApp3 f (.lam `changedBinder d v bi) step arg) ki
+  if Expr.equal p.value changed then throwError "lost the binder at {a}"
+  let env ← getEnv
+  for (x,y) in [(p.value,changed),(changed,p.value)] do
+    let .ok true := Kernel.isDefEq env {} x y | throwError "changed semantics {a}"
+    unless ← Meta.withTransparency .all (Meta.isDefEq x y) do
+      throwError "changed elaborated semantics {a}"
+  IO.println s!"BINDER|{a}|{n}|raw=false|kernel=both|meta=both"
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkClient ``TaggedClient.bound ``WatsonTagged.bound
+  checkClient ``TaggedClient.extremeSigns ``WatsonTagged.extremeSigns
+  checkClient ``TaggedClient.sharp ``WatsonTagged.sharp
+  checkHeader ``WatsonTagged.bound ``TaggedTargets.bound
+  checkHeader ``WatsonTagged.extremeSigns ``TaggedTargets.extremeSigns
+  checkHeader ``WatsonTagged.sharp ``TaggedTargets.sharp
+  checkDef ``WatsonTagged.Word ``TaggedTargets.letters
+  checkDef ``WatsonTagged.tail ``TaggedTargets.drop
+  checkDef ``WatsonTagged.sign ``TaggedTargets.sgn
+  checkDef ``WatsonTagged.Extreme ``TaggedTargets.corners
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonTagged.distance ``TaggedTargets.hamming
+  checkBinder ``WatsonTagged.distance `_emptyLeft
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonTagged.oddThrees ``TaggedTargets.odd
+  checkBinder ``WatsonTagged.oddThrees `_emptyWord
+
+end CheckTagged

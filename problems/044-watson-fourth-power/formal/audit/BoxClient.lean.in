@@ -1,0 +1,87 @@
+import WatsonBoxes
+
+/- The interface here uses just WatsonRect.M, ordinary functions on the printed
+   row and column sets, and, for the sign relation, the audited distance. -/
+namespace BoxClient
+set_option autoImplicit false
+open WatsonRect WatsonBoxes
+variable {k n : Nat}
+
+private theorem opposite : ∀ u v : Bool, u ≠ v ↔ u = (!v) := by decide +kernel
+
+theorem relation (a : (Fin k → Fin 6) → (Fin k → Fin 4) → Bool)
+    (sw : ∀ (e : Fin k → Fin 6) (x y : Fin k → Fin 4) (p : Fin k),
+      (∀ i, M (x i).castSucc (e i) = 1) → (∀ i, M (y i).castSucc (e i) = 1) →
+      x p ≠ y p → (∀ i, i ≠ p → x i = y i) → a e x ≠ a e y)
+    (u v : Fin k → Fin 4) (b d : Bool)
+    (hu : ∀ e : Fin k → Fin 6, (∀ i, M (u i).castSucc (e i) = 1) → a e u = b)
+    (hv : ∀ e : Fin k → Fin 6, (∀ i, M (v i).castSucc (e i) = 1) → a e v = d) :
+    (-1 : Int) ^ WatsonTagged.distance u v =
+      (if b then 1 else -1) * (if d then 1 else -1) :=
+  WatsonBoxes.signs (a := a) (x := u) (y := v) (b := b) (d := d) sw hu hv
+
+theorem upper (a : (Fin k → Fin 6) → (Fin k → Fin 4) → Bool)
+    (w : Fin n → Fin k → Fin 4)
+    (sw : ∀ (e : Fin k → Fin 6) (x y : Fin k → Fin 4) (p : Fin k),
+      (∀ i, M (x i).castSucc (e i) = 1) → (∀ i, M (y i).castSucc (e i) = 1) →
+      x p ≠ y p → (∀ i, i ≠ p → x i = y i) → a e x = !(a e y))
+    (inj : ∀ i j, w i = w j → i = j)
+    (perm : ∀ j, ∃ b : Bool, ∀ e : Fin k → Fin 6,
+      (∀ i, M (w j i).castSucc (e i) = 1) → a e (w j) = b) :
+    n ≤ 2 ^ k := by
+  have step : Switch a :=
+    fun e x y p hx hy neq same => (opposite _ _).mpr (sw e x y p hx hy neq same)
+  exact WatsonBoxes.bound step w inj perm
+
+theorem attained (k : Nat) :
+    ∃ (a : (Fin k → Fin 6) → (Fin k → Fin 4) → Bool) (w : Fin (2 ^ k) → Fin k → Fin 4),
+      (∀ (e : Fin k → Fin 6) (x y : Fin k → Fin 4) (p : Fin k),
+        (∀ i, M (x i).castSucc (e i) = 1) → (∀ i, M (y i).castSucc (e i) = 1) →
+        x p ≠ y p → (∀ i, i ≠ p → x i = y i) → a e x = !(a e y)) ∧
+      (∀ e x, a e x = true → ∀ i, M (x i).castSucc (e i) = 1) ∧
+      (∀ i j, w i = w j → i = j) ∧
+      (∀ x : Fin k → Fin 4, (∀ i, x i = 0 ∨ x i = 3) ↔ ∃ i, w i = x) ∧
+      ∀ x : Fin k → Fin 4,
+        (∃ b : Bool, ∀ e : Fin k → Fin 6, (∀ i, M (x i).castSucc (e i) = 1) → a e x = b) ↔
+          ∃ i, w i = x := by
+  obtain ⟨sw, safe, w, inj, image, status⟩ := WatsonBoxes.sharp k
+  refine ⟨oddRule, w, ?_, safe, inj, image, ?_⟩
+  · intro e x y p hx hy neq same
+    exact (opposite _ _).mp (sw e x y p hx hy neq same)
+  · intro x
+    constructor
+    · rintro ⟨b, hb⟩
+      exact ((status x b).mp hb).1
+    · intro mem
+      exact ⟨WatsonTagged.oddThrees x, (status x _).mpr ⟨mem, rfl⟩⟩
+
+-- Letter one is the high end of column 0 and the low end of column 3.
+theorem changing :
+    oddRule (fun _ : Fin 1 => 0) (fun _ => 1) = true ∧
+    oddRule (fun _ : Fin 1 => 3) (fun _ => 1) = false := by
+  have h0 : Inside (fun _ : Fin 1 => 0) (fun _ => 1) := fun _ => rfl
+  have h3 : Inside (fun _ : Fin 1 => 3) (fun _ => 1) := fun _ => rfl
+  rw [onBox h0, onBox h3]
+  decide +kernel
+
+-- Without the edge condition all four ordinary letters can stay inactive.
+theorem noSwitch :
+    ∃ (a : Col 1 → WatsonTagged.Word 1 → Bool) (w : Fin 4 → WatsonTagged.Word 1),
+      (∀ e x, a e x = true → Inside e x) ∧
+      (∀ i j, w i = w j → i = j) ∧ (∀ i, Permanent a (w i) false) ∧
+      ¬ Switch a ∧ ¬ ((4 : Nat) ≤ 2 ^ 1) := by
+  let a : Col 1 → WatsonTagged.Word 1 → Bool := fun _ _ => false
+  let w : Fin 4 → WatsonTagged.Word 1 := fun u _ => u
+  refine ⟨a, w, ?_, ?_, ?_, ?_, ?_⟩
+  · intro e x bad
+    cases (show false = true from bad)
+  · intro i j eq
+    exact congrFun eq 0
+  · exact fun _ _ _ => rfl
+  · intro sw
+    exact sw (fun _ => 0) (w 0) (w 1) 0 (fun _ => rfl) (fun _ => rfl)
+      (by decide +kernel : (0 : Fin 4) ≠ 1)
+      (fun i ne => False.elim (ne (Subsingleton.elim i 0))) rfl
+  · decide +kernel
+
+end BoxClient

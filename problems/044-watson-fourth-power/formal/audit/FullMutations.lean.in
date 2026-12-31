@@ -1,0 +1,71 @@
+import FullClient
+
+/- Each line marked BAD is a separate attempted use of a proof at a changed type.
+   Unmarked neighbors and the changed propositions themselves must elaborate. -/
+namespace FullMutations
+open WatsonRect WatsonTagged WatsonFull FullClient
+set_option autoImplicit false
+variable {k m : Nat}
+
+example (hk : 2 ≤ k) : Restricted k m → 5^k + 4^k ≤ m + 2^k + k * 4^(k-1) :=
+  WatsonFull.lower hk
+example : Restricted k m → 5^k + 4^k ≤ m + 2^k + k * 4^(k-1) :=
+  @WatsonFull.lower k m -- BAD missing length hypothesis
+example (hk : 2 ≤ k) : Partition k m → 5^k + 4^k ≤ m + 2^k + k * 4^(k-1) :=
+  WatsonFull.lower (m := m) hk -- BAD unrestricted lower
+example (hk : 2 ≤ k) : Restricted k m → 5^k + 4^k < m + 2^k + k * 4^(k-1) :=
+  WatsonFull.lower hk -- BAD equality suppressed
+example (hk : 2 ≤ k) :
+    ∃ m, Restricted k m ∧ 5^k + 4^k = m + 2^k + k * 4^k :=
+  WatsonFull.attain hk -- BAD wrong multiplicity of one-wildcard rows
+
+example : Restricted 4 609 := WatsonFull.four.1
+example : Restricted 5 2837 := WatsonFull.five.1
+example : Restricted 4 608 :=
+  WatsonFull.four.1 -- BAD fourth width
+example : Restricted 5 2821 :=
+  WatsonFull.five.1 -- BAD transferring the smaller unrestricted width
+example : ∀ m, Partition 4 m → 609 ≤ m :=
+  WatsonFull.four.2 -- BAD unrestricted minimum
+example : Restricted 1 5 := FullClient.lengthOne.1
+example : Restricted 1 6 :=
+  FullClient.lengthOne.1 -- BAD changed specific witness, no impossibility claim
+
+-- Dropping disjointness or zero safety changes the input to the label bridge.
+def coverOnly (k m : Nat) : Prop :=
+  ∃ (L : Fin m → Row k → Prop) (R : Fin m → Col k → Prop),
+    (∀ i, shape (L i)) ∧ (∀ r e, Lit r e ↔ ∃ i, L i r ∧ R i e)
+def noZeroTest (k m : Nat) : Prop :=
+  ∃ (L : Fin m → Row k → Prop) (R : Fin m → Col k → Prop),
+    (∀ i, shape (L i)) ∧ (∀ r e, Lit r e → ∃ i, L i r ∧ R i e) ∧
+    ∀ r e i j, L i r → R i e → L j r → R j e → i = j
+
+example : picture k m → Restricted k m := FullClient.equivalent.mp
+example : coverOnly k m → Restricted k m :=
+  (FullClient.equivalent (k := k) (m := m)).mp -- BAD mere cover
+example : noZeroTest k m → Restricted k m :=
+  (FullClient.equivalent (k := k) (m := m)).mp -- BAD zero safety omitted
+
+-- Change exactly the allowed row sets.
+def other (L : Row k → Prop) : Prop :=
+  (∃ s : Row k, (∀ p, s p = 4 → ∃ q, q ≠ p ∧ s q = 4) ∧ ∀ r, L r ↔ r = s) ∨
+  ∃ (w z : Word k) (b : Bool), ∀ r, L r ↔
+    (∃ p, r p = 4 ∧ ∀ q, q ≠ p → r q = (w q).castSucc) ∨
+    (b = true ∧ ∀ q, r q = (z q).castSucc)
+def allSingletons (L : Row k → Prop) : Prop :=
+  (∃ s : Row k, ∀ r, L r ↔ r = s) ∨
+  ∃ (w : Word k) (b : Bool), ∀ r, L r ↔
+    (∃ p, r p = 4 ∧ ∀ q, q ≠ p → r q = (w q).castSucc) ∨
+    (b = true ∧ ∀ q, r q = (w q).castSucc)
+
+example (L : Row k → Prop) :
+    shape L ↔ ∃ (d : Key k) (b : Bool), Legal d ∧ ∀ r, L r ↔ Left d b r :=
+  FullClient.asData L
+example (L : Row k → Prop) :
+    other L ↔ ∃ (d : Key k) (b : Bool), Legal d ∧ ∀ r, L r ↔ Left d b r :=
+  FullClient.asData L -- BAD attach an unrelated word
+example (L : Row k → Prop) :
+    allSingletons L ↔ ∃ (d : Key k) (b : Bool), Legal d ∧ ∀ r, L r ↔ Left d b r :=
+  FullClient.asData L -- BAD singleton with exactly one wildcard
+
+end FullMutations

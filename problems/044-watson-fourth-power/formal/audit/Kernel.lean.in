@@ -1,0 +1,43 @@
+/- Starting with Init alone, recheck proof dependencies of all the advertised
+   theorems. The audit driver supplies the exact roots and modules. -/
+import Lean.Replay
+import Lean.Util.FoldConsts
+open Lean
+
+#eval do
+  let base ← importModules #[{module := `Init}] {}
+  let loaded ← importModules #[$IMPORTS] {}
+  let ms := loaded.header.moduleNames.filter fun m => (base.getModuleIdx? m).isNone
+  let expected := "$MODULES".splitOn " "
+  unless ms.size == expected.length && ms.all (fun m => expected.contains m.toString) do
+    throw <| IO.userError "unexpected module list"
+  let ke := base.toKernelEnv
+  let roots := ("$ROOTS".splitOn " ").map String.toName
+  let mut work := roots
+  let mut cs : Std.HashMap Name ConstantInfo := {}
+  let mut thms := 0
+  while !work.isEmpty do
+    let n := work.head!
+    work := work.tail!
+    if cs.contains n || (ke.find? n).isSome then continue
+    let some ci := loaded.toKernelEnv.find? n | throw <| IO.userError s!"missing {n}"
+    if ci.isUnsafe || ci.isPartial then throw <| IO.userError s!"invalid declaration {n}"
+    cs := cs.insert n ci
+    for j in ci.getUsedConstantsAsSet do work := j :: work
+    match ci with
+    | .axiomInfo _ => throw <| IO.userError s!"unexpected axiom {n}"
+    | .thmInfo _ => thms := thms + 1
+    | .inductInfo d => work := d.all ++ d.ctors ++ work
+    | _ => pure ()
+  let checked ← ke.replay cs
+  for n in roots do
+    let some (.thmInfo v) := checked.find? n | throw <| IO.userError s!"missing new theorem {n}"
+    let some (.thmInfo w) := cs[n]? | throw <| IO.userError s!"not a new theorem {n}"
+    unless v.type == w.type && v.value == w.value do throw <| IO.userError s!"changed {n}"
+  for m in ms do
+    let some i := loaded.getModuleIdx? m | throw <| IO.userError s!"unknown module {m}"
+    let some data := loaded.header.moduleData[i]? | throw <| IO.userError s!"missing data {m}"
+    let live := data.constNames.filter (fun n => cs.contains n)
+    if live.isEmpty then throw <| IO.userError s!"unused module {m}"
+    IO.println s!"used {m} {live.size} of {data.constNames.size}"
+  IO.println s!"replayed {roots.length} roots, {ms.size} modules, {cs.size} constants, {thms} theorems"

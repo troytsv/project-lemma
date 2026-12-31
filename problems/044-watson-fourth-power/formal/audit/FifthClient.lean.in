@@ -1,0 +1,77 @@
+import WatsonFifth
+
+/- Independent client. Read the columns 01, 02, 03, 12, 13, 23
+   as masks of all five rows, low bit first. -/
+namespace FifthClient
+
+set_option autoImplicit false
+
+def entry (r : Fin 5) (c : Fin 6) : Nat :=
+  let mask : Nat := match c.val with
+    | 0 => 19 | 1 => 21 | 2 => 25 | 3 => 22 | 4 => 26 | _ => 28
+  (mask / 2 ^ r.val) % 2
+
+theorem table : WatsonRect.M = entry := by
+  have same : ∀ r c, WatsonRect.M r c = entry r c := by decide +kernel
+  exact funext fun r => funext (same r)
+
+def tiles (k m : Nat) : Prop :=
+  ∃ (L : (Fin k → Fin 5) → Fin m → Prop) (R : Fin m → (Fin k → Fin 6) → Prop),
+    (∀ x y t, L x t → R t y → ∀ i, entry (x i) (y i) = 1) ∧
+    ∀ x y, (∀ i, entry (x i) (y i) = 1) →
+      ∃ t, L x t ∧ R t y ∧ ∀ u, L x u → R u y → u = t
+
+def products (k m : Nat) : Prop :=
+  ∃ (A : (Fin k → Fin 5) → Fin m → Bool) (B : Fin m → (Fin k → Fin 6) → Bool),
+    ∀ x y, ((List.finRange m).map (fun j => (A x j).toNat * (B j y).toNat)).sum =
+      ((List.finRange k).map (fun i => entry (x i) (y i))).prod
+
+theorem tiles5 : tiles 5 2821 := by
+  unfold tiles
+  rw [← table]
+  exact WatsonFifth.fifth
+
+theorem products5 : products 5 2821 := by
+  unfold products
+  rw [← table]
+  exact WatsonFifth.fifth_factors
+
+theorem tiles4 : tiles 4 609 := by
+  unfold tiles
+  rw [← table]
+  exact WatsonFifth.fixed_fourth
+
+theorem products4 : products 4 609 := by
+  unfold products
+  rw [← table]
+  exact WatsonFifth.fixed_fourth_factors
+
+-- **001 at (23,23,01,01,01) survives. Change the last edge to 02 or
+-- the first row symbol to 0. Each change separately kills the entry.
+def point (a : Fin 5) (i : Fin 5) : Fin 5 :=
+  match i.val with
+  | 0 => a | 1 => 4 | 4 => 1 | _ => 0
+
+def box (e : Fin 6) (i : Fin 5) : Fin 6 :=
+  match i.val with
+  | 0 => 5 | 1 => 5 | 4 => e | _ => 0
+
+def value (A : (Fin 5 → Fin 5) → Fin 2821 → Bool)
+    (B : Fin 2821 → (Fin 5 → Fin 6) → Bool) (a : Fin 5) (e : Fin 6) : Nat :=
+  ((List.finRange 2821).map (fun j => (A (point a) j).toNat * (B j (box e)).toNat)).sum
+
+theorem physical : ∃ A B,
+    value A B 4 0 = 1 ∧ value A B 4 1 = 0 ∧ value A B 0 0 = 0 := by
+  obtain ⟨A, B, h⟩ := products5
+  refine ⟨A, B, ?_, ?_, ?_⟩
+  · exact (h (point 4) (box 0)).trans (by decide +kernel)
+  · exact (h (point 4) (box 1)).trans (by decide +kernel)
+  · exact (h (point 0) (box 0)).trans (by decide +kernel)
+
+-- Unexpanded contracts are also read by direct kernel and raw-expression checks.
+theorem p5 : WatsonRect.Partition 5 2821 := WatsonFifth.fifth
+theorem f5 : WatsonRect.Factors 5 2821 := WatsonFifth.fifth_factors
+theorem p4 : WatsonRect.Partition 4 609 := WatsonFifth.fixed_fourth
+theorem f4 : WatsonRect.Factors 4 609 := WatsonFifth.fixed_fourth_factors
+
+end FifthClient

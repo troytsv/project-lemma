@@ -1,0 +1,28 @@
+import WatsonFifth
+
+/- Intentional changes to eight independent assignments.  A typed rejection
+   shows that this proof cannot be passed off as the changed contract. -/
+namespace FifthReject
+open WatsonRect
+
+set_option autoImplicit false
+
+def overlap (k m : Nat) : Prop :=
+  ∃ (L : Row k → Fin m → Prop) (R : Fin m → Col k → Prop),
+    (∀ x y i, L x i → R i y → Lit x y) ∧
+    ∀ x y, Lit x y → ∃ i, L x i ∧ R i y
+
+def onlyOnes (k m : Nat) : Prop :=
+  ∃ (A : Row k → Fin m → Bool) (B : Fin m → Col k → Bool), ∀ x y,
+    Lit x y → ((List.finRange m).map (fun j => (A x j).toNat * (B j y).toNat)).sum = 1
+
+theorem oneFewer : Partition 5 2820 := WatsonFifth.fifth
+theorem factorFewer : Factors 5 2820 := WatsonFifth.fifth_factors
+theorem wrongPower : Partition 4 2821 := WatsonFifth.fifth
+theorem nextPower : Factors 6 2821 := WatsonFifth.fifth_factors
+theorem loseUniqueness : overlap 5 2821 := WatsonFifth.fifth
+theorem loseZeros : onlyOnes 5 2821 := WatsonFifth.fifth_factors
+theorem fourthFewer : Partition 4 608 := WatsonFifth.fixed_fourth
+theorem fourthCube : Factors 3 609 := WatsonFifth.fixed_fourth_factors
+
+end FifthReject

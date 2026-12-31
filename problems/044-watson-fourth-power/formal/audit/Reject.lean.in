@@ -1,0 +1,35 @@
+import Targets
+
+/- Deliberately ill-typed direct consumers. Each assignment must fail at its
+   own right-hand side with a type mismatch. No proof search or timeouts. -/
+namespace Adverse
+open WatsonRect
+set_option autoImplicit false
+set_option maxHeartbeats 1200000
+
+def changed (a : Fin 5) (e : Fin 6) : Nat :=
+  if a.val = 4 ∧ e.val = 5 then 0 else WatsonClient.printed a e
+
+def weak (k m : Nat) : Prop :=
+  ∃ (L : Row k → Fin m → Prop) (R : Fin m → Col k → Prop), ∀ x y,
+    Lit x y ↔ ∃ i, L x i ∧ R i y ∧ ∀ j, L x j → R j y → j = i
+
+theorem wrongBit : M = changed := WatsonClient.all_entries
+theorem wrongReversal : Lit RectAudit.point RectAudit.rev := RectAudit.sample.1
+theorem wrongCount : RectAudit.exactAt 4 608 := RectAudit.four
+theorem lostZeroSafety : weak 4 609 := WatsonRect.fourth
+theorem wrongExponent : Factors 3 609 := WatsonRect.fourth_factors
+
+theorem wrongRange :
+    ∀ k : Nat, 3 ≤ k → Partition k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) < 5^k :=
+  WatsonRect.from_four
+
+theorem wrongProduct :
+    ∀ k : Nat, 4 ≤ k → RectAudit.exactAt k (609 * 5^(k-3)) ∧ 609 * 5^(k-3) < 5^k :=
+  RectAudit.strict
+
+theorem lostStrictness :
+    ∀ k : Nat, 4 ≤ k → Factors k (609 * 5^(k-4)) ∧ 609 * 5^(k-4) ≤ 5^k :=
+  WatsonRect.factors_from_four
+
+end Adverse

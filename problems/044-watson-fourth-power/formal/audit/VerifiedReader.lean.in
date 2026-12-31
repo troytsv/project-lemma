@@ -1,0 +1,88 @@
+import Lean.Elab.BuiltinEvalCommand
+import Lean.Meta.ExprDefEq
+import Lean.Util.FoldConsts
+import Lean.Util.ReplaceExpr
+import StarClient
+import StarTargets
+
+/- The combined inventory checks all declaration slots. These tests use
+   only the independent clients and proof dependencies named above. -/
+open Lean
+set_option maxHeartbeats 8000000
+
+namespace CheckStars
+
+def checkPair (tag : String) (a b : Name) (x y : Expr) (raw : Bool) :
+    Elab.Term.TermElabM Unit := do
+  let env ← getEnv
+  let same := Expr.equal x y
+  if raw && !same then throwError "raw mismatch {tag} {a} {b}"
+  for (t,u) in [(x,y),(y,x)] do
+    let .ok true := Kernel.isDefEq env {} t u | throwError "kernel mismatch {tag} {a} {b}"
+    unless ← Meta.withTransparency .all (Meta.isDefEq t u) do
+      throwError "meta mismatch {tag} {a} {b}"
+  IO.println s!"MATCH|{tag}|{a}|{b}|raw={same}|kernel=both|meta=both"
+  IO.println ("ACT|" ++ tag ++ "|" ++ toString a ++ "|" ++ (reprStr x).replace "\n" " ")
+  IO.println ("EXP|" ++ tag ++ "|" ++ toString b ++ "|" ++ (reprStr y).replace "\n" " ")
+
+-- The numeral 4 in Fin 5 adds the same proof with a module-specific
+-- name. Verify BOTH bodies and types literally before expanding it.
+def leftAux : Name := `WatsonStars.eraseAt._proof_1
+def rightAux : Name := `StarTargets.star._proof_1
+
+def inlineProof (name : Name) (proof e : Expr) : Expr :=
+  Expr.replace (fun
+    | .const n [] => if n == name then some proof else none
+    | _ => none) e
+
+def checkAux : Elab.Term.TermElabM Unit := do
+  let .thmInfo p ← getConstInfo leftAux | throwError "missing original literal proof"
+  let .thmInfo q ← getConstInfo rightAux | throwError "missing target literal proof"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "aux levels"
+  checkPair "auxType" leftAux rightAux p.type q.type true
+  checkPair "auxBody" leftAux rightAux p.value q.value true
+
+def checkDef (a b : Name) : Elab.Term.TermElabM Unit := do
+  let .defnInfo p ← getConstInfo a | throwError "not definition {a}"
+  let .defnInfo q ← getConstInfo b | throwError "not definition {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "universes at {a}"
+  checkPair "type" a b p.type q.type true
+  if a == ``WatsonStars.eraseAt || a == ``WatsonStars.Lit then
+    let .thmInfo u ← getConstInfo leftAux | throwError "missing auxiliary"
+    let .thmInfo v ← getConstInfo rightAux | throwError "missing auxiliary"
+    unless Expr.equal u.type v.type && Expr.equal u.value v.value do
+      throwError "different auxiliaries"
+    unless p.value.getUsedConstants.contains leftAux && q.value.getUsedConstants.contains rightAux do
+      throwError "missing numeral proof"
+    checkPair "value" a b p.value q.value false
+    checkPair "inlined" a b (inlineProof leftAux u.value p.value)
+      (inlineProof rightAux v.value q.value) true
+  else
+    checkPair "value" a b p.value q.value true
+
+def checkTheorem (a b c : Name) : Elab.Term.TermElabM Unit := do
+  let .thmInfo p ← getConstInfo a | throwError "not theorem {a}"
+  let .thmInfo q ← getConstInfo b | throwError "not theorem {b}"
+  let .thmInfo r ← getConstInfo c | throwError "not theorem {c}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty && r.levelParams.isEmpty do
+    throwError "universes at {a}"
+  checkPair "header" a b p.type q.type true
+  for name in r.type.getUsedConstants do
+    if Name.isPrefixOf `WatsonStars name || Name.isPrefixOf `StarTargets name ||
+        Name.isPrefixOf `StarClient name then
+      throwError "client type relies on {name}"
+  checkPair "expanded" a c p.type r.type false
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkAux
+  checkDef ``WatsonStars.Word ``StarTargets.letters
+  checkDef ``WatsonStars.Inside ``StarTargets.box
+  checkDef ``WatsonStars.Line ``StarTargets.edge
+  checkDef ``WatsonStars.Admits ``StarTargets.condition
+  checkDef ``WatsonStars.eraseAt ``StarTargets.star
+  checkDef ``WatsonStars.Lit ``StarTargets.onRow
+  checkTheorem ``WatsonStars.safe ``StarTargets.safe ``StarClient.safe
+  checkTheorem ``WatsonStars.bound ``StarTargets.bound ``StarClient.bound
+  checkTheorem ``WatsonStars.attained ``StarTargets.attained ``StarClient.attained
+
+end CheckStars

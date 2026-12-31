@@ -1,0 +1,398 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{044}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={609 rectangles for the fourth Kronecker power of Watson's matrix},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A binary factorization of every Kronecker power from the fourth onward},
+  pdfkeywords={binary rank, Kronecker powers, rectangle partitions}}
+\newcommand{\code}[1]{\mbox{\texttt{#1}}}
+\newcommand{\br}{\operatorname{br}}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=8000
+\widowpenalty=8000
+
+\title{609 rectangles for the fourth\\Kronecker power of Watson's matrix}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Watson conjectured that the binary rank of the $k$th Kronecker power
+of a particular $5\times6$ matrix is $5^k$. Obuchi disproved the conjecture,
+and Nishida proved strict inequality for all $k\ge27$. We partition the
+fourth power using 609 rectangles in place of 625. A parity choice in
+each column lets 240 rectangles serve the 256 rows with one wildcard.
+Strict inequality follows for every $k\ge4$. Together with Nishida's
+computation for the square, this leaves three and four as the only
+possibilities for the first failure. We determine the optimum in a
+restricted class of partitions at every length from two onward and
+give a partition using 2821 rectangles at the fifth power.
+\end{abstract}
+\PLsubjects{binary rank, Kronecker powers, rectangle partitions}{15A23, 05C70}
+
+\section{How early can the row partition be improved?}
+
+A rectangle is a product of a set of rows and a set of columns.
+The binary rank $\br(T)$ of a zero-one matrix $T$ is the smallest number
+of rectangles that partition its ones. A one must belong to exactly one
+rectangle and a zero to none. In a Boolean cover a one may belong to
+several rectangles. This difference matters even for the five rows of
+Watson's matrix~\cite[p.~9]{watson},
+\begin{equation}\label{eq:matrix}
+ M=\begin{pmatrix}
+ 1&1&1&0&0&0\\
+ 1&0&0&1&1&0\\
+ 0&1&0&1&0&1\\
+ 0&0&1&0&1&1\\
+ 1&1&1&1&1&1
+ \end{pmatrix}.
+\end{equation}
+Index the rows by $0,1,2,3,{\star}$ and the columns by the six edges
+$01,02,03,12,13,23$ on $V=\{0,1,2,3\}$, in that order. A vertex
+accepts its incident edges. The wildcard ${\star}$ accepts all six.
+Pairing each vertex row with the wildcard row over its incident edges
+gives a cover of size four, but it hits every one in the last row twice.
+Watson proved $\br(M)=5$.
+
+Write $T_k=M^{\otimes k}$. The entry in row $x$ and column $e$ is
+$\prod_{i=1}^k M_{x_i,e_i}$. One rectangle for each row, using just
+its accepted columns, gives $5^k$ rectangles. Watson conjectured that
+this was best for every $k$~\cite[Conjecture~4.1]{watson}.
+Obuchi proved failure for all $k\ge33$ and determined the rate
+$\lim_{k\to\infty}\br(T_k)^{1/k}=4$~\cite[Theorem~4 and Corollary~5]{obuchi}.
+Nishida obtained failure for every $k\ge27$~\cite[Theorem~2]{nishida}.
+
+\begin{theorem}\label{thm:main}
+For $k\ge4$, let $m=609\cdot5^{k-4}$. The ones of
+$T_k$ admit a partition into at most $m$ rectangles. In particular,
+$\br(T_k)\le m<5^k$. There are binary matrices $A$ of size $5^k\times m$
+and $B$ of size $m\times6^k$ with
+\begin{equation}\label{eq:product}
+ \sum_{j=1}^{m} A_{x,j}B_{j,e}
+   =\prod_{i=1}^{k} M_{x_i,e_i}
+ \qquad\text{for every row $x$ and column $e$},
+\end{equation}
+using ordinary integer arithmetic.
+\end{theorem}
+
+Using $\br(M)=5$ and Nishida's $\br(T_2)=25$~\cite[Theorem~3]{nishida}
+puts the first failure at $k=3$ or~$4$. The construction is independent
+of both lower bounds.
+
+\section{Changing just the rows with one wildcard}
+
+Call a row with exactly one ${\star}$ a \emph{one-star row}.
+There are $4\cdot4^3=256$ such rows of $T_4$. Keep the other
+$625-256=369$ row rectangles. For a word $w\in V^4$ define its
+\emph{full star} $S_w$ to be the four rows obtained by replacing one
+letter of $w$ by ${\star}$. For instance, in word notation,
+\[
+ S_{0100}=\{{\star}100,\ 0{\star}00,\ 01{\star}0,\ 010{\star}\}.
+\]
+Each word can supply a rectangle with these four rows. There are
+$4^4=256$ words, exactly as many as the rows we set aside. A saving
+in this scheme requires that some words never be used.
+
+In a column $e=(e_1,e_2,e_3,e_4)$ consider the sixteen corners of the box
+\[
+ Q_e=e_1\times e_2\times e_3\times e_4,
+\]
+where each edge is its two-element set of endpoints. Each accepted
+one-star row fixes three coordinates of a corner. Its two completions
+are the ends of a box edge. We want to choose exactly one end
+of every such edge. We can choose the parity class separately in each
+column, as long as the sixteen words we intend to omit remain unchosen
+throughout.
+
+\subsection*{The parity rule}
+
+Write $\ell(f)<u(f)$ for the lower and upper endpoints of an edge $f$,
+and give them bits $0$ and $1$, respectively. For two edges put
+\[
+ c(f,g)=
+ \begin{cases}
+  1 & \text{if }\ell(f)=u(g)\text{ or }u(f)=\ell(g),\\
+  0 & \text{otherwise}.
+ \end{cases}
+\]
+If the same vertex is chosen on both edges, the exclusive or of its two
+bits is $c(f,g)$. Indeed, on identical edges the bits agree, and on
+distinct intersecting edges the shared vertex has opposite bits exactly
+in the first case. Disjoint edges have no common choice.
+
+For $w\in Q_e$ let $b_i$ be the bit of $w_i$ on $e_i$.
+With $\oplus$ denoting addition modulo two, choose $w$ in column $e$ when
+\begin{equation}\label{eq:rule}
+ b_1\oplus b_2\oplus b_3\oplus b_4
+     =1\oplus c(e_1,e_2)\oplus c(e_3,e_4).
+\end{equation}
+The left side flips along every edge of the box. For a word
+$(a,a,b,b)$ in the box, the left side equals
+$c(e_1,e_2)\oplus c(e_3,e_4)$. Thus the same sixteen words
+\[
+ D=\{(a,a,b,b):a,b\in V\}
+\]
+are excluded in all columns.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $w\in V^4\setminus D$ let $C_w$ be the set of columns $e$ for which
+$w\in Q_e$ and~\eqref{eq:rule} holds. Use $S_w\times C_w$ whenever
+$C_w$ is nonempty. The definition of $C_w$ makes no reference to which
+letter is erased. All four rows accept every column in $C_w$.
+
+Conversely, take a one in a one-star row $x$ and column $e$. The three
+specified vertices of $x$ determine three bits. There is exactly one
+choice of the missing bit satisfying~\eqref{eq:rule}, hence exactly
+one completing vertex. The resulting word $w$ lies outside $D$ and
+gives the unique rectangle containing this cell. The 369 retained
+rectangles deal with all remaining rows. The total is at most
+\[
+ 369+(4^4-4^2)=609.
+\]
+
+For each further coordinate, take products with the five row rectangles
+of $M$. A one determines its unique rectangle in each part, and a zero
+in either part precludes membership. This multiplies the budget by five
+at each step, giving $609\cdot5^{k-4}<625\cdot5^{k-4}=5^k$.
+
+Finally, label the rectangles by distinct indices $j$ from $1$ to $m$.
+Use the indicators of their row sets as columns of $A$ and of their
+column sets as rows of $B$. Set unused indicators to zero. The sum
+in~\eqref{eq:product} counts the rectangles through the cell, so it
+has the required value on both ones and zeros.
+\end{proof}
+
+\subsection*{One change of edge}
+
+Table~\ref{tab:change} follows the four rows of $S_{0100}$ in two
+columns that accept all four. In $e=(01,12,02,03)$ the common vertex
+$1$ of the first two edges has opposite bits. In $e'=(02,12,02,03)$
+the common vertex $2$ has bit one on both. The last two edges share
+their lower endpoint throughout. Hence the required parity changes
+from zero to one.
+
+\begin{table}[htbp]
+\centering
+\caption{The selected word for each row when only the first edge changes.}
+\label{tab:change}
+\smallskip
+\begin{tabular}{ccc}
+\hline
+Row & $e=(01,12,02,03)$ & $e'=(02,12,02,03)$\\
+\hline
+${\star}100$ & $0100$ & $2100$\\
+$0{\star}00$ & $0100$ & $0200$\\
+$01{\star}0$ & $0100$ & $0120$\\
+$010{\star}$ & $0100$ & $0103$\\
+\hline
+\end{tabular}
+\end{table}
+
+In the first row of the table the three known bits are zero in both
+columns. The missing bit picks the lower endpoint $0$ in $e$ and the
+upper endpoint $2$ in $e'$. Thus $e$ belongs to $C_{0100}$, while
+$e'$ distributes those four cells among four different rectangles.
+
+\section{Full stars and their centers}
+
+At arbitrary length $k\ge2$ let $S_w$ consist of all $k$ single
+erasures of $w\in V^k$. Call $w$ its center. An ordinary row has no
+wildcard. We restrict the partitions as follows. For a rectangle whose row set contains a one-star row,
+that set must be $S_w$ or $S_w\cup\{w\}$ for some $w$. Every other
+nonempty rectangle has a single row with zero or at least two wildcards.
+The column sets are arbitrary. A center may be used more than once,
+and part of its own ordinary row may be covered separately.
+
+\begin{theorem}\label{thm:stars}
+For each $k\ge2$ the minimum number of rectangles in this class is
+\[
+ B_k=5^k-k4^{k-1}+4^k-2^k.
+\]
+Here $B_2=29$ and $B_3=133$ exceed the row counts. At four we get
+$B_4=609$, attained even without adjoining centers.
+\end{theorem}
+
+\begin{proof}
+Call $w$ active in a column $e$ if a rectangle with rows $S_w$ or
+$S_w\cup\{w\}$ serves $e$. As $k\ge2$, each letter survives some
+erasure, so $w$ lies in $Q_e=\prod_i e_i$. It cannot be used twice in
+that column. Each box edge represents an accepted one-star row and
+has exactly one active endpoint. Activity thus alternates along paths.
+
+Let $U$ consist of words never active and $W$ of ordinary rows with
+no nonempty singleton rectangle. Each $w\in W$ is active in every
+box containing it, since only its own star can serve its row. Each word
+lies in $3^k$ boxes, so the sets are disjoint. On $S=U\cup W$ set $f=-1$
+on $U$ and $f=1$ on $W$. For Hamming distance $d$ we have
+\begin{equation}\label{eq:signs}
+ (-1)^{d(x,y)}=f(x)f(y)\qquad(x,y\in S).
+\end{equation}
+Indeed, any two words are corners of a common box. Join unequal
+letters by their edge and use any incident edge at equal letters.
+Change the differing letters one at a time.
+
+For nonempty $S$,~\eqref{eq:signs} gives a rank-one submatrix of a
+Hadamard matrix. We prove the needed case of Lokam's
+inequality~\cite{lokam} as stated by de Wolf~\cite[Theorem~1]{dewolf}.
+The matrix $H$ with $H_{xy}=(-1)^{d(x,y)}$ on $V^k$ is the $k$th
+tensor power of $2I_4-J_4$, where $J_4$ is all ones. Thus $H$ is symmetric
+and $H^2=4^k I$. Extend $f$ by zero outside $S$.
+By~\eqref{eq:signs}, $(Hf)(x)=|S|f(x)$ on $S$, so
+\[
+ |S|^3\le\sum_{x\in V^k}(Hf)(x)^2=4^k|S|,
+ \qquad |S|\le 2^k.
+\]
+At least $4^k-|U|$ rectangles serve stars. Every row has a one,
+so the other rows require at least $5^k-k4^{k-1}-|W|$ singletons.
+Adding proves the lower bound.
+
+For equality choose the corners of odd parity in every column,
+using the lower and upper endpoint bits defined in Section~2. On $\{0,3\}^k$
+a word has fixed bits in every box containing it. Omit the
+$2^{k-1}$ words with an even number of threes. For each remaining
+word use one full star over all columns that select it, discarding
+empty rectangles. For the $2^{k-1}$ words with an odd number of
+threes on $\{0,3\}^k$, adjoin the center to its star. This covers
+each such ordinary row exactly once. Use one rectangle per row for all
+remaining ordinary rows and all rows with at least two wildcards.
+At $k=4$ Theorem~\ref{thm:main} already attains $B_4$ without adjoining
+any center. In particular all 240 sets $C_w$ in its proof are nonempty.
+\end{proof}
+
+\subsection*{What the two choices of parity save}
+
+Without adjoining centers we can save only by omitting words.
+Theorem~\ref{thm:stars} bounds the saving at four by sixteen.
+The omitted words have even mutual distances by~\eqref{eq:signs}.
+At five these are two or four, so Wang~\cite[Theorem~1.2 and
+Lemma~2.1(2)]{wang} again gives at most sixteen. Our $D$ at four
+is Wang's paired code $\mathcal G$.
+
+Fixed odd parity omits just eight words at four. For any interior letter,
+changing its partner from a smaller to a larger vertex reverses parity.
+Keeping the other rows separate costs $369+248=617$ rectangles.
+Adjoining the eight always active centers gives 609. At five the two
+savings together give $2869-32=2837$.
+
+\section{The fifth power}
+
+A second use of the fourth-power partition improves on $B_5=2837$.
+
+\begin{corollary}\label{cor:five}
+The ones of $T_5$ admit a partition into 2821 rectangles.
+\end{corollary}
+
+\begin{proof}
+Start with fixed odd parity and adjoin the always active centers as
+in Theorem~\ref{thm:stars}. On the rows with at most one wildcard
+this uses $1024-16=1008$ stars and $1024-16=1008$ single rows.
+
+Of the $3125-1024-5\cdot256=821$ remaining rows, take those of the form
+$({\star},x)$ in which $x$ has exactly one wildcard.
+There are 256 such rows. The first coordinate accepts every edge.
+Use the 240 rectangles from Section~2 on the suffix, allowing every
+first edge in their column sets. This covers precisely the ones on
+these rows. Leave the other 565 rows separate. The total is
+\[
+ 1008+1008+240+565=2821.\qedhere
+\]
+\end{proof}
+
+The new rectangles put several rows with two wildcards together,
+which explains how the construction goes below $B_5$.
+
+\section{Related work}
+
+Obuchi~\cite[Theorems~1 and~4]{obuchi} works with the transpose and
+charges $4^k$ words for each distinct set of bit strings representing
+faces of the cube. For a fixed set of $r$ free positions, the faces
+partition the cube, so one representative per face requires $2^{k-r}$
+strings. At four, treating every $r$ this way costs at least $5\cdot4^4$.
+
+Apply his idea just at $r=1$. Odd parity meets each box edge once.
+Leaving all other rows separate costs at most $5^k-k4^{k-1}+4^k$
+labels, giving 625 and 2869 at four and five before the savings
+in Section~3. Rule~\eqref{eq:rule} varies the parity with the column.
+
+\paragraph{Concluding remarks.}
+Products as in Theorem~\ref{thm:main} give
+$\br(T_{4a+5b+c})\le609^a\cdot2821^b\cdot5^c$ for integers $a,b,c\ge0$
+of positive sum. Obuchi gives a better asymptotic rate. The cube and the exact rank
+at four remain open here.
+
+\paragraph{Verification.}
+In Lean, \code{WatsonRect.fourth} and \code{WatsonRect.from\_four}
+give the partitions in Theorem~\ref{thm:main}. Every hit is a one and
+every one has a unique hit. In the same namespace \code{fourth\_factors}
+and \code{factors\_from\_four} give~\eqref{eq:product} with natural sums.
+Unused labels may be empty. The proofs in \code{WatsonTagged} and
+\code{WatsonBoxes} bound the number of corners with a fixed status
+over all boxes. Theorem~\ref{thm:stars} is checked by
+\code{WatsonFull.lower} and \code{WatsonFull.attain}. The proofs \code{WatsonFifth.fixed\_fourth} and
+\code{WatsonFifth.fifth} check the second construction at four and
+the partition in Corollary~\ref{cor:five}.
+
+Independently expanding the 609 nonempty rectangles on the
+$625\times1296$ matrix hits each of the $18^4=104\,976$ ones once
+and none of the $705\,024$ zeros. We cite Wang for omissions alone
+at five and Nishida~\cite[Sections~3 and~7]{nishida} for the square.
+We did not rerun the latter refutation.
+
+\noindent The \href{https://troytsv.github.io/project-lemma/papers/\PLnumber/}{\underline{article page}} links to the proof. See \code{PUBLICATION.md} in the tagged source.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/watson-fourth-power-v1.0.0}
+\par\smallskip\noindent Release\quad{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, proposed pairing coordinates and choosing parity
+to exclude the paired words. Gemini Neon reviewed the paper and
+suggested adjoining always active centers and applying this at five.
+OpenAI Codex developed the endpoint rule, the restricted optimum and
+the saving on suffixes, wrote and checked the proofs and verification
+programs, and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

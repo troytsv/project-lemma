@@ -1,0 +1,21 @@
+import ResultTargets
+
+namespace ResultReject
+open WatsonRect
+set_option autoImplicit false
+
+theorem fewer {k m : Nat} (parts : Factors k m) : Partition k (m-1) :=
+  @WatsonResults.fromFactors k m parts
+
+theorem wrongProduct (q r : Nat) : Factors (4*q+r) (609^q + 5^r) :=
+  WatsonTensor.grouped_factors q r
+
+theorem noSquare (one : ∀ m, Partition 1 m → 5 ≤ m) :
+    ∃ k, (k = 3 ∨ k = 4) ∧ (∃ m, Partition k m ∧ m < 5^k) ∧
+      ∀ j, 1 ≤ j → j < k → ∀ m, Partition j m → 5^j ≤ m :=
+  WatsonResults.first_failure one
+
+theorem wrongZero : Partition 0 0 :=
+  ResultTargets.padded
+
+end ResultReject

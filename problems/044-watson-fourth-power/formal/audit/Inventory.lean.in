@@ -1,0 +1,124 @@
+import Lean.Elab.BuiltinEvalCommand
+import Lean.Meta.ExprDefEq
+import Lean.Util.CollectAxioms
+import Lean.Util.FoldConsts
+import Lean.Util.ReplaceExpr
+import ResultTargets
+import StarTargets
+import TaggedTargets
+import BoxTargets
+import FullTargets
+
+/- Local reader. Referee's full-declaration test plus raw and kernel
+   comparisons, following the check pattern of 043 at e94a4be9. -/
+open Lean
+set_option maxHeartbeats 8000000
+
+namespace ReadWatson
+
+def modules : List Name :=
+  [`WatsonRect, `WatsonStars, `WatsonClient, `WatsonTensor,
+   `WatsonOdd, `WatsonTagged, `WatsonBoxes, `WatsonFifth,
+   `WatsonFull, `WatsonAllowed, `WatsonResults, `Targets, `ExtraTargets, `StarClient,
+   `StarTargets, `TaggedClient, `TaggedTargets, `BoxClient,
+   `BoxTargets, `FifthClient, `FullClient, `FullTargets, `ResultTargets]
+def approved : List Name := [`propext, `Classical.choice, `Quot.sound]
+
+def checkDeclarations : Elab.Command.CommandElabM Unit := do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throwError "missing module {m}"
+    let some d := env.header.moduleData[idx]? | throwError "missing data {m}"
+    unless d.constNames.size == d.constants.size do throwError "inventory mismatch {m}"
+    for h : i in [:d.constNames.size] do
+      let a := d.constNames[i]
+      let some raw := d.constants[i]? | throwError "missing data {a}"
+      unless a == raw.name do throwError "slot changed {a}"
+      if seen.contains a then throwError "duplicate {a}"
+      seen := seen.insert a
+      unless env.getModuleIdxFor? a == some idx do throwError "origin {a}"
+      let some live := env.find? a | throwError "unresolved {a}"
+      unless Expr.equal raw.type live.type do throwError "type changed {a}"
+      unless raw.levelParams == live.levelParams do throwError "universes changed {a}"
+      match raw.value? true, live.value? true with
+      | some u, some v => unless Expr.equal u v do throwError "body changed {a}"
+      | none, none => pure ()
+      | _, _ => throwError "missing body {a}"
+      if live.isUnsafe || live.isPartial then throwError "unsafe or partial {a}"
+      if let .axiomInfo _ := live then throwError "declared axiom {a}"
+      let ax ← collectAxioms a
+      unless ax.all (fun z => approved.contains z) do throwError "axioms {a}: {ax}"
+      let mut links := #[]
+      for z in live.getUsedConstantsAsSet.toArray.qsort Name.lt do
+        let some k := env.getModuleIdxFor? z | throwError "unresolved edge {a} → {z}"
+        let owner := env.header.moduleNames[k]!
+        if modules.contains owner then links := links.push z
+        else
+          unless Name.isPrefixOf `Init owner do throwError "unexpected edge {a} → {owner}/{z}"
+      let kind := match live with
+        | .thmInfo _ => "thm"
+        | .defnInfo _ => "def"
+        | .inductInfo _ => "inductive"
+        | .ctorInfo _ => "ctor"
+        | .recInfo _ => "recursor"
+        | _ => "other"
+      IO.println s!"DECL|{m}|{kind}|{a}|{ax}|{links}"
+    IO.println s!"MODULE|{m}|{d.constNames.size}"
+
+def sampleNames (e : Expr) : Option Expr := do
+  let .const n [] := e | none
+  let dest ← match n with
+    | ``RectAudit.point => some `WatsonClient.row
+    | ``RectAudit.inc => some `WatsonClient.asc
+    | ``RectAudit.rev => some `WatsonClient.desc
+    | _ => none
+  return mkConst (mkPrivateNameCore `WatsonClient dest)
+
+def checkTypes (a b : Name) : Elab.Term.TermElabM Unit := do
+  let env ← getEnv
+  let .thmInfo left ← getConstInfo a | throwError "not theorem {a}"
+  let .thmInfo right ← getConstInfo b | throwError "not theorem {b}"
+  unless left.levelParams.isEmpty && right.levelParams.isEmpty do throwError "universes at {a}"
+  let raw := Expr.equal left.type right.type
+  let literal := if a == ``WatsonClient.reversal then
+      Expr.replace sampleNames right.type else right.type
+  unless Expr.equal left.type literal do throwError "raw mismatch {a} {b}"
+  for (x,y) in [(left.type,right.type),(right.type,left.type)] do
+    let .ok true := Kernel.isDefEq env {} x y | throwError "kernel mismatch {a} {b}"
+    unless ← Meta.withTransparency .all (Meta.isDefEq x y) do throwError "meta mismatch {a} {b}"
+  IO.println s!"TYPE|{a}|{b}|raw={raw}|literal=true|kernel=both|meta=both"
+  IO.println ("ACT|" ++ toString a ++ "|" ++ (reprStr left.type).replace "\n" " ")
+  IO.println ("EXP|" ++ toString b ++ "|" ++ (reprStr right.type).replace "\n" " ")
+
+run_cmd checkDeclarations
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkTypes ``WatsonRect.binary ``RectAudit.binary
+  checkTypes ``WatsonRect.Partition.factors ``RectAudit.convert
+  checkTypes ``WatsonRect.fourth ``RectAudit.fourP
+  checkTypes ``WatsonRect.fourth_factors ``RectAudit.fourF
+  checkTypes ``WatsonRect.from_four ``RectAudit.forP
+  checkTypes ``WatsonRect.factors_from_four ``RectAudit.forF
+  checkTypes ``WatsonClient.all_entries ``RectAudit.masks
+  checkTypes ``WatsonClient.fourth ``RectAudit.checkFour
+  checkTypes ``WatsonClient.higher ``RectAudit.checkAll
+  checkTypes ``WatsonClient.boundary ``RectAudit.bounds
+  checkTypes ``WatsonClient.reversal ``RectAudit.sample
+  checkTypes ``WatsonTensor.product ``MoreAudit.product
+  checkTypes ``WatsonTensor.grouped ``MoreAudit.groups
+  checkTypes ``WatsonTensor.grouped_factors ``MoreAudit.products
+  checkTypes ``WatsonOdd.eight ``MoreAudit.excluded
+  checkTypes ``WatsonFifth.fifth ``FifthClient.p5
+  checkTypes ``WatsonFifth.fifth_factors ``FifthClient.f5
+  checkTypes ``WatsonFifth.fixed_fourth ``FifthClient.p4
+  checkTypes ``WatsonFifth.fixed_fourth_factors ``FifthClient.f4
+  checkTypes ``WatsonResults.fromFactors ``ResultTargets.readProduct
+  checkTypes ``WatsonResults.equivalence ``ResultTargets.conversion
+  checkTypes ``WatsonResults.counts ``ResultTargets.numbers
+  checkTypes ``WatsonResults.first_failure ``ResultTargets.prior
+  checkTypes ``WatsonAllowed.equivalence ``ResultTargets.recode
+  checkTypes ``WatsonAllowed.minimum_price ``ResultTargets.cost
+  checkTypes ``WatsonAllowed.four ``ResultTargets.four
+  checkTypes ``WatsonAllowed.five ``ResultTargets.five
+
+end ReadWatson

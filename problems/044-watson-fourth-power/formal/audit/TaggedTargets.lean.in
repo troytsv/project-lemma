@@ -1,0 +1,36 @@
+import WatsonTagged
+
+namespace TaggedTargets
+set_option autoImplicit false
+open WatsonTagged
+variable {k n : Nat}
+
+abbrev letters (k : Nat) := Fin k → Fin 4
+def drop (x : Word (k + 1)) : Word k := fun i => x i.succ
+noncomputable def hamming : Word k → Word k → Nat :=
+  Nat.rec (motive := fun j => Word j → Word j → Nat)
+    (fun _emptyLeft _emptyRight => 0)
+    (fun _width d x y => (if x 0 = y 0 then 0 else 1) + d (tail x) (tail y)) k
+def sgn (b : Bool) : Int := if b then 1 else -1
+def corners (x : Word k) : Prop := ∀ i, x i = 0 ∨ x i = 3
+noncomputable def odd : Word k → Bool :=
+  Nat.rec (motive := fun j => Word j → Bool)
+    (fun _emptyWord => false) (fun _width b x => if x 0 = 3 then !(b (tail x)) else b (tail x)) k
+
+theorem bound (w : Fin n → Word k) (b : Fin n → Bool)
+    (inj : ∀ i j, w i = w j → i = j)
+    (agree : ∀ i j, (-1 : Int) ^ distance (w i) (w j) = sign (b i) * sign (b j)) :
+    n ≤ 2 ^ k := WatsonTagged.bound w b inj agree
+
+theorem extremeSigns {x y : Word k} (hx : Extreme x) (hy : Extreme y) :
+    (-1 : Int) ^ distance x y = sign (oddThrees x) * sign (oddThrees y) :=
+  WatsonTagged.extremeSigns hx hy
+
+theorem sharp (k : Nat) :
+    ∃ v : Fin (2 ^ k) → Word k, (∀ i j, v i = v j → i = j) ∧
+      (∀ x, Extreme x ↔ ∃ i, v i = x) ∧
+      ∀ i j, (-1 : Int) ^ distance (v i) (v j) =
+        sign (oddThrees (v i)) * sign (oddThrees (v j)) :=
+  WatsonTagged.sharp k
+
+end TaggedTargets

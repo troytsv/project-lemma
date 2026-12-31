@@ -1,0 +1,46 @@
+import WatsonStars
+
+/- Independent literal consumers. The three main statements use no symbols
+   defined by WatsonStars, including for the four erasures and the lines. -/
+namespace StarClient
+set_option autoImplicit false
+
+theorem safe (a b w : Fin 4 → Fin 4) :
+    (∀ p i : Fin 4,
+      let symbol : Fin 5 := if i = p then 4 else (w i).castSucc
+      symbol = 4 ∨ symbol = (a i).castSucc ∨ symbol = (b i).castSucc) ↔
+    (∀ i, w i = a i ∨ w i = b i) :=
+  WatsonStars.safe a b w
+
+theorem bound (D : List (Fin 4 → Fin 4)) (nd : D.Nodup)
+    (ok : ∀ a b : Fin 4 → Fin 4, (∀ i, a i ≠ b i) →
+      ∃ pick : (Fin 4 → Fin 4) → Prop,
+        (∀ w, pick w → (∀ i, w i = a i ∨ w i = b i) ∧ w ∉ D) ∧
+        ∀ x y : Fin 4 → Fin 4, (∀ i, x i = a i ∨ x i = b i) → (∀ i, y i = a i ∨ y i = b i) →
+          (∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j) → (pick x ↔ ¬pick y)) :
+    D.length ≤ 16 :=
+  WatsonStars.bound D nd ok
+
+theorem attained :
+    ∃ D : List (Fin 4 → Fin 4), D.Nodup ∧
+      (∀ a b : Fin 4 → Fin 4, (∀ i, a i ≠ b i) →
+        ∃ pick : (Fin 4 → Fin 4) → Prop,
+          (∀ w, pick w → (∀ i, w i = a i ∨ w i = b i) ∧ w ∉ D) ∧
+          ∀ x y : Fin 4 → Fin 4, (∀ i, x i = a i ∨ x i = b i) → (∀ i, y i = a i ∨ y i = b i) →
+            (∃ i, x i ≠ y i ∧ ∀ j, j ≠ i → x j = y j) → (pick x ↔ ¬pick y)) ∧
+      D.length = 16 :=
+  WatsonStars.attained
+
+-- Erasing the bad symbol alone can hide a zero. Keep a valid neighbor.
+open WatsonStars
+def low : Word := fun _ => 0
+def high : Word := fun _ => 1
+def changed : Word := fun i => if i = 0 then 2 else 0
+
+theorem single :
+    Lit low high (eraseAt changed 0) ∧ ¬Lit low high (eraseAt changed 1) ∧
+    (∀ i, Lit low high (eraseAt low i)) := by
+  unfold Lit eraseAt low high changed
+  decide +kernel
+
+end StarClient

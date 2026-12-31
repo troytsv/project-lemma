@@ -1,0 +1,35 @@
+import BoxClient
+
+/- These terms must each be rejected at the indicated final application. -/
+namespace BoxMutations
+open WatsonRect WatsonTagged WatsonBoxes
+set_option autoImplicit false
+variable {k n : Nat} (a : Col k → Word k → Bool) (w : Fin n → Word k)
+
+theorem noEdges :
+    (∀ i j, w i = w j → i = j) →
+    (∀ i, ∃ b, Permanent a (w i) b) → n ≤ 2 ^ k :=
+  WatsonBoxes.bound (n := n) (a := a)
+
+theorem someColumn (sw : Switch a) (inj : ∀ i j, w i = w j → i = j)
+    (once : ∀ i, ∃ b e, Inside e (w i) ∧ a e (w i) = b) : n ≤ 2 ^ k :=
+  WatsonBoxes.bound sw w inj once
+
+theorem strict (sw : Switch a) (inj : ∀ i j, w i = w j → i = j)
+    (fixed : ∀ i, ∃ b, Permanent a (w i) b) : n < 2 ^ k :=
+  WatsonBoxes.bound sw w inj fixed
+
+theorem repeated (sw : Switch a) :
+    (∀ i, ∃ b, Permanent a (w i) b) → n ≤ 2 ^ k :=
+  WatsonBoxes.bound sw w
+
+theorem inverted {x : Word k} (hx : Extreme x) :
+    Permanent oddRule x (!(oddThrees x)) :=
+  WatsonBoxes.permanentExtreme hx
+
+theorem same (e : Col k) (x y : Word k) (i : Fin k) (sw : Switch a)
+    (hx : Inside e x) (hy : Inside e y)
+    (diff : x i ≠ y i) (rest : ∀ j, j ≠ i → x j = y j) : a e x = a e y :=
+  sw e x y i hx hy diff rest
+
+end BoxMutations

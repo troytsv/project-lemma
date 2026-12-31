@@ -1,0 +1,27 @@
+import ResultTargets
+
+namespace AllowedReject
+open WatsonRect WatsonAllowed
+set_option autoImplicit false
+
+example (m : Nat) : Allowed 4 m → 609 ≤ m := WatsonAllowed.four.2 m
+example (m : Nat) : Partition 4 m → 609 ≤ m :=
+  WatsonAllowed.four.2 m
+
+example : Partition 5 2821 := WatsonFifth.fifth
+example : Allowed 5 2821 :=
+  WatsonAllowed.five.1
+
+example {k : Nat} (hk : 2 ≤ k) : Allowed k (5^k - k*4^(k-1) + 4^k - 2^k) :=
+  (WatsonAllowed.minimum_price hk).1
+example {k : Nat} : 1 ≤ k →
+    Allowed k (5^k - k*4^(k-1) + 4^k - 2^k) ∧
+      ∀ m, Allowed k m → 5^k - k*4^(k-1) + 4^k - 2^k ≤ m :=
+  @WatsonAllowed.minimum_price k
+
+example (k m : Nat) : Allowed k m → WatsonFull.Restricted k m :=
+  (WatsonAllowed.equivalence k m).mp
+example (k m : Nat) : Partition k m → WatsonFull.Restricted k m :=
+  (WatsonAllowed.equivalence k m).mp
+
+end AllowedReject

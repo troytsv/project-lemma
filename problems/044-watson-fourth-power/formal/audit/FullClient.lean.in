@@ -1,0 +1,198 @@
+import WatsonFull
+
+/- Read the product through its rows, without assuming the label data
+   representation. This client is independent of the choice of parity rule. -/
+namespace FullClient
+open WatsonRect WatsonTagged WatsonFull
+set_option autoImplicit false
+variable {k m : Nat}
+
+def shape (L : Row k → Prop) : Prop :=
+  (∃ s : Row k, (∀ p, s p = 4 → ∃ q, q ≠ p ∧ s q = 4) ∧ ∀ r, L r ↔ r = s) ∨
+  ∃ (w : Word k) (b : Bool), ∀ r, L r ↔
+    (∃ p, r p = 4 ∧ ∀ q, q ≠ p → r q = (w q).castSucc) ∨
+    (b = true ∧ ∀ q, r q = (w q).castSucc)
+
+def picture (k m : Nat) : Prop :=
+  ∃ (L : Fin m → Row k → Prop) (R : Fin m → Col k → Prop),
+    (∀ i, shape (L i)) ∧
+    (∀ r e, Lit r e ↔ ∃ i, L i r ∧ R i e) ∧
+    ∀ r e i j, L i r → R i e → L j r → R j e → i = j
+
+private theorem singleton {s : Row k} :
+    (∀ p, s p = 4 → ∃ q, q ≠ p ∧ s q = 4) ↔ ¬ Single s := by
+  constructor
+  · intro h hs
+    obtain ⟨p, hp, only⟩ := (single_iff s).mp hs
+    obtain ⟨q, ne, hq⟩ := h p hp
+    exact ne (only q hq)
+  · intro h p hp
+    apply Classical.byContradiction
+    intro miss
+    apply h
+    refine (single_iff s).mpr ⟨p, hp, ?_⟩
+    intro q hq
+    exact Classical.byContradiction (fun neq => miss ⟨q, neq, hq⟩)
+
+private theorem center (r : Row k) (w : Word k) (b : Bool) :
+    ((∃ p, r p = 4 ∧ ∀ q, q ≠ p → r q = (w q).castSucc) ∨
+      (b = true ∧ ∀ q, r q = (w q).castSucc)) ↔ Left (.inr w) b r := by
+  constructor
+  · rintro (⟨p, atp, off⟩ | ⟨on, all⟩)
+    · refine Or.inl ⟨p, funext ?_⟩
+      intro q
+      by_cases h : q = p
+      · subst q
+        simpa only [eraseAt, ite_true] using atp
+      · simpa only [eraseAt, ite_eq_right h] using off q h
+    · exact Or.inr ⟨on, funext all⟩
+  · change Erased r w ∨ (b = true ∧ r = plain w) → _
+    rintro (⟨p, rfl⟩ | ⟨on, rfl⟩)
+    · exact Or.inl ⟨p, ite_eq_left rfl, fun _ h => ite_eq_right h⟩
+    · exact Or.inr ⟨on, fun _ => rfl⟩
+
+theorem asData (L : Row k → Prop) :
+    shape L ↔ ∃ (d : Key k) (b : Bool), Legal d ∧ ∀ r, L r ↔ Left d b r := by
+  constructor
+  · rintro (⟨s, ok, row⟩ | ⟨w, b, mask⟩)
+    · exact ⟨.inl s, false, singleton.mp ok, row⟩
+    · exact ⟨.inr w, b, True.intro, fun r => (mask r).trans (center r w b)⟩
+  · rintro ⟨d, b, ok, mask⟩
+    cases d with
+    | inl s => exact Or.inl ⟨s, singleton.mpr ok, mask⟩
+    | inr w => exact Or.inr ⟨w, b, fun r => (mask r).trans (center r w b).symm⟩
+
+theorem equivalent : picture k m ↔ Restricted k m := by
+  constructor
+  · rintro ⟨L, R, form, whereLit, unique⟩
+    let key (i : Fin m) := Classical.choose ((asData _).mp (form i))
+    have step (i : Fin m) : ∃ b : Bool, Legal (key i) ∧ ∀ r, L i r ↔ Left (key i) b r :=
+      Classical.choose_spec ((asData _).mp (form i))
+    let bit (i : Fin m) := Classical.choose (step i)
+    have data (i : Fin m) : Legal (key i) ∧ ∀ r, L i r ↔ Left (key i) (bit i) r :=
+      Classical.choose_spec (step i)
+    refine ⟨key, bit, R, fun i => (data i).1, ?_, ?_⟩
+    · exact fun r e i l c => (whereLit r e).mpr ⟨i, ((data i).2 r).mpr l, c⟩
+    · intro r e h
+      obtain ⟨i, l, c⟩ := (whereLit r e).mp h
+      exact ⟨i, ((data i).2 r).mp l, c,
+        fun j lj cj => unique r e j i (((data j).2 r).mpr lj) cj l c⟩
+  · rintro ⟨t, b, R, ok, safe, hit⟩
+    refine ⟨fun i => Left (t i) (b i), R,
+      fun i => (asData _).mpr ⟨t i, b i, ok i, fun _ => Iff.rfl⟩, ?_, ?_⟩
+    · intro r e
+      constructor
+      · intro h
+        obtain ⟨i, l, c, _⟩ := hit r e h
+        exact ⟨i, l, c⟩
+      · rintro ⟨i, l, c⟩
+        exact safe r e i l c
+    · intro r e i j l c l' c'
+      obtain ⟨_, _, _, only⟩ := hit r e (safe r e i l c)
+      exact (only i l c).trans (only j l' c').symm
+
+-- No local predicates or data constructors occur in the conclusion.
+theorem literal (k : Nat) (hk : 2 ≤ k) :
+    (let Fits := fun m : Nat =>
+      ∃ (L : Fin m → (Fin k → Fin 5) → Prop) (R : Fin m → (Fin k → Fin 6) → Prop),
+        (∀ i,
+          (∃ s : Fin k → Fin 5, (∀ p, s p = 4 → ∃ q, q ≠ p ∧ s q = 4) ∧
+            ∀ r, L i r ↔ r = s) ∨
+          ∃ (w : Fin k → Fin 4) (b : Bool), ∀ r, L i r ↔
+            (∃ p, r p = 4 ∧ ∀ q, q ≠ p → r q = (w q).castSucc) ∨
+            (b = true ∧ ∀ q, r q = (w q).castSucc)) ∧
+        (∀ r e, (∀ p, WatsonRect.M (r p) (e p) = 1) ↔ ∃ i, L i r ∧ R i e) ∧
+        ∀ r e i j, L i r → R i e → L j r → R j e → i = j
+     let N := 5^k + 4^k - (2^k + k * 4^(k-1))
+     Fits N ∧ ∀ m, Fits m → N ≤ m) := by
+  change picture k (budget k) ∧ ∀ m, picture k m → budget k ≤ m
+  have result := WatsonFull.minimum hk
+  exact ⟨equivalent.mpr result.1, fun m h => result.2 m (equivalent.mp h)⟩
+
+private def label (x : Fin 5) : Key 1 :=
+  if x = 4 then .inr (fun _ => 0) else .inl (fun _ => x)
+
+private theorem axis (x : Fin 5) :
+    Legal (label x) ∧ ∀ r, Left (label x) false r ↔ r 0 = x := by
+  have zero : ∀ i : Fin 1, i = 0 := by decide +kernel
+  by_cases h : x = 4
+  · subst x
+    have e : label 4 = .inr (fun _ => 0) := rfl
+    rw [e]
+    refine ⟨True.intro, ?_⟩
+    intro r
+    change (Erased r (fun _ => 0) ∨ (false = true ∧ _)) ↔ r 0 = 4
+    constructor
+    · rintro (⟨p, rfl⟩ | ⟨bad, _⟩)
+      · rw [zero p]
+        rfl
+      · cases bad
+    · intro z
+      apply Or.inl
+      refine ⟨0, funext ?_⟩
+      intro i
+      rw [zero i]
+      exact z
+  · have e : label x = .inl (fun _ => x) := ite_eq_right h
+    rw [e]
+    constructor
+    · intro bad
+      obtain ⟨p, hp, _⟩ := (single_iff _).mp bad
+      exact h hp
+    · intro r
+      change (r = fun _ => x) ↔ r 0 = x
+      exact ⟨fun eq => congrFun eq 0, fun eq => funext fun i => (congrArg r (zero i)).trans eq⟩
+
+private theorem realizeAxis (x : Fin m → Fin 5) (d : Fin m → Fin 6 → Bool)
+    (safe : ∀ i j, d i j = true → M (x i) j = 1)
+    (exactly : ∀ a j, M a j = 1 → ∃ i, a = x i ∧ d i j = true ∧
+      ∀ t, a = x t → d t j = true → t = i) :
+    Rectangles (fun i => label (x i)) (fun _ => false) (fun i e => d i (e 0) = true) := by
+  refine ⟨fun i => (axis _).1, ?_, ?_⟩
+  · intro r e i l c p
+    have z : p = 0 := (show ∀ a : Fin 1, a = 0 by decide +kernel) p
+    rw [z, ((axis _).2 r).mp l]
+    exact safe i _ c
+  · intro r e lit
+    obtain ⟨i, li, ci, one⟩ := exactly _ _ (lit 0)
+    exact ⟨i, ((axis _).2 r).mpr li, ci, fun j l => one j (((axis _).2 r).mp l)⟩
+
+theorem lengthOne : Restricted 1 5 ∧ ¬ (5^1 + 4^1 ≤ 5 + 2^1 + 1 * 4^(1-1)) := by
+  let cols := fun i j => decide (M i j = 1)
+  have h := realizeAxis (fun i : Fin 5 => i) cols
+    (by unfold cols; decide +kernel) (by unfold cols; decide +kernel)
+  exact ⟨⟨_, _, _, h⟩, by decide⟩
+
+def entry (i : Fin 7) : Fin 5 := if h : i.val < 4 then ⟨i.val, by omega⟩ else 4
+def splitBit (i : Fin 7) (j : Fin 6) : Bool :=
+  if i.val < 4 then decide (M (entry i) j = 1)
+  else if i = 4 then decide (j = 0) else if i = 5 then decide (j ≠ 0) else false
+
+-- Labels 4, 5 and 6 use the same center, with disjoint nonempty masks
+-- on 4 and 5 and an empty mask on 6.
+theorem repeated :
+    Rectangles (fun i => label (entry i)) (fun _ => false)
+      (fun i e => splitBit i (e 0) = true) ∧
+    label (entry 4) = .inr (fun _ => 0) ∧ label (entry 5) = label (entry 4) ∧
+    label (entry 6) = label (entry 4) ∧ splitBit 4 0 = true ∧ splitBit 5 1 = true ∧
+    (∀ j, splitBit 4 j = true → splitBit 5 j = false) ∧ ∀ j, splitBit 6 j = false :=
+  ⟨realizeAxis entry splitBit (by decide +kernel) (by decide +kernel),
+    rfl, rfl, rfl, rfl, rfl, by decide +kernel, by decide +kernel⟩
+
+-- Both 00 and 11 are in the 01-by-01 box. Only 00 may be attached to its star.
+theorem foreign :
+    let w : Word 2 := fun _ => 0
+    let z : Word 2 := fun _ => 1
+    let e : Col 2 := fun _ => 0
+    Lit (plain w) e ∧ Lit (plain z) e ∧ Left (.inr w) true (plain w) ∧
+      ¬ Left (.inr w) true (plain z) := by
+  intro w z e
+  refine ⟨fun _ => rfl, fun _ => rfl, Or.inr ⟨rfl, rfl⟩, ?_⟩
+  change (Erased (plain z) w ∨ (true = true ∧ plain z = plain w)) → False
+  rintro (⟨p, hp⟩ | ⟨_, eq⟩)
+  · have bad := congrFun hp p
+    have no : (1 : Fin 5) ≠ 4 := by decide
+    exact no (bad.trans (ite_eq_left (rfl : p = p)))
+  · exact (show (1 : Fin 5) ≠ 0 by decide) (congrFun eq 0)
+
+end FullClient

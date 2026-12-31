@@ -1,0 +1,87 @@
+import WatsonFull
+
+/- External specification. No import of the client or of a previous build. -/
+namespace FullTargets
+open WatsonRect WatsonTagged WatsonFull
+set_option autoImplicit false
+variable {k m : Nat}
+
+-- Bits enumerate printed rows 0, 1, 2, 3, * in order of increasing weight.
+def mask (j : Fin 6) : Nat := match j.val with
+  | 0 => 19 | 1 => 21 | 2 => 25 | 3 => 22 | 4 => 26 | _ => 28
+
+theorem printed : ∀ (i : Fin 5) (j : Fin 6), M i j = (mask j / 2^i.val) % 2 :=
+  by decide +kernel
+
+abbrev kind (k : Nat) := Sum (Row k) (Word k)
+
+def base (w : Word k) : Row k := fun i : Fin k => Fin.castSucc (w i)
+
+def replace (w : Word k) (p : Fin k) : Row k :=
+  fun i : Fin k => if i = p then 4 else Fin.castSucc (w i)
+
+def erased (r : Row k) (w : Word k) : Prop := ∃ p : Fin k, r = eraseAt w p
+def single (r : Row k) : Prop := ∃ w : Word k, Erased r w
+
+def legal : Key k → Prop
+  | Sum.inl r => ¬ Single r
+  | Sum.inr _ => True
+
+def rows : Key k → Bool → Row k → Prop
+  | Sum.inl s, _, r => r = s
+  | Sum.inr w, b, r => Erased r w ∨ (b = true ∧ r = plain w)
+
+def labels (t : Fin m → Key k) (b : Fin m → Bool) (R : Fin m → Col k → Prop) : Prop :=
+  (∀ i : Fin m, Legal (t i)) ∧
+  (∀ (r : Row k) (e : Col k) (i : Fin m), Left (t i) (b i) r → R i e → Lit r e) ∧
+  ∀ (r : Row k) (e : Col k), Lit r e → ∃ i : Fin m, Left (t i) (b i) r ∧ R i e ∧
+    ∀ j : Fin m, Left (t j) (b j) r → R j e → j = i
+
+def allowed (k m : Nat) : Prop :=
+  ∃ t : Fin m → Key k, ∃ (b : Fin m → Bool) (R : Fin m → Col k → Prop), Rectangles t b R
+
+def number (k : Nat) : Nat := 5^k + 4^k - (2^k + k * 4^(k-1))
+
+theorem project (h : Restricted k m) : Partition k m :=
+  WatsonFull.Restricted.partition h
+
+theorem exactlyOne (r : Row k) :
+    Single r ↔ ∃ p : Fin k, r p = 4 ∧ ∀ i : Fin k, r i = 4 → i = p :=
+  WatsonFull.single_iff r
+
+theorem charge (hk : 2 ≤ k) (h : Restricted k m) :
+    5^k + 4^k ≤ m + 2^k + k * 4^(k-1) := WatsonFull.lower hk h
+
+theorem existsEq (hk : 2 ≤ k) :
+    ∃ m : Nat, Restricted k m ∧ 5^k + 4^k = m + 2^k + k * 4^(k-1) :=
+  WatsonFull.attain hk
+
+theorem least (hk : 2 ≤ k) :
+    Restricted k (budget k) ∧ ∀ m : Nat, Restricted k m → budget k ≤ m :=
+  WatsonFull.minimum hk
+
+theorem fourth : Restricted 4 609 ∧ ∀ m : Nat, Restricted 4 m → 609 ≤ m :=
+  WatsonFull.four
+
+theorem fifth : Restricted 5 2837 ∧ ∀ m : Nat, Restricted 5 m → 2837 ≤ m :=
+  WatsonFull.five
+
+-- A closed proposition against which the independent physical theorem is checked.
+def specification : Prop :=
+  ∀ (k : Nat) (_hk : 2 ≤ k),
+    (let Fits := fun m : Nat =>
+      ∃ (L : Fin m → (Fin k → Fin 5) → Prop) (R : Fin m → (Fin k → Fin 6) → Prop),
+        (∀ i : Fin m,
+          (∃ s : Fin k → Fin 5, (∀ p : Fin k, s p = 4 → ∃ q : Fin k, q ≠ p ∧ s q = 4) ∧
+            ∀ r : Fin k → Fin 5, L i r ↔ r = s) ∨
+          ∃ (w : Fin k → Fin 4) (b : Bool), ∀ r : Fin k → Fin 5, L i r ↔
+            (∃ p : Fin k, r p = 4 ∧ ∀ q : Fin k, q ≠ p → r q = Fin.castSucc (w q)) ∨
+            (b = true ∧ ∀ q : Fin k, r q = Fin.castSucc (w q))) ∧
+        (∀ (r : Fin k → Fin 5) (e : Fin k → Fin 6),
+          (∀ p : Fin k, WatsonRect.M (r p) (e p) = 1) ↔ ∃ i : Fin m, L i r ∧ R i e) ∧
+        ∀ (r : Fin k → Fin 5) (e : Fin k → Fin 6) (i j : Fin m),
+          L i r → R i e → L j r → R j e → i = j
+     let N := 5^k + 4^k - (2^k + k * 4^(k-1))
+     Fits N ∧ ∀ m : Nat, Fits m → N ≤ m)
+
+end FullTargets

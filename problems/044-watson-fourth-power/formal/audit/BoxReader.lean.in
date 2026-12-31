@@ -1,0 +1,143 @@
+import Lean.Elab.BuiltinEvalCommand
+import Lean.Meta.ExprDefEq
+import Lean.Util.FoldConsts
+import Lean.Util.ReplaceExpr
+import BoxClient
+import BoxTargets
+
+/- The combined inventory checks all declaration slots. These tests use
+   only the independent clients and proof dependencies named above. -/
+open Lean
+set_option maxHeartbeats 8000000
+
+namespace CheckBoxes
+
+def modules : List Name := [`WatsonRect, `WatsonTagged, `WatsonBoxes, `BoxClient, `BoxTargets]
+def checkPair (tag : String) (a b : Name) (x y : Expr) (raw : Bool) :
+    Elab.Term.TermElabM Unit := do
+  let env ← getEnv
+  let same := Expr.equal x y
+  if raw && !same then
+    IO.println ("DIFF_ACT|" ++ tag ++ "|" ++ toString a ++ "|" ++ (reprStr x).replace "\n" " ")
+    IO.println ("DIFF_EXP|" ++ tag ++ "|" ++ toString b ++ "|" ++ (reprStr y).replace "\n" " ")
+    throwError "raw mismatch {tag} {a} {b}"
+  for (t,u) in [(x,y),(y,x)] do
+    let .ok true := Kernel.isDefEq env {} t u | throwError "kernel mismatch {tag} {a} {b}"
+    unless ← Meta.withTransparency .all (Meta.isDefEq t u) do
+      throwError "meta mismatch {tag} {a} {b}"
+  IO.println s!"MATCH|{tag}|{a}|{b}|raw={same}|kernel=both|meta=both"
+  IO.println ("ACT|" ++ tag ++ "|" ++ toString a ++ "|" ++ (reprStr x).replace "\n" " ")
+  IO.println ("EXP|" ++ tag ++ "|" ++ toString b ++ "|" ++ (reprStr y).replace "\n" " ")
+
+-- Only Fin numeral proofs may have module-specific names. Check ownership,
+-- statement and proof term before replacing a single generated constant.
+def numeralProofs (owner : Name) (e : Expr) : Elab.Term.TermElabM (Array Name) := do
+  let env ← getEnv
+  let some idx := env.getModuleIdx? owner | throwError "missing {owner}"
+  let mut out := #[]
+  for n in e.getUsedConstants do
+    if let .str _ s := n then
+      if s.startsWith "_proof_" then
+        unless env.getModuleIdxFor? n == some idx do throwError "wrong owner of {n}"
+        let .thmInfo a ← getConstInfo n | throwError "not a proof {n}"
+        unless a.type.getAppFn.isConstOf ``NeZero && a.value.getAppFn.isConstOf ``Nat.instNeZeroSucc &&
+            a.levelParams.isEmpty do throwError "unexpected auxiliary {n}"
+        let .app _ numeral := a.type | throwError "unexpected literal {n}"
+        let .ok true := Kernel.isDefEq env {} numeral (mkNatLit 4) | throwError "not four {n}"
+        out := out.push n
+  return out
+
+def renameOne (src dst : Name) (e : Expr) : Expr :=
+  Expr.replace (fun
+    | .const n [] => if n == src then some (mkConst dst) else none
+    | _ => none) e
+
+def checked (tag : String) (a b : Name) (x y : Expr) : Elab.Term.TermElabM Unit := do
+  let finLiteral := (a == ``WatsonBoxes.digit && b == ``BoxTargets.encode && tag == "value") ||
+    (a == ``BoxClient.attained && b == ``BoxTargets.attained && tag == "header")
+  if Expr.equal x y || !finLiteral then
+    checkPair tag a b x y true
+    return ()
+  checkPair tag a b x y false
+  let left ← numeralProofs (if a == ``WatsonBoxes.digit then `WatsonBoxes else `BoxClient) x
+  let right ← numeralProofs `BoxTargets y
+  unless left.size == 1 && right.size == 1 do
+    throwError "unexpected auxiliaries {a}: {left} vs {right}"
+  let m := left[0]!
+  let n := right[0]!
+  let .thmInfo p ← getConstInfo m | throwError "missing proof {m}"
+  let .thmInfo q ← getConstInfo n | throwError "missing proof {n}"
+  checkPair "auxType" m n p.type q.type true
+  checkPair "auxBody" m n p.value q.value true
+  checkPair "renamed" a b (renameOne m n x) y true
+
+def checkDef (a b : Name) : Elab.Term.TermElabM Unit := do
+  let .defnInfo p ← getConstInfo a | throwError "not definition {a}"
+  let .defnInfo q ← getConstInfo b | throwError "not definition {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "universes at {a}"
+  checkPair "type" a b p.type q.type true
+  checked "value" a b p.value q.value
+
+def checkHeader (a b : Name) : Elab.Term.TermElabM Unit := do
+  let .thmInfo p ← getConstInfo a | throwError "not theorem {a}"
+  let .thmInfo q ← getConstInfo b | throwError "not theorem {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "universes at {a}"
+  checked "header" a b p.type q.type
+
+def literal (a b bridge : Name) : Elab.Term.TermElabM Unit := do
+  checkHeader a b
+  let .thmInfo p ← getConstInfo a | throwError "not theorem {a}"
+  let env ← getEnv
+  let nums ← numeralProofs `BoxClient p.type
+  unless p.type.getUsedConstants.contains ``WatsonRect.M && p.value.getUsedConstants.contains bridge do
+    throwError "missing matrix or proof link {a}"
+  for n in p.type.getUsedConstants do
+    let some i := env.getModuleIdxFor? n | throwError "unresolved constant {n}"
+    if modules.contains env.header.moduleNames[i]! && n != ``WatsonRect.M &&
+        !(a == ``BoxClient.relation && n == ``WatsonTagged.distance) &&
+        !(a == ``BoxClient.attained && nums.contains n) then
+      throwError "opaque client hypothesis {a}: {n}"
+  IO.println s!"LITERAL|{a}|from={bridge}"
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonBoxes.Inside ``BoxTargets.member
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonBoxes.Alternates ``BoxTargets.edge
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonBoxes.Switch ``BoxTargets.rule
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonBoxes.Permanent ``BoxTargets.status
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonBoxes.digit ``BoxTargets.encode
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonBoxes.paint ``BoxTargets.encoded
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonBoxes.oddRule ``BoxTargets.action
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.endpoints ``BoxTargets.endpoints
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.shared ``BoxTargets.shared
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.walk ``BoxTargets.walk
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.signs ``BoxTargets.signs
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.bound ``BoxTargets.bound
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.onBox ``BoxTargets.onBox
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.safe ``BoxTargets.safe
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.alternating ``BoxTargets.alternating
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.permanentExtreme ``BoxTargets.permanentExtreme
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonBoxes.sharp ``BoxTargets.sharp
+run_cmd Lean.Elab.Command.liftTermElabM do
+  literal ``BoxClient.relation ``BoxTargets.relation ``WatsonBoxes.signs
+run_cmd Lean.Elab.Command.liftTermElabM do
+  literal ``BoxClient.upper ``BoxTargets.upper ``WatsonBoxes.bound
+run_cmd Lean.Elab.Command.liftTermElabM do
+  literal ``BoxClient.attained ``BoxTargets.attained ``WatsonBoxes.sharp
+
+end CheckBoxes

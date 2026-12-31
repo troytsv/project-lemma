@@ -1,0 +1,28 @@
+import WatsonTensor
+import WatsonOdd
+
+namespace MoreAudit
+open WatsonRect
+set_option autoImplicit false
+
+theorem product {k l m n : Nat} (p : Partition k m) (q : Partition l n) :
+    Partition (k + l) (m * n) :=
+  WatsonTensor.product p q
+
+theorem groups (q r : Nat) : Partition (4 * q + r) (609^q * 5^r) :=
+  WatsonTensor.grouped q r
+
+theorem products (q r : Nat) : Factors (4 * q + r) (609^q * 5^r) :=
+  WatsonTensor.grouped_factors q r
+
+theorem samples : Partition 0 1 ∧ Partition 8 370881 ∧ Factors 9 1854405 :=
+  ⟨groups 0 0, groups 2 0, products 2 1⟩
+
+open WatsonOdd
+open WatsonStars
+
+theorem excluded : omitted.Nodup ∧ omitted.length = 8 ∧
+    ∀ w : Word, (w 0, w 1, w 2, w 3) ∈ omitted ↔ ¬active w :=
+  WatsonOdd.eight
+
+end MoreAudit

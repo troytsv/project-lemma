@@ -1,0 +1,93 @@
+import WatsonTagged
+
+/- Count mismatches and threes by filtering the actual list of positions.
+   The three client propositions contain no proof-library definitions. -/
+namespace TaggedClient
+set_option autoImplicit false
+variable {k n : Nat}
+
+private theorem tally (p : Fin (k + 1) → Bool) :
+    ((List.finRange (k + 1)).filter p).length =
+      (if p 0 then 1 else 0) + ((List.finRange k).filter (fun i => p i.succ)).length := by
+  rw [List.finRange_succ, List.filter_cons, List.filter_map]
+  cases p 0 <;> simp [Function.comp_def, Nat.add_comm]
+
+theorem distance (x y : Fin k → Fin 4) :
+    WatsonTagged.distance x y =
+      ((List.finRange k).filter (fun i => x i != y i)).length := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change (if x 0 = y 0 then 0 else 1) +
+      WatsonTagged.distance (WatsonTagged.tail x) (WatsonTagged.tail y) = _
+    rw [ih, tally]
+    by_cases e : x 0 = y 0
+    · rw [ite_eq_left e, ite_eq_right (fun q => bne_iff_ne.mp q e)]
+      rfl
+    · rw [ite_eq_right e, ite_eq_left (bne_iff_ne.mpr e)]
+      rfl
+
+private theorem parity (x : Fin k → Fin 4) :
+    WatsonTagged.oddThrees x = true ↔
+      ((List.finRange k).filter (fun i => x i == 3)).length % 2 = 1 := by
+  induction k with
+  | zero => simp [WatsonTagged.oddThrees]
+  | succ k ih =>
+    change (if x 0 = 3 then !(WatsonTagged.oddThrees (WatsonTagged.tail x))
+      else WatsonTagged.oddThrees (WatsonTagged.tail x)) = true ↔ _
+    rw [tally]
+    have h := ih (WatsonTagged.tail x)
+    change WatsonTagged.oddThrees (WatsonTagged.tail x) = true ↔
+      ((List.finRange k).filter (fun i => x i.succ == 3)).length % 2 = 1 at h
+    by_cases e : x 0 = 3
+    · have flip : ∀ b : Bool, (!b) = true ↔ ¬ b = true := by decide +kernel
+      rw [ite_eq_left e, ite_eq_left (beq_iff_eq.mpr e), flip, h]
+      omega
+    · rw [ite_eq_right e, ite_eq_right (mt beq_iff_eq.mp e), Nat.zero_add]
+      exact h
+
+theorem status (x : Fin k → Fin 4) :
+    WatsonTagged.sign (WatsonTagged.oddThrees x) =
+      (if ((List.finRange k).filter (fun i => x i == 3)).length % 2 = 1 then 1 else -1) := by
+  simp only [WatsonTagged.sign, parity]
+
+theorem bound (w : Fin n → Fin k → Fin 4) (b : Fin n → Bool)
+    (inj : ∀ i j, w i = w j → i = j)
+    (agree : ∀ i j, (-1 : Int) ^ ((List.finRange k).filter (fun p => w i p != w j p)).length =
+      (if b i then 1 else -1) * (if b j then 1 else -1)) : n ≤ 2 ^ k := by
+  apply WatsonTagged.bound w b inj
+  intro i j
+  rw [distance]
+  exact agree i j
+
+theorem extremeSigns {x y : Fin k → Fin 4}
+    (hx : ∀ i, x i = 0 ∨ x i = 3) (hy : ∀ i, y i = 0 ∨ y i = 3) :
+    (-1 : Int) ^ ((List.finRange k).filter (fun p => x p != y p)).length =
+      (if ((List.finRange k).filter (fun p => x p == 3)).length % 2 = 1 then 1 else -1) *
+      (if ((List.finRange k).filter (fun p => y p == 3)).length % 2 = 1 then 1 else -1) := by
+  rw [← distance, ← status, ← status]
+  exact WatsonTagged.extremeSigns hx hy
+
+theorem sharp (k : Nat) :
+    ∃ v : Fin (2 ^ k) → Fin k → Fin 4, (∀ i j, v i = v j → i = j) ∧
+      (∀ x : Fin k → Fin 4, (∀ p, x p = 0 ∨ x p = 3) ↔ ∃ i, v i = x) ∧
+      ∀ i j, (-1 : Int) ^ ((List.finRange k).filter (fun p => v i p != v j p)).length =
+        (if ((List.finRange k).filter (fun p => v i p == 3)).length % 2 = 1 then 1 else -1) *
+        (if ((List.finRange k).filter (fun p => v j p == 3)).length % 2 = 1 then 1 else -1) := by
+  obtain ⟨v, h, image, valid⟩ := WatsonTagged.sharp k
+  refine ⟨v, h, image, ?_⟩
+  intro i j
+  rw [← distance, ← status, ← status]
+  exact valid i j
+
+-- Three copies of a single length-one word satisfy every sign test.
+theorem copies :
+    let w : Fin 3 → Fin 1 → Fin 4 := fun _ _ => 0
+    (∀ i j, (-1 : Int) ^ WatsonTagged.distance (w i) (w j) =
+      WatsonTagged.sign false * WatsonTagged.sign false) ∧ ¬ ((3 : Nat) ≤ 2 ^ 1) := by
+  decide +kernel
+
+theorem opposite : (-1 : Int) ^ WatsonTagged.distance (fun _ : Fin 1 => 0) (fun _ => 3) ≠
+    WatsonTagged.sign false * WatsonTagged.sign false := by decide +kernel
+
+end TaggedClient

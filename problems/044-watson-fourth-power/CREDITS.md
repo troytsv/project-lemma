@@ -1,0 +1,9 @@
+# Contributions, sources and licenses
+
+Troy Valiyaparampil directed the research and set the verification standards. Ava, an AI assistant, independently proposed pairing positions and choosing parity to exclude the sixteen words $(a,a,b,b)$. Gemini Neon reviewed the manuscript and suggested adjoining always active centers to their stars, including the construction at length five. OpenAI Codex developed the explicit endpoint rule, proved the optimum in the restricted class, found the further saving on suffixes, wrote the paper and Lean proofs, and wrote and ran the checking programs. [How Project Lemma uses AI](../../AI_DISCLOSURE.md)
+
+The matrix and conjecture are Thomas Watson's. The paper keeps his row and column order and numbers the vertices from zero. The [original article](https://cjtcs.cs.uchicago.edu/articles/2016/2/cj16-02.pdf#page=9) is licensed CC BY. Yuki Obuchi disproved the conjecture by using representatives of faces. Naoto Nishida lowered the sufficient power and determined the rank of the square by computation. Kun Wang gives the paired code and the two-distance bound. The argument on signs uses the rank-one case of Lokam's inequality as stated by Ronald de Wolf. [Earlier work](PRIORITY.md) identifies where each result enters.
+
+Reading the [GLN library](https://github.com/constantterm/gln/tree/9924a353b78b2920c20fdf585ae0e302d6206451) led Ava to investigate binary rank. The partition argument was developed separately. The Lean proof starts from the thirty entries of Watson's matrix. It imports no GLN result, source file or proof object. The published computation for the square is cited separately.
+
+Original manuscript and documentation use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Original code and Lean proofs use the [MIT License](../../LICENSE). The [Lean toolchain](formal/lean-toolchain) and third-party works retain their own licenses.

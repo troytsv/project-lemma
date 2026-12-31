@@ -1,0 +1,49 @@
+import StarClient
+
+/- Adverse consumers. Every assignment must fail at its own term. -/
+namespace StarMutations
+open WatsonStars
+set_option autoImplicit false
+
+theorem fifteen (D : List Word) (nd : D.Nodup) (ok : Admits D) :
+    D.length ≤ 15 :=
+  WatsonStars.bound D nd ok
+
+theorem copies : ∀ D : List Word, Admits D → D.length ≤ 16 :=
+  WatsonStars.bound
+
+theorem seventeen : ∃ D : List Word, D.Nodup ∧ Admits D ∧ D.length = 17 :=
+  WatsonStars.attained
+
+theorem oneErasure (a b w : Word) :
+    Lit a b (eraseAt w 0) ↔ Inside a b w :=
+  WatsonStars.safe a b w
+
+theorem singleSelection :
+    ∃ D : List Word, D.Nodup ∧
+      (∃ hit : Word → Prop, ∀ a b : Word, (∀ i, a i ≠ b i) →
+        (∀ w, hit w → Inside a b w ∧ w ∉ D) ∧
+        ∀ x y, Inside a b x → Inside a b y → Line x y → (hit x ↔ ¬hit y)) ∧
+      D.length = 16 :=
+  WatsonStars.attained
+
+theorem ignoresZeros :
+    ∀ D : List Word, D.Nodup →
+      (∀ a b : Word, (∀ i, a i ≠ b i) →
+        ∃ hit : Word → Prop, (∀ w, hit w → w ∉ D) ∧
+          ∀ x y, Inside a b x → Inside a b y → Line x y → (hit x ↔ ¬hit y)) →
+      D.length ≤ 16 :=
+  WatsonStars.bound
+
+theorem allowsBoth :
+    ∀ D : List Word, D.Nodup →
+      (∀ a b : Word, (∀ i, a i ≠ b i) →
+        ∃ hit : Word → Prop, (∀ w, hit w → Inside a b w ∧ w ∉ D) ∧
+          ∀ x y, Inside a b x → Inside a b y → Line x y → (hit x ∨ hit y)) →
+      D.length ≤ 16 :=
+  WatsonStars.bound
+
+theorem wrongRow : Lit StarClient.low StarClient.high (eraseAt StarClient.changed 1) :=
+  StarClient.single.1
+
+end StarMutations

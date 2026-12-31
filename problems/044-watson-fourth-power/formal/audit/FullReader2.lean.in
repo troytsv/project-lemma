@@ -1,0 +1,242 @@
+import Lean.Elab.BuiltinEvalCommand
+import Lean.Meta.ExprDefEq
+import Lean.Util.CollectAxioms
+import Lean.Util.FoldConsts
+import Lean.Util.ReplaceExpr
+import FullClient
+import FullTargets
+
+/- Private local reader. Adapted from the BoxReader and 043 audit. The proof modules import only Init and each other. -/
+open Lean
+set_option maxHeartbeats 8000000
+
+namespace CheckFull
+
+def modules : List Name := [`WatsonRect, `WatsonTagged, `WatsonBoxes, `WatsonFull, `FullClient, `FullTargets]
+def approved : List Name := [`propext, `Classical.choice, `Quot.sound]
+
+def checkDeclarations : Elab.Command.CommandElabM Unit := do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throwError "missing module {m}"
+    let some d := env.header.moduleData[idx]? | throwError "missing data {m}"
+    unless d.constNames.size == d.constants.size do throwError "inventory mismatch {m}"
+    for h : i in [:d.constNames.size] do
+      let a := d.constNames[i]
+      let some raw := d.constants[i]? | throwError "missing data {a}"
+      unless a == raw.name do throwError "slot changed {a}"
+      if seen.contains a then throwError "duplicate {a}"
+      seen := seen.insert a
+      unless env.getModuleIdxFor? a == some idx do throwError "origin {a}"
+      let some live := env.find? a | throwError "unresolved {a}"
+      unless Expr.equal raw.type live.type do throwError "type changed {a}"
+      if live.isUnsafe || live.isPartial then throwError "unsafe or partial {a}"
+      unless raw.levelParams == live.levelParams do throwError "levels changed {a}"
+      match raw, live with
+      | .thmInfo a1, .thmInfo a2 =>
+          unless Expr.equal a1.value a2.value do throwError "proof changed {a}"
+      | .defnInfo d1, .defnInfo d2 =>
+          unless Expr.equal d1.value d2.value do throwError "definition changed {a}"
+      | _, _ => throwError "unexpected declaration kind {a}"
+      let ax ← collectAxioms a
+      unless ax.all (fun z => approved.contains z) do throwError "axioms {a}: {ax}"
+      let mut links := #[]
+      for z in live.getUsedConstantsAsSet.toArray.qsort Name.lt do
+        let some k := env.getModuleIdxFor? z | throwError "unresolved edge {a} → {z}"
+        if modules.contains env.header.moduleNames[k]! then links := links.push z
+      let kind := match live with
+        | .thmInfo _ => "thm"
+        | .defnInfo _ => "def"
+        | .axiomInfo _ => "axiom"
+        | _ => "other"
+      IO.println s!"DECL|{m}|{kind}|{a}|{ax}|{links}"
+    IO.println s!"MODULE|{m}|{d.constNames.size}"
+
+def checkPair (tag : String) (a b : Name) (x y : Expr) (raw : Bool) :
+    Elab.Term.TermElabM Unit := do
+  let env ← getEnv
+  let same := Expr.equal x y
+  if raw && !same then
+    IO.println ("DIFF_ACT|" ++ tag ++ "|" ++ toString a ++ "|" ++ (reprStr x).replace "\n" " ")
+    IO.println ("DIFF_EXP|" ++ tag ++ "|" ++ toString b ++ "|" ++ (reprStr y).replace "\n" " ")
+    throwError "raw mismatch {tag} {a} {b}"
+  for (t,u) in [(x,y),(y,x)] do
+    let .ok true := Kernel.isDefEq env {} t u | throwError "kernel mismatch {tag} {a} {b}"
+    unless ← Meta.withTransparency .all (Meta.isDefEq t u) do
+      throwError "meta mismatch {tag} {a} {b}"
+  IO.println s!"MATCH|{tag}|{a}|{b}|raw={same}|kernel=both|meta=both"
+  IO.println ("ACT|" ++ tag ++ "|" ++ toString a ++ "|" ++ (reprStr x).replace "\n" " ")
+  IO.println ("EXP|" ++ tag ++ "|" ++ toString b ++ "|" ++ (reprStr y).replace "\n" " ")
+
+-- Only Fin numeral proofs may have module-specific names. Check ownership,
+-- statement and proof term before replacing a single generated constant.
+def numeralProofs (owner : Name) (e : Expr) : Elab.Term.TermElabM (Array Name) := do
+  let env ← getEnv
+  let some idx := env.getModuleIdx? owner | throwError "missing {owner}"
+  let mut out := #[]
+  for n in e.getUsedConstants do
+    if let .str _ s := n then
+      if s.startsWith "_proof_" then
+        unless env.getModuleIdxFor? n == some idx do throwError "wrong owner of {n}"
+        let .thmInfo a ← getConstInfo n | throwError "not a proof {n}"
+        unless a.type.getAppFn.isConstOf ``NeZero && a.value.getAppFn.isConstOf ``Nat.instNeZeroSucc &&
+            a.levelParams.isEmpty do throwError "unexpected auxiliary {n}"
+        let .app _ numeral := a.type | throwError "unexpected literal {n}"
+        let .ok true := Kernel.isDefEq env {} numeral (mkNatLit 5) | throwError "not five {n}"
+        out := out.push n
+  return out
+
+def renameOne (src dst : Name) (e : Expr) : Expr :=
+  Expr.replace (fun
+    | .const n [] => if n == src then some (mkConst dst) else none
+    | _ => none) e
+
+-- These two independently compiled equation sets get fresh macro scopes.
+-- Only binder spellings are stripped of hygiene. Retain every free or bound
+-- reference, application, universe, binder kind and all constant names.
+def plainBinders : Expr → Expr
+  | .app f v => .app (plainBinders f) (plainBinders v)
+  | .forallE n d rest bi => .forallE n.eraseMacroScopes (plainBinders d) (plainBinders rest) bi
+  | .lam n d rest bi => .lam n.eraseMacroScopes (plainBinders d) (plainBinders rest) bi
+  | .letE n d v rest nd =>
+      .letE n.eraseMacroScopes (plainBinders d) (plainBinders v) (plainBinders rest) nd
+  | .mdata md e => .mdata md (plainBinders e)
+  | .proj n i e => .proj n i (plainBinders e)
+  | e => e
+
+def matchers (a b : Name) (x y : Expr) : Elab.Term.TermElabM Unit := do
+  let f := Name.str a "match_1"
+  let g := Name.str b "match_1"
+  let env ← getEnv
+  unless env.getModuleIdxFor? f == env.getModuleIdx? `WatsonFull &&
+      env.getModuleIdxFor? g == env.getModuleIdx? `FullTargets &&
+      x.getUsedConstants.contains f && y.getUsedConstants.contains g do
+    throwError "match ownership {f} {g}"
+  let .defnInfo p ← getConstInfo f | throwError "no matcher {f}"
+  let .defnInfo q ← getConstInfo g | throwError "no matcher {g}"
+  unless p.levelParams == q.levelParams do throwError "matcher universes {f} {g}"
+  checkPair "matchType" f g p.type q.type false
+  checkPair "matchBody" f g p.value q.value false
+  checkPair "binderType" f g (plainBinders p.type) (plainBinders q.type) true
+  checkPair "binderBody" f g (plainBinders p.value) (plainBinders q.value) true
+  let aligned := Expr.replace (fun
+    | .const n us => if n == f then some (mkConst g us) else none
+    | _ => none) x
+  checkPair "matcherAligned" a b (plainBinders aligned) (plainBinders y) true
+
+def checked (tag : String) (a b : Name) (x y : Expr) : Elab.Term.TermElabM Unit := do
+  if Expr.equal x y then
+    checkPair tag a b x y true
+    return ()
+  checkPair tag a b x y false
+  if (a == ``WatsonFull.Legal && b == ``FullTargets.legal ||
+      a == ``WatsonFull.Left && b == ``FullTargets.rows) && tag == "value" then
+    matchers a b x y
+    return ()
+  let client := a == ``FullClient.literal
+  let owner := if client then `FullClient else `WatsonFull
+  let l ← numeralProofs owner x
+  let r ← numeralProofs `FullTargets y
+  let mut aligned := x
+  if client then
+    -- The target names the explicit, unused proof _hk to respect warnings.
+    let .forallE k dom (.forallE h hd bd bi) ki := x | throwError "client binder"
+    let .forallE _ _ (.forallE hh _ _ _) _ := y | throwError "target binder"
+    unless h == `hk && hh == `_hk do throwError "binder {h} {hh}"
+    aligned := .forallE k dom (.forallE hh hd bd bi) ki
+    IO.println "BINDER|FullClient.literal|hk|_hk"
+    -- A closed target can share the nonzero proof of 5. The literal client
+    -- carries the inline application. Expand just that checked declaration.
+    unless l.isEmpty && r.size == 1 && r[0]! == `FullTargets.replace._proof_1 do
+      throwError "nonzero proof inventory"
+    let n := r[0]!
+    let .thmInfo aux ← getConstInfo n | throwError "missing proof"
+    let expanded := Expr.replace (fun
+      | .const z [] => if n == z then some aux.value else none
+      | _ => none) y
+    checkPair "literalAligned" a b aligned expanded true
+    return ()
+  unless l.size == r.size && l.size <= 1 do throwError "auxiliaries {a} {l} {r}"
+  if l.size == 1 then
+    let m := l[0]!
+    let n := r[0]!
+    let .thmInfo p ← getConstInfo m | throwError "aux {m}"
+    let .thmInfo q ← getConstInfo n | throwError "aux {n}"
+    checkPair "auxType" m n p.type q.type true
+    checkPair "auxBody" m n p.value q.value true
+    aligned := renameOne m n aligned
+  checkPair "aligned" a b aligned y true
+
+def checkDef (a b : Name) : Elab.Term.TermElabM Unit := do
+  let .defnInfo p ← getConstInfo a | throwError "not definition {a}"
+  let .defnInfo q ← getConstInfo b | throwError "not definition {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "universes at {a}"
+  checkPair "type" a b p.type q.type true
+  checked "value" a b p.value q.value
+
+def checkHeader (a b : Name) : Elab.Term.TermElabM Unit := do
+  let .thmInfo p ← getConstInfo a | throwError "not theorem {a}"
+  let .thmInfo q ← getConstInfo b | throwError "not theorem {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty do throwError "universes at {a}"
+  checked "header" a b p.type q.type
+
+def checkLiteral : Elab.Term.TermElabM Unit := do
+  let a := ``FullClient.literal
+  let b := ``FullTargets.specification
+  let .thmInfo p ← getConstInfo a | throwError "not a theorem {a}"
+  let .defnInfo q ← getConstInfo b | throwError "not a statement {b}"
+  unless p.levelParams.isEmpty && q.levelParams.isEmpty && Expr.equal q.type (.sort .zero) do
+    throwError "client specification level"
+  checked "literal" a b p.type q.value
+  let env ← getEnv
+  let nums ← numeralProofs `FullClient p.type
+  for n in p.type.getUsedConstants do
+    let some i := env.getModuleIdxFor? n | throwError "dangling {n}"
+    if modules.contains env.header.moduleNames[i]! && n != ``WatsonRect.M && !nums.contains n then
+      throwError "opaque client hypothesis {a}: {n}"
+  unless p.type.getUsedConstants.contains ``WatsonRect.M &&
+      p.value.getUsedConstants.contains ``WatsonFull.minimum &&
+      p.value.getUsedConstants.contains ``FullClient.equivalent do
+    throwError "missing matrix or client links {a}"
+  IO.println "LITERAL|FullClient.literal|WatsonRect.M|WatsonFull.minimum|FullClient.equivalent"
+
+run_cmd checkDeclarations
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.Key ``FullTargets.kind
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.plain ``FullTargets.base
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.eraseAt ``FullTargets.replace
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.Erased ``FullTargets.erased
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.Single ``FullTargets.single
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.Legal ``FullTargets.legal
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.Left ``FullTargets.rows
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.Rectangles ``FullTargets.labels
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.Restricted ``FullTargets.allowed
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkDef ``WatsonFull.budget ``FullTargets.number
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonFull.Restricted.partition ``FullTargets.project
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonFull.single_iff ``FullTargets.exactlyOne
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonFull.lower ``FullTargets.charge
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonFull.attain ``FullTargets.existsEq
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonFull.minimum ``FullTargets.least
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonFull.four ``FullTargets.fourth
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkHeader ``WatsonFull.five ``FullTargets.fifth
+run_cmd Lean.Elab.Command.liftTermElabM do
+  checkLiteral
+
+end CheckFull
