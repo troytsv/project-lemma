@@ -20,7 +20,7 @@ WORKFLOW = ".github/workflows/" + TAG_PREFIX + ".yml"
 FORMAL = PROBLEM + "/formal/"
 SCRIPTS = Path("tools/skills/project-lemma-publication/scripts")
 # The reader guide and optional credit are bound at adoption to the exact Git tree and ZIP.
-PROOF_MANIFEST = "d4a78c622db4b86a5c6c86b2c2fa8b2c572a2e8f6dfbf6842bcc8db483be9d4c"
+PROOF_MANIFEST = "42903b145ed9a3982669f2af985fbffe7af3d703fda669e5bd96cc2ac6826e1d"
 READERS = {f"{PROBLEM}/verification/{name}.py" for name in ("audit_exact_archive", "hosted_replay")}
 JOBS = {
     "Pair sums, grid and verification inputs": [
