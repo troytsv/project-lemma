@@ -1,0 +1,161 @@
+import PairSingle
+import SteinerThreshold
+
+/-! Expected failures. Each section starts with a matching application.
+The numbered changes test definitional type equality, not falsity. -/
+
+namespace PairWrong
+open Finset SimpleLeave
+universe w
+variable {β : Type w} [DecidableEq β]
+
+section Link
+variable (V A : Finset β) (k t : ℕ) (E : Finset (Finset β)) (x : β)
+  (av : A ⊆ V) (lo : 3 ≤ t) (hi : t < k)
+  (shape : E ⊆ faces V A t) (mass : #E = t * k.choose t) (hx : x ∈ V \ A)
+include av lo hi shape mass hx
+
+section Lift
+variable (X : Finset (Finset β))
+  (points : ∀ I ∈ faces V A 1, (k - 1).choose (t - 1) ∣ load E I)
+  (facets : ∀ I ∈ faces V A (t - 1), (k - (t - 1)).choose (t - (t - 1)) ∣ load E I)
+  (linkFit : Solves V (insert x A) (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) X)
+include points facets linkFit
+
+example : ∃ B ∈ faces V A k, x ∉ B ∧ Solves V A k t t E (insert B X) :=
+  single_lift av lo hi shape mass points facets hx linkFit
+
+-- L1. Only an empty anchor.
+example : A = ∅ → ∃ B ∈ faces V A k, x ∉ B ∧ Solves V A k t t E (insert B X) :=
+  single_lift av lo hi shape mass points facets hx linkFit
+
+-- L2. The output forgets the fixed labels.
+example : ∃ B ∈ faces V A k, x ∉ B ∧ Solves V ∅ k t t E (insert B X) :=
+  single_lift av lo hi shape mass points facets hx linkFit
+
+-- L3. Replace the given family by some freshly chosen family.
+example : ∃ B ∈ faces V A k, x ∉ B ∧ ∃ Y, Solves V A k t t E (insert B Y) :=
+  single_lift av lo hi shape mass points facets hx linkFit
+
+-- L4. The last block contains the chosen point.
+example : ∃ B ∈ faces V A k, x ∈ B ∧ Solves V A k t t E (insert B X) :=
+  single_lift av lo hi shape mass points facets hx linkFit
+
+end Lift
+
+section Descent
+variable (checks : Checks V A k t (t - 1) E)
+  (degree : #(SimpleLeave.star E x) = (t - 1) * (k - 1).choose (t - 1))
+include checks degree
+
+example :
+    (∃! C, Solves V A k t t E C) ↔
+    ∃! X, Solves V (insert x A) (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) X :=
+  single_descent av lo hi shape mass checks hx degree
+
+-- D1. Drop global uniqueness.
+example :
+    (∃ C, Solves V A k t t E C) ↔
+    ∃! X, Solves V (insert x A) (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) X :=
+  single_descent av lo hi shape mass checks hx degree
+
+-- D2. Drop local uniqueness.
+example :
+    (∃! C, Solves V A k t t E C) ↔
+    ∃ X, Solves V (insert x A) (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) X :=
+  single_descent av lo hi shape mass checks hx degree
+
+-- D3. In the link forget A while retaining x.
+example :
+    (∃! C, Solves V A k t t E C) ↔
+    ∃! X, Solves V {x} (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) X :=
+  single_descent av lo hi shape mass checks hx degree
+
+end Descent
+end Link
+
+private abbrev Due (V I : Finset β) (k : ℕ) (P : Finset (Finset β)) : Prop :=
+  (load P I + 2) * (k - #I).choose 2 = (#V - #I).choose 2
+
+private abbrev Supply (V I : Finset β) (k : ℕ) (P : Finset (Finset β)) : Prop :=
+  ∃ F : Finset (Finset β), #F = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ #B = k) ∧
+    ∀ J : Finset β, J ⊆ V \ I → #J = 2 →
+      load F J = if load P (I ∪ J) = 0 then 1 else 0
+
+section Threshold
+variable (V : Finset β) (t k : ℕ) (P : Finset (Finset β))
+  (lo : 2 ≤ t) (hi : t < k)
+  (adm : ∀ i : ℕ, i < t → (k - i).choose (t - i) ∣ (#V - i).choose (t - i))
+  (width : P ⊆ V.powersetCard k)
+  (pack : ∀ T ∈ V.powersetCard t, load P T ≤ 1)
+  (short : #P + t = Nat.choose #V t / k.choose t)
+include lo hi adm width pack short
+
+example : (∃ D, Retains V t k P D) ↔
+    ∀ I : Finset β, I ⊆ V → #I = t - 2 → Due V I k P → Supply V I k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+example : (∃! D, Retains V t k P D) ↔ PairRepairs V t k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).2.1
+
+example : ∀ D, Retains V t k P D → #(D \ P) = t :=
+  (steiner_threshold V t k P lo hi adm width pack short).2.2
+
+-- T1. Substitute unique existence for bare existence in the first component.
+example : (∃! D, Retains V t k P D) ↔ PairRepairs V t k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+-- T2. Substitute bare existence for unique existence in the second.
+example : (∃ D, Retains V t k P D) ↔ PairRepairs V t k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).2.1
+
+-- T3. Restrict the uniqueness comparison to competitors of a preassigned size.
+example : (∃! D, Retains V t k P D ∧ #(D \ P) = t) ↔ PairRepairs V t k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).2.1
+
+-- T4. Allow replacing an old block.
+example : (∃ D : Finset (Finset β), D ⊆ V.powersetCard k ∧
+    ∀ T ∈ V.powersetCard t, load D T = 1) ↔ PairRepairs V t k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+-- T5. Count all blocks instead of the additions.
+example : ∀ D, Retains V t k P D → #D = t :=
+  (steiner_threshold V t k P lo hi adm width pack short).2.2
+
+-- T6. Skip just one preselected anchor.
+example (excluded : Finset β) : (∃ D, Retains V t k P D) ↔
+    ∀ I : Finset β, I ⊆ V → #I = t - 2 → I ≠ excluded → Due V I k P → Supply V I k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+-- T7. A block of a local witness need not contain the anchor.
+example : (∃ D, Retains V t k P D) ↔
+    ∀ I : Finset β, I ⊆ V → #I = t - 2 → Due V I k P →
+      ∃ F : Finset (Finset β), #F = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ #B = k) ∧
+        ∀ J : Finset β, J ⊆ V \ I → #J = 2 →
+          load F J = if load P (I ∪ J) = 0 then 1 else 0 :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+-- T8. Count the pair in P without attaching I.
+example : (∃ D, Retains V t k P D) ↔
+    ∀ I : Finset β, I ⊆ V → #I = t - 2 → Due V I k P →
+      ∃ F : Finset (Finset β), #F = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ #B = k) ∧
+        ∀ J : Finset β, J ⊆ V \ I → #J = 2 →
+          load F J = if load P J = 0 then 1 else 0 :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+-- T9. Trigger on one missing block.
+example : (∃ D, Retains V t k P D) ↔
+    ∀ I : Finset β, I ⊆ V → #I = t - 2 →
+      (load P I + 1) * (k - #I).choose 2 = (#V - #I).choose 2 → Supply V I k P :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+-- T10. Skip the nonedges.
+example : (∃ D, Retains V t k P D) ↔
+    ∀ I : Finset β, I ⊆ V → #I = t - 2 → Due V I k P →
+      ∃ F : Finset (Finset β), #F = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ #B = k) ∧
+        ∀ J : Finset β, J ⊆ V \ I → #J = 2 →
+          load P (I ∪ J) = 0 → load F J = 1 :=
+  (steiner_threshold V t k P lo hi adm width pack short).1
+
+end Threshold
+end PairWrong

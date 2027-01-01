@@ -1,0 +1,35 @@
+import PairAnswers
+
+/-! Intentional changes for the path, on two packings that differ in one block. -/
+namespace IncorrectPath
+open Finset SimpleLeave SimpleLeave.EightLabels
+
+example : follows points 1 ∅ 4 (uncovered points 3 good) true :=
+  (two_answers true).1.mpr rfl
+example : follows points 1 ∅ 4 (uncovered points 3 bad) false :=
+  (two_answers false).2.mpr rfl
+
+-- Change the answer, leave, rank or anchor.
+example : follows points 1 ∅ 4 (uncovered points 3 good) false :=
+  (two_answers true).1.mpr rfl
+example {v : Finset ℕ} {s : ℕ} {E F : Family ℕ} (a : follows v s ∅ 4 E false) :
+    follows v s ∅ 4 F false := a
+example : follows points 0 ∅ 4 (uncovered points 3 bad) false :=
+  (two_answers false).2.mpr rfl
+example : follows points 1 {1} 4 (uncovered points 3 bad) false :=
+  (two_answers false).2.mpr rfl
+
+-- Alter the terminal link or take the link at a different label.
+example : star (uncovered points 3 bad) 0 = PairEndCases.triangles :=
+  two_graphs.2
+example : star (uncovered points 3 good) 1 = PairEndCases.triangles :=
+  two_graphs.1
+-- For the concrete leave substitution the two answers are logically incompatible.
+example : follows points 1 ∅ 4 (uncovered points 3 bad) false ∧
+    ¬ follows points 1 ∅ 4 (uncovered points 3 good) false := by
+  refine ⟨(two_answers false).2.mpr rfl, ?_⟩
+  intro h
+  have absurd := (two_answers false).1.mp h
+  cases absurd
+
+end IncorrectPath

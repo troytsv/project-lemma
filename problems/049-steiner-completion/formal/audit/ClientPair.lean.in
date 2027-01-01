@@ -1,0 +1,34 @@
+import PairGlobal
+import SteinerPlane
+open Finset
+universe w
+variable {β : Type w} [DecidableEq β]
+
+/-- The recovery must account for every row, including nonmembers.
+The two local blocks use exactly the old coordinates. -/
+theorem two_units (v : Finset β) (r b : ℕ) (e : Finset (Finset β))
+    (lo : 2 ≤ r) (hi : r < b)
+    (fit : ∀ z ∈ e, z ⊆ v ∧ #z = r)
+    (mass : #e = r * Nat.choose b r)
+    (div : ∀ a : Finset β, a ⊆ v → 1 ≤ #a → #a < r →
+      Nat.choose (b- #a) (r- #a) ∣ #{z ∈ e | a ⊆ z}) :
+    (∃! c : Finset (Finset β), #c = r ∧ (∀ x ∈ c, x ⊆ v ∧ #x = b) ∧
+      ∀ z : Finset β, z ⊆ v → #z = r →
+        #{x ∈ c | z ⊆ x} = if z ∈ e then 1 else 0) ↔
+    ∀ a : Finset β, a ⊆ v → #a = r-2 →
+      #{z ∈ e | a ⊆ z} = 2 * Nat.choose (b-(r-2)) 2 →
+        ∃ pair : Finset (Finset β), #pair = 2 ∧
+        (∀ x ∈ pair, x ⊆ v ∧ a ⊆ x ∧ #x = b) ∧
+        ∀ j : Finset β, j ⊆ v \ a → #j = 2 →
+          #{x ∈ pair | j ⊆ x} = if a ∪ j ∈ e then 1 else 0 :=
+  SimpleLeave.boundary_iff v r b e lo hi fit mass div
+
+#print axioms two_units
+#print axioms SimpleLeave.boundary_iff
+#print axioms SimpleLeave.boundary_anchored_iff
+#print axioms SimpleLeave.no_critical
+#print axioms SimpleLeave.SevenLabels.one_short
+#print axioms SimpleLeave.SevenLabels.two_short
+#print axioms SimpleLeave.SevenLabels.floor_failure
+#print axioms SimpleLeave.FourLabels.point_failure
+#print axioms SimpleLeave.ThirteenLabels.recover_four_set

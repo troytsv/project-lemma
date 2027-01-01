@@ -1,0 +1,70 @@
+import PairAnswers
+
+/-! Independent application on the original labels. No leave or incidence
+definition from the implementation is used to state the packing test. -/
+namespace CheckPath
+open Finset
+universe w
+variable {β : Type w} [DecidableEq β]
+
+def trial (V : Finset β) (levels : ℕ) :
+    Finset β → ℕ → Finset (Finset β) → Bool → Prop :=
+  Nat.rec (motive := fun _ => Finset β → ℕ → Finset (Finset β) → Bool → Prop)
+    (fun base size rows answer =>
+      ∃ z ∈ V \ base, #{T ∈ rows | z ∈ T} = size - 1 ∧
+        (answer = true ↔
+          (let block := insert z base ∪ V.filter (fun u => insert u (insert z base) ∈ rows)
+           (block.powersetCard (#base + 2)).filter (fun T => base ⊆ T) ⊆ rows)))
+    (fun n lower base size rows answer =>
+      let count := (n + 2) * Nat.choose (size - 1) (n + 2)
+      ((∀ z ∈ V \ base, #{T ∈ rows | z ∈ T} ≠ count) ∧ answer = true) ∨
+        ∃ z ∈ V \ base, #{T ∈ rows | z ∈ T} = count ∧
+          lower (insert z base) (size - 1) (rows.filter (fun T => z ∈ T)) answer)
+    levels
+
+theorem packing (v : Finset β) (n k : ℕ) (p : Finset (Finset β))
+    (size : n + 2 < k) (fit : p ⊆ v.powersetCard k)
+    (used : ∀ t ∈ v.powersetCard (n + 2), #{B ∈ p | t ⊆ B} ≤ 1)
+    (vol : (#p + (n + 2)) * Nat.choose k (n + 2) = Nat.choose #v (n + 2))
+    (ok : ∀ j : ℕ, 1 ≤ j → j < n + 2 →
+      Nat.choose (k - j) (n + 2 - j) ∣ Nat.choose (#v - j) (n + 2 - j)) (flag : Bool) :
+    trial v n ∅ k ((v.powersetCard (n + 2)).filter (fun t => #{B ∈ p | t ⊆ B} = 0)) flag ↔
+      (flag = true ↔ ∃ q : Finset (Finset β), p ⊆ q ∧ q ⊆ v.powersetCard k ∧
+        ∀ t ∈ v.powersetCard (n + 2), #{B ∈ q | t ⊆ B} = 1) :=
+  SimpleLeave.Threshold.steiner_path v n k p size fit used vol ok flag
+
+section
+open SimpleLeave.EightLabels
+example : trial (range 8) 1 ∅ 4
+    (((range 8).powersetCard 3).filter (fun t => #{B ∈ good | t ⊆ B} = 0)) true :=
+  (two_answers true).1.mpr rfl
+example : trial (range 8) 1 ∅ 4
+    (((range 8).powersetCard 3).filter (fun t => #{B ∈ bad | t ⊆ B} = 0)) false :=
+  (two_answers false).2.mpr rfl
+end
+end CheckPath
+
+namespace ChangedChoice
+open SimpleLeave SimpleLeave.EightLabels
+-- For the concrete leave substitution the two answers are logically incompatible.
+example : follows points 1 ∅ 4 (uncovered points 3 bad) false ∧
+    ¬ follows points 1 ∅ 4 (uncovered points 3 good) false := by
+  refine ⟨(two_answers false).2.mpr rfl, ?_⟩
+  intro h
+  have absurd := (two_answers false).1.mp h
+  cases absurd
+
+end ChangedChoice
+#print axioms CheckPath.packing
+#print axioms SimpleLeave.pair_point
+#print axioms SimpleLeave.pairBlock_forced
+#print axioms SimpleLeave.pairBlock_card
+#print axioms SimpleLeave.pairBlock_face
+#print axioms SimpleLeave.pair_end
+#print axioms SimpleLeave.path_iff
+#print axioms SimpleLeave.Threshold.steiner_path
+#print axioms SimpleLeave.EightLabels.two_graphs
+#print axioms SimpleLeave.EightLabels.two_answers
+#print axioms SimpleLeave.PairEndCases.meeting
+#print axioms SimpleLeave.PairEndCases.cycle_failure
+#print axioms SimpleLeave.PairEndCases.isolate

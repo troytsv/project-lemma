@@ -1,0 +1,49 @@
+import AllWidths
+
+open Finset
+universe u
+variable {β : Type u} [DecidableEq β]
+
+theorem wrong0 (v : Finset β) (s l r : ℕ) (rows : Finset (Finset β))
+    (block : s < l) (short : r < s)
+    (legal : ∀ a ∈ rows, a ⊆ v ∧ a.card = s)
+    (total : rows.card = r * Nat.choose l s)
+    (div : ∀ z : Finset β, z ⊆ v → 1 ≤ z.card → z.card < r →
+      Nat.choose (l - z.card) (s - z.card) ∣ #{a ∈ rows | z ⊆ a}) :
+    ∃! blocks : Finset (Finset β), #blocks = r ∧ (∀ b ∈ blocks, b ⊆ v ∧ #b = l) ∧
+      ∀ a : Finset β, a ⊆ v → #a = s →
+        #{b ∈ blocks | a ⊆ b} = if a ∈ rows then 1 else 0 :=
+  SimpleLeave.all_widths v s l r rows block short legal total div
+
+theorem wrong1 (v : Finset β) (s l r : ℕ) (rows : Finset (Finset β))
+    (block : s < l) (short : r ≤ s)
+    (legal : ∀ a ∈ rows, a ⊆ v ∧ a.card = s)
+    (total : rows.card = r * Nat.choose l s)
+    (div : ∀ z : Finset β, z ⊆ v → 1 ≤ z.card → z.card ≤ r →
+      Nat.choose (l - z.card) (s - z.card) ∣ #{a ∈ rows | z ⊆ a}) :
+    ∃! blocks : Finset (Finset β), #blocks = r ∧ (∀ b ∈ blocks, b ⊆ v ∧ #b = l) ∧
+      ∀ a : Finset β, a ⊆ v → #a = s →
+        #{b ∈ blocks | a ⊆ b} = if a ∈ rows then 1 else 0 :=
+  SimpleLeave.all_widths v s l r rows block short legal total div
+
+theorem wrong2 (v : Finset β) (s l r : ℕ) (rows : Finset (Finset β))
+    (block : s < l) (short : r < s)
+    (legal : ∀ a ∈ rows, a ⊆ v ∧ a.card = s)
+    (total : rows.card = r * Nat.choose l s)
+    (div : ∀ z : Finset β, z ⊆ v → 1 ≤ z.card → z.card ≤ r →
+      Nat.choose (l - z.card) (s - z.card) ∣ #{a ∈ rows | z ⊆ a}) :
+    ∃! blocks : Finset (Finset β), #blocks = r ∧ (∀ b ∈ blocks, b ⊆ v ∧ #b = l) ∧
+      ∀ a : Finset β, a ⊆ v → #a = s →
+        #{b ∈ blocks | a ⊆ b} = if a ∈ rows then 1 else 1 :=
+  SimpleLeave.all_widths v s l r rows block short legal total div
+
+theorem wrong3 (v : Finset β) (s l r : ℕ) (rows : Finset (Finset β))
+    (block : s < l) (short : r < s)
+    (legal : ∀ a ∈ rows, a ⊆ v ∧ a.card = s)
+    (total : rows.card = r * Nat.choose l s)
+    (div : ∀ z : Finset β, z ⊆ v → 1 ≤ z.card → z.card ≤ r →
+      Nat.choose (l - z.card) (s - z.card) ∣ #{a ∈ rows | z ⊆ a}) :
+    ∃! blocks : Finset (Finset β), #blocks = r ∧ (∀ b ∈ blocks, b ⊆ v ∧ #b = l) ∧
+      ∀ a : Finset β, a ⊆ v → #a = s →
+        #{b ∈ blocks | a ⊆ b} = if a ∈ rows then 0 else 1 :=
+  SimpleLeave.all_widths v s l r rows block short legal total div

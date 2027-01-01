@@ -1,0 +1,277 @@
+{
+  "imports": [
+    "Paper049"
+  ],
+  "claims": [
+    {
+      "id": "short-leave",
+      "theorem": "Paper049.for_short_leave",
+      "type": "∀ {α : Type} [DecidableEq α] (V : Finset α) (t k m : ℕ) (E : Finset (Finset α)),\n  t < k → m < t →\n  (∀ T ∈ E, T ⊆ V ∧ T.card = t) →\n  E.card = m * Nat.choose k t →\n  (∀ I : Finset α, I ⊆ V → 1 ≤ I.card → I.card ≤ m →\n    Nat.choose (k - I.card) (t - I.card) ∣ (E.filter fun T => I ⊆ T).card) →\n  ∃! F : Finset (Finset α), F.card = m ∧ (∀ B ∈ F, B ⊆ V ∧ B.card = k) ∧\n    ∀ T : Finset α, T ⊆ V → T.card = t →\n      (F.filter fun B => T ⊆ B).card = if T ∈ E then 1 else 0"
+    },
+    {
+      "id": "short-ranks",
+      "theorem": "Paper049.for_short_ranks",
+      "type": "∀ {α : Type} [DecidableEq α] {V : Finset α} {t k m : ℕ} {P : Finset (Finset α)},\n  t < k → m < t → P ⊆ V.powersetCard k →\n  (∀ T ∈ V.powersetCard t, (P.filter fun B => T ⊆ B).card ≤ 1) →\n  (P.card + m) * Nat.choose k t = Nat.choose V.card t →\n  (∀ i : ℕ, 1 ≤ i → i ≤ m →\n    Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →\n  ∃! D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧\n    ∀ T ∈ V.powersetCard t, (D.filter fun B => T ⊆ B).card = 1"
+    },
+    {
+      "id": "short-packing",
+      "theorem": "Paper049.for_short_packing",
+      "type": "∀ {α : Type} [DecidableEq α] (V : Finset α) (t k m : ℕ) (P : Finset (Finset α)),\n  t < k → m < t →\n  (∀ i : ℕ, i < t → Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →\n  P ⊆ V.powersetCard k →\n  (∀ T ∈ V.powersetCard t, (P.filter fun B => T ⊆ B).card ≤ 1) →\n  P.card + m = Nat.choose V.card t / Nat.choose k t →\n  (∃! D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧\n    ∀ T ∈ V.powersetCard t, (D.filter fun B => T ⊆ B).card = 1) ∧\n  ∀ D : Finset (Finset α), (P ⊆ D ∧ D ⊆ V.powersetCard k ∧\n    ∀ T ∈ V.powersetCard t, (D.filter fun B => T ⊆ B).card = 1) →\n    (D \\ P).card = m"
+    },
+    {
+      "id": "leave-pairs",
+      "theorem": "Paper049.for_leave_pairs",
+      "type": "∀ {α : Type} [DecidableEq α] (V : Finset α) (t k : ℕ) (E : Finset (Finset α)),\n  2 ≤ t → t < k →\n  (∀ T ∈ E, T ⊆ V ∧ T.card = t) →\n  E.card = t * Nat.choose k t →\n  (∀ I : Finset α, I ⊆ V → 1 ≤ I.card → I.card < t →\n    Nat.choose (k - I.card) (t - I.card) ∣ (E.filter fun T => I ⊆ T).card) →\n  ((∃! C : Finset (Finset α), C.card = t ∧ (∀ B ∈ C, B ⊆ V ∧ B.card = k) ∧\n    ∀ T : Finset α, T ⊆ V → T.card = t →\n      (C.filter fun B => T ⊆ B).card = if T ∈ E then 1 else 0) ↔\n  ∀ I : Finset α, I ⊆ V → I.card = t - 2 →\n    (E.filter fun T => I ⊆ T).card = 2 * Nat.choose (k - (t - 2)) 2 →\n    ∃ F : Finset (Finset α), F.card = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ B.card = k) ∧\n      ∀ J : Finset α, J ⊆ V \\ I → J.card = 2 →\n        (F.filter fun B => J ⊆ B).card = if I ∪ J ∈ E then 1 else 0)"
+    },
+    {
+      "id": "packing-pairs",
+      "theorem": "Paper049.for_packing_pairs",
+      "type": "∀ {α : Type} [DecidableEq α] (V : Finset α) (t k : ℕ) (P : Finset (Finset α)),\n  2 ≤ t → t < k →\n  (∀ i : ℕ, i < t → Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →\n  P ⊆ V.powersetCard k →\n  (∀ T ∈ V.powersetCard t, (P.filter fun B => T ⊆ B).card ≤ 1) →\n  P.card + t = Nat.choose V.card t / Nat.choose k t →\n  ((∃ D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧\n    ∀ T ∈ V.powersetCard t, (D.filter fun B => T ⊆ B).card = 1) ↔\n    ∀ I : Finset α, I ⊆ V → I.card = t - 2 →\n      ((P.filter fun B => I ⊆ B).card + 2) * Nat.choose (k - I.card) 2 =\n        Nat.choose (V.card - I.card) 2 →\n      ∃ F : Finset (Finset α), F.card = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ B.card = k) ∧\n        ∀ J : Finset α, J ⊆ V \\ I → J.card = 2 →\n          (F.filter fun B => J ⊆ B).card =\n            if (P.filter fun B => I ∪ J ⊆ B).card = 0 then 1 else 0) ∧\n  ((∃! D, SimpleLeave.Retains V t k P D) ↔ SimpleLeave.PairRepairs V t k P) ∧\n  ∀ D, SimpleLeave.Retains V t k P D → (D \\ P).card = t"
+    },
+    {
+      "id": "packing-path",
+      "theorem": "Paper049.for_packing_path",
+      "type": "∀ {α : Type} [DecidableEq α] (V : Finset α) (r k : ℕ) (P : Finset (Finset α)),\n  r + 2 < k → P ⊆ V.powersetCard k →\n  (∀ T ∈ V.powersetCard (r + 2), (P.filter fun B => T ⊆ B).card ≤ 1) →\n  (P.card + (r + 2)) * Nat.choose k (r + 2) = Nat.choose V.card (r + 2) →\n  (∀ i : ℕ, 1 ≤ i → i < r + 2 →\n    Nat.choose (k - i) (r + 2 - i) ∣ Nat.choose (V.card - i) (r + 2 - i)) →\n  ∀ b : Bool,\n    SimpleLeave.follows V r ∅ k\n      ((V.powersetCard (r + 2)).filter fun T => (P.filter fun B => T ⊆ B).card = 0) b ↔\n    (b = true ↔ ∃ D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧\n      ∀ T ∈ V.powersetCard (r + 2), (D.filter fun B => T ⊆ B).card = 1)"
+    },
+    {
+      "id": "recovery",
+      "theorem": "Paper049.for_recovery",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}\n    {E C : Finset (Finset α)},\n  SimpleLeave.Solves V A k t m E C → t ≤ k → m ≤ t →\n  C = (SimpleLeave.faces V A k).filter fun B => SimpleLeave.faces B A t ⊆ E"
+    },
+    {
+      "id": "uniqueness",
+      "theorem": "Paper049.for_uniqueness",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}\n    {E C : Finset (Finset α)},\n  t ≤ k → m ≤ t → ∀ {D : Finset (Finset α)},\n    SimpleLeave.Solves V A k t m E C → SimpleLeave.Solves V A k t m E D → C = D"
+    },
+    {
+      "id": "forced",
+      "theorem": "Paper049.for_forced",
+      "type": "∀ {α : Type} [DecidableEq α] {V A B : Finset α} {k t m : ℕ}\n    {E C : Finset (Finset α)},\n  SimpleLeave.Solves V A k t m E C → t ≤ k → m ≤ t → B ∈ SimpleLeave.faces V A k →\n  SimpleLeave.faces B A t ⊆ E → B ∈ C"
+    },
+    {
+      "id": "agreement",
+      "theorem": "Paper049.for_agreement",
+      "type": "∀ {α : Type} [DecidableEq α] {V A B : Finset α} {x y : α} {k t : ℕ}\n    {E X Y : Finset (Finset α)},\n  t ≤ k → SimpleLeave.Pencil V A k t E x X → SimpleLeave.Pencil V A k t E y Y →\n  B ∈ X → y ∈ B → B ∈ Y"
+    },
+    {
+      "id": "saturation",
+      "theorem": "Paper049.for_saturation",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}\n    {E C : Finset (Finset α)},\n  C ⊆ SimpleLeave.faces V A (k + 1) → C.card = m → E ⊆ SimpleLeave.faces V A (t + 1) →\n  E.card = m * Nat.choose (k + 1) (t + 1) →\n  (∀ x ∈ V \\ A, (SimpleLeave.star C x).card * Nat.choose k t ≤ (SimpleLeave.star E x).card) →\n  ∀ x ∈ V \\ A, (SimpleLeave.star C x).card * Nat.choose k t = (SimpleLeave.star E x).card"
+    },
+    {
+      "id": "enough",
+      "theorem": "Paper049.for_enough",
+      "type": "∀ {α : Type} [DecidableEq α] {V A H : Finset α} {k t m : ℕ}\n    {E P : Finset (Finset α)},\n  t ≤ k → A ⊆ H → E ⊆ SimpleLeave.faces V A (t + 1) →\n  E.card = m * Nat.choose (k + 1) (t + 1) →\n  P ⊆ SimpleLeave.faces V A (k + 1) → SimpleLeave.faces H A (k + 1) ⊆ P →\n  (∀ T ∈ E, ¬ T ⊆ H → ∃ B ∈ P, T ⊆ B) → m ≤ P.card"
+    },
+    {
+      "id": "candidates",
+      "theorem": "Paper049.for_candidates",
+      "type": "∀ {α : Type} [DecidableEq α] {V A H : Finset α} {k t m : ℕ}\n    {E C : Finset (Finset α)} {L : α → Finset (Finset α)},\n  A ⊆ H → t ≤ k → 0 < m → E ⊆ SimpleLeave.faces V A (t + 1) →\n  E.card = m * Nat.choose (k + 1) (t + 1) →\n  (∀ x ∈ V \\ A, x ∈ H → m * Nat.choose k t ≤ (SimpleLeave.star E x).card) →\n  (∀ x ∈ V \\ H, SimpleLeave.Pencil V A k t E x (L x)) →\n  C ⊆ SimpleLeave.candidates V A H (k + 1) L → C.card = m →\n  SimpleLeave.Solves V A (k + 1) (t + 1) m E C"
+    },
+    {
+      "id": "inherit",
+      "theorem": "Paper049.for_inherit",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m d : ℕ}\n    {E : Finset (Finset α)} {x : α},\n  SimpleLeave.Checks V A (k + 1) (t + 1) m E → x ∉ A → d < m →\n  SimpleLeave.Checks V (insert x A) k t d (SimpleLeave.star E x)"
+    },
+    {
+      "id": "anchored",
+      "theorem": "Paper049.for_anchored",
+      "type": "∀ {α : Type} [DecidableEq α] (V : Finset α) (m : ℕ) (A : Finset α)\n    (k t : ℕ) (E : Finset (Finset α)),\n  A ⊆ V → t ≤ k → m < t → E ⊆ SimpleLeave.faces V A t →\n  E.card = m * Nat.choose k t → SimpleLeave.Checks V A k t m E →\n  ∃ C, SimpleLeave.Solves V A k t m E C"
+    },
+    {
+      "id": "gluing",
+      "theorem": "Paper049.for_gluing",
+      "type": "∀ {α : Type} [DecidableEq α] {V A H : Finset α} {k t m : ℕ}\n    {E : Finset (Finset α)} {L : α → Finset (Finset α)},\n  A ⊆ H → H ⊆ V → t ≤ k → 0 < m → E ⊆ SimpleLeave.faces V A (t + 1) →\n  E.card = m * Nat.choose (k + 1) (t + 1) →\n  (∀ x ∈ V \\ A, x ∈ H → m * Nat.choose k t ≤ (SimpleLeave.star E x).card) →\n  (∀ x ∈ V \\ H, SimpleLeave.Pencil V A k t E x (L x)) →\n  (∀ x ∈ V \\ H, ∀ y ∈ V \\ H, ∀ B ∈ L x, y ∈ B → B ∈ L y) →\n  ∃ C, SimpleLeave.Solves V A (k + 1) (t + 1) m E C"
+    },
+    {
+      "id": "row-count",
+      "theorem": "Paper049.for_row_count",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}\n    {E C : Finset (Finset α)},\n  C ⊆ SimpleLeave.faces V A k → C.card = m → E ⊆ SimpleLeave.faces V A t →\n  E.card = m * Nat.choose k t → (∀ T ∈ E, ∃ B ∈ C, T ⊆ B) →\n  SimpleLeave.Solves V A k t m E C"
+    },
+    {
+      "id": "restriction",
+      "theorem": "Paper049.for_restriction",
+      "type": "∀ {α : Type} [DecidableEq α] {V A I : Finset α} {k t m i : ℕ}\n    {E C : Finset (Finset α)},\n  SimpleLeave.Solves V A k t m E C → E ⊆ SimpleLeave.faces V A t →\n  I ∈ SimpleLeave.faces V A i → i ≤ t → i ≤ k →\n  SimpleLeave.Solves V I (k - i) (t - i) (SimpleLeave.load C I)\n    (E.filter fun T => I ⊆ T) (C.filter fun B => I ⊆ B) ∧\n  SimpleLeave.load E I = SimpleLeave.load C I * Nat.choose (k - i) (t - i)"
+    },
+    {
+      "id": "early",
+      "theorem": "Paper049.for_early",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t : ℕ} {E : Finset (Finset α)},\n  A ⊆ V → 2 ≤ t → t < k → E ⊆ SimpleLeave.faces V A t →\n  E.card = t * Nat.choose k t → SimpleLeave.Checks V A k t (t - 1) E →\n  (∀ x ∈ V \\ A, (SimpleLeave.star E x).card ≠ (t - 1) * Nat.choose (k - 1) (t - 1)) →\n  ∃! C, SimpleLeave.Solves V A k t t E C"
+    },
+    {
+      "id": "subtract",
+      "theorem": "Paper049.for_subtract",
+      "type": "∀ {α : Type} [DecidableEq α] {V A B : Finset α} {E : Finset (Finset α)}\n    {k t : ℕ},\n  t < k → B ∈ SimpleLeave.faces V A k → SimpleLeave.faces B A t ⊆ E →\n  (∀ I ∈ SimpleLeave.faces V A (t - 1),\n    Nat.choose (k - (t - 1)) (t - (t - 1)) ∣ SimpleLeave.load E I) →\n  ∀ I ∈ SimpleLeave.faces V A (t - 1),\n    Nat.choose (k - (t - 1)) (t - (t - 1)) ∣ SimpleLeave.load (E \\ SimpleLeave.faces B A t) I"
+    },
+    {
+      "id": "one-lift",
+      "theorem": "Paper049.for_one_lift",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {E X : Finset (Finset α)}\n    {k t : ℕ} {x : α},\n  A ⊆ V → 3 ≤ t → t < k → E ⊆ SimpleLeave.faces V A t → E.card = t * Nat.choose k t →\n  (∀ I ∈ SimpleLeave.faces V A 1, Nat.choose (k - 1) (t - 1) ∣ SimpleLeave.load E I) →\n  (∀ I ∈ SimpleLeave.faces V A (t - 1),\n    Nat.choose (k - (t - 1)) (t - (t - 1)) ∣ SimpleLeave.load E I) →\n  x ∈ V \\ A →\n  SimpleLeave.Solves V (insert x A) (k - 1) (t - 1) (t - 1) (E.filter fun T => x ∈ T) X →\n  ∃ B ∈ SimpleLeave.faces V A k, x ∉ B ∧ SimpleLeave.Solves V A k t t E (insert B X)"
+    },
+    {
+      "id": "one-point",
+      "theorem": "Paper049.for_one_point",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)}\n    {k t : ℕ} {x : α},\n  A ⊆ V → 3 ≤ t → t < k → E ⊆ SimpleLeave.faces V A t → E.card = t * Nat.choose k t →\n  SimpleLeave.Checks V A k t (t - 1) E → x ∈ V \\ A →\n  (E.filter fun T => x ∈ T).card = (t - 1) * Nat.choose (k - 1) (t - 1) →\n  ((∃! C, SimpleLeave.Solves V A k t t E C) ↔\n  ∃! X, SimpleLeave.Solves V (insert x A) (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) X)"
+    },
+    {
+      "id": "all-anchors",
+      "theorem": "Paper049.for_all_anchors",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t : ℕ} {E : Finset (Finset α)},\n  A ⊆ V → 2 ≤ t → t < k → E ⊆ SimpleLeave.faces V A t →\n  E.card = t * Nat.choose k t → SimpleLeave.Checks V A k t (t - 1) E →\n  ((∃! C, SimpleLeave.Solves V A k t t E C) ↔\n  ∀ I ∈ SimpleLeave.faces V A (t - 2), SimpleLeave.load E I = 2 * Nat.choose (k - (t - 2)) 2 →\n    ∃ F, SimpleLeave.Solves V I (k - (t - 2)) 2 2 (E.filter fun T => I ⊆ T) F)"
+    },
+    {
+      "id": "pair-labels",
+      "theorem": "Paper049.for_pair_labels",
+      "type": "∀ {α : Type} [DecidableEq α] {V I : Finset α} {k t : ℕ}\n    {E C : Finset (Finset α)},\n  2 ≤ t → t < k → I ⊆ V → I.card = t - 2 →\n  (SimpleLeave.Solves V I (k - (t - 2)) 2 2 (E.filter fun T => I ⊆ T) C ↔\n  C.card = 2 ∧ (∀ B ∈ C, B ⊆ V ∧ I ⊆ B ∧ B.card = k) ∧\n    ∀ J : Finset α, J ⊆ V \\ I → J.card = 2 →\n      (C.filter fun B => J ⊆ B).card = if I ∪ J ∈ E then 1 else 0)"
+    },
+    {
+      "id": "terminal-point",
+      "theorem": "Paper049.for_terminal_point",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)} {k : ℕ},\n  A ⊆ V → 2 < k → E ⊆ SimpleLeave.faces V A 2 →\n  E.card = 2 * Nat.choose k 2 → SimpleLeave.Checks V A k 2 1 E →\n  ∃ x ∈ V \\ A, (E.filter fun T => x ∈ T).card = k - 1"
+    },
+    {
+      "id": "terminal-size",
+      "theorem": "Paper049.for_terminal_size",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)} {x : α},\n  E ⊆ SimpleLeave.faces V A 2 → x ∈ V \\ A →\n  (SimpleLeave.pairBlock V A E x).card = A.card + 1 + (SimpleLeave.star E x).card"
+    },
+    {
+      "id": "terminal-width",
+      "theorem": "Paper049.for_terminal_width",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)}\n    {k : ℕ} {x : α},\n  A ⊆ V → 2 < k → E ⊆ SimpleLeave.faces V A 2 → x ∈ V \\ A → (SimpleLeave.star E x).card = k - 1 →\n  SimpleLeave.pairBlock V A E x ∈ SimpleLeave.faces V A k"
+    },
+    {
+      "id": "terminal-forced",
+      "theorem": "Paper049.for_terminal_forced",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {E C : Finset (Finset α)}\n    {k : ℕ} {x : α},\n  2 < k → E ⊆ SimpleLeave.faces V A 2 → x ∈ V \\ A → (SimpleLeave.star E x).card = k - 1 →\n  SimpleLeave.Solves V A k 2 2 E C → SimpleLeave.pairBlock V A E x ∈ C"
+    },
+    {
+      "id": "terminal",
+      "theorem": "Paper049.for_terminal",
+      "type": "∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)}\n    {k : ℕ} {x : α},\n  A ⊆ V → 2 < k → E ⊆ SimpleLeave.faces V A 2 →\n  E.card = 2 * Nat.choose k 2 → SimpleLeave.Checks V A k 2 1 E →\n  x ∈ V \\ A → (E.filter fun T => x ∈ T).card = k - 1 →\n  ((∃! C, SimpleLeave.Solves V A k 2 2 E C) ↔\n  SimpleLeave.faces (insert x A ∪ V.filter (fun y => insert y (insert x A) ∈ E)) A 2 ⊆ E)"
+    },
+    {
+      "id": "path",
+      "theorem": "Paper049.for_path",
+      "type": "∀ {α : Type} [DecidableEq α] (V : Finset α) (r : ℕ) (A : Finset α)\n    (k : ℕ) (E : Finset (Finset α)),\n  A ⊆ V → r + 2 < k → E ⊆ SimpleLeave.faces V A (r + 2) →\n  E.card = (r + 2) * Nat.choose k (r + 2) → SimpleLeave.Checks V A k (r + 2) (r + 1) E →\n  ∀ b : Bool, SimpleLeave.follows V r A k E b ↔\n    (b = true ↔ ∃! C, SimpleLeave.Solves V A k (r + 2) (r + 2) E C)"
+    },
+    {
+      "id": "leave-count",
+      "theorem": "Paper049.for_leave_count",
+      "type": "∀ {α : Type} [DecidableEq α] {V I : Finset α} {t k : ℕ}\n    {P : Finset (Finset α)},\n  P ⊆ V.powersetCard k → (∀ T ∈ V.powersetCard t, SimpleLeave.load P T ≤ 1) →\n  t ≤ k → I ⊆ V → I.card ≤ t →\n  SimpleLeave.load (SimpleLeave.uncovered V t P) I +\n    SimpleLeave.load P I * Nat.choose (k - I.card) (t - I.card) =\n    Nat.choose (V.card - I.card) (t - I.card)"
+    },
+    {
+      "id": "added-count",
+      "theorem": "Paper049.for_added_count",
+      "type": "∀ {α : Type} [DecidableEq α] {V : Finset α} {t k m : ℕ}\n    {P D : Finset (Finset α)},\n  SimpleLeave.Retains V t k P D → t ≤ k →\n  (P.card + m) * Nat.choose k t = Nat.choose V.card t → (D \\ P).card = m"
+    },
+    {
+      "id": "link-count",
+      "theorem": "Paper049.for_link_count",
+      "type": "∀ {α : Type} [DecidableEq α] {V I : Finset α} {t k : ℕ}\n    {P D : Finset (Finset α)},\n  SimpleLeave.Retains V t k P D → t ≤ k → I ⊆ V → I.card ≤ t →\n  SimpleLeave.load D I * Nat.choose (k - I.card) (t - I.card) =\n    Nat.choose (V.card - I.card) (t - I.card)"
+    },
+    {
+      "id": "trigger",
+      "theorem": "Paper049.for_trigger",
+      "type": "∀ {α : Type} [DecidableEq α] {V I : Finset α} {k t : ℕ}\n    {P : Finset (Finset α)},\n  2 ≤ t → t ≤ k → P ⊆ V.powersetCard k → (∀ T ∈ V.powersetCard t, SimpleLeave.load P T ≤ 1) →\n  I ⊆ V → I.card = t - 2 →\n  (SimpleLeave.load (SimpleLeave.uncovered V t P) I = 2 * Nat.choose (k - (t - 2)) 2 ↔\n    (SimpleLeave.load P I + 2) * Nat.choose (k - I.card) 2 = Nat.choose (V.card - I.card) 2)"
+    },
+    {
+      "id": "pair-edge",
+      "theorem": "Paper049.for_pair_edge",
+      "type": "∀ {α : Type} [DecidableEq α] {V I J : Finset α} {t : ℕ} (P : Finset (Finset α)),\n  2 ≤ t → I ⊆ V → I.card = t - 2 → J ⊆ V \\ I → J.card = 2 →\n  (if I ∪ J ∈ SimpleLeave.uncovered V t P then 1 else 0 : ℕ) =\n    (if SimpleLeave.load P (I ∪ J) = 0 then 1 else 0)"
+    },
+    {
+      "id": "determined",
+      "theorem": "Paper049.for_determined",
+      "type": "∀ {α : Type} [DecidableEq α] {V : Finset α} {k t : ℕ}\n    {P C D : Finset (Finset α)},\n  t ≤ k → (P.card + t) * Nat.choose k t = Nat.choose V.card t →\n  SimpleLeave.Retains V t k P C → SimpleLeave.Retains V t k P D → C = D"
+    },
+    {
+      "id": "decision",
+      "theorem": "Paper049.for_decision",
+      "type": "∀ {α : Type} [DecidableEq α] {V : Finset α} {k t : ℕ} {P : Finset (Finset α)},\n  2 ≤ t → t < k → P ⊆ V.powersetCard k → (∀ T ∈ V.powersetCard t, SimpleLeave.load P T ≤ 1) →\n  (P.card + t) * Nat.choose k t = Nat.choose V.card t →\n  (∀ i : ℕ, 1 ≤ i → i < t → Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →\n  ((∃ D, SimpleLeave.Retains V t k P D) ↔ SimpleLeave.PairRepairs V t k P)"
+    },
+    {
+      "id": "eight-admissible",
+      "theorem": "SimpleLeave.EightLabels.admissible",
+      "type": "∀ i : ℕ, i < 3 →\n  Nat.choose (4 - i) (3 - i) ∣ Nat.choose (SimpleLeave.EightLabels.points.card - i) (3 - i)"
+    },
+    {
+      "id": "eight-short",
+      "theorem": "SimpleLeave.EightLabels.two_missing",
+      "type": "SimpleLeave.EightLabels.Input SimpleLeave.EightLabels.near 2 ∧\nSimpleLeave.Retains SimpleLeave.EightLabels.points 3 4\n    SimpleLeave.EightLabels.near SimpleLeave.EightLabels.full ∧\n∀ D, SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4\n    SimpleLeave.EightLabels.near D →\n    D = SimpleLeave.EightLabels.full"
+    },
+    {
+      "id": "eight-pass",
+      "theorem": "SimpleLeave.EightLabels.three_pass",
+      "type": "SimpleLeave.EightLabels.Input SimpleLeave.EightLabels.good 3 ∧\nSimpleLeave.PairRepairs SimpleLeave.EightLabels.points 3 4\n    SimpleLeave.EightLabels.good ∧\nSimpleLeave.Retains SimpleLeave.EightLabels.points 3 4\n    SimpleLeave.EightLabels.good SimpleLeave.EightLabels.full ∧\nSimpleLeave.EightLabels.full \\ SimpleLeave.EightLabels.good = SimpleLeave.EightLabels.extras ∧\n∀ D, SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4\n    SimpleLeave.EightLabels.good D →\n    D = SimpleLeave.EightLabels.full"
+    },
+    {
+      "id": "eight-fail",
+      "theorem": "SimpleLeave.EightLabels.three_fail",
+      "type": "SimpleLeave.EightLabels.Input SimpleLeave.EightLabels.bad 3 ∧\n¬ SimpleLeave.PairRepairs SimpleLeave.EightLabels.points 3 4\n    SimpleLeave.EightLabels.bad ∧\n¬ ∃ D, SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4\n    SimpleLeave.EightLabels.bad D"
+    },
+    {
+      "id": "eight-graphs",
+      "theorem": "SimpleLeave.EightLabels.two_graphs",
+      "type": "SimpleLeave.star (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3\n    SimpleLeave.EightLabels.good) 0 =\n  SimpleLeave.PairEndCases.triangles ∧\nSimpleLeave.star (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3\n    SimpleLeave.EightLabels.bad) 0 =\n  SimpleLeave.PairEndCases.sixCycle"
+    },
+    {
+      "id": "eight-answers",
+      "theorem": "SimpleLeave.EightLabels.two_answers",
+      "type": "∀ b : Bool,\n  (SimpleLeave.follows SimpleLeave.EightLabels.points 1 ∅ 4\n    (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3\n      SimpleLeave.EightLabels.good) b ↔ b = true) ∧\n  (SimpleLeave.follows SimpleLeave.EightLabels.points 1 ∅ 4\n    (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3\n      SimpleLeave.EightLabels.bad) b ↔ b = false)"
+    },
+    {
+      "id": "meeting",
+      "theorem": "SimpleLeave.PairEndCases.meeting",
+      "type": "(SimpleLeave.star SimpleLeave.PairEndCases.triangles 1).card = 4 ∧\nSimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root\n    SimpleLeave.PairEndCases.triangles 2 = {0,1,2,3} ∧\nSimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root\n    SimpleLeave.PairEndCases.triangles 4 = {0,1,4,5} ∧\n∃! C, SimpleLeave.Solves SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root 3 2 2\n    SimpleLeave.PairEndCases.triangles C"
+    },
+    {
+      "id": "cycle",
+      "theorem": "SimpleLeave.PairEndCases.cycle_failure",
+      "type": "SimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root\n    SimpleLeave.PairEndCases.sixCycle 1 = {0,1,3,5} ∧\n¬ ∃ C, SimpleLeave.Solves SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root 3 2 2\n    SimpleLeave.PairEndCases.sixCycle C"
+    },
+    {
+      "id": "isolate",
+      "theorem": "SimpleLeave.PairEndCases.isolate",
+      "type": "(SimpleLeave.star SimpleLeave.PairEndCases.sixCycle 7).card = 0 ∧\nSimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root\n    SimpleLeave.PairEndCases.sixCycle 7 = {0,7} ∧\nSimpleLeave.faces (SimpleLeave.pairBlock SimpleLeave.PairEndCases.points\n    SimpleLeave.PairEndCases.root SimpleLeave.PairEndCases.sixCycle 7)\n  SimpleLeave.PairEndCases.root 2 ⊆ SimpleLeave.PairEndCases.sixCycle"
+    },
+    {
+      "id": "floor-at-threshold",
+      "theorem": "SimpleLeave.ThresholdFloor.floor_trap",
+      "type": "SimpleLeave.ThresholdFloor.old ⊆ SimpleLeave.ThresholdFloor.points.powersetCard 4 ∧\n(∀ T ∈ SimpleLeave.ThresholdFloor.points.powersetCard 2,\n    SimpleLeave.load SimpleLeave.ThresholdFloor.old T ≤ 1) ∧\nSimpleLeave.ThresholdFloor.old.card + 2 =\n  Nat.choose SimpleLeave.ThresholdFloor.points.card 2 / Nat.choose 4 2 ∧\n(∀ i : ℕ, 1 ≤ i → i < 2 →\n  Nat.choose (4 - i) (2 - i) ∣ Nat.choose (SimpleLeave.ThresholdFloor.points.card - i) (2 - i)) ∧\nSimpleLeave.PairRepairs SimpleLeave.ThresholdFloor.points 2 4\n    SimpleLeave.ThresholdFloor.old ∧\n¬ ∃ D, SimpleLeave.Retains SimpleLeave.ThresholdFloor.points 2 4\n    SimpleLeave.ThresholdFloor.old D"
+    },
+    {
+      "id": "seven-admissible",
+      "theorem": "SimpleLeave.SevenLabels.admissible",
+      "type": "∀ i : ℕ, i < 2 →\n  Nat.choose (3 - i) (2 - i) ∣ Nat.choose (SimpleLeave.SevenLabels.points.card - i) (2 - i)"
+    },
+    {
+      "id": "seven-short",
+      "theorem": "SimpleLeave.SevenLabels.one_short",
+      "type": "SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 3\n    SimpleLeave.SevenLabels.six SimpleLeave.SevenLabels.seven ∧\nSimpleLeave.SevenLabels.seven \\ SimpleLeave.SevenLabels.six = {{0,4,5}} ∧\n∀ D, SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 3\n    SimpleLeave.SevenLabels.six D →\n    D = SimpleLeave.SevenLabels.seven"
+    },
+    {
+      "id": "seven-blocked",
+      "theorem": "SimpleLeave.SevenLabels.two_short",
+      "type": "SimpleLeave.SevenLabels.five ⊆ SimpleLeave.SevenLabels.points.powersetCard 3 ∧\n(∀ T ∈ SimpleLeave.SevenLabels.points.powersetCard 2,\n    SimpleLeave.load SimpleLeave.SevenLabels.five T ≤ 1) ∧\nSimpleLeave.SevenLabels.five.card + 2 =\n  Nat.choose SimpleLeave.SevenLabels.points.card 2 / Nat.choose 3 2 ∧\n¬ ∃ D, SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 3\n    SimpleLeave.SevenLabels.five D"
+    },
+    {
+      "id": "floor-below",
+      "theorem": "SimpleLeave.SevenLabels.floor_failure",
+      "type": "SimpleLeave.SevenLabels.quads ⊆ SimpleLeave.SevenLabels.points.powersetCard 4 ∧\n(∀ T ∈ SimpleLeave.SevenLabels.points.powersetCard 2,\n    SimpleLeave.load SimpleLeave.SevenLabels.quads T ≤ 1) ∧\nSimpleLeave.SevenLabels.quads.card + 1 =\n  Nat.choose SimpleLeave.SevenLabels.points.card 2 / Nat.choose 4 2 ∧\nNat.choose (4 - 1) (2 - 1) ∣ Nat.choose (SimpleLeave.SevenLabels.points.card - 1) (2 - 1) ∧\n¬ ∃ D, SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 4\n    SimpleLeave.SevenLabels.quads D"
+    },
+    {
+      "id": "point-failure",
+      "theorem": "SimpleLeave.FourLabels.point_failure",
+      "type": "SimpleLeave.FourLabels.old ⊆ SimpleLeave.FourLabels.points.powersetCard 3 ∧\n(∀ T ∈ SimpleLeave.FourLabels.points.powersetCard 2,\n    SimpleLeave.load SimpleLeave.FourLabels.old T ≤ 1) ∧\n(SimpleLeave.FourLabels.old.card + 1) * Nat.choose 3 2 =\n  Nat.choose SimpleLeave.FourLabels.points.card 2 ∧\n¬ ∃ D, SimpleLeave.Retains SimpleLeave.FourLabels.points 2 3\n    SimpleLeave.FourLabels.old D"
+    },
+    {
+      "id": "plane-admissible",
+      "theorem": "SimpleLeave.ThirteenLabels.admissible",
+      "type": "∀ i : ℕ, i < 2 →\n  Nat.choose (4 - i) (2 - i) ∣ Nat.choose (SimpleLeave.ThirteenLabels.points.card - i) (2 - i)"
+    },
+    {
+      "id": "plane",
+      "theorem": "SimpleLeave.ThirteenLabels.recover_four_set",
+      "type": "SimpleLeave.ThirteenLabels.dozen.card = 12 ∧\nSimpleLeave.Retains SimpleLeave.ThirteenLabels.points 2 4\n    SimpleLeave.ThirteenLabels.dozen SimpleLeave.ThirteenLabels.plane ∧\nSimpleLeave.ThirteenLabels.plane \\ SimpleLeave.ThirteenLabels.dozen = {{0,1,3,9}} ∧\n∀ D, SimpleLeave.Retains SimpleLeave.ThirteenLabels.points 2 4\n    SimpleLeave.ThirteenLabels.dozen D →\n    D = SimpleLeave.ThirteenLabels.plane"
+    }
+  ]
+}

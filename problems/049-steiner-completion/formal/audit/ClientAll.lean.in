@@ -1,0 +1,39 @@
+import AllWidths
+
+open Finset
+universe u
+variable {β : Type u} [DecidableEq β]
+
+theorem literal (v : Finset β) (s l r : ℕ) (rows : Finset (Finset β))
+    (block : s < l) (short : r < s)
+    (legal : ∀ a ∈ rows, a ⊆ v ∧ a.card = s)
+    (total : rows.card = r * Nat.choose l s)
+    (div : ∀ z : Finset β, z ⊆ v → 1 ≤ z.card → z.card ≤ r →
+      Nat.choose (l - z.card) (s - z.card) ∣ #{a ∈ rows | z ⊆ a}) :
+    ∃! blocks : Finset (Finset β), #blocks = r ∧ (∀ b ∈ blocks, b ⊆ v ∧ #b = l) ∧
+      ∀ a : Finset β, a ⊆ v → #a = s →
+        #{b ∈ blocks | a ⊆ b} = if a ∈ rows then 1 else 0 :=
+  SimpleLeave.all_widths v s l r rows block short legal total div
+
+#print axioms literal
+#print axioms SimpleLeave.all_widths
+#print axioms SimpleLeave.anchored
+#print axioms SimpleLeave.assemble_lists
+#print axioms SimpleLeave.Solves.recover
+
+/-- Test the two independent divisors at the two-unit boundary. -/
+example (v : Finset β) (rows : Finset (Finset β))
+    (legal : ∀ a ∈ rows, a ⊆ v ∧ a.card = 3)
+    (n : #rows = 20)
+    (pt : ∀ z : Finset β, z ⊆ v → #z = 1 → 6 ∣ #{a ∈ rows | z ⊆ a})
+    (pr : ∀ z : Finset β, z ⊆ v → #z = 2 → 3 ∣ #{a ∈ rows | z ⊆ a}) :
+    ∃! blocks : Finset (Finset β), #blocks = 2 ∧ (∀ b ∈ blocks, b ⊆ v ∧ #b = 5) ∧
+      ∀ a : Finset β, a ⊆ v → #a = 3 →
+        #{b ∈ blocks | a ⊆ b} = if a ∈ rows then 1 else 0 := by
+  refine literal v 3 5 2 rows (by decide) (by decide) legal n ?_
+  intro z hv lo hi
+  rcases (show z.card = 1 ∨ z.card = 2 by omega) with e | e
+  · rw [e]
+    exact pt z hv e
+  · rw [e]
+    exact pr z hv e

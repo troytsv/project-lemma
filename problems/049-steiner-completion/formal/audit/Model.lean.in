@@ -1,0 +1,201 @@
+import Lean
+import Paper049
+
+/-!
+Read the model as tests on finite subsets, with the anchor still present.
+All examples and the private type checks live only in this audit client.
+-/
+
+namespace PackingModel
+open Finset SimpleLeave
+universe u
+set_option autoImplicit false
+set_option maxHeartbeats 1200000
+set_option maxRecDepth 4096
+
+section
+variable {α : Type u} [DecidableEq α] (V A H I : Finset α) (k t m : ℕ)
+  (E C : Finset (Finset α)) (x : α)
+
+example : faces V A t = (V.powersetCard (A.card + t)).filter (fun T => A ⊆ T) := rfl
+example : SimpleLeave.star E x = E.filter (fun T => x ∈ T) := rfl
+example : load E I = (E.filter fun T => I ⊆ T).card := rfl
+
+example : Solves V A k t m E C ↔
+    C ⊆ (V.powersetCard (A.card + k)).filter (fun B => A ⊆ B) ∧ C.card = m ∧
+    ∀ T ∈ (V.powersetCard (A.card + t)).filter (fun T => A ⊆ T),
+      (C.filter fun B => T ⊆ B).card = if T ∈ E then 1 else 0 :=
+  ⟨fun h => ⟨h.blocks, h.size, h.rows⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
+
+example : Checks V A k t m E ↔
+    ∀ j : ℕ, 1 ≤ j → j ≤ m → ∀ S ∈ (V.powersetCard (A.card + j)).filter (fun S => A ⊆ S),
+      Nat.choose (k - j) (t - j) ∣ (E.filter fun T => S ⊆ T).card := Iff.rfl
+
+example : Pencil V A k t E x C ↔
+    C.card < t ∧ (E.filter fun T => x ∈ T).card = C.card * Nat.choose k t ∧
+    (∀ B ∈ C, B ∈ faces V A (k + 1) ∧ x ∈ B) ∧
+    ∀ T ∈ faces V A (t + 1), x ∈ T → (T ∈ E ↔ ∃ B ∈ C, T ⊆ B) :=
+  ⟨fun h => ⟨h.small, h.mass, h.blocks, h.rows⟩, fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
+
+example (L : α → Finset (Finset α)) : candidates V A H k L =
+    (faces V A k).filter (fun B => ∀ y ∈ B, y ∉ H → B ∈ L y) := rfl
+
+example : uncovered V t E =
+    (V.powersetCard t).filter (fun T => (E.filter fun B => T ⊆ B).card = 0) := rfl
+
+example : Retains V t k E C ↔
+    E ⊆ C ∧ C ⊆ V.powersetCard k ∧
+      ∀ T ∈ V.powersetCard t, (C.filter fun B => T ⊆ B).card = 1 := Iff.rfl
+
+example : PairGlobal.Tests V A k t E ↔
+    ∀ S ∈ faces V A (t - 2),
+      (E.filter fun T => S ⊆ T).card = 2 * Nat.choose (k - (t - 2)) 2 →
+      ∃ F, Solves V S (k - (t - 2)) 2 2 (E.filter fun T => S ⊆ T) F := Iff.rfl
+
+example : PairRepairs V t k E ↔
+    ∀ S : Finset α, S ⊆ V → S.card = t - 2 →
+      ((E.filter fun B => S ⊆ B).card + 2) * Nat.choose (k - S.card) 2 =
+        Nat.choose (V.card - S.card) 2 →
+      ∃ F : Finset (Finset α), F.card = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ S ⊆ B ∧ B.card = k) ∧
+        ∀ J : Finset α, J ⊆ V \ S → J.card = 2 →
+          (F.filter fun B => J ⊆ B).card =
+            if (E.filter fun B => S ∪ J ⊆ B).card = 0 then 1 else 0 := Iff.rfl
+
+example : pairBlock V A E x = insert x A ∪ V.filter (fun y => insert y (insert x A) ∈ E) := rfl
+
+-- A wrong degree never counts as a terminal witness.
+example (b : Bool) : follows V 0 A k E b ↔
+    ∃ z ∈ V \ A, (E.filter fun T => z ∈ T).card = k - 1 ∧
+      (b = true ↔ faces (pairBlock V A E z) A 2 ⊆ E) := Iff.rfl
+
+-- The answer on a chosen child is the answer returned to its parent.
+example (r : ℕ) (b : Bool) : follows V (r + 1) A k E b ↔
+    ((∀ z ∈ V \ A, (E.filter fun T => z ∈ T).card ≠
+        (r + 2) * Nat.choose (k - 1) (r + 2)) ∧ b = true) ∨
+      ∃ z ∈ V \ A, (E.filter fun T => z ∈ T).card = (r + 2) * Nat.choose (k - 1) (r + 2) ∧
+        follows V r (insert z A) (k - 1) (E.filter fun T => z ∈ T) b := Iff.rfl
+
+end
+
+section
+open SimpleLeave.EightLabels
+
+example : points = Finset.range 8 := rfl
+example : common = {{0,1,6,7}, {0,2,5,7}, {0,3,4,7}, {0,3,5,6}, {1,2,5,6},
+                    {1,3,4,6}, {1,3,5,7}, {2,3,4,5}, {2,3,6,7}, {4,5,6,7}} := rfl
+example : good = insert {0,2,4,6} common := rfl
+example : bad = insert {0,1,2,4} common := rfl
+example : extras = {{0,1,2,3}, {0,1,4,5}, {1,2,4,7}} := rfl
+example : full = extras ∪ good := rfl
+example : near = insert {0,1,2,3} good := rfl
+example (P : Finset (Finset ℕ)) (n : ℕ) : Input P n ↔
+    P ⊆ points.powersetCard 4 ∧ (∀ T ∈ points.powersetCard 3, (P.filter fun B => T ⊆ B).card ≤ 1) ∧
+    P.card + n = Nat.choose points.card 3 / Nat.choose 4 3 := Iff.rfl
+example : PairEndCases.points = points := rfl
+example : PairEndCases.root = {0} := rfl
+example : PairEndCases.triangles =
+    {{0,1,2}, {0,1,3}, {0,2,3}, {0,1,4}, {0,1,5}, {0,4,5}} := rfl
+example : PairEndCases.sixCycle =
+    {{0,1,3}, {0,2,3}, {0,2,6}, {0,4,6}, {0,4,5}, {0,1,5}} := rfl
+end
+
+example : SevenLabels.points = Finset.range 7 := rfl
+example : SevenLabels.common = {{0,3,6}, {1,4,6}, {2,5,6}, {1,3,5}} := rfl
+example : SevenLabels.six = insert {0,1,2} (insert {2,3,4} SevenLabels.common) := rfl
+example : SevenLabels.seven = insert {0,4,5} SevenLabels.six := rfl
+example : SevenLabels.five = insert {0,2,4} SevenLabels.common := rfl
+example : SevenLabels.quads = {{0,1,2,3}, {0,4,5,6}} := rfl
+example : ThresholdFloor.points = Finset.range 7 := rfl
+example : ThresholdFloor.old = {{0,1,2,3}} := rfl
+example : FourLabels.points = Finset.range 4 := rfl
+example : FourLabels.old = {{0,1,2}} := rfl
+example : ThirteenLabels.points = Finset.range 13 := rfl
+example (i : ℕ) : ThirteenLabels.line i = {i, (i+1)%13, (i+3)%13, (i+9)%13} := rfl
+example : ThirteenLabels.plane = (Finset.range 13).image ThirteenLabels.line := rfl
+example : ThirteenLabels.dozen = ThirteenLabels.plane.erase (ThirteenLabels.line 0) := rfl
+
+-- These supporting implications occur inside the proof of the printed results.
+def shortLists : Prop :=
+  ∀ {α : Type u} [DecidableEq α] (V : Finset α) (m : ℕ) (A : Finset α)
+      (k t : ℕ) (E : Finset (Finset α)),
+    A ⊆ V → t ≤ k → m ≤ t → (0 < m → 2 ≤ t) → E ⊆ faces V A t →
+    E.card = m * Nat.choose k t → Checks V A k t (min m (t - 1)) E →
+    (m = t → ∀ x ∈ V \ A, (E.filter fun T => x ∈ T).card ≠
+      (t - 1) * Nat.choose (k - 1) (t - 1)) →
+    ∃ C, Solves V A k t m E C
+
+def budget : Prop :=
+  ∀ {α : Type u} [DecidableEq α] {V A : Finset α} {E W X : Finset (Finset α)} {k t : ℕ},
+    A ⊆ V → 3 ≤ t → t < k → E ⊆ faces V A t → W ⊆ faces V A t →
+    Solves V A k t (t - 1) W X → E.card = W.card + Nat.choose k t →
+    (∀ I ∈ faces V A 1, Nat.choose (k - 1) (t - 1) ∣ load E I) →
+    (∀ J ∈ faces V A (t - 1), load W J ≤ load E J) →
+    ∃ P, A ⊆ P ∧ P ⊆ V ∧ P.card ≤ A.card + k ∧
+      ∀ x ∈ V \ P, (W.filter fun T => x ∈ T).card = (E.filter fun T => x ∈ T).card
+
+def outside : Prop :=
+  ∀ {α : Type u} [DecidableEq α] {V A P : Finset α} {E W X : Finset (Finset α)} {k t : ℕ},
+    A ⊆ V → 3 ≤ t → E ⊆ faces V A t → W ⊆ faces V A t →
+    Solves V A k t (t - 1) W X →
+    (∀ J ∈ faces V A (t - 1), load W J ≤ load E J) → A ⊆ P →
+    (∀ x ∈ V \ P, (W.filter fun T => x ∈ T).card = (E.filter fun T => x ∈ T).card) →
+    ∀ T ∈ W \ E, ((V \ P).filter fun x => x ∈ T).card ≤ 1
+
+def oneMore : Prop :=
+  ∀ {α : Type u} [DecidableEq α] {V A P : Finset α} {E W : Finset (Finset α)} {k t : ℕ},
+    E ⊆ faces V A t → E.card = W.card + Nat.choose k t →
+    A.card + k ≤ V.card → A ⊆ P → P ⊆ V → P.card ≤ A.card + k →
+    (∀ x ∈ V \ P, (W.filter fun T => x ∈ T).card = (E.filter fun T => x ∈ T).card) →
+    (∀ T ∈ W \ E, ((V \ P).filter fun x => x ∈ T).card ≤ 1) →
+    ∃ B ∈ faces V A k, faces B A t ⊆ E \ W
+
+def lastPair : Prop :=
+  ∀ {α : Type u} [DecidableEq α] {V A B : Finset α} {E : Finset (Finset α)} {k : ℕ},
+    A ⊆ V → 2 < k → E ⊆ faces V A 2 → E.card = 2 * Nat.choose k 2 →
+    Checks V A k 2 1 E → B ∈ faces V A k → faces B A 2 ⊆ E →
+    ∃! C, Solves V A k 2 2 E C
+
+def fill {α : Type u} [DecidableEq α] (V : Finset α) (t k : ℕ)
+    (P F : Finset (Finset α)) : Prop :=
+  F.card = t ∧ (∀ B ∈ F, B ⊆ V ∧ B.card = k) ∧
+  ∀ T : Finset α, T ⊆ V → T.card = t →
+    (F.filter fun B => T ⊆ B).card = if T ∈ uncovered V t P then 1 else 0
+
+def removeOld : Prop :=
+  ∀ {α : Type u} [DecidableEq α] {V : Finset α} {k t : ℕ} {P D : Finset (Finset α)},
+    t ≤ k → (P.card + t) * Nat.choose k t = Nat.choose V.card t →
+    Retains V t k P D → fill V t k P (D \ P)
+
+def keepOld : Prop :=
+  ∀ {α : Type u} [DecidableEq α] {V : Finset α} {k t : ℕ} {P C : Finset (Finset α)},
+    t ≤ k → P ⊆ V.powersetCard k → (∀ T ∈ V.powersetCard t, load P T ≤ 1) →
+    fill V t k P C → Retains V t k P (C ∪ P)
+
+open Lean in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  for (owner, part, prop) in [
+      (`AllWidths, "short_lists", ``shortLists),
+      (`PairSingle, "point_budget", ``budget),
+      (`PairSingle, "missing_once", ``outside),
+      (`PairSingle, "find_block", ``oneMore),
+      (`PairEnd, "split_supported_pair", ``lastPair),
+      (`SteinerThreshold, "Threshold.extract", ``removeOld),
+      (`SteinerThreshold, "Threshold.restore", ``keepOld)] do
+    let some idx := env.getModuleIdx? owner | throwError "no module {owner}"
+    let names := env.header.moduleData[idx.toNat]!.constNames.toList
+    let tail := ".SimpleLeave." ++ part
+    let [key] := names.filter (fun n => (toString n).endsWith tail)
+      | throwError "private witness missing or ambiguous for {part}"
+    let some (.thmInfo thm) := env.find? key | throwError "expected theorem {key}"
+    let some (.defnInfo decl) := env.find? prop | throwError "expected test {prop}"
+    unless thm.levelParams.length == 1 && decl.levelParams.length == 1 do
+      throwError "wrong universes for {part}"
+    let target := mkConst prop (thm.levelParams.map Level.param)
+    let .ok true := Kernel.isDefEq env {} thm.type target
+      | throwError "wrong type for {part}"
+    let .ok true := Kernel.isDefEq env {} target thm.type
+      | throwError "reverse comparison failed for {part}"
+    IO.println s!"WITNESS {part}"
+
+end PackingModel

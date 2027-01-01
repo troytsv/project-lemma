@@ -1,0 +1,20 @@
+import SteinerBridge
+open Finset
+universe u
+variable {β : Type u} [DecidableEq β]
+
+theorem extension (v : Finset β) (s l r : ℕ) (old : Finset (Finset β))
+    (size : s < l) (missing : r < s)
+    (div : ∀ i : ℕ, i < s → Nat.choose (l-i) (s-i) ∣ Nat.choose (#v-i) (s-i))
+    (legal : old ⊆ v.powersetCard l)
+    (upper : ∀ z ∈ v.powersetCard s, #{b ∈ old | z ⊆ b} ≤ 1)
+    (sum : #old+r = Nat.choose #v s / Nat.choose l s) :
+    (∃! f : Finset (Finset β), old ⊆ f ∧ f ⊆ v.powersetCard l ∧
+      ∀ z ∈ v.powersetCard s, #{b ∈ f | z ⊆ b} = 1) ∧
+    (∀ f : Finset (Finset β), (old ⊆ f ∧ f ⊆ v.powersetCard l ∧
+      ∀ z ∈ v.powersetCard s, #{b ∈ f | z ⊆ b} = 1) → #(f \ old) = r) :=
+  SimpleLeave.steiner_extension v s l r old size missing div legal upper sum
+
+#print axioms extension
+#print axioms SimpleLeave.extend_through
+#print axioms SimpleLeave.steiner_extension

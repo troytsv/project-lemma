@@ -1,0 +1,36 @@
+import SteinerThreshold
+
+/-! The entire statement on the given labels, without the proof predicates. -/
+
+namespace ThresholdClient
+open Finset
+universe u
+variable {β : Type u} [DecidableEq β]
+
+abbrev completion (v : Finset β) (s l : ℕ) (old f : Finset (Finset β)) : Prop :=
+  old ⊆ f ∧ f ⊆ v.powersetCard l ∧ ∀ z ∈ v.powersetCard s, #{b ∈ f | z ⊆ b} = 1
+
+abbrev tests (v : Finset β) (s l : ℕ) (old : Finset (Finset β)) : Prop :=
+  ∀ x : Finset β, x ⊆ v → #x = s - 2 →
+    (#{b ∈ old | x ⊆ b} + 2) * Nat.choose (l - #x) 2 = Nat.choose (#v - #x) 2 →
+    ∃ g : Finset (Finset β), #g = 2 ∧ (∀ b ∈ g, b ⊆ v ∧ x ⊆ b ∧ #b = l) ∧
+      ∀ y : Finset β, y ⊆ v \ x → #y = 2 →
+        #{b ∈ g | y ⊆ b} = if #{b ∈ old | x ∪ y ⊆ b} = 0 then 1 else 0
+
+theorem criterion (v : Finset β) (s l : ℕ) (old : Finset (Finset β))
+    (two : 2 ≤ s) (size : s < l)
+    (div : ∀ i : ℕ, i < s → Nat.choose (l - i) (s - i) ∣ Nat.choose (#v - i) (s - i))
+    (legal : old ⊆ v.powersetCard l)
+    (upper : ∀ z ∈ v.powersetCard s, #{b ∈ old | z ⊆ b} ≤ 1)
+    (count : #old + s = Nat.choose #v s / Nat.choose l s) :
+    ((∃ f, completion v s l old f) ↔ tests v s l old) ∧
+    ((∃! f, completion v s l old f) ↔ tests v s l old) ∧
+    (∀ f, completion v s l old f → #(f \ old) = s) :=
+  SimpleLeave.steiner_threshold v s l old two size div legal upper count
+
+#print axioms criterion
+#print axioms SimpleLeave.steiner_threshold
+#print axioms SimpleLeave.Threshold.decision
+#print axioms SimpleLeave.Threshold.determined
+
+end ThresholdClient

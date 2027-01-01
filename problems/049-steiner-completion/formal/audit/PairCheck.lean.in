@@ -1,0 +1,311 @@
+import PairSingle
+import SteinerThreshold
+
+/-!
+Count incidences of full rows in the given block families. Fixing a label
+changes which rows are tested, but neither their names nor their sizes.
+-/
+
+namespace PairCheck
+open Finset
+universe w
+variable {β : Type w} [DecidableEq β]
+
+/-- Here b and r are absolute sizes, including the labels in A. -/
+def Split (V A : Finset β) (b r m : ℕ) (E C : Finset (Finset β)) : Prop :=
+  #C = m ∧ (∀ B ∈ C, B ⊆ V ∧ A ⊆ B ∧ #B = b) ∧
+  ∀ T : Finset β, T ⊆ V → A ⊆ T → #T = r →
+    #{B ∈ C | T ⊆ B} = if T ∈ E then 1 else 0
+
+section
+variable {V A Z : Finset β} {k t m i : ℕ} {E C : Finset (Finset β)} {x : β}
+
+private theorem face :
+    Z ∈ SimpleLeave.faces V A i ↔ Z ⊆ V ∧ A ⊆ Z ∧ #Z = #A + i := by
+  simp only [SimpleLeave.faces, mem_filter, mem_powersetCard]
+  exact ⟨fun h => ⟨h.1.1, h.2, h.1.2⟩, fun h => ⟨⟨h.1, h.2.2⟩, h.2.1⟩⟩
+
+private theorem split_counts :
+    SimpleLeave.Solves V A k t m E C ↔ Split V A (#A + k) (#A + t) m E C := by
+  constructor
+  · intro s
+    exact ⟨s.size, fun _ h => face.mp (s.blocks h),
+      fun T sub inc size => s.rows T (face.mpr ⟨sub, inc, size⟩)⟩
+  · rintro ⟨size, shape, rows⟩
+    refine ⟨fun B h => face.mpr (shape B h), size, ?_⟩
+    intro T h
+    obtain ⟨tv, at', ct⟩ := face.mp h
+    exact rows T tv at' ct
+
+private theorem link_counts (lo : 3 ≤ t) (hi : t < k) (hx : x ∈ V \ A) :
+    SimpleLeave.Solves V (insert x A) (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) C ↔
+    Split V (insert x A) (#A + k) (#A + t) (t - 1) E C := by
+  rw [split_counts, card_insert_of_notMem (mem_sdiff.mp hx).2,
+      show #A + 1 + (k - 1) = #A + k by omega,
+      show #A + 1 + (t - 1) = #A + t by omega]
+  have value (T : Finset β) (h : insert x A ⊆ T) :
+      (if T ∈ SimpleLeave.star E x then 1 else 0 : ℕ) = if T ∈ E then 1 else 0 := by
+    simp only [SimpleLeave.star, mem_filter, (insert_subset_iff.mp h).1, and_true]
+  constructor
+  · rintro ⟨n, f, rows⟩
+    exact ⟨n, f, fun T tv inc r => (rows T tv inc r).trans (value T inc)⟩
+  · rintro ⟨n, f, rows⟩
+    exact ⟨n, f, fun T tv inc r => (rows T tv inc r).trans (value T inc).symm⟩
+
+end
+
+private theorem same_witness {α : Type w} {p q : α → Prop} (e : ∀ a, p a ↔ q a) :
+    (∃! a, p a) ↔ ∃! a, q a := by
+  constructor
+  · rintro ⟨a, h, uniq⟩
+    exact ⟨a, (e a).mp h, fun b hb => uniq b ((e b).mpr hb)⟩
+  · rintro ⟨a, h, uniq⟩
+    exact ⟨a, (e a).mpr h, fun b hb => uniq b ((e b).mp hb)⟩
+
+/-- The very X supplied at x survives unchanged. No other link is required. -/
+theorem keep_link (V A : Finset β) (k t : ℕ) (E X : Finset (Finset β)) (x : β)
+    (av : A ⊆ V) (lo : 3 ≤ t) (hi : t < k)
+    (shape : ∀ T ∈ E, T ⊆ V ∧ A ⊆ T ∧ #T = #A + t)
+    (mass : #E = t * k.choose t)
+    (points : ∀ I : Finset β, I ⊆ V → A ⊆ I → #I = #A + 1 →
+      (k - 1).choose (t - 1) ∣ #{T ∈ E | I ⊆ T})
+    (facets : ∀ I : Finset β, I ⊆ V → A ⊆ I → #I = #A + (t - 1) →
+      (k - t + 1) ∣ #{T ∈ E | I ⊆ T})
+    (hx : x ∈ V \ A)
+    (linkFit : Split V (insert x A) (#A + k) (#A + t) (t - 1) E X) :
+    ∃ B : Finset β, B ⊆ V ∧ A ⊆ B ∧ #B = #A + k ∧ x ∉ B ∧
+      Split V A (#A + k) (#A + t) t E (insert B X) := by
+  have rows : E ⊆ SimpleLeave.faces V A t := fun T h => face.mpr (shape T h)
+  have f : ∀ I ∈ SimpleLeave.faces V A (t - 1),
+      (k - (t - 1)).choose (t - (t - 1)) ∣ SimpleLeave.load E I := by
+    intro I h
+    obtain ⟨iv, ai, ci⟩ := face.mp h
+    rw [show t - (t - 1) = 1 by omega, Nat.choose_one_right,
+      show k - (t - 1) = k - t + 1 by omega]
+    exact facets I iv ai ci
+  have p : ∀ I ∈ SimpleLeave.faces V A 1,
+      (k - 1).choose (t - 1) ∣ SimpleLeave.load E I := by
+    intro I h
+    obtain ⟨iv, ai, ci⟩ := face.mp h
+    exact points I iv ai ci
+  obtain ⟨B, hB, nx, allRows⟩ := SimpleLeave.single_lift av lo hi rows mass p f hx
+    ((link_counts lo hi hx).mpr linkFit)
+  obtain ⟨bv, ab, cb⟩ := face.mp hB
+  exact ⟨B, bv, ab, cb, nx, split_counts.mp allRows⟩
+
+/-- Choose x before testing the link. Both uniqueness quantifiers
+compare actual finite families on V. -/
+theorem one_point (V A : Finset β) (k t : ℕ) (E : Finset (Finset β)) (x : β)
+    (av : A ⊆ V) (lo : 3 ≤ t) (hi : t < k)
+    (shape : ∀ T ∈ E, T ⊆ V ∧ A ⊆ T ∧ #T = #A + t)
+    (mass : #E = t * k.choose t)
+    (divs : ∀ i : ℕ, 1 ≤ i → i < t → ∀ I : Finset β, I ⊆ V → A ⊆ I → #I = #A + i →
+      (k - i).choose (t - i) ∣ #{T ∈ E | I ⊆ T})
+    (hx : x ∈ V \ A)
+    (degree : #{T ∈ E | x ∈ T} = (t - 1) * (k - 1).choose (t - 1)) :
+    (∃! C, Split V A (#A + k) (#A + t) t E C) ↔
+      ∃! X, Split V (insert x A) (#A + k) (#A + t) (t - 1) E X := by
+  have rows : E ⊆ SimpleLeave.faces V A t := fun T h => face.mpr (shape T h)
+  have checks : SimpleLeave.Checks V A k t (t - 1) E := by
+    intro i pos top I h
+    obtain ⟨iv, ai, ci⟩ := face.mp h
+    exact divs i pos (by omega) I iv ai ci
+  have step := SimpleLeave.single_descent av lo hi rows mass checks hx degree
+  have whole := same_witness (fun C =>
+    split_counts (V := V) (A := A) (k := k) (t := t) (m := t) (E := E) (C := C))
+  have link := same_witness (fun X => link_counts (E := E) (C := X) lo hi hx)
+  exact whole.symm.trans (step.trans link)
+
+/-- No competitor is assumed to have a prescribed number of new blocks. -/
+def Complete (V : Finset β) (t k : ℕ) (P D : Finset (Finset β)) : Prop :=
+  P ⊆ D ∧ (∀ B ∈ D, B ⊆ V ∧ #B = k) ∧
+  ∀ T : Finset β, T ⊆ V → #T = t → #{B ∈ D | T ⊆ B} = 1
+
+/-- Count full rows on both sides, including the ones already covered.
+There is a separate choice of two blocks for each qualifying anchor. -/
+def Test (V : Finset β) (t k : ℕ) (P : Finset (Finset β)) : Prop :=
+  ∀ I : Finset β, I ⊆ V → #I = t - 2 →
+    (#{B ∈ P | I ⊆ B} + 2) * (k - #I).choose 2 = (#V - #I).choose 2 →
+    ∃ F : Finset (Finset β), #F = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ #B = k) ∧
+      ∀ T : Finset β, T ⊆ V → I ⊆ T → #T = t →
+        #{B ∈ F | T ⊆ B} + #{B ∈ P | T ⊆ B} = 1
+
+section
+variable {V I J : Finset β} {t k : ℕ} {P F D : Finset (Finset β)}
+
+private theorem complete_counts :
+    SimpleLeave.Retains V t k P D ↔ Complete V t k P D := by
+  constructor
+  · rintro ⟨sub, width, allRows⟩
+    exact ⟨sub, fun _ h => mem_powersetCard.mp (width h),
+      fun T tv ct => allRows T (mem_powersetCard.mpr ⟨tv, ct⟩)⟩
+  · rintro ⟨sub, width, allRows⟩
+    refine ⟨sub, fun B h => mem_powersetCard.mpr (width B h), ?_⟩
+    intro T h
+    exact allRows T (mem_powersetCard.mp h).1 (mem_powersetCard.mp h).2
+
+private theorem edge_balance (cap : #{B ∈ P | I ∪ J ⊆ B} ≤ 1)
+    (fixed : ∀ B ∈ F, I ⊆ B) :
+    (SimpleLeave.load F J = if SimpleLeave.load P (I ∪ J) = 0 then 1 else 0) ↔
+      #{B ∈ F | I ∪ J ⊆ B} + #{B ∈ P | I ∪ J ⊆ B} = 1 := by
+  have eq : {B ∈ F | I ∪ J ⊆ B} = {B ∈ F | J ⊆ B} := by
+    ext B
+    simp only [mem_filter, union_subset_iff]
+    exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, fixed B h.1, h.2⟩⟩
+  unfold SimpleLeave.load
+  rw [eq]
+  split <;> omega
+
+private theorem test_counts (lo : 2 ≤ t)
+    (pack : ∀ T : Finset β, T ⊆ V → #T = t → #{B ∈ P | T ⊆ B} ≤ 1) :
+    SimpleLeave.PairRepairs V t k P ↔ Test V t k P := by
+  constructor
+  · intro passed I iv ci need
+    obtain ⟨F, n, fit, hits⟩ := passed I iv ci need
+    refine ⟨F, n, fit, ?_⟩
+    intro T tv it ct
+    have pair : T \ I ⊆ V \ I := by
+      intro x h
+      exact mem_sdiff.mpr ⟨tv (mem_sdiff.mp h).1, (mem_sdiff.mp h).2⟩
+    have two : #(T \ I) = 2 := by rw [card_sdiff_of_subset it]; omega
+    have row : I ∪ (T \ I) = T := by rw [union_comm, sdiff_union_of_subset it]
+    have cap : #{B ∈ P | I ∪ (T \ I) ⊆ B} ≤ 1 := by rw [row]; exact pack T tv ct
+    have h := (edge_balance (I := I) (J := T \ I) (F := F) cap
+      (fun B b => (fit B b).2.1)).mp (hits _ pair two)
+    rw [row] at h
+    exact h
+  · intro passed I iv ci need
+    obtain ⟨F, n, fit, hits⟩ := passed I iv ci need
+    refine ⟨F, n, fit, ?_⟩
+    intro J jv cj
+    have sub : J ⊆ V := fun _ h => (mem_sdiff.mp (jv h)).1
+    have dis : Disjoint I J := disjoint_left.mpr (fun _ h h' => (mem_sdiff.mp (jv h')).2 h)
+    have size : #(I ∪ J) = t := by rw [card_union_of_disjoint dis]; omega
+    have cap := pack (I ∪ J) (union_subset iv sub) size
+    exact (edge_balance (I := I) (J := J) (F := F) cap (fun B b => (fit B b).2.1)).mpr
+      (hits _ (union_subset iv sub) subset_union_left size)
+
+end
+
+theorem old_blocks (V : Finset β) (t k : ℕ) (P : Finset (Finset β))
+    (lo : 2 ≤ t) (hi : t < k)
+    (divs : ∀ i : ℕ, i < t → (k - i).choose (t - i) ∣ (#V - i).choose (t - i))
+    (width : ∀ B ∈ P, B ⊆ V ∧ #B = k)
+    (pack : ∀ T : Finset β, T ⊆ V → #T = t → #{B ∈ P | T ⊆ B} ≤ 1)
+    (short : #P + t = Nat.choose #V t / k.choose t) :
+    ((∃ D, Complete V t k P D) ↔ Test V t k P) ∧
+    ((∃! D, Complete V t k P D) ↔ Test V t k P) ∧
+    (∀ D, Complete V t k P D → #(D \ P) = t) := by
+  have w : P ⊆ V.powersetCard k := fun B h => mem_powersetCard.mpr (width B h)
+  have p : ∀ T ∈ V.powersetCard t, #{B ∈ P | T ⊆ B} ≤ 1 :=
+    fun T h => pack T (mem_powersetCard.mp h).1 (mem_powersetCard.mp h).2
+  have h := SimpleLeave.steiner_threshold V t k P lo hi divs w p short
+  have readTest := test_counts (k := k) lo pack
+  refine ⟨?_, ?_, fun D d => h.2.2 D (complete_counts.mpr d)⟩
+  · constructor
+    · rintro ⟨D, d⟩
+      exact readTest.mp (h.1.mp ⟨D, complete_counts.mpr d⟩)
+    · intro ok
+      obtain ⟨D, d⟩ := h.1.mpr (readTest.mpr ok)
+      exact ⟨D, complete_counts.mp d⟩
+  · have allDesigns := same_witness (fun D =>
+      complete_counts (V := V) (t := t) (k := k) (P := P) (D := D))
+    exact allDesigns.symm.trans (h.2.1.trans readTest)
+
+namespace Labels
+
+private def specified : Finset (Finset ℕ) := {{0,1,2,3,9}, {0,1,4,5,9}}
+private def lastBlock : Finset ℕ := {1,2,4,7,9}
+
+/-- With A = {9}, the link at 0 still uses five-element blocks.
+Adding 12479 supplies 1249, keeps 0139 and leaves 0259 absent. -/
+theorem anchored :
+    #specified = 2 ∧ (∀ B ∈ specified, 9 ∈ B ∧ 0 ∈ B ∧ #B = 5) ∧
+    9 ∈ lastBlock ∧ 0 ∉ lastBlock ∧ #lastBlock = 5 ∧
+    #{B ∈ specified | ({1,2,4,9} : Finset ℕ) ⊆ B} = 0 ∧
+    #{B ∈ insert lastBlock specified | ({1,2,4,9} : Finset ℕ) ⊆ B} = 1 ∧
+    #{B ∈ insert lastBlock specified | ({0,1,3,9} : Finset ℕ) ⊆ B} = 1 ∧
+    #{B ∈ insert lastBlock specified | ({0,2,5,9} : Finset ℕ) ⊆ B} = 0 := by decide
+
+private def old : Finset (Finset ℕ) :=
+  {{0,1,6,7}, {0,2,5,7}, {0,3,4,7}, {0,3,5,6}, {1,2,5,6},
+   {1,3,4,6}, {1,3,5,7}, {2,3,4,5}, {2,3,6,7}, {4,5,6,7}, {0,2,4,6}}
+
+private def link : Finset (Finset ℕ) := {{0,1,2,3}, {0,1,4,5}}
+
+/-- At anchor 0, counting just 13 in the old blocks reverses the test for 013.
+The old block containing 016 makes the corresponding new count zero. -/
+theorem attach :
+    (#{B ∈ old | 0 ∈ B} + 2) * Nat.choose 3 2 = Nat.choose 7 2 ∧
+    #{B ∈ old | ({1,3} : Finset ℕ) ⊆ B} = 2 ∧
+    #{B ∈ old | ({0,1,3} : Finset ℕ) ⊆ B} = 0 ∧
+    #{B ∈ link | ({0,1,3} : Finset ℕ) ⊆ B} = 1 ∧
+    #{B ∈ old | ({0,1,6} : Finset ℕ) ⊆ B} = 1 ∧
+    #{B ∈ link | ({0,1,6} : Finset ℕ) ⊆ B} = 0 := by decide
+
+private def cycle : Finset (Finset ℕ) := {{0,1,4}, {0,2,5}, {0,3,6}, {1,3,5}, {2,4,6}}
+private def gap : Finset ℕ := {1,2}
+
+/-- Omitting the empty anchor leaves no test at strength two.
+The uncovered pair 12 has no possible third point. -/
+theorem empty_anchor :
+    (∀ I : Finset ℕ, I ⊆ range 7 → #I = 2 - 2 → I = ∅) ∧
+    (#{B ∈ cycle | (∅ : Finset ℕ) ⊆ B} + 2) * Nat.choose 3 2 = Nat.choose 7 2 ∧
+    (∀ B ∈ cycle, ∀ D ∈ cycle, B ≠ D → #(B ∩ D) < 2) ∧
+    #{B ∈ cycle | gap ⊆ B} = 0 ∧
+    ∀ x ∈ range 7, x ∉ gap → ∃ y ∈ gap, #{B ∈ cycle | ({x,y} : Finset ℕ) ⊆ B} = 1 := by
+  refine ⟨fun _ _ h => card_eq_zero.mp h, ?_⟩
+  decide
+
+/-- This input satisfies every divisibility condition, including rank zero.
+Excluding the sole anchor would certify a packing that cannot extend. -/
+theorem skip_failure : ¬ ∃ D, Complete (range 7) 2 3 cycle D := by
+  intro yes
+  obtain ⟨_, _, meet, missing, blocked⟩ := empty_anchor
+  have divs : ∀ i : ℕ, i < 2 →
+      (3 - i).choose (2 - i) ∣ (#(range 7) - i).choose (2 - i) := by
+    intro i hi
+    have cases_i : i = 0 ∨ i = 1 := by omega
+    rcases cases_i with rfl | rfl <;> decide
+  have pack : ∀ T : Finset ℕ, T ⊆ range 7 → #T = 2 → #{B ∈ cycle | T ⊆ B} ≤ 1 := by
+    intro T _ ct
+    apply card_le_one.mpr
+    intro B b D d
+    obtain ⟨bc, tb⟩ := mem_filter.mp b
+    obtain ⟨dc, td⟩ := mem_filter.mp d
+    by_contra ne
+    have upper := meet B bc D dc ne
+    have lower := card_le_card (subset_inter tb td)
+    omega
+  have tests := (old_blocks (range 7) 2 3 cycle (by decide) (by decide)
+    divs (by decide) pack (by decide)).1.mp yes
+  obtain ⟨F, _, fit, hits⟩ := tests ∅ (empty_subset _) (by decide) (by decide)
+  have forced := hits gap (by decide) (empty_subset _) (by decide)
+  rw [missing, Nat.add_zero] at forced
+  obtain ⟨B, h⟩ := card_pos.mp (show 0 < #{B ∈ F | gap ⊆ B} by omega)
+  obtain ⟨bf, gb⟩ := mem_filter.mp h
+  obtain ⟨bv, _, cb⟩ := fit B bf
+  have cg : #gap = 2 := by decide
+  obtain ⟨x, xb, nx⟩ := exists_mem_notMem_of_card_lt_card (show #gap < #B by omega)
+  obtain ⟨y, yg, used⟩ := blocked x (bv xb) nx
+  have ne : x ≠ y := fun eq => nx (eq.symm ▸ yg)
+  have pair : ({x,y} : Finset ℕ) ⊆ B :=
+    insert_subset_iff.mpr ⟨xb, singleton_subset_iff.mpr (gb yg)⟩
+  have total := hits {x,y} (pair.trans bv) (empty_subset _) (card_pair_eq_two_iff.mpr ne)
+  have extra : 0 < #{C ∈ F | ({x,y} : Finset ℕ) ⊆ C} :=
+    card_pos.mpr ⟨B, mem_filter.mpr ⟨bf, pair⟩⟩
+  omega
+
+end Labels
+end PairCheck
+
+#print axioms SimpleLeave.single_lift
+#print axioms SimpleLeave.single_descent
+#print axioms SimpleLeave.steiner_threshold
+#print axioms PairCheck.keep_link
+#print axioms PairCheck.one_point
+#print axioms PairCheck.old_blocks
+#print axioms PairCheck.Labels.anchored
+#print axioms PairCheck.Labels.attach
+#print axioms PairCheck.Labels.empty_anchor
+#print axioms PairCheck.Labels.skip_failure

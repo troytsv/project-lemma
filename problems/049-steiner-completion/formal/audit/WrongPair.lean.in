@@ -1,0 +1,107 @@
+import PairGlobal
+import SteinerPlane
+open Finset
+universe w
+variable {β : Type w} [DecidableEq β]
+
+example (v : Finset β) (r b : ℕ) (e : Finset (Finset β))
+    (lo : 2 ≤ r) (hi : r < b)
+    (fit : ∀ z ∈ e, z ⊆ v ∧ #z = r)
+    (mass : #e = r * Nat.choose b r)
+    (div : ∀ a : Finset β, a ⊆ v → 1 ≤ #a → #a < r →
+      Nat.choose (b- #a) (r- #a) ∣ #{z ∈ e | a ⊆ z}) :
+    (∃ c : Finset (Finset β), #c = r ∧ (∀ x ∈ c, x ⊆ v ∧ #x = b) ∧
+      ∀ z : Finset β, z ⊆ v → #z = r →
+        #{x ∈ c | z ⊆ x} = if z ∈ e then 1 else 0) ↔
+    ∀ a : Finset β, a ⊆ v → #a = r-2 →
+      #{z ∈ e | a ⊆ z} = 2 * Nat.choose (b-(r-2)) 2 →
+        ∃ pair : Finset (Finset β), #pair = 2 ∧
+        (∀ x ∈ pair, x ⊆ v ∧ a ⊆ x ∧ #x = b) ∧
+        ∀ j : Finset β, j ⊆ v \ a → #j = 2 →
+          #{x ∈ pair | j ⊆ x} = if a ∪ j ∈ e then 1 else 0 :=
+  SimpleLeave.boundary_iff v r b e lo hi fit mass div
+
+example (v : Finset β) (r b : ℕ) (e : Finset (Finset β))
+    (lo : 2 ≤ r) (hi : r < b)
+    (fit : ∀ z ∈ e, z ⊆ v ∧ #z = r)
+    (mass : #e = r * Nat.choose b r)
+    (div : ∀ a : Finset β, a ⊆ v → 1 ≤ #a → #a < r →
+      Nat.choose (b- #a) (r- #a) ∣ #{z ∈ e | a ⊆ z}) :
+    (∃! c : Finset (Finset β), #c = r ∧ (∀ x ∈ c, x ⊆ v ∧ #x = b) ∧
+      ∀ z : Finset β, z ⊆ v → #z = r →
+        #{x ∈ c | z ⊆ x} = if z ∈ e then 1 else 0) ↔
+    ∀ a : Finset β, a ⊆ v → #a = r-1 →
+      #{z ∈ e | a ⊆ z} = 2 * Nat.choose (b-(r-2)) 2 →
+        ∃ pair : Finset (Finset β), #pair = 2 ∧
+        (∀ x ∈ pair, x ⊆ v ∧ a ⊆ x ∧ #x = b) ∧
+        ∀ j : Finset β, j ⊆ v \ a → #j = 2 →
+          #{x ∈ pair | j ⊆ x} = if a ∪ j ∈ e then 1 else 0 :=
+  SimpleLeave.boundary_iff v r b e lo hi fit mass div
+
+example (v : Finset β) (r b : ℕ) (e : Finset (Finset β))
+    (lo : 2 ≤ r) (hi : r < b)
+    (fit : ∀ z ∈ e, z ⊆ v ∧ #z = r)
+    (mass : #e = r * Nat.choose b r)
+    (div : ∀ a : Finset β, a ⊆ v → 1 ≤ #a → #a < r →
+      Nat.choose (b- #a) (r- #a) ∣ #{z ∈ e | a ⊆ z}) :
+    (∃! c : Finset (Finset β), #c = r ∧ (∀ x ∈ c, x ⊆ v ∧ #x = b) ∧
+      ∀ z : Finset β, z ⊆ v → #z = r →
+        #{x ∈ c | z ⊆ x} = if z ∈ e then 1 else 0) ↔
+    ∀ a : Finset β, a ⊆ v → #a = r-2 →
+      #{z ∈ e | a ⊆ z} = 3 * Nat.choose (b-(r-2)) 2 →
+        ∃ pair : Finset (Finset β), #pair = 2 ∧
+        (∀ x ∈ pair, x ⊆ v ∧ a ⊆ x ∧ #x = b) ∧
+        ∀ j : Finset β, j ⊆ v \ a → #j = 2 →
+          #{x ∈ pair | j ⊆ x} = if a ∪ j ∈ e then 1 else 0 :=
+  SimpleLeave.boundary_iff v r b e lo hi fit mass div
+
+example (v : Finset β) (r b : ℕ) (e : Finset (Finset β))
+    (lo : 2 ≤ r) (hi : r < b)
+    (fit : ∀ z ∈ e, z ⊆ v ∧ #z = r)
+    (mass : #e = r * Nat.choose b r)
+    (div : ∀ a : Finset β, a ⊆ v → 1 ≤ #a → #a < r →
+      Nat.choose (b- #a) (r- #a) ∣ #{z ∈ e | a ⊆ z}) :
+    (∃! c : Finset (Finset β), #c = r ∧ (∀ x ∈ c, x ⊆ v ∧ #x = b) ∧
+      ∀ z : Finset β, z ⊆ v → #z = r →
+        #{x ∈ c | z ⊆ x} = if z ∈ e then 1 else 0) ↔
+    ∀ a : Finset β, a ⊆ v → #a = r-2 →
+      #{z ∈ e | a ⊆ z} = 2 * Nat.choose (b-(r-2)) 2 →
+        ∃ pair : Finset (Finset β), #pair = 2 ∧
+        (∀ x ∈ pair, x ⊆ v ∧ a ⊂ x ∧ #x = b) ∧
+        ∀ j : Finset β, j ⊆ v \ a → #j = 2 →
+          #{x ∈ pair | j ⊆ x} = if a ∪ j ∈ e then 1 else 0 :=
+  SimpleLeave.boundary_iff v r b e lo hi fit mass div
+
+example (v : Finset β) (r b : ℕ) (e : Finset (Finset β))
+    (lo : 2 ≤ r) (hi : r < b)
+    (fit : ∀ z ∈ e, z ⊆ v ∧ #z = r)
+    (mass : #e = r * Nat.choose b r)
+    (div : ∀ a : Finset β, a ⊆ v → 1 ≤ #a → #a < r →
+      Nat.choose (b- #a) (r- #a) ∣ #{z ∈ e | a ⊆ z}) :
+    (∃! c : Finset (Finset β), #c = r ∧ (∀ x ∈ c, x ⊆ v ∧ #x = b) ∧
+      ∀ z : Finset β, z ⊆ v → #z = r →
+        #{x ∈ c | z ⊆ x} = if z ∈ e then 1 else 0) ↔
+    ∀ a : Finset β, a ⊆ v → #a = r-2 →
+      #{z ∈ e | a ⊆ z} = 2 * Nat.choose (b-(r-2)) 2 →
+        ∃ pair : Finset (Finset β), #pair = 2 ∧
+        (∀ x ∈ pair, x ⊆ v ∧ a ⊆ x ∧ #x = b) ∧
+        ∀ j : Finset β, j ⊆ v \ a → #j = 2 →
+          #{x ∈ pair | j ⊆ x} = if a ∪ j ∈ e then 1 else 1 :=
+  SimpleLeave.boundary_iff v r b e lo hi fit mass div
+
+example (v : Finset β) (r b : ℕ) (e : Finset (Finset β))
+    (lo : 2 ≤ r) (hi : r < b)
+    (fit : ∀ z ∈ e, z ⊆ v ∧ #z = r)
+    (mass : #e = r * Nat.choose b r)
+    (div : ∀ a : Finset β, a ⊆ v → 1 ≤ #a → #a + 1 < r →
+      Nat.choose (b- #a) (r- #a) ∣ #{z ∈ e | a ⊆ z}) :
+    (∃! c : Finset (Finset β), #c = r ∧ (∀ x ∈ c, x ⊆ v ∧ #x = b) ∧
+      ∀ z : Finset β, z ⊆ v → #z = r →
+        #{x ∈ c | z ⊆ x} = if z ∈ e then 1 else 0) ↔
+    ∀ a : Finset β, a ⊆ v → #a = r-2 →
+      #{z ∈ e | a ⊆ z} = 2 * Nat.choose (b-(r-2)) 2 →
+        ∃ pair : Finset (Finset β), #pair = 2 ∧
+        (∀ x ∈ pair, x ⊆ v ∧ a ⊆ x ∧ #x = b) ∧
+        ∀ j : Finset β, j ⊆ v \ a → #j = 2 →
+          #{x ∈ pair | j ⊆ x} = if a ∪ j ∈ e then 1 else 0 :=
+  SimpleLeave.boundary_iff v r b e lo hi fit mass div
