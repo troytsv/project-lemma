@@ -1,0 +1,111 @@
+import ShiftConclusion
+
+namespace SpaceTest
+open Module
+variable {n h : ℕ}
+
+/-- Read the surviving word at positions i+s. -/
+def Ready (U : Submodule (ZMod 2) (ZMod n → ZMod 2)) (S : Finset (Fin n)) (h : ℕ) : Prop :=
+  ∀ E : Finset (Fin n), E.card < h → ∀ x : ZMod n → ZMod 2,
+    ∃ s ∈ S, s ∉ E ∧ (fun i : ZMod n => x (i + (s.val : ZMod n))) ∈ U
+
+def Can (n c h k : ℕ) : Prop :=
+  ∃ U : Submodule (ZMod 2) (ZMod n → ZMod 2), ∃ S : Finset (Fin n),
+    finrank (ZMod 2) U + c = n ∧ S.card ≤ k ∧ Ready U S h
+
+theorem ready_iff (U : Submodule (ZMod 2) (ZMod n → ZMod 2)) (S : Finset (Fin n)) :
+    Ready U S h ↔ TriplePeriod.Faults.Safe U S h := by
+  constructor
+  · intro ok E he x
+    obtain ⟨s, hs, alive, hx⟩ := ok E he x
+    refine ⟨s, hs, alive, _, hx, ?_⟩
+    intro i
+    rw [sub_add_cancel]
+  · intro ok E he x
+    obtain ⟨s, hs, alive, u, hu, eq⟩ := ok E he x
+    refine ⟨s, hs, alive, ?_⟩
+    have ht : (fun i : ZMod n => x (i + (s.val : ZMod n))) = u := by
+      funext i
+      rw [eq, add_sub_cancel_right]
+    exact ht.symm ▸ hu
+
+open TriplePeriod.RotationCount.Stride
+
+def Distinct (U : Submodule (ZMod 2) (ZMod n → ZMod 2)) : Prop :=
+  ∀ i j : Fin n, i ≠ j → ∃ x : ZMod n → ZMod 2,
+    (fun t => x (t + (i.val : ZMod n))) ∈ U ∧ (fun t => x (t + (j.val : ZMod n))) ∉ U
+
+theorem shared (n c d q : ℕ) (en : n = d * (3*q)) (hd : 0 < d)
+    (plan : (c = 1 ∧ q = 1) ∨ (c = 2 ∧ 2 ≤ q) ∨ (c = 3 ∧ 4 ≤ q ∧ 4 ∣ q)) :
+    ∃ U : Submodule (ZMod 2) (ZMod n → ZMod 2), finrank (ZMod 2) U + c = n ∧
+      Distinct U ∧
+      (∀ (S : Finset (Fin n)) (b : ℕ), Ready U S b ↔
+        b ≤ (Finset.univ.filter (fun r : Fin d =>
+          ∀ s : Fin n, s.val % d = r.val → s ∈ S)).card) ∧
+      ∀ b k : ℕ, (∃ S : Finset (Fin n), S.card ≤ k ∧ Ready U S b) ↔ b ≤ d ∧ b*(3*q) ≤ k := by
+  obtain ⟨U,p⟩ := loss_profile en hd plan
+  refine ⟨U,p.1.1,p.1.2.2.2.2.1,fun S b => (ready_iff U S).trans (p.2.2.1 S b),?_⟩
+  intro b k
+  rw [← p.2.2.2 b k]
+  exact exists_congr fun S => and_congr_right fun _ => ready_iff U S
+
+theorem full (a c h k : ℕ) (hc : c > 0) (hh : h > 0) :
+    (∃ U : Submodule (ZMod 2) (ZMod (3*2^a) → ZMod 2), ∃ S : Finset (Fin (3*2^a)),
+      finrank (ZMod 2) U + c = 3*2^a ∧ S.card ≤ k ∧ Distinct U ∧ Ready U S h) ↔
+      c ≤ min (2^a) 3 ∧ h*(3*2^(c-1)) ≤ min k (3*2^a) := by
+  rw [← full_budget a c h k hc hh]
+  exact exists_congr fun U => exists_congr fun S =>
+    and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => ready_iff U S
+
+theorem test48 :
+    ∃ U : Submodule (ZMod 2) (ZMod 48 → ZMod 2),
+      finrank (ZMod 2) U = 45 ∧ Distinct U ∧
+      (∃ S : Finset (Fin 48), S.card ≤ 36 ∧ Ready U S 3) ∧
+      (¬ ∃ S : Finset (Fin 48), S.card ≤ 35 ∧ Ready U S 3) ∧
+      (¬ ∃ S : Finset (Fin 48), S.card ≤ 48 ∧ Ready U S 5) := by
+  obtain ⟨U,rank,sep,_,cost⟩ := shared 48 3 4 4 rfl (by decide) (by decide)
+  refine ⟨U, by omega, sep, (cost 3 36).mpr (by decide),?_,?_⟩
+  · rw [cost]
+    decide
+  · rw [cost]
+    decide
+
+theorem different48 :
+    ∃ U : Submodule (ZMod 2) (ZMod 48 → ZMod 2),
+      finrank (ZMod 2) U = 45 ∧ Distinct U ∧
+      (∃ S : Finset (Fin 48), S.card ≤ 48 ∧ Ready U S 1) ∧
+      ¬ ∃ S : Finset (Fin 48), S.card ≤ 47 ∧ Ready U S 1 := by
+  obtain ⟨U,rank,sep,_,cost⟩ := shared 48 3 1 16 rfl (by decide) (by decide)
+  exact ⟨U,by omega,sep,(cost 1 48).mpr (by decide),by rw [cost]; decide⟩
+
+#print axioms shared
+#print axioms full
+#print axioms test48
+#print axioms different48
+#print axioms TriplePeriod.Faults.per_phase
+#print axioms TriplePeriod.Faults.total
+#print axioms TriplePeriod.Faults.attain
+#print axioms TriplePeriod.Faults.budget
+#print axioms TriplePeriod.Classes.resilient
+#print axioms TriplePeriod.Classes.different
+#print axioms TriplePeriod.Classes.expense
+#print axioms pair_essential
+#print axioms pair_rank
+#print axioms Parity.jump
+#print axioms Parity.columns
+#print axioms Parity.covers
+#print axioms Parity.triple_rank
+#print axioms Parity.triple_essential
+#print axioms Parity.triple_iff
+#print axioms prescribed_hits
+#print axioms row_hit
+#print axioms worst
+#print axioms separates
+#print axioms prescribed
+#print axioms tower
+#print axioms literal
+#print axioms upgrade
+#print axioms loss_profile
+#print axioms simultaneous
+#print axioms full_budget
+end SpaceTest

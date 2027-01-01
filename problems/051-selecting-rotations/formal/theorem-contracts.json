@@ -1,0 +1,272 @@
+{
+  "imports": [
+    "ShiftConclusion"
+  ],
+  "claims": [
+    {
+      "id": "full-budget",
+      "theorem": "TriplePeriod.RotationCount.Stride.full_budget",
+      "type": "∀ a c h k : ℕ, 0 < c → 0 < h →\n  ((∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2), ∃ S : Finset (Fin (3 * 2 ^ a)),\n     Module.finrank (ZMod 2) U + c = 3 * 2 ^ a ∧ S.card ≤ k ∧\n     (∀ s t : Fin (3 * 2 ^ a), s ≠ t → ∃ x : ZMod (3 * 2 ^ a) → ZMod 2,\n       (fun i : ZMod (3 * 2 ^ a) => x (i + (s.val : ZMod (3 * 2 ^ a)))) ∈ U ∧\n       (fun i : ZMod (3 * 2 ^ a) => x (i + (t.val : ZMod (3 * 2 ^ a)))) ∉ U) ∧\n     ∀ E : Finset (Fin (3 * 2 ^ a)), E.card < h → ∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n       ∃ s ∈ S, s ∉ E ∧ ∃ u ∈ U, ∀ i : ZMod (3 * 2 ^ a), x i =\n         u (i - (s.val : ZMod (3 * 2 ^ a)))) ↔\n   c ≤ min (2 ^ a) 3 ∧ h * (3 * 2 ^ (c - 1)) ≤ min k (3 * 2 ^ a))"
+    },
+    {
+      "id": "budget",
+      "theorem": "TriplePeriod.Faults.budget",
+      "type": "∀ a c h k : ℕ, 0 < c → 0 < h →\n  ((∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2), ∃ S : Finset (Fin (3 * 2 ^ a)),\n     Module.finrank (ZMod 2) U + c = 3 * 2 ^ a ∧ S.card ≤ k ∧\n     ∀ E : Finset (Fin (3 * 2 ^ a)), E.card < h → ∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n       ∃ s ∈ S, s ∉ E ∧ ∃ u ∈ U, ∀ i : ZMod (3 * 2 ^ a), x i =\n         u (i - (s.val : ZMod (3 * 2 ^ a)))) ↔\n   c ≤ min (2 ^ a) 3 ∧ h * (3 * 2 ^ (c - 1)) ≤ min k (3 * 2 ^ a))"
+    },
+    {
+      "id": "simultaneous",
+      "theorem": "TriplePeriod.RotationCount.Stride.simultaneous",
+      "type": "∀ a c : ℕ, 0 < c → c ≤ min (2 ^ a) 3 →\n  ∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    TriplePeriod.RotationCount.Stride.LossProfile U c (2 ^ (a - (c - 1))) (3 * 2 ^ (c - 1)) ∧\n    ∀ h k : ℕ,\n      (∃ S : Finset (Fin (3 * 2 ^ a)), S.card ≤ k ∧ TriplePeriod.Faults.Safe U S h) ↔\n      h * (3 * 2 ^ (c - 1)) ≤ min k (3 * 2 ^ a)"
+    },
+    {
+      "id": "all-sets",
+      "theorem": "TriplePeriod.RotationCount.Stride.loss_profile",
+      "type": "∀ {n d c q : ℕ}, n = d * (3 * q) → 0 < d →\n  ((c = 1 ∧ q = 1) ∨ (c = 2 ∧ 2 ≤ q) ∨ (c = 3 ∧ 4 ≤ q ∧ 4 ∣ q)) →\n  ∃ U : Submodule (ZMod 2) (ZMod n → ZMod 2),\n    TriplePeriod.RotationCount.Stride.LossProfile U c d (3 * q)"
+    },
+    {
+      "id": "physical",
+      "theorem": "TriplePeriod.RotationCount.Stride.literal",
+      "type": "∀ {n h q c : ℕ}, n = h * (3 * q) → 0 < h →\n  ((c = 1 ∧ q = 1) ∨ (c = 2 ∧ 2 ≤ q) ∨ (c = 3 ∧ 4 ≤ q ∧ 4 ∣ q)) →\n  ∃ U : Submodule (ZMod 2) (ZMod n → ZMod 2), Module.finrank (ZMod 2) U + c = n ∧\n    (∀ S : Finset (Fin n), (∀ x : ZMod n → ZMod 2, ∃ s ∈ S, ∃ u ∈ U,\n        ∀ i : ZMod n, x i = u (i - (s.val : ZMod n))) ↔\n       ∃ r : Fin h, ∀ s : Fin n, s.val % h = r.val → s ∈ S) ∧\n    (∃ S : Finset (Fin n), (∀ x : ZMod n → ZMod 2, ∃ s ∈ S, ∃ u ∈ U,\n        ∀ i : ZMod n, x i = u (i - (s.val : ZMod n))) ∧ S.card = 3 * q) ∧\n    (∀ S : Finset (Fin n), (∀ x : ZMod n → ZMod 2, ∃ s ∈ S, ∃ u ∈ U,\n        ∀ i : ZMod n, x i = u (i - (s.val : ZMod n))) → 3 * q ≤ S.card) ∧\n    ∀ a b : Fin n, a ≠ b → ∃ x : ZMod n → ZMod 2,\n      (fun i : ZMod n => x (i + (a.val : ZMod n))) ∈ U ∧\n      (fun i : ZMod n => x (i + (b.val : ZMod n))) ∉ U"
+    },
+    {
+      "id": "parity-iff",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.triple_iff",
+      "type": "∀ {n r d : ℕ}, n = 6 * r → d % 6 = 2 →\n  (TriplePeriod.Covers\n     (LinearMap.ker (TriplePeriod.RotationCount.Stride.Parity.tripleMap n r d)) ↔\n   r % 2 = 0 ∧ ∃ w : ℕ, n ∣ (2 * w + 1) * d)"
+    },
+    {
+      "id": "hits",
+      "theorem": "TriplePeriod.Faults.enough",
+      "type": "∀ {n h : ℕ} {U : Submodule (ZMod 2) (ZMod n → ZMod 2)} (S : Finset (Fin n)),\n  TriplePeriod.Faults.Safe U S h ↔\n  ∀ x : ZMod n → ZMod 2, ∃ f : Fin h ↪ ↥S, ∀ i, TriplePeriod.move (f i).val.val x ∈ U"
+    },
+    {
+      "id": "per-phase",
+      "theorem": "TriplePeriod.Faults.per_phase",
+      "type": "∀ {n M c h : ℕ} {V : Submodule (ZMod 2) (ZMod n → ZMod 2)} [NeZero n], TriplePeriod.Period n M →\n  ∀ S : Finset (Fin n), TriplePeriod.Faults.Safe V S h → 0 < h → 0 < c →\n    Module.finrank (ZMod 2) V + c = n →\n    ∀ r : ℕ, r < 3 → h * 2 ^ (c - 1) ≤ (S.filter (fun s => s.val % 3 = r)).card"
+    },
+    {
+      "id": "total",
+      "theorem": "TriplePeriod.Faults.total",
+      "type": "∀ {n M c h : ℕ} {V : Submodule (ZMod 2) (ZMod n → ZMod 2)} [NeZero n], TriplePeriod.Period n M →\n  ∀ S : Finset (Fin n), TriplePeriod.Faults.Safe V S h → 0 < h → 0 < c →\n    Module.finrank (ZMod 2) V + c = n →\n    h * (3 * 2 ^ (c - 1)) ≤ S.card"
+    },
+    {
+      "id": "uniform",
+      "theorem": "TriplePeriod.Faults.uniform",
+      "type": "∀ {n m c : ℕ} [NeZero n] [NeZero m], m ∣ n →\n  ∀ V : Submodule (ZMod 2) (ZMod m → ZMod 2), TriplePeriod.Covers V → Module.finrank (ZMod 2) V +\n    c = m →\n  ∃ U : Submodule (ZMod 2) (ZMod n → ZMod 2), Module.finrank (ZMod 2) U + c = n ∧\n    ∀ h : ℕ, h * m ≤ n →\n      TriplePeriod.Faults.Safe U (Finset.univ.filter (fun s : Fin n => s.val < h * m)) h"
+    },
+    {
+      "id": "prefix",
+      "theorem": "TriplePeriod.Faults.attain",
+      "type": "∀ a c : ℕ, 0 < c → c ≤ min (2 ^ a) 3 →\n  ∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2), Module.finrank (ZMod 2) U + c =\n    3 * 2 ^ a ∧\n    ∀ h : ℕ, h * (3 * 2 ^ (c - 1)) ≤ 3 * 2 ^ a →\n      TriplePeriod.Faults.Safe U (Finset.univ.filter (fun s : Fin (3 * 2 ^ a) =>\n        s.val < h * (3 * 2 ^ (c - 1)))) h"
+    },
+    {
+      "id": "prefix-size",
+      "theorem": "TriplePeriod.Faults.prefix_size",
+      "type": "∀ n b : ℕ, b ≤ n → (Finset.univ.filter (fun s : Fin n => s.val < b)).card = b"
+    },
+    {
+      "id": "class-deletion",
+      "theorem": "TriplePeriod.Classes.resilient",
+      "type": "∀ {A B X : Type} {m : ℕ} [DecidableEq A] [Fintype B]\n  {e : B × Fin m ≃ A} {R : X → A → Prop}, TriplePeriod.Classes.Test e R →\n  0 < m → ∀ (S : Finset A) (h : ℕ), TriplePeriod.Classes.Robust R S h ↔\n    h ≤ (TriplePeriod.Classes.Whole e S).card"
+    },
+    {
+      "id": "class-distinct",
+      "theorem": "TriplePeriod.Classes.different",
+      "type": "∀ {A B X : Type} {m : ℕ} {e : B × Fin m ≃ A} {R : X → A → Prop}, TriplePeriod.Classes.Test e R →\n  2 ≤ m → Function.Injective (fun i : A => {x : X | R x i})"
+    },
+    {
+      "id": "class-cost",
+      "theorem": "TriplePeriod.Classes.expense",
+      "type": "∀ {A B X : Type} {m : ℕ} [DecidableEq A] [Fintype B]\n  {e : B × Fin m ≃ A} {R : X → A → Prop}, TriplePeriod.Classes.Test e R →\n  0 < m → ∀ h k : ℕ,\n    (∃ S : Finset A, S.card ≤ k ∧ TriplePeriod.Classes.Robust R S h) ↔ h ≤ Fintype.card B ∧\n      h * m ≤ k"
+    },
+    {
+      "id": "read-shift",
+      "theorem": "TriplePeriod.RotationCount.Stride.read_shift",
+      "type": "∀ {n : ℕ} (d a s : ℕ) (x : ZMod n → ZMod 2),\n  TriplePeriod.RotationCount.Stride.chord n d a (TriplePeriod.move s x) =\n    TriplePeriod.RotationCount.Stride.chord n d (s + a) x"
+    },
+    {
+      "id": "pair-essential",
+      "theorem": "TriplePeriod.RotationCount.Stride.pair_essential",
+      "type": "∀ {n q : ℕ}, n = 3 * q → 0 < q →\n  TriplePeriod.RotationCount.Stride.Essential (LinearMap.ker\n    (TriplePeriod.RotationCount.Stride.pairMap n q))"
+    },
+    {
+      "id": "pair-rank",
+      "theorem": "TriplePeriod.RotationCount.Stride.pair_rank",
+      "type": "∀ {n q : ℕ} [NeZero n], n = 3 * q → 2 ≤ q →\n  Module.finrank (ZMod 2) (LinearMap.ker (TriplePeriod.RotationCount.Stride.pairMap n q)) + 2 = n"
+    },
+    {
+      "id": "jump",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.jump",
+      "type": "∀ n : ℕ, 0 < n → ∃ d : ℕ, d % 6 = 2 ∧ ∃ w : ℕ, n ∣ (2 * w + 1) * d"
+    },
+    {
+      "id": "columns",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.columns",
+      "type": "∀ {n r d : ℕ}, n = 6 * r → d % 6 = 2 →\n  ∀ (x : ZMod n → ZMod 2) (s : ℕ),\n    TriplePeriod.RotationCount.Stride.Parity.E n r d s x =\n    TriplePeriod.RotationCount.Stride.Parity.sum6 r (fun j => x (j : ZMod n)) s +\n    TriplePeriod.RotationCount.Stride.Parity.sum6 r (fun j => x (j : ZMod n)) (s + 2)"
+    },
+    {
+      "id": "period-six",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.repeatE",
+      "type": "∀ {n r d : ℕ}, n = 6 * r → d % 6 = 2 →\n  ∀ (x : ZMod n → ZMod 2) (s : ℕ),\n    TriplePeriod.RotationCount.Stride.Parity.E n r d (s + 6) x =\n      TriplePeriod.RotationCount.Stride.Parity.E n r d s x"
+    },
+    {
+      "id": "read-three",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.read_three",
+      "type": "∀ {n : ℕ} (x : ZMod n → ZMod 2) (r d s : ℕ),\n  TriplePeriod.RotationCount.Stride.Parity.tripleMap n r d (TriplePeriod.move s x) =\n    (TriplePeriod.RotationCount.Stride.Parity.E n r d (s + 2) x +\n      TriplePeriod.RotationCount.Stride.Parity.E n r d (s + 5) x,\n     TriplePeriod.RotationCount.Stride.Parity.E n r d (s + 4) x,\n     TriplePeriod.RotationCount.Stride.chord n d s x +\n       TriplePeriod.RotationCount.Stride.chord n d (s + 3) x)"
+    },
+    {
+      "id": "three-cover",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.covers",
+      "type": "∀ {n r d : ℕ}, n = 6 * r → r % 2 = 0 → d % 6 = 2 →\n  (∃ w : ℕ, n ∣ (2 * w + 1) * d) → TriplePeriod.Covers (LinearMap.ker\n    (TriplePeriod.RotationCount.Stride.Parity.tripleMap n r d))"
+    },
+    {
+      "id": "two-checks",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.firstTwo",
+      "type": "∀ s : ℕ,\n  TriplePeriod.RotationCount.Stride.Parity.bitAt (s + 2) +\n    TriplePeriod.RotationCount.Stride.Parity.bitAt (s + 5) = 0 ∧\n  TriplePeriod.RotationCount.Stride.Parity.bitAt (s + 4) = 0 ↔ s % 6 = 0"
+    },
+    {
+      "id": "triple-essential",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.triple_essential",
+      "type": "∀ {n r d : ℕ}, n = 6 * r → r % 2 = 0 →\n  2 ≤ r → d % 6 = 2 → (∃ w : ℕ, n ∣ (2 * w + 1) * d) →\n  TriplePeriod.RotationCount.Stride.Essential (LinearMap.ker\n    (TriplePeriod.RotationCount.Stride.Parity.tripleMap n r d))"
+    },
+    {
+      "id": "triple-rank",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.triple_rank",
+      "type": "∀ {n r d : ℕ} [NeZero n], n = 6 * r → r % 2 = 0 → 2 ≤ r → d % 6 = 2 →\n  Module.finrank (ZMod 2) (LinearMap.ker\n    (TriplePeriod.RotationCount.Stride.Parity.tripleMap n r d)) + 3 = n"
+    },
+    {
+      "id": "same-codim",
+      "theorem": "TriplePeriod.RotationCount.Stride.same_codim",
+      "type": "∀ {n h m c : ℕ} [NeZero n] [NeZero h] [NeZero m], n = h * m →\n  ∀ (V : Submodule (ZMod 2) (ZMod m → ZMod 2)), Module.finrank (ZMod 2) V + c = m →\n  Module.finrank (ZMod 2) (TriplePeriod.RotationCount.Stride.space n h V) + c = n"
+    },
+    {
+      "id": "chosen-hits",
+      "theorem": "TriplePeriod.RotationCount.Stride.prescribed_hits",
+      "type": "∀ {n h m : ℕ} [NeZero h] [NeZero m] (e : n = h * m) {V : Submodule (ZMod 2) (ZMod m → ZMod 2)},\n  TriplePeriod.RotationCount.Stride.Essential V →\n  ∀ f : Fin h → Fin m, ∃ x : ZMod n → ZMod 2,\n    ∀ (i : Fin h) (j : Fin m),\n      TriplePeriod.move (TriplePeriod.RotationCount.Stride.slot e i j).val x ∈\n        (TriplePeriod.RotationCount.Stride.space n h V) ↔ j = f i"
+    },
+    {
+      "id": "row-hit",
+      "theorem": "TriplePeriod.RotationCount.Stride.row_hit",
+      "type": "∀ {n h m : ℕ} [NeZero m] (e : n = h * m) {V : Submodule (ZMod 2) (ZMod m → ZMod 2)},\n  TriplePeriod.Covers V → ∀ (x : ZMod n → ZMod 2) (r : Fin h),\n  ∃ t : Fin m, TriplePeriod.move (TriplePeriod.RotationCount.Stride.slot e r t).val x ∈\n    (TriplePeriod.RotationCount.Stride.space n h V)"
+    },
+    {
+      "id": "row-test",
+      "theorem": "TriplePeriod.RotationCount.Stride.test",
+      "type": "∀ {n h m : ℕ} [NeZero h] [NeZero m], n = h * m →\n  ∀ {V : Submodule (ZMod 2) (ZMod m → ZMod 2)}, TriplePeriod.RotationCount.Stride.Essential V →\n  ∀ S : Finset (Fin n), TriplePeriod.RotationCount.Stride.Selected\n    (TriplePeriod.RotationCount.Stride.space n h V) S ↔\n    ∃ r : Fin h, ∀ s : Fin n, s.val % h = r.val → s ∈ S"
+    },
+    {
+      "id": "row-cost",
+      "theorem": "TriplePeriod.RotationCount.Stride.cost",
+      "type": "∀ {n h m : ℕ} [NeZero h] [NeZero m], n = h * m →\n  ∀ {V : Submodule (ZMod 2) (ZMod m → ZMod 2)}, TriplePeriod.RotationCount.Stride.Essential V →\n  (∃ S : Finset (Fin n), TriplePeriod.RotationCount.Stride.Selected\n    (TriplePeriod.RotationCount.Stride.space n h V) S ∧ S.card = m) ∧\n  ∀ S : Finset (Fin n), TriplePeriod.RotationCount.Stride.Selected\n    (TriplePeriod.RotationCount.Stride.space n h V) S → m ≤ S.card"
+    },
+    {
+      "id": "oriented",
+      "theorem": "TriplePeriod.RotationCount.Stride.separates",
+      "type": "∀ {n h m : ℕ} [NeZero h] [NeZero m], n = h * m → 2 ≤ m →\n  ∀ {V : Submodule (ZMod 2) (ZMod m → ZMod 2)}, TriplePeriod.RotationCount.Stride.Essential V →\n    ∀ a b : Fin n, a ≠ b →\n    ∃ x : ZMod n → ZMod 2, TriplePeriod.move a.val x ∈\n      (TriplePeriod.RotationCount.Stride.space n h V) ∧ TriplePeriod.move b.val x ∉\n      (TriplePeriod.RotationCount.Stride.space n h V)"
+    },
+    {
+      "id": "minimum-hits",
+      "theorem": "TriplePeriod.RotationCount.Stride.worst",
+      "type": "∀ {n h m : ℕ} [NeZero h] [NeZero m], n = h * m →\n  ∀ {V : Submodule (ZMod 2) (ZMod m → ZMod 2)}, TriplePeriod.RotationCount.Stride.Essential V →\n  ∀ S : Finset (Fin n),\n    (∀ x : ZMod n → ZMod 2, (TriplePeriod.RotationCount.Stride.complete h S).card ≤\n      (TriplePeriod.RotationCount.Stride.hits\n        (TriplePeriod.RotationCount.Stride.space n h V) S x).card) ∧\n    ∃ x : ZMod n → ZMod 2,\n      (TriplePeriod.RotationCount.Stride.hits\n        (TriplePeriod.RotationCount.Stride.space n h V) S x).card =\n        (TriplePeriod.RotationCount.Stride.complete h S).card"
+    },
+    {
+      "id": "realize",
+      "theorem": "TriplePeriod.RotationCount.Stride.realize",
+      "type": "∀ {n h m c : ℕ} [NeZero n] [NeZero h] [NeZero m], n = h * m → 2 ≤ m →\n  ∀ {V : Submodule (ZMod 2) (ZMod m → ZMod 2)}, TriplePeriod.RotationCount.Stride.Essential V →\n    Module.finrank (ZMod 2) V + c = m →\n  TriplePeriod.RotationCount.Stride.Profile (TriplePeriod.RotationCount.Stride.space n h V) c h m"
+    },
+    {
+      "id": "one",
+      "theorem": "TriplePeriod.RotationCount.Stride.one",
+      "type": "∀ {n h : ℕ} [NeZero n] [NeZero h], n = h * 3 →\n  TriplePeriod.RotationCount.Stride.Profile\n    (TriplePeriod.RotationCount.Stride.space n h (LinearMap.ker\n      (TriplePeriod.RotationCount.Stride.chord 3 1 0))) 1 h 3"
+    },
+    {
+      "id": "two",
+      "theorem": "TriplePeriod.RotationCount.Stride.two",
+      "type": "∀ {n h q : ℕ} [NeZero n] [NeZero h], n = h * (3 * q) → 2 ≤ q →\n  TriplePeriod.RotationCount.Stride.Profile\n    (TriplePeriod.RotationCount.Stride.space n h (LinearMap.ker\n      (TriplePeriod.RotationCount.Stride.pairMap (3 * q) q))) 2 h (3 * q)"
+    },
+    {
+      "id": "three",
+      "theorem": "TriplePeriod.RotationCount.Stride.Parity.three",
+      "type": "∀ {n h q : ℕ} [NeZero n] [NeZero h], n = h * (3 * q) → 4 ≤ q → 4 ∣ q →\n  ∃ d : ℕ, d % 6 = 2 ∧ (∃ w : ℕ, 3 * q ∣ (2 * w + 1) * d) ∧\n    TriplePeriod.RotationCount.Stride.Profile\n      (TriplePeriod.RotationCount.Stride.space n h\n        (LinearMap.ker\n          (TriplePeriod.RotationCount.Stride.Parity.tripleMap (3 * q) (q / 2) d))) 3 h (3 * q)"
+    },
+    {
+      "id": "plan",
+      "theorem": "TriplePeriod.RotationCount.Stride.prescribed",
+      "type": "∀ {n h q c : ℕ}, n = h * (3 * q) → 0 < h →\n  ((c = 1 ∧ q = 1) ∨ (c = 2 ∧ 2 ≤ q) ∨ (c = 3 ∧ 4 ≤ q ∧ 4 ∣ q)) →\n  ∃ U : Submodule (ZMod 2) (ZMod n → ZMod 2),\n    TriplePeriod.RotationCount.Stride.Profile U c h (3 * q)"
+    },
+    {
+      "id": "tower",
+      "theorem": "TriplePeriod.RotationCount.Stride.tower",
+      "type": "∀ a b c : ℕ, (c = 2 ∨ c = 3) → c - 1 ≤ b → b ≤ a →\n  ∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    TriplePeriod.RotationCount.Stride.Profile U c (2 ^ (a - b)) (3 * 2 ^ b)"
+    },
+    {
+      "id": "counted",
+      "theorem": "TriplePeriod.RotationCount.Stride.counted",
+      "type": "∀ {n d m : ℕ} [NeZero d] (e : n = d * m) (S : Finset (Fin n)),\n  TriplePeriod.Classes.Whole (TriplePeriod.RotationCount.Stride.chart e) S =\n    TriplePeriod.RotationCount.Stride.complete d S"
+    },
+    {
+      "id": "upgrade",
+      "theorem": "TriplePeriod.RotationCount.Stride.upgrade",
+      "type": "∀ {n d m c : ℕ} [NeZero d], n = d * m → 2 ≤ m →\n  ∀ {U : Submodule (ZMod 2) (ZMod n → ZMod 2)},\n    TriplePeriod.RotationCount.Stride.Profile U c d m →\n    TriplePeriod.RotationCount.Stride.LossProfile U c d m"
+    },
+    {
+      "id": "rotations",
+      "theorem": "TriplePeriod.three_times_power",
+      "type": "∀ a : ℕ,\n  (∀ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ j : ℕ, j < 3 * 2 ^ a ∧ ∃ u ∈ U,\n        ∀ i : ZMod (3 * 2 ^ a), x i = u (i - (j : ZMod (3 * 2 ^ a)))) →\n    3 * 2 ^ a ≤ Module.finrank (ZMod 2) U + min (2 ^ a) 3) ∧\n  (∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ j : ℕ, j < 3 * 2 ^ a ∧ ∃ u ∈ U,\n        ∀ i : ZMod (3 * 2 ^ a), x i = u (i - (j : ZMod (3 * 2 ^ a)))) ∧\n    Module.finrank (ZMod 2) U + min (2 ^ a) 3 = 3 * 2 ^ a)"
+    },
+    {
+      "id": "original",
+      "theorem": "TriplePeriod.target",
+      "type": "∀ a : ℕ,\n  (∀ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ s : ℕ, (fun i : ZMod (3 * 2 ^ a) => x (i + (s : ZMod (3 * 2 ^ a)))) ∈ U) →\n    3 * 2 ^ a ≤ Module.finrank (ZMod 2) U + min (2 ^ a) 3) ∧\n  (∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ s : ℕ, (fun i : ZMod (3 * 2 ^ a) => x (i + (s : ZMod (3 * 2 ^ a)))) ∈ U) ∧\n    Module.finrank (ZMod 2) U + min (2 ^ a) 3 = 3 * 2 ^ a)"
+    },
+    {
+      "id": "rotation-iff",
+      "theorem": "TriplePeriod.rotated_iff",
+      "type": "∀ {n : ℕ} [NeZero n] (U : Submodule (ZMod 2) (ZMod n → ZMod 2)),\n  (∀ x : ZMod n → ZMod 2, ∃ j : ℕ, j < n ∧ ∃ u ∈ U,\n    ∀ i : ZMod n, x i = u (i - (j : ZMod n))) ↔\n  (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun i : ZMod n => x (i + (s : ZMod n))) ∈ U)"
+    },
+    {
+      "id": "upper",
+      "theorem": "TriplePeriod.upper",
+      "type": "∀ {n M : ℕ} [NeZero n], TriplePeriod.Period n M →\n  ∀ U : Submodule (ZMod 2) (ZMod n → ZMod 2),\n    (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun i : ZMod n => x (i + (s : ZMod n))) ∈ U) →\n    n ≤ Module.finrank (ZMod 2) U + min M 3"
+    },
+    {
+      "id": "witness",
+      "theorem": "TriplePeriod.attained",
+      "type": "∀ a : ℕ, ∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n  (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n    ∃ s : ℕ, (fun i : ZMod (3 * 2 ^ a) => x (i + (s : ZMod (3 * 2 ^ a)))) ∈ U) ∧\n  Module.finrank (ZMod 2) U + min (2 ^ a) 3 = 3 * 2 ^ a"
+    },
+    {
+      "id": "period",
+      "theorem": "TriplePeriod.periodPow",
+      "type": "∀ a : ℕ, TriplePeriod.Period (3 * 2 ^ a) (2 ^ a)"
+    },
+    {
+      "id": "difference",
+      "theorem": "TriplePeriod.diffPow",
+      "type": "∀ {n : ℕ} (a : ℕ) (x : ZMod n → ZMod 2),\n  (TriplePeriod.D n ^ (2 ^ a)) x =\n    (fun i : ZMod n => x (i + ((3 * 2 ^ a : ℕ) : ZMod n)) + x i)"
+    },
+    {
+      "id": "height",
+      "theorem": "TriplePeriod.lastIndex",
+      "type": "∀ {n M : ℕ}, TriplePeriod.Period n M →\n  ∀ f : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2, f ≠ 0 →\n    ∃ r : ℕ, r < M ∧ (∃ z : ZMod n → ZMod 2, f ((TriplePeriod.D n ^ r) z) ≠ 0) ∧\n      ∀ s : ℕ, r < s → ∀ z : ZMod n → ZMod 2, f ((TriplePeriod.D n ^ s) z) = 0"
+    },
+    {
+      "id": "phase-period",
+      "theorem": "TriplePeriod.period3",
+      "type": "∀ {n r : ℕ} {f : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2},\n  (∀ x : ZMod n → ZMod 2, f ((TriplePeriod.D n ^ (r + 1)) x) = 0) →\n  ∀ s : ℕ, f (TriplePeriod.probe n r s) = f (TriplePeriod.probe n r (s % 3))"
+    },
+    {
+      "id": "phase",
+      "theorem": "TriplePeriod.findHead",
+      "type": "∀ {n M : ℕ} [NeZero n], TriplePeriod.Period n M →\n  ∀ {U : Submodule (ZMod 2) (ZMod n → ZMod 2)},\n    (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun i : ZMod n => x (i + (s : ZMod n))) ∈ U) →\n    ∀ {f : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2},\n      f ∈ U.dualAnnihilator → f ≠ 0 → ∃ r i : ℕ, r < M ∧ TriplePeriod.Head f r i"
+    },
+    {
+      "id": "same-phase",
+      "theorem": "TriplePeriod.same_phase",
+      "type": "∀ {n r i k : ℕ} {f g : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2}\n    {U : Submodule (ZMod 2) (ZMod n → ZMod 2)},\n  (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun j : ZMod n => x (j + (s : ZMod n))) ∈ U) →\n  f ∈ U.dualAnnihilator → g ∈ U.dualAnnihilator →\n  TriplePeriod.Head f r i → TriplePeriod.Head g r k → i = k"
+    },
+    {
+      "id": "collision",
+      "theorem": "TriplePeriod.no_collision",
+      "type": "∀ {n r b i : ℕ} {f g : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2}\n    {U : Submodule (ZMod 2) (ZMod n → ZMod 2)},\n  (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun j : ZMod n => x (j + (s : ZMod n))) ∈ U) →\n  f ∈ U.dualAnnihilator → g ∈ U.dualAnnihilator →\n  TriplePeriod.Head f r i → TriplePeriod.Head g b i → b < r → False"
+    }
+  ]
+}

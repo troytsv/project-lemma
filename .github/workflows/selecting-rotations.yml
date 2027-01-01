@@ -1,0 +1,244 @@
+name: Problem 051 verification
+on:
+  push:
+    branches: [main, release/selecting-rotations]
+    paths:
+      - 'problems/051-selecting-rotations/**'
+      - '!problems/051-selecting-rotations/PUBLICATION.md'
+      - '!problems/051-selecting-rotations/publication-actions/**'
+      - '.gitattributes'
+      - 'LICENSE'
+      - '.github/workflows/selecting-rotations.yml'
+      - 'tools/package_release.py'
+      - 'tools/archive-scope.json'
+      - 'tools/skills/project-lemma-publication/assets/manuscript.tex'
+      - 'tools/skills/project-lemma-publication/scripts/check_edition.py'
+      - 'tools/skills/project-lemma-publication/scripts/audit_release.py'
+      - 'tools/skills/project-lemma-publication/scripts/formal_gate.py'
+      - 'tools/skills/project-lemma-publication/scripts/referee*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  PROBLEM_051: problems/051-selecting-rotations
+  TAG_051: selecting-rotations-v1.0.0
+jobs:
+  conventional:
+    name: Binary rotation examples and verification inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check the finite examples and proof inventory
+        run: |
+          test "$GITHUB_EVENT_NAME" = push || test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/release/selecting-rotations) ;;
+            *) echo "Choose main or release/selecting-rotations." >&2; exit 1 ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum --check --strict "$PROBLEM_051/MANIFEST.sha256" > "$RUNNER_TEMP/checked-files.txt"
+          cd "$PROBLEM_051"
+          python3 -I -B -X utf8 verification/examples.py
+          python3 -I -B -X utf8 formal/replay.py --sources
+      - name: Check the release PDF, edition and printed verification link
+        run: |
+          python3 -m venv "$RUNNER_TEMP/readers"
+          cat >"$RUNNER_TEMP/readers.txt" <<'EOF'
+          pypdfium2==5.13.0 --hash=sha256:81df25c1ab4c13ff773102d3cbea1967511d079123b067fc077bd0c4d57d91d8
+          EOF
+          "$RUNNER_TEMP/readers/bin/python" -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/readers.txt"
+          "$RUNNER_TEMP/readers/bin/python" -B tools/skills/project-lemma-publication/scripts/check_edition.py \
+            "$PROBLEM_051/paper/paper.pdf" --series 051 --version "${TAG_051##*-v}" --release-tag "$TAG_051"
+  manuscript:
+    name: Compile manuscript and bibliography
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      source: ${{ steps.package.outputs.source }}
+    env:
+      SOURCE_DATE_EPOCH: '1798761600'
+      FORCE_SOURCE_DATE: '1'
+      TZ: UTC
+    steps:
+      - name: Check out the exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Extract the manuscript from the checked release sources
+        id: package
+        run: |
+          test "$GITHUB_EVENT_NAME" = push || test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/release/selecting-rotations) ;;
+            *) echo "Choose main or release/selecting-rotations." >&2; exit 1 ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          assets="$RUNNER_TEMP/problem-051-assets"
+          python3 -B tools/package_release.py "$assets" --rev "$GITHUB_SHA" --problem 051-selecting-rotations --tag "$TAG_051"
+          python3 -I -B "$PROBLEM_051/verification/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_051" \
+            --assets "$assets" --scratch "$RUNNER_TEMP" --extract "$RUNNER_TEMP/source"
+          echo "source=$(sha256sum "$assets/$TAG_051-sources.zip" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Rebuild the manuscript and check citations
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends texlive-xetex texlive-fonts-recommended fonts-lmodern
+          cd "$RUNNER_TEMP/source/$TAG_051/$PROBLEM_051/paper"
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          bibtex paper
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          xelatex -no-shell-escape -halt-on-error -interaction=batchmode paper
+          test -s paper.pdf
+          test -s paper.bbl
+          test -s paper.blg
+          test -s paper.log
+          if grep -Ei 'LaTeX Warning|undefined references|Citation .* undefined|undefined citations|Underfull|Overfull|Missing character' paper.log; then exit 1; fi
+          if grep -Ei 'Warning--|error message' paper.blg; then exit 1; fi
+      - name: Upload the exact release PDF, source ZIP and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: problem-051-candidate-assets-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/problem-051-assets/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  lean:
+    needs: [conventional, manuscript]
+    name: Clean Lean build and theorem audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      EXPECTED_SOURCE: ${{ needs.manuscript.outputs.source }}
+      MALLOC_ARENA_MAX: "1"
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - name: Check out the exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download the candidate assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: problem-051-candidate-assets-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/problem-051-assets
+      - name: Verify and extract the exact source archive
+        run: |
+          test "$GITHUB_EVENT_NAME" = push || test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/release/selecting-rotations) ;;
+            *) echo "Choose main or release/selecting-rotations." >&2; exit 1 ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          assets="$RUNNER_TEMP/problem-051-assets"
+          test "$(sha256sum "$assets/$TAG_051-sources.zip" | cut -d' ' -f1)" = "$EXPECTED_SOURCE"
+          python3 -I -B "$PROBLEM_051/verification/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_051" \
+            --assets "$assets" --scratch "$RUNNER_TEMP" --extract "$RUNNER_TEMP/source" \
+            > "$RUNNER_TEMP/candidate-source.json"
+          cat "$RUNNER_TEMP/candidate-source.json"
+          for item in referee-audit.txt imports proof hosted-context.txt; do
+            test ! -e "$RUNNER_TEMP/$item" && test ! -L "$RUNNER_TEMP/$item" || exit 1
+          done
+          printf '%s %s %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/hosted-context.txt"
+      - name: Install the pinned Lean release
+        run: |
+          archive="$RUNNER_TEMP/lean-4.36.0-linux.tar.zst"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb "$archive" | sha256sum --check
+          tar --extract --zstd --file "$archive" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Fetch only the pinned library dependencies
+        run: |
+          cd "$RUNNER_TEMP/source/$TAG_051/$PROBLEM_051/formal"
+          cp lake-manifest.json "$RUNNER_TEMP/dependencies.json"
+          python3 -I -B -X utf8 replay.py --cache-modules > "$RUNNER_TEMP/cache-modules.txt"
+          printf '%s  %s\n' ca134eafd6a576ea51ca2f062c1765ce5ffa827babe2793b3fa958996b774440 "$RUNNER_TEMP/cache-modules.txt" | sha256sum --check
+          read -ra libs < "$RUNNER_TEMP/cache-modules.txt"
+          test "${#libs[@]}" -eq 4
+          python3 -I -B - <<'PY'
+          import json
+          from pathlib import Path
+          packages = json.loads(Path("lake-manifest.json").read_bytes())["packages"]
+          if len(packages) != 9 or len({p["name"] for p in packages}) != 9:
+              raise ValueError("Expected nine distinct packages")
+          PY
+          lake exe cache get "${libs[@]}"
+          cmp lake-manifest.json "$RUNNER_TEMP/dependencies.json"
+      - name: Test all imports in an empty project and repeat the physical checks
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          cd "$RUNNER_TEMP/source/$TAG_051/$PROBLEM_051/formal"
+          lake env python3 -I -B -X utf8 replay.py --preflight | tee "$RUNNER_TEMP/preflight.log"
+          lake env python3 -I -B -X utf8 replay.py --probe "$RUNNER_TEMP/imports" | tee "$RUNNER_TEMP/probe.log"
+          python3 -I -B -X utf8 ../verification/hosted_replay.py --early "$RUNNER_TEMP"
+          cmp lake-manifest.json "$RUNNER_TEMP/dependencies.json"
+      - name: Rebuild all proof modules and check the statements and axioms
+        run: |
+          cd "$RUNNER_TEMP/source/$TAG_051/$PROBLEM_051/formal"
+          set -euo pipefail
+          ulimit -c 0
+          if ! /usr/bin/time -f 'wall_seconds=%e\nuser_cpu_seconds=%U\nsystem_cpu_seconds=%S\npeak_rss_kib=%M' \
+            -o "$RUNNER_TEMP/lean-resources.txt" lake env python3 -I -B -X utf8 -u replay.py --output "$RUNNER_TEMP/proof" \
+            2> "$RUNNER_TEMP/lean-errors.log" | tee "$RUNNER_TEMP/lean-replay.log"; then
+            cat "$RUNNER_TEMP/lean-errors.log" >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/lean-resources.txt"
+          cmp lake-manifest.json "$RUNNER_TEMP/dependencies.json"
+      - name: Referee proof audit passed
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push || test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/release/selecting-rotations) ;;
+            *) echo "Choose main or release/selecting-rotations." >&2; exit 1 ;;
+          esac
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -I -B -X utf8 "$PROBLEM_051/verification/audit_exact_archive.py" \
+            --repo "$GITHUB_WORKSPACE" --revision "$GITHUB_SHA" --tag "$TAG_051" \
+            --assets "$RUNNER_TEMP/problem-051-assets" --scratch "$RUNNER_TEMP" --evidence "$RUNNER_TEMP" \
+            > "$RUNNER_TEMP/candidate-audit.json"
+          cat "$RUNNER_TEMP/candidate-audit.json"
+          cd "$RUNNER_TEMP"
+          mkdir audit-upload
+          cp --parents hosted-context.txt candidate-{source,audit}.json referee-audit.txt \
+            cache-modules.txt preflight.log probe.log imports/{imports,examples}.log \
+            lean-resources.txt lean-replay.log lean-errors.log proof/{receipt,objects,compiler}.json \
+            proof/{build,tests}.jsonl proof/{examples,statement,referee}.log proof/compilation/*.log \
+            proof/checks/{ClientExact,Model,CompareTypes,WrongExact,WrongBudget,Inventory}.log audit-upload/
+      - name: Upload the referee audit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: referee-audit-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/audit-upload/
+          if-no-files-found: error
+      - name: Preserve diagnostic measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: problem-051-runner-measurements-a${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/cache-modules.txt
+            ${{ runner.temp }}/preflight.log
+            ${{ runner.temp }}/probe.log
+            ${{ runner.temp }}/imports/*.log
+            ${{ runner.temp }}/lean-resources.txt
+            ${{ runner.temp }}/lean-replay.log
+            ${{ runner.temp }}/lean-errors.log
+            ${{ runner.temp }}/proof/*.jsonl
+            ${{ runner.temp }}/proof/**/*.log
+          if-no-files-found: warn
+          retention-days: 3
