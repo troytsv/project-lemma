@@ -1,0 +1,245 @@
+{
+  "imports": ["SharpClient"],
+  "claims": [
+    {
+      "id": "recover",
+      "theorem": "ReadShort.actual_row",
+      "type": "∀ C : Finset (Finset (Fin 20)), C.card = 39 →\n  (∀ B ∈ C, B.card = 6) →\n  (∀ B ∈ C, ∀ D ∈ C, B ≠ D → (B ∩ D).card ≤ 2) →\n  let A := (Finset.univ : Finset (Fin 20)).filter\n    (fun x => (C.filter (fun B => x ∈ B)).card = 11)\n  A.card = 6 ∧ A ∉ C ∧ (insert A C).card = 40 ∧\n    (∀ B ∈ insert A C, B.card = 6) ∧\n    (∀ B ∈ insert A C, ∀ D ∈ insert A C, B ≠ D → (B ∩ D).card ≤ 2)"
+    },
+    {
+      "id": "one-row",
+      "theorem": "ReadShort.unique_row",
+      "type": "∀ C : Finset (Finset (Fin 20)), C.card = 39 →\n  (∀ B ∈ C, B.card = 6) →\n  (∀ B ∈ C, ∀ D ∈ C, B ≠ D → (B ∩ D).card ≤ 2) →\n  ∃! A : Finset (Fin 20), A ∉ C ∧ (∀ B ∈ insert A C, B.card = 6) ∧\n    (∀ B ∈ insert A C, ∀ D ∈ insert A C, B ≠ D → (B ∩ D).card ≤ 2)"
+    },
+    {
+      "id": "one-family",
+      "theorem": "ReadShort.result",
+      "type": "∀ C : Finset (Finset (Fin 20)), C.card = 39 →\n  (∀ B ∈ C, B.card = 6) →\n  (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2) →\n  ∃! D : Finset (Finset (Fin 20)), C ⊆ D ∧ D.card = 40 ∧\n    (∀ B ∈ D, B.card = 6) ∧ (∀ B ∈ D, ∀ A ∈ D, B ≠ A → (B ∩ A).card ≤ 2)"
+    },
+    {
+      "id": "maximal",
+      "theorem": "ReadSharp.result",
+      "type": "∃ C : Finset (Finset (Fin 20)), C.card = 38 ∧\n  (∀ B ∈ C, B.card = 6) ∧ (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2) ∧\n  ∀ D : Finset (Fin 20), D ∉ C →\n    ¬ ((∀ B ∈ insert D C, B.card = 6) ∧\n       (∀ B ∈ insert D C, ∀ A ∈ insert D C, B ≠ A → (B ∩ A).card ≤ 2))"
+    },
+    {
+      "id": "no-maximal",
+      "theorem": "ReadSharp.next_size",
+      "type": "¬ (∃ C : Finset (Finset (Fin 20)), C.card = 39 ∧\n  (∀ B ∈ C, B.card = 6) ∧ (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2) ∧\n  ∀ D : Finset (Fin 20), D ∉ C →\n    ¬ ((∀ B ∈ insert D C, B.card = 6) ∧\n       (∀ B ∈ insert D C, ∀ A ∈ insert D C, B ≠ A → (B ∩ A).card ≤ 2)))"
+    },
+    {
+      "id": "bound",
+      "theorem": "ReadTwenty.bound",
+      "type": "∀ C : Finset (Finset (Fin 20)), (∀ B ∈ C, B.card = 6) →\n  (∀ B ∈ C, ∀ D ∈ C, B ≠ D → (B ∩ D).card ≤ 2) → C.card ≤ 40"
+    },
+    {
+      "id": "even",
+      "theorem": "ReadTwenty.meetings",
+      "type": "∀ C : Finset (Finset (Fin 20)), C.card = 40 → (∀ B ∈ C, B.card = 6) →\n  (∀ B ∈ C, ∀ D ∈ C, B ≠ D → (B ∩ D).card ≤ 2) →\n  ∀ B ∈ C, ∀ D ∈ C, B ≠ D → (B ∩ D).card % 2 = 0"
+    },
+    {
+      "id": "inequivalent",
+      "theorem": "ReadTwenty.counterexample",
+      "type": "∃ C D : Finset (Finset (Fin 20)),\n  (C.card = 40 ∧ (∀ B ∈ C, B.card = 6) ∧\n    (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2)) ∧\n  (D.card = 40 ∧ (∀ B ∈ D, B.card = 6) ∧\n    (∀ B ∈ D, ∀ A ∈ D, B ≠ A → (B ∩ A).card ≤ 2)) ∧\n  ¬ ∃ e : Equiv.Perm (Fin 20), ∀ B : Finset (Fin 20), B ∈ C ↔ B.image e ∈ D"
+    },
+    {
+      "id": "plain",
+      "theorem": "ReadTwenty.plain",
+      "type": "Twenty.plainCode.card = 40 ∧\n  (∀ B ∈ Twenty.plainCode, B.card = 6) ∧\n  (∀ B ∈ Twenty.plainCode, ∀ D ∈ Twenty.plainCode, B ≠ D → (B ∩ D).card ≤ 2)"
+    },
+    {
+      "id": "mixed",
+      "theorem": "ReadTwenty.mixed",
+      "type": "Twenty.mixedCode.card = 40 ∧\n  (∀ B ∈ Twenty.mixedCode, B.card = 6) ∧\n  (∀ B ∈ Twenty.mixedCode, ∀ D ∈ Twenty.mixedCode, B ≠ D → (B ∩ D).card ≤ 2)"
+    },
+    {
+      "id": "witnesses",
+      "theorem": "ReadTwenty.parity",
+      "type": "(∃ T : Finset (Fin 20), T.card % 2 = 1 ∧\n  ∀ B ∈ Twenty.plainCode, (B ∩ T).card % 2 = 0) ∧\n(∃ F : Finset (Finset (Fin 20)), F ⊆ Twenty.mixedCode ∧\n  ∀ i : Fin 20, (F.filter (fun B => i ∈ B)).card % 2 = 1)"
+    },
+    {
+      "id": "no-renaming",
+      "theorem": "ReadTwenty.no_renaming",
+      "type": "¬ ∃ e : Equiv.Perm (Fin 20), ∀ B : Finset (Fin 20),\n  B ∈ Twenty.mixedCode ↔ B.image e ∈ Twenty.plainCode"
+    },
+    {
+      "id": "verdict",
+      "theorem": "ReadTwenty.result",
+      "type": "(∃ e : Equiv.Perm (Fin 20), ∀ B : Finset (Fin 20),\n  B ∈ Twenty.mixedCode ↔ B.image e ∈ Twenty.plainCode) ↔ false = true"
+    },
+    {
+      "id": "common-limit",
+      "theorem": "ReadAgreement.limit",
+      "type": "∀ C D : Finset (Finset (Fin 20)), C.card = 40 → D.card = 40 →\n  (∀ B ∈ C, B.card = 6) → (∀ B ∈ D, B.card = 6) →\n  (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2) →\n  (∀ B ∈ D, ∀ A ∈ D, B ≠ A → (B ∩ A).card ≤ 2) →\n  C ≠ D → (C ∩ D).card ≤ 36"
+    },
+    {
+      "id": "common-pair",
+      "theorem": "ReadAgreement.example_pair",
+      "type": "(Twenty.mixedCode ∩ Twenty.plainCode).card = 36"
+    },
+    {
+      "id": "joint",
+      "theorem": "ReadSharp.both",
+      "type": "ReadSharp.Verdict 38 ∧ ¬ ReadSharp.Verdict 39 ∧\n  ReadShort.Verdict 39 ∧ ReadTwenty.Verdict false"
+    },
+    {
+      "id": "link",
+      "theorem": "Twenty.link",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → ∀ x : Fin 20,\n  (Twenty.through C x).card ≤ 12 ∧\n  ((Twenty.through C x).card = 12 → ∀ B ∈ Twenty.through C x,\n    ∀ D ∈ (Twenty.through C x).erase B, (B ∩ D).card = 2)"
+    },
+    {
+      "id": "pair-bound",
+      "theorem": "Twenty.pair_bound",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → ∀ x : Fin 20,\n  ∀ y ∈ Twenty.other x, (Twenty.through (Twenty.through C x) y).card ≤ 4"
+    },
+    {
+      "id": "short-link",
+      "theorem": "Twenty.short_link",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → ∀ {z : Fin 20},\n  (∀ B ∈ C, z ∉ B) → ∀ x : Fin 20, z ≠ x → (Twenty.through C x).card ≤ 9"
+    },
+    {
+      "id": "deletion",
+      "theorem": "Twenty.deletion_bound",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → ∀ z : Fin 20,\n  (C.filter (fun B => z ∉ B)).card ≤ 28"
+    },
+    {
+      "id": "range",
+      "theorem": "Twenty.degree_range",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 → ∀ x : Fin 20,\n  11 ≤ (Twenty.through C x).card ∧ (Twenty.through C x).card ≤ 12"
+    },
+    {
+      "id": "low-card",
+      "theorem": "Twenty.deficient_card",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 → (Twenty.deficient C).card = 6"
+    },
+    {
+      "id": "full-card",
+      "theorem": "Twenty.full_filter_card",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 →\n  ((Finset.univ : Twenty.Row).filter (fun x => (Twenty.through C x).card = 12)).card = 14"
+    },
+    {
+      "id": "star",
+      "theorem": "Twenty.star_full",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → ∀ x ∈ Twenty.fullPts C, Twenty.Star C x"
+    },
+    {
+      "id": "low-high",
+      "theorem": "Twenty.low_highs",
+      "type": "∀ {C : Twenty.Family}, Twenty.Near C →\n  ∀ x ∈ Twenty.lows C, (Twenty.highs C x ∩ Twenty.fullPts C).card ≤ 2"
+    },
+    {
+      "id": "common",
+      "theorem": "Twenty.common_group",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → ∀ {x y : Fin 20},\n  Twenty.Star C x → Twenty.Star C y → y ∈ Twenty.highs C x →\n  Twenty.groupAt C y = Twenty.groupAt C x"
+    },
+    {
+      "id": "avoid",
+      "theorem": "Twenty.avoid_quartet",
+      "type": "∀ {C : Twenty.Family}, Twenty.Near C → (∀ x ∈ Twenty.fullPts C, Twenty.Star C x) →\n  ∀ {S : Twenty.Row}, Twenty.Quartet C S → ∀ {B : Twenty.Row}, B ∈ C →\n  Disjoint S B → (Twenty.lows C ∩ B).card = 2"
+    },
+    {
+      "id": "fit",
+      "theorem": "Twenty.missing_fits",
+      "type": "∀ {C : Twenty.Family}, Twenty.Near C → ∀ B ∈ C, (Twenty.lows C ∩ B).card ≤ 2"
+    },
+    {
+      "id": "only-addition",
+      "theorem": "Twenty.only_addition",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 →\n  ∀ {A : Twenty.Row}, A ∉ C → Twenty.Packing (insert A C) → A = Twenty.deficient C"
+    },
+    {
+      "id": "iff",
+      "theorem": "Twenty.unique_extension_iff",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 →\n  ((∃! D : Twenty.Family, C ⊆ D ∧ Twenty.Opt D) ↔\n    ∀ B ∈ C, (Twenty.deficient C ∩ B).card ≤ 2)"
+    },
+    {
+      "id": "near",
+      "theorem": "Twenty.near_of_packing",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 → Twenty.Near C"
+    },
+    {
+      "id": "insert",
+      "theorem": "Twenty.fortieth",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 →\n  (Twenty.lows C).card = 6 ∧ Twenty.lows C ∉ C ∧ Twenty.Opt (insert (Twenty.lows C) C)"
+    },
+    {
+      "id": "unique-extend",
+      "theorem": "Twenty.just_one",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 →\n  ∃! A : Twenty.Row, A ∉ C ∧ Twenty.Packing (insert A C)"
+    },
+    {
+      "id": "unique-complete",
+      "theorem": "Twenty.unique_forty",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card = 39 →\n  ∃! D : Twenty.Family, C ⊆ D ∧ Twenty.Opt D"
+    },
+    {
+      "id": "optimum",
+      "theorem": "Twenty.upper",
+      "type": "∀ {C : Twenty.Family}, Twenty.Packing C → C.card ≤ 40"
+    },
+    {
+      "id": "even-meet",
+      "theorem": "Twenty.even_meet",
+      "type": "∀ {C : Twenty.Family}, Twenty.Opt C → ∀ B ∈ C, ∀ D ∈ C, B ≠ D → (B ∩ D).card % 2 = 0"
+    },
+    {
+      "id": "full-degree",
+      "theorem": "Twenty.opt_degree",
+      "type": "∀ {C : Twenty.Family}, Twenty.Opt C → ∀ x : Fin 20, (Twenty.through C x).card = 12"
+    },
+    {
+      "id": "common-lower",
+      "theorem": "Twenty.common_lower",
+      "type": "36 ≤ (Twenty.mixedCode ∩ Twenty.plainCode).card"
+    },
+    {
+      "id": "common-bound",
+      "theorem": "Twenty.common_bound",
+      "type": "∀ {C D : Twenty.Family}, Twenty.Opt C → Twenty.Opt D → C ≠ D → (C ∩ D).card ≤ 36"
+    },
+    {
+      "id": "agreement",
+      "theorem": "Twenty.agreement",
+      "type": "(Twenty.mixedCode ∩ Twenty.plainCode).card = 36"
+    },
+    {
+      "id": "separate",
+      "theorem": "Twenty.separate",
+      "type": "∀ {C D : Twenty.Family}, Twenty.AllSum C → Twenty.HasOddTest D → ¬ Twenty.Relabel C D"
+    },
+    {
+      "id": "plain-opt",
+      "theorem": "Twenty.plain_opt",
+      "type": "Twenty.plainCode.card = 40 ∧ Twenty.Packing Twenty.plainCode"
+    },
+    {
+      "id": "mixed-opt",
+      "theorem": "Twenty.mixed_opt",
+      "type": "Twenty.mixedCode.card = 40 ∧ Twenty.Packing Twenty.mixedCode"
+    },
+    {
+      "id": "test",
+      "theorem": "Twenty.plain_test",
+      "type": "∃ T : Twenty.Row, T.card % 2 = 1 ∧ ∀ B ∈ Twenty.plainCode, (B ∩ T).card % 2 = 0"
+    },
+    {
+      "id": "mixed-sum",
+      "theorem": "Twenty.mixed_sum",
+      "type": "∃ F : Twenty.Family, F ⊆ Twenty.mixedCode ∧ ∀ i : Fin 20,\n  (F.filter (fun B => i ∈ B)).card % 2 = 1"
+    },
+    {
+      "id": "blocked-size",
+      "theorem": "Twenty.blocked_size",
+      "type": "Twenty.blocked.card = 38"
+    },
+    {
+      "id": "blocked-packing",
+      "theorem": "Twenty.blocked_packing",
+      "type": "(∀ B ∈ Twenty.blocked, B.card = 6) ∧\n  (∀ B ∈ Twenty.blocked, ∀ D ∈ Twenty.blocked, B ≠ D → (B ∩ D).card ≤ 2)"
+    },
+    {
+      "id": "blocked-last",
+      "theorem": "Twenty.blocked_last",
+      "type": "∀ D : Finset (Fin 20), D ∉ Twenty.blocked →\n  ¬ ((∀ B ∈ insert D Twenty.blocked, B.card = 6) ∧\n     (∀ B ∈ insert D Twenty.blocked, ∀ A ∈ insert D Twenty.blocked, B ≠ A → (B ∩ A).card ≤ 2))"
+    }
+  ]
+}

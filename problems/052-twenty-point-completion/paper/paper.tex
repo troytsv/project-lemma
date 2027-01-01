@@ -1,0 +1,411 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{052}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Completing 39 six-sets on twenty points},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Unique completion and maximum agreement in triple packings},
+  pdfkeywords={triple packings, constant-weight codes, completion}}
+\title{Completing 39 six-sets on twenty points}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 January 2027}
+\newcommand{\C}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\bits}[1]{\texttt{#1}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Take 39 six-element subsets of a twenty-point set, with no triple
+in two of them. The six points used eleven times form the unique
+set that can be added. We prove this by counting pairs of blocks
+through a point and then deleting a group of four points.
+At size 38 a packing can already be maximal. Two distinct packings
+of maximum size 40 on the same points share at most 36 blocks.
+A switch on three groups attains 36 even for two packings
+inequivalent under permutations of the points.
+\end{abstract}
+\PLsubjects{triple packings, constant-weight codes, completion}{05B40, 94B25}
+
+\section{Two completion thresholds}\label{sec:results}
+
+A \emph{packing} on a fixed set of twenty points is a family of six-sets,
+called blocks, any two of which meet in at most two points.
+A completion keeps all the old blocks and reaches the maximum size, 40.
+The degree of a point is its number of occurrences.
+
+\begin{theorem}\label{thm:complete}
+Every packing of size 39 has six points of degree eleven and fourteen
+of degree twelve. The six points of degree eleven form its unique
+additional block. There is a packing of size 38 admitting no addition.
+\end{theorem}
+
+\begin{theorem}\label{thm:agree}
+Two distinct packings of size 40 on the same points share at most
+36 blocks. Equality occurs for two families that no permutation
+of the points takes to one another.
+\end{theorem}
+
+Thus 39 blocks guarantee a completion, while 37 already guarantee
+uniqueness if a completion exists. At 36 even its isomorphism type
+can be ambiguous.
+
+\paragraph{Related work.}
+The incidence vectors give binary constant-weight codes, since
+two blocks meeting in \(j\) points have distance \(12-2j\).
+Best et al.~\cite[Table II\,C, journal p.~83]{best} list the maxima
+28 and 40 on nineteen and twenty points. The difficulty at 39
+is to show that the forced block fits. Our proof uses only the
+given packing.
+
+For the entry of size 40, Brouwer~\cite[pp.~13--14]{witt} gives the
+intersection sizes zero and two and asserts uniqueness up to
+relabelling. The two packings in Section~\ref{sec:examples} disprove
+that assertion. Their exchange is the weight-six part of a coset
+switch of Brouwer and Polak~\cite[\S5.1]{polak} on codes of size 256.
+We distinguish the packings directly by a parity test.
+
+\paragraph{The obstacle at 39.}
+The six missing incidences tell us where to look. If three of the
+six points already occur together in a block, the proposed addition
+repeats a triple. To rule this out, we use the other fourteen points.
+Each has three partners with which it occurs four times. A group
+of four formed this way either contains at least two of the six
+points or puts a restriction on every block avoiding it. Counting
+these groups with their defining points will exclude the repeated
+triple.
+
+\newpage
+\section{Why the six points fit}\label{sec:count}
+
+\noindent\textbf{Counting through a point.}\enspace
+Fix \(x\) of degree \(b\) and let \(d_y\) count the blocks containing
+both \(x\) and \(y\), for \(y\ne x\). The four remaining places in
+each block on a fixed pair must use different points from block to
+block. Hence \(d_y\le4\) and \(5b=\sum_{y\ne x}d_y\le76\).
+An ordered pair of distinct blocks on \(x\) shares at most one
+further point. Since \((d_y-3)(d_y-4)\ge0\),
+\begin{equation}\label{eq:star}
+ b(b-1)\ \ge\ \sum_{y\ne x}d_y(d_y-1)\ \ge\ 30b-228 .
+\end{equation}
+Thus \((b-12)(b-19)\ge0\), and \(b\le15\) forces \(b\le12\).
+This gives at most \(20\cdot12/6=40\) blocks.
+
+Delete a point and its blocks. The new degree \(b'\) of any
+remaining point is still at most twelve. Apply the same count to
+the eighteen remaining pair multiplicities. Summing
+\(13d\le3d(d-1)+21\) for \(d\in\{0,1,2,3,4\}\) gives
+\[
+ 65b'\le3b'(b'-1)+378.
+\]
+This excludes \(10,11,12\), so \(b'\le9\). At most \(19\cdot9/6<29\)
+blocks survive. Starting with 39, the deleted point therefore has degree at
+least eleven. The total deficit from twelve is \(20\cdot12-39\cdot6=6\).
+Write \(L\) for the six points of degree eleven and \(F\) for the
+fourteen \emph{full} points of degree twelve. Only \(L\) could be added.
+
+\paragraph{Partners.}
+Call two points \emph{partners} if they occur together four times.
+For \(x\in F\), both ends of~\eqref{eq:star} equal 132.
+Each \(d_y\) is three or four, and exactly three are four since
+\(\sum d_y=60\). Every two blocks on \(x\) meet in a second point.
+For a fixed block \(A\) on \(x\), each of the other eleven blocks
+on \(x\) contributes once to the first sum below. Thus
+\[
+ \sum_{y\in A\setminus\{x\}}(d_y-1)=11,\qquad
+ \sum_{y\in A\setminus\{x\}}d_y=16.
+\]
+Exactly one of the five terms in the second sum is four.
+Thus \(A\) contains exactly one partner of \(x\).
+
+For \(x\in F\) write \(G_x\) for \(x\) and its three partners.
+If \(x,y\in F\) are partners, their four common blocks use sixteen
+other points, all distinct. None belongs to \(G_x\) or \(G_y\) by
+the one-partner rule. Both groups of four are therefore the
+complement of those same sixteen points, so \(G_x=G_y\).
+
+\paragraph{Groups meeting \(L\).}
+At \(x\in L\) let \(k\) count its full partners. Start with
+\(d(d-1)\ge 2d-2\). Applying the partner count at each
+of the fourteen full neighbours gives \(d=3\) or \(4\) for that
+pair, a surplus of two or six respectively.
+The upper bound in~\eqref{eq:star} gives
+\[
+ 110\ \ge\ 2\cdot55-2\cdot19+2\cdot14+4k,\qquad\text{so}\quad k\le2.
+\]
+If \(G_y\) for a full point \(y\) contains \(x\), all its full
+points have the same group as \(y\) and hence are partners of \(x\).
+Consequently any group meeting \(L\) contains at least two points of \(L\).
+
+\newpage
+\noindent\textbf{Groups disjoint from \(L\).}\enspace
+Suppose \(S=G_x\subseteq F\). Then \(G_y=S\) for all \(y\in S\),
+so every block touching \(S\) meets it twice. Delete these
+\(4\cdot12/2=24\) blocks, leaving fifteen. Each outside point
+occurs three times with each member of \(S\), losing \(4\cdot3/2=6\)
+occurrences. This leaves degree five on \(L\) and six on \(F\setminus S\).
+
+If a surviving block contains \(j\) points of \(L\), the sum of
+its intersection sizes with the other fourteen survivors is
+\(4j+5(6-j)=30-j\). This is at most 28, whence \(j\ge2\).
+Over the fifteen blocks the sum of the \(j\)'s is \(6\cdot5=30\).
+Thus every block avoiding \(S\) contains exactly two points of \(L\).
+
+\paragraph{Finishing the completion.}
+Suppose a block \(A\) contains at least three points of \(L\).
+For each \(x\in F\) we have
+\[
+  2\ \le\ |G_x\cap L|+|G_x\cap(A\cap F)|.
+\]
+A group meeting \(L\) supplies the first two points. A group of
+full points cannot avoid \(A\) by the surviving-block count, so
+supplies two points of \(A\). Sum over the fourteen choices of \(x\).
+Each point of \(L\) occurs at most twice and each of the at most
+three full points of \(A\) at most four times, counting itself.
+This gives \(28\le6\cdot2+3\cdot4=24\), a contradiction.
+Thus \(L\) meets every block at most twice. It is new and can be added.
+
+\section{How much can two optima share?}\label{sec:bound}
+
+At size 40 every point is full. In particular, distinct blocks
+meet in zero or two points by equality in~\eqref{eq:star}.
+Suppose that two different optima \(\C,\D\) have at least 37 common
+blocks. Pick \(R\in\C\setminus\D\). At most two other blocks were lost.
+Each covers at most two points of \(R\), so some \(x\in R\) lies on none of them.
+
+At the chosen point \(x\) both packings have degree twelve. Since \(\C\) lost only \(R\)
+there, it gained exactly one block \(R'\) there in passing to \(\D\).
+For each \(a\in R\setminus R'\), the pair \(xa\) lost one occurrence.
+Its new count is at least three, so it had count four. There is
+just one partner of \(x\) in \(R\). Thus \(R'\) replaces a single point
+\(a\) of \(R\) by a point \(b\).
+
+Of the twelve blocks of \(\C\) through \(a\), at most three were lost
+and at most four contain \(b\). Thus at least five common blocks
+contain \(a\) and avoid \(b\). Each meets \(R\) in one more point than
+it meets \(R'\), yet both intersections must be even. This proves the
+upper bound in Theorem~\ref{thm:agree}.
+
+\section{Four blocks at a time}\label{sec:examples}
+
+Partition \(1,\ldots,20\) into five successive groups of four,
+numbered 1 to 5. A block uses three groups, its \emph{support}, and
+takes a pair from each. To choose the pair in group \(i\), list
+the other four group numbers as \(a<b<c<d\). The two other groups
+of the support determine a row of Table~\ref{tab:rule}. A bit
+selects a column. The entries number points locally from 1 to 4.
+
+\begin{center}
+\begin{minipage}{.92\linewidth}
+\makeatletter\def\@captype{table}\makeatother
+\caption{Pairs in group \(i\). Add \(4(i-1)\) to both point numbers.}
+\label{tab:rule}
+\centering\smallskip
+\begin{tabular}{ccc}
+\hline
+Other two groups & Bit 0 & Bit 1\\
+\hline
+\(ab\) or \(cd\) & \(1,2\) & \(3,4\)\\
+\(ac\) or \(bd\) & \(1,3\) & \(2,4\)\\
+\(ad\) or \(bc\) & \(1,4\) & \(2,3\)\\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+Read the bits in increasing order of the support. For example,
+on \(123\) all three groups use the first row, so \(\bits{100}\)
+gives \(\{3,4,5,6,9,10\}\). On \(124\) the same bits select
+\(\{2,4\},\{5,7\},\{13,14\}\).
+
+\newpage
+\noindent The \emph{plain} family uses the four odd-parity strings
+\(\bits{001},\bits{010},\bits{100},\bits{111}\) on each of the ten
+supports. The \emph{mixed} family changes only \(123\), using the
+four even-parity strings there. Each family has 40 blocks and they
+share exactly 36. On one support distinct strings of the chosen
+parity agree in just one bit. Two supports sharing two groups use
+different rows of Table~\ref{tab:rule} in both. Pairs from different
+rows meet once, so the blocks share two points. Supports sharing
+one group can share at most its two selected points.
+Thus both families are packings.
+
+\subsection*{The obstruction at 38}
+
+Keep the 36 common blocks. Figure~\ref{fig:cube} shows the choices
+on the remaining support \(123\). Adjacent vertices give blocks
+meeting in four points. In particular, changing \bits{001} to
+\bits{000} alone repeats \(1,2,9,10\) with \bits{010}.
+
+\begin{figure}[ht]
+\refstepcounter{figure}\label{fig:cube}% link to the drawing above the caption
+\centering
+\begin{minipage}[c]{.41\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(166,116)
+\linethickness{.55pt}
+\put(32,12){\line(1,0){70}}\put(29,15){\line(0,1){55}}
+\put(32,73){\line(1,0){70}}\put(105,15){\line(0,1){55}}
+\put(63,43){\line(1,0){70}}\put(60,46){\line(0,1){55}}
+\put(63,104){\line(1,0){70}}\put(136,46){\line(0,1){55}}
+\qbezier[95](32,15)(44.5,27.5)(57,40)
+\qbezier[95](32,76)(44.5,88.5)(57,101)
+\qbezier[95](108,15)(120.5,27.5)(133,40)
+\qbezier[95](108,76)(120.5,88.5)(133,101)
+\linethickness{.9pt}
+\put(26,9){\framebox(6,6){}}
+\put(57,40){\rule{6pt}{6pt}}
+\put(26,70){\rule{6pt}{6pt}}
+\put(57,101){\framebox(6,6){}}
+\put(102,9){\rule{6pt}{6pt}}
+\put(133,40){\framebox(6,6){}}
+\put(102,70){\framebox(6,6){}}
+\put(133,101){\rule{6pt}{6pt}}
+\small\ttfamily
+\put(22,12){\makebox(0,0)[r]{000}}\put(112,12){\makebox(0,0)[l]{100}}
+\put(22,73){\makebox(0,0)[r]{010}}\put(98,65){\makebox(0,0)[r]{110}}
+\put(67,51){\makebox(0,0)[l]{001}}\put(143,43){\makebox(0,0)[l]{101}}
+\put(53,104){\makebox(0,0)[r]{011}}\put(143,104){\makebox(0,0)[l]{111}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}
+\textbf{Extendible.} Keep \bits{001} and \bits{111}.
+Add \bits{010}. The six points of degree eleven are
+\(3,4,5,6,9,10\), so the completion rule restores \bits{100}.
+
+\medskip
+\textbf{Maximal.} Keep \bits{000} and \bits{111}.
+Their blocks partition the first twelve points.
+The last eight points are already full.
+\end{minipage}
+\par\makeatletter
+\@makecaption{\fnum@figure}{The switch on \(123\). Filled vertices give the plain choice,
+open vertices the mixed choice. Each edge forbids a pair of blocks.}
+\makeatother
+\end{figure}
+
+For the maximal example the blocks \bits{000} and \bits{111} are
+disjoint, and each is compatible with the common 36. Any new block must avoid the eight
+full points by the degree bound. It can take at most two points from
+each part of the partition, only four in all. This rules out
+\emph{every} possible addition, including blocks outside the cube,
+and proves the sharpness in Theorem~\ref{thm:complete}.
+
+\subsection*{Why renaming points cannot undo the switch}
+
+Let \(T=\{1,5,9,13,17\}\) consist of the first point of each group.
+It meets every plain block evenly. Indeed each zero bit picks up
+the first point of its group, and each odd string has zero or two
+zero bits. In the mixed family
+take \bits{000} on \(123\) and \bits{100} on
+\(124,125,134,135,145\).
+
+These six blocks contain each point an odd number of times.
+In group 1 each table row occurs twice. Starting with six zero
+bits there gives even counts, and each of the five changes reverses
+the parity at all four points. In every other group the three bit-zero pairs occur once each,
+with counts \(3,1,1,1\).
+
+Any image of \(T\) under a relabelling has odd size, so the sum of
+its six intersection sizes must be odd. It cannot meet every mixed
+block evenly. This finishes Theorem~\ref{thm:agree}.
+
+\newpage
+\section{The role of switching}\label{sec:scope}
+
+First, the switch preserves all pair counts. Within each of the three
+groups each selected pair occurs twice on either side. For points
+in two different groups the two bits are fixed and parity determines
+the third. This gives a trade of strength two and volume four, the minimum
+nonzero volume~\cite[Lemma~4]{trade}. That minimum would bound the
+agreement of two optima with identical pair counts. Theorem~\ref{thm:agree}
+also covers unequal pair counts. Even interchanging points 1 and 5
+in the plain family changes the count on \(\{1,2\}\) from four to three.
+
+Second, the coset switches of Brouwer and Polak~\cite[\S5.1]{polak}
+give the same four-for-four exchange in a weight-six layer.
+Fix four coordinates of the extended binary Golay code. The five
+octads through them partition the other twenty points into five
+groups of four~\cite[pp.~13--14]{witt}. Translate the shortened
+code by the tail of a Golay word with prefix \bits{1100}.
+Its weight-six words now come from octads with that prefix. Each
+meets three groups in pairs, since an octad with that prefix meets
+each of the five distinguished octads in two or four points.
+
+The switch space consists of unions of an even number of groups.
+For a weight-six word, toggling an empty group increases the weight,
+whereas toggling an occupied group preserves it. Thus its coset
+contains four words of weight six, from the even choices on the
+three occupied groups. Complementing the coset gives the four
+odd choices instead. The classification in~\cite[\S5.1]{polak} concerns
+256-word codes with all distances divisible by four.
+
+\paragraph{Concluding remarks.}
+Completion at 39 needs no choice of a model for the extremal
+family. Counting the points suffices. At 38 the two examples in
+Figure~\ref{fig:cube} differ in just one block, yet only one can grow.
+
+\paragraph{Verification.}
+Lean 4 checks both theorems using only the standard axioms.
+This includes uniqueness in Theorem~\ref{thm:complete} and
+inequivalence under all point permutations in Theorem~\ref{thm:agree}.
+Point \(p\) has index \(p-1\) in Lean. The archive gives the statements
+in \mbox{\texttt{Statement.lean}} and a proof map in
+\mbox{\texttt{formal/README.md}}. Run \mbox{\texttt{verification/examples.py}}
+to reconstruct the examples from Table~\ref{tab:rule}.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/twenty-point-completion-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\noindent{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+Gemini Neon reviewed the mathematics and presentation.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

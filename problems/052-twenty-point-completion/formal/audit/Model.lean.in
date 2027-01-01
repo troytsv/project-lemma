@@ -1,0 +1,169 @@
+import SharpClient
+
+/- A separate consumer. No instances, tactics or notation from the local
+   proof are needed to specify the raw board. The masks bind this edition
+   to the printed data only. A separate construction from groups checks them. -/
+set_option autoImplicit false
+namespace InspectTwenty
+
+abbrev Point := Fin 20
+abbrev Block := Finset Point
+abbrev Board := Finset Block
+
+def legal (C : Board) : Prop :=
+  (∀ B ∈ C, B.card = 6) ∧ (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2)
+def onPoint (C : Board) (x : Point) := C.filter (fun B => x ∈ B)
+def load (C : Board) (x : Point) := (onPoint C x).card
+def joint (C : Board) (x y : Point) := ((onPoint C x).filter (fun B => y ∈ B)).card
+def strong (C : Board) (x : Point) : Block :=
+  (Finset.univ.erase x).filter (fun y => joint C x y = 4)
+def four (C : Board) (x : Point) := insert x (strong C x)
+def atLoad (C : Board) (d : ℕ) : Block := Finset.univ.filter (fun x => load C x = d)
+def boardRename (C D : Board) : Prop :=
+  ∃ e : Equiv.Perm Point, ∀ B : Block, B ∈ C ↔ B.image e ∈ D
+
+example (C : Board) : Twenty.Packing C = legal C := rfl
+example (C : Board) : Twenty.Opt C = (C.card = 40 ∧ legal C) := rfl
+example (C : Board) (x : Point) : Twenty.through C x = onPoint C x := rfl
+example (x : Point) : Twenty.other x = Finset.univ.erase x := rfl
+example (C : Board) (x : Point) : Twenty.degAt C x = load C x := rfl
+example (C : Board) (x y : Point) : Twenty.coDeg C x y = joint C x y := rfl
+example (C : Board) (x : Point) : Twenty.highs C x = strong C x := rfl
+example (C : Board) (x : Point) : Twenty.groupAt C x = four C x := rfl
+example (C : Board) : Twenty.fullPts C = atLoad C 12 := rfl
+example (C : Board) : Twenty.lows C = atLoad C 11 := rfl
+example (C : Board) : Twenty.deficient C = atLoad C 11 := rfl
+example (C D : Board) : Twenty.Relabel C D = boardRename C D := rfl
+example (C : Board) : Twenty.HasOddTest C =
+    (∃ T : Block, T.card % 2 = 1 ∧ ∀ B ∈ C, (B ∩ T).card % 2 = 0) := rfl
+example (C : Board) : Twenty.AllSum C =
+    (∃ F : Board, F ⊆ C ∧ ∀ i : Point, load F i % 2 = 1) := rfl
+
+example (C : Board) : Twenty.Near C ↔
+    legal C ∧ C.card = 39 ∧ (∀ x, load C x = 11 ∨ load C x = 12) ∧
+      (atLoad C 11).card = 6 ∧ (atLoad C 12).card = 14 :=
+  ⟨fun h => ⟨h.legal, h.rows, h.spread, h.six, h.fourteen⟩,
+   fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩⟩
+example (C : Board) (x : Point) : Twenty.Star C x ↔
+    (strong C x).card = 3 ∧ (∀ z, z ∉ four C x → joint C x z = 3) ∧
+      (∀ B ∈ onPoint C x, (strong C x ∩ B).card = 1) :=
+  ⟨fun h => ⟨h.three, h.outside, h.one⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
+example (C : Board) (S : Block) : Twenty.Quartet C S ↔
+    S.card = 4 ∧ S ⊆ atLoad C 12 ∧ (∀ x ∈ S, four C x = S) :=
+  ⟨fun h => ⟨h.size, h.full, h.same⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
+
+example (n : ℕ) : ReadShort.Verdict n =
+    (∀ C : Board, C.card = n → (∀ B ∈ C, B.card = 6) →
+      (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2) →
+      ∃! D : Board, C ⊆ D ∧ D.card = 40 ∧ legal D) := rfl
+example (n : ℕ) : ReadSharp.Verdict n =
+    (∃ C : Board, C.card = n ∧ (∀ B ∈ C, B.card = 6) ∧
+      (∀ B ∈ C, ∀ A ∈ C, B ≠ A → (B ∩ A).card ≤ 2) ∧
+      ∀ D : Block, D ∉ C → ¬ legal (insert D C)) := rfl
+example (b : Bool) : ReadTwenty.Verdict b =
+    (boardRename Twenty.mixedCode Twenty.plainCode ↔ b = true) := rfl
+
+example : ReadShort.Verdict 39 := ReadShort.result
+example : ReadSharp.Verdict 38 := ReadSharp.result
+example : ¬ ReadSharp.Verdict 39 := ReadSharp.next_size
+example : ReadTwenty.Verdict false := ReadTwenty.result
+
+def decode (m : ℕ) : Block := Finset.univ.filter (fun i : Point => m.testBit i.val = true)
+def fromMasks (ms : List ℕ) : Board := (ms.map decode).toFinset
+def sharedMasks : List ℕ := [
+  0x0305a, 0x030a5, 0x0c055, 0x0c0aa,
+  0x30096, 0x30069, 0xc0099, 0xc0066,
+  0x05506, 0x05a09, 0x0a509, 0x0aa06,
+  0x5090a, 0x50605, 0xa0905, 0xa060a,
+  0x9900c, 0x96003, 0x69003, 0x6600c,
+  0x09960, 0x09690, 0x06990, 0x06660,
+  0x905a0, 0x90a50, 0x60550, 0x60aa0,
+  0x550c0, 0x5a030, 0xa5030, 0xaa0c0,
+  0x33c00, 0x3c300, 0xc3300, 0xccc00]
+
+example : Twenty.plainCode = fromMasks ([0x0033c, 0x003c3, 0x00c33, 0x00ccc] ++ sharedMasks) := rfl
+example : Twenty.mixedCode = fromMasks ([0x00333, 0x003cc, 0x00c3c, 0x00cc3] ++ sharedMasks) := rfl
+example : Twenty.blocked = fromMasks ([0x00333, 0x00ccc] ++ sharedMasks) := rfl
+
+/- Both outcomes at 38, on the actual labelled boards. -/
+example : Twenty.blocked.card = 38 ∧ legal Twenty.blocked ∧
+    ∀ B : Block, B ∉ Twenty.blocked → ¬ legal (insert B Twenty.blocked) :=
+  ⟨Twenty.blocked_size, Twenty.blocked_packing, Twenty.blocked_last⟩
+
+def shortBoard : Board := Twenty.plainCode.erase (decode 0x0033c)
+def smallerBoard : Board := shortBoard.erase (decode 0x003c3)
+
+example : smallerBoard.card = 38 ∧ legal smallerBoard ∧
+    insert (decode 0x003c3) smallerBoard = shortBoard ∧
+    shortBoard.card = 39 ∧ legal shortBoard ∧
+    atLoad shortBoard 11 = decode 0x0033c ∧
+    insert (decode 0x0033c) shortBoard = Twenty.plainCode ∧
+    Twenty.plainCode.card = 40 ∧ legal Twenty.plainCode := by
+  have hm : decode 0x0033c ∈ Twenty.plainCode := by
+    change decode 0x0033c ∈ fromMasks ([0x0033c, 0x003c3, 0x00c33, 0x00ccc] ++ sharedMasks)
+    rw [fromMasks, List.mem_toFinset, List.mem_map]
+    exact ⟨0x0033c, by decide +kernel, rfl⟩
+  have hn : decode 0x003c3 ∈ shortBoard := by
+    unfold shortBoard
+    refine Finset.mem_erase.mpr ⟨by decide +kernel, ?_⟩
+    change decode 0x003c3 ∈ fromMasks ([0x0033c, 0x003c3, 0x00c33, 0x00ccc] ++ sharedMasks)
+    rw [fromMasks, List.mem_toFinset, List.mem_map]
+    exact ⟨0x003c3, by decide +kernel, rfl⟩
+  have n : shortBoard.card = 39 := by
+    rw [shortBoard, Finset.card_erase_of_mem hm, Twenty.plain_opt.1]
+  have keep (C : Board) (s : C ⊆ Twenty.plainCode) : Twenty.Packing C :=
+    ⟨fun B hb => ReadTwenty.plain.2.1 B (s hb),
+      fun B hb E he => ReadTwenty.plain.2.2 B (s hb) E (s he)⟩
+  have sub : shortBoard ⊆ Twenty.plainCode := by
+    unfold shortBoard
+    intro B hb
+    exact (Finset.mem_erase.mp hb).2
+  have sub' : smallerBoard ⊆ Twenty.plainCode := by
+    unfold smallerBoard
+    intro B hb
+    exact sub (Finset.mem_erase.mp hb).2
+  have ok := keep shortBoard sub
+  have restored : insert (decode 0x0033c) shortBoard = Twenty.plainCode :=
+    Finset.insert_erase hm
+  have fresh : decode 0x0033c ∉ shortBoard := by
+    unfold shortBoard
+    intro h
+    exact (Finset.mem_erase.mp h).1 rfl
+  have back : Twenty.Packing (insert (decode 0x0033c) shortBoard) := by
+    rw [restored]
+    exact Twenty.plain_opt.2
+  refine ⟨?_, keep smallerBoard sub',
+    Finset.insert_erase hn, n, ok, (Twenty.only_addition ok n fresh back).symm,
+    restored, ReadTwenty.plain⟩
+  rw [smallerBoard, Finset.card_erase_of_mem hn, n]
+
+/- A given 37 blocks determine at most one optimum. No existence hypothesis
+   on the small family is being inferred from the common-block bound. -/
+example (F C D : Board) (size : 37 ≤ F.card) (left : F ⊆ C) (right : F ⊆ D)
+    (c : C.card = 40 ∧ legal C) (d : D.card = 40 ∧ legal D) : C = D := by
+  by_contra bad
+  have sub : F ⊆ C ∩ D := by
+    intro B hb
+    exact Finset.mem_inter.mpr ⟨left hb, right hb⟩
+  have lo : 37 ≤ (C ∩ D).card := le_trans size (Finset.card_le_card sub)
+  have hi := ReadAgreement.limit C D c.1 d.1 c.2.1 d.2.1 c.2.2 d.2.2 bad
+  exact (by decide : ¬ (37 : ℕ) ≤ 36) (le_trans lo hi)
+
+/- In particular, the changed bound of 35 fails for two distinct optima. -/
+example : ∃ C D : Board, C.card = 40 ∧ legal C ∧ D.card = 40 ∧ legal D ∧ C ≠ D ∧
+    (C ∩ D).card = 36 ∧ ¬ (C ∩ D).card ≤ 35 := by
+  have eq := ReadAgreement.example_pair
+  refine ⟨Twenty.mixedCode, Twenty.plainCode, ReadTwenty.mixed.1, ReadTwenty.mixed.2,
+    ReadTwenty.plain.1, ReadTwenty.plain.2, ?_, eq, ?_⟩
+  · intro h
+    rw [h, Finset.inter_self, ReadTwenty.plain.1] at eq
+    exact (by decide : (40 : ℕ) ≠ 36) eq
+  · rw [eq]
+    decide
+
+end InspectTwenty
+
+#print axioms Twenty.link
+#print axioms Twenty.pair_bound
+#print axioms Twenty.short_link
+#print axioms Twenty.only_addition
