@@ -414,7 +414,11 @@ READ_NEXT = {
     "042": (("050", "Why 2,212 meetings of nine fall short for groups of six among 25 people"),),
     "050": (("042", "How counting absences gives lower bounds for covering designs"),),
     "047": (("049", "A one-chain test when exactly t blocks are missing"),),
-    "049": (("047", "How exchanging four blocks for one leaves no legal move on eight points"),),
+    "049": (
+        ("047", "How exchanging four blocks for one leaves no legal move on eight points"),
+        ("052", "Why every packing of 39 six-sets on twenty points extends to 40"),
+    ),
+    "052": (("049", "How to test whether a packing extends to a Steiner system"),),
     "040": (
         ("031", "Which orders already fit in fifteen blocks"),
         ("022", "An earlier interval requiring sixteen blocks"),
