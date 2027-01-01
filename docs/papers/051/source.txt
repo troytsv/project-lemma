@@ -1,0 +1,479 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{051}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Selecting rotations of a binary subspace},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Sharp selection sizes and erasure tolerance for cyclic coverings},
+  pdfkeywords={cyclically covering subspaces, binary words, erasures}}
+\title{Selecting rotations of a binary subspace}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 January 2027}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\hits}{\operatorname{hits}}
+\begin{document}
+\maketitle
+\begin{abstract}
+How few fixed shifts of a binary subspace cover every word even
+after the loss of any \(h-1\) positions? At length \(3\cdot 2^a\) and codimension
+\(1\le c\le\min(2^a,3)\), the minimum is \(3h\,2^{c-1}\)
+if this does not exceed the length (\(a\ge0,\ h\ge1\) integral).
+One subspace attains all these minima with distinct rotated images.
+We also construct subspaces where the worst hit count for any
+selection equals the number of complete residue classes it contains. At length 48 and codimension three,
+one such subspace needs only twelve positions and another needs
+all forty-eight.
+\end{abstract}
+\PLsubjects{cyclically covering subspaces, binary words, erasures}{05E18, 15A03, 94B05}
+
+\section{Which rotations can be lost?}
+
+A covering by cyclic shifts allows the shift to depend on the input
+word. Suppose we must choose the available shifts in advance. Even
+when all the shifted subspaces are different, some choices can be
+much more valuable than others.
+
+Write \(V_n=\F^{\Z/n\Z}\) and \((T^s x)_i=x_{i+s}\), with indices
+starting at zero. A shift \(s\) \emph{hits} \(x\) if \(T^sx\in U\),
+where \(U\le V_n\). Thus the covering image is \(T^{-s}U\).
+For a set \(S\subseteq\Z/n\Z\) put
+\[
+   H_U(S)=\min_{x\in V_n}\bigl|\{s\in S:T^sx\in U\}\bigr|.
+\]
+Then \(H_U(S)\ge h\) precisely when \(S\) covers every word after
+any fewer than \(h\) positions are erased. Indeed, fewer erasures
+leave a hit, and erasing all hits on a single word defeats coverage.
+Positions are counted once each. We call the orbit \emph{full} if
+all \(n\) images are distinct.
+
+\begin{theorem}\label{thm:opt}
+Let \(n=3M\), \(M=2^a\), with integers \(a,k\ge0\) and \(c,h\ge1\).
+There exist a codimension-\(c\) subspace \(U\le V_n\) and a set \(S\)
+of at most \(k\) positions with \(H_U(S)\ge h\) if and only if
+\begin{equation}\label{eq:budget}
+ c\le\min(M,3)\qquad\text{and}\qquad
+ 3h\,2^{c-1}\le\min(k,n).
+\end{equation}
+Every such selection uses at least \(h\,2^{c-1}\) positions of each
+residue modulo three. For each allowed \(c\), a single \(U\) with full
+orbit attains equality in all three counts for every feasible \(h\).
+\end{theorem}
+
+The codimension condition comes from the maximum for a covering
+by \emph{all} shifts~\cite[Theorem~1]{pl048}. The remaining
+question changes if we fix the subspace. Our second result gives an
+exact test for every subset of a constructed orbit, including at
+many lengths outside Theorem~\ref{thm:opt}.
+
+\begin{theorem}\label{thm:profile}
+Write \(n=dm\). Take all parameters integral and positive. For the pairs below there is a codimension-\(c\) subspace \(U\le V_n\) with full orbit.
+\[
+ \begin{array}{c|ccc}
+ c&1&2&3\\ \hline
+ m&3&3q\ (q\ge2)&12v\ (v\ge1)
+ \end{array}
+\]
+It satisfies, simultaneously for every set \(S\) of positions,
+\begin{equation}\label{eq:rows}
+ H_U(S)=\bigl|\{0\le i<d:\{i,i+d,\ldots,i+(m-1)d\}\subseteq S\}\bigr|.
+\end{equation}
+For \(1\le h\le d\) the minimum size ensuring \(h\) hits is \(hm\).
+No selection guarantees more than \(d\) hits.
+\end{theorem}
+
+\paragraph{Thirty-six positions out of forty-eight.}
+Take \(m=12,d=4,c=3\). Our subspace tests the coordinates \(x_{4j}\).
+It requires even parity on each of these sets of short indices \(j\).
+\begin{equation}\label{eq:masks}
+ \{1,2,4,5,7,8,10,11\},\qquad
+ \{0,4,6,10\},\qquad \{0,3,8,11\}.
+\end{equation}
+At shift \(4b+i\) these tests read row \(i\) of Figure~\ref{fig:array},
+starting at column \(b\) and wrapping around. Every row has a
+successful start, as we prove in Section~\ref{sec:three}.
+
+\begin{figure}[ht]
+\caption{Ones at the four bold positions give hits only in column~9.
+Each row has its one at 6. Only index 9 lies outside all three masks, forcing
+start \(6-9\equiv9\pmod{12}\).}
+\label{fig:array}
+\medskip
+\centering
+\begingroup\small\setlength{\tabcolsep}{4.4pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c|*{9}{r}|r|rr}
+\(i\backslash b\)&0&1&2&3&4&5&6&7&8&9&10&11\\ \hline
+0&0&4&8&12&16&20&\textbf{24}&28&32&36&40&44\\
+1&1&5&9&13&17&21&\textbf{25}&29&33&37&41&45\\
+2&2&6&10&14&18&22&\textbf{26}&30&34&38&42&46\\
+3&3&7&11&15&19&23&\textbf{27}&31&35&39&43&47
+\end{tabular}
+\endgroup
+\end{figure}
+
+Select the first three rows. Now exchange 36 for 3, or instead
+take the first 36 positions in numerical order. All three sets use
+twelve positions in each residue modulo three. They contain three,
+two and zero complete rows respectively. The displayed word attains
+all three lower bounds, hitting at \(36,37,38\), at \(37,38\), and
+nowhere in the respective selections. Even 44 positions fail if
+we omit column 9. With \(m=48,d=1\), Theorem~\ref{thm:profile}
+gives a different subspace of the same dimension for which \emph{any}
+single omission defeats coverage.
+
+\section{A word that forces one residue}\label{sec:phase}
+
+We prove the lower bound in Theorem~\ref{thm:opt}. Counting on the
+whole space would give only \(|S|\ge h2^c\). To see the extra factor
+\(3/2\), we find, for each of the three residues, an affine subspace
+on which every hit must use that residue.
+
+Let \(D=I+T^3\). Since \(M\) is a power of two,
+\(D^M=I+T^{3M}=0\). Choose the largest \(b\) for which
+\(U+\operatorname{im}D^b=V_n\). Such a \(b\) exists since \(D^0=I\),
+and \(b<M\) since \(c>0\). Write
+\[
+ B=\operatorname{im}D^b,\qquad K=\operatorname{im}D^{b+1},\qquad
+ L=U+K.
+\]
+Both \(B\) and \(K\) are shift invariant, and \(L\) is proper.
+On \(B/K\) shifting by three acts trivially, since \(Dy\in K\)
+for \(y\in B\). Thus on \(B\) the test \(T^s y\in L\) depends only
+on \(s\bmod3\).
+
+The subspaces \(B_j=B\cap T^{-j}L\), \(0\le j<3\), cover \(B\)
+because \(h\ge1\) gives coverage by shifts. They have equal codimension in \(B\),
+namely \(\codim L\), because \(B+L=V_n\). Since three subspaces of relative size at most \(1/4\) cannot cover,
+this codimension must be one.
+Even two hyperplanes cannot cover, since their sizes add to
+\(|B|\) and they share zero.
+
+Fix \(j\). Choose \(x\in B\) outside the other two hyperplanes.
+Since \(T^sK=K\le L\), adding an element of \(K\) cannot change
+whether \(T^s x\in L\). Thus \(x+K\) can be hit only in residue \(j\).
+For each such shift, \(T^s x\in U+K\), so exactly \(|U\cap K|\)
+points of \(x+K\) are hit. The hit fraction is
+\[
+ \frac{|U\cap K|}{|K|}=\frac{|U|}{|U+K|}=2^{1-c}.
+\]
+Each point needs \(h\) hits from \(S\). Averaging over this coset
+gives \(|\{s\in S:s\equiv j\bmod3\}|\ge h\,2^{c-1}\).
+Adding the three inequalities proves the required bound.
+
+\section{One indispensable start per row}\label{sec:rows}
+
+For a subspace \(W\le V_m\), call a word a \emph{witness} if exactly
+one of its shifts hits \(W\). By rotating a witness we may prescribe
+that shift arbitrarily.
+
+\begin{lemma}\label{lem:rows}
+Let \(m\ge2,\ d\ge1\). Suppose \(W\le V_m\) covers by shifts
+and has a witness. For \(n=dm\) let
+\(U\) consist of all \(x\) such that \((x_{dj})_{j=0}^{m-1}\in W\).
+Then \(U\) has the codimension of \(W\), has full orbit and
+satisfies~\eqref{eq:rows}.
+\end{lemma}
+
+\begin{proof}
+Projection to the indicated coordinates is onto, giving the codimension.
+The shifts \(i+db\) of \(x\), as \(b\) varies, test precisely the shifts
+by \(b\) of row \((x_{i+dj})_{j=0}^{m-1}\). Hence every complete row
+of selected positions contributes at least one hit. This is the
+regular spacing argument of Cameron, Ellis and Raynaud~\cite[Lemma~3]{cer}.
+
+Conversely, in each incomplete row put a witness whose sole hit occurs
+at a missing position. In every complete row put any witness. The rows
+have disjoint coordinates, so these choices define a single word.
+It attains the right side of~\eqref{eq:rows}. Finally, for any two
+different shifts prescribe the first as a hit and avoid the second.
+In a common row the first prescription already suffices. In different
+rows we can choose a different hit in the second row, since \(m\ge2\). Thus the images differ.
+\end{proof}
+
+\paragraph{One and two checks.}
+For \(m=3q\) put \(Y_s=x_s+x_{s+q}\). Use \(Y_s=0\)
+alone at \(q=1\). At \(q\ge2\) the two requirements are
+\begin{equation}\label{eq:pair}
+ Y_s=0,\qquad Y_{s+q}+Y_{s+1}=0.
+\end{equation}
+Here and below \(W\) is the common kernel at \(s=0\). For \(q\ge2\)
+the two tests are independent by varying \(x_0,x_{2q}\).
+
+Each triple \(Y_s,Y_{s+q},Y_{s+2q}\) sums to zero, so contains a zero.
+If a triple is all zero, choose one of its indices \(s'\) with
+\(Y_{s'+1}=0\), using a zero of the next triple. Then \(s'\) hits.
+We may therefore assume each triple has just one zero.
+In the absence of a hit, \(Y_s=0\) forces \(Y_{s+q}=1\) and hence
+\(Y_{s+1}=0\). Iterating \(q\) times contradicts \(Y_{s+q}=1\).
+
+For a witness put ones exactly on \(2q,\ldots,3q-1\). The zeros
+of \(Y\) are \(0,\ldots,q-1\), and only \(q-1\) gives a hit.
+This also works with the single check at \(q=1\).
+
+\section{Three checks with a variable jump}\label{sec:three}
+
+Let \(m=6r\), \(r\ge1\), and take a positive jump
+\(\ell\equiv2\bmod6\). With all subscripts read cyclically, set
+\[
+ \begin{aligned}
+ Y_s&=x_s+x_{s+\ell}, & P_s&=\sum_{i=0}^{r-1} x_{s+6i},\\
+ E_s&=\sum_{i=0}^{r-1}Y_{s+6i}=P_s+P_{s+2},&
+ F_s&=E_s+E_{s+3}.
+ \end{aligned}
+\]
+The equality for \(E_s\) holds because adding \(\ell\) takes one
+residue class modulo six onto the class two places ahead.
+Use the three checks
+\begin{equation}\label{eq:three}
+ F_{s+2}=0,\qquad E_{s+4}=0,\qquad A_s:=Y_s+Y_{s+3}=0 .
+\end{equation}
+The first two depend only on \(s\bmod6\). The last can distinguish starts within a class.
+
+\begin{lemma}\label{lem:jump}
+The checks~\eqref{eq:three} cover by shifts if and only if \(r\) is
+even and \(\ell\) has odd additive order modulo \(m\). When they
+cover, they have rank three and admit a witness.
+\end{lemma}
+
+\begin{proof}
+Assume both conditions. The periods of \(E,F\) divide six and three respectively.
+In each sequence the entries at \(s,s+2,s+4\) sum to zero by cancellation.
+
+\smallskip\noindent
+\emph{If \(F\ne0\),} choose \(s\) with
+\((F_s,F_{s+2},F_{s+4})=(1,0,1)\).
+Replacing \(s\) by \(s+3\) toggles \(E_{s+4}\), since
+\(F_{s+4}=1\). Choose the start making \(E_{s+4}=0\).
+All \(r\) starts \(s+6i\) now pass the first two checks. Their last
+readings sum to \(F_s=1\), so they cannot all be one, since \(r\)
+is even.
+
+\smallskip\noindent
+\emph{If \(F=0\) and \(E\ne0\),} then \(E\) has period dividing
+three. Take \(s\) with \(E_s=1\) and \(E_{s+4}=0\). All starts
+\(s+3i\) pass the first two checks. If the last check failed at
+each, \(Y_{s+3i}\) would alternate. Then \(Y_{s+6i}\) would be
+constant, contradicting \(E_s=1\) because \(r\) is even.
+
+\smallskip\noindent
+\emph{If \(F=E=0\),} failure everywhere would give \(A_s=1\)
+for every \(s\). But then \(x_s+x_{s+3}\) would alternate along
+each cycle of addition by \(\ell\), impossible on an odd cycle.
+
+\smallskip
+To see why both conditions matter, first put ones in residue
+\(3\bmod6\), at all its positions if \(r\) is odd, and at all except
+position 3 if \(r\) is even. In either case \(P\) is supported on
+residue 3, \(E\) on 1 and 3 modulo six, and \(F\) on 0 and 1 modulo
+three. The first two checks pass together exactly at \(s\equiv0\bmod6\).
+There \(A_s=x_{s+3}\). This word defeats every shift for odd \(r\),
+and for even \(r\) it hits only at zero. In the even case its readings
+at shifts \(1,3,6\) are \( (1,0,*) \), \( (0,1,*) \), \( (0,0,1) \).
+The map of the three checks at zero therefore has rank three.
+
+Finally, if \(\ell\) has even order put \(g=\gcd(m,\ell)\).
+Then \(m/g\) is even and \(\ell/g\) is odd. Set \(x_s=1\) precisely
+when both \(s\) and \(\lfloor s/g\rfloor\) are odd. This is well
+defined modulo \(m\). The jump preserves the first parity and
+flips the second, so \(Y_s=s\bmod2\). Hence \(A_s=1\) everywhere.
+\end{proof}
+
+For \(m=12\) the jump 8 gives exactly the masks in~\eqref{eq:masks},
+by expanding the sums in~\eqref{eq:three}. More generally, for
+\(m=12v\) write \(m=2^e u\) with \(u\) odd.
+Use \(\ell=2^e\) if \(e\) is odd and \(\ell=2^{e+1}\) otherwise.
+This gives \(\ell\equiv2\bmod6\) and \(u\ell\equiv0\bmod m\).
+For instance, at \(m=36\) the jump 8 has order nine, and the ones
+at \(9,15,21,27,33\) give a unique hit at zero. At \(m=18\) the
+jump 2 also has order nine, but \(r=3\) is odd. At \(m=12\) that
+jump has even order. Both failures are specific to~\eqref{eq:three}.
+
+\begin{proof}[Completion of the proofs]
+Apply Lemma~\ref{lem:rows} to the one- and two-check spaces of
+Section~\ref{sec:rows} and to the successful three-check spaces of
+Lemma~\ref{lem:jump}. This proves~\eqref{eq:rows}. Since the rows
+are disjoint and each costs \(m\) positions, it also proves the
+cost assertion in Theorem~\ref{thm:profile}.
+
+For Theorem~\ref{thm:opt}, the codimension bound and
+Section~\ref{sec:phase} give necessity. Conversely, take
+\(m=3\cdot2^{c-1}\), that is, \(3,6\) or \(12\).
+Since \(M\) is a power of two, \(c\le M\) gives \(2^{c-1}\mid M\)
+in these three cases. Thus \(m\mid n\).
+Take \(d=n/m\) and use Theorem~\ref{thm:profile}. The second
+inequality gives \(h\le d\), so choose any \(h\) complete rows.
+Each row visits every residue modulo three exactly \(m/3\) times
+because \(d\) is a power of two. Only the selection depends on
+\(h\).\qedhere
+\end{proof}
+
+\section{Related work}\label{sec:related}
+
+With repeated images allowed, there is an easier way to attain
+the optimum. Map \(V_n\) onto \(V_m\) by summing coordinates in
+each residue modulo \(m\), as in the product construction of
+Aaronson, Groenland and Johnston~\cite[Theorem~2.1]{agj}.
+This commutes with rotation. Pull back the short space, and each
+successive interval of \(m\) shifts gives a hit. Thus the first
+\(hm\) positions suffice. The images repeat after \(m\) steps.
+For a single check, the proof of~\cite[Theorem~2.5]{agj} already
+gives the three positions \(0,M,2M\) for any covering hyperplane
+at the lengths of Theorem~\ref{thm:opt}.
+
+The masks in~\eqref{eq:masks} result from adding eight modulo twelve
+to the three masks in~\cite[\S3]{pl048} and reversing their order.
+The economical length-48 example therefore uses that short construction
+and the spacing of~\cite[Lemma~3]{cer}. The earlier construction
+at the longer lengths in~\cite{pl048} has checks fixed by a shift
+of twelve, since \(D^4=I+T^{12}\) annihilates them.
+The variable jump in Lemma~\ref{lem:jump} permits a sole hit even
+at these longer lengths. At \(m=48\), for example, take \(\ell=32\)
+and put ones at \(9,15,21,27,33,39,45\). Rotating this witness makes any shift indispensable.
+
+\newpage
+\noindent
+For odd \(m\ge5\), the codimension-two space in~\cite[Lemma~2]{cer}
+has equations \(x_0=x_2\) and \(x_1=\sum_i x_i\), as one sees on
+the given basis. An even-weight word must start with \(000\) or
+\(101\) to pass. Thus a word with a single zero passes exactly when
+that zero is at position~1.
+
+At \(m=12u\) with \(u\ge3\) odd, a witness also
+follows from the product argument in~\cite{agj}. Arrange the word
+in twelve rows of length \(u\), in row order. Test the row sums with
+the first two masks \(J,K\) of~\cite[\S3]{pl048}. These cover by
+shifts since adding eight gives the last two masks in~\eqref{eq:masks}
+in reverse order. Require the first two column sums to agree.
+This independent check varies within a row. An equal adjacent pair exists among
+the cyclic column sums by oddness. Having brought it to the front,
+shift by multiples of \(u\) to solve the row tests.
+
+For uniqueness, prescribe column sums alternating except for equality
+at 0 and 1. Require the row sums to have support \(\{0,1,3\}\).
+Complementing the \(u\) column sums flips total parity, so we can
+match the row total. Fill the last row and last column, leaving all
+other entries zero. Parity makes the corner consistent. Only multiples of \(u\)
+can hit. With \(J=\{0,3,4,7\}\) and \(K=\{2,4,8,10\}\), the two
+sets of successful row starts are \(\{0,2,4,7,8,9\}\) and
+\(\{0,5,6,11\}\). They meet only at zero.
+
+\paragraph{Concluding remarks.}
+Allowing unrelated subspaces gives a different minimum. At length
+48, nine subspaces of codimension three suffice for ordinary
+coverage~\cite[Theorem~1.2]{khare}, compared with twelve from
+one orbit. Within one orbit, hits can also be viewed as zero
+coordinates in a cyclic code~\cite[Theorem~5.2]{li}.
+Theorem~\ref{thm:profile} determines every selection for the constructed
+spaces. Which minimum selection sizes occur across \emph{all} full
+orbits of a given codimension remains open here.
+
+\section*{Verification}
+Lean 4.36.0 checks Theorems~\ref{thm:opt} and~\ref{thm:profile} on
+binary words, including the bound from~\cite{pl048}, distinct images
+and a common subspace for all loss levels. It checks both directions of
+Lemma~\ref{lem:jump}. Section~\ref{sec:related} is by hand. In the archive see
+\texttt{formal/README.md} for the proof map and
+\texttt{verification/examples.py} for small examples.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/selecting-rotations-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\noindent{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Gemini Neon suggested the selection question while reviewing~\cite{pl048}
+and reviewed this paper.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@article{agj,
+  author = {James Aaronson and Carla Groenland and Tom Johnston},
+  title = {Cyclically covering subspaces in {$\mathbb F_2^n$}},
+  journal = {J. Combin. Theory Ser. A},
+  volume = {181},
+  pages = {105436},
+  year = {2021},
+  doi = {10.1016/j.jcta.2021.105436},
+  note = {\href{https://arxiv.org/abs/1903.10613v3}{arXiv:1903.10613v3}}
+}
+
+@misc{li,
+  author = {Yangcheng Li and Pingzhi Yuan},
+  title = {Cyclic codes and cyclically covering subspaces over finite fields},
+  year = {2026},
+  howpublished = {\href{https://arxiv.org/abs/2607.02239v1}{arXiv:2607.02239v1}}
+}
+
+@misc{cer,
+  author = {Peter Cameron and David Ellis and William Raynaud},
+  title = {Smallest cyclically covering subspaces of {$\mathbb{F}_q^n$}, and lower bounds in {Isbell}'s conjecture},
+  year = {2019},
+  howpublished = {\href{https://arxiv.org/abs/1810.03485v3}{arXiv:1810.03485v3}}
+}
+
+@misc{khare,
+  author = {Apoorva Khare},
+  title = {Vector spaces as unions of proper subspaces},
+  year = {2009},
+  howpublished = {\href{https://arxiv.org/abs/0803.2746v4}{arXiv:0803.2746v4}}
+}
+
+@misc{pl048,
+  author = {Troy Valiyaparampil},
+  title = {Three checks for cyclically covering binary subspaces},
+  year = {2027},
+  howpublished = {\href{https://github.com/troytsv/project-lemma/releases/tag/cyclic-rotations-v1.0.0}{Project Lemma 048, version 1.0.0},
+    \href{https://troytsv.github.io/project-lemma/papers/048/}{\texttt{troytsv.github.io/project-lemma/papers/048/}}}
+}
+
+
+===== End of source =====

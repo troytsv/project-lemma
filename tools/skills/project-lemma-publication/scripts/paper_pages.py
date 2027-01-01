@@ -356,6 +356,7 @@ def abstract_text(tex):
         r"\bmod": " mod ", r"\mid": " divides ", r"\times": "×",
         r"\ge": " ≥ ", r"\le": " ≤ ", r"\lfloor": "⌊", r"\rfloor": "⌋",
         r"\max": "max", r"\min": "min", r"\cdot": " · ",
+        r"3h\,2^{c-1}": "3h · 2^(c−1)", r"\ ": " ",
         r"\mathbb Z^r": "ℤʳ", r"2^{\ell_i}": "2^(ℓᵢ)", r"\sum_i\ell_i": "∑ᵢ ℓᵢ",
         r"\sqrt": "√", r"\{": "{", r"\}": "}", r"\(": "", r"\)": "",
         "$": "", "~": " ",
@@ -408,6 +409,8 @@ def citation_fields(cff, tex, release):
 
 # Short, directional reading paths. A related paper need not be a proof dependency.
 READ_NEXT = {
+    "048": (("051", "Why 36 starting positions can beat 44 at length 48"),),
+    "051": (("048", "Why three independent checks suffice at every doubling from twelve"),),
     "042": (("050", "Why 2,212 meetings of nine fall short for groups of six among 25 people"),),
     "050": (("042", "How counting absences gives lower bounds for covering designs"),),
     "047": (("049", "A one-chain test when exactly t blocks are missing"),),

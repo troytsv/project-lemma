@@ -50,6 +50,15 @@ class LandingPagesTest(unittest.TestCase):
         for p, q in (("047", "049"), ("049", "047")):
             self.assertIn(q, [other for other, _ in papers.READ_NEXT[p]])
 
+    def test_selecting_rotations(self):
+        sample = (r"\begin{abstract}Take \(3h\,2^{c-1}\) shifts "
+                  r"with \(a\ge0,\ h\ge1\).\end{abstract}")
+        self.assertEqual(papers.abstract_text(sample),
+                         ["Take 3h · 2^(c−1) shifts with a ≥ 0, h ≥ 1."])
+        for bad in (r"\thinspace", r"\unknown"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
+                papers.abstract_text(sample.replace(r"\,", bad))
+
     def test_cyclic_rotations(self):
         sample = (r"\begin{abstract}At length \(3\cdot 2^a\), take "
                   r"\(\min(2^a,3)\).\end{abstract}")
