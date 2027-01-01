@@ -1,0 +1,311 @@
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{048}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Three checks for cyclically covering binary subspaces},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={The maximum codimension at lengths three times a power of two},
+  pdfkeywords={cyclically covering subspaces, binary words, cyclic shifts}}
+\title{Three checks for cyclically covering\\binary subspaces}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 January 2027}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\zerores}[1]{\iota(#1)}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many independent binary parity checks can a cyclic shift of every
+word satisfy simultaneously? At length \(3\cdot 2^a\) the answer is
+\(\min(2^a,3)\). This settles the case singled out by Aaronson, Groenland
+and Johnston before their Problem~7.3. The upper bound compares checks
+at different levels of a nilpotent difference operator. Two levels
+cannot use the same zero residue modulo three. We also give a rule for
+choosing one shift that clears all the checks in a construction attaining
+the bound.
+\end{abstract}
+\PLsubjects{cyclically covering subspaces, binary words, cyclic shifts}{05E18, 15A03, 94B05}
+
+\section{The sequence that starts 1, 2, 3, 3}
+
+Write \(V=\F^n\), indexing coordinates by \(\mathbb Z/n\mathbb Z\).
+Let \(\sigma\) send the unit vector at \(i\) to the one at \(i+1\).
+A subspace \(U\) is \emph{cyclically covering} if
+\(\bigcup_{s=0}^{n-1}\sigma^sU=V\). Write \(h_2(n)\) for the largest
+codimension of such a subspace. Equivalently, put \(T=\sigma^{-1}\),
+so that \((Tx)_i=x_{i+1}\). Each word \(x\) must have a shift \(T^s x\)
+in \(U\). The shift can depend on the word.
+
+\begin{theorem}\label{thm:main}
+For every integer \(a\ge0\), \(h_2(3\cdot2^a)=\min(2^a,3)\).
+\end{theorem}
+
+Aaronson, Groenland and Johnston~\cite[Table~1 and \S7]{agj} give the
+first four values and ask when this sequence increases and whether it
+diverges. Only the first two doublings give an increase. In particular,
+three is attained infinitely often in their Problem~7.1. Their
+Theorem~2.1 already propagates the lower bound from length twelve to
+all its multiples. The issue here is to rule out a fourth independent check.
+
+\begin{example}\label{ex:six}
+At length six put \(c_s=x_s+x_{s+2}\). Consider the two
+checks with readings \(c_s\) and \(c_s+c_{s+3}\) at shift \(s\).
+For \(x=110000\), moving the
+second check two places makes the difference between failure and success.
+Table~\ref{tab:six} gives the readings.
+\begin{center}
+\refstepcounter{table}\label{tab:six}
+\textbf{Table \thetable.} Two candidate second checks for the same six shifts.
+\smallskip
+
+\(\begin{array}{rcccccc}
+ \hline
+ s&0&1&2&3&4&5\\ \hline
+ c_s&1&1&0&0&1&1\\
+ c_s+c_{s+3}&1&0&1&1&0&1\\
+ c_{s+2}+c_{s+5}&1&1&0&1&1&0\\ \hline
+\end{array}\)
+\end{center}
+\noindent The first two rows have no common zero. The first and third vanish at
+\(s=2\). Section~\ref{sec:attain} shows that the corrected pair works
+for every word.
+\end{example}
+
+The obstruction in the example persists at larger lengths in a
+different guise. We will assign each nonzero check a last index and
+one of three residues. A single word will rule out the reuse of a
+residue at two different indices.
+
+\newpage
+\section{Why three residues suffice for the upper bound}
+
+Put \(M=2^a\), \(n=3M\), \(S=T^3\) and \(D=I+S\). Repeated squaring
+over \(\F\) gives \(D^M=I+T^n=0\). For any nonzero linear functional
+\(f\) on \(V\) let \(r(f)\) be the last index \(r\) for which \(fD^r\ne0\).
+Thus \(0\le r<M\). Here \(D^0=I\) and \(fD^r\) denotes composition.
+
+Fix a cyclically covering \(U\) and let \(W\) be its annihilator.
+For each \(x\) some \(s\) gives \(f(T^s x)=0\) for \emph{all} \(f\in W\).
+Write \(e\) for the unit vector at zero. If \(0\ne f\in W\) has last
+index \(r\), then \(fD^rS=fD^r\), so the readings
+\[
+             f(D^rT^i e),\qquad i=0,1,2,
+\]
+repeat with period three. They cannot all vanish, since the shifts of
+\(e\) span \(V\). Their sum is zero, since otherwise \(f\) takes value
+one on every shift of \(D^r(e+Te+T^2e)\). Denote the unique
+index giving zero by \(\zerores f\in\{0,1,2\}\).
+
+\begin{lemma}\label{lem:pair}
+For nonzero \(f,g\in W\), we have
+\(r(f)=r(g)\) if and only if \(\zerores f=\zerores g\).
+\end{lemma}
+
+\begin{proof}
+At a common index \(r\), shift \(D^r e\) into \(U\).
+The exponent must give the zero residue for both checks.
+
+Conversely suppose \(r=r(f)>b=r(g)\) and both zero residues are \(i\).
+We will construct a word on which \(g\) rules out every shift except
+multiples of three, while \(f\) rules out those multiples. Start with
+\(x=D^bT^i e\). Then \(g(T^s x)=1\) for \(3\nmid s\).
+Put \(d=r-b\). We already have \(f(D^j x)=0\) for \(j\ge d\),
+including \(j=d\) precisely because \(i\) is the common zero.
+
+For \(j=d-1,d-2,\ldots,0\), set the bit \(f(D^j x)\) to zero if
+\(j>0\), and to one if \(j=0\). When it is wrong, make the change
+\begin{equation}\label{eq:repair}
+                       x\longleftarrow x+D^{r-j}T^{i+1}e .
+\end{equation}
+This flips the desired bit, since the reading at \(i+1\) is one.
+Every \(f(D^\ell x)\) with \(\ell>j\) is unchanged, since the
+correction contributes a power greater than \(r\). Also \(r-j>b\), so \emph{all} shifted
+readings of \(g\) are unchanged.
+
+Now \(f(x)=1\) and \(f(D^j x)=0\) for all \(j>0\).
+Replacing \(x\) by \(Sx=(I+D)x\) adds to each bit the next one,
+preserving this sequence. Hence \(f(T^{3q}x)=1\) for every \(q\ge0\).
+No shift can enter \(U\).
+\end{proof}
+
+Let \(P\) consist of the pairs \((r(f),\zerores f)\) just realized.
+Both projections are injective by Lemma~\ref{lem:pair}. The linear map
+\[
+ W\longrightarrow\F^P,\qquad
+ f\longmapsto\big(f(D^r T^{i+1}e)\big)_{(r,i)\in P}
+\]
+is injective too. Every nonzero \(f\) gives a one at its own pair.
+Thus \(\codim U=\dim W\le |P|\le\min(M,3)\).
+
+\paragraph{The obstruction at length six.}
+In Example~\ref{ex:six} put \(f(x)=x_0+x_2\) and \(g=fD\).
+Their last indices are \(1,0\). Both final triples are \((1,1,0)\).
+Starting at \(T^2e\), the single correction in~\eqref{eq:repair} adds
+\(DT^3e\), giving \(100110\). Its first readings are \(111100\),
+so in particular shifts \(0,3\) fail. The second readings \(011011\) exclude
+the other four shifts. Thus the proof recovers the failure in
+Example~\ref{ex:six} with a different word.
+
+\newpage
+\section{Choosing one shift}\label{sec:attain}
+
+We give a construction for the other direction of Theorem~\ref{thm:main}.
+Let \(m=\min(M,3)\) and \(R=T^M\). We need a linear functional \(u\) with
+\begin{equation}\label{eq:u}
+       uD^{m-1}\ne0,\qquad uD^m=0,\qquad u(I+R+R^2)=0.
+\end{equation}
+Take \(w(x)=x_0+x_M\). It obeys the last identity, as positions \(0,M,2M\)
+are each read twice. Also \(w(D^{m-1}e)=1\). For \(M=1\) the positions read
+are \(0,1\), for \(M=2\) they are \(0,2,3,5\), and for \(M\ge4\) they are
+\(0,M,6,M+6\), since \(D^2=I+T^6\), \(M\ne6\) and \(M+6<3M\).
+Thus \(r(w)\ge m-1\), and \(u=wD^{r(w)+1-m}\) satisfies~\eqref{eq:u}
+because \(D\) and \(R\) commute.
+
+Use the first \(m\) of the three checks
+\begin{equation}\label{eq:checks}
+                    u,\qquad uRD,\qquad uR^2D^2 .
+\end{equation}
+The remaining checks are zero. The first \(m\) are independent, since
+their last indices decrease from \(m-1\) to zero. Indeed \(R\) is
+invertible. If \(r\) is the largest last index present in a nontrivial
+relation, composing with \(D^r\) leaves just one nonzero term.
+
+Fix \(x\) and write \(A_i=u(R^i x)\), \(B_i=u(DR^i x)\),
+\(C_i=u(D^2R^i x)\), with indices modulo three. Each triple \(A,B,C\)
+has even sum by~\eqref{eq:u}. For bits \(j,k\), apply
+\[
+           R^i S^{j+2k}=T^{Mi+3j+6k}
+\]
+to \(x\). Since \(S^{j+2k}=(I+jD)(I+kD^2)\) and \(uD^3=0\),
+the three readings in~\eqref{eq:checks} become
+\begin{equation}\label{eq:bits}
+       A_i+jB_i+kC_i,\qquad B_{i+1}+jC_{i+1},\qquad C_{i+2}.
+\end{equation}
+Clear them from right to left as in Table~\ref{tab:choice}.
+
+\begin{table}[ht]
+\centering
+\refstepcounter{table}\label{tab:choice}
+\textbf{Table \thetable.} One common shift. A nonzero triple has two ones and one zero.\par
+\smallskip
+\begin{tabular}{lccc}
+\hline
+Case & Choose \(i\) with & \(j\) & \(k\)\\
+\hline
+\(C\ne0\) & \(C_{i+2}=0\) & \(B_{i+1}\) & \(A_i+jB_i\)\\
+\(C=0,\ B\ne0\) & \(B_{i+1}=0\) & \(A_i\) & \(0\)\\
+\(C=B=0\) & \(A_i=0\) & \(0\) & \(0\)\\
+\hline
+\end{tabular}
+\end{table}
+
+In the first row \(C_{i+1}=C_i=1\), so each of the two bits
+clears its assigned reading without disturbing those to its right.
+In the second row \(B_i=1\). The third row uses only the existence
+of a zero. Hence the common kernel covers and has codimension \(m\),
+completing the proof.\hfill\(\square\)
+
+\begin{example}\label{ex:twelve}
+For \(n=6\), \(u=w\). The factor \(R\) in the second check gives
+exactly the correction in Example~\ref{ex:six}. At \(n=12\) we have
+\(u=wD\), since \(wD^3\) sums the two disjoint residue classes
+\(0,1\) modulo three. The three checks now sum the coordinates in
+\[
+  \{0,3,4,7\},\qquad \{2,4,8,10\},\qquad \{0,2,3,5,6,8,9,11\}.
+\]
+They miss only position \(1\) in their union. The word supported at
+position \(6\) therefore works at just \(s=5\) modulo twelve.
+In Table~\ref{tab:choice} this requires \(i=2\), \(j=k=1\),
+giving \(8+3+6=17\equiv5\pmod{12}\). We need both bits.
+\end{example}
+
+\newpage
+\section{Related work}
+
+Aaronson, Groenland and Johnston~\cite[\S7]{agj} ask which values
+of \(h_2\) recur infinitely often (Problem~7.1) and for which fixed
+\(b\) the sequence \(h_2(b\cdot 2^a)\) tends to infinity (Problem~7.3).
+Theorem~\ref{thm:main} gives a positive answer for the value three
+in the first question and a negative one for the multiplier three in
+the second. The first length of this family beyond their table is \(48\).
+
+A count of the \(n\) copies gives \(h_2(n)\le\lfloor\log_2 n\rfloor\).
+The doubling inequality \(h_2(2n)\le 2h_2(n)\) of
+Aaronson, Groenland and Johnston~\cite{agj} also follows from the
+polynomial method of Li and Yuan~\cite[Theorem~5.3]{li}.
+At \(48\) the counting bound gives five, and even doubling the known
+value at \(24\) gives six. Lemma~\ref{lem:pair} limits the number of
+occupied levels to three, regardless of how many times we double. Wang and Shi~\cite[Theorem~5]{wang}
+consider length \(2p\) for primes \(p\ge5\) with primitive root two.
+No length \(3\cdot2^a\) is of this form. Our proof uses neither
+preprint.
+
+\paragraph{Concluding remarks.}
+Table~\ref{tab:choice} uses at most twelve possible shifts, regardless
+of length. For a general odd multiplier the last nonzero readings can form a
+longer even word with several zeros. The unique residue used
+in~\eqref{eq:repair} is then unavailable. Which fixed multipliers
+give unbounded growth under doubling remains open here.
+
+\section*{Verification}
+Lean 4.36.0 checks both directions of Theorem~\ref{thm:main} with the
+union of the \(n\) rotations on the original coordinates.
+The proof includes the two-level obstruction and the choice of
+one common shift. The small examples above can be checked directly.
+The proof map is in \texttt{PUBLICATION.md} in the companion repository.
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\par\smallskip\noindent \makebox[4.4em][l]{Article}{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/cyclic-rotations-v1.0.0}
+\noindent \makebox[4.4em][l]{Release}{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, and her research agents obtained the formula
+and an argument over the four-element field. OpenAI Codex developed
+the binary proof, formalized it and drafted the paper. Gemini Neon reviewed
+the mathematics and presentation.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

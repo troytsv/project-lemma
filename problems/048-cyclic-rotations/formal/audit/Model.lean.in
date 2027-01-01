@@ -1,0 +1,87 @@
+import Lean
+import TripleExact
+
+/- This client does not add a proof module. Check the meanings of the auxiliary
+   predicates, and compare the private construction with coordinate formulas. -/
+namespace RotationAudit
+
+set_option autoImplicit false
+set_option maxHeartbeats 1200000
+set_option maxRecDepth 4096
+
+open TriplePeriod
+variable {n M r i : ℕ}
+
+example (x : ZMod n → ZMod 2) (j : ZMod n) :
+    D n x j = x (j + ((3 : ℕ) : ZMod n)) + x j := rfl
+
+example (s : ℕ) :
+    probe n r s = (D n ^ r) (fun j : ZMod n =>
+      if j + (s : ZMod n) = ((0 : ℕ) : ZMod n) then 1 else 0) := rfl
+
+example : Period n M ↔
+    0 < M ∧ n = 3 * M ∧ ∀ x : ZMod n → ZMod 2, (D n ^ M) x = 0 :=
+  ⟨fun h => ⟨h.nz, h.length, h.nil⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
+
+example (U : Submodule (ZMod 2) (ZMod n → ZMod 2)) (f : Check n) :
+    f ∈ U.dualAnnihilator ↔ ∀ x ∈ U, f x = 0 :=
+  Submodule.mem_dualAnnihilator f
+
+example (f : Check n) : Head f r i ↔
+    i < 3 ∧ (∀ j, r < j → ∀ x : ZMod n → ZMod 2, f ((D n ^ j) x) = 0) ∧
+    (∀ s : ℕ, f (probe n r s) = 0 ↔ s % 3 = i) :=
+  ⟨fun h => ⟨h.small, h.gone, h.zero⟩, fun h => ⟨h.1, h.2.1, h.2.2⟩⟩
+
+noncomputable def readings (M m : ℕ) (f : Check n) :
+    Word n →ₗ[Bit] (Fin m → Bit) :=
+  LinearMap.pi (φ := fun _ : Fin m => Bit) fun j =>
+    f.comp ((D n ^ j.val).comp (move (M * j.val)))
+
+example (m : ℕ) (f : Check n) (x : Word n) (j : Fin m) :
+    readings M m f x j =
+      f ((D n ^ j.val) (fun k : ZMod n => x (k + ((M * j.val : ℕ) : ZMod n)))) := rfl
+
+def common : Prop :=
+  ∀ {M : ℕ} (a b c : ℕ → ZMod 2),
+    (∀ t, a (t+M+M) = a t + a (t+M)) →
+    (∀ t, b (t+M+M) = b t + b (t+M)) →
+    (∀ t, c (t+M+M) = c t + c (t+M)) →
+    (∀ t, a (t+3) = a t + b t) →
+    (∀ t, b (t+3) = b t + c t) →
+    (∀ t, c (t+3) = c t) →
+    ∃ j, a j = 0 ∧ b (j+M) = 0 ∧ c (j+M+M) = 0
+
+def spikeValue : Prop :=
+  ∀ {n M : ℕ}, Period n M → (M = 1 ∨ M = 2 ∨ 4 ≤ M) →
+    let y := (D n ^ (min M 3 - 1)) (spike n 0)
+    y 0 + y (M : ZMod n) = 1
+
+def cover : Prop :=
+  ∀ {n M m : ℕ} (f : Check n), m ≤ 3 →
+    (∀ j, m ≤ j → ∀ x : Word n, f ((D n ^ j) x) = 0) →
+    (∀ x, f (move (M+M) x) = f x + f (move M x)) →
+    ∀ x : Word n, ∃ s : ℕ, (fun j : ZMod n => x (j + (s : ZMod n))) ∈
+      LinearMap.ker (readings M m f)
+
+def onto : Prop :=
+  ∀ {n M m : ℕ}, Period n M → ∀ f : Check n, m ≤ 3 →
+    ∀ z : Word n, f ((D n ^ (m - 1)) z) = 1 →
+    (∀ j, m ≤ j → ∀ x : Word n, f ((D n ^ j) x) = 0) →
+    ∀ y : Fin m → ZMod 2, ∃ x : Word n, readings M m f x = y
+
+open Lean in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let some idx := env.getModuleIdx? `TripleAttain | throwError "no construction"
+  let names := env.header.moduleData[idx.toNat]!.constNames.toList
+  for (part, prop) in [("chooseShift", ``common), ("short_test", ``spikeValue),
+                       ("covers_checks", ``cover), ("onto_checks", ``onto)] do
+    let tail := ".TriplePeriod.Attain." ++ part
+    let [key] := names.filter (fun n => (toString n).endsWith tail)
+      | throwError "expected one construction theorem for {part}"
+    let some (.thmInfo thm) := env.find? key | throwError "not a theorem {key}"
+    let .ok true := Kernel.isDefEq env {} thm.type (mkConst prop)
+      | throwError "construction mismatch for {part}"
+    IO.println s!"WITNESS {part}"
+
+end RotationAudit

@@ -1,0 +1,36 @@
+import TripleExact
+open Module
+
+/-- No internal definitions in this statement. The shift and the source
+word are chosen before the coordinate. -/
+theorem literal (a : ℕ) :
+    (∀ V : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),
+      (∀ w : ZMod (3 * 2 ^ a) → ZMod 2,
+        ∃ s : ℕ, s < 3 * 2 ^ a ∧ ∃ v ∈ V,
+          ∀ i : ZMod (3 * 2 ^ a), w i = v (i - (s : ZMod (3 * 2 ^ a)))) →
+      3 * 2 ^ a ≤ finrank (ZMod 2) V + min (2 ^ a) 3) ∧
+    (∃ V : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),
+      (∀ w : ZMod (3 * 2 ^ a) → ZMod 2,
+        ∃ s : ℕ, s < 3 * 2 ^ a ∧ ∃ v ∈ V,
+          ∀ i : ZMod (3 * 2 ^ a), w i = v (i - (s : ZMod (3 * 2 ^ a)))) ∧
+      finrank (ZMod 2) V + min (2 ^ a) 3 = 3 * 2 ^ a) :=
+  TriplePeriod.three_times_power a
+
+theorem original : TriplePeriod.Target := by
+  intro a
+  obtain ⟨ub, V, h, eq⟩ := literal a
+  refine ⟨fun W hW => ub W ((TriplePeriod.rotated_iff W).mpr hW), V, ?_, eq⟩
+  exact (TriplePeriod.rotated_iff V).mp h
+
+open TriplePeriod
+example : Exact 3 1 := target 0
+example : Exact 6 2 := target 1
+example : Exact 12 3 := target 2
+example : Exact 48 3 := target 4
+
+#print axioms literal
+#print axioms original
+#print axioms TriplePeriod.attained
+#print axioms TriplePeriod.target
+#print axioms TriplePeriod.rotated_iff
+#print axioms TriplePeriod.three_times_power
