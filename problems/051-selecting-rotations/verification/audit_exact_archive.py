@@ -21,9 +21,9 @@ FORMAL = PROBLEM + "/formal/"
 SCRIPTS = Path("tools/skills/project-lemma-publication/scripts")
 # Pin all manifest rows except the problem README and optional credits.
 # The complete manifest and both readers must also match the Git tree and ZIP.
-PROOF_MANIFEST = "619233853e4818b53d9092751d080a3441651bfb2cb43967aabfe7cf671a2296"
+PROOF_MANIFEST = "130df6a6d28891483fbd56e428c1dab2bc7e2824c64c80488a9ac401e41d444e"
 # The 43-file handoff includes hosted_replay.py and excludes this reader.
-PROOF_TRANSFER = "d815895693b8ce404f570b66e4b7da01595aff5d07a6b6a09effd2343b8d81f0"
+PROOF_TRANSFER = "e8221d0d79a4b74230035b1b9246af76cbff47931e9150045fc7ef044e5e09db"
 HOSTED_READER = "2861140e99dc298e5a12d5fdbd0f9a2612d793a6bb0f7b8a15551312e237a639"
 READERS = {f"{PROBLEM}/verification/{name}.py" for name in ("audit_exact_archive", "hosted_replay")}
 JOBS = {
