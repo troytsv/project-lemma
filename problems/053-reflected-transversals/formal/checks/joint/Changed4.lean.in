@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper053
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {d : ℕ} (n m : ℝ), CriticalJoin.Lines.a (d + 1) * n + ((d : ℝ) + 1) * CriticalJoin.Lines.b (d + 1) * m - (Reflected.vertex d * n + Reflected.edge d * m) = (Reflected.edge d - ((d : ℝ) + 1) * CriticalJoin.Lines.b (d + 1)) * (((d : ℝ) + 1) * n + m)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.gap ``Shape0 false
+  IO.println "REJECT gap Reflected.gap"
+
+def Shape1 : Prop := (
+  Reflected.vertex 4 = 55 / 51 ∧ Reflected.edge 4 = 40 / 51 ∧ Reflected.vertex 5 = 2292 / 1911 ∧ Reflected.edge 5 < 1529 / 1911
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.small ``Shape1 false
+  IO.println "REJECT small Reflected.small"
+
+def Shape2 : Prop := (
+  ∀ d : ℕ, Reflected.vertex d + ((d : ℝ) + 1) * Reflected.edge d = (d : ℝ)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.normalized ``Shape2 false
+  IO.println "REJECT normalized Reflected.normalized"
+
+def Shape3 : Prop := (
+  ∀ {d : ℕ}, 2 ≤ d → 0 < Reflected.gain d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.gain_pos ``Shape3 false
+  IO.println "REJECT gain-pos Reflected.gain_pos"
+
+def Shape4 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → Reflected.vertex d < 1
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.vertex_pos ``Shape4 false
+  IO.println "REJECT vertex-pos Reflected.vertex_pos"
+
+end Altered

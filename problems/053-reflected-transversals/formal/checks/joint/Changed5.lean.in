@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper053
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → 1 ≤ Reflected.edge d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.edge_pos ``Shape0 false
+  IO.println "REJECT edge-pos Reflected.edge_pos"
+
+def Shape1 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → ((d : ℝ)^2 + 1) * (Reflected.edge d - ((d : ℝ) + 1) * CriticalJoin.Lines.b (d + 1)) ≠ CriticalJoin.Lines.D (d + 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.step ``Shape1 false
+  IO.println "REJECT step Reflected.step"
+
+def Shape2 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → 0 < Reflected.edge d - ((d : ℝ) + 1) * CriticalJoin.Lines.b d
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.drop ``Shape2 false
+  IO.println "REJECT drop Reflected.drop"
+
+def Shape3 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → ((d : ℝ)^2 + 1) * Reflected.gain d ≤ CriticalJoin.Lines.a d + ((d : ℝ) + 1) * CriticalJoin.Lines.b d * d - ((d : ℝ) + 1)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.pays ``Shape3 false
+  IO.println "REJECT pays Reflected.pays"
+
+def Shape4 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] [DecidableEq D] (A : Finset D) (G : D → Finset X) (U : Finset X) {d : ℕ}, 4 ≤ d → (∀ p ∈ U, (A.filter fun i => p ∈ G i).card = d + 1) → ∃ S ⊆ A, (∀ p ∈ U, ∃ i ∈ S, p ∈ G i) ∧ ((d : ℝ) + 1) * A.card ≤ Reflected.vertex d * A.card + Reflected.edge d * U.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.indexed ``Shape4 false
+  IO.println "REJECT indexed Reflected.indexed"
+
+end Altered

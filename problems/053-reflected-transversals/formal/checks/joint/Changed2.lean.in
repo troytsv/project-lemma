@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper053
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [DecidableEq ι] (V : Finset α) (E : Finset ι) (F : ι → Finset α), (∀ i ∈ E, 5 ≤ (V.filter fun x => x ∈ F i).card) → ∃ S ⊆ V, (∀ i ∈ E, ∃ x ∈ S, x ∈ F i) ∧ 51 * S.card ≤ 11 * V.card + 8 * S.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.five ``Shape0 false
+  IO.println "REJECT five Reflected.five"
+
+def Shape1 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (V : Finset α) (I : Finset ι) (B : ι → Finset α) {d k t : ℕ}, 4 ≤ d → t + 1 ≤ V.card → k + d ≤ V.card → (∀ i ∈ I, (B i).card ≤ k) → (∀ T ⊆ V, T.card = t → ∃ i ∈ I, T ⊆ B i) → ((d : ℝ) + 1) * ((t : ℝ) + 1) ≤ Reflected.vertex d * V.card + Reflected.edge d * I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.cover_bound ``Shape1 false
+  IO.println "REJECT cover-bound Reflected.cover_bound"
+
+def Shape2 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (V : Finset α) (I : Finset ι) (B : ι → Finset α) {k t : ℕ}, t + 1 ≤ V.card → k + 6 ≤ V.card → (∀ i ∈ I, (B i).card ≤ k) → (∀ T ⊆ V, T.card = t → ∃ i ∈ I, T ⊆ B i) → 11466 * (t + 2) ≤ 2292 * V.card + 1529 * I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.cover_six ``Shape2 false
+  IO.println "REJECT cover-six Reflected.cover_six"
+
+def Shape3 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (V : Finset α) (I : Finset ι) (B : ι → Finset α), V.card = 60 → (∀ i ∈ I, (B i).card ≤ 54) → (∀ T ⊆ V, T.card = 1 → ∃ i ∈ I, T ⊆ B i) → 61 ≤ I.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.cover60 ``Shape3 false
+  IO.println "REJECT cover60 Reflected.cover60"
+
+def Shape4 : Prop := (
+  (∀ x : Fin 15, Reflected.near x x = false) ∧ (∀ x y : Fin 15, Reflected.near x y = Reflected.near y x) ∧ (∀ x : Fin 15, (Finset.univ.filter fun y => Reflected.near x y = true).card = 6) ∧ (∀ x : Fin 15, Reflected.near 0 x = true → Reflected.near 6 x = false) ∧ (Reflected.near 0 1 && Reflected.near 3 1 && Reflected.near 3 4 && Reflected.near 7 4) ∧ (∀ x : Fin 15, Reflected.near x 0 || Reflected.near x 3 || Reflected.near x 7 || Reflected.near x 10) ∧ (∀ a b c : Fin 15, ∃ x : Fin 15, Reflected.near x a = false ∧ Reflected.near x b = false ∧ Reflected.near x c = false) ∧ (∀ s : ℕ, 11466 * s ≤ 3821 * 15 → s ≤ 4)
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.fifteen ``Shape4 false
+  IO.println "REJECT fifteen Reflected.fifteen"
+
+end Altered

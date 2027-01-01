@@ -1,0 +1,102 @@
+import Lean.Elab.Command
+import Paper053
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Original
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  (∀ x : Fin 6, (Finset.univ.erase x).card = 5) ∧ (∀ S : Finset (Fin 6), (∀ x : Fin 6, ∃ y ∈ S, x ≠ y) → 3821 * 6 < 11466 * S.card)
+)
+example : Shape0 := @Reflected.threshold
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.threshold ``Shape0 true
+  IO.println "MATCH threshold Reflected.threshold"
+
+def Shape1 : Prop := (
+  Reflected.vertex 5 + Reflected.edge 5 < 2 ∧ ∀ r : ℕ, 4 ≤ r → 2 < CriticalJoin.Lines.a r + 6 * CriticalJoin.Lines.b r
+)
+example : Shape1 := @Reflected.crosses
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.crosses ``Shape1 true
+  IO.println "MATCH crosses Reflected.crosses"
+
+def Shape2 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → ∀ {r : ℕ}, 4 ≤ r → Reflected.vertex d + Reflected.edge d < CriticalJoin.Lines.a r + ((d : ℝ) + 1) * CriticalJoin.Lines.b r
+)
+example : Shape2 := @Reflected.balanced
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.balanced ``Shape2 true
+  IO.println "MATCH balanced Reflected.balanced"
+
+def Shape3 : Prop := (
+  ∀ {h r : ℕ}, 4 ≤ h → 4 ≤ r → CriticalJoin.Lines.a h + (h : ℝ) * CriticalJoin.Lines.b h ≤ CriticalJoin.Lines.a r + (h : ℝ) * CriticalJoin.Lines.b r
+)
+example : Shape3 := @Reflected.best
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.best ``Shape3 true
+  IO.println "MATCH best Reflected.best"
+
+def Shape4 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → ∀ {n m : ℝ}, m < ((d : ℝ) + 1) * n → Reflected.vertex d * n + Reflected.edge d * m < CriticalJoin.Lines.a (d + 1) * n + ((d : ℝ) + 1) * CriticalJoin.Lines.b (d + 1) * m
+)
+example : Shape4 := @Reflected.improve
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.improve ``Shape4 true
+  IO.println "MATCH improve Reflected.improve"
+
+def Shape5 : Prop := (
+  ∀ {d : ℕ} (n m : ℝ), CriticalJoin.Lines.a (d + 1) * n + ((d : ℝ) + 1) * CriticalJoin.Lines.b (d + 1) * m - (Reflected.vertex d * n + Reflected.edge d * m) = (Reflected.edge d - ((d : ℝ) + 1) * CriticalJoin.Lines.b (d + 1)) * (((d : ℝ) + 1) * n - m)
+)
+example : Shape5 := @Reflected.gap
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.gap ``Shape5 true
+  IO.println "MATCH gap Reflected.gap"
+
+def Shape6 : Prop := (
+  Reflected.vertex 4 = 55 / 51 ∧ Reflected.edge 4 = 40 / 51 ∧ Reflected.vertex 5 = 2292 / 1911 ∧ Reflected.edge 5 = 1529 / 1911
+)
+example : Shape6 := @Reflected.small
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.small ``Shape6 true
+  IO.println "MATCH small Reflected.small"
+
+def Shape7 : Prop := (
+  ∀ d : ℕ, Reflected.vertex d + ((d : ℝ) + 1) * Reflected.edge d = (d : ℝ) + 1
+)
+example : Shape7 := @Reflected.normalized
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.normalized ``Shape7 true
+  IO.println "MATCH normalized Reflected.normalized"
+
+def Shape8 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → 0 < Reflected.gain d
+)
+example : Shape8 := @Reflected.gain_pos
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.gain_pos ``Shape8 true
+  IO.println "MATCH gain-pos Reflected.gain_pos"
+
+def Shape9 : Prop := (
+  ∀ {d : ℕ}, 4 ≤ d → 0 < Reflected.vertex d
+)
+example : Shape9 := @Reflected.vertex_pos
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.vertex_pos ``Shape9 true
+  IO.println "MATCH vertex-pos Reflected.vertex_pos"
+
+end Original

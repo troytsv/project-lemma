@@ -1,0 +1,19 @@
+import Paper053
+open Reflected Finset
+set_option autoImplicit false
+
+example (V : Finset ℕ) (G : SimpleGraph ℕ) [DecidableRel G.Adj]
+    (deg : ∀ i ∈ V, 6 ≤ (V.filter (G.Adj i)).card) :
+    ∃ S ⊆ V, (∀ i ∈ V, ∃ x ∈ S, G.Adj i x) ∧ 11466 * S.card ≤ 3821 * V.card :=
+  total_six V G deg
+
+example (V E : Finset ℕ) (H : ℕ → Finset ℕ)
+    (deg : ∀ i ∈ E, 6 ≤ (V.filter fun x => x ∈ H i).card) :
+    ∃ S ⊆ V, (∀ i ∈ E, ∃ x ∈ S, x ∈ H i) ∧
+    11466 * S.card ≤ 2292 * V.card + 1529 * E.card :=
+  six V E H deg
+
+example (V E : Finset ℕ) (B : ℕ → Finset ℕ) (v : V.card = 60)
+    (size : ∀ i ∈ E, (B i).card ≤ 54)
+    (cov : ∀ T ⊆ V, T.card = 19 → ∃ i ∈ E, T ⊆ B i) : 61 ≤ E.card :=
+  cover60 V E B v size cov

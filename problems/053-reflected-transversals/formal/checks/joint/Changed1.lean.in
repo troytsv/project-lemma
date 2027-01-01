@@ -1,0 +1,57 @@
+import Lean.Elab.Command
+import Paper053
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {α : Type u} (V : Finset α) (G : SimpleGraph α) [DecidableRel G.Adj], (∀ i ∈ V, 5 ≤ (V.filter (G.Adj i)).card) → ∃ S ⊆ V, (∀ i ∈ V, ∃ x ∈ S, G.Adj i x) ∧ 11466 * S.card ≤ 3821 * V.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.total_six ``Shape0 false
+  IO.println "REJECT total-six Reflected.total_six"
+
+def Shape1 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [DecidableEq ι] (V : Finset α) (E : Finset ι) (F : ι → Finset α), (∀ i ∈ E, 6 ≤ (F i).card) → ∃ S ⊆ V, (∀ i ∈ E, ∃ x ∈ S, x ∈ F i) ∧ 11466 * S.card ≤ 2292 * V.card + 1529 * E.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.six ``Shape1 false
+  IO.println "REJECT six Reflected.six"
+
+def Shape2 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [DecidableEq ι] (V : Finset α) (E : Finset ι) (F : ι → Finset α) {d : ℕ}, 4 ≤ d → (∀ i ∈ E, d + 1 ≤ (V.filter fun x => x ∈ F i).card) → ∃ S : Finset α, V ⊆ S ∧ (∀ i ∈ E, ∃ x ∈ S, x ∈ F i) ∧ ((d : ℝ) + 1) * S.card ≤ Reflected.vertex d * V.card + Reflected.edge d * E.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.transversal ``Shape2 false
+  IO.println "REJECT transversal Reflected.transversal"
+
+def Shape3 : Prop := (
+  ∀ {α : Type u} (V : Finset α) (G : SimpleGraph α) [DecidableRel G.Adj] {d : ℕ}, 4 ≤ d → (∀ i ∈ V, d + 1 ≤ (V.filter (G.Adj i)).card) → ∃ S ⊆ V, (∃ x ∈ S, ∀ i ∈ V, G.Adj i x) ∧ ((d : ℝ) + 1) * S.card ≤ (Reflected.vertex d + Reflected.edge d) * V.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.total_bound ``Shape3 false
+  IO.println "REJECT total-bound Reflected.total_bound"
+
+def Shape4 : Prop := (
+  ∀ {α : Type u} (V : Finset α) (G : SimpleGraph α) [DecidableRel G.Adj], (∀ i ∈ V, 5 ≤ (V.filter (G.Adj i)).card) → ∃ S ⊆ V, (∀ i ∈ V, ∃ x ∈ S, G.Adj i x) ∧ 51 * S.card ≤ 16 * V.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.total_five ``Shape4 false
+  IO.println "REJECT total-five Reflected.total_five"
+
+end Altered

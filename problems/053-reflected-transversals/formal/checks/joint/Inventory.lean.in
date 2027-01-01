@@ -1,0 +1,77 @@
+import Lean.Elab.Command
+import Lean.Util.CollectAxioms
+import Paper053
+
+open Lean
+set_option autoImplicit false
+set_option maxHeartbeats 60000000
+set_option maxRecDepth 4096
+
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let modules : Array Name := #[`CCActive, `CCAdd, `CCBound, `CCCommon, `CCCommonResult, `CCConnected, `CCContacts, `CCCross, `CCIndexed, `CCOrder, `CCPeople, `CCPieces, `CCRestore, `CCRestriction, `CCSide, `CCSmall, `EDLoad, `EDSide, `ELCopies, `ELExact, `ELFamily, `ELRank, `ELSplit, `EOCharge, `EOOne, `EOSupport, `ESContact, `ESExact, `ESPivot, `ESReduce, `ESStep, `ESView, `EndDebit, `GCCredit, `GCDefs, `GCLoads, `GCMain, `GCMeet, `GCStep, `GCVerified, `LCBill, `LCExterior, `LCIncidence, `LCRatio, `LCSelect, `LPCharge, `LSBounds, `LSCoeffs, `LSColumn, `LSLarge, `LeanPlayground.CoverFree.Basic, `LeanPlayground.CoverFree.Partition, `LeanPlayground.CoverFree.Stehlik, `LeanPlayground.CoverFree.Weighted, `LineChoice, `LineProof, `LineScalar, `Meeting21, `Original21, `Outer21, `Paper053, `PaperLib.Combinatorics.SetFamily.CriticalCover, `PriceDefs, `PriceIndexed, `PriceLoad, `PriceNarrow, `PricePairs, `PriceScalar, `PriceThin, `PriceTriangle, `ReflectedBoundary, `ReflectedCompare, `ReflectedHit, `ReflectedJoin, `ReflectedPack, `ReflectedRates, `ReflectedUse, `RoundReflect, `TMDefs, `TMDelete, `TMMinimum, `TMRestrict, `TMSide, `TMTriple, `TPCount, `TPPrices, `TPThree, `Trace21]
+  let approved := [`Classical.choice, `propext, `Quot.sound]
+  let library := [`Init,`Lean,`Lake,`Std,`Mathlib,`Aesop,`Qq,`Batteries,`ImportGraph,`Plausible,`ProofWidgets,`LeanSearchClient]
+  for m in env.header.moduleNames do
+    unless library.contains m.getRoot || modules.contains m do throwError "unlisted module {m}"
+    IO.println s!"SEEN\t{m}"
+  let mut project : Std.HashSet Name := {}
+  let copies := 0
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throwError "module absent {m}"
+    let data := env.header.moduleData[idx.toNat]!
+    unless data.constNames == data.constants.map (·.name) do throwError "inventory {m}"
+    let inputs := (data.imports.map (·.module)).toList
+    IO.println (String.intercalate "\t" ("MODULE" :: toString m :: toString data.constNames.size :: inputs.map toString))
+    for item in data.constants do
+      let n := item.name
+      let some canon := env.find? n | throwError "missing {m} {n}"
+      let some owner := env.getModuleIdxFor? n | throwError "no owner {m} {n}"
+      let kept := env.header.moduleNames[owner.toNat]!
+      unless canon.name == n && canon.levelParams == item.levelParams && canon.type == item.type &&
+          canon.value? (allowOpaque := true) == item.value? (allowOpaque := true) do
+        throwError "incompatible declaration {m} {n}"
+      unless idx == owner && !project.contains n do throwError "unexpected alias {m} {n}"
+      IO.println s!"OWNER\t{m}\t{n}\t{kept}"
+      project := project.insert n
+  let mut seen : Std.HashSet Name := {}
+  let mut upstream : Std.HashSet Name := {}
+  let mut count := 0
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throwError "module absent {m}"
+    let data := env.header.moduleData[idx.toNat]!
+    for info in data.constants do
+      let n := info.name
+      if seen.contains n then continue
+      seen := seen.insert n
+      if info.isUnsafe || info.isPartial then IO.println s!"FLAG\t{n}"
+      let kind := match info with
+        | .thmInfo _ => "theorem"
+        | .defnInfo _ => "definition"
+        | .axiomInfo _ | .quotInfo _ => "forbidden"
+        | _ => "other"
+      if kind == "forbidden" then throwError "new axiom {n}"
+      if kind == "theorem" then count := count + 1
+      let body := match info.value? (allowOpaque := true) with
+        | some t => t.getUsedConstants
+        | none => #[]
+      let mut included := #[]
+      let mut direct := #[]
+      for u in info.getUsedConstantsAsSet do
+        if project.contains u then included := included.push u
+        else
+          direct := direct.push u
+          if upstream.contains u then continue
+          let some i := env.getModuleIdxFor? u | throwError "unused origin {u}"
+          let whereFrom := env.header.moduleNames[i.toNat]!
+          unless library.contains whereFrom.getRoot do throwError "non-library reference {u}"
+          let axs ← collectAxioms u
+          for ax in axs do unless approved.contains ax do throwError "bad axiom {ax} via {u}"
+          upstream := upstream.insert u
+          IO.println (String.intercalate "\t" ("UP" :: toString u :: toString whereFrom :: (axs.toList.map toString)))
+      for (label,refs) in [("TYPE",info.type.getUsedConstants),("BODY",body),("USED",included)] do
+        let selected := (refs.filter fun u => project.contains u).qsort Name.lt
+        IO.println (String.intercalate "\t" (label :: toString n :: selected.toList.map toString))
+      IO.println (String.intercalate "\t" ("ROOT" :: toString n :: kind :: (direct.qsort Name.lt).toList.map toString))
+  unless seen.size == project.size do throwError "incomplete walk"
+  IO.println s!"FINAL\t{project.size}\t{count}\t{upstream.size}\t{copies}"

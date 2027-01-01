@@ -1,0 +1,50 @@
+import Lean.Elab.Command
+import Paper053
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Altered
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] [DecidableEq D] (A : Finset D) (G : D → Finset X) (U : Finset X) {d : ℕ}, 4 ≤ d → (∀ p ∈ U, (A.filter fun i => p ∈ G i).card ≤ d + 1) → (∀ i ∈ A, (G i ∩ U).card ≤ d) → ((d : ℝ) + 1) * ((A.image G).coveringNum U : ℝ) ≤ Reflected.vertex d * A.card + Reflected.edge d * U.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.capped ``Shape0 false
+  IO.println "REJECT capped Reflected.capped"
+
+def Shape1 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] {A : Finset D} {G : D → Finset X} {U : Finset X} {d : ℕ}, 4 ≤ d → (∀ p ∈ U, (A.filter fun i => p ∈ G i).card = d + 1) → (∀ i ∈ A, (G i ∩ U).card ≤ d) → (d + 1) * U.card ≤ (d - 2) * A.card + (A.filter fun i => (G i ∩ U).card = d).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.incidence ``Shape1 false
+  IO.println "REJECT incidence Reflected.incidence"
+
+def Shape2 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] {A H : Finset D} {G : D → Finset X} {U : Finset X} {x : D → ℝ} {d : ℕ}, 4 ≤ d → (∀ i ∈ A, 0 ≤ x i) → (∀ p ∈ U, (∑ i ∈ A, if p ∈ G i then x i else 0) = 1) → ((d : ℝ) + 1) * (∑ i ∈ A, x i) = (A.card : ℝ) → H ⊆ A → (∀ i ∈ H, (G i ∩ U).card = d ∧ ((d : ℝ) + 1) * x i = 2) → ∃ T ⊆ H, (∀ i ∈ T, ∀ j ∈ T, i ≠ j → Disjoint (G i) (G j)) ∧ 2 * H.card + d * T.card ≤ (d * d + 2) * T.card ∧ ((d : ℝ) + 1) * ((A.image G).coveringNum U : ℝ) + (2 * CriticalJoin.Lines.a d + ((d : ℝ) + 1) * CriticalJoin.Lines.b d * d - ((d : ℝ) + 1)) * T.card ≤ CriticalJoin.Lines.a d * A.card + ((d : ℝ) + 1) * CriticalJoin.Lines.b d * U.card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.residual ``Shape2 false
+  IO.println "REJECT residual Reflected.residual"
+
+def Shape3 : Prop := (
+  ∀ {X : Type u} {D : Type v} [DecidableEq X] [DecidableEq D] (A : Finset D) (G : D → Finset X) (U : Finset X) {d h : ℕ}, 0 < d → 0 < h → (∀ p ∈ U, (A.filter fun i => p ∈ G i).card = h) → ∃ x : D → ℝ, (∀ i ∈ A, 0 ≤ x i) ∧ (∀ p ∈ U, (∑ i ∈ A, if p ∈ G i then x i else 0) = 1) ∧ (∑ i ∈ A, x i) = (A.card : ℝ) / h ∧ (A.filter fun i => (G i ∩ U).card = d).card ≤ U.card + 1 * (A.filter fun i => (G i ∩ U).card = d ∧ x i = 2 / (h : ℝ)).card
+)
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``RoundReflect.weigh ``Shape3 false
+  IO.println "REJECT weigh RoundReflect.weigh"
+
+end Altered

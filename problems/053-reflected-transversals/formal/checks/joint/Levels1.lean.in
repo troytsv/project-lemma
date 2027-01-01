@@ -1,0 +1,102 @@
+import Lean.Elab.Command
+import Paper053
+
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Original
+open Lean
+universe u v w
+
+def compare (source target : Name) (yes : Bool) : Elab.Term.TermElabM Unit := do
+  let .thmInfo c ← getConstInfo source | throwError "expected theorem {source}"
+  let .defnInfo d ← getConstInfo target | throwError "expected type definition {target}"
+  unless c.levelParams.length == d.levelParams.length do throwError "universe count {source}"
+  let t := mkConst target (c.levelParams.map Level.param)
+  let .ok matchesType := Kernel.isDefEq (← getEnv) {} c.type t
+    | throwError "kernel error at {source}"
+  unless matchesType == yes do throwError "unexpected kernel decision at {source}"
+  if yes then
+    unless ← Meta.withTransparency .all (Meta.isDefEq c.type t) do
+      throwError "elaborator disagrees at {source}"
+
+def Shape0 : Prop := (
+  ∀ {α : Type u} (V : Finset α) (G : SimpleGraph α) [DecidableRel G.Adj], (∀ i ∈ V, 6 ≤ (V.filter (G.Adj i)).card) → ∃ S ⊆ V, (∀ i ∈ V, ∃ x ∈ S, G.Adj i x) ∧ 11466 * S.card ≤ 3821 * V.card
+)
+example : Shape0.{u} := @Reflected.total_six.{u}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.total_six ``Shape0 true
+  IO.println "MATCH total-six Reflected.total_six"
+
+def Shape1 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [DecidableEq ι] (V : Finset α) (E : Finset ι) (F : ι → Finset α), (∀ i ∈ E, 6 ≤ (V.filter fun x => x ∈ F i).card) → ∃ S ⊆ V, (∀ i ∈ E, ∃ x ∈ S, x ∈ F i) ∧ 11466 * S.card ≤ 2292 * V.card + 1529 * E.card
+)
+example : Shape1.{u, v} := @Reflected.six.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.six ``Shape1 true
+  IO.println "MATCH six Reflected.six"
+
+def Shape2 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [DecidableEq ι] (V : Finset α) (E : Finset ι) (F : ι → Finset α) {d : ℕ}, 4 ≤ d → (∀ i ∈ E, d + 1 ≤ (V.filter fun x => x ∈ F i).card) → ∃ S ⊆ V, (∀ i ∈ E, ∃ x ∈ S, x ∈ F i) ∧ ((d : ℝ) + 1) * S.card ≤ Reflected.vertex d * V.card + Reflected.edge d * E.card
+)
+example : Shape2.{u, v} := @Reflected.transversal.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.transversal ``Shape2 true
+  IO.println "MATCH transversal Reflected.transversal"
+
+def Shape3 : Prop := (
+  ∀ {α : Type u} (V : Finset α) (G : SimpleGraph α) [DecidableRel G.Adj] {d : ℕ}, 4 ≤ d → (∀ i ∈ V, d + 1 ≤ (V.filter (G.Adj i)).card) → ∃ S ⊆ V, (∀ i ∈ V, ∃ x ∈ S, G.Adj i x) ∧ ((d : ℝ) + 1) * S.card ≤ (Reflected.vertex d + Reflected.edge d) * V.card
+)
+example : Shape3.{u} := @Reflected.total_bound.{u}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.total_bound ``Shape3 true
+  IO.println "MATCH total-bound Reflected.total_bound"
+
+def Shape4 : Prop := (
+  ∀ {α : Type u} (V : Finset α) (G : SimpleGraph α) [DecidableRel G.Adj], (∀ i ∈ V, 5 ≤ (V.filter (G.Adj i)).card) → ∃ S ⊆ V, (∀ i ∈ V, ∃ x ∈ S, G.Adj i x) ∧ 51 * S.card ≤ 19 * V.card
+)
+example : Shape4.{u} := @Reflected.total_five.{u}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.total_five ``Shape4 true
+  IO.println "MATCH total-five Reflected.total_five"
+
+def Shape5 : Prop := (
+  ∀ {α : Type u} {ι : Type v} [DecidableEq α] [DecidableEq ι] (V : Finset α) (E : Finset ι) (F : ι → Finset α), (∀ i ∈ E, 5 ≤ (V.filter fun x => x ∈ F i).card) → ∃ S ⊆ V, (∀ i ∈ E, ∃ x ∈ S, x ∈ F i) ∧ 51 * S.card ≤ 11 * V.card + 8 * E.card
+)
+example : Shape5.{u, v} := @Reflected.five.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.five ``Shape5 true
+  IO.println "MATCH five Reflected.five"
+
+def Shape6 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (V : Finset α) (I : Finset ι) (B : ι → Finset α) {d k t : ℕ}, 4 ≤ d → t + 1 ≤ V.card → k + (d + 1) ≤ V.card → (∀ i ∈ I, (B i).card ≤ k) → (∀ T ⊆ V, T.card = t → ∃ i ∈ I, T ⊆ B i) → ((d : ℝ) + 1) * ((t : ℝ) + 1) ≤ Reflected.vertex d * V.card + Reflected.edge d * I.card
+)
+example : Shape6.{u, v} := @Reflected.cover_bound.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.cover_bound ``Shape6 true
+  IO.println "MATCH cover-bound Reflected.cover_bound"
+
+def Shape7 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (V : Finset α) (I : Finset ι) (B : ι → Finset α) {k t : ℕ}, t + 1 ≤ V.card → k + 6 ≤ V.card → (∀ i ∈ I, (B i).card ≤ k) → (∀ T ⊆ V, T.card = t → ∃ i ∈ I, T ⊆ B i) → 11466 * (t + 1) ≤ 2292 * V.card + 1529 * I.card
+)
+example : Shape7.{u, v} := @Reflected.cover_six.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.cover_six ``Shape7 true
+  IO.println "MATCH cover-six Reflected.cover_six"
+
+def Shape8 : Prop := (
+  ∀ {α : Type u} {ι : Type v} (V : Finset α) (I : Finset ι) (B : ι → Finset α), V.card = 60 → (∀ i ∈ I, (B i).card ≤ 54) → (∀ T ⊆ V, T.card = 19 → ∃ i ∈ I, T ⊆ B i) → 61 ≤ I.card
+)
+example : Shape8.{u, v} := @Reflected.cover60.{u, v}
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.cover60 ``Shape8 true
+  IO.println "MATCH cover60 Reflected.cover60"
+
+def Shape9 : Prop := (
+  (∀ x : Fin 15, Reflected.near x x = false) ∧ (∀ x y : Fin 15, Reflected.near x y = Reflected.near y x) ∧ (∀ x : Fin 15, (Finset.univ.filter fun y => Reflected.near x y = true).card = 6) ∧ (∀ x : Fin 15, Reflected.near 0 x = true → Reflected.near 7 x = false) ∧ (Reflected.near 0 1 && Reflected.near 3 1 && Reflected.near 3 4 && Reflected.near 7 4) ∧ (∀ x : Fin 15, Reflected.near x 0 || Reflected.near x 3 || Reflected.near x 7 || Reflected.near x 10) ∧ (∀ a b c : Fin 15, ∃ x : Fin 15, Reflected.near x a = false ∧ Reflected.near x b = false ∧ Reflected.near x c = false) ∧ (∀ s : ℕ, 11466 * s ≤ 3821 * 15 → s ≤ 4)
+)
+example : Shape9 := @Reflected.fifteen
+run_cmd Lean.Elab.Command.liftTermElabM do
+  compare ``Reflected.fifteen ``Shape9 true
+  IO.println "MATCH fifteen Reflected.fifteen"
+
+end Original
