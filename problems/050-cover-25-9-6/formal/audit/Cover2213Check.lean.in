@@ -1,0 +1,151 @@
+import Lean
+import Cover2213Client
+
+/- Compare the original theorem with its direct applications and five changes
+   to the hypotheses or conclusion. Only the inactive-witness change is
+   asserted to be false here. -/
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+namespace Cover2213Check
+universe u v
+
+def wanted : Prop :=
+  ∀ {X : Type u} {J : Type v} [DecidableEq X] (S : Finset X) (I : Finset J)
+    (A : J → Finset X), S.card = 25 →
+    (∀ j ∈ I, A j ∈ S.powersetCard 9) →
+    (∀ T ∈ S.powersetCard 6, ∃ j ∈ I, T ⊆ A j) → 2213 ≤ I.card
+
+example : wanted.{u,v} := @Assembly2213.covering_2213.{u,v}
+
+def weaker : Prop :=
+  ∀ {X : Type u} {J : Type v} [DecidableEq X] (S : Finset X) (I : Finset J)
+    (A : J → Finset X), S.card = 25 →
+    (∀ j ∈ I, A j ∈ S.powersetCard 9) →
+    (∀ T ∈ S.powersetCard 6, ∃ j ∈ I, T ⊆ A j) → 2212 ≤ I.card
+
+def injective : Prop :=
+  ∀ {X : Type u} {J : Type v} [DecidableEq X] (S : Finset X) (I : Finset J)
+    (A : J → Finset X), S.card = 25 →
+    (∀ j ∈ I, A j ∈ S.powersetCard 9) →
+    (∀ T ∈ S.powersetCard 6, ∃ j ∈ I, T ⊆ A j) →
+    (∀ i ∈ I, ∀ j ∈ I, A i = A j → i = j) → 2213 ≤ I.card
+
+def fitEverywhere : Prop :=
+  ∀ {X : Type u} {J : Type v} [DecidableEq X] (S : Finset X) (I : Finset J)
+    (A : J → Finset X), S.card = 25 →
+    (∀ j, A j ∈ S.powersetCard 9) →
+    (∀ T ∈ S.powersetCard 6, ∃ j ∈ I, T ⊆ A j) → 2213 ≤ I.card
+
+def outside : Prop :=
+  ∀ {X : Type u} {J : Type v} [DecidableEq X] (S : Finset X) (I : Finset J)
+    (A : J → Finset X), S.card = 25 →
+    (∀ j ∈ I, A j ∈ S.powersetCard 9) →
+    (∀ T ∈ S.powersetCard 6, ∃ j, T ⊆ A j) → 2213 ≤ I.card
+
+/-- An empty list of active rows passes the altered coverage premise. -/
+theorem outsideFalse : ¬ outside.{0,0} := by
+  intro h
+  unfold outside at h
+  have impossible := @h ℕ (Finset ℕ) inferInstance (Finset.range 25) ∅ id
+    (Finset.card_range 25) (fun i hi => False.elim (Finset.notMem_empty i hi))
+    (fun U _ => ⟨U, Finset.Subset.refl U⟩)
+  exact (by decide : ¬ 2213 ≤ (∅ : Finset (Finset ℕ)).card) impossible
+
+/- The sole changed target that names a local definition. Reorder the earlier
+   theorem's parameters, so the added premise alone distinguishes its type. -/
+def conditional : Prop :=
+  ∀ {X : Type u} {J : Type v} [DecidableEq X] (S : Finset X) (I : Finset J)
+    (A : J → Finset X), S.card = 25 →
+    (∀ j ∈ I, A j ∈ S.powersetCard 9) →
+    (∀ T ∈ S.powersetCard 6, ∃ j ∈ I, T ⊆ A j) →
+    (∀ B : Finset (Finset X), B ⊆ S.powersetCard 9 → B.card = 2212 →
+      (∀ T ∈ S.powersetCard 6, ∃ V ∈ B, T ⊆ V) →
+      0 ≤ ∑ U ∈ S.powersetCard 5, LocalCost.balance S B U) → 2213 ≤ I.card
+
+example : conditional.{u,v} := by
+  intro X J d S I A n rows hits paid
+  exact @Assembly2213.no_small_cover_from_local_balance.{u,v} X d S J I A n rows hits paid
+
+open Lean
+
+private def independent (t : Expr) : Elab.Term.TermElabM Unit := do
+  let env ← getEnv
+  for n in t.getUsedConstants do
+    let some k := env.getModuleIdxFor? n | throwError "unresolved statement constant {n}"
+    if [`CoverFaces, `JohnsonSquares, `FaceKernels, `FinalCover, `Cover2213Client].contains
+        env.header.moduleNames[k]! then
+      throwError "project definition in statement {n}"
+
+private def binders (t : Expr) : Elab.Term.TermElabM Unit := do
+  let expected : List BinderInfo := [.implicit, .implicit, .instImplicit, .default,
+    .default, .default, .default, .default, .default]
+  let mut rest := t
+  for tag in expected do
+    let .forallE _ _ body bi := rest | throwError "missing argument"
+    unless bi == tag do throwError "binder convention changed"
+    rest := body
+  if rest.isForall then throwError "extra argument"
+
+private def checkType (label : Name) (a b : Expr) (same : Bool) :
+    Elab.Term.TermElabM Unit := do
+  unless (a == b) == same do throwError "structural comparison {label}"
+  for (x,y) in [(a,b), (b,a)] do
+    let .ok answer := Kernel.isDefEq (← getEnv) {} x y | throwError "kernel error {label}"
+    unless answer == same do throwError "kernel comparison {label}"
+    let metaAnswer ← Meta.withTransparency .all (Meta.isDefEq x y)
+    unless metaAnswer == same do throwError "elaborator comparison {label}"
+  IO.println s!"TYPE|{label}|same={same}"
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let env ← getEnv
+  let root := ``Assembly2213.covering_2213
+  let some owner := env.getModuleIdx? `FinalCover | throwError "missing FinalCover"
+  let some client := env.getModuleIdx? `Cover2213Client | throwError "missing client"
+  let .thmInfo a ← getConstInfo root | throwError "missing theorem"
+  unless env.getModuleIdxFor? root == some owner && a.levelParams.length == 2 do
+    throwError "root owner or levels"
+  independent a.type
+  binders a.type
+  for link in [``Assembly2213.no_small_cover_from_local_balance, ``Assembly2213.Final.all_local_paid] do
+    unless a.value.getUsedConstants.contains link && env.getModuleIdxFor? link == some owner do
+      throwError "missing final bridge edge {link}"
+  let levels := a.levelParams.map Level.param
+  let proxy := ``Paper050.indexed_cover
+  let .thmInfo bridge ← getConstInfo proxy | throwError "missing statement specialization"
+  unless env.getModuleIdxFor? proxy == some owner && bridge.levelParams.isEmpty &&
+      bridge.value.getUsedConstants.contains root do
+    throwError "the statement specialization must use the original theorem directly"
+  independent bridge.type
+  binders bridge.type
+  checkType proxy (a.type.instantiateLevelParams a.levelParams [.zero, .zero]) bridge.type true
+  for t in [``wanted, ``weaker, ``injective, ``fitEverywhere, ``outside, ``conditional] do
+    let .defnInfo d ← getConstInfo t | throwError "missing target {t}"
+    unless d.levelParams.length == 2 do throwError "target levels {t}"
+    let body := d.value.instantiateLevelParams d.levelParams levels
+    if t != ``conditional then independent body
+    if t == ``wanted then binders body
+    checkType t a.type body (t == ``wanted)
+  for n in [``Cover2213Client.literal, ``Cover2213Client.levelZero,
+            ``Cover2213Client.numbered, ``Cover2213Client.switch] do
+    let .thmInfo c ← getConstInfo n | throwError "missing application {n}"
+    unless env.getModuleIdxFor? n == some client && c.value.getUsedConstants.contains root do
+      throwError "wrong client owner or missing direct use {n}"
+    independent c.type
+    if n == ``Cover2213Client.literal then
+      unless c.levelParams.length == 2 do throwError "literal levels"
+      binders c.type
+      checkType n a.type (c.type.instantiateLevelParams c.levelParams levels) true
+    else
+      unless c.levelParams.isEmpty do throwError "expected monomorphic client {n}"
+      if n == ``Cover2213Client.levelZero then
+        binders c.type
+        checkType n (a.type.instantiateLevelParams a.levelParams [.zero, .zero]) c.type true
+    IO.println s!"APPLY|{n}"
+  for n in [root, proxy, ``Cover2213Client.literal, ``Cover2213Client.levelZero,
+            ``Cover2213Client.numbered, ``Cover2213Client.switch, ``outsideFalse] do
+    let ax ← collectAxioms n
+    unless ax.all (fun k => [`propext, `Classical.choice, `Quot.sound].contains k) do
+      throwError "unexpected axioms {n} {ax}"
+    IO.println s!"AXIOMS|{n}|{ax}"
+
+end Cover2213Check

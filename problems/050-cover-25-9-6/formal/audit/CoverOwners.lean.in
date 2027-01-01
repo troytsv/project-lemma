@@ -1,0 +1,93 @@
+import Lean.Environment
+
+/- Read the ordinary FinalCover import in a separate process.
+   Compare BASE/SLOT/OWNER/UP records with CoverReplay on the identical files. -/
+open Lean
+set_option autoImplicit false
+namespace CoverOwners
+
+private def modules := #[`CoverFaces, `JohnsonSquares, `FaceKernels, `FinalCover]
+
+private def origin (env : Environment) (n : Name) : IO Name := do
+  let some idx := env.getModuleIdxFor? n | throw <| IO.userError s!"missing origin {n}"
+  return env.header.moduleNames[idx.toNat]!
+
+private def verify (env : Environment) (c : ConstantInfo) : IO Unit := do
+  let some v := env.toKernelEnv.find? c.name | throw <| IO.userError s!"absent {c.name}"
+  unless v == c && Expr.equal v.type c.type do throw <| IO.userError s!"changed {c.name}"
+  if let some body := c.value? (allowOpaque := true) then
+    unless Expr.equal body (v.value! (allowOpaque := true)) do
+      throw <| IO.userError s!"changed value {c.name}"
+
+private def refs (c : ConstantInfo) : Array Name := Id.run do
+  let mut ns := c.type.getUsedConstants ++ c.all.toArray
+  if let some e := c.value? (allowOpaque := true) then ns := ns ++ e.getUsedConstants
+  match c with
+  | .inductInfo i => ns := ns ++ i.ctors.toArray
+  | .ctorInfo i => ns := ns.push i.induct
+  | .recInfo i =>
+    ns := ns ++ i.all.toArray
+    for r in i.rules do ns := ns.push r.ctor ++ r.rhs.getUsedConstants
+  | _ => pure ()
+  return ns
+
+-- A printed name can occur in a theorem's type without being used in its proof.
+-- Record these separately, including generated intermediate declarations.
+private def printEdges (seen : Std.HashSet Name) (c : ConstantInfo) : IO Unit := do
+  let body := match c.value? (allowOpaque := true) with
+    | some e => e.getUsedConstants
+    | none => #[]
+  for (tag, ns) in [("TYPE", c.type.getUsedConstants), ("BODY", body), ("USED", refs c)] do
+    let localNames := (ns.filter fun x => seen.contains x).toList.eraseDups
+    IO.println (String.intercalate "\t" (tag :: toString c.name :: localNames.map toString))
+
+#eval do
+  let env ← importModules #[{module := `FinalCover}] {} (trustLevel := 0)
+  unless env.header.trustLevel == 0 do throw <| IO.userError "wrong trust level"
+  let cwd ← IO.currentDir
+  let upstream := env.header.moduleNames.filter fun m => !modules.contains m
+  for m in upstream.qsort Name.lt do IO.println s!"BASE\t{m}"
+  let mut seen : Std.HashSet Name := {}
+  let mut boundary : Std.HashSet Name := {}
+  let mut flags := 0
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throw <| IO.userError s!"missing {m}"
+    let file ← IO.FS.realPath (← findOLean m)
+    unless file == (← IO.FS.realPath (cwd / s!"{m}.olean")) do
+      throw <| IO.userError s!"wrong object {m}"
+    let data := env.header.moduleData[idx.toNat]!
+    unless !data.isModule && data.constNames == data.constants.map (fun c : ConstantInfo => c.name) do
+      throw <| IO.userError s!"wrong layout {m}"
+    for c in data.constants do
+      let n := c.name
+      let owner ← origin env n
+      unless !seen.contains n && owner == m do
+        throw <| IO.userError s!"duplicate or wrong owner {m} {n}"
+      verify env c
+      if c.isUnsafe || c.isPartial then
+        IO.println s!"FLAG {m} {n} partial={c.isPartial} unsafe={c.isUnsafe}"
+        flags := flags + 1
+      seen := seen.insert n
+      IO.println s!"SLOT\t{m}\t{n}"
+      for u in refs c do
+        let p ← origin env u
+        if modules.contains p then
+          unless p == m || m == `FinalCover ||
+              (m == `FaceKernels && [`CoverFaces, `JohnsonSquares].contains p) do
+            throw <| IO.userError s!"undeclared dependency {n} to {u}"
+        else
+          boundary := boundary.insert u
+    IO.println s!"OWNER\t{m}\t{data.constants.size}\t{data.extraConstNames.size}"
+  unless flags == 0 do throw <| IO.userError s!"flagged slots {flags}"
+  for u in boundary.toArray.qsort Name.lt do
+    let some i := env.getModuleIdxFor? u | throw <| IO.userError s!"no owner {u}"
+    let some c := env.header.moduleData[i.toNat]!.constants.find? (fun c : ConstantInfo => c.name == u)
+      | throw <| IO.userError s!"unlisted upstream constant {u}"
+    verify env c
+    IO.println s!"UP\t{u}\t{env.header.moduleNames[i.toNat]!}"
+  for m in modules do
+    let some idx := env.getModuleIdx? m | throw <| IO.userError s!"missing {m}"
+    for c in env.header.moduleData[idx.toNat]!.constants do printEdges seen c
+  IO.println s!"COVER_OWNERS modules={modules.size} slots={seen.size} direct={boundary.size}"
+
+end CoverOwners

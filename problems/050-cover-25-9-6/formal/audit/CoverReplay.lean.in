@@ -1,0 +1,219 @@
+import Lean.Replay
+import Lean.Util.FoldConsts
+import Lean.PrivateName
+
+/- Standalone reader for the four proof modules. Based on the 047 kernel
+   check and 043 v2 inventory. No proof or client is imported into this file. -/
+open Lean
+set_option autoImplicit false
+namespace CoverReplay
+
+private def libs : Array Name := #[`Mathlib.Algebra.BigOperators.Ring.Finset,
+  `Mathlib.Algebra.Order.BigOperators.Group.Finset, `Mathlib.Algebra.Order.Ring.Int,
+  `Mathlib.Data.Finset.Basic]
+
+private def dag : Array (Name × Array Name) := #[
+  (`CoverFaces, #[libs[0]!, libs[1]!, libs[3]!]), (`JohnsonSquares, libs),
+  (`FaceKernels, #[`CoverFaces, `JohnsonSquares]), (`FinalCover, #[`FaceKernels])]
+
+private def direct (ms : Array Name) : Array Import := ms.map fun m => { module := m }
+
+private def identical (x y : ConstantInfo) : Bool :=
+  x == y && Expr.equal x.type y.type &&
+    match x.value? (allowOpaque := true), y.value? (allowOpaque := true) with
+    | some a, some b => Expr.equal a b
+    | none, none => true
+    | _, _ => false
+
+-- Include the data used by the kernel to regenerate structures.
+private def refs (c : ConstantInfo) : NameSet := Id.run do
+  let mut ns := c.getUsedConstantsAsSet
+  match c with
+  | .inductInfo i => for n in i.all do ns := ns.insert n
+  | .ctorInfo i => ns := ns.insert i.induct
+  | .recInfo i =>
+    for rule in i.rules do
+      ns := (ns.insert rule.ctor) ++ rule.rhs.getUsedConstantsAsSet
+  | _ => pure ()
+  return ns
+
+-- With loadExts off, walk the kernel data once instead of querying extension caches.
+private def axiomsFrom (base : Kernel.Environment) (boundary : Std.HashSet Name) : IO Unit := do
+  let mut work := boundary.toList
+  let mut seen : Std.HashSet Name := {}
+  let mut axs : Std.HashSet Name := {}
+  while !work.isEmpty do
+    let n := work.head!
+    work := work.tail!
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some c := base.find? n | throw <| IO.userError s!"unknown library reference {n}"
+    if c.isAxiom then
+      unless [`propext, `Classical.choice, `Quot.sound].contains n do
+        throw <| IO.userError s!"unexpected upstream axiom {n}"
+      axs := axs.insert n
+    for r in refs c do
+      if !seen.contains r then work := r :: work
+  IO.println s!"LIBRARY direct={boundary.size} visited={seen.size} axioms={axs.toArray.qsort Name.lt}"
+
+private def root := `Assembly2213.covering_2213
+private def pay := `Assembly2213.Final.all_local_paid
+private def conditional := `Assembly2213.no_small_cover_from_local_balance
+private abbrev Graph := Std.HashMap Name (List Name)
+
+private def reach (g : Graph) : IO (Std.HashSet Name) := do
+  let mut work := [root]
+  let mut seen : Std.HashSet Name := {}
+  while !work.isEmpty do
+    let n := work.head!
+    work := work.tail!
+    if seen.contains n then continue
+    let some ds := g[n]? | throw <| IO.userError s!"missing local vertex {n}"
+    seen := seen.insert n
+    work := ds ++ work
+  return seen
+
+private abbrev Slots := Std.HashMap Name ConstantInfo
+private abbrev Objects := Array (ModuleData × CompactedRegion)
+
+-- Replay deliberately reuses an imported theorem of matching signature.
+-- A successful lookup therefore need not indicate a local kernel addition.
+private def duplicateControl (kb : Kernel.Environment) : IO Unit := do
+  let n := `Nat.add_comm
+  let some (.thmInfo t) := kb.find? n | throw <| IO.userError "missing duplicate control"
+  let reused ← kb.replay (({} : Slots).insert n (.thmInfo t))
+  unless (reused.find? n).isSome && (reused.constants.map₂.find? n).isNone do
+    throw <| IO.userError "imported theorem counted as local"
+  IO.println s!"IMPORTED_ONLY {n}"
+
+private def separate (ms : Array Name) : Bool :=
+  let upstream := [`Init, `Lean, `Lake, `Std, `Mathlib, `Aesop, `Qq, `Batteries,
+    `ImportGraph, `Plausible, `ProofWidgets, `LeanSearchClient]
+  libs.all (fun m => ms.contains m) && dag.all (fun p => !ms.contains p.1) &&
+    ms.all (fun m => upstream.contains m.getRoot)
+
+-- The driver pins all four outputs. Require Lean's resolver to pick those files.
+private def loadObjects : IO Objects := do
+  let cwd ← IO.currentDir
+  let mut parts : Objects := #[]
+  for (m, _) in dag do
+    let wanted ← IO.FS.realPath (cwd / s!"{m}.olean")
+    let file ← IO.FS.realPath (← findOLean m)
+    unless file == wanted do throw <| IO.userError s!"wrong path {file}"
+    parts := parts.push (← readModuleData file)
+  return parts
+
+private def inventory (base : Environment) (parts : Objects) : IO Slots := do
+  let names := base.header.moduleNames
+  let kb := base.toKernelEnv
+  unless base.header.trustLevel == 0 && base.header.imports == direct libs &&
+      separate names && !kb.constants.stage₁ && kb.constants.map₂.isEmpty &&
+      parts.size == dag.size do throw <| IO.userError "wrong base or object count"
+  if separate (names ++ #[`CoverFaces, `JohnsonSquares, `FaceKernels]) then
+    throw <| IO.userError "contaminated base accepted"
+  for m in names.qsort Name.lt do IO.println s!"BASE\t{m}"
+  let mut slots : Slots := {}
+  let mut flags := 0
+  for (m, parents) in dag, (data, _) in parts do
+    let implicitImports : Array Import := #[{module := `Init}, {module := `Init, isMeta := true}]
+    unless !data.isModule && data.imports == implicitImports ++ direct parents &&
+        !data.constants.isEmpty && data.constNames == data.constants.map (fun c : ConstantInfo => c.name) do
+      throw <| IO.userError s!"wrong header or inventory {m}"
+    for c in data.constants do
+      let n := c.name
+      if slots.contains n || (kb.find? n).isSome || (base.getModuleIdxFor? n).isSome then
+        throw <| IO.userError s!"duplicate or already trusted {m} {n}"
+      match c with
+      | .axiomInfo _ | .quotInfo _ => throw <| IO.userError s!"forbidden declaration {n}"
+      | _ => pure ()
+      if c.isPartial || c.isUnsafe then
+        IO.println s!"FLAG {m} {n} partial={c.isPartial} unsafe={c.isUnsafe}"
+        flags := flags + 1
+      slots := slots.insert n c
+      IO.println s!"SLOT\t{m}\t{n}"
+    IO.println s!"OWNER\t{m}\t{data.constants.size}\t{data.extraConstNames.size}"
+  unless flags == 0 do throw <| IO.userError s!"{flags} slots would be skipped"
+  for n in [`PositiveForms.kernel, `PositiveForms.eraseSum, `PositiveForms.numerator,
+      `PositiveForms.denominator, mkPrivateNameCore `FinalCover `Walks.allTo,
+      mkPrivateNameCore `FinalCover `LocalCost.scan] do
+    let some (.defnInfo _) := slots[n]? | throw <| IO.userError s!"missing definition {n}"
+    if slots.contains (Name.str n "_unsafe_rec") then
+      throw <| IO.userError s!"unexpected companion of {n}"
+  for n in [`Walks.SmallMarks, `LocalCost.Link, `LocalCost.Marked, `LocalCost.Labels,
+      `LocalCost.Witness, `LocalCost.Unmarked, `LocalCost.SmallData, `LocalCost.SmallEdges,
+      `LocalCost.SmallBill, `Route.Six, `Route.Group, `Route.Four, `Route.Model, `Route.Seven,
+      `Route.Hard, `Route.Offer] do
+    let some (.inductInfo i) := slots[n]? | throw <| IO.userError s!"missing structure {n}"
+    let [j] := i.ctors | throw <| IO.userError s!"wrong constructors for {n}"
+    let some (.ctorInfo k) := slots[j]? | throw <| IO.userError s!"missing constructor {j}"
+    let some (.recInfo r) := slots[mkRecName n]? | throw <| IO.userError s!"missing recursor {n}"
+    unless k.induct == n && r.all.contains n do throw <| IO.userError s!"wrong family {n}"
+  return slots
+
+private def graph (base : Environment) (slots : Slots) : IO Graph := do
+  let mut g : Graph := {}
+  let mut boundary : Std.HashSet Name := {}
+  for (n, c) in slots do
+    let mut edges := refs c
+    for member in c.all do
+      if member != n then edges := edges.insert member
+    let mut ds : List Name := []
+    for u in edges do
+      if slots.contains u then
+        ds := u :: ds
+      else
+        boundary := boundary.insert u
+    g := g.insert n ds
+  for u in boundary.toArray.qsort Name.lt do
+    let some i := base.getModuleIdxFor? u | throw <| IO.userError s!"no origin {u}"
+    let some live := base.toKernelEnv.find? u | throw <| IO.userError s!"missing upstream {u}"
+    let some raw := base.header.moduleData[i.toNat]!.constants.find? (fun c : ConstantInfo => c.name == u)
+      | throw <| IO.userError s!"missing owner slot {u}"
+    unless identical live raw do throw <| IO.userError s!"changed upstream declaration {u}"
+    IO.println s!"UP\t{u}\t{base.header.moduleNames[i.toNat]!}"
+  axiomsFrom base.toKernelEnv boundary
+  return g
+
+#eval do
+  let base ← importModules (direct libs) {} (trustLevel := 0)
+  let parts ← loadObjects
+  let slots ← inventory base parts
+  let g ← graph base slots
+  duplicateControl base.toKernelEnv
+  let used ← reach g
+  for n in [root, conditional, pay, `GlobalCounting.normalize,
+      `Assembly2213.contradiction_from_local_balance, `Assembly2213.physical_credit,
+      `Assembly2213.physical_delete, `MixedDeletion.mixed, `EightPrices.globalCredit,
+      `GlobalCounting.double_balance, `Assembly2213.Final.localPaid, `Route.balance,
+      `Assembly2213.Final.ordinary_middle, `SmallBridge.smallEdges, `SmallBridge.largeEdges,
+      `Walks.marked_bound, `Walks.large_bound, `LocalCost.rank_bound, `FaceKernels.indexed20] do
+    let some (.thmInfo _) := slots[n]? | throw <| IO.userError s!"missing theorem {n}"
+    unless used.contains n do throw <| IO.userError s!"missing proof path {n}"
+  for n in [`MixedDeletion.selfControl, `Walks.control] do
+    unless slots.contains n && !used.contains n do throw <| IO.userError s!"control {n}"
+  -- The last two arithmetic checks occur inside theorem proofs.
+  for n in [`Walks.control, mkPrivateNameCore `FinalCover `Walks.cert, `LocalCost.grid,
+      `LocalCost.midTail_grid, `LocalCost.noSmallGrid, `LocalCost.smallGrid1,
+      `LocalCost.smallGrid2, `LocalCost.largeGrid, `LocalCost.credit_early, `LocalCost.mix_rates] do
+    let some (.thmInfo _) := slots[n]? | throw <| IO.userError s!"missing arithmetic host {n}"
+    IO.println s!"ARITH {n} reached={used.contains n}"
+  let some links := g[root]? | throw <| IO.userError "missing root"
+  let broken ← reach (g.insert root (links.filter (· != pay)))
+  unless links.contains pay && links.contains conditional && !broken.contains pay &&
+      broken.contains conditional do throw <| IO.userError "deleted bridge did not separate"
+  for (m, _) in dag, (data, _) in parts do
+    let ns := data.constNames
+    let count := (ns.filter fun n => used.contains n).size
+    if count == 0 then throw <| IO.userError s!"unused {m}"
+    IO.println s!"REACHED {m} {count} of {ns.size}"
+  -- Only freshly added data count. Imported entries never satisfy this test.
+  let checked ← base.toKernelEnv.replay slots
+  let emitted := checked.constants.foldStage2 (fun k _ _ => k + 1) (0 : Nat)
+  unless emitted == slots.size do throw <| IO.userError s!"unexpected stage two size {emitted}"
+  for (n, c) in slots do
+    let some v := checked.constants.map₂.find? n | throw <| IO.userError s!"not regenerated {n}"
+    unless identical c v do throw <| IO.userError s!"changed by replay {n}"
+  let bytes := parts.foldl (fun (s : Nat) (p : ModuleData × CompactedRegion) => s + p.2.size.toNat) (0 : Nat)
+  IO.println s!"COVER_REPLAY {root} owners={dag.size} reached={used.size} replayed={emitted} bytes={bytes}"
+
+end CoverReplay

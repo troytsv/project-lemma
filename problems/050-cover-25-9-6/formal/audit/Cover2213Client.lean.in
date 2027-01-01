@@ -1,0 +1,147 @@
+import FinalCover
+
+set_option autoImplicit false
+namespace Cover2213Client
+open Finset
+universe u v
+
+/-- Keep the point and ID types independent. Only active rows must fit. -/
+theorem literal {P : Type u} {J : Type v} [d : DecidableEq P]
+    (X : Finset P) (R : Finset J) (row : J → Finset P)
+    (size : X.card = 25)
+    (rows : ∀ j ∈ R, row j ∈ X.powersetCard 9)
+    (hits : ∀ U ∈ X.powersetCard 6, ∃ j ∈ R, U ⊆ row j) :
+    2213 ≤ R.card :=
+  @Assembly2213.covering_2213.{u,v} P J d X R row size rows hits
+
+/-- A closed-universe entry for a referee that accepts only monomorphic statements. -/
+theorem levelZero {P J : Type} [d : DecidableEq P]
+    (X : Finset P) (R : Finset J) (row : J → Finset P)
+    (size : X.card = 25)
+    (rows : ∀ j ∈ R, row j ∈ X.powersetCard 9)
+    (hits : ∀ U ∈ X.powersetCard 6, ∃ j ∈ R, U ⊆ row j) :
+    2213 ≤ R.card :=
+  @Assembly2213.covering_2213.{0,0} P J d X R row size rows hits
+
+/-- Direct application to m numbered rows. The input uses pointwise incidence. -/
+theorem numbered (m : ℕ) (row : Fin m → Finset (Fin 25))
+    (size : ∀ j, (row j).card = 9)
+    (hits : ∀ U : Finset (Fin 25), U.card = 6 → ∃ j, ∀ x ∈ U, x ∈ row j) :
+    2213 ≤ m := by
+  rw [← Finset.card_fin m]
+  refine @Assembly2213.covering_2213.{0,0} (Fin 25) (Fin m) inferInstance univ univ row
+    (Finset.card_fin 25) (fun j _ => mem_powersetCard.mpr ⟨subset_univ _, size j⟩) ?_
+  intro U hU
+  obtain ⟨j, hj⟩ := hits U (mem_powersetCard.mp hU).2
+  exact ⟨j, mem_univ j, fun {x} hx => hj x hx⟩
+
+/-- Each six-set other than T extends to a nine-set missing a point of T. -/
+private theorem extendOff {S T U : Finset ℕ} (s : S.card = 25)
+    (t : T ∈ S.powersetCard 6) (u : U ∈ S.powersetCard 6) (ne : U ≠ T) :
+    ∃ W ∈ S.powersetCard 9, U ⊆ W ∧ ¬ T ⊆ W := by
+  obtain ⟨ts, ct⟩ := mem_powersetCard.mp t
+  obtain ⟨us, cu⟩ := mem_powersetCard.mp u
+  have nt : ¬ T ⊆ U :=
+    fun h => ne (eq_of_subset_of_card_le h (cu.trans ct.symm).le).symm
+  obtain ⟨x, xt, xu⟩ := Finset.not_subset.mp nt
+  have sub : U ⊆ S.erase x := by
+    intro y hy
+    exact mem_erase.mpr ⟨fun e => xu (e ▸ hy), us hy⟩
+  have lo : U.card ≤ 9 := by rw [cu]; decide
+  have hi : 9 ≤ (S.erase x).card := by rw [card_erase_of_mem (ts xt), s]; decide
+  obtain ⟨W, uw, ws, cw⟩ := exists_subsuperset_card_eq sub lo hi
+  exact ⟨W, mem_powersetCard.mpr ⟨Finset.Subset.trans ws (erase_subset x S), cw⟩,
+    uw, fun h => notMem_erase x S (ws (h xt))⟩
+
+/-- Keep the ID set and a collision fixed. A single changed image loses exactly T.
+    The good family is passed to the imported theorem without deduplication. -/
+theorem switch :
+    ∃ (S T : Finset ℕ) (I : Finset (Finset ℕ)) (good bad : Finset ℕ → Finset ℕ),
+      S.card = 25 ∧ T ∈ S.powersetCard 6 ∧ I = S.powersetCard 9 ∧
+      (∀ i ∈ I, good i ∈ S.powersetCard 9) ∧ (∀ i ∈ I, bad i ∈ S.powersetCard 9) ∧
+      (∀ U ∈ S.powersetCard 6, ∃ i ∈ I, U ⊆ good i) ∧
+      (∀ U ∈ S.powersetCard 6, (∃ i ∈ I, U ⊆ bad i) ↔ U ≠ T) ∧
+      (∃ i ∈ I, good i ≠ bad i ∧ ∀ j ∈ I, j ≠ i → good j = bad j) ∧
+      (∃ i ∈ I, ∃ j ∈ I, i ≠ j ∧ good i = good j ∧ bad i = bad j) ∧
+      2213 ≤ I.card := by
+  let S := range 25
+  let I := S.powersetCard 9
+  let T := range 6
+  let C := range 9
+  let B := (range 10).erase 5
+  let D := (range 10).erase 8
+  have hs : S.card = 25 := card_range 25
+  have ht : T ∈ S.powersetCard 6 :=
+    mem_powersetCard.mpr ⟨range_mono (by decide : 6 ≤ 25), card_range 6⟩
+  have hc : C ∈ I :=
+    mem_powersetCard.mpr ⟨range_mono (by decide : 9 ≤ 25), card_range 9⟩
+  have drop (x : ℕ) (hx : x < 10) : (range 10).erase x ∈ I := by
+    refine mem_powersetCard.mpr
+      ⟨Finset.Subset.trans (erase_subset x _) (range_mono (by decide : 10 ≤ 25)), ?_⟩
+    rw [card_erase_of_mem (mem_range.mpr hx), card_range]
+  have hb : B ∈ I := drop 5 (by decide)
+  have hd : D ∈ I := drop 8 (by decide)
+  have tc : T ⊆ C := range_mono (by decide : 6 ≤ 9)
+  have tb : ¬ T ⊆ B :=
+    fun h => notMem_erase 5 (range 10) (h (mem_range.mpr (by decide : 5 < 6)))
+  have td : T ⊆ D := by
+    intro y hy
+    have h : y < 6 := mem_range.mp hy
+    exact mem_erase.mpr ⟨ne_of_lt (lt_trans h (by decide : 6 < 8)),
+      mem_range.mpr (lt_trans h (by decide : 6 < 10))⟩
+  have dc : D ≠ C := by
+    intro e
+    have h : 8 ∈ C := mem_range.mpr (by decide : 8 < 9)
+    rw [← e] at h
+    exact notMem_erase 8 (range 10) h
+  have bc : B ≠ C := fun e => tb (e.symm ▸ tc)
+  have db : D ≠ B := fun e => tb (e ▸ td)
+  let bad := fun W : Finset ℕ => if T ⊆ W then B else W
+  let good := fun W : Finset ℕ => if W = C then C else bad W
+  have valid (i : Finset ℕ) (hi : i ∈ I) : bad i ∈ I := by
+    change (if T ⊆ i then B else i) ∈ I
+    split
+    · exact hb
+    · exact hi
+  have kept (i : Finset ℕ) (hi : i ∈ I) : good i ∈ I := by
+    change (if i = C then C else bad i) ∈ I
+    split
+    · exact hc
+    · exact valid i hi
+  have miss (i : Finset ℕ) : ¬ T ⊆ bad i := by
+    change ¬ T ⊆ (if T ⊆ i then B else i)
+    split
+    · exact tb
+    · assumption
+  have other (U : Finset ℕ) (hu : U ∈ S.powersetCard 6) (ne : U ≠ T) :
+      ∃ i ∈ I, U ⊆ good i ∧ U ⊆ bad i := by
+    obtain ⟨W, hw, uw, nw⟩ := extendOff hs ht hu ne
+    have wc : W ≠ C := fun e => nw (e.symm ▸ tc)
+    have bw : bad W = W := ite_eq_right nw
+    have gw : good W = bad W := ite_eq_right wc
+    exact ⟨W, hw, by rw [gw, bw]; exact uw, by rw [bw]; exact uw⟩
+  have gc : good C = C := ite_eq_left rfl
+  have cover : ∀ U ∈ S.powersetCard 6, ∃ i ∈ I, U ⊆ good i := by
+    intro U hu
+    by_cases e : U = T
+    · exact ⟨C, hc, by rw [e, gc]; exact tc⟩
+    obtain ⟨i, hi, gi, _⟩ := other U hu e
+    exact ⟨i, hi, gi⟩
+  refine ⟨S, T, I, good, bad, hs, ht, rfl, kept, valid, cover, ?_, ?_, ?_,
+    Assembly2213.covering_2213 S I good hs kept cover⟩
+  · intro U hu
+    constructor
+    · rintro ⟨i, _, sub⟩ e
+      exact miss i (e ▸ sub)
+    · intro ne
+      obtain ⟨i, hi, _, bi⟩ := other U hu ne
+      exact ⟨i, hi, bi⟩
+  · have cb : bad C = B := ite_eq_left tc
+    exact ⟨C, hc, by rw [gc, cb]; exact Ne.symm bc, fun _ _ ne => ite_eq_right ne⟩
+  · have collision : bad D = bad B :=
+      (show bad D = B from ite_eq_left td).trans (show bad B = B from ite_eq_right tb).symm
+    have gd : good D = bad D := ite_eq_right dc
+    have gb : good B = bad B := ite_eq_right bc
+    exact ⟨D, hd, B, hb, db, gd.trans (collision.trans gb.symm), collision⟩
+
+end Cover2213Client
