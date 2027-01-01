@@ -1,0 +1,185 @@
+{
+  "archive": {
+    "bytes": 1470177,
+    "sha256": "24da49140660c0c1e48291649173caa5b95eb479b1bec9f0da9ca54fd9544e5f",
+    "url": "https://github.com/troytsv/project-lemma/releases/download/cyclic-rotations-v1.0.0/cyclic-rotations-v1.0.0-sources.zip"
+  },
+  "basis": "same-commit",
+  "contracts": {
+    "claims": [
+      {
+        "id": "rotations",
+        "theorem": "TriplePeriod.three_times_power",
+        "type": "∀ a : ℕ,\n  (∀ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ j : ℕ, j < 3 * 2 ^ a ∧ ∃ u ∈ U,\n        ∀ i : ZMod (3 * 2 ^ a), x i = u (i - (j : ZMod (3 * 2 ^ a)))) →\n    3 * 2 ^ a ≤ Module.finrank (ZMod 2) U + min (2 ^ a) 3) ∧\n  (∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ j : ℕ, j < 3 * 2 ^ a ∧ ∃ u ∈ U,\n        ∀ i : ZMod (3 * 2 ^ a), x i = u (i - (j : ZMod (3 * 2 ^ a)))) ∧\n    Module.finrank (ZMod 2) U + min (2 ^ a) 3 = 3 * 2 ^ a)"
+      },
+      {
+        "id": "original",
+        "theorem": "TriplePeriod.target",
+        "type": "∀ a : ℕ,\n  (∀ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ s : ℕ, (fun i : ZMod (3 * 2 ^ a) => x (i + (s : ZMod (3 * 2 ^ a)))) ∈ U) →\n    3 * 2 ^ a ≤ Module.finrank (ZMod 2) U + min (2 ^ a) 3) ∧\n  (∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n    (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n      ∃ s : ℕ, (fun i : ZMod (3 * 2 ^ a) => x (i + (s : ZMod (3 * 2 ^ a)))) ∈ U) ∧\n    Module.finrank (ZMod 2) U + min (2 ^ a) 3 = 3 * 2 ^ a)"
+      },
+      {
+        "id": "rotation-iff",
+        "theorem": "TriplePeriod.rotated_iff",
+        "type": "∀ {n : ℕ} [NeZero n] (U : Submodule (ZMod 2) (ZMod n → ZMod 2)),\n  (∀ x : ZMod n → ZMod 2, ∃ j : ℕ, j < n ∧ ∃ u ∈ U,\n    ∀ i : ZMod n, x i = u (i - (j : ZMod n))) ↔\n  (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun i : ZMod n => x (i + (s : ZMod n))) ∈ U)"
+      },
+      {
+        "id": "upper",
+        "theorem": "TriplePeriod.upper",
+        "type": "∀ {n M : ℕ} [NeZero n], TriplePeriod.Period n M →\n  ∀ U : Submodule (ZMod 2) (ZMod n → ZMod 2),\n    (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun i : ZMod n => x (i + (s : ZMod n))) ∈ U) →\n    n ≤ Module.finrank (ZMod 2) U + min M 3"
+      },
+      {
+        "id": "witness",
+        "theorem": "TriplePeriod.attained",
+        "type": "∀ a : ℕ, ∃ U : Submodule (ZMod 2) (ZMod (3 * 2 ^ a) → ZMod 2),\n  (∀ x : ZMod (3 * 2 ^ a) → ZMod 2,\n    ∃ s : ℕ, (fun i : ZMod (3 * 2 ^ a) => x (i + (s : ZMod (3 * 2 ^ a)))) ∈ U) ∧\n  Module.finrank (ZMod 2) U + min (2 ^ a) 3 = 3 * 2 ^ a"
+      },
+      {
+        "id": "period",
+        "theorem": "TriplePeriod.periodPow",
+        "type": "∀ a : ℕ, TriplePeriod.Period (3 * 2 ^ a) (2 ^ a)"
+      },
+      {
+        "id": "difference",
+        "theorem": "TriplePeriod.diffPow",
+        "type": "∀ {n : ℕ} (a : ℕ) (x : ZMod n → ZMod 2),\n  (TriplePeriod.D n ^ (2 ^ a)) x =\n    (fun i : ZMod n => x (i + ((3 * 2 ^ a : ℕ) : ZMod n)) + x i)"
+      },
+      {
+        "id": "height",
+        "theorem": "TriplePeriod.lastIndex",
+        "type": "∀ {n M : ℕ}, TriplePeriod.Period n M →\n  ∀ f : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2, f ≠ 0 →\n    ∃ r : ℕ, r < M ∧ (∃ z : ZMod n → ZMod 2, f ((TriplePeriod.D n ^ r) z) ≠ 0) ∧\n      ∀ s : ℕ, r < s → ∀ z : ZMod n → ZMod 2, f ((TriplePeriod.D n ^ s) z) = 0"
+      },
+      {
+        "id": "phase-period",
+        "theorem": "TriplePeriod.period3",
+        "type": "∀ {n r : ℕ} {f : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2},\n  (∀ x : ZMod n → ZMod 2, f ((TriplePeriod.D n ^ (r + 1)) x) = 0) →\n  ∀ s : ℕ, f (TriplePeriod.probe n r s) = f (TriplePeriod.probe n r (s % 3))"
+      },
+      {
+        "id": "phase",
+        "theorem": "TriplePeriod.findHead",
+        "type": "∀ {n M : ℕ} [NeZero n], TriplePeriod.Period n M →\n  ∀ {U : Submodule (ZMod 2) (ZMod n → ZMod 2)},\n    (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun i : ZMod n => x (i + (s : ZMod n))) ∈ U) →\n    ∀ {f : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2},\n      f ∈ U.dualAnnihilator → f ≠ 0 → ∃ r i : ℕ, r < M ∧ TriplePeriod.Head f r i"
+      },
+      {
+        "id": "same-phase",
+        "theorem": "TriplePeriod.same_phase",
+        "type": "∀ {n r i k : ℕ} {f g : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2}\n    {U : Submodule (ZMod 2) (ZMod n → ZMod 2)},\n  (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun j : ZMod n => x (j + (s : ZMod n))) ∈ U) →\n  f ∈ U.dualAnnihilator → g ∈ U.dualAnnihilator →\n  TriplePeriod.Head f r i → TriplePeriod.Head g r k → i = k"
+      },
+      {
+        "id": "collision",
+        "theorem": "TriplePeriod.no_collision",
+        "type": "∀ {n r b i : ℕ} {f g : (ZMod n → ZMod 2) →ₗ[ZMod 2] ZMod 2}\n    {U : Submodule (ZMod 2) (ZMod n → ZMod 2)},\n  (∀ x : ZMod n → ZMod 2, ∃ s : ℕ, (fun j : ZMod n => x (j + (s : ZMod n))) ∈ U) →\n  f ∈ U.dualAnnihilator → g ∈ U.dualAnnihilator →\n  TriplePeriod.Head f r i → TriplePeriod.Head g b i → b < r → False"
+      }
+    ],
+    "path": "problems/048-cyclic-rotations/formal/theorem-contracts.json",
+    "sha256": "c696b60437cf0aeda71e291f2ecfd6a8e9e0fffa18be13015687871b8ac9d43b",
+    "url": "https://github.com/troytsv/project-lemma/blob/9d8481230629051e600859f9ef2f44f4eda54a23/problems/048-cyclic-rotations/formal/theorem-contracts.json"
+  },
+  "evidence": {
+    "build": "A clean Lean 4.36.0 build used seven proof modules from the release archive. Separate jobs rebuilt the article and checked the examples.",
+    "build_kind": "fresh",
+    "contract_sha256": "c696b60437cf0aeda71e291f2ecfd6a8e9e0fffa18be13015687871b8ac9d43b",
+    "control_count": 17,
+    "controls": "Twelve altered statements differed at the designated checks and five direct misapplications failed. Separate tests covered every word at lengths three, six and twelve, plus 51 examples at length 48.",
+    "controls_kind": "observed",
+    "kernel": "All twelve theorem types and four construction comparisons matched. The audit covered 134 declarations and allowed only propext, Classical.choice and Quot.sound.",
+    "kernel_kind": "lean",
+    "outside": "The result treats only these lengths. It leaves open the behavior under doubling for other odd starting lengths. The historical comparisons are outside the formal proof.",
+    "review": "Gemini Neon and a separate Astra reader checked the proof and all four pages. Codex inspected the final edits to the captions, last-index argument and examples.",
+    "review_kinds": [
+      "ai"
+    ],
+    "scope": "For every nonnegative exponent a, the largest codimension of a binary subspace whose shifts cover all words of length 3 · 2^a is min(2^a, 3). The proof gives a simultaneous shift and rules out any higher codimension.",
+    "sources": [
+      "https://github.com/troytsv/project-lemma/blob/9d8481230629051e600859f9ef2f44f4eda54a23/problems/048-cyclic-rotations/PUBLICATION.md",
+      "https://github.com/troytsv/project-lemma/blob/9d8481230629051e600859f9ef2f44f4eda54a23/problems/048-cyclic-rotations/formal/README.md",
+      "https://github.com/troytsv/project-lemma/blob/9d8481230629051e600859f9ef2f44f4eda54a23/problems/048-cyclic-rotations/README.md"
+    ],
+    "tag": "cyclic-rotations-v1.0.0"
+  },
+  "hosted": {
+    "attempt": 1,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 164308366620,
+        "name": "Binary rotation examples and verification inputs"
+      },
+      {
+        "conclusion": "success",
+        "id": 164308366895,
+        "name": "Compile manuscript and bibliography"
+      },
+      {
+        "conclusion": "success",
+        "id": 164315259287,
+        "name": "Clean Lean build and theorem audits"
+      }
+    ],
+    "run_id": 53061807813,
+    "url": "https://github.com/troytsv/project-lemma/actions/runs/53061807813/attempts/1",
+    "workflow": ".github/workflows/cyclic-rotations.yml",
+    "workflow_commit": "9d8481230629051e600859f9ef2f44f4eda54a23"
+  },
+  "links": {
+    "article": "https://troytsv.github.io/project-lemma/papers/048/",
+    "pdf": "https://github.com/troytsv/project-lemma/releases/download/cyclic-rotations-v1.0.0/cyclic-rotations-v1.0.0.pdf",
+    "proof": "https://github.com/troytsv/project-lemma/tree/cyclic-rotations-v1.0.0/problems/048-cyclic-rotations/formal",
+    "release": "https://github.com/troytsv/project-lemma/releases/tag/cyclic-rotations-v1.0.0",
+    "statement": "https://github.com/troytsv/project-lemma/blob/9d8481230629051e600859f9ef2f44f4eda54a23/problems/048-cyclic-rotations/Statement.lean",
+    "verification": "https://github.com/troytsv/project-lemma/actions/runs/53061807813/attempts/1"
+  },
+  "number": "048",
+  "pdf_sha256": "192396d5fe113f5ab199a09b9ec3d72e2c4be8635eb0c785d0b3d04bbee00b7c",
+  "pins": {
+    "lean": {
+      "path": "problems/048-cyclic-rotations/formal/lean-toolchain",
+      "pin": "leanprover/lean4:v4.36.0",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    "mathlib": {
+      "input": "v4.36.0",
+      "path": "problems/048-cyclic-rotations/formal/lake-manifest.json",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "1731345b9f2b92df0c24eb075052846f7f4070a50486f8d0f2ee4bec7d88b317",
+      "url": "https://github.com/leanprover-community/mathlib4.git"
+    }
+  },
+  "proof_revision": "9d8481230629051e600859f9ef2f44f4eda54a23",
+  "published": "2027-01-01",
+  "records": {
+    "attempt": 1,
+    "proof_link": "https://github.com/troytsv/project-lemma/actions/runs/53061807813/attempts/1",
+    "proof_workflow_result": null,
+    "publication_action": {
+      "key": "v1.0.0.github.release",
+      "outcome": "confirmed",
+      "sha256": "3b760f64442cacabee353937b5c7b2b0cf547a76b96a9478bd84a18541042e08",
+      "url": "https://github.com/troytsv/project-lemma/blob/main/editions/receipts/048-cyclic-rotations/v1.0.0.github.release/outcome.json",
+      "utc": "2027-01-01T00:47:37.562290+00:00"
+    },
+    "run_id": 53061807813,
+    "tag": "cyclic-rotations-v1.0.0",
+    "test_inputs": [
+      {
+        "kind": "edits by contract ID",
+        "rows": 12,
+        "sha256": "c635e2e794cbc3a9e53f7406834b4ac6360323ba78ffbdf9706978a51e9e2e0f",
+        "url": "https://github.com/troytsv/project-lemma/blob/9d8481230629051e600859f9ef2f44f4eda54a23/problems/048-cyclic-rotations/formal/alterations.json"
+      }
+    ]
+  },
+  "release_commit": "9d8481230629051e600859f9ef2f44f4eda54a23",
+  "schema": 1,
+  "supplement": {
+    "review": {
+      "continuity": "checked-editorial-edits",
+      "date": "2026-12-31",
+      "model": "Gemini 4 Neon (High)",
+      "pages": 4,
+      "report_sha256": "0bc2da4dc7b943921fe7d472ed7417e488fc8593d00892869377b6f2f5c385c9",
+      "reviewed_pdf_sha256": "56d9ee75fb645a25fd578c5276e0e123ee8d0e801223ef76bb7724b203820a9e",
+      "second_reader": "GPT-6.3 Astra"
+    }
+  },
+  "tag": "cyclic-rotations-v1.0.0",
+  "title": "Three checks for cyclically covering binary subspaces"
+}

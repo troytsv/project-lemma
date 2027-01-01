@@ -40,6 +40,14 @@ class LandingPagesTest(unittest.TestCase):
             with self.subTest(command=command), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
                 papers.abstract_text(sample.replace(command, command + "x"))
 
+    def test_cyclic_rotations(self):
+        sample = (r"\begin{abstract}At length \(3\cdot 2^a\), take "
+                  r"\(\min(2^a,3)\).\end{abstract}")
+        self.assertEqual(papers.abstract_text(sample), ["At length 3 · 2^a, take min(2^a,3)."])
+        for command in (r"\min", r"\cdot"):
+            with self.subTest(command=command), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
+                papers.abstract_text(sample.replace(command, command + "x"))
+
     def test_traceability_maximum(self):
         sample = (r"\begin{abstract}For \(q\ge 2\), take "
                   r"\(\max\{q,q-1+\lfloor(q-1)/t\rfloor\}\).\end{abstract}")
