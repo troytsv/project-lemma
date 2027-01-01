@@ -411,7 +411,11 @@ def citation_fields(cff, tex, release):
 READ_NEXT = {
     "048": (("051", "Why 36 starting positions can beat 44 at length 48"),),
     "051": (("048", "Why three independent checks suffice at every doubling from twelve"),),
-    "042": (("050", "Why 2,212 meetings of nine fall short for groups of six among 25 people"),),
+    "042": (
+        ("050", "Why 2,212 meetings of nine fall short for groups of six among 25 people"),
+        ("053", "How changing the weights gives a total domination bound below one third"),
+    ),
+    "053": (("042", "How fractional weights bound the number of whole sets needed"),),
     "050": (("042", "How counting absences gives lower bounds for covering designs"),),
     "047": (("049", "A one-chain test when exactly t blocks are missing"),),
     "049": (

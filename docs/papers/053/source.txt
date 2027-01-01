@@ -1,0 +1,390 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{053}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Reflected weights for transversals and total domination},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A transversal inequality giving a total domination bound below one third},
+  pdfkeywords={hypergraph transversals, total domination, fractional covers}}
+\title{Reflected weights for transversals\\and total domination}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every simple graph on \(n\) vertices with minimum degree at least six
+has a total dominating set of size at most \((1/3-1/11466)n\).
+We prove that a hypergraph with \(n\) vertices and \(m\) edges of size
+at least six has transversal number at most \((2292n+1529m)/11466\).
+We vary the fractional weights on vertices of one degree. Reflecting
+them about their initial value preserves each edge sum and gives a
+choice between two solutions of the same mass. This argument improves
+the uniform-weight estimate from a family of affine cover inequalities
+at \(m=n>0\) for every minimum edge size from five onward.
+\end{abstract}
+\PLsubjects{hypergraph transversals, total domination, fractional covers}{05C65, 05C69, 05B40}
+
+\section{A bound below one third}
+
+A transversal meets every edge of a hypergraph \(H\). Write \(\tau(H)\)
+for its minimum size. We count \(n\) vertices and \(m\) indexed edges,
+allowing isolated vertices and repeated edges. All systems are finite.
+
+\begin{theorem}\label{thm:six}
+If every edge of \(H\) has size at least six, then
+\[
+                  11466\,\tau(H)\le 2292n+1529m.
+\]
+\end{theorem}
+
+A total dominating set of a graph \(G\) contains a neighbor of each
+vertex, including each vertex of the set itself. Write \(\gamma_t(G)\)
+for its minimum size.
+
+\begin{corollary}\label{cor:graph}
+If \(G\) is a simple graph of order \(n\) and minimum degree at least six, then
+\[
+                   \gamma_t(G)\le(1/3-1/11466)n.
+\]
+\end{corollary}
+\begin{proof}
+The sets meeting every open neighborhood \(N(v)\) are exactly
+the total dominating sets~\cite{TY}. With one edge per vertex,
+\(m=n\) and
+\(2292+1529=3821=11466/3-1\).
+\end{proof}
+
+\paragraph{Related work.}
+For graphs of minimum degree at least six, bounds on
+\(\gamma_t(G)/n\) include \(946/2821\) by Henning and Yeo~\cite{HYext}
+and \(56452/168777\) by Uyar~\cite{Uyar}.
+With weight \(1/6\) on each vertex, the affine estimate
+of~\cite[Theorem~1]{Affine} gives \(1522/4557=1/3+3/4557\). Shan~\cite[Corollary~7.7]{Shan}
+proved a strict bound below \(n/3\) for \(n>0\) when in each
+edge-containing component of the neighborhood hypergraph any two
+edges meet. We allow arbitrary intersections.
+
+\newpage
+\section{Comparing the bounds}
+
+Suppose that every edge has size at least \(h=d+1\), where
+\(d\ge4\) is an integer. For each vertex take the set of edge labels
+incident with it. Covering the \(m\) labels with these sets is equivalent
+to finding a transversal. A fractional cover assigns nonnegative
+weights to the sets so that the sum at each label is at least one.
+Its mass \(L\) is the sum of its weights.
+
+By~\cite[Theorem~1]{Affine}, a fractional cover of \(m\) labels by sets
+of arbitrary sizes yields a cover by at most \(a_r L+b_r m\) sets for
+each integer \(r\ge4\). We write its coefficients in the equivalent form
+\begin{equation}\label{eq:old}
+ b_4=\frac4{21},\qquad
+ b_{r+1}=\frac{1+r(r-1)b_r}{r^2+r+1},\qquad
+ a_r=r-r^2b_r .
+\end{equation}
+We have \(b_4>1/9\), and \(b_r>1/(2r+1)\) implies
+\(b_{r+1}>1/(2r+1)>1/(2r+3)\) by~\eqref{eq:old}. Hence
+\[
+ D_r=b_r-b_{r+1}=\frac{(2r+1)b_r-1}{r^2+r+1}>0,\qquad
+ a_{r+1}-a_r=rD_r .
+\]
+Thus \(a_r\ge a_4=20/21\). Giving every set weight \(1/h\) yields
+\(h\tau(H)\le a_r n+h b_r m\). At \(m=n>0\) the right side
+changes by \((r-h)D_r n\) from \(r\) to \(r+1\), so the best
+indices are \(h\) and \(h+1\).
+
+\begin{theorem}\label{thm:line}
+For minimum edge size at least \(h=d+1\ge5\), put
+\(a=a_d,\ b=b_d\), and define
+\begin{equation}\label{eq:new}
+ w=\frac{(2d+1)b-1}{d^2+1},\qquad
+ A=a+(d-1)w,\qquad B=h b-dw .
+\end{equation}
+Then \(A,B,w>0\) and
+\begin{equation}\label{eq:target}
+                        h\tau(H)\le An+Bm.
+\end{equation}
+The right side improves strictly on the uniform estimate at index
+\(h\) when \(m<hn\). In particular at \(m=n>0\) it improves on every
+uniform estimate above.
+\end{theorem}
+
+\paragraph{The comparison.}
+Write \(P=d^2+d+1\). Substitution in~\eqref{eq:old} gives
+\[
+ (d^2+1)w=P D_d,\qquad A+h B=h,\qquad
+ B-h b_h=\frac{D_d}{d^2+1}.
+\]
+These identities give positivity and the exact difference
+\begin{equation}\label{eq:gain}
+ (a_h n+h b_h m)-(An+Bm)=\frac{D_d}{d^2+1}(hn-m).
+\end{equation}
+Thus \(m=hn\) is the crossing with index \(h\) alone.
+
+The first two cases of~\eqref{eq:target}, after clearing denominators, are
+\[
+\begin{array}{lr@{\,}l}
+ h=5 & 51\,\tau(H)&{}\le 11n+8m,\\
+ h=6 & 11466\,\tau(H)&{}\le2292n+1529m.
+\end{array}
+\]
+The second is Theorem~\ref{thm:six}. For a strict gain over both indices
+\(5\) and \(7\) in this case, substitution gives
+\(4/5<m/n<273726/262331\) for \(n>0\).
+
+\newpage
+\section{Reflection at a single degree}
+
+We now prove~\eqref{eq:target}. Trim each edge to \(h\) vertices, keeping its label. A transversal
+after trimming is still a transversal of \(H\). Index the rows of the
+incidence matrix by the edge labels and the columns by the vertices.
+Every row now has sum \(h\). A column's degree is its number of ones.
+
+While a column has degree \(q\ge h\), select it and delete that column
+and its \(q\) rows. Each remaining row still has sum \(h\). The right
+side of~\eqref{eq:target} decreases by \(A+qB\ge A+hB=h\), enough
+to pay for the choice. We may therefore use \(n,m\) for the remaining
+counts and assume every degree is at most \(d=h-1\).
+
+Let \(N\) count columns of degree \(d\). Counting ones gives
+\begin{equation}\label{eq:count}
+                 hm\le(d-1)n+N .
+\end{equation}
+Our aim is to take many degree-\(d\) columns of weight \(2/h\) with
+disjoint supports. Each such choice will reduce the mass by
+\(2/h\) and the number of uncovered rows by \(d\). The uniform
+solution has no column of that weight.
+
+\begin{lemma}\label{lem:reflect}
+For any binary incidence matrix with \(m\) rows of sum \(h>0\) and \(n\)
+columns, fix a positive degree \(d\). There are nonnegative column
+weights of mass \(n/h\) with every row sum weighted to one, such that
+among the \(N\) columns of degree \(d\), the number \(p\) of weight
+\(2/h\) satisfies \(2p\ge N-m\).
+\end{lemma}
+\begin{proof}
+Start with every weight equal to \(1/h\). Vary just the \(N\) indicated
+weights in \([0,2/h]\), keeping the weighted row sums fixed. Choose
+a solution with as few interior weights among these \(N\) as possible.
+If more than \(m\) are interior, their columns are linearly dependent.
+Move the corresponding weights along a nonzero dependence until the
+first reaches an endpoint. This contradicts minimality.
+
+Reflect each variable weight \(x\) to \(2/h-x\). Both solutions
+give row sums one, since their midpoint is the initial solution.
+To see why the mass also stays fixed, let \(I\) index the variable
+columns. Sum the row equations and subtract their initial sum.
+For either solution,
+\[
+                    d\sum_{i\in I}(x_i-1/h)=0.
+\]
+Since \(d>0\), each solution has mass \(n/h\). At least \(N-m\)
+columns are at an endpoint, and each such column has weight \(2/h\)
+in exactly one of the solutions. Choose the solution with more of
+these columns, breaking ties arbitrarily.
+\end{proof}
+
+For example, take five copies of one six-element edge. All six
+columns have degree five. Giving three columns weight \(1/3\) and
+the other three zero preserves all five equations. Reflection swaps
+the two triples. All three positive columns meet, so we still have to
+account for intersections before selecting columns.
+
+\newpage
+\section{Choosing disjoint columns}
+
+Apply Lemma~\ref{lem:reflect} to the reduced matrix with \(d=h-1\).
+Call the \(p\) degree-\(d\) columns of weight \(2/h\) heavy. At most
+\(h/2\) heavy columns meet a row. Repeatedly choose a heavy column and
+remove it and all heavy columns meeting it from consideration. Each
+choice removes at most
+\[
+              1+d(h/2-1)=\frac{d^2-d+2}{2}
+\]
+candidates, counting the chosen one. When the process ends, the \(j\)
+chosen columns have disjoint supports. Thus
+\begin{equation}\label{eq:many}
+ (d^2+1)j\ge(d^2-d+2)j\ge 2p\ge N-m\ge dm-(d-1)n,
+\end{equation}
+where the last step uses~\eqref{eq:count}.
+
+\paragraph{The cost of one choice.}
+Return to the full matrix at the start of the selection. Delete the
+\(j\) chosen columns and the \(dj\) rows they cover. Retain every other
+column with its weight, even if it was removed from consideration.
+Each surviving row has lost only zeros. The remaining fractional cover
+has mass \(n/h-2j/h\). The affine bound allows repeated and empty
+columns. Indeed, one could combine the weights on identical columns
+and discard empty ones without increasing the mass. If \(m=dj\),
+there is nothing left to cover. Applying~\cite[Theorem~1]{Affine}
+at index \(d\) to the \(m-dj\) remaining rows and adding the \(j\)
+choices gives
+\[
+ \tau\le j+a\left(\frac nh-\frac{2j}h\right)+b(m-dj).
+\]
+Here \(\tau\) denotes the covering number before the \(j\) choices.
+Equivalently,
+\begin{equation}\label{eq:cost}
+             h\tau\le an+h b m-gj,\qquad g=2a+hdb-h.
+\end{equation}
+In the repeated-edge example \(j=1\). One column covers all five
+rows, and the other two positive columns still contribute \(2/3\)
+to the remaining mass.
+
+\paragraph{Paying for the improvement.}
+The desired change from \(an+h b m\) to \(An+Bm\) is a saving of
+\(w\bigl(dm-(d-1)n\bigr)\). By~\eqref{eq:many}, it suffices to have
+\(g\ge(d^2+1)w\). With \(P=d^2+d+1\), \eqref{eq:old}
+and~\eqref{eq:new} give
+\[
+ g-(d^2+1)w=d-Pb,\qquad d^2(d-Pb)=P(a-1)+1 .
+\]
+For \(d=4\) we have \(d-Pb=0\). For \(d\ge5\) we have
+\(a\ge a_5=160/147\), since \(a_{r+1}-a_r=rD_r>0\).
+Consequently~\eqref{eq:many} and~\eqref{eq:cost} give
+\[
+ h\tau\le an+h b m-w\bigl(dm-(d-1)n\bigr)=An+Bm .
+\]
+This is valid even when the lower bound for \(j\) is negative.
+Adding back the choices of degree at least \(h\) proves
+Theorem~\ref{thm:line}.\hfill\(\square\)
+
+\newpage
+\section{Applications and remarks}
+
+\paragraph{Fifteen vertices.}
+Join two vertices of a 15-cycle when their cyclic distance is one,
+two or three. Each vertex has six neighbors. The neighborhoods of
+\(0\) and \(7\) are disjoint, yet they both meet \(N(3)\), at \(1\)
+and \(4\) respectively. Thus the intersection condition in~\cite{Shan}
+fails within one component.
+
+The estimate \(15\cdot1522/4557\) rounds down to five. Corollary~\ref{cor:graph}
+gives four. To see equality, take \(\{0,3,7,10\}\).
+Indeed the gaps are \(3,4,3,5\) and each chosen vertex has a chosen
+neighbor. In a total dominating triple one of the three vertices
+must be adjacent to both others. All vertices would then be within
+cyclic distance six of it, accounting for at most 13 vertices.
+The minimum-degree hypothesis also matters. At degree five,
+\(K_6\) needs two vertices and the bound in Corollary~\ref{cor:graph}
+would allow only one.
+
+\paragraph{Covering designs.}
+Write \(C(v,k,t)\) for the minimum number of \(k\)-subsets of a
+\(v\)-set needed to contain every \(t\)-subset in at least one of them.
+If \(m\) blocks of size at most \(k\) on \(v\ge k+h\) points cover
+all \(t\)-subsets, with \(0\le t<v\), no \(t\)-set meets all block
+complements. Their transversal number is at least \(t+1\), so
+\(h(t+1)\le Av+Bm\). For \((v,k,t)=(60,54,19)\), sixty blocks
+would give \(229320\le229260\) by Theorem~\ref{thm:six}.
+Thus \(C(60,54,19)\ge61\).
+
+\paragraph{Concluding remarks.}
+The gain depends on the edge count. At \(m=2n>0\), Uyar's
+bound \(1012662\,\tau\le226387n+112325m\) is stronger than
+Theorem~\ref{thm:six}. For total domination the conjectured
+\(4n/13\) bound~\cite{HYext} remains beyond Corollary~\ref{cor:graph}.
+
+\paragraph{Verification.}
+Lean rebuilds the proof of the affine bound~\cite{Affine} and checks
+Theorems~\ref{thm:six} and~\ref{thm:line}, Corollary~\ref{cor:graph},
+Lemma~\ref{lem:reflect} and both applications. The archive includes
+\texttt{Statement.lean}, a proof map in \texttt{formal/README.md}
+and numerical checks in \texttt{verification/examples.py}.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/reflected-transversals-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\noindent{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, supplied the reflection argument and the bound
+below one third. OpenAI Codex developed the indexed proof, wrote the
+Lean proofs and verification programs, ran the checks and drafted
+the paper. Gemini Neon reviewed the mathematics and presentation.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@article{HYext,
+  author={Henning, Michael A. and Yeo, Anders},
+  title={Extensions and applications of the {Tuza--Vestergaard} theorem},
+  journal={European J. Combin.},volume={130},pages={104201},year={2025},
+  note={\href{https://doi.org/10.1016/j.ejc.2025.104201}{doi:10.1016/j.ejc.2025.104201}}
+}
+
+@misc{Shan,
+  author={Shan, Erfang},
+  title={Hypergraph transversals, finite geometry, and total domination},
+  year={2026},note={\href{https://arxiv.org/abs/2612.20621v2}{arXiv:2612.20621v2}}
+}
+
+@article{TY,
+  author={Thomass{\'e}, St{\'e}phan and Yeo, Anders},
+  title={Total domination of graphs and small transversals of hypergraphs},
+  journal={Combinatorica},volume={27},pages={473--487},year={2007},
+  note={\href{https://doi.org/10.1007/s00493-007-2020-3}{doi:10.1007/s00493-007-2020-3}}
+}
+
+@misc{Uyar,
+  author={Uyar, Ali},
+  title={Improved transversal bounds for five- and six-uniform hypergraphs and total domination},
+  year={2026},
+  note={\href{https://aliuyar.dev/math/hypergraph-transversals-5-6-uniform/}{Preprint, 5 December}. \href{https://aliuyar.dev/math/hypergraph-transversals-5-6-uniform/}{\texttt{aliuyar.dev/math/hypergraph-transversals-5-6-uniform/}}}
+}
+
+@misc{Affine,
+  author={Valiyaparampil, Troy},
+  title={Affine set-cover inequalities and lower bounds for covering designs},
+  year={2026},
+  note={\href{https://github.com/troytsv/project-lemma/releases/tag/affine-cover-inequalities-v1.0.0}{Project Lemma 042, v1.0.0}. \href{https://troytsv.github.io/project-lemma/papers/042/}{\texttt{troytsv.github.io/project-lemma/papers/042/}}}
+}
+
+
+===== End of source =====
