@@ -1,0 +1,1802 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{050}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Covering six-sets by nine-sets on 25 points},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={A lower bound of 2213 blocks for covering all six-subsets of a 25-set by nine-subsets},
+  pdfkeywords={covering designs, covering numbers, excess, intersection numbers}}
+\title{Covering six-sets by nine-sets on 25 points}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 January 2027}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Every family of nine-subsets of a 25-set covering all its six-subsets
+has at least 2213 members, counted with multiplicity. This improves
+the lower bound of 2112 given by Horsley and Singh's theorem.
+We measure how repeated coverage concentrates in the links of
+five-sets. Three squared norms control the sum of the link
+contributions. Eight-sets contained in many blocks enter two of
+these norms. Individual links can have negative contributions,
+and we show how to distribute their deficits among other links.
+A Lean proof verifies the bound for indexed families.
+\end{abstract}
+\PLsubjects{covering designs, covering numbers, excess, intersection numbers}{05B40, 05C65, 68V15}
+
+\section{The covering problem}
+
+How many nine-sets must a family contain if it covers every
+six-set on 25 points?
+Each block covers \(\binom96=84\) of the \(\binom{25}6=177100\)
+six-sets. Counting alone therefore requires at least 2109 blocks.
+The question is how much repeated coverage the intersections of
+the blocks force.
+
+Write \(C(v,k,t)\) for the least number of \(k\)-subsets of a
+\(v\)-set needed to contain every \(t\)-subset at least once.
+
+\begin{theorem}\label{thm:main}
+Let \(V\) have 25 points, let \(I\) be a finite set of indices,
+and let \(X_i\) be a nine-subset of \(V\) for each \(i\in I\).
+If every six-subset of \(V\) is contained in some \(X_i\) with
+\(i\in I\), then \(|I|\ge2213\). Distinct indices may give the same
+block. In particular,
+\[
+                         C(25,9,6)\ge2213 .
+\]
+\end{theorem}
+
+\paragraph{Plan of the proof.}
+Fix five points. The blocks containing them must cover the other
+twenty points in groups of four. With five blocks through the
+fixed points, the groups must partition the twenty points. With
+six blocks there are four extra incidences. They can all fall on
+one point if it belongs to five of the groups. Such a link gives
+a negative contribution to the inequality we need.
+
+Section~\ref{sec:links} introduces the sum over links in
+\eqref{eq:local-bound} and exhibits the deficit. The heart of the
+proof is to estimate this sum twice. At 2212 blocks, the identity
+\eqref{eq:global-identity} of Section~\ref{sec:identity} and the three
+square estimates of Section~\ref{sec:squares} force the sum to be
+negative. Section~\ref{sec:local-payment} proves it is nonnegative
+by distributing the deficits among other links. Table~\ref{tab:split}
+shows what can go wrong if we always choose the first of two
+eligible links.
+
+\section*{Related work}
+Horsley and Singh~\cite{hs} use the numbers of blocks through
+small subsets to obtain lower bounds for coverings. Their
+Table~3 lists \(v=25\) in the row \(k=9\) under \(t=6,\ s=3\).
+We use Theorem~18(a) and the notation of Lemmas~3 and~13 in
+arXiv:1706.06825v2. Starting with \(b_6=1\),
+the point reductions \(b_{i-1}=\lceil(26-i)b_i/(10-i)\rceil\)
+give \(b_5=5,\ b_4=21,\ b_3=77\).
+The binomial differences are \(1,4,12,28\) and
+\[
+ d=77\cdot83-(1540+3\cdot231\cdot5+3\cdot22\cdot21)=0 .
+\]
+Thus \(b_3<\binom93=84\) and \(d<a_3=28\).
+With \(d'=83\), the theorem gives \(\alpha=1\) and
+\(\beta=30/168=5/28\). The lower bound is
+\[
+ \left\lceil
+ \frac{2300\bigl(77(\alpha-\beta)+\alpha\bigr)}
+      {1+84(\alpha-\beta)}
+ \right\rceil
+ =\left\lceil\frac{2300(77\cdot23+28)}{1960}\right\rceil
+ =\left\lceil2111+\frac1{14}\right\rceil=2112 .
+\]
+Gordon's archive~\cite{ljcr} lists 2112 as the lower bound and
+credits A.~West with a cover of size 3019. Theorem~\ref{thm:main}
+raises that lower bound by 101. We make no claim of historical priority.
+
+\section{Excess in the links of five-sets}\label{sec:links}
+
+Suppose that \(|I|\le 2212\). Keep one copy of each block and add unused
+nine-sets until there are \(m=2212\) blocks. This is possible since
+\(\binom{25}{9}=2042975\), and every six-set remains covered. Write
+\(\mathcal B\) for this family of distinct blocks. We use distinctness
+both to count equal pairs of blocks and to bound the number of blocks
+through an eight-set.
+
+Write \(X,Y\) for blocks and \(U,T,D\) for subsets of \(V\) of sizes
+five, six and eight, respectively. Unless otherwise indicated, pair
+sums are ordered and include the diagonal. Put
+\[
+ d_F=|\{X\in\mathcal B:F\subseteq X\}|,\qquad
+ w_T=d_T-1,\qquad g_U=d_U-5 .
+\]
+There are twenty ways to extend \(U\) to a six-set. Each block
+through \(U\) contains four of these extensions.
+Thus \(4g_U=\sum_{T\supset U}w_T\), so both \(w_T\) and \(g_U\) are
+nonnegative. Counting incidences gives
+\[
+ E=\sum_Tw_T=84m-177100=8708,\qquad
+ H=\sum_Ug_U=126m-265650=13062 .
+\]
+
+The \emph{link} at \(U\) consists of the four-sets \(X\setminus U\) for
+\(X\supset U\). Its twenty point degrees are \(1+w_T\) for \(T\supset U\).
+We measure concentration within a link by
+\[
+ s_U=\sum_{T\supset U}w_T^2 .
+\]
+Let \(n_i(U)\) count ordered pairs of distinct members of the link
+whose intersection has size \(i\). For
+\[
+ a=\frac{178571}{136000},\qquad b=1.596,\qquad L=18.062
+\]
+define
+\[
+ F_U=b g_U^2+L g_U-a s_U+n_2(U)+\frac{63}{32}n_3(U).
+\]
+All terminating decimals denote exact rationals.
+
+The term \(-a s_U\) makes a concentration of excess at a few points
+expensive. We will compensate for it using squared norms of vector
+sums over the whole cover. An eight-set in many blocks is particularly
+useful. It forces all 28 of its six-subsets to have large excess, so
+we can test for it both on the blocks and on the six-sets.
+Our global identity makes the sum of the \(F_U\), three squared
+norms and a nonnegative remainder strictly negative. We will show that
+the squares supply both corrections in the following local inequality.
+
+\paragraph{Two corrections.}
+Use the last row of Table~\ref{tab:five} whose threshold is at most
+\(g\) to define \(c=c(g),\lambda=\lambda(g),p=p(g),q=q(g)\).
+All four are zero below 31. Write \(j_D=d_D\) and
+\(\mathcal D=\{D:j_D\ge13\}\). Since \(D\) has only 17 extensions,
+Table~\ref{tab:eight} covers all \(D\in\mathcal D\). We use one
+correction for each \(U\), and a second for each incidence
+\(U\subset D\) with \(D\in\mathcal D\). Their values are
+\[
+ \begin{aligned}
+ A(g)&=10^{-6}g(pg+q),\\
+ C_j(g)&=c_j-s_j(g+5-j)-10.11z_j\lambda(g)g .
+ \end{aligned}
+\]
+
+\begin{table}[htbp]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\begin{minipage}[t]{.535\linewidth}
+\centering\small
+\caption{Five-set parameters.}\label{tab:five}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}[t]{@{}rrrrr@{}}
+\hline
+first \(g\)&\(10^3c\)&\(10^4\lambda\)&\(p\)&\(q\)\\
+\hline
+31 &254& 40& 49999&\(-1523286\)\\
+34 &260& 66& 82378&\(-2640570\)\\
+37 &262& 74& 92328&\(-3008012\)\\
+39 &266& 90&112167&\(-3776125\)\\
+42 &270&104&129555&\(-4496882\)\\
+46 &280&130&162323&\(-6018661\)\\
+53 &292&165&205529&\(-8285878\)\\
+70 &302&190&236295&\(-10320667\)\\
+100&320&220&274229&\(-13261495\)\\
+180&360&260&327190&\(-19031881\)\\
+\hline
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.445\linewidth}
+\centering\small
+\caption{Eight-set parameters.}\label{tab:eight}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}[t]{@{}rrrrr@{}}
+\hline
+\(j\)&\(y_j\)&\(z_j\)&\(c_j\)&\(s_j\)\\
+\hline
+13&0.55&0&2.988&0.114\\
+14&1.33&0.20&8.577&0.276\\
+15&2.10&0.53&15.545&0.435\\
+16&2.45&0.69&20.752&0.508\\
+17&3.20&0.80&28.393&0.663\\
+\hline
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\paragraph{Local inequality.}
+For a family of 2212 distinct nine-sets covering every six-set of
+a 25-set, with the definitions above and \(h=136000\), we have
+\begin{equation}
+ \sum_U\left(h F_U+\lfloor hA(g_U)\rfloor
+   +\sum_{\substack{D\in\mathcal D\\U\subset D}}
+      \lfloor hC_{j_D}(g_U)\rfloor\right)\ge0 .
+ \tag{L}\label{eq:local-bound}
+\end{equation}
+Each floor is taken separately, including for negative arguments.
+For example, at \(g=40,\ j=14\), the row starting at 39 gives
+\(hA(40)=3865419.20\), while
+\[
+ hC_{14}(40)=136000\bigl(8.577-.276\cdot31
+                  -10.11\cdot.20\cdot.009\cdot40\bigr)=-96141.12 .
+\]
+These two terms contribute \(3865419-96142=3769277\).
+Taking one floor after adding would give a unit too much.
+
+The sum over \(U\) also matters. Take five disjoint triples,
+adjoin the same point to all five, and take the other four points as
+a sixth member. This link covers its twenty points, but has
+\(g_U=1,\ s_U=16,\ n_2(U)=n_3(U)=0\). Both corrections vanish and its
+summand is \(-183648\). Such a link occurs in a cover if we take the
+six indicated blocks through \(U\) and all nine-sets missing a point
+of \(U\).
+
+\section{The global identity}\label{sec:identity}
+
+\subsection{Vectors from matchings}
+
+We want a squared norm whose expansion weights each pair of sets by a
+polynomial of degree \(r\) in their intersection size. We use the
+products of coordinate differences in Filmus~\cite[Definition~2.2]{filmus},
+with a normalization convenient for counting. Index the coordinates of \(v_r(X)\) by the matchings of \(r\) edges on
+\(V\), for \(r=4,5,8\).
+Fix an orientation of each edge once and for all. For any \(X\subseteq V\),
+the coordinate at a matching \(M\) is
+\[
+ \sqrt{\frac{(25-2r)!}{(25-r)!}}\,
+ \prod_{(a',b')\in M}\bigl(\mathbf 1_X(a')-\mathbf 1_X(b')\bigr).
+\]
+The inner product for sets of sizes \(k,\ell\) meeting in \(i\)
+points depends only on these three numbers. Denote it by
+\(P_r(k,\ell,i)\). Moreover, the vectors sum to zero over any one
+size, by interchanging the endpoints of one edge in each coordinate.
+
+Here are two ways to calculate the entries. At \(k=\ell=r\) a
+contributing matching pairs the two exclusive parts bijectively and
+matches each common point outside the union. There are
+\((r-i)!(25-2r+i)!/(25-2r)!\) choices, with sign \((-1)^{r-i}\).
+Consequently
+\[
+ P_r(r,r,i)=\frac{(-1)^{r-i}}{\binom{25-r}{r-i}} .
+\]
+Also \(v_r(X)=\sum_{A\subseteq X,\,|A|=r}v_r(A)\). In each coordinate
+there is one choice if every edge meets \(X\) once, no choice if an
+edge misses \(X\), and cancellation if both ends of an edge are
+available. Summing over one-point deletions of \(X\) now gives
+\begin{equation}
+ (k-r)P_r(k,\ell,i)=(k-i)P_r(k-1,\ell,i)+iP_r(k-1,\ell,i-1)
+ \label{eq:global-delete}
+\end{equation}
+for \(k>r\). Omit terms with zero multiplier. By symmetry one may
+delete from either set.
+
+For comparing coefficients write
+\(P_r(k,\ell,i)=\sum_{u=0}^r J_r(k,\ell,u)\binom iu\). Then
+\begin{equation}
+ J_r(k,\ell,u)=
+ \frac{26-r}{26-2r}\,
+ \frac{(-1)^{r-u}}{\binom{26-r-u}{r-u}}
+ \binom{k-u}{r-u}\binom{\ell-u}{r-u}.
+ \label{eq:global-kernel}
+\end{equation}
+Indeed, for \(k=\ell=r\) the coefficient is the \(u\)-th forward
+difference at zero. The first two factors follow by iterating
+\[
+ \binom M{a'-1}^{-1}+\binom M{a'}^{-1}
+ =\frac{M+1}{M}\binom{M-1}{a'-1}^{-1}.
+\]
+Summing over the \(r\)-subsets of both arguments gives the other
+two factors by first choosing their common \(u\)-subset. Set \(J_r=0\)
+for \(u>r\).
+
+\subsection{Cancellation of the intersection counts}
+
+Put \(S_r=\sum_T w_Tv_r(T)\) for \(r=4,5\) and
+\(R=\sum_{X\in\mathcal B}v_8(X)\). Define
+\[
+ \begin{aligned}
+ \mathcal Q&=\alpha\|S_4\|^2+\beta\|S_5\|^2+\gamma\|R\|^2 ,\\
+ (\alpha,\beta,\gamma)&=
+ \left(\frac{266589}{34587520},\frac{185763}{2348125},\frac{385}{12}\right).
+ \end{aligned}
+\]
+For the remainder use
+\[
+ (r_0,\ldots,r_6)=\frac{1}{23120000}(6753,12143,9235,0,0,0,0).
+\]
+We claim that
+\begin{equation}
+ \sum_U F_U+\mathcal Q+
+ \sum_{T,T'}w_Tw_{T'}r_{|T\cap T'|}
+ =-\frac{15435903}{935000}.
+ \tag{G}\label{eq:global-identity}
+\end{equation}
+
+To see the cancellation, put
+\(V_u=\sum_{X,Y\in\mathcal B}\binom{|X\cap Y|}{u}\).
+Thus \(V_u\) is the sum of the squared degrees of the \(u\)-sets,
+\(V_0=m^2\) and \(V_9=m\). Two distinct blocks meeting in seven
+points contribute to \(n_2\) in 21 links. At intersection eight they
+contribute to \(n_3\) in 56 links. It follows that
+\[
+ \sum_U\left(n_2(U)+\frac{63}{32}n_3(U)\right)
+       =21V_7-\frac{231}{4}V_8-\frac{945}{4}V_9 .
+\]
+The coefficients on the right give \(21,\ 441/4,\ 0\) at intersections
+seven, eight and nine, respectively. Also \(\sum_U s_U=6\sum_T w_T^2\).
+Thus the quadratic terms from the links have coefficients \(b,-6a\)
+at \(V_5,V_6\), before subtracting the constant parts of the degrees.
+
+The coefficients of \(V_8\) and \(V_7\) explain the choice of
+\(\gamma\). By \eqref{eq:global-kernel},
+\(J_8(9,9,8)=9/5\) and \(J_8(9,9,7)=-36/55\). Cancelling the
+\(V_8\) term requires \(\gamma=(231/4)(5/9)=385/12\), and then
+\(\gamma(-36/55)=-21\) cancels the \(V_7\) term as well.
+The two lower squares and the remainder supported at intersections
+zero, one and two cancel the terms at \(V_1,\ldots,V_6\).
+On the six-sets use the kernel
+\[
+ W(i)=\alpha P_4(6,6,i)+\beta P_5(6,6,i)+r_i .
+\]
+Write \(\Delta^u r_0\) for the \(u\)-th forward difference at zero.
+First evaluate the quadratic form of \(W\) at \(d_T\). For a pair of blocks
+each common \(u\)-set extends to a six-set in each block in
+\(\binom{9-u}{6-u}^2\) ways. Hence the coefficient of \(V_u\) is
+\[
+ \begin{aligned}
+ \xi_u&=\binom{9-u}{6-u}^{\!2}
+ \left(\alpha J_4(6,6,u)+\beta J_5(6,6,u)+\Delta^u r_0\right),\\
+ \Delta^u r_0&=\frac{(-1)^u}{23120000}
+       \left(6753-12143u+9235\binom u2\right)
+ \end{aligned}
+\]
+for \(0\le u\le6\), with \(\xi_u=0\) above six. The coefficients
+of the remaining square are \(\eta_u=\gamma J_8(9,9,u)\). By
+\eqref{eq:global-kernel}, in order from zero to eight,
+\[
+ \begin{aligned}
+ (\eta_u)&=\left(\frac{189}{1768},-\frac{42}{221},\frac{147}{416},
+ -\frac9{13},\frac{75}{52},-\frac{42}{13},\frac{63}8,-21,\frac{231}4\right),\\
+ (\xi_u+\eta_u)&=\left(\frac{2726703}{935000},0,0,0,0,-b,6a,-21,\frac{231}4\right).
+ \end{aligned}
+\]
+For instance \(\xi_6=72420/23120000=6a-63/8\). Thus only the constant
+and diagonal survive after adding the terms from the links.
+
+The row sum of \(W\) comes entirely from \(r_i\), since each vector
+sum over the six-sets vanishes. It is
+\[
+ \rho=\sum_{i=0}^2\binom6i\binom{19}{6-i}r_i
+      =\frac{2304909}{34000}.
+\]
+Passing from \(d_T=1+w_T\) to \(w_T\) therefore subtracts
+\(\rho(177100+2E)\). The same centering in the links uses
+\(\sum_T w_T^2=V_6-177100-2E\) and
+\(\sum_U g_U^2=V_5-1260m+1328250\). Altogether the left side of
+\eqref{eq:global-identity} equals
+\[
+ \begin{aligned}
+ &\frac{2726703}{935000}m^2-\frac{945}{4}m+
+ LH-b(1260m-1328250)\\
+ &\hspace{25mm}+(6a-\rho)(177100+2E)
+ =-\frac{15435903}{935000},
+ \end{aligned}
+\]
+as asserted. At \(m=2213\), updating \(E,H\) as well, this expression
+is \(333223149/116875>0\). The sign argument stops at 2212.
+
+\section{Estimating the three squares}\label{sec:squares}
+
+To see where excess concentrates, test each square in \(\mathcal Q\)
+against a vector \(Z\) using
+\(\|S\|^2\ge 2\langle S,Z\rangle-\|Z\|^2\).
+The calculation in \texttt{Hodge.trace\_le}~\mbox{\cite[lines 24--33]{gln}}
+suggested this test. We derive the bounds here.
+Write \(u_U=\lambda(g_U)g_U,\ y_D=y_{j_D},\ z_D=z_{j_D}\).
+In the rest of this section sums over \(D\) range over \(\mathcal D\).
+Set
+\[
+ \begin{array}{ll}
+ W_4=\sum_U c(g_U)u_Uv_4(U), & W_5=\sum_U u_Uv_5(U),\\[2pt]
+ Y_8=\sum_D y_Dv_8(D), & Z_5=\sum_D z_Dv_5(D).
+ \end{array}
+\]
+Use \(W_4/\alpha,\ (W_5+Z_5)/\beta,\ Y_8\) as the three auxiliary
+vectors. Expanding gives
+\(\mathcal Q\ge G_5+G_8+G_{5,8}\), where
+\[
+ \begin{aligned}
+ G_5&=2\langle S_4,W_4\rangle+2\langle S_5,W_5\rangle
+          -\|W_4\|^2/\alpha-\|W_5\|^2/\beta,\\
+ G_8&=\gamma(2\langle R,Y_8\rangle-\|Y_8\|^2),\\
+ G_{5,8}&=2\langle S_5,Z_5\rangle
+              -\bigl(2\langle W_5,Z_5\rangle+\|Z_5\|^2\bigr)/\beta .
+ \end{aligned}
+\]
+The mixed product in the last line is the cost of using both sizes
+of sets in the same square. We will obtain \(A(g_U)\) from \(G_5\).
+The other two terms must together supply \(C_{j_D}(g_U)\) for
+each incidence \(U\subset D\).
+
+\subsection{The five-set terms}
+
+For two rows of Table~\ref{tab:five} use primes on the second row and
+write
+\[
+ K_{c,c'}(i)=\frac{cc'}{\alpha}P_4(5,5,i)
+                   +\frac{1}{\beta}P_5(5,5,i),\qquad
+ Q_i=\max\{0,K_{c,c}(i)\}.
+\]
+We will use
+\begin{equation}
+ 2\lambda\lambda' K_{c,c'}(i)
+ \le\lambda^2Q_i+(\lambda')^2Q'_i .
+ \label{eq:global-mixed}
+\end{equation}
+This is immediate if either rate is zero. Otherwise
+\eqref{eq:global-delete} gives
+\[
+ \frac{P_4(5,5,i)}{P_5(5,5,i)}
+ =\frac{85-289(5-i)}{21}\le-\frac{68}7\qquad(i<5).
+\]
+For \(i=1,3\) the mixed kernel is nonpositive, since \(cc'\ge1/16\)
+and \(\alpha/\beta<1/10\). For \(i=0,2,4,5\), before taking positive
+parts, the right side minus the left is
+\[
+ \frac{P_4(5,5,i)}{\alpha}(c\lambda-c'\lambda')^2+
+ \frac{P_5(5,5,i)}{\beta}(\lambda-\lambda')^2 .
+\]
+At five both coefficients are positive. At the even indices the
+first is positive and dominates the second in absolute value by a
+factor greater than 16. Since \(c,\lambda\) increase together and
+\(c\ge1/4\), we have
+\(|c\lambda-c'\lambda'|\ge|\lambda-\lambda'|/4\). This proves
+\eqref{eq:global-mixed} for all rows.
+
+For any fixed set \(A'\) and any sequence \(f_i\), counting the six
+deletions of \(T\) gives
+\begin{equation}
+ 4\sum_Ug_U f_{|A'\cap U|}
+ =\sum_Tw_T(\partial f)_{|A'\cap T|},\qquad
+ (\partial f)_i=(6-i)f_i+i f_{i-1}.
+ \label{eq:global-excess}
+\end{equation}
+Unused entries are zero. In particular at \(i=5\) one deletion
+preserves the intersection size. Multiply \eqref{eq:global-mixed}
+by \(g_Ug_{U'}\) and sum over the two five-sets. By symmetry the
+two terms on the right give equal sums, so
+\[
+ \frac{\|W_4\|^2}{\alpha}+\frac{\|W_5\|^2}{\beta}
+ \le \sum_U\lambda(g_U)^2g_U\sum_{U'}g_{U'}Q_{|U\cap U'|},
+\]
+where \(Q\) is taken from the row of \(U\). Applying
+\eqref{eq:global-excess} to the inner sum yields
+\[
+ \begin{aligned}
+ G_5&\ge\sum_U u_U\sum_T w_T t_{|U\cap T|},\\
+ t_i&=2\bigl(cP_4(5,6,i)+P_5(5,6,i)\bigr)
+             -\frac{\lambda}{4}(\partial Q)_i .
+ \end{aligned}
+\]
+
+Here is a short arithmetic check of the five-set table. On its
+nonzero rows put \(x=17c^2/(21\alpha)\) and \(B=1/\beta\). Then
+\[
+ Q_1=Q_3=0,\qquad
+ (Q_0,Q_2,Q_4,Q_5)=
+ \left(\frac{80x-B}{15504},\frac{46x-B}{1140},
+       \frac{12x-B}{20},5x+B\right).
+\]
+In increasing order of intersection size, \eqref{eq:global-delete}
+gives
+\[
+ \begin{aligned}
+ \bigl(23940 P_4(5,6,i)\bigr)_i&=(300,-580,1312,-3264,5712,77520),\\
+ \bigl(77520 P_5(5,6,i)\bigr)_i&=(-30,75,-240,1020,-6120,58140).
+ \end{aligned}
+\]
+Since \(Q_0<.07,\ Q_2<.56,\ Q_4<8.2,\ Q_5<81\), the first three
+\(t_i\) exceed \(-.03\), whereas \(t_3<-.04\). The remaining
+calculation therefore uses only
+\[
+ \begin{aligned}
+ t_3&=1/38-544c/1995-\lambda(46x-B)/1520,\\
+ t_4&=136c/285-3/19-\lambda(12x-B)/40,\\
+ t_5&=136c/21+3/2-\lambda(2x+3B/16).
+ \end{aligned}
+\]
+Write \(v=\min(t_3,t_4)\) and \(I_0=10^4\lambda\).
+Substitution in the ten rows gives
+\[
+ 870800 I_0 v\ge q-1,\qquad
+ 400 I_0 t_5\ge p+\frac{q-1}{2177}+\frac1{20}.
+\]
+For a check with short decimals, use \(17/(21\alpha)<105.028419\)
+and \(12.640434<B<12.640435\), taking the
+lower endpoint for \(t_3,t_4\) and the upper for \(t_5\).
+The minimizing indices in row order are \(3,3,3,4,4,3,4,4,4,4\).
+The allowance of one unit in the first inequality will be recovered
+from the \(1/20\) in the second.
+
+Exactly \(4g_U\) of the \(E=4\cdot2177\) units of excess occur at
+intersection five. In particular \(g_U\le2177\), so the coefficient
+of \(v\) below is nonnegative. For \(g=g_U\ge31\) we obtain
+\[
+ \begin{aligned}
+ 10^6 u_U\sum_T w_T t_{|U\cap T|}
+ &\ge 400 I_0 g\bigl(g t_5+(2177-g)v\bigr)\\
+ &\ge g\bigl(pg+q-1+g/20\bigr)\ge 10^6 A(g).
+ \end{aligned}
+\]
+Below 31 both the contribution and \(A(g)\) vanish. Hence
+\(G_5\ge\sum_U A(g_U)\).
+
+\subsection{Overlap of the eight-sets}
+
+Write \(D\sim D'\) when \(|D\cap D'|=7\), whether or not
+\(D\cup D'\) is a block. This distinction matters even in covers.
+Remove one block from the family of all nine-sets. Any two distinct
+eight-subsets of the removed block still have degree 16 but have lost
+their only common block.
+
+For weights \(0\le f_D\le a_*(j_D-1)\),
+\(a_*>0\), put \(W_f=\sum_D f_D\) and
+\(P_f=\sum_{D\sim D'}f_D f_{D'}\), with both orders counted. Then
+\begin{equation}
+                 W_f^2\le311a_*W_f+P_f .
+ \label{eq:global-overlap}
+\end{equation}
+
+By scaling, take \(a_*=1\). The left side minus the right is convex
+in each weight separately, since the relation has no loops. Its
+maximum occurs with each weight zero or \(j_D-1\). Call the latter
+sets selected and let \(b'\) count unordered adjacent selected pairs.
+
+Fix \(T\). For each selected \(D\supset T\), list the \(j_D\) blocks
+through \(D\). The union has size at most \(d_T\). Two lists share at
+most one block and can do so only for adjacent sets. The sum of the
+list sizes is at most the size of the union plus the sum of the
+pairwise overlaps. Subtracting one per list leaves at most \(w_T\)
+plus the number of adjacent pairs through \(T\), also true with no
+lists. Every \(D\) contains 28 six-sets and each adjacent pair shares
+seven, giving
+\[
+                         28W_f\le E+7b'.
+\]
+Each block through \(T\) is on at most three lists. Where a list
+occurs, \(d_T\ge13\), so \(3d_T\le(13/4)w_T\). Consequently
+\(28W_f\le(13/4)E\), in particular \(W_f<1152\). As \(E=28\cdot311\)
+and every selected weight is at least 12,
+\[
+          W_f(W_f-311)\le W_f b'/4\le288b'\le P_f .
+\]
+This proves \eqref{eq:global-overlap}. We use it with \(f=y,z\),
+for which Table~\ref{tab:eight} allows \(a_*=.2,.05\), respectively.
+The two values of \(311a_*\) are \(62.2\) and \(15.55\).
+
+\subsection{Testing the blocks}
+
+In \(P_8(8,8,i)\) the diagonal is one, the entry at seven is
+\(-1/17\), and the others are at most \(1/136\). Thus
+\[
+ \|Y_8\|^2
+ \le\sum_D y_D^2+
+ \frac{W_y^2-\sum_D y_D^2-9P_y}{136}
+ \le\sum_D y_D\left(y_D+\frac{62.2-y_D}{136}\right)
+\]
+by \eqref{eq:global-overlap}. For the linear term we have
+\[
+ P_8(8,9,i)=\frac{9(9-i)}{9+i}P_8(8,8,i)
+ \ge-\frac1{1375}-\frac1{320}\binom i5\qquad(i<8),
+\]
+and \(P_8(8,9,8)=9/17\). The only negative entries occur at
+\(i=1,3,5,7\). In this order they are
+\(-9/24310\), \(-9/12376\), \(-9/2380\) and \(-9/136\).
+For a fixed \(D\), precisely \(m-j_D\) blocks incur the constant
+penalty, and
+\[
+ \sum_{X\not\supset D}\binom{|X\cap D|}5
+     =\sum_{U\subset D}(g_U+5-j_D).
+\]
+Each term on the right is nonnegative. Divide the constant
+contribution for \(D\) equally among its 56 five-sets. With
+\(y=y_j\) put
+\[
+ B_8(j)=\frac{385y}{672}
+ \left[2\left(\frac{9j}{17}-\frac{2212-j}{1375}\right)
+                  -y-\frac{62.2-y}{136}\right].
+\]
+Since \(2\gamma y/320=385y/1920\le s_j\), it follows that
+\[
+ G_8\ge\sum_D\sum_{U\subset D}
+             \bigl(B_8(j_D)-s_{j_D}(g_U+5-j_D)\bigr).
+\]
+
+\subsection{Testing the six-set excess with the same eight-sets}
+
+In the mixed product put \(f_i=P_5(8,5,i)\). The entries
+\(15504 f_i\) are \((-56,91,-182,455,-1456,6188)\). When \(U\subset D\)
+the cost is at most \(10.11z_Du_U\), since \(2f_5/\beta<10.11\).
+For the other pairs use \(q'_i=\max(0,f_i)\) for \(i<5\) and zero
+otherwise. Since \(u_U\le .026g_U\) and \(\beta>.079\),
+\eqref{eq:global-excess} bounds the remaining cost for \(D\) by
+\[
+       2z_D\sum_T w_T\frac{13}{158}(\partial q')_{|D\cap T|}.
+\]
+Here \(13/158=.026/(4\cdot.079)\). Subtracting this bound from
+the linear term uses
+\[
+ P_5(8,6,i)-\frac{13}{158}(\partial q')_i
+              \ge 2.474\,\mathbf 1_{\{i=6\}}-.0801 .
+\]
+Indeed, on multiplying by 15504 the two rows \(P_5(8,6,i)\) and
+\((\partial q')_i\) before combination are
+\[
+ \begin{array}{rrrrrrr}
+ -336&399&-546&819&-1092&-1092&37128\\
+ 0&455&182&1365&1820&0&0 .
+ \end{array}
+\]
+The smallest difference occurs at four.
+
+Two more applications of \eqref{eq:global-delete} give the entries
+of \(93024P_5(8,8,i)\) in increasing order of \(i\),
+\[
+ -18816,\ 12054,\ -7476,\ 2394,\ 6552,\ -22932,\ 15288,\
+ 473928,\ 2079168 .
+\]
+The diagonal is below \(22.36\) before scaling, the entry at seven
+below \(5.095\), and the rest below \(.165\). By
+\eqref{eq:global-overlap},
+\[
+ \frac{\|Z_5\|^2}{\beta}
+ \le\frac{\sum_D z_D\bigl(22.36z_D+.165(15.55-z_D)\bigr)
+                   +5.095P_z}{.079}.
+\]
+
+The term involving \(P_z\) is absorbed by the extra excess forced
+by adjacent eight-sets. In fact, let \(M_D=\sum_{T\subset D}w_T\).
+Then
+\[
+ \begin{aligned}
+ M_D&=28(j_D-1)+
+           \sum_{X\not\supset D}\binom{|X\cap D|}6\\
+ &\ge 28(j_D-1)+\frac72\sum_{D'\sim D}(j_{D'}-1).
+ \end{aligned}
+\]
+Each neighbor \(D'\) lies in at least \(j_{D'}-1\) blocks missing
+part of \(D\). Each such block meets \(D\) in seven points and
+contributes seven to the sum. It contains at most two neighbors,
+obtained by adjoining one of its two outside points to those seven.
+As \(z_{D'}\le .05(j_{D'}-1)\), the second term contributes at least
+\(7(2.474)P_z/.05\) to \(\sum_D 2z_D(2.474 M_D-.0801E)\).
+This covers \(5.095P_z/.079\) with the same ordered-pair convention.
+
+Divide the remaining constants among the 56 five-sets of \(D\).
+With \(z=z_j\) put
+\[
+ B_5(j)=\frac{z}{56}\left[
+ 2\bigl(2.474\cdot28(j-1)-.0801 E\bigr)
+             -\frac{22.36z+.165(15.55-z)}{.079}\right].
+\]
+We have proved
+\[
+ G_{5,8}\ge\sum_D\sum_{U\subset D}
+            \bigl(B_5(j_D)-10.11z_Du_U\bigr).
+\]
+For each of the five rows in Table~\ref{tab:eight},
+\(B_8(j)+B_5(j)>c_j+.025\). It follows that
+\[
+ \mathcal Q\ge\sum_U A(g_U)+\sum_D\sum_{U\subset D} C_{j_D}(g_U).
+\]
+Replacing each floor in \eqref{eq:local-bound} by its argument can
+only increase the left side. Dividing by \(h\) now gives
+\(\sum_U F_U+\mathcal Q\ge0\). The remaining term on the left of
+\eqref{eq:global-identity} is nonnegative by coverage. This contradicts
+\eqref{eq:global-identity}. It remains to prove
+\eqref{eq:local-bound}.
+
+\section{The local inequality}
+\label{sec:local-payment}
+
+\begin{lemma}[Summed link inequality]\label{lem:local}
+Let \(\mathcal B\) be any simple family of nine-subsets of a
+\(25\)-set covering every six-subset. Then \eqref{eq:local-bound}
+holds, regardless of the size of \(\mathcal B\).
+\end{lemma}
+
+\noindent\emph{Proof of Lemma~\ref{lem:local}.}
+The summands can be negative. We first locate the possible deficits
+and transfer them to other links. To show that the receiving links
+can pay, we use the point multiplicities at small degrees and the
+graph of pairs sharing a triple at larger degrees. The letters in
+the following calculation are local to this section.
+
+For a five-set \(U\), the \emph{link} consists of the four-sets
+\(X\setminus U\) with \(U\subset X\in\mathcal B\). Its \(d=d_U\)
+distinct members cover the twenty points outside \(U\). For \(v\)
+outside \(U\) write
+\[
+ x=g_U=d-5,\quad e_v=d_{U\cup\{v\}}-1,\quad
+ J=s_U=\sum_v e_v^2,\quad N=d(d-1).
+\]
+Let \(n_i=n_i(U)\) count ordered pairs of distinct members with
+intersection size \(i\). Thus
+\[
+ \sum_v e_v=4x,\qquad
+ n_0+n_1+n_2+n_3=N,\qquad n_1+2n_2+3n_3=J+4x.
+\]
+Set \(Z=n_3\), \(\kappa=46821\), \(\rho=42571\), and
+\(B(x)=-4086x^2+1180438x-4422840\). The last two identities give
+\begin{align}
+ hF_U&=217056x^2+2456432x-178571J+136000n_2+267750Z
+       \label{eq:link-first}\\
+     &=B(x)-\kappa Z+221142n_0+\rho n_1. \label{eq:link-second}
+\end{align}
+Here \(h=136000\). Put \(A_0=\lfloor h A(x)\rfloor\) and
+\(P_j=\lfloor h C_j(x)\rfloor\) for \(13\le j\le17\), with \(P_j=0\)
+otherwise. The summand in \eqref{eq:local-bound} is
+\[
+  \Phi(U)=hF_U+A_0+\sum_Q P_{j(Q)},
+\]
+where \(Q\) ranges over the triples outside \(U\) and \(j(Q)\) is
+the multiplicity of \(Q\) in the link. Indeed \(j(Q)=d_{U\cup Q}\le17\).
+Each ordered pair counted by \(Z\) has exactly one common triple,
+so \(\sum_Q j(Q)(j(Q)-1)=Z\). In particular, \(P_j\) occurs once
+per triple of multiplicity \(j\), even though that triple accounts
+for \(j(j-1)\) orders.
+The tables give \(A_0\ge0\) throughout and \(P_j\ge0\) for \(x\le33\).
+All terminating decimals below are exact.
+
+We first transfer the deficits in Section~\ref{sec:centers}.
+Section~\ref{sec:small} pays the resulting charges for \(d\le15\).
+For larger \(d\), Section~\ref{sec:edges} uses the terms \(n_0,n_1\)
+in \eqref{eq:link-second} to pay for marked points and deals with
+the cases in which these terms do not suffice. The remaining
+estimates concern the negative term \(-\kappa Z\).
+Section~\ref{sec:remainder} bounds \(Z\) by removing members
+through a frequent triple, and Section~\ref{sec:prices} handles
+the range where the prices \(P_j\) can be negative.
+
+\subsection{Moving the deficits}\label{sec:centers}
+
+Call a five-set a \emph{face}. We write \(H-i\) and \(H+i\) for
+deletion and adjunction of a point. Designate two kinds of exceptional
+faces \(U=H-i\), where \(H\) is a six-set called the center.
+\begin{itemize}
+\item If \(d_U=6,\ d_H=5\), assign debt \(183736\).
+The point \(i\) uses all four units of excess, so \(J=16\) and
+\(hF_U=-183648\). The five blocks through \(H\) add disjoint triples
+to it. They miss four exterior points \(F\), and the unique other
+block through \(U\) is \(U\cup F\).
+\item If \(d_U=d_H=7\), every block through \(U\) contains \(H\).
+The seven triples added to \(H\) cover nineteen points, with two
+incidences to spare. Either one point occurs three times or two points
+occur twice. Assign debts \(545768\) and \(469200\), respectively.
+In the first case \(J=40,\ n_2\ge6\), and in the second \(J=38\)
+with \(n_2\ge4\) or \(Z\ge2\). By \eqref{eq:link-first} the respective
+margins after adding the debt are at least \(16\) and \(90\).
+\end{itemize}
+The center is unique in each case by \(\sum e_v=4x\). All remaining
+faces are \emph{ordinary}. We assign charges to ordinary faces whose
+sum is at least the total debt. We shall bound the charges by
+\(\Phi(U)\) at every ordinary face.
+
+\paragraph{Centers of degree five.}
+Consider \(H\) with at least one exceptional face of degree six.
+If fewer than six faces are exceptional, mark \(i\) at every remaining
+face \(H-i\), at cost \(918680=5\cdot183736\) each. At each, \(e_i=4\) gives \(4x\ge4\), hence degree at least six.
+Each is ordinary since a degree-seven link cannot also have a point
+of excess six.
+
+If all six faces are exceptional, charge the debt of \(H-i\) to
+\(Y=F+i\). At \(Y\) the link contains all five four-subsets of
+\(H-i\), coming from the blocks \((H-j)\cup F\) for \(j\ne i\).
+Call this collection a \emph{group}. Its points have excess at least
+three each, so \(Y\) is ordinary.
+
+Groups at the same face share no member. Indeed, suppose their
+five-sets are \(M+a,M+b\) with \(|M|=4\), \(a\ne b\), and their
+distinguished points in \(Y\) are \(i,j\), respectively. If \(i=j\)
+then \(M+i\) has two centers. Otherwise \(M\cup Y\) and
+\((M+a)\cup(Y-i)\) are distinct blocks through \(M+j\) missing
+\(b\), but only one such block exists. A given five-set determines its center and
+hence its distinguished point. Thus \(u\) groups use \(5u\le d\)
+members and, by counting \(20u\) incidences on at most \(5u\) points,
+at least \(15u\le4x\) excess.
+
+\paragraph{Centers of degree seven.}
+For \(d_H=7\) call \(i\in H\) \emph{hot} if \(d_{H-i}=7\), and let \(f\)
+count these points. We need only centers with \(f>0\).
+Mark \(i\) at every other face \(H-i\). These faces have degree at
+least eight. If two repeated points occur together twice, call
+the center paired and charge \(1407600\) per such mark. Otherwise
+charge \(545768\).
+
+For any hot pair \(P=\{a,b\}\) and repeated exterior point \(z\),
+consider the face \(Y=(H\setminus P)+z\). The blocks through \(Y+a\)
+are precisely those through \(H+z\), since \(H-b\) forces \(b\).
+The same holds for \(Y+b\). Let \(D\) be the intersection of these
+blocks. For an unpaired center, \(D=H+z\) and any two of the blocks
+intersect exactly in \(D\). For a paired center with repeated points
+\(z,w\), the two blocks intersect in \(D=H+z+w\).
+
+Such a \(Y\) cannot be exceptional of degree six, as two points have
+positive excess less than four. If exceptional of degree seven, its
+center must be contained in \(D\) and avoid \(a,b\), whose degrees
+at \(Y\) are at most three. This requires \(|D|=8\) and forces the
+center \(K=D\setminus P\).
+
+For an unpaired center of individual debt \(\delta\), request
+\(2\delta/5\) per hot pair, divided equally between the choices of
+repeated point. These requests all go to ordinary faces.
+The \(6-f\) direct marks contribute at least \((6-f)\delta\),
+so the total covers the \(f\delta\) debt, since
+\[
+  2\binom f2-5(2f-6)=(f-5)(f-6)\ge0.
+\]
+
+\paragraph{Paired centers.}
+Count in units of \(234600\), half the individual debt. At each
+center with \(f\ge5\) seek one unit per hot pair. The two possible
+receivers are \(K-z,K-w\). When \(d_K\ne7\), both are ordinary and
+we request half a unit from each. When \(d_K=7\), request one unit
+from each ordinary receiver, two units in all if both are ordinary.
+We get none only if both are exceptional. Then \(K\) is itself paired, with repeated pair \(P\)
+and hot pair \(\{z,w\}\). This is a mutual pair of centers.
+
+Fix the eight-set \(D\). Represent each of its paired centers having
+this intersection by the edge \(D\setminus H\) of weight \(2,1,0\)
+according as \(f=6,5,\le4\). Two distinct degree-seven centers
+sharing a face force it to be ordinary at both, since \(6+6>8\)
+units of excess. In a fixed seven-set, every other center therefore
+forces a distinct nonhot point at each center. In particular there
+are at most two with \(f\ge5\), and if two then both have \(f=5\).
+Applied to the edges through any vertex, this bounds their total
+weight by two.
+
+The available surplus before losses at each center is
+\[
+ 6(6-f)+\mathbf{1}_{f\ge5}\binom f2-2f
+ =\begin{cases}
+    3& f=6,\\
+    6& f=5,\\
+    36-8f& f\le4 .
+   \end{cases}
+\]
+For each mutual pair with both \(f=6\), debit one unit to each end.
+Otherwise debit each end with \(f<6\) the weight of the other end.
+This covers every lost choice, including one lost to a center that
+makes no requests. An end with \(f=6\) pays at most three, since
+opposite edges of weight two on its six hot points are disjoint.
+Every other end pays at most \(f\), by summing the weighted degrees
+on its hot points and halving. Both costs fit the displayed surplus.
+Thus the requests and direct charges suffice in total within \(D\).
+
+\paragraph{Combining requests at a receiver.}
+For each \(D\) making a request at \(Y\), mark the entire class of
+points outside \(Y\) occurring on exactly the blocks through \(D\).
+It contains \(a,b\) and lies in \(D\setminus Y\). Each point recovers
+\(D\) by intersection, so classes for different \(D\) are disjoint.
+
+When \(|D|=7\) the class is \(\{a,b\}\). The source is
+\((Y-v)+a+b\) for some \(v\in Y\), giving at most five requests.
+Their total is at most \(1091536\) in the tripled case and \(469200\)
+in the doubled case. In the tripled case the three members at \(Y\)
+have pairwise disjoint remainders after deleting \(a,b\).
+
+When \(|D|=8\) and the class has size two, the sources with \(f\ge5\)
+lie in \(Y+a+b\), so there are at most two, each requesting at most
+\(234600\). For a class of size three the opposite center \(K\)
+has degree two, forcing half requests. For each \(v\in Y\) at most
+one pair from the class can give a source \((Y-v)+a+b\). Two such
+pairs would share a point, giving two centers with a common hot
+face. Thus the cost per point is at most
+\(5\cdot117300/3=195500\).
+Finally if \(d_Y=8\) and a point occurs in every member, it belongs
+to \(D\setminus(Y\cup P)\). Hence \(|D|=8\), the class has size
+two and \(d_K=8\), reducing the cost to \(117300\) per point.
+
+The direct marks are distinct from the receiving classes by
+multiplicity. Each direct mark determines its center by adjoining
+that point to the face. Thus an ordinary face owes \(183736\)
+per group and at most the amounts in Table~\ref{tab:marks} per
+mark, subject to the reductions for a three-point class, a common
+point at degree eight and an unpaired center of degree seven.
+
+\begin{table}[htbp]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\caption{General charge limits at an ordinary face, before reductions.}\label{tab:marks}
+\(\begin{array}{c|rrrr}
+\hline
+ \text{excess of a marked point}&1&2&4&6\\ \hline
+ \text{charge}&234600&545768&918680&1407600\\
+\hline
+\end{array}\)
+\end{table}
+
+We call a marked point of excess \(i\) an \(i\)-mark.
+The \(1\)- and \(2\)-marks are small, the others large.
+Small marks have partners with precisely the same incidence.
+At a large mark of excess \(i\), deleting the marked point from
+its \(i+1\) members leaves triples with at most \(i-4\) incidences
+beyond the first occurrences. No group point can be marked. It
+occurs at least four times and its four triples within the group
+already put twelve incidences on four points.
+
+\paragraph{Why split between the two faces?}
+Five different pairs of receiving faces can all offer the same
+choice \(U=12345\), where a string of digits denotes a set.
+At \(U\) the three labels \(6,7,8\) occur together on just two
+blocks. Even the general allowance for a \(1\)-mark gives only
+one unit of \(234600\) per label. Always adjoining the smaller
+label would put five units here. Splitting puts \(5/2\) here.
+
+Take \(D=\{1,\ldots,8\}\) on \(\{1,\ldots,25\}\).
+In each row of Table~\ref{tab:split} omit
+\(i,c\) from \(D\) to get the center \(H\). Protect all five-faces
+of \(H\) except the one displayed. Deleting the indicated pair \(P\)
+from \(H\) leaves \(U-\{i\}\), so adjoining \(i\) gives \(U\)
+and adjoining \(c\) gives the last column. In the first row, for
+instance, removing \(6,7\) from \(234567\) leaves \(2345\). Adjoining
+\(1\) gives \(12345\), while adjoining \(8\) gives \(23458\).
+
+\begin{table}[htbp]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\caption{Five requests at the same face. The last two columns
+give the choices obtained by adjoining \(i\) or \(c\) to
+\(H\setminus P\).}\label{tab:split}
+\(\begin{array}{cc|c|c|c|cc}
+\hline
+i&c&H&\text{unprotected face}&P&+i&+c\\ \hline
+1&8&234567&34567&67&12345&23458\\
+2&8&134567&34567&67&12345&13458\\
+3&7&124568&12568&68&12345&12457\\
+4&7&123568&12568&68&12345&12357\\
+5&6&123478&23478&78&12345&12346\\
+\hline
+\end{array}\)
+\end{table}
+
+Use \(D\cup\{9\},D\cup\{10\}\) and join each center to each of the
+five consecutive triples partitioning \(11,\ldots,25\). Add every
+nine-set containing no protected face. Among the centers the only
+shared five-faces are \(34567\) in rows 1 and 2 and \(12568\)
+in rows 3 and 4. Both are unprotected. Thus each protected face belongs to just one
+center and its seven blocks cover all its one-point extensions.
+Any six-set containing no protected face extends by three fresh
+points outside \(D\). Each unprotected five-face of a center
+extends by any four points outside \(D\), as do both receiving
+faces in each row. So \(f=5\) at each center, \(P\) is a hot pair
+and both choices are ordinary. This tests only the transfer.
+
+For \(p\in P\) the face \((U-\{i\})\cup\{p\}\) is protected.
+Of its seven blocks only the first two contain \(i\).
+Thus each of \(6,7,8\) occurs at \(U\) on exactly those two blocks.
+All three labels form one class. The opposite center \(D\setminus P\)
+has degree two, so each row sends half a unit to \(U\).
+The three labels occur in the column \(P\) four, three and three times.
+Dividing each half unit equally between its two labels gives loads
+\(1,3/4,3/4\) at \(U\), in units of \(234600\). The load on \(6\) exceeds
+the allowance per label in this class by \(39100\). Averaging over the class gives
+\[
+           \frac{5}{2}\cdot234600=3\cdot195500 ,
+\]
+exactly the allowance of \(195500\) per label. Without the first
+division the five units exceed even the three general allowances by
+\(2\cdot234600=469200\).
+
+\subsection{Small degrees}\label{sec:small}
+
+It remains to prove that \(\Phi(U)\) pays the charges at each
+ordinary face. Here we settle \(x\le10\), and also \(x\le14\) in
+the presence of a large mark. Let \(a\) be the sum of the excesses
+on small marks, and \(c,b\) the numbers of marks of excess four
+and six. In particular \(a\ne1\). Write
+\[
+ D_0=918680c+1407600b+183736u,\qquad
+ Q_0(x)=83181x^2+1787057x-2677500.
+\]
+If \(k>0\) bounds the unmarked excesses, put
+\[
+ j=4x-a-4c-6b,\quad r=j\bmod k,\quad \sigma=r(k-r),\qquad
+ J_* = kj-\sigma+2a+16c+36b .
+\]
+By moving mass to entries at the cap, the unmarked squares sum to
+at most \(kj-\sigma\). Thus \(J\le J_*\).
+Before adding \(A_0\) or the triple prices, either of the following
+is a lower bound for the surplus.
+\begin{align}
+ L_1&=Q_0(x)-44696J_*-272884a-D_0, \label{eq:local-L}\\
+ L_2&=217056x^2+2456432x-178571J_*-68884a-D_0.
+ \label{eq:local-R}
+\end{align}
+For the first use \(272884\) per unit of small excess and
+\[
+ 136000n_2+267750Z-133875(J+4x-N)=2125n_2+133875n_0.
+\]
+For the second return \(68000\) per common small mark from each
+ordered pair containing one. Such a pair shares at least two
+points, and the return fits even for three. This leaves a charge
+of \(137768\) at excess two and \(98600\) at excess one.
+For each \(1\)-mark the extra \(178571\) allowed by replacing \(1^2\)
+by \(2\) in \(J_*\) covers \(98600-68884\).
+
+\paragraph{With a large mark.}
+Take \(k=x\). Indeed, at a large mark of excess \(i\), any other
+point occurs at most \(1+(i-4)\) times in its members and at most
+\(d-i-1\) times outside them. This caps its excess by \(x\).
+In particular a \(4\)-mark and a \(6\)-mark require at least eleven
+members, since their incidence lists meet at most once. The same
+intersection bound gives \(d\ge5c-\binom c2\) for any chosen
+\(c\) marks of excess four. For \(b>0,\ x\le7\) we have
+\((b-1)(8-x)\le2\). Indeed two lists of seven members share at
+least \(14-d=9-x\) members. Each further \(6\)-mark thus uses
+at least \(8-x\) of the two spare incidences at the first.
+
+There is no large mark at \(x\le1\). At \(x=2,3\), if there is a
+\(4\)-mark then it is the only large mark. In this case the bounds from
+\eqref{eq:local-R} are \(576704-68884a\), with \(a\le4\), and
+\(1261280\), respectively.
+
+At \(x=4\) a large mark precludes a group.
+With \(b=0\), \(L_2\ge1870080-2\cdot918680>0\).
+For \(b=1\) use \(L_1\ge997128-183492a\) through \(a=5\) and
+\(L_2\ge-1680372+288258a\) thereafter.
+
+At \(x=3\) with a \(6\)-mark there are seven members through it
+and one new member. A \(2\)-mark is impossible, since two of its three
+members would share the \(6\)-mark as well as its marked pair. Thus
+\(a\) counts \(1\)-marks. For an unpaired center the \(6\)-mark costs
+only \(545768\). Using \(J\le36+a+3(6-a)\) and the \(1\)-mark costs
+in the two arguments above gives
+\[
+ 472948-145208a\quad(a\le3),\qquad
+ -865802+258542a\quad(a\ge4).
+\]
+For a paired center let \(s\) of its two repeated points occur in
+the new member. Then \(J=42+2s\). The two old members containing
+the repeated pair give \(535500\) in \eqref{eq:link-first}.
+The \(1\)-marks confined to old members can occur only if \(s=0\),
+since they need partners. At most \(4-s\) of the new member's
+points can be \(1\)-marks. Their returns use only pairs involving
+the new member. Hence the surplus is
+at least
+\[
+ 415218-357142s+535500-469200\mathbf{1}_{s=0}-98600(4-s)
+ \ \ge\ 39234.
+\]
+
+For \(5\le x\le7\), discard \(\sigma\) and put \(a=4x-4c-6b\)
+in the decreasing linear part of \(L_1\). It suffices that
+\[
+ 83181x^2+337953x-2677500-183736u\ge184712c+843000b .
+\]
+Here \(u\le1\). At five use \(c\le2,\ b=0\) or \(c=0,\ b=1\).
+At six and seven use \(c,b\le2\) and \(c,b\le3\), respectively.
+The three left sides are at least \(908054,2160998,3580304\),
+against at most \(843000,2055424,3083136\).
+
+For \(8\le x\le11\), the square penalty plus mark fee in
+\eqref{eq:local-L} costs at most \(6\cdot44696+234600\) per unit
+of excess. Even an unmarked point costs at most \(11\cdot44696\).
+Since \(5u\le d\le16\), we obtain
+\[
+ L_1\ge83181x^2-224047x-2677500-3\cdot183736\ge302500.
+\]
+For \(12\le x\le14\), the coefficients of \(a,c,b\) in \(L_1\)
+after discarding \(\sigma\) are positive. The remaining concave
+quadratic \(Q_0(x)-178784x^2-3\cdot183736\) is positive at both
+ends.
+
+\paragraph{Without large marks.}
+At \(x=0\) all excesses vanish. At \(x=1,2\) ordinariness gives
+caps \(3,5\), respectively. At one \(L_2\ge530636\), and at two
+\[
+ L_2=-1361752+466829a+178571\sigma .
+\]
+This suffices for \(a\ge3\) and for \(a=2\), when \(\sigma=4\).
+For \(a=0\), \(J\le32\) suffices. The only larger partition of
+eight by square sum is \(5+3\), which forces at least three members
+on both points and hence \(n_2\ge6\).
+
+At \(x=3\) with a point common to all members, \(2\)-marks are
+impossible since their three members would share a third point.
+The reduced fee and \(J\le49+a+(5-a)^2\) give at least
+\[
+ 3432300-44696\bigl(49+a+(5-a)^2\bigr)-117300a>0
+\]
+by checking \(a=0,5\). Otherwise use \(k=6\). The bounds are
+\(L_1=214188-94100a+44696\sigma\) through \(a=4\) and
+\(L_2=-3534312+645400a+178571\sigma\) thereafter. Keep
+\(\sigma=9,8,5\) at \(a=3,4,5\), respectively.
+
+At \(x=4\) with a group, five excesses at least three give \(k=4\)
+and \(L_2\ge1686344\). In the remaining cases take \(k=x+4\),
+giving
+\begin{align*}
+ L_1&=-95603x^2+1071921x-2677500-183736u\\
+       &+\bigl(44696(x+2)-272884\bigr)a+44696\sigma .
+\end{align*}
+At four use \(u=0,\ a\le16\), leaving \(5208\) or more.
+For \(5\le x\le10\) take \(u\le2\) and write \(r_0=2x-8\).
+Up to \(a=r_0\) we have \(\sigma=(r_0-a)(12-x+a)\), giving
+concavity in \(a\). Beyond this point discard \(\sigma\) and
+use the positive slope. At \(a=r_0\) the lower bound
+\(-6211x^2+347369x-1577036\) is positive at \(5,10\).
+At \(a=0\) through nine the bound is
+\(-184995x^2+2502193x-7335788\), positive at \(5,9\).
+At ten start instead at \(a=2\), which gives \(428714\).
+
+There remains \(x=10,\ a=0\). With at least four positive excesses,
+\(J\le14^2+14^2+11^2+1=514\), so \eqref{eq:local-L} with this
+square bound leaves at least \(169954\). Otherwise exactly three
+points have positive excess. They occupy \(43\) of their \(45\)
+possible incidences, so their common multiplicity \(t\) is \(13\)
+or \(14\). All other points occur once. Thus \(Z=t(t-1)\), \(u=0\),
+and at \(t=14\) the outsider gives \(n_1\ge28\). By
+\eqref{eq:link-second} the two lower bounds, including the price
+of the common triple, are
+\[
+ \begin{aligned}
+ 6972940-156\kappa+375360&=44224,\\
+ 6972940-182\kappa+28\rho+1128936&=772442.
+ \end{aligned}
+\]
+
+\subsection{Intersections and marked points}\label{sec:edges}
+
+We now have \(d\ge16\). For each marked point \(v\), call members
+missing \(v\) outsiders and put
+\[
+ I_v=\sum_{\substack{E,E'\ \text{members}\\v\in E\setminus E'}}
+                  (2-|E\cap E'|)_+ ,
+ \qquad y_+=\max(y,0).
+\]
+All marks together satisfy
+\begin{equation}
+ (\rho/3)\sum_{v\ \text{marked}} I_v\le221142n_0+\rho n_1.
+ \label{eq:shared-orders}
+\end{equation}
+Indeed only marks in \(E\setminus E'\) enter. A disjoint pair
+contributes at most eight units and a pair meeting once at most
+three, with \(8\rho<3\cdot221142\).
+
+At a large mark of excess \(i\), each outsider meets its \(i+1\)
+triples in at most \(4+(i-4)=i\) incidences. Hence
+\(I_v\ge(i+2)(d-i-1)\), enough to pay its charge for \(d\ge20\).
+Below twenty these marks were settled already.
+
+At a \(2\)-mark each outsider avoids its partner and meets the three
+disjoint remaining pairs in at most four incidences, so
+\(I_v\ge2(d-3)\). For a \(1\)-mark with the two members meeting
+exactly in the marked pair, only the union of the remaining pairs
+can hit both twice. Thus \(I_v\ge d-3\). If three marks have the
+same two members, each gets \(I_v\ge2(d-2)\).
+
+The last possibility is a marked pair \(a,b\) on members
+\(\{a,b,c,p\},\{a,b,c,q\}\), where \(c\) is outside this class.
+Only an outsider containing \(c,p,q\) hits both twice, and there
+are at most fifteen such outsiders. Thus \(I_a,I_b\ge d-17\).
+Neither member contains another small mark. Indeed, if \(c\) were
+a small mark, its partner would have to occur on both members,
+putting \(c\) in the same class. Neither tip can have a partner
+since the other three points occur on both members.
+
+These estimates pay all marks for \(d\ge34\). For \(16\le d\le33\)
+call a member touched if it contains a small mark. The unpaid small
+charges cost at most \(236000\) per touched member. For the first
+two cases the respective costs per incidence are at most
+\[
+ \frac{545768-26\rho/3}{3},\qquad
+ \frac{234600-13\rho/3}{2},
+\]
+both below \(59000\). There are at most four such incidences per
+member. A class of three is paid in full. In the last case the pair
+costs at most \(234600\) per member and no other small marks occur there.
+
+Join members meeting in three points, counting both orders.
+A touched member has at most one neighbor and that neighbor is
+touched. Indeed a neighbor must keep both partners, and in a class
+on three members the remaining pairs are disjoint.
+If there is a small mark, triple multiplicities are at most fifteen.
+A triple containing either partner has multiplicity at most three,
+and one avoiding both partners loses two possible fourth points.
+Since no edge joins a touched member to an untouched one, a triple
+on an untouched member has the same multiplicity among the untouched
+members as in the whole link.
+
+\paragraph{Two edge bounds.}
+In any \(m\) members let \(t\) be the maximum multiplicity of a
+triple, and let \(z\) be the ordered edge count. For \(m\ge1\),
+\begin{equation}
+ z\le W_t(m)=\frac m2\bigl(t-2+\sqrt{(t-2)^2+16(m-1)}\bigr).
+ \label{eq:local-walk}
+\end{equation}
+Count walks of length two. Returns contribute \(z\). Adjacent
+endpoints have at most \(t-2+3\) common neighbors, according as
+the neighbor contains their triple or both tips and two points of
+the triple. Nonadjacent distinct endpoints have at most four, since
+they must share two points and the neighbor must choose one further
+point from each. Cauchy's inequality on vertex degrees gives
+\(z^2\le m\bigl(4m(m-1)+(t-2)z\bigr)\).
+For fixed \(t\ge6\), \(W_t\) is convex in \(m\), as is seen by
+differentiating \(m\sqrt{16m+(t-2)^2-16}\).
+Also \(W_6(m)=2m(1+\sqrt m)\le6m+m^2/4\).
+
+Alternatively fix a triple of maximum multiplicity and remove its
+\(t\) members. An outsider can be adjacent to a removed member only
+if it contains two points of the triple and the fourth point of the
+member. Hence it is adjacent to at most two removed members.
+Writing \(r=m-t\), the removal costs at most \(t(t-1)+4r\) edges.
+Using completeness on the remainder gives
+\begin{equation}
+ z\le t(t-1)+r(r+3). \label{eq:local-star}
+\end{equation}
+
+\paragraph{Links with a small mark at degrees 16 through 33.}
+Let \(\ell\ge2\) count touched members, and use \(e=d-\ell\),
+\(z,t\) for the number of members, edges and maximum triple
+multiplicity in the untouched family, with \(t=0\) if empty.
+Since \(236000+\kappa=282821\), it suffices to show
+\begin{equation}
+ \kappa z+282821\ell+183736u\le B(x)+\sum_Q P_{j(Q)} .
+ \label{eq:touched}
+\end{equation}
+Every price here is nonnegative.
+
+First take \(16\le d\le19\). Use
+\((k,s,e_{\max})=(12,5,14)\) at sixteen and \((13,7,17)\)
+otherwise. If \(t\le k\), use completeness through \(e=k\), then
+\[
+ z\le k(k-1)+s(e-k)\qquad(k\le e\le e_{\max}).
+\]
+For \(t\le6\) compare \(6e+e^2/4\) at the endpoints.
+For \(7\le t\le k\), \eqref{eq:local-star} is convex in each
+variable, so it suffices to check \(t=7,k\) there. At \(t=7\)
+the two endpoint costs are \(82,112\) or \(96,172\), respectively,
+and \(t=k\) gives equality at both ends. In \eqref{eq:touched}
+take \(u\le3\). Through \(e=k\) the maximum cost is at \(0\) or
+\(k\). Thereafter the slope is \(s\kappa-282821\). The worst
+choices are \(e=12\) at sixteen and \(e=d-2\) thereafter, leaving
+\(204708,77612\) at sixteen and seventeen. Each subsequent increase
+in \(B\) exceeds \(7\kappa\).
+
+For \(t>k\) at most three untouched outsiders remain, so
+\(z\le t(t-1)+6(e-t)\). Since \(6\kappa<282821\), it suffices that
+\[
+ B(x)+P_t-183736u\ge\kappa t(t-1)+282821(d-t).
+\]
+At \(d=16\), a group would need at least three untouched members
+outside the triple, since at most two group members contain it.
+Thus \(u=0\), and \(t=13,14\) give margins \(274889,71908\).
+At \(d=17\) take \(u\le3\). For \(t=14,15\) the margins are
+\(286803,200572\) and increase at fixed \(t\) through \(d=19\).
+
+Now let \(20\le d\le33\). We claim that for \(e\le31,\ t\le15\),
+\begin{equation}
+ z\le\max(6e+120,21e-150). \label{eq:untouched}
+\end{equation}
+Through fifteen use completeness. For \(t\le6\) compare
+\(6e+e^2/4\) at \(15,18,31\). Otherwise remove the members through a
+triple of maximum multiplicity. If \(r=e-t\le15\), compare
+\eqref{eq:local-star} at
+\(e=15,18,t+15\) by convexity. On the first two boundaries
+\(t=7,15\) suffice, giving \(130,210\) and \(196,228\).
+On the last the slack is \((t-7)(15-t)\). For \(15\le r\le18\)
+use induction on \(e\) with the bound \(6r+120\) on the remainder.
+The new slope is \(10<21\) from the boundary \(r=15\).
+For \(r\ge18\) induction gives \(21r-150\), and
+\(4r\le96<105\le t(22-t)\). This proves \eqref{eq:untouched}.
+
+In both branches \(\kappa z+282821\ell\le\kappa(21d-178)\),
+since \(\kappa(15d-298)\ge1895\ell\) and
+\(700420\ell\ge28\kappa\). Subtract this bound and \(183736d/5\)
+from \(B(d-5)\). The concave difference has endpoint values
+\(298754,100527.4\), proving \eqref{eq:touched}.
+
+\subsection{Bounds for the remaining links}\label{sec:remainder}
+
+We are left with \(d\ge16\). All marks have been paid out of
+\eqref{eq:shared-orders} or there are none. We first reduce the
+remaining group charge to
+\[
+ G=183736\,\mathbf{1}_{d\ge19}.
+\]
+If there are at least two groups, send the orders from each group
+to any other one. Their underlying five-sets share at most three
+points. At least six of the orders meet in at most one point.
+For three common points, omit two different common points, one
+from each five-set. For two, omit a common point from the first
+five-set. These orders are free since the first members are
+unmarked, and \(6\rho>183736\).
+
+For a single group on a five-set \(X\), only \(d\le18\) needs
+attention. There are then no marks in the remaining cases.
+An outsider hitting \(X\) at most once pays from the five orders
+from the group. Each outsider hitting \(X\) twice gives four orders
+meeting in one point, counting both directions. Two such outsiders
+suffice. Otherwise all but at most one outsider hit \(X\) in three
+points, so covering the fifteen exterior points requires
+\(d-5+1\ge15\), impossible.
+
+\paragraph{Two piecewise linear bounds.}
+For \(m\) members put
+\begin{align*}
+ H_{12}(m)&=21m-164+4\sum_{b\in\{40,50,60\}}(m-b)_+,\\
+ H_{16}(m)&=\max(14m+16,24m-224).
+\end{align*}
+In the notation of \eqref{eq:local-walk} we have
+\begin{align}
+ z&\le H_{12}(m) &&(16\le m\le66,\ t\le12), \label{eq:link-H}\\
+ z&\le H_{16}(m)+4\mathbf{1}_{m=53}
+        &&(16\le m\le53,\ t\le16). \label{eq:link-U}
+\end{align}
+For \eqref{eq:link-H} use \(W_7\) through \(t=7\) on \(16\le m\le20\),
+and \(W_9\) through \(t=9\) on \(21\le m\le66\). By convexity
+it suffices to check the endpoints of each linear piece.
+Table~\ref{tab:walk} gives the values of
+\(H_{12}(m)^2-m(k-2)H_{12}(m)-4m^2(m-1)\),
+with \(k=7\) through twenty and \(k=9\) thereafter. All are
+positive, so the walk bound suffices.
+
+\begin{table}[htbp]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\caption{The walk quadratic at \(H_{12}(m)\), with \(k=7\) in
+the first two columns of values and \(k=9\) in the rest.}\label{tab:walk}
+\(\begin{array}{c|rr|rrrrr}
+\hline
+ m&16&20&21&40&50&60&66\\ \hline
+ \text{value}&464&9536&730&18096&43376&118336&213568\\
+\hline
+\end{array}\)
+\end{table}
+
+For larger \(t\) remove the \(t\)
+members as above and put \(r=m-t\). If \(r\le15\), comparison of
+\eqref{eq:local-star} with \(21m-164\) requires
+\(t(22-t)+r(18-r)\ge164\). Through twenty the left side is at
+least \(112+56\), and thereafter at least \(120+45\).
+If \(r\ge16\), then \(10\le t\le12\). Use induction on \(m\)
+with \(H_{12}(r)\). The increase in the sum of positive parts is at
+least \((r-30)_+\), since a step of ten telescopes and \(r\le56\).
+Now \(4r\le120+4(r-30)_+\) and \(t(22-t)\ge120\) suffice.
+
+For \eqref{eq:link-U}, at \(t\le12\) use \eqref{eq:link-H}.
+The differences \(H_{16}-H_{12}\) at \(16,24,40,50,53\) are
+\(68,12,60,50,35\). For \(13\le t\le16,\ r\le16\) compare
+\eqref{eq:local-star} with \(H_{16}\) at \(m=16,24,t+16\).
+At \(t=13,16\) the slacks are \(66,0\) at sixteen and \(42,24\)
+at twenty-four. Convexity in \(t\) covers the intervening values.
+At \(m=t+16\) the slack is \((t-9)(16-t)\). For \(r\ge16\)
+use induction with \(H_{16}(r)\). The first branch fits \(24m-224\)
+because \(6r+t(25-t)\ge240\). The excess of the second over
+\(24m-224\) is \(4m-t(29-t)\le4m-208\).
+
+Without a restriction on \(t\), we also have
+\[
+ z\le 20m-28\quad(16\le m\le32),\qquad
+ z\le H_{16}(m)+60\quad(16\le m\le49).
+\]
+Only \(t=17\) is new. Through \(32\) the bound
+\(272+(m-17)(m-14)\) fits both bounds by comparison
+at \(17,24,32\). For \(33\le m\le49\) removing these seventeen
+members now gives \(272+4r+20r-28=H_{16}(m)+60\).
+
+For the full link let \(t\) again denote its largest triple
+multiplicity. If \(34\le d\le66\) and \(13\le t\le17\), then
+\begin{equation}
+ Z\le\max\{18d+16+t(t-19),\,28d-428\}. \label{eq:link-two}
+\end{equation}
+Remove the \(t\) members through a triple of maximum multiplicity
+and apply \eqref{eq:link-U} on
+\(r=d-t\), unless a full triple of multiplicity seventeen survives
+in the remainder. In that event \(t=17\). The two triples share at
+most one point, since otherwise their union was removed. At least
+fifteen members through the surviving triple meet the first triple
+in at most one point. Each saves all four possible cross orders,
+absorbing the extra \(60\) above. Substituting \(H_{16}(r)\) now gives
+the first branch of \eqref{eq:link-two} and
+\(28d-224-t(29-t)\). Here \(t(29-t)\ge204\), and the extra four
+at \(r=53\) affects only the second branch with \(t=13\), where
+\(t(29-t)=208\).
+
+\paragraph{Using a frequent triple at smaller degrees.}
+We must show
+\begin{equation}
+ B(x)+A_0+\sum_Q P_{j(Q)}-\kappa Z-G\ge0.
+ \label{eq:local-remainder}
+\end{equation}
+At \(t\le12\) through \(d=40\), use \eqref{eq:link-H}.
+The concave difference \(B(d-5)-\kappa H_{12}(d)\) has values
+\(14360,299501,236144\) at \(16,19,40\), enough for \(G\).
+
+For \(16\le d\le33,\ 13\le t\le17\) keep the price \(P_t\) of
+a triple of maximum multiplicity. Write \(r=d-t\).
+Here \(P_t=h(c_t-s_t r)\).
+Up to \(r=16\), \eqref{eq:local-star} gives, before deducting \(G\),
+\[
+ D_t(r)=B(d-5)+h(c_t-s_t r)-\kappa\bigl(t(t-1)+r(r+3)\bigr).
+\]
+For \(t=13,\ldots,17\) the first feasible \(r\)'s are \(3,2,1,1,0\).
+The case \(d=t=16\) would miss a point. The corresponding bounds are
+\(280574,169340,102838,482892,280168\).
+The increments of \(B\) through degree \(33\) are at least \(955708\).
+Thus through degree \(19\) each increase in \(D_t\) is at least
+\(955708-136\cdot663-14\kappa>183736\).
+
+Thereafter \(D_t\) is concave in \(r\). At \(r=16\), write
+\(q=t-13\). The five price rows give
+\[
+ 1000(c_t-16s_t)\ge1164+1600q+400q^2 .
+\]
+The resulting lower bound starts at \(174780\) and increases by
+at least \(955708+136(2000+800q)-\kappa(26+2q)\ge10362\).
+This pays \(G\) except at \(t=13\).
+
+For \(t=13\), \(D_{13}(15)=793802\). At \(r=16\) the remainder
+has maximum multiplicity at most thirteen.
+It has at most \(H_{12}(16)=172\) edges through multiplicity twelve, and
+at most \(156+3\cdot6=174\) at thirteen by a second removal.
+The saving over \(240\) is at least \(66\kappa\), more than enough.
+
+For \(17\le r\le20\), \(d\le33\) gives \(t\le16\). Apply
+\eqref{eq:link-U} to the remainder to get \(Z\le t(t-1)+304+18(r-16)\).
+From the uncorrected bound at \(r=16\) we gain at least
+\(955708-136\cdot663-18\kappa=22762\) per step. Even at \(t=13\),
+\(174780+22762>183736=G\). This settles \(d\le33\).
+
+\paragraph{Sharpness of the remainder bound.}
+On \(\{1,\ldots,20\}\) form a link of twenty-nine members in three families.
+\[
+\begin{array}{ll}
+ \{1,2,3,i\} & 5\le i\le17,\\
+ \{1,2,4,i\} & i\in\{5,\ldots,14,18,19,20\},\\
+ \{1,2,i,j\} & 18\le i<j\le20 .
+\end{array}
+\]
+The triples \(\{1,2,3\}\) and \(\{1,2,4\}\) have multiplicity
+thirteen and all others have multiplicity at most three.
+Removing the first family leaves \(156\) orders within the second,
+six within the third and twelve between them, exactly \(174\) in
+total. If instead the last two
+families are replaced by all \(\{1,2,4,i\}\) for \(5\le i\le20\),
+the same removal leaves \(240\) edges. The first triple is then
+no longer of maximum multiplicity. Both links occur in covers. Adjoin
+a fixed disjoint five-set \(U\) to each listed member and include
+all nine-sets omitting some point of \(U\). Every six-set missing a
+point of \(U\) can extend while still missing it.
+
+\subsection{Large degrees and signed prices}\label{sec:prices}
+
+We finish \eqref{eq:local-remainder} for \(d\ge34\).
+Write \(\lambda_0=10^4\lambda(x)\). For \(j=13,\ldots,17\),
+the expression inside the floor defining \(P_j\) has the form
+\(b_j-(\mu_j+\lambda_0\nu_j)x\). Indeed, Table~\ref{tab:eight}
+gives Table~\ref{tab:price} by
+\[
+ b_j=h(c_j+(j-5)s_j),\qquad \mu_j=h s_j,\qquad
+ \nu_j=137.496z_j .
+\]
+
+\begin{table}[htbp]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\caption{Coefficients of the scaled price before rounding.}\label{tab:price}
+\(\begin{array}{c|rrr}
+\hline
+ j&b_j&\mu_j&\nu_j\\ \hline
+ 13&530400&15504&0\\
+ 14&1504296&37536&27.4992\\
+ 15&2705720&59160&72.87288\\
+ 16&3582240&69088&94.87224\\
+ 17&4943464&90168&109.9968\\
+\hline
+\end{array}\)
+\end{table}
+
+For any integer \(a\le0\) with \(P_j\ge a j(j-1)\) for every \(j\),
+the price sum is at least \(aZ\). We may also retain any one
+actual price \(P_t\) in addition to \(aZ\), by applying the bound
+only to the other triples and using \(a\le0\).
+
+Take \(a=0\) through \(x=33\). For the next ranges the five
+columns headed by \(j=13,\ldots,17\) in Table~\ref{tab:slope}
+bound \((\mu_j+\lambda_0\nu_j)/(j(j-1))\) from above.
+The corresponding intercepts \(b_j/(j(j-1))\) are at least
+\(3400,8260,12880,14920,18170\).
+
+\begin{table}[htbp]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\caption{Upper bounds for the normalized slopes and a lower
+price \(a\) per ordered pair sharing a triple.}\label{tab:slope}
+\(\begin{array}{c|r|rrrrr|r}
+\hline
+ x&\max\lambda_0&13&14&15&16&17&a\\ \hline
+ 34\text{--}40 &90 &100&220&318&354&399&3400-100x\\
+ 41\text{--}45 &104&100&222&318&354&399&8260-222x\\
+ 46\text{--}61 &165&100&232&339&354&399&12880-339x\\
+ 62\text{--}69 &165&100&232&339&354&399&18200-425x\\
+ 70\text{--}99 &190&100&240&348&375&421&18200-425x\\
+ 100\text{--}179&220&100&240&359&375&421&18200-425x\\
+\hline
+\end{array}\)
+\end{table}
+
+Subtract the displayed slope bounds times \(x\) from the intercept
+bounds. Comparison with \(a\) is linear, so the two endpoints
+suffice in each of the first three rows, and only the left endpoint
+in the last three. For instance at \(62\) the column for \(15\)
+gives \(-8138\ge-8150\). Since \(a j(j-1)\) is integral, the
+comparison survives the floor.
+
+\paragraph{Using the linear edge bound.}
+For \(41\le d\le66\) both \eqref{eq:link-H} and \eqref{eq:link-two}
+give \(Z\le28d-428=28x-288\). Indeed \(H_{12}(d)-(28d-428)\) is
+negative at \(41,50,60,66\), and the first branch of
+\eqref{eq:link-two} exceeds the second by at most \(410-10d\).
+Whenever this bound on \(Z\) applies it suffices to show
+\[
+ B(x)+A_0-183736-(\kappa-a)(28x-288)\ge0.
+\]
+For \(29\le x\le33\), discard \(A_0\). The difference is decreasing
+and equals \(120068\) at \(33\).
+
+For the next three intervals take the row \((p,q)\) defining
+\(A\) at \(x=34,39,46\), respectively. Each later line \(px+q\)
+within the interval dominates the preceding one at its own start
+and has greater slope. Use
+\[
+ A_0\ge \lfloor .136p\rfloor x^2+\lfloor .136q\rfloor x .
+\]
+For \(a=I-Dx\) the resulting lower quadratic has coefficients
+\[
+ \lfloor .136p\rfloor-4086-28D,\qquad
+ \lfloor .136q\rfloor-130550+28I+288D,\qquad 8877872-288I.
+\]
+Table~\ref{tab:minimum} gives these coefficients in descending
+order of degree. On each interval the minimum is at the indicated
+endpoint.
+
+\begin{table}[htbp]
+\centering
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\caption{Coefficients and minimum of the lower quadratic
+on each interval.}\label{tab:minimum}
+\(\begin{array}{c|rrr|rr}
+\hline
+ x&x^2&x&1&\text{endpoint}&\text{minimum}\\ \hline
+ 34\text{--}40&4317&-365668&7898672&40&179152\\
+ 41\text{--}45&4952&-348887&6498992&41&518937\\
+ 46\text{--}61&8497&-490816&5168432&46&570548\\
+\hline
+\end{array}\)
+\end{table}
+
+For \(34\le d\le40\), the case \(t\le12\) was already settled,
+so it remains to check the first branch of \eqref{eq:link-two}
+for \(13\le t\le17\). Retain \(P_t\). At \(d=34\) the five values of
+\[
+ B(x)+b_t-\mu_t x-183736-\kappa\bigl(18d+16+t(t-19)\bigr)
+\]
+are \(519034,479434,585552,612308,706718\). Each falls by at most
+\(35000\) per step, since the increase in \(B\) is at least
+\(898504\) and \(\mu_t\le90168\). Through \(x=33\) the correction
+\(\lambda_0\nu_t x\) and rounding together cost at most \(150001\).
+At \(34,35\) they are covered by \(A_0\ge740000\).
+Only at \(35\) do we need the negative edge charge, at most
+\(100\cdot702\) in absolute value. Thus even the lower bound
+\(479434-6\cdot35000-150001-70200\) is positive.
+
+\paragraph{A quadratic bound on the edge count.}
+For the larger degrees we use
+\begin{equation}
+ 17Z\le M=2N+240d=2x^2+258x+1240. \label{eq:local-square}
+\end{equation}
+Index \(K\) by four-sets of the twenty points. For two meeting
+in \(i\) points use the entry
+\[
+ K_i=12-51i+272\binom i2-2040\binom i3+28560\binom i4 .
+\]
+The five values are \(12,-39,182,-1365,21840\).
+In each row the sum over sets containing a given triple is zero.
+Indeed if the triple meets the row in \(i\) points the sum is
+\((4-i)K_{i+1}+(13+i)K_i=0\). Summing over extending triples
+gives the same vanishing for every smaller subset. Thus \(K\)
+annihilates each column of \(\bigl(\binom{|E\cap E'|}{k}\bigr)_{E,E'}\)
+for \(k<4\), since it is a sum of indicators of containment of
+\(k\)-subsets of \(E'\). For \(k=4\) this matrix is the identity.
+Hence \(K^2=28560K\), and \(K\) is positive semidefinite.
+For distinct members \(K_i+1547\mathbf{1}_{i=3}\le182\).
+Applying positivity to the indicator of the link gives
+\(1547Z\le182N+21840d\), which yields \eqref{eq:local-square}
+on division by \(91\).
+
+\paragraph{The two final ranges.}
+For \(62\le x\le179\) the row beginning at \(53\) gives
+\(A_0\ge27951x^2-1126880x\). The lines beginning at \(70,100\)
+increase the value of \(px+q\) by \(118831,852572\), respectively,
+at their starting points. By \eqref{eq:local-square}, seventeen
+times the left side of \eqref{eq:local-remainder} is at least
+\begin{align*}
+ &17\bigl(B(x)+27951x^2-1126880x-183736\bigr)-(28621+425x)M\\
+ &\qquad=x\bigl(x(238813-850x)-7000732\bigr)-113801832>0.
+\end{align*}
+Indeed \(x(238813-850x)>11000000\) at both ends and is concave.
+
+For \(x\ge180\), the last row gives \(A_0\ge44497x^2-2588336x\).
+For \(13\le j\le17\) the unfloored price is at least
+\(136000j(2.13-.0514x)\). To check this, divide both sides by
+\(136\) and use the five rows above with \(\lambda_0=260\).
+The least initial difference at \(180\) is \(231.16\), and the
+least slope advantage is \(.512\), both at \(j=17\).
+Thus \(P_j\ge j(289680-6991x)\) even after rounding. This coefficient
+is negative and \(\sum_Q j(Q)=4d\). Seventeen times the required
+surplus is therefore at least
+\begin{align*}
+ &17\bigl(B(x)+44497x^2-2588336x-183736\bigr)\\
+ &\qquad{}+68d(289680-6991x)-\kappa M\\
+ &\qquad=x(117957x-18692784)-37878632>0 .
+\end{align*}
+This proves \eqref{eq:local-remainder}. Every ordinary face pays
+its assigned charges. The transfers cover all exceptional debts,
+so summing gives \eqref{eq:local-bound}. This and
+Sections~\ref{sec:identity} and~\ref{sec:squares} prove
+Theorem~\ref{thm:main}.\nobreak\hfill\(\square\)
+
+\section*{Concluding remarks}
+The argument excludes 2212 blocks even with repetitions. At 2213
+the constant in the global identity changes sign, so nonnegativity
+of the corrected sum no longer gives a contradiction. Whether
+2213 blocks suffice is left open by this proof.
+
+\section*{Verification}
+Lean 4.36.0 verifies Theorem~\ref{thm:main} for a finite set of
+active indices in an arbitrary index type. Both the size condition
+on blocks and the witnesses to coverage refer to these indices.
+The final theorem assumes no regularity or distinctness of the blocks.
+
+The two proofs meet at \eqref{eq:local-bound}. Its summand is
+\texttt{LocalCost.balance} in the formal proof. The lemma
+\texttt{all\_local\_paid} proves the summed inequality, and
+\texttt{credit\_reindex} changes the order of summation over the
+incidences \(U\subset D\) for the global argument.
+
+Lean proves a scaled form of the same identity and uses the same
+three squares. For the local charges it also checks finite ranges
+directly.
+Section~\ref{sec:remainder} uses piecewise linear bounds on ordered
+pairs. Lean checks a table of bounds indexed by the number of members
+and a cap on triple multiplicity. For an actual maximum equal
+to the cap it uses the walk test \eqref{eq:local-walk} or the
+removal argument preceding \eqref{eq:local-star}, applying the table
+recursively to the remainder. For example, with fifteen members
+and maximum eleven the removal bound gives at most
+\(11\cdot10+4\cdot4+4\cdot3=138\) ordered pairs. Smaller maxima
+are covered by carrying forward the preceding bound. Each edge
+is counted in both orders, so the count is even. In the walk test
+it suffices to exclude the next even count above a proposed bound
+once the quadratic is increasing there.
+
+In \texttt{problems/050-cover-25-9-6/}, start with the statement in
+\texttt{Statement.lean}. The proof of
+\texttt{Assembly2213.covering\_2213} is at the end of
+\texttt{formal/FinalCover.lean}. The verification guide in
+\texttt{PUBLICATION.md} explains how to replay it. The audit permits
+only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\par\medskip\noindent\makebox[4.4em][l]{Article}{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/cover-25-9-6-v1.0.0}
+\noindent\makebox[4.4em][l]{Release}{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+He assigned the derivation of the bound and its formal verification
+to separate teams. Ava, an AI assistant, and her team supplied the
+initial matching argument and wrote the Lean proof. OpenAI Codex
+developed the simultaneous tests on eight-sets, the joint count for
+the transfers and the estimates by hand, wrote the checking programs
+and drafted the paper.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@misc{gln,
+  author = {{Anonymous}},
+  title = {{constantterm/gln}},
+  howpublished = {GitHub commit \texttt{9924a353}},
+  year = {2026},
+  note = {\href{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/RationalPoints/Duality/BesselInequality.lean\#L24-L33}{\mbox{\texttt{BesselInequality.lean}}}, lines 24--33}
+}
+
+@article{filmus,
+  author = {Yuval Filmus},
+  title = {An orthogonal basis for functions over a slice of the {Boolean} hypercube},
+  journal = {Electron. J. Combin.},
+  volume = {23},
+  number = {1},
+  pages = {P1.23},
+  year = {2016},
+  doi = {10.37236/4567},
+  note = {\href{https://doi.org/10.37236/4567}{doi:10.37236/4567},
+          \href{https://arxiv.org/abs/1406.0142v2}{arXiv:1406.0142v2}}
+}
+
+@misc{ljcr,
+  author = {Daniel Gordon},
+  title = {{La Jolla Coverings Repository}},
+  howpublished = {Zenodo, version 1.2.1},
+  year = {2026},
+  doi = {10.5281/zenodo.24119701},
+  note = {\texttt{coverdata.json},
+          \href{https://doi.org/10.5281/zenodo.24119701}{doi:10.5281/zenodo.24119701}}
+}
+
+@article{hs,
+  author = {Daniel Horsley and Rakhi Singh},
+  title = {New lower bounds for {$t$}-coverings},
+  journal = {J. Combin. Des.},
+  volume = {26},
+  number = {8},
+  pages = {369--386},
+  year = {2018},
+  doi = {10.1002/jcd.21591},
+  note = {\href{https://doi.org/10.1002/jcd.21591}{doi:10.1002/jcd.21591},
+          \href{https://arxiv.org/abs/1706.06825v2}{arXiv:1706.06825v2}}
+}
+
+
+===== End of source =====

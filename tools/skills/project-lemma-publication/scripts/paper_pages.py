@@ -408,6 +408,8 @@ def citation_fields(cff, tex, release):
 
 # Short, directional reading paths. A related paper need not be a proof dependency.
 READ_NEXT = {
+    "042": (("050", "Why 2,212 meetings of nine fall short for groups of six among 25 people"),),
+    "050": (("042", "How counting absences gives lower bounds for covering designs"),),
     "047": (("049", "A one-chain test when exactly t blocks are missing"),),
     "049": (("047", "How exchanging four blocks for one leaves no legal move on eight points"),),
     "040": (

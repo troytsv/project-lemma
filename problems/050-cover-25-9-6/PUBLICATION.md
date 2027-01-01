@@ -54,3 +54,5 @@ To repeat the proof, follow [Reproducing the proof](formal/README.md#reproducing
 Gemini Neon and a separate Astra reader reviewed the mathematics and the rendered pages. The Astra reader also checked the edited print. This AI-assisted preprint has no recorded human peer review.
 
 The [verification workflow](../../.github/workflows/cover-25-9-6.yml) checks the statement and examples, rebuilds the manuscript and runs the Lean audit on the source archive. The archive reader binds the three jobs and their files to one revision and one attempt.
+
+The [clean build and theorem checks](https://github.com/troytsv/project-lemma/actions/runs/53087368838/attempts/1) and [statement inventory](https://github.com/troytsv/project-lemma/actions/runs/53087368709/attempts/1) passed on the [released revision](https://github.com/troytsv/project-lemma/commit/8a51bc73e7bc54f950251874884c58f106e8a967). The [release](https://github.com/troytsv/project-lemma/releases/tag/cover-25-9-6-v1.0.0) includes the twenty-two-page PDF, sources and checksums. The PDF has SHA-256 `2a88175b27f3a7fd82677aa42e857b894a014425e08239ff94e7b14bd904fc2c`.
