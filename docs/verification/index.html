@@ -36,7 +36,7 @@
   </nav>
   <header>
     <h1>Verification by paper</h1>
-    <p class="figures"><strong>48</strong> papers <span>·</span> <strong>1,455</strong> checked statements <span>·</span> <span class="reuse"><strong>29</strong> editions reuse an earlier proof</span></p>
+    <p class="figures"><strong>49</strong> papers <span>·</span> <strong>1,509</strong> checked statements <span>·</span> <span class="reuse"><strong>29</strong> editions reuse an earlier proof</span></p>
     <details class="key">
       <summary>How to read the evidence</summary>
       <p>Each row covers the latest edition. Several Lean statements can support one theorem. A clean build compiles the project sources and can reuse pinned libraries. A revised paper can reuse an unchanged proof.</p>
@@ -57,12 +57,399 @@
       <option value="external-ai">Cross-model AI review</option>
       <option value="human">Human or peer review</option>
     </select></label>
-    <button type="button" id="reset">Clear</button><output aria-live="polite">48 papers</output>
+    <button type="button" id="reset">Clear</button><output aria-live="polite">49 papers</output>
   </div>
   <div class="columns" aria-hidden="true">
     <span>Paper and release</span><span>Lean statements</span><span>Proof run</span><span>Controls</span><span>Review</span>
   </div>
   <div id="records">
+    <details class="paper" id="paper-049" data-tests="observed" data-reuse="no"
+        data-kernel="lean" data-replayed="no" data-review="ai external-ai">
+      <summary>
+        <span class="work"><span class="ref">049</span><span>Completing Steiner packings one link at a time<small>v1.0.0 · 4f0835a9</small></span></span>
+        <span><i>Lean</i>54 statements<small>Lean kernel</small></span>
+        <span><i>Proof run</i>Passed<small>Clean build · At release</small></span>
+        <span><i>Controls</i>92 recorded</span>
+        <span><i>Review</i>Cross-model AI review</span>
+      </summary>
+      <div class="record">
+        <dl class="scope">
+          <dt>Proved in Lean</dt><dd>In a Steiner packing with k &gt; t ≥ 2, fewer than t missing blocks give a unique completion under divisibility through the deficit. With exactly t missing and full divisibility, any permitted chain of links decides whether a completion exists.</dd>
+          <dt>Scope and limits</dt><dd>The result counts distinct uncovered sets. It keeps all old blocks and does not decide larger deficits. The 64-point construction, the two-step example on eleven labels and historical comparisons lie outside the formal claims.</dd>
+        </dl>
+        <nav class="links" aria-label="Paper 049">
+          <a href="../papers/049/">Read paper 049</a>
+          <a href="https://github.com/troytsv/project-lemma/releases/download/steiner-completion-v1.0.0/steiner-completion-v1.0.0.pdf">PDF</a>
+          <a href="https://github.com/troytsv/project-lemma/releases/tag/steiner-completion-v1.0.0">Release v1.0.0</a>
+          <a href="https://github.com/troytsv/project-lemma/actions/runs/53081494162/attempts/1">Passed run · 3 jobs</a>
+          <a href="receipts/steiner-completion-v1.0.0.json">Receipt (JSON)</a>
+          <a href="#paper-049">Permalink</a>
+        </nav>
+        <dl>
+          <dt>Negative controls</dt><dd>The audit distinguished 54 altered statements and required 38 specific type errors. The examples include two packings of eleven blocks with opposite answers. Choosing an isolated vertex would give the wrong decision.</dd>
+        </dl>
+        <details class="theorems">
+          <summary>Exact Lean statements (54)</summary>
+          <p><a href="https://github.com/troytsv/project-lemma/blob/4f0835a96468a87443dee0a2c76bf875cc2930cc/problems/049-steiner-completion/Statement.lean">Statement file</a> · <a href="https://github.com/troytsv/project-lemma/blob/4f0835a96468a87443dee0a2c76bf875cc2930cc/problems/049-steiner-completion/formal/theorem-contracts.json">Pinned inventory</a></p>
+          <ol>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-short-leave"><code>Paper049.for_short_leave</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-short-leave"><small>short-leave</small></a><pre>∀ {α : Type} [DecidableEq α] (V : Finset α) (t k m : ℕ) (E : Finset (Finset α)),
+  t &lt; k → m &lt; t →
+  (∀ T ∈ E, T ⊆ V ∧ T.card = t) →
+  E.card = m * Nat.choose k t →
+  (∀ I : Finset α, I ⊆ V → 1 ≤ I.card → I.card ≤ m →
+    Nat.choose (k - I.card) (t - I.card) ∣ (E.filter fun T =&gt; I ⊆ T).card) →
+  ∃! F : Finset (Finset α), F.card = m ∧ (∀ B ∈ F, B ⊆ V ∧ B.card = k) ∧
+    ∀ T : Finset α, T ⊆ V → T.card = t →
+      (F.filter fun B =&gt; T ⊆ B).card = if T ∈ E then 1 else 0</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-short-ranks"><code>Paper049.for_short_ranks</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-short-ranks"><small>short-ranks</small></a><pre>∀ {α : Type} [DecidableEq α] {V : Finset α} {t k m : ℕ} {P : Finset (Finset α)},
+  t &lt; k → m &lt; t → P ⊆ V.powersetCard k →
+  (∀ T ∈ V.powersetCard t, (P.filter fun B =&gt; T ⊆ B).card ≤ 1) →
+  (P.card + m) * Nat.choose k t = Nat.choose V.card t →
+  (∀ i : ℕ, 1 ≤ i → i ≤ m →
+    Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →
+  ∃! D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧
+    ∀ T ∈ V.powersetCard t, (D.filter fun B =&gt; T ⊆ B).card = 1</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-short-packing"><code>Paper049.for_short_packing</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-short-packing"><small>short-packing</small></a><pre>∀ {α : Type} [DecidableEq α] (V : Finset α) (t k m : ℕ) (P : Finset (Finset α)),
+  t &lt; k → m &lt; t →
+  (∀ i : ℕ, i &lt; t → Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →
+  P ⊆ V.powersetCard k →
+  (∀ T ∈ V.powersetCard t, (P.filter fun B =&gt; T ⊆ B).card ≤ 1) →
+  P.card + m = Nat.choose V.card t / Nat.choose k t →
+  (∃! D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧
+    ∀ T ∈ V.powersetCard t, (D.filter fun B =&gt; T ⊆ B).card = 1) ∧
+  ∀ D : Finset (Finset α), (P ⊆ D ∧ D ⊆ V.powersetCard k ∧
+    ∀ T ∈ V.powersetCard t, (D.filter fun B =&gt; T ⊆ B).card = 1) →
+    (D \ P).card = m</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-leave-pairs"><code>Paper049.for_leave_pairs</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-leave-pairs"><small>leave-pairs</small></a><pre>∀ {α : Type} [DecidableEq α] (V : Finset α) (t k : ℕ) (E : Finset (Finset α)),
+  2 ≤ t → t &lt; k →
+  (∀ T ∈ E, T ⊆ V ∧ T.card = t) →
+  E.card = t * Nat.choose k t →
+  (∀ I : Finset α, I ⊆ V → 1 ≤ I.card → I.card &lt; t →
+    Nat.choose (k - I.card) (t - I.card) ∣ (E.filter fun T =&gt; I ⊆ T).card) →
+  ((∃! C : Finset (Finset α), C.card = t ∧ (∀ B ∈ C, B ⊆ V ∧ B.card = k) ∧
+    ∀ T : Finset α, T ⊆ V → T.card = t →
+      (C.filter fun B =&gt; T ⊆ B).card = if T ∈ E then 1 else 0) ↔
+  ∀ I : Finset α, I ⊆ V → I.card = t - 2 →
+    (E.filter fun T =&gt; I ⊆ T).card = 2 * Nat.choose (k - (t - 2)) 2 →
+    ∃ F : Finset (Finset α), F.card = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ B.card = k) ∧
+      ∀ J : Finset α, J ⊆ V \ I → J.card = 2 →
+        (F.filter fun B =&gt; J ⊆ B).card = if I ∪ J ∈ E then 1 else 0)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-packing-pairs"><code>Paper049.for_packing_pairs</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-packing-pairs"><small>packing-pairs</small></a><pre>∀ {α : Type} [DecidableEq α] (V : Finset α) (t k : ℕ) (P : Finset (Finset α)),
+  2 ≤ t → t &lt; k →
+  (∀ i : ℕ, i &lt; t → Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →
+  P ⊆ V.powersetCard k →
+  (∀ T ∈ V.powersetCard t, (P.filter fun B =&gt; T ⊆ B).card ≤ 1) →
+  P.card + t = Nat.choose V.card t / Nat.choose k t →
+  ((∃ D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧
+    ∀ T ∈ V.powersetCard t, (D.filter fun B =&gt; T ⊆ B).card = 1) ↔
+    ∀ I : Finset α, I ⊆ V → I.card = t - 2 →
+      ((P.filter fun B =&gt; I ⊆ B).card + 2) * Nat.choose (k - I.card) 2 =
+        Nat.choose (V.card - I.card) 2 →
+      ∃ F : Finset (Finset α), F.card = 2 ∧ (∀ B ∈ F, B ⊆ V ∧ I ⊆ B ∧ B.card = k) ∧
+        ∀ J : Finset α, J ⊆ V \ I → J.card = 2 →
+          (F.filter fun B =&gt; J ⊆ B).card =
+            if (P.filter fun B =&gt; I ∪ J ⊆ B).card = 0 then 1 else 0) ∧
+  ((∃! D, SimpleLeave.Retains V t k P D) ↔ SimpleLeave.PairRepairs V t k P) ∧
+  ∀ D, SimpleLeave.Retains V t k P D → (D \ P).card = t</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-packing-path"><code>Paper049.for_packing_path</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-packing-path"><small>packing-path</small></a><pre>∀ {α : Type} [DecidableEq α] (V : Finset α) (r k : ℕ) (P : Finset (Finset α)),
+  r + 2 &lt; k → P ⊆ V.powersetCard k →
+  (∀ T ∈ V.powersetCard (r + 2), (P.filter fun B =&gt; T ⊆ B).card ≤ 1) →
+  (P.card + (r + 2)) * Nat.choose k (r + 2) = Nat.choose V.card (r + 2) →
+  (∀ i : ℕ, 1 ≤ i → i &lt; r + 2 →
+    Nat.choose (k - i) (r + 2 - i) ∣ Nat.choose (V.card - i) (r + 2 - i)) →
+  ∀ b : Bool,
+    SimpleLeave.follows V r ∅ k
+      ((V.powersetCard (r + 2)).filter fun T =&gt; (P.filter fun B =&gt; T ⊆ B).card = 0) b ↔
+    (b = true ↔ ∃ D : Finset (Finset α), P ⊆ D ∧ D ⊆ V.powersetCard k ∧
+      ∀ T ∈ V.powersetCard (r + 2), (D.filter fun B =&gt; T ⊆ B).card = 1)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-recovery"><code>Paper049.for_recovery</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-recovery"><small>recovery</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}
+    {E C : Finset (Finset α)},
+  SimpleLeave.Solves V A k t m E C → t ≤ k → m ≤ t →
+  C = (SimpleLeave.faces V A k).filter fun B =&gt; SimpleLeave.faces B A t ⊆ E</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-uniqueness"><code>Paper049.for_uniqueness</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-uniqueness"><small>uniqueness</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}
+    {E C : Finset (Finset α)},
+  t ≤ k → m ≤ t → ∀ {D : Finset (Finset α)},
+    SimpleLeave.Solves V A k t m E C → SimpleLeave.Solves V A k t m E D → C = D</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-forced"><code>Paper049.for_forced</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-forced"><small>forced</small></a><pre>∀ {α : Type} [DecidableEq α] {V A B : Finset α} {k t m : ℕ}
+    {E C : Finset (Finset α)},
+  SimpleLeave.Solves V A k t m E C → t ≤ k → m ≤ t → B ∈ SimpleLeave.faces V A k →
+  SimpleLeave.faces B A t ⊆ E → B ∈ C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-agreement"><code>Paper049.for_agreement</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-agreement"><small>agreement</small></a><pre>∀ {α : Type} [DecidableEq α] {V A B : Finset α} {x y : α} {k t : ℕ}
+    {E X Y : Finset (Finset α)},
+  t ≤ k → SimpleLeave.Pencil V A k t E x X → SimpleLeave.Pencil V A k t E y Y →
+  B ∈ X → y ∈ B → B ∈ Y</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-saturation"><code>Paper049.for_saturation</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-saturation"><small>saturation</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}
+    {E C : Finset (Finset α)},
+  C ⊆ SimpleLeave.faces V A (k + 1) → C.card = m → E ⊆ SimpleLeave.faces V A (t + 1) →
+  E.card = m * Nat.choose (k + 1) (t + 1) →
+  (∀ x ∈ V \ A, (SimpleLeave.star C x).card * Nat.choose k t ≤ (SimpleLeave.star E x).card) →
+  ∀ x ∈ V \ A, (SimpleLeave.star C x).card * Nat.choose k t = (SimpleLeave.star E x).card</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-enough"><code>Paper049.for_enough</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-enough"><small>enough</small></a><pre>∀ {α : Type} [DecidableEq α] {V A H : Finset α} {k t m : ℕ}
+    {E P : Finset (Finset α)},
+  t ≤ k → A ⊆ H → E ⊆ SimpleLeave.faces V A (t + 1) →
+  E.card = m * Nat.choose (k + 1) (t + 1) →
+  P ⊆ SimpleLeave.faces V A (k + 1) → SimpleLeave.faces H A (k + 1) ⊆ P →
+  (∀ T ∈ E, ¬ T ⊆ H → ∃ B ∈ P, T ⊆ B) → m ≤ P.card</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-candidates"><code>Paper049.for_candidates</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-candidates"><small>candidates</small></a><pre>∀ {α : Type} [DecidableEq α] {V A H : Finset α} {k t m : ℕ}
+    {E C : Finset (Finset α)} {L : α → Finset (Finset α)},
+  A ⊆ H → t ≤ k → 0 &lt; m → E ⊆ SimpleLeave.faces V A (t + 1) →
+  E.card = m * Nat.choose (k + 1) (t + 1) →
+  (∀ x ∈ V \ A, x ∈ H → m * Nat.choose k t ≤ (SimpleLeave.star E x).card) →
+  (∀ x ∈ V \ H, SimpleLeave.Pencil V A k t E x (L x)) →
+  C ⊆ SimpleLeave.candidates V A H (k + 1) L → C.card = m →
+  SimpleLeave.Solves V A (k + 1) (t + 1) m E C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-inherit"><code>Paper049.for_inherit</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-inherit"><small>inherit</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m d : ℕ}
+    {E : Finset (Finset α)} {x : α},
+  SimpleLeave.Checks V A (k + 1) (t + 1) m E → x ∉ A → d &lt; m →
+  SimpleLeave.Checks V (insert x A) k t d (SimpleLeave.star E x)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-anchored"><code>Paper049.for_anchored</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-anchored"><small>anchored</small></a><pre>∀ {α : Type} [DecidableEq α] (V : Finset α) (m : ℕ) (A : Finset α)
+    (k t : ℕ) (E : Finset (Finset α)),
+  A ⊆ V → t ≤ k → m &lt; t → E ⊆ SimpleLeave.faces V A t →
+  E.card = m * Nat.choose k t → SimpleLeave.Checks V A k t m E →
+  ∃ C, SimpleLeave.Solves V A k t m E C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-gluing"><code>Paper049.for_gluing</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-gluing"><small>gluing</small></a><pre>∀ {α : Type} [DecidableEq α] {V A H : Finset α} {k t m : ℕ}
+    {E : Finset (Finset α)} {L : α → Finset (Finset α)},
+  A ⊆ H → H ⊆ V → t ≤ k → 0 &lt; m → E ⊆ SimpleLeave.faces V A (t + 1) →
+  E.card = m * Nat.choose (k + 1) (t + 1) →
+  (∀ x ∈ V \ A, x ∈ H → m * Nat.choose k t ≤ (SimpleLeave.star E x).card) →
+  (∀ x ∈ V \ H, SimpleLeave.Pencil V A k t E x (L x)) →
+  (∀ x ∈ V \ H, ∀ y ∈ V \ H, ∀ B ∈ L x, y ∈ B → B ∈ L y) →
+  ∃ C, SimpleLeave.Solves V A (k + 1) (t + 1) m E C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-row-count"><code>Paper049.for_row_count</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-row-count"><small>row-count</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t m : ℕ}
+    {E C : Finset (Finset α)},
+  C ⊆ SimpleLeave.faces V A k → C.card = m → E ⊆ SimpleLeave.faces V A t →
+  E.card = m * Nat.choose k t → (∀ T ∈ E, ∃ B ∈ C, T ⊆ B) →
+  SimpleLeave.Solves V A k t m E C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-restriction"><code>Paper049.for_restriction</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-restriction"><small>restriction</small></a><pre>∀ {α : Type} [DecidableEq α] {V A I : Finset α} {k t m i : ℕ}
+    {E C : Finset (Finset α)},
+  SimpleLeave.Solves V A k t m E C → E ⊆ SimpleLeave.faces V A t →
+  I ∈ SimpleLeave.faces V A i → i ≤ t → i ≤ k →
+  SimpleLeave.Solves V I (k - i) (t - i) (SimpleLeave.load C I)
+    (E.filter fun T =&gt; I ⊆ T) (C.filter fun B =&gt; I ⊆ B) ∧
+  SimpleLeave.load E I = SimpleLeave.load C I * Nat.choose (k - i) (t - i)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-early"><code>Paper049.for_early</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-early"><small>early</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t : ℕ} {E : Finset (Finset α)},
+  A ⊆ V → 2 ≤ t → t &lt; k → E ⊆ SimpleLeave.faces V A t →
+  E.card = t * Nat.choose k t → SimpleLeave.Checks V A k t (t - 1) E →
+  (∀ x ∈ V \ A, (SimpleLeave.star E x).card ≠ (t - 1) * Nat.choose (k - 1) (t - 1)) →
+  ∃! C, SimpleLeave.Solves V A k t t E C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-subtract"><code>Paper049.for_subtract</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-subtract"><small>subtract</small></a><pre>∀ {α : Type} [DecidableEq α] {V A B : Finset α} {E : Finset (Finset α)}
+    {k t : ℕ},
+  t &lt; k → B ∈ SimpleLeave.faces V A k → SimpleLeave.faces B A t ⊆ E →
+  (∀ I ∈ SimpleLeave.faces V A (t - 1),
+    Nat.choose (k - (t - 1)) (t - (t - 1)) ∣ SimpleLeave.load E I) →
+  ∀ I ∈ SimpleLeave.faces V A (t - 1),
+    Nat.choose (k - (t - 1)) (t - (t - 1)) ∣ SimpleLeave.load (E \ SimpleLeave.faces B A t) I</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-one-lift"><code>Paper049.for_one_lift</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-one-lift"><small>one-lift</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {E X : Finset (Finset α)}
+    {k t : ℕ} {x : α},
+  A ⊆ V → 3 ≤ t → t &lt; k → E ⊆ SimpleLeave.faces V A t → E.card = t * Nat.choose k t →
+  (∀ I ∈ SimpleLeave.faces V A 1, Nat.choose (k - 1) (t - 1) ∣ SimpleLeave.load E I) →
+  (∀ I ∈ SimpleLeave.faces V A (t - 1),
+    Nat.choose (k - (t - 1)) (t - (t - 1)) ∣ SimpleLeave.load E I) →
+  x ∈ V \ A →
+  SimpleLeave.Solves V (insert x A) (k - 1) (t - 1) (t - 1) (E.filter fun T =&gt; x ∈ T) X →
+  ∃ B ∈ SimpleLeave.faces V A k, x ∉ B ∧ SimpleLeave.Solves V A k t t E (insert B X)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-one-point"><code>Paper049.for_one_point</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-one-point"><small>one-point</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)}
+    {k t : ℕ} {x : α},
+  A ⊆ V → 3 ≤ t → t &lt; k → E ⊆ SimpleLeave.faces V A t → E.card = t * Nat.choose k t →
+  SimpleLeave.Checks V A k t (t - 1) E → x ∈ V \ A →
+  (E.filter fun T =&gt; x ∈ T).card = (t - 1) * Nat.choose (k - 1) (t - 1) →
+  ((∃! C, SimpleLeave.Solves V A k t t E C) ↔
+  ∃! X, SimpleLeave.Solves V (insert x A) (k - 1) (t - 1) (t - 1) (SimpleLeave.star E x) X)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-all-anchors"><code>Paper049.for_all_anchors</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-all-anchors"><small>all-anchors</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {k t : ℕ} {E : Finset (Finset α)},
+  A ⊆ V → 2 ≤ t → t &lt; k → E ⊆ SimpleLeave.faces V A t →
+  E.card = t * Nat.choose k t → SimpleLeave.Checks V A k t (t - 1) E →
+  ((∃! C, SimpleLeave.Solves V A k t t E C) ↔
+  ∀ I ∈ SimpleLeave.faces V A (t - 2), SimpleLeave.load E I = 2 * Nat.choose (k - (t - 2)) 2 →
+    ∃ F, SimpleLeave.Solves V I (k - (t - 2)) 2 2 (E.filter fun T =&gt; I ⊆ T) F)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-pair-labels"><code>Paper049.for_pair_labels</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-pair-labels"><small>pair-labels</small></a><pre>∀ {α : Type} [DecidableEq α] {V I : Finset α} {k t : ℕ}
+    {E C : Finset (Finset α)},
+  2 ≤ t → t &lt; k → I ⊆ V → I.card = t - 2 →
+  (SimpleLeave.Solves V I (k - (t - 2)) 2 2 (E.filter fun T =&gt; I ⊆ T) C ↔
+  C.card = 2 ∧ (∀ B ∈ C, B ⊆ V ∧ I ⊆ B ∧ B.card = k) ∧
+    ∀ J : Finset α, J ⊆ V \ I → J.card = 2 →
+      (C.filter fun B =&gt; J ⊆ B).card = if I ∪ J ∈ E then 1 else 0)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-point"><code>Paper049.for_terminal_point</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-point"><small>terminal-point</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)} {k : ℕ},
+  A ⊆ V → 2 &lt; k → E ⊆ SimpleLeave.faces V A 2 →
+  E.card = 2 * Nat.choose k 2 → SimpleLeave.Checks V A k 2 1 E →
+  ∃ x ∈ V \ A, (E.filter fun T =&gt; x ∈ T).card = k - 1</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-size"><code>Paper049.for_terminal_size</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-size"><small>terminal-size</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)} {x : α},
+  E ⊆ SimpleLeave.faces V A 2 → x ∈ V \ A →
+  (SimpleLeave.pairBlock V A E x).card = A.card + 1 + (SimpleLeave.star E x).card</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-width"><code>Paper049.for_terminal_width</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-width"><small>terminal-width</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)}
+    {k : ℕ} {x : α},
+  A ⊆ V → 2 &lt; k → E ⊆ SimpleLeave.faces V A 2 → x ∈ V \ A → (SimpleLeave.star E x).card = k - 1 →
+  SimpleLeave.pairBlock V A E x ∈ SimpleLeave.faces V A k</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-forced"><code>Paper049.for_terminal_forced</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal-forced"><small>terminal-forced</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {E C : Finset (Finset α)}
+    {k : ℕ} {x : α},
+  2 &lt; k → E ⊆ SimpleLeave.faces V A 2 → x ∈ V \ A → (SimpleLeave.star E x).card = k - 1 →
+  SimpleLeave.Solves V A k 2 2 E C → SimpleLeave.pairBlock V A E x ∈ C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal"><code>Paper049.for_terminal</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-terminal"><small>terminal</small></a><pre>∀ {α : Type} [DecidableEq α] {V A : Finset α} {E : Finset (Finset α)}
+    {k : ℕ} {x : α},
+  A ⊆ V → 2 &lt; k → E ⊆ SimpleLeave.faces V A 2 →
+  E.card = 2 * Nat.choose k 2 → SimpleLeave.Checks V A k 2 1 E →
+  x ∈ V \ A → (E.filter fun T =&gt; x ∈ T).card = k - 1 →
+  ((∃! C, SimpleLeave.Solves V A k 2 2 E C) ↔
+  SimpleLeave.faces (insert x A ∪ V.filter (fun y =&gt; insert y (insert x A) ∈ E)) A 2 ⊆ E)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-path"><code>Paper049.for_path</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-path"><small>path</small></a><pre>∀ {α : Type} [DecidableEq α] (V : Finset α) (r : ℕ) (A : Finset α)
+    (k : ℕ) (E : Finset (Finset α)),
+  A ⊆ V → r + 2 &lt; k → E ⊆ SimpleLeave.faces V A (r + 2) →
+  E.card = (r + 2) * Nat.choose k (r + 2) → SimpleLeave.Checks V A k (r + 2) (r + 1) E →
+  ∀ b : Bool, SimpleLeave.follows V r A k E b ↔
+    (b = true ↔ ∃! C, SimpleLeave.Solves V A k (r + 2) (r + 2) E C)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-leave-count"><code>Paper049.for_leave_count</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-leave-count"><small>leave-count</small></a><pre>∀ {α : Type} [DecidableEq α] {V I : Finset α} {t k : ℕ}
+    {P : Finset (Finset α)},
+  P ⊆ V.powersetCard k → (∀ T ∈ V.powersetCard t, SimpleLeave.load P T ≤ 1) →
+  t ≤ k → I ⊆ V → I.card ≤ t →
+  SimpleLeave.load (SimpleLeave.uncovered V t P) I +
+    SimpleLeave.load P I * Nat.choose (k - I.card) (t - I.card) =
+    Nat.choose (V.card - I.card) (t - I.card)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-added-count"><code>Paper049.for_added_count</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-added-count"><small>added-count</small></a><pre>∀ {α : Type} [DecidableEq α] {V : Finset α} {t k m : ℕ}
+    {P D : Finset (Finset α)},
+  SimpleLeave.Retains V t k P D → t ≤ k →
+  (P.card + m) * Nat.choose k t = Nat.choose V.card t → (D \ P).card = m</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-link-count"><code>Paper049.for_link_count</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-link-count"><small>link-count</small></a><pre>∀ {α : Type} [DecidableEq α] {V I : Finset α} {t k : ℕ}
+    {P D : Finset (Finset α)},
+  SimpleLeave.Retains V t k P D → t ≤ k → I ⊆ V → I.card ≤ t →
+  SimpleLeave.load D I * Nat.choose (k - I.card) (t - I.card) =
+    Nat.choose (V.card - I.card) (t - I.card)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-trigger"><code>Paper049.for_trigger</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-trigger"><small>trigger</small></a><pre>∀ {α : Type} [DecidableEq α] {V I : Finset α} {k t : ℕ}
+    {P : Finset (Finset α)},
+  2 ≤ t → t ≤ k → P ⊆ V.powersetCard k → (∀ T ∈ V.powersetCard t, SimpleLeave.load P T ≤ 1) →
+  I ⊆ V → I.card = t - 2 →
+  (SimpleLeave.load (SimpleLeave.uncovered V t P) I = 2 * Nat.choose (k - (t - 2)) 2 ↔
+    (SimpleLeave.load P I + 2) * Nat.choose (k - I.card) 2 = Nat.choose (V.card - I.card) 2)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-pair-edge"><code>Paper049.for_pair_edge</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-pair-edge"><small>pair-edge</small></a><pre>∀ {α : Type} [DecidableEq α] {V I J : Finset α} {t : ℕ} (P : Finset (Finset α)),
+  2 ≤ t → I ⊆ V → I.card = t - 2 → J ⊆ V \ I → J.card = 2 →
+  (if I ∪ J ∈ SimpleLeave.uncovered V t P then 1 else 0 : ℕ) =
+    (if SimpleLeave.load P (I ∪ J) = 0 then 1 else 0)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-determined"><code>Paper049.for_determined</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-determined"><small>determined</small></a><pre>∀ {α : Type} [DecidableEq α] {V : Finset α} {k t : ℕ}
+    {P C D : Finset (Finset α)},
+  t ≤ k → (P.card + t) * Nat.choose k t = Nat.choose V.card t →
+  SimpleLeave.Retains V t k P C → SimpleLeave.Retains V t k P D → C = D</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-decision"><code>Paper049.for_decision</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-decision"><small>decision</small></a><pre>∀ {α : Type} [DecidableEq α] {V : Finset α} {k t : ℕ} {P : Finset (Finset α)},
+  2 ≤ t → t &lt; k → P ⊆ V.powersetCard k → (∀ T ∈ V.powersetCard t, SimpleLeave.load P T ≤ 1) →
+  (P.card + t) * Nat.choose k t = Nat.choose V.card t →
+  (∀ i : ℕ, 1 ≤ i → i &lt; t → Nat.choose (k - i) (t - i) ∣ Nat.choose (V.card - i) (t - i)) →
+  ((∃ D, SimpleLeave.Retains V t k P D) ↔ SimpleLeave.PairRepairs V t k P)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-admissible"><code>SimpleLeave.EightLabels.admissible</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-admissible"><small>eight-admissible</small></a><pre>∀ i : ℕ, i &lt; 3 →
+  Nat.choose (4 - i) (3 - i) ∣ Nat.choose (SimpleLeave.EightLabels.points.card - i) (3 - i)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-short"><code>SimpleLeave.EightLabels.two_missing</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-short"><small>eight-short</small></a><pre>SimpleLeave.EightLabels.Input SimpleLeave.EightLabels.near 2 ∧
+SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4
+    SimpleLeave.EightLabels.near SimpleLeave.EightLabels.full ∧
+∀ D, SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4
+    SimpleLeave.EightLabels.near D →
+    D = SimpleLeave.EightLabels.full</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-pass"><code>SimpleLeave.EightLabels.three_pass</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-pass"><small>eight-pass</small></a><pre>SimpleLeave.EightLabels.Input SimpleLeave.EightLabels.good 3 ∧
+SimpleLeave.PairRepairs SimpleLeave.EightLabels.points 3 4
+    SimpleLeave.EightLabels.good ∧
+SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4
+    SimpleLeave.EightLabels.good SimpleLeave.EightLabels.full ∧
+SimpleLeave.EightLabels.full \ SimpleLeave.EightLabels.good = SimpleLeave.EightLabels.extras ∧
+∀ D, SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4
+    SimpleLeave.EightLabels.good D →
+    D = SimpleLeave.EightLabels.full</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-fail"><code>SimpleLeave.EightLabels.three_fail</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-fail"><small>eight-fail</small></a><pre>SimpleLeave.EightLabels.Input SimpleLeave.EightLabels.bad 3 ∧
+¬ SimpleLeave.PairRepairs SimpleLeave.EightLabels.points 3 4
+    SimpleLeave.EightLabels.bad ∧
+¬ ∃ D, SimpleLeave.Retains SimpleLeave.EightLabels.points 3 4
+    SimpleLeave.EightLabels.bad D</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-graphs"><code>SimpleLeave.EightLabels.two_graphs</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-graphs"><small>eight-graphs</small></a><pre>SimpleLeave.star (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3
+    SimpleLeave.EightLabels.good) 0 =
+  SimpleLeave.PairEndCases.triangles ∧
+SimpleLeave.star (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3
+    SimpleLeave.EightLabels.bad) 0 =
+  SimpleLeave.PairEndCases.sixCycle</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-answers"><code>SimpleLeave.EightLabels.two_answers</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-eight-answers"><small>eight-answers</small></a><pre>∀ b : Bool,
+  (SimpleLeave.follows SimpleLeave.EightLabels.points 1 ∅ 4
+    (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3
+      SimpleLeave.EightLabels.good) b ↔ b = true) ∧
+  (SimpleLeave.follows SimpleLeave.EightLabels.points 1 ∅ 4
+    (SimpleLeave.uncovered SimpleLeave.EightLabels.points 3
+      SimpleLeave.EightLabels.bad) b ↔ b = false)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-meeting"><code>SimpleLeave.PairEndCases.meeting</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-meeting"><small>meeting</small></a><pre>(SimpleLeave.star SimpleLeave.PairEndCases.triangles 1).card = 4 ∧
+SimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root
+    SimpleLeave.PairEndCases.triangles 2 = {0,1,2,3} ∧
+SimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root
+    SimpleLeave.PairEndCases.triangles 4 = {0,1,4,5} ∧
+∃! C, SimpleLeave.Solves SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root 3 2 2
+    SimpleLeave.PairEndCases.triangles C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-cycle"><code>SimpleLeave.PairEndCases.cycle_failure</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-cycle"><small>cycle</small></a><pre>SimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root
+    SimpleLeave.PairEndCases.sixCycle 1 = {0,1,3,5} ∧
+¬ ∃ C, SimpleLeave.Solves SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root 3 2 2
+    SimpleLeave.PairEndCases.sixCycle C</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-isolate"><code>SimpleLeave.PairEndCases.isolate</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-isolate"><small>isolate</small></a><pre>(SimpleLeave.star SimpleLeave.PairEndCases.sixCycle 7).card = 0 ∧
+SimpleLeave.pairBlock SimpleLeave.PairEndCases.points SimpleLeave.PairEndCases.root
+    SimpleLeave.PairEndCases.sixCycle 7 = {0,7} ∧
+SimpleLeave.faces (SimpleLeave.pairBlock SimpleLeave.PairEndCases.points
+    SimpleLeave.PairEndCases.root SimpleLeave.PairEndCases.sixCycle 7)
+  SimpleLeave.PairEndCases.root 2 ⊆ SimpleLeave.PairEndCases.sixCycle</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-floor-at-threshold"><code>SimpleLeave.ThresholdFloor.floor_trap</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-floor-at-threshold"><small>floor-at-threshold</small></a><pre>SimpleLeave.ThresholdFloor.old ⊆ SimpleLeave.ThresholdFloor.points.powersetCard 4 ∧
+(∀ T ∈ SimpleLeave.ThresholdFloor.points.powersetCard 2,
+    SimpleLeave.load SimpleLeave.ThresholdFloor.old T ≤ 1) ∧
+SimpleLeave.ThresholdFloor.old.card + 2 =
+  Nat.choose SimpleLeave.ThresholdFloor.points.card 2 / Nat.choose 4 2 ∧
+(∀ i : ℕ, 1 ≤ i → i &lt; 2 →
+  Nat.choose (4 - i) (2 - i) ∣ Nat.choose (SimpleLeave.ThresholdFloor.points.card - i) (2 - i)) ∧
+SimpleLeave.PairRepairs SimpleLeave.ThresholdFloor.points 2 4
+    SimpleLeave.ThresholdFloor.old ∧
+¬ ∃ D, SimpleLeave.Retains SimpleLeave.ThresholdFloor.points 2 4
+    SimpleLeave.ThresholdFloor.old D</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-seven-admissible"><code>SimpleLeave.SevenLabels.admissible</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-seven-admissible"><small>seven-admissible</small></a><pre>∀ i : ℕ, i &lt; 2 →
+  Nat.choose (3 - i) (2 - i) ∣ Nat.choose (SimpleLeave.SevenLabels.points.card - i) (2 - i)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-seven-short"><code>SimpleLeave.SevenLabels.one_short</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-seven-short"><small>seven-short</small></a><pre>SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 3
+    SimpleLeave.SevenLabels.six SimpleLeave.SevenLabels.seven ∧
+SimpleLeave.SevenLabels.seven \ SimpleLeave.SevenLabels.six = {{0,4,5}} ∧
+∀ D, SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 3
+    SimpleLeave.SevenLabels.six D →
+    D = SimpleLeave.SevenLabels.seven</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-seven-blocked"><code>SimpleLeave.SevenLabels.two_short</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-seven-blocked"><small>seven-blocked</small></a><pre>SimpleLeave.SevenLabels.five ⊆ SimpleLeave.SevenLabels.points.powersetCard 3 ∧
+(∀ T ∈ SimpleLeave.SevenLabels.points.powersetCard 2,
+    SimpleLeave.load SimpleLeave.SevenLabels.five T ≤ 1) ∧
+SimpleLeave.SevenLabels.five.card + 2 =
+  Nat.choose SimpleLeave.SevenLabels.points.card 2 / Nat.choose 3 2 ∧
+¬ ∃ D, SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 3
+    SimpleLeave.SevenLabels.five D</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-floor-below"><code>SimpleLeave.SevenLabels.floor_failure</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-floor-below"><small>floor-below</small></a><pre>SimpleLeave.SevenLabels.quads ⊆ SimpleLeave.SevenLabels.points.powersetCard 4 ∧
+(∀ T ∈ SimpleLeave.SevenLabels.points.powersetCard 2,
+    SimpleLeave.load SimpleLeave.SevenLabels.quads T ≤ 1) ∧
+SimpleLeave.SevenLabels.quads.card + 1 =
+  Nat.choose SimpleLeave.SevenLabels.points.card 2 / Nat.choose 4 2 ∧
+Nat.choose (4 - 1) (2 - 1) ∣ Nat.choose (SimpleLeave.SevenLabels.points.card - 1) (2 - 1) ∧
+¬ ∃ D, SimpleLeave.Retains SimpleLeave.SevenLabels.points 2 4
+    SimpleLeave.SevenLabels.quads D</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-point-failure"><code>SimpleLeave.FourLabels.point_failure</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-point-failure"><small>point-failure</small></a><pre>SimpleLeave.FourLabels.old ⊆ SimpleLeave.FourLabels.points.powersetCard 3 ∧
+(∀ T ∈ SimpleLeave.FourLabels.points.powersetCard 2,
+    SimpleLeave.load SimpleLeave.FourLabels.old T ≤ 1) ∧
+(SimpleLeave.FourLabels.old.card + 1) * Nat.choose 3 2 =
+  Nat.choose SimpleLeave.FourLabels.points.card 2 ∧
+¬ ∃ D, SimpleLeave.Retains SimpleLeave.FourLabels.points 2 3
+    SimpleLeave.FourLabels.old D</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-plane-admissible"><code>SimpleLeave.ThirteenLabels.admissible</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-plane-admissible"><small>plane-admissible</small></a><pre>∀ i : ℕ, i &lt; 2 →
+  Nat.choose (4 - i) (2 - i) ∣ Nat.choose (SimpleLeave.ThirteenLabels.points.card - i) (2 - i)</pre></li>
+            <li id="stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-plane"><code>SimpleLeave.ThirteenLabels.recover_four_set</code> <a href="#stmt-049-4f0835a96468a87443dee0a2c76bf875cc2930cc-plane"><small>plane</small></a><pre>SimpleLeave.ThirteenLabels.dozen.card = 12 ∧
+SimpleLeave.Retains SimpleLeave.ThirteenLabels.points 2 4
+    SimpleLeave.ThirteenLabels.dozen SimpleLeave.ThirteenLabels.plane ∧
+SimpleLeave.ThirteenLabels.plane \ SimpleLeave.ThirteenLabels.dozen = {{0,1,3,9}} ∧
+∀ D, SimpleLeave.Retains SimpleLeave.ThirteenLabels.points 2 4
+    SimpleLeave.ThirteenLabels.dozen D →
+    D = SimpleLeave.ThirteenLabels.plane</pre></li>
+          </ol>
+        </details>
+        <details>
+          <summary>Proof run and supporting records</summary>
+          <dl>
+            <dt>Rebuild</dt><dd>A clean Lean 4.36.0 build compiled 16 proof modules and one statement adapter from the release archive, using pinned upstream libraries. Separate jobs checked the finite examples and rebuilt the manuscript.</dd>
+            <dt>Kernel and audits</dt><dd>All 54 theorem types matched. A separate kernel check compared the originals for the 37 general statements at arbitrary universes. The audit covered 399 declarations and allowed only propext, Classical.choice and Quot.sound.</dd>
+            <dt>Revisions</dt><dd>Release <a href="https://github.com/troytsv/project-lemma/commit/4f0835a96468a87443dee0a2c76bf875cc2930cc"><code>4f0835a96468</code></a> · Proof <a href="https://github.com/troytsv/project-lemma/commit/4f0835a96468a87443dee0a2c76bf875cc2930cc"><code>4f0835a96468</code></a> · Lean v4.36.0</dd>
+          </dl>
+          <ul>
+            <li><a href="https://github.com/troytsv/project-lemma/blob/4f0835a96468a87443dee0a2c76bf875cc2930cc/problems/049-steiner-completion/PUBLICATION.md">049-steiner-completion/PUBLICATION.md · 4f0835a</a></li>
+            <li><a href="https://github.com/troytsv/project-lemma/blob/4f0835a96468a87443dee0a2c76bf875cc2930cc/problems/049-steiner-completion/formal/README.md">formal/README.md · 4f0835a</a></li>
+            <li><a href="https://github.com/troytsv/project-lemma/blob/4f0835a96468a87443dee0a2c76bf875cc2930cc/problems/049-steiner-completion/README.md">049-steiner-completion/README.md · 4f0835a</a></li>
+          </ul>
+        </details>
+      </div>
+    </details>
     <details class="paper" id="paper-048" data-tests="observed" data-reuse="no"
         data-kernel="lean" data-replayed="no" data-review="ai external-ai">
       <summary>
@@ -6462,7 +6849,7 @@ let cuts := ((Finset.univ : Finset (Fin 16)).powersetCard 8).filter (fun A =&gt;
   <p id="none" hidden>No papers match. Try clearing the filters.</p>
   <footer>
     <a href="index.json">Receipt index (JSON)</a>
-    <a href="history.json">All 202 releases (JSON)</a>
+    <a href="history.json">All 203 releases (JSON)</a>
     <a href="https://github.com/troytsv/project-lemma/blob/main/editions/verification/README.md">Format and checks</a>
     <a href="../#preprints">All papers</a>
   </footer>

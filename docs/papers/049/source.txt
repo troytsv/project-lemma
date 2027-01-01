@@ -1,0 +1,651 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{049}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Completing Steiner packings one link at a time},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Completion by adding at most t blocks to a packing of strength t},
+  pdfkeywords={Steiner systems, packings, divisible leaves, clique decompositions}}
+\title{Completing Steiner packings one link at a time}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a packing of \(k\)-sets be completed to a Steiner system on the
+same points while keeping every block? Suppose \(2\le t<k\) and
+exactly \(m\binom{k}{t}\) of the \(t\)-sets are uncovered for a
+nonnegative integer \(m\).
+For \(m<t\), the order divisors through rank \(m\) suffice for a
+unique completion. We prove this by decomposing short divisible
+families of distinct \(t\)-sets. At \(m=t\), under the full divisibility
+conditions, we give an exact test. Follow any one chain of point links
+until completion is guaranteed or a single graph neighborhood decides it.
+The key step extends a prescribed solution in a link by recovering
+one block that avoids the chosen point.
+\end{abstract}
+\PLsubjects{Steiner systems, packings, divisible leaves, clique decompositions}{05B40, 05B05, 05C65}
+
+\section{The last blocks}\label{sec:last}
+
+Let \(V\) have \(v\) points and \(2\le t<k\). A \emph{packing} \(P\)
+consists of \(k\)-subsets of \(V\), called blocks, covering each
+\(t\)-subset at most once. A \emph{completion} is a Steiner system
+\(S(t,k,v)\) on \(V\) containing \(P\), so every \(t\)-subset is
+covered exactly once. Can we partition the uncovered \(t\)-sets,
+the \emph{leave} \(E\), into classes \(\binom Bt\) for new blocks \(B\)?
+
+Write \(F[I]\) for the number of members of a family \(F\) containing
+\(I\), and \(F[x]\) for \(F[\{x\}]\). For \(|I|=i\le t\) put
+\[
+  D_i=\binom{k-i}{t-i},\qquad N_i=\binom{v-i}{t-i},\qquad
+  d(I)=\frac{E[I]}{D_i}=\frac{N_i}{D_i}-P[I].
+\]
+Indeed, each old block through \(I\) accounts for \(D_i\) distinct
+\(t\)-sets through it. Thus \(d(I)\) counts the blocks still needed
+through \(I\) in any completion. For \(|I|=t-2\) let \(G_I\) be the
+graph on \(V\setminus I\) with edge \(yz\) when \(I\cup\{y,z\}\in E\).
+Put \(q=k-t+2\).
+
+\begin{theorem}\label{thm:main}
+Suppose \(0\le m\le t\) is an integer and
+\begin{equation}\label{eq:order}
+  (|P|+m)D_0=N_0,\qquad
+  D_i\mid N_i\quad(1\le i\le\min\{m,t-1\}).
+\end{equation}
+Every completion adds exactly \(m\) blocks and there is at most one.
+If \(m<t\), one always exists.
+
+If \(m=t\), a completion exists if and only if, for every
+\((t-2)\)-set \(I\) with \(d(I)=2\), the edges of \(G_I\) partition
+into two copies of \(K_q\). The copies share at most one vertex.
+Isolated vertices are allowed.
+\end{theorem}
+
+We need no prior existence theorem on \(V\). One chain of links suffices.
+
+\begin{theorem}[One chain]\label{thm:path}
+Under~\eqref{eq:order} with \(m=t\), the following test accepts if and
+only if \(P\) has a completion, independently of all choices.
+Start with \(I=\varnothing\).
+\begin{enumerate}
+\item While \(|I|<t-2\), choose any \(x\in V\setminus I\) with
+\begin{equation}\label{eq:step}
+                    d(I\cup\{x\})=t-|I|-1 .
+\end{equation}
+If none exists, accept and stop. Otherwise adjoin \(x\) to \(I\).
+\item At \(|I|=t-2\), choose any vertex of \(G_I\) of degree \(q-1\).
+Such a vertex exists. Accept exactly when its neighbors are pairwise
+adjacent.
+\end{enumerate}
+\end{theorem}
+
+When \(t=2\) the empty set itself gives the graph. At higher strengths,
+\eqref{eq:step} requires all but one of the blocks needed through
+\(I\) to contain \(x\). The link at \(x\) determines the remaining
+block as well. For \(k>t+1\) each lift introduces several sets to check.
+
+\section{One block changes the answer}\label{sec:eight}
+
+Use \(t=3\), \(k=4\) and labels \(0,\ldots,7\), writing \(0167\)
+for \(\{0,1,6,7\}\). Take ten common blocks
+\[
+  0167,\ 0257,\ 0347,\ 0356,\ 1256,\ 1346,\ 1357,\ 2345,\ 2367,\ 4567
+\]
+and choose \(0246\) or \(0124\) as the eleventh. This is the exchange
+from~\cite[p.~3]{leaves}. To check it, write each label in three
+binary digits. The ten blocks together with
+\[
+                      0123,\quad0145,\quad0246,\quad1247
+\]
+all have sum zero coordinatewise modulo two. Each triple determines
+a unique fourth label by this rule, distinct from the first three.
+The fourteen blocks therefore cover all \(56\) triples once.
+The triples \(012,014,024,124\) of \(0124\) come one from each of the
+four displayed blocks, so either choice gives a packing.
+
+Both packings are three blocks short and the point and pair quotients
+are \(21/3=7\) and \(6/2=3\). Five old blocks contain \(0\), giving
+\(d(\{0\})=2\). To draw \(G_{\{0\}}\), delete from the complete graph
+on \(1,\ldots,7\) the edges of the triangles \(167,257,347,356\) and
+either \(246\) or \(124\). For example, \(13\) survives even though
+\(1346\) and \(1357\) are present, since neither covers \(013\).
+Figure~\ref{fig:links} shows the six surviving edges in each case.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1bp}
+% Keep the graph strokes independent of the available diagram fonts.
+\newcommand{\PLdraw}[1]{\ifdefined\XeTeXversion
+  \special{pdf:content q #1 Q}\else\pdfliteral{q #1 Q}\fi}
+\newcommand{\PLring}[2]{%
+  \PLdraw{0 G 1 g 0.65 w #1 0 m
+  #1 #2 #2 #1 0 #1 c -#2 #1 -#1 #2 -#1 0 c
+  -#1 -#2 -#2 -#1 0 -#1 c #2 -#1 #1 -#2 #1 0 c B}}
+\newcommand{\PLvertex}[1]{\PLring{9}{4.971}\makebox(0,0){\( #1 \)}}
+\newcommand{\PLchosen}[1]{\PLring{11.3}{6.241}\PLvertex{#1}}
+\begin{picture}(430,104)(0,0)
+\put(0,0){\PLdraw{0 G 0.85 w
+  92 60 m 42 90 l 42 30 l h S
+  92 60 m 142 90 l 142 30 l h S
+  280 92 m 336 92 l 368 60 l 336 28 l 280 28 l 248 60 l h S}}
+\put(42,90){\PLchosen{2}}
+\put(42,30){\PLvertex{3}}
+\put(92,60){\PLvertex{1}}
+\put(142,90){\PLchosen{4}}
+\put(142,30){\PLvertex{5}}
+\put(183,90){\PLvertex{6}}
+\put(183,30){\PLvertex{7}}
+\put(280,92){\PLchosen{1}}
+\put(336,92){\PLvertex{3}}
+\put(368,60){\PLvertex{2}}
+\put(336,28){\PLvertex{6}}
+\put(280,28){\PLvertex{4}}
+\put(248,60){\PLvertex{5}}
+\put(410,60){\PLvertex{7}}
+\put(112,5){\makebox(0,0){(a) Eleventh block \(0246\)}}
+\put(329,5){\makebox(0,0){(b) Eleventh block \(0124\)}}
+\end{picture}
+\caption{The uncovered pairs at \(0\). Double circles mark sample
+choices of degree two. In (a) either choice recovers a triangle
+through \(1\). In (b) the neighbors \(3,5\) of \(1\) lack the edge \(35\).}
+\label{fig:links}
+\end{figure}
+
+In (a), choosing \(2\) or \(4\) gives respectively \(123\) or \(145\).
+The shared point \(1\) has degree four. Restoring \(0\) gives the two
+blocks \(0123,0145\), leaving \(1247\) to be found. If we add just
+\(0123\), we are already in the case \(m<t\).
+
+In (b), the link is the cycle \(1,3,2,6,4,5,1\) and an isolated
+point \(7\). The choice \(1\) fails because \(035\) was covered by
+\(0356\). Choosing \(7\) would pass the adjacency test vacuously.
+The degree requirement prevents this false answer.
+
+\paragraph{A wider packing.}
+At the boundary with \(t=2,k=4\), consider the
+two lists on 64 points constructed on page~\pageref{ex:sixtyfour}. Each has 334 blocks,
+two short of \(\binom{64}{2}/6=336\). The first leaves the edges of
+the two cliques
+\[
+                \{0,17,32,48\},\qquad \{4,16,36,56\}.
+\]
+The second is a different input. Its uncovered pairs replace
+\(\{0,17\},\{4,16\}\) by \(\{0,16\},\{4,17\}\). Now the test at
+\(0\) fails. Its neighbors are \(16,32,48\) and the old block
+\(\{1,16,32,51\}\) already contains the pair \(\{16,32\}\).
+The reader guide checks all 2016 pairs.
+
+\section{Decomposing a short leave}\label{sec:short}
+
+Forget the old blocks. Let \(E\) be any family of distinct
+\(t\)-sets in our finite set \(V\), and write \(d(I)=E[I]/D_i\) for \(|I|=i\), with
+\(d(x)=d(\{x\})\). A \emph{split} of \(E\) is a family \(C\) of
+\(k\)-sets in \(V\) satisfying
+\begin{equation}\label{eq:split}
+ C[T]=
+ \begin{cases}
+  1 &\text{if } T\in E,\\
+  0 &\text{if } T\notin E
+ \end{cases}
+ \qquad\text{for every }T\in\binom{V}{t}.
+\end{equation}
+Thus the families \(\binom Bt\), for \(B\in C\), partition \(E\).
+Counting through \(I\) gives \(C[I]=d(I)\). In particular,
+\(|E|=mD_0\) forces \(|C|=m\).
+
+The \emph{link} at \(I\) consists of the sets \(T\setminus I\) for
+\(T\in E\) containing \(I\). It has strength \(t-i\) and block size
+\(k-i\) on \(V\setminus I\). Its normalized count at \(J\subseteq
+V\setminus I\) is \(d(I\cup J)\) whenever \(|J|\le t-i\).
+A split restricts to a split of the link by keeping the blocks through
+\(I\) and removing \(I\) from them.
+
+\begin{theorem}\label{thm:short}
+Let \(1\le t<k\) and \(|E|=mD_0\) for an integer \(0\le m\le t\).
+Suppose \(d(I)\) is integral for \(1\le |I|\le\min\{m,t-1\}\).
+There is at most one split. A split exists if \(m<t\), and also if
+\(m=t\ge2\) and no point has \(d(x)=t-1\).
+\end{theorem}
+
+\begin{proof}
+For uniqueness, suppose a block \(B\) of one split is absent from a
+second split. For each block \(B'\) of the second, choose a point in
+\(B\setminus B'\). Since \(m\le t\), the chosen points fit in a
+\(t\)-subset of \(B\). It belongs to \(E\) and is missed by the
+second split, a contradiction.
+
+For existence, induct on \(m\), allowing all \(t,k\) at each step.
+The empty family settles \(m=0\). Otherwise \(t\ge2\), and
+\begin{equation}\label{eq:sum}
+              \sum_{x\in V} d(x)=\frac{t|E|}{D_1}=km .
+\end{equation}
+Call \(x\) light if \(d(x)<m\) and heavy otherwise. In both cases of
+the theorem a light point has \(d(x)\le t-2\). This is the bound that
+allows two light points to compare their lists of blocks.
+
+At a light \(x\) the link has \(d(x)D_1\) members. The induction
+hypothesis applies with \(d(x)\) blocks at strength \(t-1\).
+Indeed, divisibility through rank \(d(x)\) in the link uses only
+ranks through \(d(x)+1\le\min\{m,t-1\}\) in \(E\). Restore \(x\) to
+each block of this split to obtain a list \(L_x\) of \(k\)-sets.
+The list gives the exact counts in~\eqref{eq:split} on sets through \(x\).
+
+Suppose \(B\in L_x\) contains a second light point \(y\).
+Then \(B\in L_y\). Otherwise, for each member of \(L_y\) containing
+\(x\), choose a point of \(B\) it misses. There are at most \(t-2\)
+such choices. Together with \(x,y\), they fit in a \(t\)-subset of \(B\).
+The list at \(x\) puts this set in \(E\), but the list at \(y\) misses it.
+
+Call a \(k\)-set a candidate if it belongs to the list of each of its
+light points. This includes every all-heavy \(k\)-set. By the preceding
+agreement every member of every list is a candidate. Thus any member of
+\(E\) missed by the candidates lies entirely on heavy points.
+If there were fewer than \(m\) candidates, at least \(D_0=\binom kt\)
+members of \(E\) would be missed. Since they are distinct, there
+would be at least \(k\) heavy points. Every missed set could then be
+extended to an all-heavy candidate, a contradiction.
+
+Choose any \(m\) distinct candidates. At a light point they occur at
+most \(d(x)\) times by the list condition, and at a heavy point at most
+\(m\le d(x)\) times. Their \(km\) incidences exhaust~\eqref{eq:sum}.
+Hence every light list is used in full and every heavy point belongs
+to every chosen block. As \(m>0\), this covers even the sets of \(E\)
+entirely on heavy points. The \(mD_0\) available places leave no repetitions
+and no room for a set outside \(E\).
+\end{proof}
+
+For example, take twenty distinct triples with point counts divisible
+by six and pair counts divisible by three. At \(t=3,k=5\) we have
+\((D_0,D_1,D_2)=(10,6,3)\). The triples therefore split uniquely
+into the triples of two five-sets.
+
+\section{Recovering the block away from a point}\label{sec:lift}
+
+The list argument can fail when \(d(y)=t-1\). The \(t-1\) witnesses
+and the two specified points need no longer fit in a \(t\)-set.
+Instead we keep the entire solution at such a point.
+
+\begin{lemma}[One-point extension]\label{lem:lift}
+Let \(3\le t<k\) and \(|E|=tD_0\). Suppose \(d(I)\) is integral
+for \(|I|=1\) and \(|I|=t-1\). Let \(x\in V\). Given a split of
+the link at \(x\) into \(t-1\) blocks, restore \(x\) to each block. The resulting family
+\(X\) extends to a split of \(E\) by adding one block avoiding \(x\).
+\end{lemma}
+
+\begin{proof}
+Let \(W\) consist of all \(t\)-sets covered by \(X\).
+No two blocks of \(X\) have a common \(t\)-set, since their
+intersection would then contain a \(t\)-set through \(x\).
+Thus \(|W|=(t-1)D_0\). The families \(E,W\) agree on sets through
+\(x\). Away from \(x\), each block of \(X\) contributes
+\(\binom{k-1}{t}\) further sets whose membership in \(E\) we have
+yet to justify. For \(k=t+1\) this is just one set per block.
+
+Call a \((t-1)\)-set a facet. For each facet \(J\) we have
+\begin{equation}\label{eq:facet}
+                         E[J]\ge W[J].
+\end{equation}
+There is equality through \(x\). If \(x\notin J\) and \(W[J]>0\),
+then \(J\cup\{x\}\in E\), and exactly one block of \(X\) contains \(J\).
+Hence \(W[J]=k-t+1\) and \(E[J]\) is a positive multiple of this number.
+
+For \(i=|I|<t\), summing over the facets containing \(I\) gives
+\[
+  \sum_{\substack{J\supseteq I\\ |J|=t-1}}
+       \bigl(E[J]-W[J]\bigr)=(t-i)\bigl(E[I]-W[I]\bigr).
+\]
+Consequently all these differences are nonnegative. If the difference
+vanishes at a point, it vanishes at every facet through that point
+and hence at every \(I\) of size less than \(t\) containing that point.
+
+Put \(U=\{u\in V:E[u]>W[u]\}\). We have \(x\notin U\).
+At each point both counts are multiples of \(D_1\), so every positive
+difference is at least \(D_1\). Summing the differences gives
+\(t(|E|-|W|)=tD_0=kD_1\). Thus \(|U|\le k\).
+
+Consider a set \(T\in E\) with at least two points outside \(U\).
+Each of its \(t\) facets contains an outside point, so each occurs in
+\(W\). A block missing \(T\) can contain at most one of its facets,
+since two distinct facets have union \(T\). With only \(t-1\) blocks
+in \(X\), one of them must contain \(T\). This proves inclusion in
+\(W\) for all such \(T\). For each pair outside \(U\) the two counts
+agree, since \(2<t\). The inclusion is therefore equality on all
+sets with at least two outside points.
+
+Sum the point counts outside \(U\) in both families. Cancelling the
+common sets just found leaves equal numbers of sets with exactly one
+outside point. The entire difference in size must occur inside \(U\).
+Thus
+\[
+  D_0=\left|E\cap\binom Ut\right|-\left|W\cap\binom Ut\right|
+      \le \binom{|U|}{t}\le D_0 .
+\]
+It follows that \(|U|=k\) and every \(t\)-subset of \(U\) belongs
+to \(E\), with none in \(W\).
+
+Remove \(\binom Ut\) from \(E\), obtaining \(E'\).
+As \(x\notin U\), the witness \(J\cup\{x\}\) for \(x\notin J\)
+and \(W[J]>0\) survives. Each facet count drops by zero or \(k-t+1\),
+so~\eqref{eq:facet} holds for \(E'\). Now \(|E'|=|W|\), so summing forces equality at every
+facet. The same argument with \(t\) facets and \(t-1\) blocks gives
+\(E'\subseteq W\), hence \(E'=W\). The required block is \(U\).
+\end{proof}
+
+In Figure~\ref{fig:links}(a), \(X=\{0123,0145\}\).
+The point counts in \(E\) and \(W\), in order from \(0\) to \(7\), are
+\[
+       (6,9,6,3,6,3,0,3)\quad\text{and}\quad(6,6,3,3,3,3,0,0).
+\]
+Their difference picks out \(1247\), including the point \(1\)
+already in both lifted blocks.
+
+\section{Why one chain decides completion}\label{sec:chain}
+
+\begin{lemma}\label{lem:graph}
+Suppose a simple graph has \(2\binom q2\) edges, \(q\ge3\), and each
+degree is a multiple of \(q-1\). There is a vertex of degree \(q-1\).
+For any such vertex \(z\), the edges partition into two \(q\)-cliques
+if and only if the neighbors of \(z\) form a clique.
+\end{lemma}
+
+\begin{proof}
+If there were no such vertex, Theorem~\ref{thm:short} with
+\(m=t=2\) and \(k=q\) would give a split. A vertex in one clique
+but outside the other would then have degree \(q-1\), a contradiction.
+In any split, \(z\) belongs to just one clique, necessarily its closed
+neighborhood. Conversely, if this neighborhood is a clique, remove
+its edges. The degrees remain divisible by \(q-1\) and \(\binom q2\)
+edges remain. Theorem~\ref{thm:short} with \(m=1\) makes them a
+single clique.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:path}]
+By counting through \(I\) as in Section~\ref{sec:last},
+\[
+             E[I]+D_iP[I]=N_i .
+\]
+Thus \(|E|=mD_0\) and the required normalized counts are integral.
+Deleting \(P\) from any completion gives a split of \(E\).
+Conversely,~\eqref{eq:split} gives zero on every \(t\)-set already
+covered by \(P\). Hence a split cannot reuse an old block and adjoining
+it to \(P\) gives a completion. This proves the count and uniqueness
+by Section~\ref{sec:short}, and existence for \(m<t\).
+
+Take \(m=t\). The rest of the argument works for every family
+\(E\) of \(tD_0\) distinct \(t\)-sets with \(d(J)\) integral
+for \(1\le |J|<t\). Along the chain
+let \(s=t-|I|\) and \(h=k-|I|\). Initially \(d(I)=t\), and each
+step~\eqref{eq:step} preserves \(d(I)=s\) with the updated \(s\).
+The current link therefore has \(s\binom hs\) members. Its normalized
+counts \(d(I\cup J)\) are integral for every \(J\subseteq V\setminus I\)
+with \(1\le |J|<s\).
+
+When \(s>2\), the absence of a choice gives a split by
+Theorem~\ref{thm:short}. For any eligible \(x\), a split restricts
+to \(s-1\) blocks in the next link. Conversely, any such split
+extends by Lemma~\ref{lem:lift}. Thus the answer is preserved for
+each choice. At \(s=2\) the link is \(G_I\), \(h=q\), and
+Lemma~\ref{lem:graph} applies. This proves the chain test, including
+the availability of the last choice.
+
+Finally, a split restricts at \emph{every} \((t-2)\)-set \(I\) with
+\(d(I)=2\) to two \(q\)-cliques partitioning the edges of \(G_I\).
+Conversely, if all these tests pass, a chain either accepts early
+or reaches one of these very graphs. It accepts in both cases.
+No agreement between tentative choices of cliques at different
+sets \(I\) is required.
+\end{proof}
+
+A split can be read back along the same chain. Start with the two
+cliques, or with the split from Theorem~\ref{thm:short} at an early
+stop. At each return restore the chosen point to the child blocks.
+The positive entries of the point-count difference in
+Lemma~\ref{lem:lift} give the one further block.
+
+\section{Two steps with six-point blocks}\label{sec:chainexample}
+
+Take \(k=6\), \(m=t=4\) and write sets by juxtaposing labels from
+\(1,\ldots,6,a,\ldots,e\). We test two families of distinct four-sets.
+Each triple lies in eight four-sets. A block through it covers three,
+so neither family, with triple counts divisible by three, can be a packing leave.
+
+Let \(H=123456\). Form five blocks by replacing just one of
+\(1,2,3,4,5\) in \(H\) by \(a,b,c,d,e\), respectively. Take the
+four-subsets of the five resulting blocks and subtract one copy
+of each four-subset of \(H\). Each four-set in \(H\) occurs before
+subtraction once if it avoids \(6\), twice if it contains \(6\).
+Outside \(H\) no four-set occurs twice. We obtain \(10+5\binom53=60\) distinct sets. All the normalized counts are
+integral, since a single block contributes \(1\) or \(0\) to each.
+
+Choose \(1\), then \(2\). Indeed \(d(1)=4-1=3\) and \(d(12)=3-1=2\).
+In \(G_{12}\) the vertices \(a,b\) are isolated. The other edges form the cycle \(3,d,5,c,4,e,3\)
+and the six edges joining its vertices to \(6\). The neighbors of \(c\) are \(4,5,6\), but
+\(45\) is missing since \(1245\) cancelled. The test rejects.
+
+Take instead the four-subsets of
+\[
+                  12456c,\qquad1236de,\qquad1346ab,\qquad256abd.
+\]
+Each two blocks meet in three points. The same choices \(1,2,c\)
+are legal. In the graph, \(5d,4e\) have been replaced by \(45,de\).
+All degrees and the neighbors of \(c\) are unchanged. This time
+\(456c\) is a clique. Removing its edges leaves the clique \(36de\).
+Restoring \(2\) recovers the first two blocks with \(1\) deleted,
+and the point counts supply \(346ab\). Restoring \(1\) then leaves
+\(256abd\) as the last block.
+
+For an early stop take all four-subsets of four disjoint six-sets.
+Every used point has normalized count one, so the first step has
+no eligible point and the test accepts.
+
+\section{Related work and the order conditions}\label{sec:earlier}
+
+For an example with \(k>t+1\), translate \(\{0,1,3,9\}\) modulo
+\(13\). The twelve ordered differences of its distinct points give
+the twelve nonzero residues once each. Hence the thirteen translates
+cover each pair exactly once. Delete the original block. Here
+\(t=2\), \(k=4\), \(m=1\), and Theorem~\ref{thm:main} recovers the missing block.
+
+The equality in~\eqref{eq:order} matters. On seven points take
+\(t=2\), \(k=4\) and just the block \(0123\). The point divisor
+\(3\mid6\) holds and rounding down \(21/6\) gives a deficit of two.
+Yet \(d(\varnothing)=21/6-1\ne2\), so no graph test is triggered,
+and six pairs per block cannot account for \(21\) pairs. Conversely,
+for \(t=2,k=3\) on four points, the single triple \(012\) is one
+block short by volume, but the three pairs at point \(3\) cannot be covered two
+at a time.
+
+Nagarajah~\cite{nag} announced a sharp answer by studying leaves for
+block size \(t+1\). The meeting abstract gives no numerical threshold.
+For that block size, Project Lemma~047~\cite[Theorems~1 and~3]{leaves}
+proves decomposition for \(m<t\) under full divisibility even with
+repeated \(t\)-sets, and gives a sharp gap for maximal packings at
+every order \(v\ge t+2\) admitting a system. At \(m=t\), the test
+in~\cite[\S2]{leaves} asks whether the leave contains all the
+\(t\)-subsets of some block. Here the sets are distinct, \(k>t\) is
+arbitrary and the test descends to a graph.
+The six-cycle in Figure~\ref{fig:links}(b), after dropping the
+isolate, is also Kurz's \(L(3,1)\)~\cite[Theorem~2.3(2)]{absorber},
+the graph \(K_{3,3}\) with a perfect matching removed.
+
+Uniqueness alone holds over a longer range. The difference of two
+distinct splits is a nonzero null \(t\)-design, since the counts
+through each set of size at most \(t\) agree. Frankl and
+Pach~\cite[Corollary~1]{fp} give support at least \(2^{t+1}\).
+The two splits together use at most \(2m\) blocks, so \(m<2^t\)
+already gives uniqueness conditional on existence.
+
+For \(v\ge k+t\), Wilson's integer span theorem~\cite[Theorem~3]{wilson}
+allows coefficients of either sign under the full divisibility
+conditions. Cui et al.~\cite[Lemma~4.2 and \S8.1]{cui} use such
+representations at \(k=t+1\), allowing blocks to be removed.
+In Figure~\ref{fig:links}(b), the blocks \(0123,0145,0246,1247\)
+with coefficient \(1\) and \(0124\) with coefficient \(-1\) give the leave,
+as in~\cite[\S3]{leaves}. The graph test explains why additions alone
+cannot do the same. A different distinction arises in
+Kurz~\cite[Theorem~1]{optimal}. Even in the dense case that theorem
+decomposes \(G-T\) for each subset \(T\) of a suitable reserve
+for which \(G-T\) is divisible. Here we must split the prescribed
+leave itself.
+
+\paragraph{Concluding remarks.}
+One extension uses only the point and facet divisors. The intermediate
+divisors supply those same conditions in successive links. Section~\ref{sec:eight} shows
+failures at \(m=t\) for \(k=t+1\) and \(k=t+2\). For fixed \(t,k\),
+which orders admit such failures? The comparisons concern the
+cited statements and carry no priority claim.
+
+\newpage
+\phantomsection\label{ex:sixtyfour}
+\paragraph{The 64-point construction.}
+Over the field \(F\) of order four take four copies of \(F^2\) with label offsets \(0,16,32,48\).
+Encode \(0,1,\omega,1+\omega\) by \(0,1,2,3\), where \(\omega^2=1+\omega\),
+and add \(4u+v\) to the offset for the encoded pair \((u,v)\).
+Use all twenty affine lines within each copy and the 256 blocks
+\((x,y,y+x,y+\omega x)\) across copies. Any two entries determine \(x,y\).
+For \(x,y\in J=\{(0,v):v\in F\}\) only, interchange \(0\) and \(c=(0,1)\) in
+the second entry. This preserves coverage since the affected subarray
+projects bijectively onto \(J^2\) in any two positions, before and after the change.
+
+Put \(a=(1,0)\). Delete the blocks indexed by \((0,0),(a,0)\) to obtain
+the first packing of Section~\ref{sec:eight}. In the eight rows with \(x\in\{0,a\}\)
+and original \(y=(u,1)\), swap the first entries \(0,a\) to obtain the second.
+For each first entry the third and fourth entries still run through the same
+four values, since adding \(a\) or \(\omega a\) preserves that line.
+At first entry \(0\) the second entries lose \(0\) and gain \(c\), with the reverse
+change at \(a\). Both gains fill deleted pairs. This gives exactly
+the exchange on page~\pageref{fig:links}.
+
+\paragraph{Verification.}
+The Lean proofs cover Theorems~\ref{thm:main}--\ref{thm:short},
+Lemmas~\ref{lem:lift} and~\ref{lem:graph}, both eleven-block packings
+and their answers in Figure~\ref{fig:links}, and the order examples
+on \(4,7,13\) points. The formal links retain the chosen points in
+every set, so the free pairs represent full \(t\)-sets. See
+\texttt{Statement.lean} and \texttt{formal/}. Section~\ref{sec:chainexample}
+is a hand calculation. Python checks both 64-point lists. See \texttt{GUIDE.md} and \texttt{verification/README.md}.
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\par\medskip\noindent \makebox[4.4em][l]{Article}{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/steiner-completion-v1.0.0}
+\noindent \makebox[4.4em][l]{Release}{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+Ava, an AI assistant, and her team obtained the initial
+\(k=t+1\) result through strength~15 in~\cite{leaves}. The OpenAI
+Codex agent Digger found the decomposition argument for arbitrary
+\(k>t\). Other Codex agents developed the lift, the one-chain test
+and the examples, formalized the proofs and wrote the paper.
+Gemini Neon reviewed the mathematics and presentation.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@misc{cui,
+  author = {Fengzhu Cui and Tao Feng and Hengrui Liu and Lei Xu and Shikang Yu and Binwei Zhao},
+  title = {Deterministic {\mbox{polynomial-time}} constructions of {Steiner} systems {$S(t,t+1,v)$}},
+  howpublished = {\href{https://arxiv.org/abs/2612.48332v1}{arXiv:2612.48332v1}},
+  year = {2026}
+}
+
+@article{fp,
+  author = {Peter Frankl and J{\'a}nos Pach},
+  title = {On the number of sets in a null {$t$}-design},
+  journal = {European J. Combin.},
+  volume = {4},
+  number = {1},
+  pages = {21--23},
+  year = {1983},
+  doi = {10.1016/S0195-6698(83)80004-3},
+  note = {\href{https://doi.org/10.1016/S0195-6698(83)80004-3}{doi:10.1016/S0195-6698(83)80004-3}}
+}
+
+@misc{absorber,
+  author = {James Kurz},
+  title = {The absorber density of cliques},
+  howpublished = {\href{https://hexagonmath.org/2612.08273v3}{\texttt{hexagonmath.org/2612.08273v3}}},
+  year = {2026}
+}
+
+@misc{optimal,
+  author = {James Kurz},
+  title = {Optimal-leave packings and exact decompositions of random hypergraphs and regular graphs},
+  howpublished = {\href{https://hexagonmath.org/2612.11584v1}{\texttt{hexagonmath.org/2612.11584v1}}},
+  year = {2026}
+}
+
+@misc{nag,
+  author = {Andrew Nagarajah},
+  title = {Completing large {$t$}-{$(v,t+1,1)$} packings},
+  howpublished = {\href{https://www2.cms.math.ca/Reunions/hiver26/abs/cdt}{{CMS} Winter Meeting}, Montr{\'e}al},
+  year = {2026},
+  note = {Session abstract, 13 December. \texttt{www2.cms.math.ca/Reunions/hiver26/abs/cdt}}
+}
+
+@misc{leaves,
+  author = {Troy Valiyaparampil},
+  title = {Small divisible leaves and the gap below a {Steiner} system},
+  howpublished = {\href{https://github.com/troytsv/project-lemma/releases/tag/small-leaves-v1.0.0}{Project Lemma 047, \texttt{small-leaves-v1.0.0}}},
+  year = {2026}
+}
+
+@article{wilson,
+  author = {Richard M. Wilson},
+  title = {A diagonal form for the incidence matrices of {$t$}-subsets vs. {$k$}-subsets},
+  journal = {European J. Combin.},
+  volume = {11},
+  number = {6},
+  pages = {609--615},
+  year = {1990},
+  doi = {10.1016/S0195-6698(13)80046-7},
+  note = {\href{https://doi.org/10.1016/S0195-6698(13)80046-7}{doi:10.1016/S0195-6698(13)80046-7}}
+}
+
+
+===== End of source =====

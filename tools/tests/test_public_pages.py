@@ -40,6 +40,16 @@ class LandingPagesTest(unittest.TestCase):
             with self.subTest(command=command), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
                 papers.abstract_text(sample.replace(command, command + "x"))
 
+    def test_steiner_deficit(self):
+        formula = r"m\binom{k}{t}"
+        source = r"\begin{abstract}Exactly \(m\binom{k}{t}\) sets.\end{abstract}"
+        self.assertEqual(papers.abstract_text(source), ["Exactly m · C(k,t) sets."])
+        for damage in (r"m\binomx{k}{t}", r"m\binom{k}{s}"):
+            with self.subTest(damage=damage), self.assertRaisesRegex(ValueError, "Unsupported TeX"):
+                papers.abstract_text(source.replace(formula, damage))
+        for p, q in (("047", "049"), ("049", "047")):
+            self.assertIn(q, [other for other, _ in papers.READ_NEXT[p]])
+
     def test_cyclic_rotations(self):
         sample = (r"\begin{abstract}At length \(3\cdot 2^a\), take "
                   r"\(\min(2^a,3)\).\end{abstract}")

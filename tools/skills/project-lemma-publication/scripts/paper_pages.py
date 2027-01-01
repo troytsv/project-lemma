@@ -347,6 +347,7 @@ def abstract_text(tex):
     # unsupported commands in its contents and in unrelated TeX.
     abstract = re.sub(r"\\mbox\{(\\\((?:[^{}]|\{[^{}]*\})*\\\))\}", r"\1", abstract)
     replacements = {
+        r"m\binom{k}{t}": "m · C(k,t)",
         r"\prod_j": "∏ⱼ ", r"\sum_j": "∑ⱼ", r"p^{a_j}": "p^(aⱼ)",
         r"\ker": " ker", r"\to": " → ",
         "\\'{i}": "í", r'\"uredi': "üredi", r"\v{S}": "Š",
@@ -407,6 +408,8 @@ def citation_fields(cff, tex, release):
 
 # Short, directional reading paths. A related paper need not be a proof dependency.
 READ_NEXT = {
+    "047": (("049", "A one-chain test when exactly t blocks are missing"),),
+    "049": (("047", "How exchanging four blocks for one leaves no legal move on eight points"),),
     "040": (
         ("031", "Which orders already fit in fifteen blocks"),
         ("022", "An earlier interval requiring sixteen blocks"),
