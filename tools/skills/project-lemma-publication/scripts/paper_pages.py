@@ -416,7 +416,11 @@ READ_NEXT = {
         ("053", "How changing the weights gives a total domination bound below one third"),
     ),
     "053": (("042", "How fractional weights bound the number of whole sets needed"),),
-    "050": (("042", "How counting absences gives lower bounds for covering designs"),),
+    "050": (
+        ("042", "How counting absences gives lower bounds for covering designs"),
+        ("054", "How 18,174 lists cover every group of 13 among 4,096 people"),
+    ),
+    "054": (("050", "Why 2,212 meetings of nine fall short for groups of six among 25 people"),),
     "047": (("049", "A one-chain test when exactly t blocks are missing"),),
     "049": (
         ("047", "How exchanging four blocks for one leaves no legal move on eight points"),

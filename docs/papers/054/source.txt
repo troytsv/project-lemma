@@ -1,0 +1,618 @@
+===== paper.tex =====
+% Project Lemma series layout 2
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=.95in,bottom=.81in,headheight=16pt,headsep=17pt,footskip=29pt]{geometry}
+\makeatletter
+\def\ps@lemma{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\normalfont\small
+    \textit{Project Lemma}\enspace\PLnumber\hfil
+    \@date\enspace$\cdot$\enspace Version~\PLversion}%
+    \vskip4pt\hrule height .35pt}}%
+  \def\@oddfoot{\normalfont\small\hfil\thepage\hfil}%
+  \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\pagestyle{lemma}
+\renewcommand{\maketitle}{%
+  \par\begingroup\centering
+  {\LARGE\bfseries\@title\par}\vskip10pt
+  {\large\@author\par}\endgroup\vskip5pt}
+\makeatother
+\newcommand{\PLsubjects}[2]{\par\begingroup\small
+  \noindent\textbf{Keywords}\quad #1\par
+  \noindent\textbf{Mathematics Subject Classification (2020)}\quad #2\par\endgroup}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
+\newcommand{\PLreferences}{%
+  \small\let\PLorigbib\thebibliography
+  \renewcommand{\thebibliography}[1]{\PLorigbib{##1}%
+    \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}}
+% End Project Lemma series layout
+\newcommand{\PLnumber}{054}
+\newcommand{\PLversion}{1.0.0}
+\ifdefined\XeTeXversion
+\DeclareFontFamily{TU}{plcode}{}
+\DeclareFontShape{TU}{plcode}{m}{n}{<-> "[lmmono10-regular]"}{}
+\renewcommand{\ttdefault}{plcode}
+\fi
+\hypersetup{
+  pdftitle={Half-size coverings with cubic excess},
+  pdfauthor={Troy Valiyaparampil},
+  pdfsubject={Additive bounds for covering designs with half-size blocks and growing strength},
+  pdfkeywords={Covering designs, affine hyperplanes, partial spreads}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Sol}{\mathcal S}
+\newcommand{\Hull}{\operatorname{cl}}
+\newcommand{\base}{B_t}
+\title{Half-size coverings with cubic excess}
+\author{Troy Valiyaparampil\\{\small Independent researcher}}
+\date{2 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+For fixed $g\ge3$, set $v=g2^m$ and $t=m+g-1$.
+We cover every $t$-subset of a $v$-set by $2^{m+g}+O_g(m^3)$
+blocks of size $v/2$. This gives a cubic upper bound on the excess
+in Morello's first question. We assign different field slopes to groups
+of points so that only $O_g(m^2)$ hyperplanes have oversized traces.
+Each of these leaves just one group unsplit. The cubic order is necessary if all but at most
+$2^{\lfloor t/64\rfloor}$ blocks are hyperplane traces of one binary
+labelling. The other blocks may be shared arbitrarily. At strength 13 on 4096 points, 18174 blocks suffice.
+\end{abstract}
+\PLsubjects{Covering designs, affine hyperplanes, partial spreads}{05B40, 51E23}
+
+\section{The cost above the leading term}
+
+Let $C(v,k,t)$ be the least size of a family of $k$-subsets of $v$ points
+that covers every $t$-subset by inclusion. We call the members
+\emph{blocks} and the $t$-subsets \emph{targets}. Consider
+\begin{equation}\label{eq:scale}
+ g\ge3,\qquad m\ge1,\qquad v=g2^m=2k,\qquad t=m+g-1.
+\end{equation}
+Morello proved $C(v,k,t)\sim 2^{m+g}$ for fixed $g$ and asked how
+small the difference can be \cite[Theorem~1 and \S10, Question~1]{Morello}.
+Write $\base=2^{t+1}-2$ for the number of affine hyperplanes of $\F^t$.
+Thus the leading term in the question is $\base+2$.
+
+\begin{theorem}\label{thm:upper}
+Under \eqref{eq:scale}, let $m\ge g+3$ and let $a\ge0$ be an integer
+with $2^a\mid g$. Then
+\[
+ 2^{m+g}\le C(v,k,t)<\base+\frac{4(2^{g-1}-2^a)}{g}\,t^3.
+\]
+\end{theorem}
+
+The lower bound is Morello's. For the upper bound we change the initial
+hyperplanes. To see why this matters, put $Q=2^m$.
+Morello starts with $2^g(Q-1)$ blocks that cover all targets meeting
+each of $g$ groups. Keeping these blocks and completing with arbitrary
+blocks costs at least $Q^\alpha/4$ additions and at most
+$O_g(m\log(m+1)Q^\alpha)$, where $\alpha=\log_2(2-2/g)$
+\cite[Theorem~5]{Morello}. To compare with the excess in Question~1,
+subtract $2^g$ from the cost of completion. Even the lower estimate
+then grows exponentially in $m$.
+
+Our second result concerns the blocks of the finished cover.
+Label each point by a vector in $\F^t$, allowing repetitions.
+A \emph{trace} is the set of points whose labels lie on a specified
+affine hyperplane. An \emph{edit} is a block unequal to every trace.
+We count only blocks present in the cover. There is no obligation
+to use any particular trace.
+
+\begin{theorem}\label{thm:shared}
+Suppose $|P|=2k$, $t\le k$, $8k\le3\cdot2^t$ and $1\le r\le t/64$,
+with $r$ integral. If a covering of strength $t$ on $P$ by $k$-sets
+has at most $2^r$ edits for some labelling, it has at least
+\[
+          \base+324\left(\frac{2^t}{2k}-1\right)r^3
+\]
+distinct blocks. This also holds for the additive systems of Section~2.1.
+\end{theorem}
+
+In \eqref{eq:scale}, $2k/2^t=g/2^{g-1}\le3/4$, giving coefficients
+108 and 324 at $g=3$ and 4. Take $r=\lfloor t/64\rfloor\ge\max(2g,g+40)$.
+The construction meets the edit limit. Since $r\ge t/128$ and
+$2^{g-1}/g-1\ge 2^{g-1}/(4g)$, the minimum excess above $2^{m+g}$
+in this class is $\Theta((2^{g-1}/g)t^3)$ with absolute constants.
+
+\paragraph{Related work.}
+Restriction and local repair of geometric coverings appear in
+Gordon, Kuperberg and Patashnik \cite[\S4]{GKP}. The asymptotic
+guarantee of Gordon et al.\ \cite[Theorem~4]{GKPS} fixes $k$ and $t$.
+Replicating the binary affine space gives capacity a multiple of
+$2^{t-1}$ \cite[Lemma~8]{HS}. Here even the whole population has
+fewer than $2^t$ points. Dwares \cite[Theorem~1]{Dwares} proves
+rigidity on $2^t$ points for $t\ge4$ with up to $\base+1$ blocks.
+For three groups, Morello \cite[Theorem~1]{Cosets} gives a coset
+construction. Castro Puertas \cite[Theorem~1]{CP} finds the minimum for
+$m\ge5$ among covers built from two types of words. One takes all eight
+choices of halves whose normals agree in their first $m-1$ coordinates
+after fixed changes of basis. The other pairs a whole group with each half
+of a second group in turn, omitting the third. Theorem~2 allows up to $2^r$
+arbitrary blocks outside one system of traces.
+
+\section{Concentrating the imbalance}\label{sec:spread}
+
+We first recall the lower estimate. Linking at a point of least
+degree, that is, keeping the blocks through it and deleting the point,
+gives Sch\"onheim's recursion \cite{Schonheim}
+\begin{equation}\label{eq:link}
+ C(v,k,t)\ge\left\lceil\frac vk C(v-1,k-1,t-1)\right\rceil
+ \quad(1\le t\le k\le v).
+\end{equation}
+At strength zero we need one block. If $v>2k$, the multiplier
+stays strictly above two, so $C(v,k,t)\ge2^{t+1}-1$ by induction.
+At $v=2k$ with $2\le t\le k<2^{t-1}$, two links therefore leave a
+lower bound of $2^{t-1}-1$. Since $2^{t-1}-1>k-1$, the factor $2+1/(k-1)$ and the ceiling give at
+least $2^t$.
+The outer factor two finishes the proof. These hypotheses hold
+in \eqref{eq:scale} since $g<2^{g-1}$ and $m+g-1\le g2^{m-1}$.
+
+\subsection{Rows and repairs}
+
+Let $1\le t\le k$, $|P|=2k$, and let $N$ be an abelian group of order
+$2^t$. Equip each point $p\in P$ with an additive map $L_p:N\to\F$. For $n\in N$ and $u\in\F$
+write
+\[
+                    A(n,u)=\{p\in P:L_p(n)=u\}.
+\]
+Call the $\base$ indexed sets with $n\ne0$ the \emph{rows}.
+Their sizes may vary and two indices may give the same set.
+Ordinary labels $z_p\in\F^t$ give $L_p(n)=n\cdot z_p$ on $N=\F^t$.
+Conversely every additive form there is linear. Thus the distinct row
+sets for $N=\F^t$ are precisely the traces of Section~1.
+
+Every target lies in a row. Fix one point of the target and take the
+differences of the other $t-1$ responses from its response. The map
+from $N$ to $\F^{t-1}$ so obtained has a nonzero kernel element.
+This also explains why repeated labels cause no difficulty.
+
+Pad each row of size at most $k$ to a $k$-set. For a row of size
+$k+e>k$, use any local cover of its targets by $k$-subsets of that
+row. Charge one per index and let $E$ be the sum, over oversized rows,
+of the number of local blocks beyond the first. Taking the union gives
+at most $\base+E$ distinct blocks and at most $3E$ edits. Indeed each
+large row needs at least two blocks since $t\ge1$ and $k<k+e$.
+An unequal pair thus costs at least one extra block and contributes
+at most its extra cost plus two edits. Equal pairs contribute none.
+
+\begin{lemma}\label{lem:transfer}
+Take integers $R>0$, $0\le d\le R$, $\ell\ge0$ and
+$1\le M\le2^R$ with $2^\ell\mid M$. Put
+\[
+           w=2^{R-1},\qquad k=Mw,\qquad t=R+d+\ell.
+\]
+If $t\le k$ and $C(k+w,k,t)\le1+h$, there is a binary labelling of
+$2k$ points with a repair of extra cost at most
+\begin{equation}\label{eq:transfer}
+                     M(2^d-1)2^\ell h.
+\end{equation}
+When $M\ge t$ we may take $h=t$.
+\end{lemma}
+
+\begin{proof}
+Make $M$ groups, each a copy of the field $K=\mathbb F_{2^R}$.
+Use distinct slopes $\sigma_i\in K$ and give group $i$ a label
+$c_i\in\F^\ell$, using each label $M/2^\ell$ times.
+Choose a linear injection $f:\F^d\to K$ and a nonzero linear form
+$\lambda:K\to\F$. Use normals $(a,x,b)\in\F^d\times K\times\F^\ell$.
+The point $y$ in group $i$ responds with
+\begin{equation}\label{eq:form}
+ L_{i,y}(a,x,b)=\lambda\big((x+\sigma_i f(a))y\big)+b\cdot c_i.
+\end{equation}
+The response in \eqref{eq:form} is linear in the normal. The graphs $x=\sigma_i f(a)$ meet
+pairwise only at zero, the usual field construction of a partial
+spread \cite[Lemma~3]{HKK}. Averaging a binary linear form over
+the field also underlies the bias calculation in \cite[Construction~3]{AGHP}.
+
+For a nonzero normal with $a=x=0$, exactly half the groups have each
+response. For $(a,x)\ne0$ a group splits evenly unless $x=\sigma_i f(a)$, since
+multiplication by a nonzero element permutes $K$. An exception now
+requires $a\ne0$ and determines $i$ uniquely. All $2w$ points of this
+group respond with $b\cdot c_i$. The two rows have sizes $k+w$ and
+$k-w$. Thus exactly $M(2^d-1)2^\ell$ normals are exceptional,
+each with just one large row. This proves \eqref{eq:transfer}. If $d>0$, repeating a slope would let a
+single normal make two whole groups constant. With $b=0$ the
+larger side would then grow by at least $2w$.
+
+For $M\ge t$ we have $(t+1)w\le k+w$. Choose $t+1$ disjoint
+$w$-sets in the large row and omit each in turn. A target misses
+at least one of these sets.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:upper}]
+Take the least $j\ge0$ with $M=g2^j\ge t$. This makes the omission
+rule available and keeps $M<2t$. Set $J=\lfloor(m-g+1)/2\rfloor$. As $J\ge2$, we have $t\le 2J+2g-1\le 2gJ\le g2^J$, so $j\le J$.
+Use
+\[
+           R=m-j,\qquad d=g-1-a,\qquad \ell=j+a.
+\]
+Indeed $2j+g-1\le m$ and $2^a\le g<2^{g-1}$ give $0<d\le R$,
+$M\le2^R$ and $2^\ell\mid M$. Lemma~\ref{lem:transfer} gives
+\[
+ E\le\frac{M^2}{g}(2^{g-1}-2^a)t<
+                   \frac4g(2^{g-1}-2^a)t^3.\qedhere
+\]
+\end{proof}
+
+\paragraph{Edit limit.} Take $r=\lfloor t/64\rfloor\ge\max(2g,g+40)$
+and $u=r-g$. Then $m\ge g+3$, $t<128(u+1)$ and
+$4[128(u+1)]^3\le 2^u$ for $u\ge40$, by induction from 40.
+Hence $3E\le gE<4\cdot2^{g-1}t^3\le2^r$.
+
+\subsection{A repair on 4096 points}\label{sec:example}
+
+For $g=4$ and $m=10$ we give a direct labelling with the row counts
+of Lemma~\ref{lem:transfer} for $M=8$, $R=9$, $d=1$ and $\ell=3$.
+There are 64 unequal pairs of sizes 2304 and 1792. We cannot omit
+14 disjoint sets of 256 from 2304 points. A different rule gives
+\begin{equation}\label{eq:finite}
+                  16402\le C(4096,2048,13)\le18174.
+\end{equation}
+
+Take $P=\F^3\times\F^3\times\F^6$ and label $(x,y,z)$ by $(x,y,z,x\cdot y)$.
+Group the points by $x$.
+Every nonzero linear test on the first twelve coordinates is balanced.
+A test using the last coordinate has value
+\[
+                  a\cdot x+b\cdot y+c\cdot z+x\cdot y.
+\]
+If $c\ne0$, varying $z$ gives balance. Otherwise, for fixed $x$,
+varying $y$ gives balance except when $x=b$. This group of 512
+points all give $a\cdot b$, so that side has $512+7\cdot256=2304$
+points. For example, $a=b=(1,0,0)$ puts the large row at offset one.
+
+Partition each large row into 36 cells of 64. Each block omits
+four cells. Split the cells among five disjoint components as follows.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item On the first six cells form three pairs. Omit the union of any
+two pairs. On each of two further groups of eight cells use the same
+rule with four pairs. These give $3+6+6$ omissions.
+\item On each of the two remaining groups of seven cells omit the
+complement, within that group, of any Fano line. The lines are the
+seven translates of $\{0,1,3\}$ modulo seven.
+\end{itemize}
+The six-cell and Fano components occur in the transversal examples
+of Thomass\'e and Yeo \cite[\S4]{TY}. To meet all omissions in the
+first three components a target must hit all but at most one pair in
+each. In a seven-cell component any two cells lie on a line, so at
+least three points are needed there. This requires
+$2+3+3+3+3=14$ points in total. Every target thus avoids an omission
+and lies in one of the 29 resulting blocks. Losing even one omission
+in the first component would let one point hit both remaining omissions there.
+Together with one point in each of three pairs per eight-cell
+component and three noncollinear cells per Fano component, this
+would give a 13-point target missed locally.
+
+Padding the short rows gives the upper bound $\base+64(29-1)=18174$.
+For comparison, in \cite[Theorem~12]{Morello} partition $m-1=3+3+3$
+into the codimensions of the normal spaces for the three choices of
+a full group when one group is empty. This gives
+$16(1024-1)+16\cdot3\cdot127+6=22470$.
+For the lower bound, start four links down at
+$C(4092,2044,9)\ge1023$. Successive applications of \eqref{eq:link}
+give $2048,4099,8201,16402$.
+
+\section{The cost of separate repairs}\label{sec:separate}
+
+Why does the power three arise? For a normal $n$, write the two
+sizes as $k\pm e_n$, where $e_n\ge0$. Include $n=0$ temporarily,
+so $e_0=k$. We use the second moment
+\begin{equation}\label{eq:energy}
+                       \sum_{n\in N}e_n^2\ge k|N|/2.
+\end{equation}
+Indeed $4e_n^2=(\sum_{p\in P}(-1)^{L_p(n)})^2$.
+Upon expansion, equal maps give $|N|$ each in the sum over normals
+and unequal maps give zero, by translation. Just the $2k$ diagonal
+pairs suffice.
+
+\begin{lemma}\label{lem:cost}
+Let $1\le t\le k$ and $1\le e\le k$. Write
+$H_t=\binom{t+1}{3}+t$. Then
+\[
+                  C(k+e,k,t)-1\ge H_t(e/k)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Put $b_i=C(k-t+i+e,k-t+i,i)$ for $0\le i\le t$.
+We have $b_i\ge i+1$. From any $i$ or fewer blocks, choose one
+point outside each block and extend these points to an $i$-set.
+For $i\ge1$, \eqref{eq:link} gives
+\[
+               b_i-b_{i-1}\ge(e/k)b_{i-1}.
+\]
+First use $b_{i-1}\ge i$ and sum to get
+$b_i\ge1+(e/k)\binom{i+1}{2}$. Substitute this back and sum again.
+With $b_0=1$ we obtain
+\[
+ b_t-1\ge t(e/k)+\binom{t+1}{3}(e/k)^2\ge H_t(e/k)^2.
+ \qedhere
+\]
+\end{proof}
+
+Summing Lemma~\ref{lem:cost} and using \eqref{eq:energy} gives the
+following estimate, with the last equality for \eqref{eq:scale}.
+\begin{equation}\label{eq:cost}
+ E\ge H_t\left(\frac{2^t}{2k}-1\right)
+   = H_t\left(\frac{2^{g-1}}{g}-1\right).
+\end{equation}
+For \eqref{eq:finite} this gives $E\ge377$. It is a bound on
+separate charges. To see the danger in applying it to distinct
+blocks, give six points the same zero label in $\F^3$ and take
+$k=t=3$. Each of seven normals gives the whole population on one
+side and the empty set on the other. Separate repairs count
+$7(20+1)=147$ blocks including padding, yet the same 20 triples
+serve everywhere.
+
+\section{Allowing a block to serve several rows}\label{sec:share}
+
+We prove Theorem~\ref{thm:shared}. Fix a covering $\B$ and an
+additive system $L_p$ as in Section~\ref{sec:spread}. The edits
+are the members of $\B$ unequal to every row.
+An edit may cover targets from many rows. We will choose a small
+subset inside each row that rules out all edits having little
+intersection with it. Blocks with large intersection will then
+belong to disjoint families, one for each row.
+
+\subsection{Choosing points that impose new equations}
+
+Write $D=2^r$ and $s=18r$. We will use
+\begin{equation}\label{eq:room}
+         D(24/25)^s<1,\qquad 64(D+1)^2 2^{3s}\le 2^t .
+\end{equation}
+The first follows from $2\cdot24^{18}<25^{18}$, the second from
+$D+1\le2^{r+1}$ and $56r+8\le64r\le t$.
+The first inequality lets us eliminate up to $D$ blocks by successive
+choices. The second leaves room to impose new equations in doing so.
+
+For $T\subseteq P$ let
+\[
+ \Sol(T)=\{(n,u)\in N\times\F:T\subseteq A(n,u)\},\qquad
+ \Hull(T)=\bigcap_{(n,u)\in\Sol(T)}A(n,u).
+\]
+Here we include the equations with zero normal. The set $\Sol(T)$
+is a subgroup, and $\Hull(T)$ consists of the points forced by
+its equations. Call $T$ \emph{free} if
+$|\Sol(T)|=2^{t+1-|T|}$. The empty set is free.
+For $p\notin\Hull(T)$ the homomorphism $(n,u)\mapsto L_p(n)-u$
+on $\Sol(T)$ is nonzero. Adjoining $p$ therefore halves the number
+of equations and preserves freeness.
+
+\begin{lemma}\label{lem:capture}
+If $T$ is free inside a row $A$, some block containing $T$ is an
+edit or contains all of $A$.
+\end{lemma}
+\begin{proof}
+Keep adjoining points from $A$ outside the current closure until
+none remain. The final set $U$ is free and has size at most $t$,
+since $\Sol(U)$ contains both $(0,0)$ and the index of $A$.
+Extend $U$ to a target on $P$ and take a covering block.
+If the block is a row, it contains $\Hull(U)$ and hence $A$.
+\end{proof}
+
+\begin{lemma}\label{lem:hull}
+For free $T$ of size at most $3s$,
+\[
+                         |\Hull(T)|\le\frac{k}{64(D+1)}.
+\]
+\end{lemma}
+\begin{proof}
+Let $W$ count the indices of rows of size different from $k$.
+At most $\base-W$ distinct blocks of $\B$ can be rows. The lower
+bound from Section~\ref{sec:spread} gives $|\B|\ge\base+2$ since
+$64\le t\le k$ and $8k\le3\cdot2^t$. Hence $W\le D$.
+
+Sum $|A(n,u)|$ over $\Sol(T)$. Each point outside $\Hull(T)$
+contributes half the terms, and each point inside contributes all
+of them. The sum is
+$k|\Sol(T)|+|\Hull(T)|\,|\Sol(T)|/2$.
+Only the $W$ exceptional indices and $(0,0)$ can contribute more
+than $k$ per term. Thus
+\[
+              |\Hull(T)|\,|\Sol(T)|\le 2k(D+1).
+\]
+Now $|\Sol(T)|\ge2^{t+1-3s}\ge128(D+1)^2$ by \eqref{eq:room}.
+\end{proof}
+
+\subsection{Separating the rows}
+
+Fix a row $A$ and a finite list of blocks. Start with $T=\varnothing$.
+A block survives if it contains $T$. Choose the next point from
+$A\setminus\Hull(T)$.
+If every surviving block contains at most a fraction
+$\gamma$ of these choices, averaging gives a choice leaving at
+most a fraction $\gamma$ of the survivors.
+
+Suppose first that $|A|\ge17k/16$. Take all edits for the list.
+By Lemma~\ref{lem:hull}, at each of the first $s$ steps there are
+at least $(17/16-1/64)k=67k/64$ choices. Each block contains at
+most $k$, so we may use $\gamma=24/25$.
+By \eqref{eq:room} no edit survives all $s$ steps.
+Lemma~\ref{lem:capture} would give a block containing $A$, which
+is impossible. Applying the conclusion also to the opposite side,
+\begin{equation}\label{eq:width}
+                    15k/16<|A|<17k/16
+                    \qquad\text{for every row }A.
+\end{equation}
+
+For each indexed row $A$ put
+\[
+             \B_A=\{B\in\B:|A\cap B|>4k/5\}.
+\]
+These families are disjoint. In fact, rows $A,A'$ at distinct
+indices with the same normal are disjoint. For different normals
+the difference of their two equations defines a row whose points
+belong to both or neither. Its size is
+$2k-|A|-|A'|+2|A\cap A'|$. By \eqref{eq:width},
+$|A\cap A'|<19k/32$. A block in both families would force
+$|A\cap A'|>3k/5$, a contradiction.
+
+This time list just the edits outside $\B_A$. The first $s$ steps
+have at least $(15/16-1/64)k=59k/64$ choices each, of which any
+listed edit contains at most $4k/5$. Again $24/25$ suffices.
+We obtain a free $T_A\subseteq A$ of size $s$ satisfying
+\begin{equation}\label{eq:prefix}
+  T_A\subseteq U\subseteq A,\quad U\text{ free}
+      \quad\Longrightarrow\quad
+      U\subseteq B\text{ for some } B\in\B_A .
+\end{equation}
+Indeed the block in Lemma~\ref{lem:capture} either contains the row
+or is a surviving edit. Both alternatives put it in $\B_A$.
+In particular every row has at least one block of its own.
+
+\subsection{Charging a large row}
+
+Consider $|A|=k+e$ with $e\ge k/[32(D+1)]$.
+Take $j=12r$, so $s+3j=3s$. Continue from $T_A$.
+For $3j$ more steps the closure has size at most $e/2$ by
+Lemma~\ref{lem:hull}. This leaves at least $k+e/2$ choices in $A$.
+Apply the averaging rule to the survivors in $\B_A$ for $2j$ steps.
+At most
+\[
+                 |\B_A|\left(\frac{2k}{2k+e}\right)^{2j}
+\]
+blocks remain. At least $j+1$ must remain. Otherwise one could
+eliminate a survivor at each of the last $j$ steps by choosing a
+point outside it, since there are more than $k$ choices.
+This would contradict \eqref{eq:prefix}. Consequently
+\begin{equation}\label{eq:price}
+ |\B_A|\ge (j+1)\left(1+\frac e{2k}\right)^{2j}
+ \ge (j+1)\left(1+\frac{je}{2k}\right)^2
+ \ge 1+\frac{j^3e^2}{4k^2}.
+\end{equation}
+
+Put $\Delta=2^t/(2k)-1\ge1/3$. By \eqref{eq:energy} we have
+$\sum_{n\ne0}e_n^2\ge k|N|/2-k^2=\Delta k^2$.
+Only $W/2\le D/2$ nonzero normals have $e_n>0$, since each gives two
+unequal rows. As $e_n<k/16$ by \eqref{eq:width}, the edit limit thus requires
+$\Delta< D/512$. Terms below the threshold contribute at most
+$Dk^2/[32(D+1)]^2\le k^2/4096\le\Delta k^2/4$.
+Thus at least $3\Delta k^2/4$ remains on the large sides priced
+in \eqref{eq:price}. Summing over the disjoint families gives
+\[
+           |\B|\ge\base+\frac{3\Delta j^3}{16}
+                        =\base+324\Delta r^3.
+\]
+This proves Theorem~\ref{thm:shared}.\hfill\qedsymbol
+
+\section*{Concluding remarks}
+
+The proof allows a block to cover targets in any number of rows.
+Few edits keep closures small, let us eliminate distant blocks and
+limit the number of small imbalances. The argument gives no comparable lower
+bound on the excess of a cover with many edits for every labelling.
+In particular, can the unrestricted excess be $o(m^3)$ for $g=3$?
+
+\paragraph{Verification.}
+Lean and Mathlib 4.36.0 verify both finite theorems, the edit limit,
+the separate cost bound and both sides of \eqref{eq:finite}.
+The predicate \texttt{Covering} uses a finite set of distinct $k$-sets.
+The predicate \texttt{Nearby} also asks for an additive system within the edit limit.
+The proofs use only the standard axioms \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. In the tagged archive open
+\mbox{\texttt{problems/054-half-size-coverings/}}.
+See \mbox{\texttt{Statement.lean}} for 46 checked statements and
+\mbox{\texttt{formal/README.md}} for replay. The separate program
+\mbox{\texttt{verification/examples.py}} builds the example and checks
+the local hitting numbers. Asymptotics and comparisons with earlier
+work are deductions in the text.
+\def\releaseurl{https://github.com/troytsv/project-lemma/releases/tag/half-size-coverings-v1.0.0}
+\par\smallskip\noindent{\ttfamily\footnotesize\href{\releaseurl}{\releaseurl}\par}
+\def\articleurl{https://troytsv.github.io/project-lemma/papers/\PLnumber/}
+\noindent{\ttfamily\footnotesize\href{\articleurl}{\articleurl}\par}
+
+\paragraph{Contributions.}
+Troy Valiyaparampil directed the research and set the verification standards.
+OpenAI Codex developed the proofs, wrote the Lean formalization and
+checking programs, ran the checks and drafted the paper. During review
+Gemini Neon suggested retaining the factor $\Delta$ in Theorem~2.
+
+\PLreferences
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
+
+
+===== references.bib =====
+@article{AGHP,
+  author={Alon, Noga and Goldreich, Oded and H{\aa}stad, Johan and Peralta, Ren{\'e}},
+  title={Simple constructions of almost {$k$}-wise independent random variables},
+  journal={Random Structures \& Algorithms},volume={3},pages={289--304},year={1992},
+  note={\href{https://johanhastad.se/almostindep.pdf}{Author copy}}
+}
+
+@misc{CP,
+  author={Castro Puertas, Adri{\'a}n},
+  title={Binary coverings with a one-dimensional label kernel},
+  year={2026},note={\href{https://hexagonmath.org/2612.11334v1}{Hexagon 2612.11334v1}}
+}
+
+@misc{Dwares,
+  author={Dwares, Eric},
+  title={Binary affine coverings with one extra block},
+  year={2026},note={\href{https://hexagonmath.org/2612.07279v1}{Hexagon 2612.07279v1}}
+}
+
+@article{GKP,
+  author={Gordon, Daniel M. and Kuperberg, Greg and Patashnik, Oren},
+  title={New constructions for covering designs},
+  journal={J. Combin. Des.},volume={3},pages={269--284},year={1995},
+  note={\href{https://arxiv.org/abs/math/9502238}{arXiv:math/9502238}}
+}
+
+@article{GKPS,
+  author={Gordon, Daniel M. and Kuperberg, Greg and Patashnik, Oren and Spencer, Joel},
+  title={Asymptotically optimal covering designs},
+  journal={J. Combin. Theory Ser. A},volume={75},pages={270--280},year={1996},
+  note={\href{https://arxiv.org/abs/math/9511224}{arXiv:math/9511224}}
+}
+
+@misc{HKK,
+  author={Honold, Thomas and Kiermaier, Michael and Kurz, Sascha},
+  title={Partial spreads and vector space partitions},
+  year={2017},note={\href{https://arxiv.org/abs/1611.06328v2}{arXiv:1611.06328v2}}
+}
+
+@misc{HS,
+  author={Horsley, Daniel and Singh, Rakhi},
+  title={New lower bounds for {$t$}-coverings},
+  year={2017},note={\href{https://arxiv.org/abs/1706.06825v2}{arXiv:1706.06825v2}}
+}
+
+@misc{Morello,
+  author={Morello, Adam},
+  title={Completing the hyperplane covering on several groups of points},
+  year={2026},note={\href{https://hexagonmath.org/2612.09545v1}{Hexagon 2612.09545v1}}
+}
+
+@misc{Cosets,
+  author={Morello, Adam},
+  title={A family of covering designs with half-size blocks from products of binary cosets},
+  year={2026},note={\href{https://hexagonmath.org/2612.08981v1}{Hexagon 2612.08981v1}}
+}
+
+@article{Schonheim,
+  author={Sch{\"o}nheim, Johanan},
+  title={On coverings},
+  journal={Pacific J. Math.},volume={14},pages={1405--1411},year={1964},
+  note={\href{https://msp.org/pjm/1964/14-4/pjm-v14-n4-p29-s.pdf}{Pacific J. Math.\ archive}}
+}
+
+@article{TY,
+  author={Thomass{\'e}, St{\'e}phan and Yeo, Anders},
+  title={Total domination of graphs and small transversals of hypergraphs},
+  journal={Combinatorica},volume={27},pages={473--487},year={2007},
+  note={\href{https://perso.ens-lyon.fr/stephan.thomasse/liste/strondom.pdf}{Author copy}}
+}
+
+
+===== End of source =====
