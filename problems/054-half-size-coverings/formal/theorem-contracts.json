@@ -1,0 +1,237 @@
+{
+  "imports": [
+    "Paper054"
+  ],
+  "claims": [
+    {
+      "id": "dyadic",
+      "theorem": "BinaryCover.dyadic",
+      "type": "∀ {m g a : ℕ}, 3 ≤ g → g + 3 ≤ m → 2 ^ a ∣ g →\n  ∃ E : ℕ, BinaryCover.Budget (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) E ∧\n    g * E < 4 * (2 ^ (g - 1) - 2 ^ a) * (m + g - 1) ^ 3 ∧\n    BinaryCover.Bound (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) (2 ^ (m + g) - 2 + E)"
+    },
+    {
+      "id": "baseline",
+      "theorem": "BinaryCover.baseline",
+      "type": "∀ {b m g : ℕ}, 3 ≤ g → 1 ≤ m →\n  BinaryCover.Bound (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) b → 2 ^ (m + g) ≤ b"
+    },
+    {
+      "id": "edits",
+      "theorem": "BinaryCover.System.shared",
+      "type": "∀ {P N : Type} [Fintype P] [AddCommGroup N] [Fintype N]\n    {k t : ℕ} {F : Finset (Finset P)} (L : BinaryCover.System P N) {r : ℕ},\n  Fintype.card P = 2 * k → Fintype.card N = 2 ^ t →\n  8 * k ≤ 3 * 2 ^ t → t ≤ k → 0 < r → 64 * r ≤ t →\n  BinaryCover.Covering F k t → (L.edits F).card ≤ 2 ^ r →\n  2 * k * (2 ^ (t + 1) - 2) + 324 * (2 ^ t - 2 * k) * r ^ 3 ≤ 2 * k * F.card"
+    },
+    {
+      "id": "shared",
+      "theorem": "BinaryCover.System.dyadicShared",
+      "type": "∀ {P N : Type} [Fintype P] [AddCommGroup N] [Fintype N]\n    {F : Finset (Finset P)} (L : BinaryCover.System P N) {m g r : ℕ},\n  3 ≤ g → 1 ≤ m → 0 < r → 64 * r ≤ m + g - 1 →\n  Fintype.card P = g * 2 ^ m → Fintype.card N = 2 ^ (m + g - 1) →\n  BinaryCover.Covering F (g * 2 ^ (m - 1)) (m + g - 1) →\n  (L.edits F).card ≤ 2 ^ r → g * (2 ^ (m + g) - 2) + 324 * (2 ^ (g - 1) - g) * r ^ 3 ≤ g * F.card"
+    },
+    {
+      "id": "near-lower",
+      "theorem": "BinaryCover.Nearby.lower",
+      "type": "∀ {m g r b : ℕ}, 3 ≤ g → 1 ≤ m → 0 < r → 64 * r ≤ m + g - 1 →\n  BinaryCover.Nearby (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) b (2 ^ r) →\n  g * (2 ^ (m + g) - 2) + 324 * (2 ^ (g - 1) - g) * r ^ 3 ≤ g * b"
+    },
+    {
+      "id": "near-upper",
+      "theorem": "BinaryCover.construction",
+      "type": "∀ {m g a r : ℕ}, 3 ≤ g → 2 ^ a ∣ g → g + 40 ≤ r → 2 * g ≤ r →\n  64 * r ≤ m + g - 1 → m + g - 1 < 64 * (r + 1) →\n  ∃ E : ℕ, g * E < 4 * (2 ^ (g - 1) - 2 ^ a) * (m + g - 1) ^ 3 ∧\n    BinaryCover.Nearby (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) (2 ^ (m + g) - 2 + E) (2 ^ r)"
+    },
+    {
+      "id": "separate",
+      "theorem": "BinaryCover.Budget.lower",
+      "type": "∀ {E m g : ℕ}, 3 ≤ g → 1 ≤ m →\n  BinaryCover.Budget (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) E →\n  2 ^ (g - 1) * BinaryCover.cubic (m + g - 1) ≤ g * (BinaryCover.cubic (m + g - 1) + E)"
+    },
+    {
+      "id": "realize",
+      "theorem": "BinaryCover.Budget.realize",
+      "type": "∀ {k t E : ℕ}, BinaryCover.Budget (2 * k) k t E → 0 < t → t ≤ k →\n  BinaryCover.Nearby (2 * k) k t (2 ^ (t + 1) - 2 + E) (3 * E)"
+    },
+    {
+      "id": "realize-dyadic",
+      "theorem": "BinaryCover.Budget.near",
+      "type": "∀ {m g E : ℕ}, 3 ≤ g → 1 ≤ m → BinaryCover.Budget (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) E →\n  BinaryCover.Nearby (g * 2 ^ m) (g * 2 ^ (m - 1)) (m + g - 1) (2 ^ (m + g) - 2 + E) (3 * E)"
+    },
+    {
+      "id": "ordinary",
+      "theorem": "BinaryCover.Nearby.bound",
+      "type": "∀ {k v t b D : ℕ}, BinaryCover.Nearby v k t b D → BinaryCover.Bound v k t b"
+    },
+    {
+      "id": "example-upper",
+      "theorem": "BinaryCover.exampleUpper",
+      "type": "BinaryCover.Bound 4096 2048 13 18174"
+    },
+    {
+      "id": "example-lower",
+      "theorem": "BinaryCover.exampleLower",
+      "type": "∀ {b : ℕ}, BinaryCover.Bound 4096 2048 13 b → 16402 ≤ b"
+    },
+    {
+      "id": "example-plan",
+      "theorem": "BinaryCover.examplePlan",
+      "type": "BinaryCover.Budget 4096 2048 13 1792"
+    },
+    {
+      "id": "example-charge",
+      "theorem": "BinaryCover.exampleCharge",
+      "type": "∀ {E : ℕ}, BinaryCover.Budget 4096 2048 13 E → 377 ≤ E"
+    },
+    {
+      "id": "local-cover",
+      "theorem": "BinaryCover.repair",
+      "type": "∀ {b : ℕ}, 0 < b → BinaryCover.Bound (36 * b) (32 * b) 13 29"
+    },
+    {
+      "id": "transfer",
+      "theorem": "BinaryCover.transfer",
+      "type": "∀ {M r d l h : ℕ}, 0 < r → d ≤ r → 1 ≤ M → M ≤ 2 ^ r → 2 ^ l ∣ M →\n  BinaryCover.Bound (M * 2 ^ (r - 1) + 2 ^ (r - 1)) (M * 2 ^ (r - 1)) (r + d + l) (1 + h) →\n  BinaryCover.Budget (M * 2 ^ r) (M * 2 ^ (r - 1)) (r + d + l) (M * (2 ^ d - 1) * 2 ^ l * h)"
+    },
+    {
+      "id": "disjoint",
+      "theorem": "BinaryCover.finiteBound",
+      "type": "∀ {M r d l : ℕ}, 0 < r → d ≤ r → r + d + l ≤ M → M ≤ 2 ^ r → 2 ^ l ∣ M →\n  BinaryCover.Budget (M * 2 ^ r) (M * 2 ^ (r - 1)) (r + d + l) (M * (2 ^ d - 1) * 2 ^ l * (r + d + l))"
+    },
+    {
+      "id": "group-choice",
+      "theorem": "BinaryCover.groupChoice",
+      "type": "∀ {m g : ℕ}, 3 ≤ g → g + 3 ≤ m →\n  ∃ j : ℕ, 2 * j + (g - 1) ≤ m ∧ m + g - 1 ≤ g * 2 ^ j ∧ g * 2 ^ j < 2 * (m + g - 1)"
+    },
+    {
+      "id": "single-group",
+      "theorem": "BinaryCover.uniqueGroup",
+      "type": "∀ {K : Type} [Field K] [Algebra BinaryCover.Bit K] {M d : ℕ}\n    (f : BinaryCover.Word d →ₗ[BinaryCover.Bit] K) (s : Fin M → K),\n  Function.Injective f → Function.Injective s →\n  ∀ z : BinaryCover.Word d × K, z ≠ 0 → ∀ {i j : Fin M},\n    BinaryCover.slope f s z i = 0 → BinaryCover.slope f s z j = 0 → i = j"
+    },
+    {
+      "id": "exceptions",
+      "theorem": "BinaryCover.exceptionCount",
+      "type": "∀ {K : Type} [Field K] [Algebra BinaryCover.Bit K] {M d l : ℕ}\n    (f : BinaryCover.Word d →ₗ[BinaryCover.Bit] K) (s : Fin M → K) (c : Fin M → BinaryCover.Word l) [DecidableEq K],\n  (BinaryCover.exceptions f s c).card ≤ M * (2 ^ d - 1) * 2 ^ l"
+    },
+    {
+      "id": "row-size",
+      "theorem": "BinaryCover.sizeLimit",
+      "type": "∀ {K : Type} [Field K] [Fintype K] [Algebra BinaryCover.Bit K] {M d l w : ℕ}\n    (f : BinaryCover.Word d →ₗ[BinaryCover.Bit] K) (s : Fin M → K) (L : K →ₗ[BinaryCover.Bit] BinaryCover.Bit)\n    (c : Fin M → BinaryCover.Word l) [DecidableEq K],\n  Function.Injective f → Function.Injective s →\n  (∀ u : BinaryCover.Word l, u ≠ 0 → ∀ b : BinaryCover.Bit,\n    2 * (Finset.univ.filter fun i => BinaryCover.address u (c i) = b).card ≤ M) →\n  (∃ y, L y = 1) → Fintype.card K = 2 * w →\n  ∀ z : BinaryCover.Equation d l K, z ∈ BinaryCover.indices ((BinaryCover.Word d × K) × BinaryCover.Word l) →\n    (BinaryCover.side (BinaryCover.response f s L c z.1) z.2).card ≤ M * w + w ∧\n    (z ∉ BinaryCover.exceptions f s c → (BinaryCover.side (BinaryCover.response f s L c z.1) z.2).card ≤ M * w)"
+    },
+    {
+      "id": "one-omission",
+      "theorem": "BinaryCover.omitOne",
+      "type": "∀ {t w k : ℕ}, t * w ≤ k → BinaryCover.Bound (k + w) k t (1 + t)"
+    },
+    {
+      "id": "join",
+      "theorem": "BinaryCover.join",
+      "type": "∀ {w a b t u h j : ℕ}, t ≤ a + w → u ≤ b + w →\n  BinaryCover.Bound (a + w) a t h → BinaryCover.Bound (b + w) b u j →\n  BinaryCover.Bound (a + b + w + w) (a + b + w) (t + u + 1) (h + j)"
+    },
+    {
+      "id": "inflate",
+      "theorem": "BinaryCover.inflate",
+      "type": "∀ {n a t w k b : ℕ}, 0 < n → t ≤ n → n * w ≤ k + (n - a) * w →\n  BinaryCover.Serves (Finset.univ : Finset (Fin n)) a t b →\n  BinaryCover.Bound (k + (n - a) * w) k t b"
+    },
+    {
+      "id": "through",
+      "theorem": "BinaryCover.through",
+      "type": "∀ {P N : Type} [Fintype P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {t : ℕ} (L : N → P → BinaryCover.Bit),\n  Fintype.card N = 2 ^ t → (∀ n m p, L (n + m) p = L n p + L m p) →\n  0 < t → ∀ T : Finset P, T.card = t →\n    ∃ z ∈ BinaryCover.indices N, T ⊆ BinaryCover.side (L z.1) z.2"
+    },
+    {
+      "id": "link",
+      "theorem": "BinaryCover.link",
+      "type": "∀ {X : Type} {U : Finset X} {k t b : ℕ},\n  BinaryCover.Serves U k (t + 1) b → 0 < U.card →\n  ∃ (V : Finset X) (c : ℕ), V.card + 1 = U.card ∧\n    BinaryCover.Serves V (k - 1) t c ∧ U.card * c ≤ k * b"
+    },
+    {
+      "id": "strict-half",
+      "theorem": "BinaryCover.strictHalf",
+      "type": "∀ {X : Type} {U : Finset X} {k t b : ℕ},\n  BinaryCover.Serves U k t b → 2 * k < U.card → t ≤ k → 2 ^ (t + 1) ≤ b + 1"
+    },
+    {
+      "id": "half",
+      "theorem": "BinaryCover.lower",
+      "type": "∀ {X : Type} {U : Finset X} {k t b : ℕ},\n  BinaryCover.Serves U k t b → U.card = 2 * k → 2 ≤ t → t ≤ k →\n  k < 2 ^ (t - 1) → 2 ^ (t + 1) ≤ b"
+    },
+    {
+      "id": "missing",
+      "theorem": "BinaryCover.missing",
+      "type": "∀ {X : Type} {U : Finset X} {k t b : ℕ},\n  BinaryCover.Serves U k t b → t ≤ k → k < U.card → t + 1 ≤ b"
+    },
+    {
+      "id": "local-price",
+      "theorem": "BinaryCover.localCharge",
+      "type": "∀ {X : Type} {U : Finset X} {k e t b : ℕ},\n  BinaryCover.Serves U k t (1 + b) → t ≤ k → U.card = k + e → 0 < e → e ≤ k →\n  BinaryCover.cubic t * e ^ 2 ≤ k ^ 2 * b"
+    },
+    {
+      "id": "moment",
+      "theorem": "BinaryCover.energy",
+      "type": "∀ {P N : Type} [Fintype P] [Fintype N] [AddCommGroup N] {k : ℕ},\n  Fintype.card P = 2 * k → ∀ L : N → P → BinaryCover.Bit,\n  (∀ n m p, L (n + m) p = L n p + L m p) →\n  Fintype.card N * k ≤ 2 * ∑ n, BinaryCover.overload k (L n) ^ 2"
+    },
+    {
+      "id": "price-sum",
+      "theorem": "BinaryCover.separateLower",
+      "type": "∀ {P N : Type} [Fintype P] [AddCommGroup N] [Fintype N] [DecidableEq N] {k t : ℕ},\n  Fintype.card P = 2 * k → 0 < k → t ≤ k → ∀ L : N → P → BinaryCover.Bit,\n  (∀ n m p, L (n + m) p = L n p + L m p) → ∀ a : N × BinaryCover.Bit → ℕ,\n  BinaryCover.Separate L k t a →\n  Fintype.card N * BinaryCover.cubic t ≤ 2 * k * (BinaryCover.cubic t + BinaryCover.extra a)"
+    },
+    {
+      "id": "free",
+      "theorem": "BinaryCover.System.free_insert",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N]\n    (L : BinaryCover.System P N) {T : Finset P} {x : P},\n  L.Free T → x ∉ L.hull T → L.Free (insert x T)"
+    },
+    {
+      "id": "capture",
+      "theorem": "BinaryCover.System.capture",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N]\n    {k t : ℕ} {F : Finset (Finset P)} (L : BinaryCover.System P N),\n  Fintype.card N = 2 ^ t → t ≤ Fintype.card P → BinaryCover.Covering F k t →\n  ∀ {z : N × BinaryCover.Bit}, z.1 ≠ 0 → ∀ {T : Finset P},\n    L.Free T → T ⊆ L.row z →\n    ∃ B ∈ F, T ⊆ B ∧ (B ∈ L.edits F ∨ L.row z ⊆ B)"
+    },
+    {
+      "id": "wrong-size",
+      "theorem": "BinaryCover.System.wrong_le",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t : ℕ} {F : Finset (Finset P)} (L : BinaryCover.System P N),\n  Fintype.card P = 2 * k → Fintype.card N = 2 ^ t →\n  2 ≤ t → t ≤ k → k < 2 ^ (t - 1) → BinaryCover.Covering F k t →\n  (L.wrong k).card ≤ (L.edits F).card"
+    },
+    {
+      "id": "hull",
+      "theorem": "BinaryCover.System.hullBound",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k D : ℕ} (L : BinaryCover.System P N), Fintype.card P = 2 * k → (L.wrong k).card ≤ D →\n  ∀ T : Finset P, (L.hull T).card * (L.sol T).card ≤ 2 * k * (D + 1)"
+    },
+    {
+      "id": "short-hull",
+      "theorem": "BinaryCover.System.smallHull",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} (L : BinaryCover.System P N), Fintype.card P = 2 * k → Fintype.card N = 2 ^ t →\n  (L.wrong k).card ≤ D → 64 * (D + 1) ^ 2 * 2 ^ (3 * s) ≤ 2 ^ t →\n  ∀ {T : Finset P}, L.Free T → T.card ≤ 3 * s → 64 * (D + 1) * (L.hull T).card ≤ k"
+    },
+    {
+      "id": "advance",
+      "theorem": "BinaryCover.System.advance",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N]\n    (L : BinaryCover.System P N) {G : Finset (Finset P)} {T A : Finset P} {i a b : ℕ},\n  L.Free T → T ⊆ A →\n  (∀ S : Finset P, L.Free S → S.card < T.card + i →\n    0 < (A \\ L.hull S).card ∧\n    ∀ B ∈ G, a * ((A \\ L.hull S) ∩ B).card ≤ b * (A \\ L.hull S).card) →\n  ∃ U : Finset P, L.Free U ∧ T ⊆ U ∧ U ⊆ A ∧ U.card = T.card + i ∧\n    a ^ i * BinaryCover.System.hits G U ≤ b ^ i * BinaryCover.System.hits G T"
+    },
+    {
+      "id": "balance",
+      "theorem": "BinaryCover.System.balanced",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D → ∀ {z : N × BinaryCover.Bit}, z.1 ≠ 0 →\n  16 * (L.row z).card < 17 * k"
+    },
+    {
+      "id": "meeting",
+      "theorem": "BinaryCover.System.meeting",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D →\n  ∀ {z u : N × BinaryCover.Bit}, z.1 ≠ 0 → u.1 ≠ 0 → z ≠ u →\n    32 * (L.row z ∩ L.row u).card < 19 * k"
+    },
+    {
+      "id": "packing",
+      "theorem": "BinaryCover.System.packing",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D →\n  ∑ z ∈ BinaryCover.indices N, (L.near F k z).card ≤ F.card"
+    },
+    {
+      "id": "prefix",
+      "theorem": "BinaryCover.System.escapePrefix",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D → ∀ {z : N × BinaryCover.Bit}, z.1 ≠ 0 →\n  ∃ T : Finset P, L.Free T ∧ T ⊆ L.row z ∧ T.card = s ∧ L.Paid F k z T"
+    },
+    {
+      "id": "retain",
+      "theorem": "BinaryCover.System.retain",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D →\n  ∀ {z : N × BinaryCover.Bit} {T U : Finset P} {j e : ℕ}, L.Paid F k z T →\n    (L.row z).card = k + e → k ≤ 32 * (D + 1) * e →\n    L.Free U → T ⊆ U → U ⊆ L.row z → U.card + j ≤ 3 * s →\n    j + 1 ≤ BinaryCover.System.hits (L.near F k z) U"
+    },
+    {
+      "id": "heavy",
+      "theorem": "BinaryCover.System.heavyPrice",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D → ∀ {z : N × BinaryCover.Bit}, z.1 ≠ 0 →\n  ∀ {j e : ℕ}, 3 * j ≤ 2 * s → (L.row z).card = k + e →\n    k ≤ 32 * (D + 1) * e →\n    (2 * k) ^ 2 + j ^ 3 * e ^ 2 ≤ (2 * k) ^ 2 * (L.near F k z).card"
+    },
+    {
+      "id": "energy-share",
+      "theorem": "BinaryCover.System.strongEnergy",
+      "type": "∀ {P N : Type} [Fintype P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D → 8 * k ≤ 3 * Fintype.card N →\n  3 * (Fintype.card N - 2 * k) * k ≤ 8 * ∑ n ∈ Finset.univ.erase 0, L.strong k D n"
+    },
+    {
+      "id": "actual",
+      "theorem": "BinaryCover.System.actualCost",
+      "type": "∀ {P N : Type} [Fintype P] [DecidableEq P] [AddCommGroup N] [Fintype N] [DecidableEq N]\n    {k t s D : ℕ} {F : Finset (Finset P)} {L : BinaryCover.System P N},\n  L.Control F k t s D →\n  ∀ {j : ℕ}, 3 * j ≤ 2 * s → 8 * k ≤ 3 * Fintype.card N →\n  32 * k * (2 ^ (t + 1) - 2) + 3 * j ^ 3 * (2 ^ t - 2 * k) ≤ 32 * k * F.card"
+    }
+  ]
+}

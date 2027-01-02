@@ -1,0 +1,61 @@
+import Paper054
+
+open BinaryCover Finset
+
+namespace HalfClient
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1200000
+
+theorem physical {P : Type} (U : Finset P) (h : U.card = 4096) :
+    ∃ A : Finset (Finset P), A.card ≤ 18174 ∧
+      (∀ B ∈ A, B ⊆ U ∧ B.card = 2048) ∧
+      ∀ T : Finset P, T ⊆ U → T.card = 13 → ∃ B ∈ A, T ⊆ B :=
+  exampleUpper U h
+
+theorem interval {b : ℕ} (h : Bound 4096 2048 13 b) :
+    16402 ≤ b ∧ Bound 4096 2048 13 18174 :=
+  ⟨exampleLower h, exampleUpper⟩
+
+theorem exampleEdits : Nearby 4096 2048 13 18174 5376 :=
+  Budget.realize (k := 2048) examplePlan (by decide) (by decide)
+
+theorem twoDirections : Budget 16 8 4 32 := by
+  have h := finiteBound (M := 4) (r := 2) (d := 1) (l := 1)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact h
+
+theorem smallCap {b c : ℕ} (h : Nearby (3 * 2 ^ 62) (3 * 2 ^ 61) 64 b 2)
+    (u : Nearby (4 * 2 ^ 61) (4 * 2 ^ 60) 64 c 2) :
+    2 ^ 65 - 2 + 108 ≤ b ∧ 2 ^ 65 - 2 + 324 ≤ c := by
+  have s := Nearby.lower (m := 62) (g := 3) (r := 1) (by decide) (by decide) (by decide) (by decide) h
+  have t := Nearby.lower (m := 61) (g := 4) (r := 1) (by decide) (by decide) (by decide) (by decide) u
+  norm_num at s t ⊢
+  omega
+
+theorem localRepair {b : ℕ} (h : 0 < b) : Bound (36 * b) (32 * b) 13 29 :=
+  repair h
+
+end HalfClient
+
+#print axioms HalfClient.physical
+#print axioms HalfClient.interval
+#print axioms HalfClient.exampleEdits
+#print axioms HalfClient.twoDirections
+#print axioms HalfClient.smallCap
+#print axioms HalfClient.localRepair
+#print axioms BinaryCover.dyadic
+#print axioms BinaryCover.baseline
+#print axioms BinaryCover.System.shared
+#print axioms BinaryCover.System.dyadicShared
+#print axioms BinaryCover.Nearby.lower
+#print axioms BinaryCover.construction
+#print axioms BinaryCover.Budget.lower
+#print axioms BinaryCover.Budget.realize
+#print axioms BinaryCover.Budget.near
+#print axioms BinaryCover.Nearby.bound
+#print axioms BinaryCover.exampleUpper
+#print axioms BinaryCover.exampleLower
+#print axioms BinaryCover.examplePlan
+#print axioms BinaryCover.exampleCharge
+#print axioms BinaryCover.repair

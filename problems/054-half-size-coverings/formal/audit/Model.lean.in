@@ -1,0 +1,89 @@
+import Paper054
+
+/- The statements here spell out the quantifiers in the public predicates.
+   All these uses compile in a separate client of the proof root. -/
+open BinaryCover Finset
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1200000
+
+namespace CoverModel
+variable {P N : Type} {v k t b D E : ℕ}
+
+theorem literal : Bound v k t b ↔
+    ∀ {X : Type} (S : Finset X), S.card = v →
+      ∃ F : Finset (Finset X), F.card ≤ b ∧
+        (∀ B ∈ F, B ⊆ S ∧ B.card = k) ∧
+        ∀ T : Finset X, T ⊆ S → T.card = t → ∃ B ∈ F, T ⊆ B := Iff.rfl
+
+theorem literalCover {F : Finset (Finset P)} : Covering F k t ↔
+    (∀ B ∈ F, B.card = k) ∧ (∀ T : Finset P, T.card = t → ∃ B ∈ F, T ⊆ B) := Iff.rfl
+
+section
+variable [Fintype P] [AddCommGroup N] [Fintype N] (L : BinaryCover.System P N)
+    (F : Finset (Finset P))
+
+omit [Fintype N] in
+theorem changed (B : Finset P) : B ∈ L.edits F ↔
+    B ∈ F ∧ ¬∃ z : N × Bit, z.1 ≠ 0 ∧ (univ.filter fun x => L.val z.1 x = z.2) = B :=
+  L.mem_edits
+
+example (z : N × Bit) : L.row z = (univ.filter fun p => L.val z.1 p = z.2) := rfl
+example : L.Drawn v k t b D F ↔
+    Fintype.card P = v ∧ Fintype.card N = 2 ^ t ∧ Covering F k t ∧ F.card ≤ b ∧
+    (L.edits F).card ≤ D := Iff.rfl
+
+example (a : N × Bit → ℕ) : Separate L.val k t a ↔
+    ∀ n : N, n ≠ 0 → ∀ u : Bit, k < (L.row (n,u)).card →
+      ∃ C : Finset (Finset P), C.card ≤ 1 + a (n,u) ∧
+        (∀ B ∈ C, B ⊆ L.row (n,u) ∧ B.card = k) ∧
+        ∀ T : Finset P, T ⊆ L.row (n,u) → T.card = t → ∃ B ∈ C, T ⊆ B :=
+  Iff.rfl
+
+example [DecidableEq N] (a : N × Bit → ℕ) : Within v k t E L.val a ↔
+    Fintype.card P = v ∧ Fintype.card N = 2 ^ t ∧
+    (∀ n m p, L.val (n + m) p = L.val n p + L.val m p) ∧ Separate L.val k t a ∧
+    (∑ n ∈ univ.erase (0 : N), (a (n,0) + a (n,1))) ≤ E := Iff.rfl
+
+variable [DecidableEq P] (T : Finset P)
+example : L.Free T ↔ (univ.filter (fun z => T ⊆ L.row z)).card * 2 ^ T.card =
+    Fintype.card N * 2 := Iff.rfl
+example : L.hull T = univ.filter (fun x => ∀ z ∈ L.sol T, x ∈ L.row z) := rfl
+example (z : N × Bit) : L.near F k z =
+    F.filter (fun B => 4 * k < 5 * (L.row z ∩ B).card) := rfl
+example (z : N × Bit) : L.Paid F k z T ↔
+    ∀ U, L.Free U → T ⊆ U → U ⊆ L.row z → 0 < ((L.near F k z).filter (fun B => U ⊆ B)).card :=
+  Iff.rfl
+end
+
+example : Nearby v k t b D ↔
+    ∃ (X A : Type) (fx : Fintype X) (ga : AddCommGroup A) (fa : Fintype A)
+      (L : @BinaryCover.System X A ga) (F : Finset (Finset X)),
+      @BinaryCover.System.Drawn X A fx ga fa L v k t b D F := Iff.rfl
+
+example : Budget v k t E ↔
+    ∃ (X A : Type) (fx : Fintype X) (ga : AddCommGroup A) (fa : Fintype A)
+      (da : DecidableEq A) (L : A → X → Bit) (a : A × Bit → ℕ),
+      @Within X A fx ga fa da v k t E L a := Iff.rfl
+
+section
+variable {K : Type} [Field K] [Algebra Bit K] {M d l : ℕ}
+    (f : Word d →ₗ[Bit] K) (s : Fin M → K) (h : K →ₗ[Bit] Bit) (c : Fin M → Word l)
+
+theorem formula (a : Word d) (x : K) (u : Word l) (i : Fin M) (y : K) :
+    response f s h c ((a,x),u) (i,y) =
+      h ((x + s i * f a) * y) + ∑ j, u j * c i j := rfl
+
+example [DecidableEq K] : exceptions f s c =
+    (((univ : Finset (Fin M)) ×ˢ (univ.erase (0 : Word d))) ×ˢ (univ : Finset (Word l))).image
+      (fun p => (((p.1.2, -(s p.1.1 * f p.1.2)), p.2), ∑ j, p.2 j * c p.1.1 j)) := rfl
+end
+
+theorem price : cubic 13 = 377 ∧ (2 : ℕ) ^ 14 - 2 + 64 * (29 - 1) = 18174 := by decide
+end CoverModel
+
+#print axioms CoverModel.literal
+#print axioms CoverModel.literalCover
+#print axioms CoverModel.changed
+#print axioms CoverModel.formula
+#print axioms CoverModel.price
